@@ -263,16 +263,6 @@
 //! @a is a power of 2 value
 //! const_*() definitions provide good compile-time optimizations when
 //! the passed arguments can be resolved at compile time.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -575,16 +565,6 @@
 //! Legacy last prefixes
 //! REX2 M0
 //! Kprobe status flags
-//! Video mode flags
-//!
-//! bit compatible with the xrandr RR_ definitions (bits 0-13)
-//!
-//! ABI warning: Existing userspace really expects
-//! the mode flags to match the xrandr definitions. Any
-//! changes that don't match the xrandr definitions will
-//! likely need a new client cap or some other mechanism
-//! to avoid breaking existing userspace. This includes
-//! allocating new flags in the previously unused bits!
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -608,9 +588,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1064,10 +1041,8 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
-// Math result not representable
 // Invalid system call number
 // Value too large for defined data type
 // Operation not supported on transport endpoint
@@ -1234,37 +1209,7 @@
 // Leaving an unused argument 0 to keep API compatibility.
 // Like alternative_input, but with a single output argument
 // Atomic operations are already serializing on x86
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1585,6 +1530,8 @@
 //
 // Rounds @x down to next multiple of @y (which must be a power of 2).
 // To perform arbitrary rounding down, use rounddown() below.
+// Same as above but for u64 dividends. divisor must be a 32-bit
+// number.
 // abs - return absolute value of an argument
 // @x: the value.
 //
@@ -1790,8 +1737,6 @@
 // __GFP_HIGHMEM and __GFP_MOVABLE that are not permitted. One flag per
 // entry starting with bit 0. Bit is set if the combination is not
 // allowed.
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
 // The bottom two bits of the slot determine how the remaining bits in the
 // slot are interpreted:
 //
@@ -1971,142 +1916,407 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__23 {
-() => {
-((core::mem::size_of::<[drm_named_mode; 4]>() as u64) / (core::mem::size_of::<drm_named_mode>() as u64)).wrapping_add(__must_be_array__80!() as u64)
-};
+macro_rules! ARRAY_SIZE__17 {
+    () => {
+        ((core::mem::size_of::<[drm_named_mode; 4]>() as u64)
+                / (core::mem::size_of::<drm_named_mode>() as u64))
+            .wrapping_add(__must_be_array__91!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__51 {
-() => {
-((core::mem::size_of::<[drm_named_mode; 4]>() as u64) / (core::mem::size_of::<drm_named_mode>() as u64)).wrapping_add(__must_be_array__15!() as u64)
-};
+macro_rules! ARRAY_SIZE__18 {
+    () => {
+        ((core::mem::size_of::<[*const u8; 40]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__68!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__52 {
-() => {
-((core::mem::size_of::<[*const u8; 40]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__56!() as u64)
-};
+macro_rules! ARRAY_SIZE__59 {
+    () => {
+        ((core::mem::size_of::<[drm_named_mode; 4]>() as u64)
+                / (core::mem::size_of::<drm_named_mode>() as u64))
+            .wrapping_add(__must_be_array__46!() as u64)
+    };
 }
+
+const BITS_PER_LONG: i32 = 64i32;
 
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
-/// Same as above but for u64 dividends. divisor must be a 32-bit
-/// number.
-macro_rules! DIV_ROUND_CLOSEST_ULL__2 {
-($x:expr, $divisor:expr) => {
-{
-let mut __v: u64;
-let __v2: u32 = $divisor;
-let mut __v3: u64 = $x.wrapping_add((__v2 / 2) as u64);
-do_div__2!(__v3, __v2);
-__v = __v3;
-__v
+const CRTC_INTERLACE_HALVE_V: i32 = 1i32 << 0i32;
+
+const CRTC_NO_DBLSCAN: i32 = 1i32 << 2i32;
+
+const CRTC_NO_VSCAN: i32 = 1i32 << 3i32;
+
+const CRTC_STEREO_DOUBLE_ONLY: i32 = 1i32 << 1i32 | 1i32 << 2i32 | 1i32 << 3i32;
+
+const CRTC_STEREO_DOUBLE: i32 = 1i32 << 1i32;
+
+const CVT_CLOCK_STEP: i32 = 250i32;
+
+macro_rules! CVT_C_PRIME {
+    () => {
+        (40i32.wrapping_sub(20i32).wrapping_mul(128) / 256).wrapping_add(20)
+    };
 }
-};
+
+const CVT_HSYNC_PERCENTAGE: i32 = 8i32;
+
+const CVT_H_GRANULARITY: i32 = 8i32;
+
+const CVT_MARGIN_PERCENTAGE: i32 = 18i32;
+
+const CVT_MIN_VSYNC_BP: i32 = 550i32;
+
+const CVT_MIN_V_BPORCH: i32 = 6i32;
+
+const CVT_MIN_V_PORCH: i32 = 3i32;
+
+macro_rules! CVT_M_PRIME {
+    () => {
+        600i32.wrapping_mul(128i32) / 256
+    };
 }
+
+const CVT_RB_H_BLANK: i32 = 160i32;
+
+const CVT_RB_H_SYNC: i32 = 32i32;
+
+const CVT_RB_MIN_VBLANK: i32 = 460i32;
+
+const CVT_RB_VFPORCH: i32 = 3i32;
+
+/// NOTE: this is deprecated in favor of drm_dbg_kms(NULL, ...).
+macro_rules! DRM_DEBUG_KMS__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr, $__VA_ARGS____11:expr, $__VA_ARGS____12:expr) => {
+        __drm_dbg!(
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9,
+            $__VA_ARGS____10,
+            $__VA_ARGS____11,
+            $__VA_ARGS____12
+        );
+    };
+}
+
+const DRM_DISPLAY_MODE_LEN: i32 = 32i32;
+
+const DRM_MODE_CONNECTOR_DVII: i32 = 2i32;
+
+const DRM_MODE_CONNECTOR_HDMIB: i32 = 12i32;
+
+const DRM_MODE_FLAG_3D_MASK: i32 = 0x1fi32 << 14i32;
+
+const DRM_MODE_FLAG_3D_MAX: i32 = 8i32 << 14i32;
+
+const DRM_MODE_FLAG_ALL: i32 = 1i32 << 0i32 | 1i32 << 1i32 | 1i32 << 2i32 | 1i32 << 3i32
+    | 1i32 << 4i32 | 1i32 << 5i32 | 1i32 << 6i32 | 1i32 << 7i32 | 1i32 << 8i32
+    | 1i32 << 9i32 | 1i32 << 12i32 | 1i32 << 13i32 | 0x1fi32 << 14i32;
+
+const DRM_MODE_FLAG_DBLSCAN: i32 = 1i32 << 5i32;
+
+const DRM_MODE_FLAG_INTERLACE: i32 = 1i32 << 4i32;
+
+const DRM_MODE_FLAG_NHSYNC: i32 = 1i32 << 1i32;
+
+const DRM_MODE_FLAG_NVSYNC: i32 = 1i32 << 3i32;
+
+const DRM_MODE_FLAG_PHSYNC: i32 = 1i32 << 0i32;
+
+const DRM_MODE_FLAG_PIC_AR_16_9: i32 = 2i32 << 19i32;
+
+const DRM_MODE_FLAG_PIC_AR_256_135: i32 = 4i32 << 19i32;
+
+const DRM_MODE_FLAG_PIC_AR_4_3: i32 = 1i32 << 19i32;
+
+const DRM_MODE_FLAG_PIC_AR_64_27: i32 = 3i32 << 19i32;
+
+const DRM_MODE_FLAG_PIC_AR_MASK: i32 = 0x0fi32 << 19i32;
+
+const DRM_MODE_FLAG_PIC_AR_NONE: i32 = 0i32 << 19i32;
+
+const DRM_MODE_FLAG_PVSYNC: i32 = 1i32 << 2i32;
+
+const DRM_MODE_MATCH_3D_FLAGS: i32 = 1i32 << 3i32;
+
+const DRM_MODE_MATCH_ASPECT_RATIO: i32 = 1i32 << 4i32;
+
+const DRM_MODE_MATCH_CLOCK: i32 = 1i32 << 1i32;
+
+const DRM_MODE_MATCH_FLAGS: i32 = 1i32 << 2i32;
+
+const DRM_MODE_MATCH_TIMINGS_VRR: i32 = 1i32 << 5i32;
+
+const DRM_MODE_MATCH_TIMINGS: i32 = 1i32 << 0i32;
+
+const DRM_MODE_REFLECT_X: i32 = 1i32 << 4i32;
+
+const DRM_MODE_REFLECT_Y: i32 = 1i32 << 5i32;
+
+const DRM_MODE_ROTATE_0: i32 = 1i32 << 0i32;
+
+const DRM_MODE_ROTATE_180: i32 = 1i32 << 2i32;
+
+const DRM_MODE_ROTATE_270: i32 = 1i32 << 3i32;
+
+const DRM_MODE_ROTATE_90: i32 = 1i32 << 1i32;
+
+const DRM_MODE_ROTATE_MASK: i32 = 1i32 << 0i32 | 1i32 << 1i32 | 1i32 << 2i32
+    | 1i32 << 3i32;
+
+const DRM_MODE_TYPE_ALL: i32 = 1i32 << 3i32 | 1i32 << 5i32 | 1i32 << 6i32;
+
+const DRM_MODE_TYPE_DRIVER: i32 = 1i32 << 6i32;
+
+const DRM_MODE_TYPE_PREFERRED: i32 = 1i32 << 3i32;
+
+const DRM_MODE_TYPE_USERDEF: i32 = 1i32 << 5i32;
+
+const EINVAL: i32 = 22i32;
+
+const ERANGE: i32 = 34i32;
+
+const GTF_CELL_GRAN: i32 = 8i32;
+
+const GTF_MARGIN_PERCENTAGE: i32 = 18i32;
+
+const GTF_MIN_V_PORCH: i32 = 1i32;
+
+const HV_FACTOR: i32 = 1000i32;
+
+const H_SYNC_PERCENT: i32 = 8i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! KHZ2PICOS {
-($a:expr) => {
-1000000000 / (($a) as u64)
-};
+    ($a:expr) => {
+        1000000000 / (($a) as u64)
+    };
 }
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const MIN_VSYNC_PLUS_BP: i32 = 550i32;
+
+const NSEC_PER_SEC: i64 = 1000000000i64;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
+
+const SIZE_MAX: u64 = !(0i32 as u64);
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
+const V_SYNC_RQD: i32 = 3i32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
+}
+
+macro_rules! __drm_dbg {
+    ($cat:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                core::ptr::null::<device>(),
+                ($cat) as u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2116,129 +2326,127 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
-macro_rules! __must_be_array__15 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_modes_c_2534>() as i32
-};
+macro_rules! __must_be_array__46 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_modes_c_2534>() as i32
+    };
 }
 
-macro_rules! __must_be_array__56 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_modes_c_1812>() as i32
-};
+macro_rules! __must_be_array__68 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_modes_c_1812>() as i32
+    };
 }
 
-macro_rules! __must_be_array__80 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_modes_c_2337>() as i32
-};
+macro_rules! __must_be_array__91 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_modes_c_2337>() as i32
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
 macro_rules! __must_be_cstr {
-() => {
-core::mem::size_of::<__SlateRecord_drm_modes_c_2645_2>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_modes_c_2345_2>() as i32
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr__2 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_modes_c_2645>() as i32
-};
-}
-
-/// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr__3 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_modes_c_2345>() as i32
-};
+macro_rules! __must_be_cstr__4 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_modes_c_2645>() as i32
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
 macro_rules! __must_be_cstr__5 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_modes_c_2686>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_modes_c_2686>() as i32
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr__16 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_modes_c_2345_2>() as i32
-};
+macro_rules! __must_be_cstr__12 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_modes_c_2686_2>() as i32
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr__18 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_modes_c_2686_2>() as i32
-};
+macro_rules! __must_be_cstr__13 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_modes_c_2645_2>() as i32
+    };
+}
+
+/// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
+macro_rules! __must_be_cstr__14 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_modes_c_2345>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
-/// __sign_use for integer expressions:
-///   bit #0 set if ok for unsigned comparisons
-///   bit #1 set if ok for signed comparisons
-///
-/// In particular, statically non-negative signed integer expressions
-/// are ok for both.
-///
-/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
-/// in expressions, and are accepted for signed conversions for now.
-/// This is debatable.
-///
-/// Note that 'x' is the original expression, and 'ux' is the unique variable
-/// that contains the value.
-///
-/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
-/// value (but without evaluating it for side effects!
-/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
-///
-/// Pointers end up being checked by the normal C type rules at the actual
-/// comparison, and these expressions only need to be careful to not cause
-/// warnings for pointer use.
-macro_rules! __sign_use__4 {
-($ux:expr) => {
-if is_signed_type__6!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<*mut u8>() }) as u64) < 4) as i32)) }
-};
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __sign_use for integer expressions:
@@ -2263,21 +2471,69 @@ if is_signed_type__6!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__5 {
-($ux:expr) => {
-if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u16>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__4!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<*mut u8>() }) as u64) < 4)
+                                as i32,
+                        ),
+                )
+        }
+    };
+}
+
+/// __sign_use for integer expressions:
+///   bit #0 set if ok for unsigned comparisons
+///   bit #1 set if ok for signed comparisons
+///
+/// In particular, statically non-negative signed integer expressions
+/// are ok for both.
+///
+/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
+/// in expressions, and are accepted for signed conversions for now.
+/// This is debatable.
+///
+/// Note that 'x' is the original expression, and 'ux' is the unique variable
+/// that contains the value.
+///
+/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
+/// value (but without evaluating it for side effects!
+/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
+///
+/// Pointers end up being checked by the normal C type rules at the actual
+/// comparison, and these expressions only need to be careful to not cause
+/// warnings for pointer use.
+macro_rules! __sign_use__6 {
+    ($ux:expr) => {
+        if is_signed_type__6!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u16>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
+}
+
+macro_rules! __types_ok__4 {
+    ($ux:expr, $uy:expr) => {
+        __sign_use__6!($ux) & __sign_use__6!($uy)
+    };
 }
 
 macro_rules! __types_ok__7 {
-($ux:expr, $uy:expr) => {
-__sign_use__4!($ux) & __sign_use__4!($uy)
-};
-}
-
-macro_rules! __types_ok__3 {
-($ux:expr, $uy:expr) => {
-__sign_use__5!($ux) & __sign_use__5!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__5!($ux) & __sign_use__5!($uy)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2290,44 +2546,42 @@ __sign_use__5!($ux) & __sign_use__5!($uy)
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
-/// check_mul_overflow() - Calculate multiplication with overflow checking
-/// @a: first factor
-/// @b: second factor
-/// @d: pointer to store product
-///
-/// Returns true on wrap-around, false otherwise.
-///
-/// *@d holds the results of the attempted multiplication, regardless of whether
-/// wrap-around occurred.
-macro_rules! check_mul_overflow__2 {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u32;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u32) as i128) != __t3
-})
-};
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__5 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_70b71f185ebb8c4a($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2340,17 +2594,42 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u32) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+
+/// check_mul_overflow() - Calculate multiplication with overflow checking
+/// @a: first factor
+/// @b: second factor
+/// @d: pointer to store product
+///
+/// Returns true on wrap-around, false otherwise.
+///
+/// *@d holds the results of the attempted multiplication, regardless of whether
+/// wrap-around occurred.
+macro_rules! check_mul_overflow__2 {
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) * (($b) as i128);
+                unsafe {
+                    *$d = __t as u32;
+                }
+                ((__t as u32) as i128) != __t
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2361,13 +2640,17 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__8 {
-($ptr:expr) => {
-{
-let mut __v: *mut drm_display_mode;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__4!() as isize)) }) as *mut ()) as *mut drm_display_mode;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut drm_display_mode;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__5!() as isize)) as *mut ())
+                    as *mut drm_display_mode
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2378,57 +2661,43 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__9 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__10!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
-}
-
-/// do_div - returns 2 values: calculate remainder and update new dividend
-/// @n: uint64_t dividend (will be updated)
-/// @base: uint32_t divisor
-///
-/// Summary:
-/// ``uint32_t remainder = n % base;``
-/// ``n = n / base;``
-///
-/// Return: (uint32_t)remainder
-///
-/// NOTE: macro parameter @n is evaluated multiple times,
-/// beware of side effects!
-macro_rules! do_div__3 {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __base: u32 = ($base) as u32;
-let __rem: u32 = ((($n) as u64) % (__base as u64)) as u32;
-$n = (($n) as u64) / (__base as u64);
-__v = __rem;
-};
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__10!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
-/// do_div - returns 2 values: calculate remainder and update new dividend
-/// @n: uint64_t dividend (will be updated)
-/// @base: uint32_t divisor
-///
-/// Summary:
-/// ``uint32_t remainder = n % base;``
-/// ``n = n / base;``
-///
-/// Return: (uint32_t)remainder
-///
-/// NOTE: macro parameter @n is evaluated multiple times,
-/// beware of side effects!
-macro_rules! do_div__4 {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __base: u32 = $base;
-let __rem: u32 = ((($n) as u64) % (__base as u64)) as u32;
-$n = (($n) as u64) / (__base as u64);
-__v = __rem;
-};
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_err(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__3 {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_warn(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -2444,54 +2713,198 @@ __v = __rem;
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div__2 {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __v2: u32 = $base;
-let __v3: u32 = ((($n) as u64) % (__v2 as u64)) as u32;
-$n = (($n) as u64) / (__v2 as u64);
-__v = __v3;
-};
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = $base;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
+}
+
+/// do_div - returns 2 values: calculate remainder and update new dividend
+/// @n: uint64_t dividend (will be updated)
+/// @base: uint32_t divisor
+///
+/// Summary:
+/// ``uint32_t remainder = n % base;``
+/// ``n = n / base;``
+///
+/// Return: (uint32_t)remainder
+///
+/// NOTE: macro parameter @n is evaluated multiple times,
+/// beware of side effects!
+macro_rules! do_div {
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = ($base) as u32;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
+}
+
+macro_rules! drm_dbg_kms__5 {
+    ($drm:expr, $fmt:expr) => {
+        drm_dev_dbg__2!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__2 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__6 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr, $__VA_ARGS____11:expr, $__VA_ARGS____12:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9,
+            $__VA_ARGS____10,
+            $__VA_ARGS____11,
+            $__VA_ARGS____12
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__11 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr, $__VA_ARGS____11:expr, $__VA_ARGS____12:expr, $__VA_ARGS____13:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9,
+            $__VA_ARGS____10,
+            $__VA_ARGS____11,
+            $__VA_ARGS____12,
+            $__VA_ARGS____13
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__8 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4
+        );
+    };
+}
+
+macro_rules! drm_dev_dbg {
+    ($dev:expr, $cat:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                ($dev) as *const device,
+                ($cat) as u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! drm_dev_dbg__2 {
+    ($dev:expr, $cat:expr, $fmt:expr) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                ($dev) as *const device,
+                ($cat) as u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
-macro_rules! is_signed_type__3 {
-() => {
-((1i32.wrapping_neg() as u16) as i32) < 1
-};
+macro_rules! is_signed_type__4 {
+    () => {
+        (1i32.wrapping_neg() as *mut u8) < (1i32 as *mut u8)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__6 {
-() => {
-(1i32.wrapping_neg() as *mut u8) < (1i32 as *mut u8)
-};
+    () => {
+        ((1i32.wrapping_neg() as u16) as i32) < ((1i32 as u16) as i32)
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__7 {
+    ($ptr:expr, $type:ty) => {
+        container_of__9!($ptr, $type)
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2499,19 +2912,9 @@ macro_rules! likely {
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__4 {
-($ptr:expr) => {
-container_of__8!($ptr)
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__6 {
-($ptr:expr, $type:ty) => {
-container_of__9!($ptr, $type)
-};
+    ($ptr:expr) => {
+        container_of__8!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -2519,9 +2922,12 @@ container_of__9!($ptr, $type)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2531,44 +2937,73 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_first_entry__4 {
-($ptr:expr) => {
-list_entry__4!(unsafe { (*$ptr).next })
-};
+    ($ptr:expr) => {
+        unsafe { list_entry__4!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry {
-($pos:expr, $member:ident) => {
-list_entry__4!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__4!((*$pos).$member.next) }
+    };
 }
 
 macro_rules! offsetof__10 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, head) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, head) as u64
+    };
 }
 
-macro_rules! offsetof__4 {
-() => {
-core::mem::offset_of!(drm_display_mode, head) as u64
-};
+macro_rules! offsetof__5 {
+    () => {
+        core::mem::offset_of!(drm_display_mode, head) as u64
+    };
 }
 
-macro_rules! sized_strscpy_pad__2 {
-($dest:expr, $src:expr, $count:expr) => {
-let mut __v: i64;
-let __dst: *mut u8 = $dest;
-let __src: *const u8 = $src;
-let __count: u64 = $count;
-let __wrote: i64 = unsafe { sized_strscpy(__dst, __src, __count) };
-if __wrote >= 0 && (__wrote as u64) < __count {
-unsafe { memset(__dst.wrapping_offset(__wrote as isize).wrapping_offset(1 as isize) as *mut (), 0i32, __count.wrapping_sub(__wrote as u64).wrapping_sub(1)) };
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
 }
-__v = __wrote;
-};
+
+macro_rules! sized_strscpy_pad {
+    ($dest:expr, $src:expr, $count:expr) => {
+        let mut __v: i64;
+        let __dst: *mut u8 = $dest;
+        let __src: *const u8 = $src;
+        let __count: u64 = $count;
+        let mut __wrote: i64 = 0;
+        __wrote = unsafe { sized_strscpy(__dst, __src, __count) };
+        if __wrote >= 0 && (__wrote as u64) < __count {
+            unsafe {
+                memset(
+                    __dst.wrapping_offset(__wrote as isize).wrapping_offset(1 as isize)
+                        as *mut (),
+                    0i32,
+                    __count.wrapping_sub(__wrote as u64).wrapping_sub(1),
+                )
+            };
+        }
+        __v = __wrote;
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2577,42 +3012,129 @@ __v = __wrote;
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
-macro_rules! test_bit__2 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_70b71f185ebb8c4a($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
+/// strscpy - Copy a C-string into a sized buffer
+/// @dst: Where to copy the string to
+/// @src: Where to copy the string from
+/// @...: Size of destination buffer (optional)
+///
+/// Copy the source string @src, or as much of it as fits, into the
+/// destination @dst buffer. The behavior is undefined if the string
+/// buffers overlap. The destination @dst buffer is always NUL terminated,
+/// unless it's zero-sized.
+///
+/// The size argument @... is only required when @dst is not an array, or
+/// when the copy needs to be smaller than sizeof(@dst).
+///
+/// Preferred to strncpy() since it always returns a valid string, and
+/// doesn't unnecessarily force the tail of the destination buffer to be
+/// zero padded. If padding is desired please use strscpy_pad().
+///
+/// Returns the number of characters copied in @dst (not including the
+/// trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
+/// truncated.
+macro_rules! strscpy {
+    ($dst:expr, $src:expr, $__VA_ARGS__:expr) => {
+        unsafe {
+            sized_strscpy(
+                $dst,
+                $src,
+                $__VA_ARGS__
+                    .wrapping_add(__must_be_cstr__14!() as u64)
+                    .wrapping_add(__must_be_cstr!() as u64),
+            )
+        };
+    };
 }
-};
+
+/// strscpy_pad() - Copy a C-string into a sized buffer
+/// @dst: Where to copy the string to
+/// @src: Where to copy the string from
+/// @...: Size of destination buffer
+///
+/// Copy the string, or as much of it as fits, into the dest buffer. The
+/// behavior is undefined if the string buffers overlap. The destination
+/// buffer is always %NUL terminated, unless it's zero-sized.
+///
+/// If the source string is shorter than the destination buffer, the
+/// remaining bytes in the buffer will be filled with %NUL bytes.
+///
+/// For full explanation of why you may want to consider using the
+/// 'strscpy' functions please see the function docstring for strscpy().
+///
+/// Returns:
+/// * The number of characters copied (not including the trailing %NULs)
+/// * -E2BIG if count is 0 or @src was truncated.
+macro_rules! strscpy_pad {
+    ($dst:expr, $src:expr, $__VA_ARGS__:expr) => {
+        sized_strscpy_pad!(
+            $dst,
+            $src,
+            $__VA_ARGS__
+                .wrapping_add(__must_be_cstr__4!() as u64)
+                .wrapping_add(__must_be_cstr__13!() as u64)
+        );
+    };
+}
+
+/// strscpy_pad() - Copy a C-string into a sized buffer
+/// @dst: Where to copy the string to
+/// @src: Where to copy the string from
+/// @...: Size of destination buffer
+///
+/// Copy the string, or as much of it as fits, into the dest buffer. The
+/// behavior is undefined if the string buffers overlap. The destination
+/// buffer is always %NUL terminated, unless it's zero-sized.
+///
+/// If the source string is shorter than the destination buffer, the
+/// remaining bytes in the buffer will be filled with %NUL bytes.
+///
+/// For full explanation of why you may want to consider using the
+/// 'strscpy' functions please see the function docstring for strscpy().
+///
+/// Returns:
+/// * The number of characters copied (not including the trailing %NULs)
+/// * -E2BIG if count is 0 or @src was truncated.
+macro_rules! strscpy_pad__4 {
+    ($dst:expr, $src:expr, $__VA_ARGS__:expr) => {
+        sized_strscpy_pad!(
+            $dst,
+            $src,
+            $__VA_ARGS__
+                .wrapping_add(__must_be_cstr__5!() as u64)
+                .wrapping_add(__must_be_cstr__12!() as u64)
+        );
+    };
+}
+
+macro_rules! test_bit__3 {
+    ($nr:expr, $addr:expr) => {
+        bitop__5!($nr, $addr)
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut __SCK__WARN_trap: static_call_key;
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
     static mut kstat: kernel_stat;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
@@ -2644,12 +3166,28 @@ unsafe extern "C" {
     fn hrtimer_start_range_ns(arg0: *mut hrtimer, arg1: i64, arg2: u64, arg3: u32);
     fn __compiletime_assert_395();
     fn __compiletime_assert_416();
-    fn acpi_create_platform_device(arg0: *mut acpi_device, arg1: *const property_entry) -> *mut platform_device;
-    fn list_sort(arg0: *mut (), arg1: *mut list_head, arg2: Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>);
-    fn drm_modeset_lock(arg0: *mut drm_modeset_lock, arg1: *mut drm_modeset_acquire_ctx) -> i32;
+    fn acpi_create_platform_device(
+        arg0: *mut acpi_device,
+        arg1: *const property_entry,
+    ) -> *mut platform_device;
+    fn list_sort(
+        arg0: *mut (),
+        arg1: *mut list_head,
+        arg2: Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>,
+    );
+    fn drm_modeset_lock(
+        arg0: *mut drm_modeset_lock,
+        arg1: *mut drm_modeset_acquire_ctx,
+    ) -> i32;
     fn drm_get_tv_mode_from_name(arg0: *const u8, arg1: u64) -> i32;
     fn drm_match_cea_mode(arg0: *const drm_display_mode) -> u8;
-    fn __drm_dev_dbg(arg0: *mut _ddebug, arg1: *const device, arg2: u32, arg3: *const u8, ...);
+    fn __drm_dev_dbg(
+        arg0: *mut _ddebug,
+        arg1: *const device,
+        arg2: u32,
+        arg3: *const u8,
+        ...
+    );
     fn drm_mode_fixup_1366x768(arg0: *mut drm_display_mode);
     fn __compiletime_assert_671();
     fn __compiletime_assert_674();
@@ -2671,24 +3209,21 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2697,13 +3232,18 @@ struct list_head {
     prev: *mut list_head,
 }
 
+impl list_head {
+    const ZERO: Self = Self {
+        next: core::ptr::null_mut(),
+        prev: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2712,7 +3252,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2720,20 +3259,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2857,12 +3393,12 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @var: variable to assert on
 // @mask: only check for modifications to bits set in @mask
 fn isdigit(c: i32) -> i32 {
-(48 <= c && c <= 57) as i32
+    ((b'0' as i32) <= c && c <= (b'9' as i32)) as i32
 }
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely__2!(overflow) != 0
+    unlikely__2!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -2885,11 +3421,11 @@ unlikely__2!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
@@ -2899,7 +3435,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -2908,12 +3443,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -2925,43 +3457,37 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2978,39 +3504,32 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3018,19 +3537,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3039,22 +3556,6 @@ struct va_format {
     va: *mut core::ffi::VaList<'static>,
 }
 
-
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -3093,13 +3594,16 @@ struct bug_entry {
     flags: u16,
 }
 
-
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[repr(C)]
@@ -3110,93 +3614,74 @@ union __SlateRecord_jump_label_h_95 {
     next: *mut static_key_mod,
 }
 
-
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_14() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_14() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_key_mod {
-}
-
+struct static_key_mod {}
 
 fn list_add_tail(new: *mut list_head, head: *mut list_head) {
-__list_add(new, unsafe { (*head).prev }, head);
+    __list_add(new, unsafe { (*head).prev }, head);
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_17() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_17() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).next = ((256i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).next = (((0x100i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 fn list_move_tail(list: *mut list_head, head: *mut list_head) {
-__list_del_entry(list);
-list_add_tail(list, head);
+    __list_del_entry(list);
+    list_add_tail(list, head);
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -3217,14 +3702,12 @@ struct cacheline_padding {
     x: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key {
-    enabled: __SlateRecord_types_h_190,
+    enabled: __SlateRecord_types_h_188,
     __slate_anon_1: __SlateRecord_jump_label_h_95,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3234,20 +3717,17 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_true {
     key: static_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_false {
     key: static_key,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3257,7 +3737,6 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits106U0,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct desc_struct {
@@ -3266,20 +3745,17 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits107U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // 4th level page in 5-level paging case
 // 3rd level page
@@ -3292,7 +3768,6 @@ struct __SlateRecord_pgtable_64_types_h_22 {
 struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -3314,13 +3789,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -3329,53 +3802,53 @@ struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("52: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 52b - ., 3; .popsection\n# {0}", const 52 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("53: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 53b - ., 4; .popsection\n# {0}", const 53 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "52: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 52b - ., 3; .popsection\n# {0}",
+                    const 52i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "53: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 53b - ., 4; .popsection\n# {0}",
+                    const 53i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -3386,50 +3859,59 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -3442,66 +3924,28 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
-// strscpy - Copy a C-string into a sized buffer
-// @dst: Where to copy the string to
-// @src: Where to copy the string from
-// @...: Size of destination buffer (optional)
-//
-// Copy the source string @src, or as much of it as fits, into the
-// destination @dst buffer. The behavior is undefined if the string
-// buffers overlap. The destination @dst buffer is always NUL terminated,
-// unless it's zero-sized.
-//
-// The size argument @... is only required when @dst is not an array, or
-// when the copy needs to be smaller than sizeof(@dst).
-//
-// Preferred to strncpy() since it always returns a valid string, and
-// doesn't unnecessarily force the tail of the destination buffer to be
-// zero padded. If padding is desired please use strscpy_pad().
-//
-// Returns the number of characters copied in @dst (not including the
-// trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
-// truncated.
-// strscpy_pad() - Copy a C-string into a sized buffer
-// @dst: Where to copy the string to
-// @src: Where to copy the string from
-// @...: Size of destination buffer
-//
-// Copy the string, or as much of it as fits, into the dest buffer. The
-// behavior is undefined if the string buffers overlap. The destination
-// buffer is always %NUL terminated, unless it's zero-sized.
-//
-// If the source string is shorter than the destination buffer, the
-// remaining bytes in the buffer will be filled with %NUL bytes.
-//
-// For full explanation of why you may want to consider using the
-// 'strscpy' functions please see the function docstring for strscpy().
-//
-// Returns:
-// * The number of characters copied (not including the trailing %NULs)
-// * -E2BIG if count is 0 or @src was truncated.
 #[inline(always)]
 fn str_has_prefix(str: *const u8, prefix: *const u8) -> u64 {
-let len: u64 = unsafe { strlen(prefix) };
-if (unsafe { strncmp(str, prefix, len) }) == 0 { len } else { 0 }
+    let len: u64 = unsafe { strlen(prefix) };
+    if (unsafe { strncmp(str, prefix, len) }) == 0 { len } else { 0 }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -3516,7 +3960,6 @@ union __SlateRecord_restart_block_h_29 {
     poll: __SlateRecord_restart_block_h_50,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_31 {
@@ -3528,7 +3971,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3538,14 +3980,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3556,17 +3996,15 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn is_power_of_2(n: u64) -> bool {
-n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
+    n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 }
 
 // ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -3607,77 +4045,87 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_69() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_69() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -3687,9 +4135,8 @@ struct range {
     end: u64,
 }
 
-
 fn mul_u32_u32(a: u32, b: u32) -> u64 {
-(a as u64).wrapping_mul(b as u64)
+    (a as u64).wrapping_mul(b as u64)
 }
 
 // DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
@@ -3723,13 +4170,11 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3737,12 +4182,9 @@ struct llist_node {
     next: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3753,14 +4195,12 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3769,7 +4209,6 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -3777,7 +4216,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3788,7 +4226,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3796,13 +4233,11 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3810,7 +4245,6 @@ struct hlist_nulls_node {
     next: *mut hlist_nulls_node,
     pprev: *mut *mut hlist_nulls_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3821,7 +4255,6 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -3829,23 +4262,20 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3853,25 +4283,19 @@ struct seqcount {
     sequence: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3880,12 +4304,9 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3893,7 +4314,6 @@ struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3903,7 +4323,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -3912,26 +4331,21 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3941,7 +4355,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -3950,13 +4363,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3965,12 +4376,9 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3983,7 +4391,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -3992,16 +4399,13 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4011,13 +4415,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4026,20 +4428,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4049,14 +4448,12 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4067,7 +4464,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4075,7 +4471,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4087,14 +4482,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4106,7 +4499,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4115,14 +4507,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4132,14 +4522,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4149,23 +4537,20 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4173,7 +4558,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4189,7 +4573,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -4199,15 +4582,13 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4215,7 +4596,6 @@ struct rlimit {
     rlim_cur: u64,
     rlim_max: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4225,13 +4605,11 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4239,7 +4617,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4253,33 +4630,26 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4287,9 +4657,8 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4297,7 +4666,6 @@ union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4308,14 +4676,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4325,14 +4691,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4341,13 +4705,11 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4356,14 +4718,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4373,7 +4733,6 @@ struct syscall_user_dispatch {
     len: u64,
     on_dispatch: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4387,14 +4746,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4404,7 +4761,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -4412,7 +4768,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4422,22 +4777,19 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4446,7 +4798,6 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
@@ -4454,48 +4805,33 @@ struct rseq_ids {
     node_id: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4507,24 +4843,17 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4534,30 +4863,21 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct rcu_node {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4565,12 +4885,9 @@ struct mm_cid_pcpu {
     cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4589,20 +4906,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4612,24 +4926,17 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4638,16 +4945,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -4698,7 +5003,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -4711,14 +5015,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4733,7 +5035,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4765,12 +5066,9 @@ struct sched_statistics {
     nr_wakeups_affine_attempts: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4803,7 +5101,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -4812,7 +5109,6 @@ struct __SlateRecord_sched_h_791 {
     exp_hint: u8,
     need_mb: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4825,7 +5121,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4847,14 +5142,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4863,12 +5156,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -4878,19 +5168,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5009,16 +5295,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -5102,24 +5388,17 @@ struct task_struct {
     thread: thread_struct,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 // Per process flags
 // I'm a virtual CPU
@@ -5149,7 +5428,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -5164,12 +5442,9 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5177,7 +5452,6 @@ struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -5299,9 +5573,7 @@ struct rcu_gp_seq {
 // This is a simple wrapper around rcu_dereference_check().
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -5314,17 +5586,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5333,13 +5603,11 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5348,12 +5616,9 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5365,14 +5630,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5381,9 +5644,8 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -5393,12 +5655,9 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
@@ -5406,7 +5665,7 @@ struct uprobe {
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -5418,7 +5677,6 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_work {
@@ -5426,7 +5684,6 @@ struct rcu_work {
     rcu: callback_head,
     wq: *mut workqueue_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5439,14 +5696,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5470,7 +5725,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -5482,7 +5736,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5505,7 +5758,7 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
@@ -5513,12 +5766,9 @@ struct srcu_usage {
     srcu_ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5530,14 +5780,12 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5547,7 +5795,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5556,14 +5803,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5572,7 +5817,6 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct notifier_block {
@@ -5580,7 +5824,6 @@ struct notifier_block {
     next: *mut notifier_block,
     priority: i32,
 }
-
 
 // Suits me
 // Don't call further
@@ -5593,7 +5836,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -5602,14 +5844,12 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5618,14 +5858,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5635,12 +5873,9 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5658,14 +5893,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5682,12 +5915,9 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5695,12 +5925,9 @@ struct uprobes_state {
     xol_area: *mut xol_area,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5710,7 +5937,6 @@ struct percpu_counter {
     list: list_head,
     counters: *mut i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5722,7 +5948,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5731,7 +5956,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5742,14 +5966,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5758,22 +5980,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5782,20 +6000,18 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -5803,20 +6019,18 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5825,19 +6039,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5847,7 +6059,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -5855,16 +6066,14 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5873,15 +6082,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5890,17 +6097,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5909,18 +6114,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5929,14 +6132,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5946,14 +6147,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5966,13 +6165,11 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5983,19 +6180,15 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6004,7 +6197,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6015,14 +6207,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6033,7 +6223,6 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pfnmap_track_ctx {
@@ -6041,7 +6230,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6052,15 +6240,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits413U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6069,7 +6255,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -6077,20 +6262,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6098,7 +6279,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6109,25 +6289,20 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6140,11 +6315,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -6156,7 +6331,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -6177,47 +6352,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6234,7 +6402,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -6244,15 +6412,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6260,7 +6426,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -6273,14 +6438,13 @@ struct mm_struct {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits444U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6289,18 +6453,13 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_slab_h_532 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -6308,145 +6467,158 @@ struct kmem_cache {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_220() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("221: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 221b - ., 3; .popsection\n# {0}", const 221 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_220() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "221: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 221b - ., 3; .popsection\n# {0}",
+                const 221i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -6459,7 +6631,7 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -6469,7 +6641,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -6498,7 +6669,6 @@ struct idr {
     idr_next: u32,
 }
 
-
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
 // Set the IDR flag and the IDR_FREE tag
@@ -6507,7 +6677,6 @@ struct idr {
 struct ida {
     xa: xarray,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6518,13 +6687,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6535,12 +6702,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -6555,30 +6721,21 @@ struct kernfs_node {
     rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6597,12 +6754,9 @@ struct kernfs_open_file {
     vm_ops: *const vm_operations_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6622,7 +6776,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -6633,7 +6786,6 @@ struct kobj_ns_type_operations {
     initial_ns: Option<unsafe extern "C" fn() -> *const ns_common>,
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6647,8 +6799,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -6667,14 +6819,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6683,7 +6833,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6696,12 +6845,9 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6716,14 +6862,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -6739,7 +6883,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits473U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -6748,9 +6891,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6762,7 +6904,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -6771,7 +6912,6 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
@@ -6779,14 +6919,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6797,13 +6935,11 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6833,14 +6969,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6859,8 +6993,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits498U2,
     links_count: u32,
     request: u32,
@@ -6878,7 +7012,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits498U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -6890,7 +7023,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6919,7 +7051,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -6933,24 +7064,20 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6965,12 +7092,9 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6978,7 +7102,6 @@ struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6994,14 +7117,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7010,23 +7131,20 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7035,14 +7153,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7055,7 +7171,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct shrink_control {
@@ -7065,7 +7180,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7080,9 +7194,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7092,14 +7205,12 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7111,21 +7222,18 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7134,19 +7242,15 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -7158,7 +7262,6 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_58 {
@@ -7166,14 +7269,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7186,13 +7287,11 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7202,14 +7301,12 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct assoc_array {
     root: *mut assoc_array_ptr,
     nr_leaves_on_tree: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7218,7 +7315,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7230,14 +7326,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7246,7 +7340,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7259,8 +7352,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -7271,42 +7364,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -7326,16 +7416,13 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
 // since nobody else can modify it.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7344,18 +7431,13 @@ struct upid {
     ns: *mut pid_namespace,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7371,19 +7453,16 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 #[repr(C)]
@@ -7393,7 +7472,6 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
@@ -7401,16 +7479,18 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -7420,12 +7500,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7434,14 +7511,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7453,7 +7528,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -7461,14 +7535,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7479,7 +7551,6 @@ struct sighand_struct {
     action: [k_sigaction; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
@@ -7487,12 +7558,9 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7506,7 +7574,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pid_h_62 {
@@ -7516,7 +7583,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -7524,22 +7590,19 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7548,21 +7611,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -7577,7 +7638,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits296U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -7627,37 +7688,35 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_395() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_395() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -7669,7 +7728,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -7677,16 +7735,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7695,15 +7751,13 @@ struct kqid {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7719,7 +7773,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -7734,7 +7787,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -7744,14 +7796,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7766,7 +7817,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -7778,11 +7828,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7805,7 +7854,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -7821,14 +7869,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7842,7 +7888,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7860,7 +7905,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -7869,7 +7913,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7881,7 +7924,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -7891,7 +7933,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7926,7 +7967,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -7947,7 +7987,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -7968,7 +8008,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -7977,7 +8017,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -7998,46 +8038,33 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
 // Update the on-disk [acm]times lazily
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8045,18 +8072,13 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8065,7 +8087,6 @@ struct qstr {
     name: *const u8,
 }
 
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8073,7 +8094,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8096,7 +8116,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
@@ -8104,14 +8123,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8133,14 +8150,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8149,14 +8164,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8165,12 +8178,9 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8178,7 +8188,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8189,21 +8198,17 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8214,36 +8219,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_416() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_416() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -8251,22 +8255,17 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -8293,40 +8292,31 @@ struct iattr {
     ia_file: *mut file,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 // non-RWF related bits - start at 16
 #[repr(C)]
@@ -8341,7 +8331,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8366,7 +8355,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -8374,7 +8362,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -8385,12 +8373,9 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
@@ -8398,7 +8383,6 @@ struct posix_acl {
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8408,8 +8392,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -8440,12 +8424,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -8456,14 +8440,12 @@ struct inode {
     i_private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8472,7 +8454,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -8480,12 +8461,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8493,7 +8471,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8504,12 +8481,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
@@ -8520,11 +8494,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8538,7 +8511,6 @@ struct file_ra_state {
     prev_pos: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -8546,14 +8518,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8564,18 +8534,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8598,15 +8563,12 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 // Multigrain timestamps
 //
@@ -8623,7 +8585,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8664,7 +8625,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8696,7 +8656,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -8731,14 +8690,12 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
     mt: maple_tree,
     next_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8748,13 +8705,11 @@ union __SlateRecord_moduleparam_h_89 {
     arr: *const kparam_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8763,7 +8718,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8787,7 +8741,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -8799,14 +8752,12 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dynamic_debug_h_55 {
     dd_key_true: static_key_true,
     dd_key_false: static_key_false,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8816,7 +8767,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8830,7 +8780,6 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
@@ -8838,12 +8787,9 @@ struct kparam_string {
     string: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8855,13 +8801,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8874,7 +8818,6 @@ struct _ddebug {
     key: __SlateRecord_dynamic_debug_h_55,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct its_array {
@@ -8882,36 +8825,25 @@ struct its_array {
     num: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8921,7 +8853,6 @@ struct mod_arch_specific {
     orc_unwind: *mut orc_entry,
     its_pages: its_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8933,19 +8864,15 @@ struct module_kobject {
     kobj_completion: *mut completion,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8958,30 +8885,21 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8990,7 +8908,6 @@ struct mod_tree_node {
     node: latch_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_108 {
@@ -8998,14 +8915,12 @@ union __SlateRecord_device_h_108 {
     show_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *mut u8) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_114 {
     store: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>,
     store_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *const u8, u64) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9016,7 +8931,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9026,7 +8940,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9088,9 +9001,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9101,7 +9013,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -9109,18 +9020,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9130,7 +9036,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9157,12 +9062,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9170,11 +9072,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9184,7 +9085,6 @@ struct device_attribute {
     __slate_anon_2: __SlateRecord_device_h_114,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_dma_parameters {
@@ -9193,14 +9093,12 @@ struct device_dma_parameters {
     segment_boundary_mask: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_property_h_397 {
     pointer: *const (),
     value: __SlateRecord_property_h_399,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9212,7 +9110,6 @@ union __SlateRecord_property_h_399 {
     str: [*const u8; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_links_info {
@@ -9222,7 +9119,6 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
@@ -9230,14 +9126,12 @@ struct dev_msi_info {
     data: *mut msi_device_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_910 {
     r#type: u32,
     value: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9247,7 +9141,6 @@ struct __SlateRecord_actypes_h_915 {
     pointer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_921 {
@@ -9255,7 +9148,6 @@ struct __SlateRecord_actypes_h_921 {
     length: u32,
     pointer: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9265,7 +9157,6 @@ struct __SlateRecord_actypes_h_927 {
     elements: *mut acpi_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_933 {
@@ -9273,7 +9164,6 @@ struct __SlateRecord_actypes_h_933 {
     actual_type: u32,
     handle: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9284,7 +9174,6 @@ struct __SlateRecord_actypes_h_939 {
     pblk_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_946 {
@@ -9293,12 +9182,9 @@ struct __SlateRecord_actypes_h_946 {
     resource_order: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9309,7 +9195,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9354,7 +9239,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -9379,7 +9263,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits495U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_handle {
@@ -9391,7 +9274,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -9400,7 +9282,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -9408,7 +9289,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9438,7 +9318,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node_ref_args {
@@ -9447,7 +9326,6 @@ struct software_node_ref_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9459,7 +9337,6 @@ struct property_entry {
     __slate_anon_4: __SlateRecord_property_h_397,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node {
@@ -9468,13 +9345,11 @@ struct software_node {
     properties: *const property_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_249 {
     __slate_bits_0: __slate_bits::__SlateBits778U0,
 }
-
 
 // Fixed by ACPI spec
 #[repr(C)]
@@ -9490,7 +9365,6 @@ union acpi_object {
     power_resource: __SlateRecord_actypes_h_946,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_hotplug_profile {
@@ -9499,7 +9373,6 @@ struct acpi_hotplug_profile {
     notify_online: Option<unsafe extern "C" fn(*mut acpi_device)>,
     __slate_bits_0: __slate_bits::__SlateBits763U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9515,13 +9388,11 @@ struct acpi_scan_handler {
     hotplug: acpi_hotplug_profile,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_281 {
     __slate_bits_0: __slate_bits::__SlateBits782U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9532,13 +9403,11 @@ struct acpi_hotplug_context {
     fixup: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_status {
     __slate_bits_0: __slate_bits::__SlateBits769U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9546,13 +9415,11 @@ struct acpi_device_flags {
     __slate_bits_0: __slate_bits::__SlateBits770U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_dir {
     entry: *mut proc_dir_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9560,12 +9427,9 @@ struct acpi_pnp_type {
     __slate_bits_0: __slate_bits::__SlateBits774U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct acpi_gpio_mapping {
-}
-
+struct acpi_gpio_mapping {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9578,19 +9442,15 @@ struct acpi_device_pnp {
     ids: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power_flags {
     __slate_bits_0: __slate_bits::__SlateBits776U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct platform_device {
-}
-
+struct platform_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9601,7 +9461,6 @@ struct acpi_device_power_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power {
@@ -9611,13 +9470,11 @@ struct acpi_device_power {
     state_for_enumeration: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf_flags {
     __slate_bits_0: __slate_bits::__SlateBits780U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9628,43 +9485,31 @@ struct acpi_device_perf_state {
     latency: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9675,14 +9520,12 @@ struct acpi_device_perf {
     states: *mut acpi_device_perf_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_user_namespace_h_26 {
     __slate_anon_0: __SlateRecord_user_namespace_h_27,
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9691,7 +9534,6 @@ struct __SlateRecord_user_namespace_h_27 {
     nr_extents: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_31 {
@@ -9699,12 +9541,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9712,14 +9551,12 @@ struct acpi_device_wakeup_flags {
     __slate_bits_0: __slate_bits::__SlateBits784U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_wakeup_context {
     func: Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>,
     dev: *mut device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9735,7 +9572,6 @@ struct acpi_device_wakeup {
     enable_count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_data {
@@ -9744,7 +9580,6 @@ struct acpi_device_data {
     of_compatible: *const acpi_object,
     subnodes: list_head,
 }
-
 
 // The maximum expected number of CSI-2 data lanes.
 //
@@ -9765,7 +9600,6 @@ struct acpi_device_software_node_port {
     remote_ep: [software_node_ref_args; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_software_nodes {
@@ -9775,7 +9609,6 @@ struct acpi_device_software_nodes {
     ports: *mut acpi_device_software_node_port,
     num_ports: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9807,12 +9640,9 @@ struct acpi_device {
     remove: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9900,7 +9730,6 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_file {
@@ -9918,7 +9747,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -9928,14 +9756,12 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9944,14 +9770,12 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_0: __SlateRecord_cgroup_defs_h_645,
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9960,12 +9784,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9974,7 +9795,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -9982,24 +9802,20 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10013,14 +9829,12 @@ struct ns_common {
     ns_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10029,12 +9843,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10050,7 +9861,6 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_h_754 {
@@ -10061,14 +9871,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10078,30 +9886,21 @@ struct uid_gid_extent {
     count: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct swap_cluster_info {
-}
-
+struct swap_cluster_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10109,18 +9908,13 @@ struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct regulator {
-}
-
+struct regulator {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10130,8 +9924,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -10147,19 +9941,17 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10168,42 +9960,29 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct irq_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_data {
-}
-
+struct msi_parent_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_parent_ops {
-}
-
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
+struct irq_domain_chip_generic {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain_chip_generic {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10213,7 +9992,6 @@ struct cgroup_file {
     notify_timer: timer_list,
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10227,7 +10005,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -10237,7 +10015,6 @@ struct cgroup_subsys_state {
     kill_finish_work: work_struct,
     rstat_flush_next: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10266,14 +10043,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i2c_h_551 {
     xfer: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
     master_xfer: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10282,14 +10057,12 @@ union __SlateRecord_i2c_h_557 {
     master_xfer_atomic: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10300,24 +10073,17 @@ struct css_rstat_cpu {
     owner: *mut cgroup_subsys_state,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct gpio_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gpio_desc {
-}
-
+struct pinctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pinctrl {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct pinctrl_state {
-}
-
+struct pinctrl_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10328,7 +10094,6 @@ struct cgroup_rstat_base_cpu {
     subtree_bstat: cgroup_base_stat,
     last_subtree_bstat: cgroup_base_stat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10341,7 +10106,6 @@ struct cgroup_freezer_state {
     freeze_start_nsec: u64,
     frozen_nsec: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10387,7 +10151,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -10396,13 +10159,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10429,7 +10191,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10467,7 +10228,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -10476,7 +10236,6 @@ struct cgroup_namespace {
     ucounts: *mut ucounts,
     root_cset: *mut css_set,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10489,18 +10248,13 @@ struct vmem_altmap {
     alloc: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_file {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_master {
-}
-
+struct drm_master {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10510,7 +10264,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10526,7 +10279,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -10544,7 +10296,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10566,7 +10317,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -10621,7 +10371,6 @@ struct fprop_local_percpu {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdi_writeback {
@@ -10633,7 +10382,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -10652,7 +10401,6 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_214 {
@@ -10660,14 +10408,12 @@ struct __SlateRecord_hdmi_h_214 {
     y: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_217 {
     x: u16,
     y: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10682,7 +10428,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -10693,7 +10439,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -10701,7 +10446,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10712,10 +10456,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -10723,14 +10467,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10740,7 +10483,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10756,13 +10498,11 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_hdmi_h_406 {
     hdmi_type1: hdr_static_metadata,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10772,7 +10512,6 @@ struct wait_page_queue {
     wait: wait_queue_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_419 {
@@ -10781,7 +10520,6 @@ struct __SlateRecord_hdmi_h_419 {
     length: u8,
     oui: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10797,12 +10535,9 @@ struct readahead_control {
     _pflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct fs_pin {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10810,13 +10545,11 @@ struct reclaim_state {
     reclaimed: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct swap_sequential_cluster {
     next: [u32; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10833,7 +10566,7 @@ struct swap_info_struct {
     nonfull_clusters: [list_head; 1],
     frag_clusters: [list_head; 1],
     pages: u32,
-    inuse_pages: __SlateRecord_types_h_197,
+    inuse_pages: __SlateRecord_types_h_195,
     global_cluster: *mut swap_sequential_cluster,
     global_cluster_lock: spinlock,
     swap_extent_root: rb_root,
@@ -10848,12 +10581,9 @@ struct swap_info_struct {
     ops: *const swap_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_connector_helper_funcs {
-}
-
+struct drm_connector_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10863,12 +10593,9 @@ struct rt_mutex_base {
     owner: *mut task_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_encoder {
-}
-
+struct drm_encoder {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10876,30 +10603,21 @@ struct rt_mutex {
     rtmutex: rt_mutex_base,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_privacy_screen {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_privacy_screen {
-}
-
+struct drm_edid {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_edid {
-}
-
+struct hdmi_codec_daifmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hdmi_codec_daifmt {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct hdmi_codec_params {
-}
-
+struct hdmi_codec_params {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10909,7 +10627,6 @@ struct property {
     value: *mut (),
     next: *mut property,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10927,7 +10644,6 @@ struct device_node {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_fwspec {
@@ -10936,14 +10652,12 @@ struct irq_fwspec {
     param: [u32; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_fwspec_info {
     flags: u64,
     affinity: *const cpumask,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10960,7 +10674,6 @@ struct irq_domain_ops {
     translate: Option<unsafe extern "C" fn(*mut irq_domain, *mut irq_fwspec, *mut u64, *mut u32) -> i32>,
     get_fwspec_info: Option<unsafe extern "C" fn(*mut irq_fwspec, *mut irq_fwspec_info) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10987,7 +10700,6 @@ struct irq_domain {
     revmap: [*mut irq_data; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_msg {
@@ -10996,7 +10708,6 @@ struct i2c_msg {
     len: u16,
     buf: *mut u8,
 }
-
 
 // Data for SMBus Messages
 // As specified in SMBus standard
@@ -11008,7 +10719,6 @@ union i2c_smbus_data {
     block: [u8; 34],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_algorithm {
@@ -11019,7 +10729,6 @@ struct i2c_algorithm {
     functionality: Option<unsafe extern "C" fn(*mut i2c_adapter) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_lock_operations {
@@ -11027,7 +10736,6 @@ struct i2c_lock_operations {
     trylock_bus: Option<unsafe extern "C" fn(*mut i2c_adapter, u32) -> i32>,
     unlock_bus: Option<unsafe extern "C" fn(*mut i2c_adapter, u32)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11047,7 +10755,6 @@ struct i2c_bus_recovery_info {
     pins_gpio: *mut pinctrl_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_adapter_quirks {
@@ -11059,7 +10766,6 @@ struct i2c_adapter_quirks {
     max_comb_2nd_msg_len: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_connector_h_1088 {
@@ -11068,7 +10774,6 @@ struct __SlateRecord_drm_connector_h_1088 {
     spd: drm_connector_hdmi_infoframe,
     hdmi: drm_connector_hdmi_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11097,7 +10802,6 @@ struct i2c_adapter {
     addrs_in_instantiation: [u64; 2],
 }
 
-
 // Adapter locking functions, exported for shared pin cases
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11106,24 +10810,17 @@ struct ww_mutex {
     ctx: *mut ww_acquire_ctx,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_atomic_commit {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_atomic_commit {
-}
-
+struct drm_crtc_commit {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_crtc_commit {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_writeback_job {
-}
-
+struct drm_writeback_job {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11134,7 +10831,6 @@ struct ww_acquire_ctx {
     wounded: u16,
     is_wait_die: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11147,14 +10843,12 @@ struct drm_modeset_acquire_ctx {
     interruptible: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_modeset_lock {
     mutex: ww_mutex,
     head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11166,7 +10860,6 @@ struct drm_mode_object {
     free_cb: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_object_properties {
@@ -11175,7 +10868,6 @@ struct drm_object_properties {
     values: [u64; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_any_infoframe {
@@ -11183,7 +10875,6 @@ struct hdmi_any_infoframe {
     version: u8,
     length: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11210,7 +10901,6 @@ struct hdmi_avi_infoframe {
     right_bar: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_drm_infoframe {
@@ -11227,14 +10917,12 @@ struct hdmi_drm_infoframe {
     max_fall: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_connector_h_2062 {
     lock: mutex,
     audio: drm_connector_hdmi_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11246,7 +10934,6 @@ struct hdmi_spd_infoframe {
     product: [u8; 16],
     sdi: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11264,12 +10951,9 @@ struct hdmi_audio_infoframe {
     downmix_inhibit: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_format_info {
-}
-
+struct drm_format_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11283,12 +10967,9 @@ struct hdmi_vendor_infoframe {
     s3d_ext_data: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_framebuffer {
-}
-
+struct drm_framebuffer {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11300,48 +10981,33 @@ struct hdr_static_metadata {
     min_cll: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_mode_config_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_mode_config_helper_funcs {
-}
-
+struct drm_driver {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_driver {
-}
-
+struct drm_minor {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_minor {
-}
-
+struct drm_vblank_crtc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vblank_crtc {
-}
-
+struct drm_vma_offset_manager {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vma_offset_manager {
-}
-
+struct drm_vram_mm {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vram_mm {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_fb_helper {
-}
-
+struct drm_fb_helper {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11351,7 +11017,6 @@ struct __SlateRecord_drm_device_h_113 {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdr_sink_metadata {
@@ -11359,14 +11024,12 @@ struct hdr_sink_metadata {
     __slate_anon_1: __SlateRecord_hdmi_h_406,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union hdmi_vendor_any_infoframe {
     any: __SlateRecord_hdmi_h_419,
     hdmi: hdmi_vendor_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11378,7 +11041,6 @@ union hdmi_infoframe {
     audio: hdmi_audio_infoframe,
     drm: hdmi_drm_infoframe,
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -11403,41 +11065,15 @@ struct pid_namespace {
     work: work_struct,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dma_fence {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dma_fence {
-}
+struct drm_colorop {}
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_colorop {
-}
-
-
-// When adding a new stereo mode don't forget to adjust DRM_MODE_FLAGS_3D_MAX
-// (define not exposed to user space).
-// Aspect ratio flag bitmask (4 bits 22:19)
 // Link Status options
-// DRM_MODE_ROTATE_<degrees>
-//
-// Signals that a drm plane is been rotated <degrees> degrees in counter
-// clockwise direction.
-//
-// This define is provided as a convenience, looking up the property id
-// using the name->prop id lookup is the preferred method.
-// DRM_MODE_ROTATE_MASK
-//
-// Bitmask used to look for drm plane rotations.
-// DRM_MODE_REFLECT_<axis>
-//
-// Signals that the contents of a drm plane is reflected along the <axis> axis,
-// in the same way as mirroring.
-// See kerneldoc chapter "Plane Composition Properties" for more details.
-//
-// This define is provided as a convenience, looking up the property id
-// using the name->prop id lookup is the preferred method.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_modeinfo {
@@ -11458,12 +11094,9 @@ struct drm_mode_modeinfo {
     name: [u8; 32],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_plane_helper_funcs {
-}
-
+struct drm_plane_helper_funcs {}
 
 // extended-types: rather than continue to consume a bit per type,
 // grab a chunk of the bits to use as integer type id.
@@ -11481,7 +11114,6 @@ struct drm_mode_fb_cmd2 {
     modifier: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_property {
@@ -11495,7 +11127,6 @@ struct drm_property {
     enum_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_property_blob {
@@ -11507,24 +11138,17 @@ struct drm_property_blob {
     data: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_self_refresh_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_self_refresh_data {
-}
-
+struct drm_pending_vblank_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_pending_vblank_event {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_crtc_helper_funcs {
-}
-
+struct drm_crtc_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11532,7 +11156,6 @@ struct drm_scrambling {
     supported: bool,
     low_rates: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11542,14 +11165,12 @@ struct drm_scdc {
     scrambling: drm_scrambling,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_print_h_181 {
     series: u32,
     counter: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11565,7 +11186,6 @@ struct drm_hdmi_dsc_cap {
     total_chunk_kbytes: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_hdmi_info {
@@ -11578,7 +11198,6 @@ struct drm_hdmi_info {
     dsc_cap: drm_hdmi_dsc_cap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_monitor_range_info {
@@ -11586,12 +11205,9 @@ struct drm_monitor_range_info {
     max_vfreq: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_modes_c_1812 {
-}
-
+struct __SlateRecord_drm_modes_c_1812 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11600,60 +11216,136 @@ struct drm_luminance_range_info {
     max_luminance: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_drm_modes_c_2337 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_modes_c_2337 {
-}
-
+struct __SlateRecord_drm_modes_c_2345 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_modes_c_2345 {
-}
-
+struct __SlateRecord_drm_modes_c_2345_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_modes_c_2345_2 {
-}
-
+struct __SlateRecord_drm_modes_c_2534 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_modes_c_2534 {
-}
-
+struct __SlateRecord_drm_modes_c_2645 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_modes_c_2645 {
-}
-
+struct __SlateRecord_drm_modes_c_2645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_modes_c_2645_2 {
-}
-
+struct __SlateRecord_drm_modes_c_2686 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_modes_c_2686 {
-}
+struct __SlateRecord_drm_modes_c_2686_2 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_drm_modes_c_2686_2 {
-}
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
 
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const HDMI_PICTURE_ASPECT_NONE: u32 = 0;
+
+const HDMI_PICTURE_ASPECT_4_3: u32 = 1;
+
+const HDMI_PICTURE_ASPECT_16_9: u32 = 2;
+
+const HDMI_PICTURE_ASPECT_64_27: u32 = 3;
+
+const HDMI_PICTURE_ASPECT_256_135: u32 = 4;
+
+const DRM_FORCE_UNSPECIFIED: u32 = 0;
+
+const DRM_FORCE_OFF: u32 = 1;
+
+const DRM_FORCE_ON: u32 = 2;
+
+const DRM_FORCE_ON_DIGITAL: u32 = 3;
+
+const DRM_MODE_TV_MODE_NTSC: u32 = 0;
+
+const DRM_MODE_TV_MODE_NTSC_443: u32 = 1;
+
+const DRM_MODE_TV_MODE_NTSC_J: u32 = 2;
+
+const DRM_MODE_TV_MODE_PAL: u32 = 3;
+
+const DRM_MODE_TV_MODE_PAL_M: u32 = 4;
+
+const DRM_MODE_TV_MODE_PAL_N: u32 = 5;
+
+const DRM_MODE_TV_MODE_SECAM: u32 = 6;
+
+const DRM_MODE_TV_MODE_MONOCHROME: u32 = 7;
+
+const DRM_MODE_PANEL_ORIENTATION_UNKNOWN: i32 = -1;
+
+const DRM_MODE_PANEL_ORIENTATION_NORMAL: i32 = 0;
+
+const DRM_MODE_PANEL_ORIENTATION_BOTTOM_UP: i32 = 1;
+
+const DRM_MODE_PANEL_ORIENTATION_LEFT_UP: i32 = 2;
+
+const DRM_MODE_PANEL_ORIENTATION_RIGHT_UP: i32 = 3;
+
+const MODE_OK: i32 = 0;
+
+const MODE_H_ILLEGAL: i32 = 3;
+
+const MODE_V_ILLEGAL: i32 = 4;
+
+const MODE_VIRTUAL_X: i32 = 11;
+
+const MODE_VIRTUAL_Y: i32 = 12;
+
+const MODE_CLOCK_LOW: i32 = 16;
+
+const MODE_NO_420: i32 = 36;
+
+const MODE_STALE: i32 = -3;
+
+const MODE_BAD: i32 = -2;
+
+const DRM_UT_KMS: u32 = 2;
+
+const DRM_MODE_ANALOG_NTSC: u32 = 0;
+
+const DRM_MODE_ANALOG_PAL: u32 = 1;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -11797,30 +11489,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits107U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits126U0 {
@@ -11933,18 +11604,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits106U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits413U0 {
@@ -12103,6 +11765,102 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits107U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits106U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_amd_vsdb_info {
@@ -12112,7 +11870,6 @@ struct drm_amd_vsdb_info {
     luminance_range1: drm_luminance_range_info,
     luminance_range2: drm_luminance_range_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12151,7 +11908,6 @@ struct drm_display_info {
     panel_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_tv_margins {
@@ -12160,7 +11916,6 @@ struct drm_connector_tv_margins {
     right: u32,
     top: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12178,14 +11933,12 @@ struct drm_tv_connector_state {
     hue: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_infoframe {
     data: hdmi_infoframe,
     set: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12197,7 +11950,6 @@ struct drm_connector_hdmi_state {
     output_format: u32,
     tmds_char_rate: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12225,7 +11977,6 @@ struct drm_connector_state {
     hdmi: drm_connector_hdmi_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_audio_funcs {
@@ -12235,7 +11986,6 @@ struct drm_connector_hdmi_audio_funcs {
     mute_stream: Option<unsafe extern "C" fn(*mut drm_connector, bool, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_cec_funcs {
@@ -12243,14 +11993,12 @@ struct drm_connector_cec_funcs {
     phys_addr_set: Option<unsafe extern "C" fn(*mut drm_connector, u16)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_infoframe_funcs {
     clear_infoframe: Option<unsafe extern "C" fn(*mut drm_connector) -> i32>,
     write_infoframe: Option<unsafe extern "C" fn(*mut drm_connector, *const u8, u64) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12263,7 +12011,6 @@ struct drm_connector_hdmi_funcs {
     hdr_drm: drm_connector_infoframe_funcs,
     spd: drm_connector_infoframe_funcs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12287,7 +12034,6 @@ struct drm_connector_funcs {
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_connector, *mut dentry)>,
     color_format: Option<unsafe extern "C" fn(*const drm_connector_state) -> u32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12313,7 +12059,6 @@ struct drm_cmdline_mode {
     tv_mode_specified: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_audio {
@@ -12326,7 +12071,6 @@ struct drm_connector_hdmi_audio {
     dai_port: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi {
@@ -12337,7 +12081,6 @@ struct drm_connector_hdmi {
     infoframes: __SlateRecord_drm_connector_h_2062,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_cec {
@@ -12345,7 +12088,6 @@ struct drm_connector_cec {
     funcs: *const drm_connector_cec_funcs,
     data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12424,7 +12166,6 @@ struct drm_connector {
     cec: drm_connector_cec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_tile_group {
@@ -12434,11 +12175,6 @@ struct drm_tile_group {
     group_data: [u8; 9],
 }
 
-
-// halve V values for interlacing
-// adjust timings for stereo modes
-// don't adjust doublescan
-// don't adjust doublescan
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_display_mode {
@@ -12478,6 +12214,44 @@ struct drm_display_mode {
     picture_aspect_ratio: u32,
 }
 
+impl drm_display_mode {
+    const ZERO: Self = Self {
+        clock: 0i32,
+        hdisplay: 0u16,
+        hsync_start: 0u16,
+        hsync_end: 0u16,
+        htotal: 0u16,
+        hskew: 0u16,
+        vdisplay: 0u16,
+        vsync_start: 0u16,
+        vsync_end: 0u16,
+        vtotal: 0u16,
+        vscan: 0u16,
+        flags: 0u32,
+        crtc_clock: 0i32,
+        crtc_hdisplay: 0u16,
+        crtc_hblank_start: 0u16,
+        crtc_hblank_end: 0u16,
+        crtc_hsync_start: 0u16,
+        crtc_hsync_end: 0u16,
+        crtc_htotal: 0u16,
+        crtc_hskew: 0u16,
+        crtc_vdisplay: 0u16,
+        crtc_vblank_start: 0u16,
+        crtc_vblank_end: 0u16,
+        crtc_vsync_start: 0u16,
+        crtc_vsync_end: 0u16,
+        crtc_vtotal: 0u16,
+        width_mm: 0u16,
+        height_mm: 0u16,
+        r#type: 0u8,
+        expose_to_userspace: false,
+        head: list_head::ZERO,
+        name: [0u8; 32],
+        status: 0i32,
+        picture_aspect_ratio: 0u32,
+    };
+}
 
 // DRM_MODE_FMT - printf string for &struct drm_display_mode
 // DRM_MODE_ARG - printf arguments for &struct drm_display_mode
@@ -12485,341 +12259,342 @@ struct drm_display_mode {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_set_crtcinfo")]
 extern "C" fn drm_mode_set_crtcinfo(p: *mut drm_display_mode, adjust_flags: i32) {
-if p.is_null() {
-return;
-}
-unsafe {
-(*p).crtc_clock = (*p).clock;
-}
-unsafe {
-(*p).crtc_hdisplay = (*p).hdisplay;
-}
-unsafe {
-(*p).crtc_hsync_start = (*p).hsync_start;
-}
-unsafe {
-(*p).crtc_hsync_end = (*p).hsync_end;
-}
-unsafe {
-(*p).crtc_htotal = (*p).htotal;
-}
-unsafe {
-(*p).crtc_hskew = (*p).hskew;
-}
-unsafe {
-(*p).crtc_vdisplay = (*p).vdisplay;
-}
-unsafe {
-(*p).crtc_vsync_start = (*p).vsync_start;
-}
-unsafe {
-(*p).crtc_vsync_end = (*p).vsync_end;
-}
-unsafe {
-(*p).crtc_vtotal = (*p).vtotal;
-}
-if (unsafe { (*p).flags }) & 16u32 != 0 {
-if adjust_flags & 1i32 != 0 {
-unsafe {
-(*p).crtc_vdisplay = (((*p).crtc_vdisplay as i32) / 2) as u16;
-}
-unsafe {
-(*p).crtc_vsync_start = (((*p).crtc_vsync_start as i32) / 2) as u16;
-}
-unsafe {
-(*p).crtc_vsync_end = (((*p).crtc_vsync_end as i32) / 2) as u16;
-}
-unsafe {
-(*p).crtc_vtotal = (((*p).crtc_vtotal as i32) / 2) as u16;
-}
-}
-}
-if adjust_flags & 4i32 == 0 {
-if (unsafe { (*p).flags }) & 32u32 != 0 {
-unsafe {
-(*p).crtc_vdisplay = ((*p).crtc_vdisplay as i32).wrapping_mul(2) as u16;
-}
-unsafe {
-(*p).crtc_vsync_start = ((*p).crtc_vsync_start as i32).wrapping_mul(2) as u16;
-}
-unsafe {
-(*p).crtc_vsync_end = ((*p).crtc_vsync_end as i32).wrapping_mul(2) as u16;
-}
-unsafe {
-(*p).crtc_vtotal = ((*p).crtc_vtotal as i32).wrapping_mul(2) as u16;
-}
-}
-}
-if adjust_flags & 8i32 == 0 {
-if ((unsafe { (*p).vscan }) as i32) > 1 {
-unsafe {
-(*p).crtc_vdisplay = ((*p).crtc_vdisplay as i32).wrapping_mul((*p).vscan as i32) as u16;
-}
-unsafe {
-(*p).crtc_vsync_start = ((*p).crtc_vsync_start as i32).wrapping_mul((*p).vscan as i32) as u16;
-}
-unsafe {
-(*p).crtc_vsync_end = ((*p).crtc_vsync_end as i32).wrapping_mul((*p).vscan as i32) as u16;
-}
-unsafe {
-(*p).crtc_vtotal = ((*p).crtc_vtotal as i32).wrapping_mul((*p).vscan as i32) as u16;
-}
-}
-}
-if adjust_flags & 2i32 != 0 {
-let layout: u32 = (unsafe { (*p).flags }) & 507904u32;
-match layout {
-16384 => {
-let __v37: i32 = unsafe { (*p).crtc_clock };
-unsafe {
-(*p).crtc_clock = __v37.wrapping_mul(2);
-}
-unsafe {
-(*p).crtc_vdisplay = ((*p).crtc_vdisplay as i32).wrapping_add((*p).crtc_vtotal as i32) as u16;
-}
-unsafe {
-(*p).crtc_vsync_start = ((*p).crtc_vsync_start as i32).wrapping_add((*p).crtc_vtotal as i32) as u16;
-}
-unsafe {
-(*p).crtc_vsync_end = ((*p).crtc_vsync_end as i32).wrapping_add((*p).crtc_vtotal as i32) as u16;
-}
-unsafe {
-(*p).crtc_vtotal = ((*p).crtc_vtotal as i32).wrapping_add((*p).crtc_vtotal as i32) as u16;
-}
-}
-_ => {
-}
-}
-}
-let mut __v52: i32;
-let __UNIQUE_ID_x__669: u16 = unsafe { (*p).crtc_vsync_start };
-let __UNIQUE_ID_y__670: u16 = unsafe { (*p).crtc_vdisplay };
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__669, __UNIQUE_ID_y__670) == 0 {
-unsafe { __compiletime_assert_671() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v52 = if (__UNIQUE_ID_x__669 as i32) < (__UNIQUE_ID_y__670 as i32) { __UNIQUE_ID_x__669 as i32 } else { __UNIQUE_ID_y__670 as i32 };
-unsafe {
-(*p).crtc_vblank_start = __v52 as u16;
-}
-let mut __v54: i32;
-let __UNIQUE_ID_x__672: u16 = unsafe { (*p).crtc_vsync_end };
-let __UNIQUE_ID_y__673: u16 = unsafe { (*p).crtc_vtotal };
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__672, __UNIQUE_ID_y__673) == 0 {
-unsafe { __compiletime_assert_674() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v54 = if (__UNIQUE_ID_x__672 as i32) > (__UNIQUE_ID_y__673 as i32) { __UNIQUE_ID_x__672 as i32 } else { __UNIQUE_ID_y__673 as i32 };
-unsafe {
-(*p).crtc_vblank_end = __v54 as u16;
-}
-let mut __v56: i32;
-let __UNIQUE_ID_x__675: u16 = unsafe { (*p).crtc_hsync_start };
-let __UNIQUE_ID_y__676: u16 = unsafe { (*p).crtc_hdisplay };
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__675, __UNIQUE_ID_y__676) == 0 {
-unsafe { __compiletime_assert_677() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v56 = if (__UNIQUE_ID_x__675 as i32) < (__UNIQUE_ID_y__676 as i32) { __UNIQUE_ID_x__675 as i32 } else { __UNIQUE_ID_y__676 as i32 };
-unsafe {
-(*p).crtc_hblank_start = __v56 as u16;
-}
-let mut __v58: i32;
-let __UNIQUE_ID_x__678: u16 = unsafe { (*p).crtc_hsync_end };
-let __UNIQUE_ID_y__679: u16 = unsafe { (*p).crtc_htotal };
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__678, __UNIQUE_ID_y__679) == 0 {
-unsafe { __compiletime_assert_680() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v58 = if (__UNIQUE_ID_x__678 as i32) > (__UNIQUE_ID_y__679 as i32) { __UNIQUE_ID_x__678 as i32 } else { __UNIQUE_ID_y__679 as i32 };
-unsafe {
-(*p).crtc_hblank_end = __v58 as u16;
-}
+    if ::slate_support::opaque_is_null(p) {
+        return;
+    }
+    unsafe {
+        (*p).crtc_clock = (*p).clock;
+        (*p).crtc_hdisplay = (*p).hdisplay;
+        (*p).crtc_hsync_start = (*p).hsync_start;
+        (*p).crtc_hsync_end = (*p).hsync_end;
+        (*p).crtc_htotal = (*p).htotal;
+        (*p).crtc_hskew = (*p).hskew;
+        (*p).crtc_vdisplay = (*p).vdisplay;
+        (*p).crtc_vsync_start = (*p).vsync_start;
+        (*p).crtc_vsync_end = (*p).vsync_end;
+        (*p).crtc_vtotal = (*p).vtotal;
+    }
+    if (unsafe { (*p).flags }) & (DRM_MODE_FLAG_INTERLACE as u32) != 0 {
+        if adjust_flags & CRTC_INTERLACE_HALVE_V != 0 {
+            unsafe {
+                (*p).crtc_vdisplay = (((*p).crtc_vdisplay as i32) / 2) as u16;
+                (*p).crtc_vsync_start = (((*p).crtc_vsync_start as i32) / 2) as u16;
+                (*p).crtc_vsync_end = (((*p).crtc_vsync_end as i32) / 2) as u16;
+                (*p).crtc_vtotal = (((*p).crtc_vtotal as i32) / 2) as u16;
+            }
+        }
+    }
+    if adjust_flags & CRTC_NO_DBLSCAN == 0 {
+        if (unsafe { (*p).flags }) & (DRM_MODE_FLAG_DBLSCAN as u32) != 0 {
+            unsafe {
+                (*p).crtc_vdisplay = ((*p).crtc_vdisplay as i32).wrapping_mul(2) as u16;
+                (*p).crtc_vsync_start = ((*p).crtc_vsync_start as i32).wrapping_mul(2)
+                    as u16;
+                (*p).crtc_vsync_end = ((*p).crtc_vsync_end as i32).wrapping_mul(2)
+                    as u16;
+                (*p).crtc_vtotal = ((*p).crtc_vtotal as i32).wrapping_mul(2) as u16;
+            }
+        }
+    }
+    if adjust_flags & CRTC_NO_VSCAN == 0 {
+        if (unsafe { (*p).vscan as i32 }) > 1 {
+            unsafe {
+                (*p).crtc_vdisplay = ((*p).crtc_vdisplay as i32)
+                    .wrapping_mul((*p).vscan as i32) as u16;
+                (*p).crtc_vsync_start = ((*p).crtc_vsync_start as i32)
+                    .wrapping_mul((*p).vscan as i32) as u16;
+                (*p).crtc_vsync_end = ((*p).crtc_vsync_end as i32)
+                    .wrapping_mul((*p).vscan as i32) as u16;
+                (*p).crtc_vtotal = ((*p).crtc_vtotal as i32)
+                    .wrapping_mul((*p).vscan as i32) as u16;
+            }
+        }
+    }
+    if adjust_flags & CRTC_STEREO_DOUBLE != 0 {
+        let layout: u32 = (unsafe { (*p).flags }) & (DRM_MODE_FLAG_3D_MASK as u32);
+        match layout {
+            16384 => {
+                unsafe {
+                    (*p).crtc_clock = (*p).crtc_clock.wrapping_mul(2);
+                    (*p).crtc_vdisplay = ((*p).crtc_vdisplay as i32)
+                        .wrapping_add((*p).crtc_vtotal as i32) as u16;
+                    (*p).crtc_vsync_start = ((*p).crtc_vsync_start as i32)
+                        .wrapping_add((*p).crtc_vtotal as i32) as u16;
+                    (*p).crtc_vsync_end = ((*p).crtc_vsync_end as i32)
+                        .wrapping_add((*p).crtc_vtotal as i32) as u16;
+                    (*p).crtc_vtotal = ((*p).crtc_vtotal as i32)
+                        .wrapping_add((*p).crtc_vtotal as i32) as u16;
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut __v1: i32;
+    let __UNIQUE_ID_x__669: u16 = unsafe { (*p).crtc_vsync_start };
+    let __UNIQUE_ID_y__670: u16 = unsafe { (*p).crtc_vdisplay };
+    if __types_ok__4!(__UNIQUE_ID_x__669, __UNIQUE_ID_y__670) == 0 {
+        unsafe { __compiletime_assert_671() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = if (__UNIQUE_ID_x__669 as i32) < (__UNIQUE_ID_y__670 as i32) {
+        __UNIQUE_ID_x__669 as i32
+    } else {
+        __UNIQUE_ID_y__670 as i32
+    };
+    unsafe {
+        (*p).crtc_vblank_start = __v1 as u16;
+    }
+    let mut __v2: i32;
+    let __UNIQUE_ID_x__672: u16 = unsafe { (*p).crtc_vsync_end };
+    let __UNIQUE_ID_y__673: u16 = unsafe { (*p).crtc_vtotal };
+    if __types_ok__4!(__UNIQUE_ID_x__672, __UNIQUE_ID_y__673) == 0 {
+        unsafe { __compiletime_assert_674() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v2 = if (__UNIQUE_ID_x__672 as i32) > (__UNIQUE_ID_y__673 as i32) {
+        __UNIQUE_ID_x__672 as i32
+    } else {
+        __UNIQUE_ID_y__673 as i32
+    };
+    unsafe {
+        (*p).crtc_vblank_end = __v2 as u16;
+    }
+    let mut __v3: i32;
+    let __UNIQUE_ID_x__675: u16 = unsafe { (*p).crtc_hsync_start };
+    let __UNIQUE_ID_y__676: u16 = unsafe { (*p).crtc_hdisplay };
+    if __types_ok__4!(__UNIQUE_ID_x__675, __UNIQUE_ID_y__676) == 0 {
+        unsafe { __compiletime_assert_677() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v3 = if (__UNIQUE_ID_x__675 as i32) < (__UNIQUE_ID_y__676 as i32) {
+        __UNIQUE_ID_x__675 as i32
+    } else {
+        __UNIQUE_ID_y__676 as i32
+    };
+    unsafe {
+        (*p).crtc_hblank_start = __v3 as u16;
+    }
+    let mut __v4: i32;
+    let __UNIQUE_ID_x__678: u16 = unsafe { (*p).crtc_hsync_end };
+    let __UNIQUE_ID_y__679: u16 = unsafe { (*p).crtc_htotal };
+    if __types_ok__4!(__UNIQUE_ID_x__678, __UNIQUE_ID_y__679) == 0 {
+        unsafe { __compiletime_assert_680() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v4 = if (__UNIQUE_ID_x__678 as i32) > (__UNIQUE_ID_y__679 as i32) {
+        __UNIQUE_ID_x__678 as i32
+    } else {
+        __UNIQUE_ID_y__679 as i32
+    };
+    unsafe {
+        (*p).crtc_hblank_end = __v4 as u16;
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_parse_command_line_for_connector")]
-extern "C" fn drm_mode_parse_command_line_for_connector(mode_option: *const u8, connector: *const drm_connector, mode: *mut drm_cmdline_mode) -> bool {
-let mut freestanding: bool = false;
-let mut parse_extras: bool = false;
-let mut bpp_off: u32 = 0;
-let mut refresh_off: u32 = 0;
-let mut options_off: u32 = 0;
-let mut mode_end: u32 = 0;
-let mut bpp_ptr: *const u8 = core::ptr::null::<u8>();
-let mut refresh_ptr: *const u8 = core::ptr::null::<u8>();
-let mut extra_ptr: *const u8 = core::ptr::null::<u8>();
-let mut options_ptr: *const u8 = core::ptr::null::<u8>();
-let mut bpp_end_ptr: *mut u8 = core::ptr::null_mut::<u8>();
-let mut refresh_end_ptr: *mut u8 = core::ptr::null_mut::<u8>();
-let mut len: i32 = 0;
-let mut ret: i32 = 0;
-unsafe { memset(mode as *mut (), 0i32, core::mem::size_of::<drm_cmdline_mode>() as u64) };
-unsafe {
-(*mode).panel_orientation = -1;
-}
-if mode_option.is_null() {
-return false;
-}
-let name: *const u8 = mode_option;
-// Locate the start of named options
-options_ptr = (unsafe { strchr(name, 44i32) }) as *const u8;
-if !options_ptr.is_null() {
-options_off = ((unsafe { options_ptr.offset_from(name as *const u8) }) as i64) as u32;
-} else {
-options_off = (unsafe { strlen(name) }) as u32;
-}
-// Try to locate the bpp and refresh specifiers, if any
-bpp_ptr = (unsafe { strnchr(name, options_off as u64, 45i32) }) as *const u8;
-loop {
-let __v0: bool = !bpp_ptr.is_null() && isdigit((unsafe { *bpp_ptr.wrapping_offset(1 as isize) }) as i32) == 0;
-if !__v0 {
-break;
-}
-bpp_ptr = (unsafe { strnchr(bpp_ptr.wrapping_offset(1 as isize), options_off as u64, 45i32) }) as *const u8;
-}
-if !bpp_ptr.is_null() {
-bpp_off = ((unsafe { bpp_ptr.offset_from(name as *const u8) }) as i64) as u32;
-}
-refresh_ptr = (unsafe { strnchr(name, options_off as u64, 64i32) }) as *const u8;
-if !refresh_ptr.is_null() {
-refresh_off = ((unsafe { refresh_ptr.offset_from(name as *const u8) }) as i64) as u32;
-}
-// Locate the end of the name / resolution, and parse it
-if !bpp_ptr.is_null() {
-mode_end = bpp_off;
-} else {
-if !refresh_ptr.is_null() {
-mode_end = refresh_off;
-} else {
-if !options_ptr.is_null() {
-mode_end = options_off;
-parse_extras = true;
-} else {
-mode_end = (unsafe { strlen(name) }) as u32;
-parse_extras = true;
-}
-}
-}
-if mode_end == 0 {
-return false;
-}
-ret = drm_mode_parse_cmdline_named_mode(name, mode_end, mode);
-if ret < 0 {
-return false;
-}
-// Having a mode that starts by a letter (and thus is named) and
-// an at-sign (used to specify a refresh rate) is disallowed.
-if ret != 0 && !refresh_ptr.is_null() {
-return false;
-}
-// No named mode? Check for a normal mode argument, e.g. 1024x768
-let __v2: bool = !unsafe { (*mode).specified } && isdigit((unsafe { *name.wrapping_offset(0 as isize) }) as i32) != 0;
-if __v2 {
-ret = drm_mode_parse_cmdline_res_mode(name, mode_end, parse_extras, connector, mode);
-if ret != 0 {
-return false;
-}
-unsafe {
-(*mode).specified = true;
-}
-}
-// No mode? Check for freestanding extras and/or options
-if !unsafe { (*mode).specified } {
-let len: u32 = (unsafe { strlen(mode_option) }) as u32;
-if !bpp_ptr.is_null() || !refresh_ptr.is_null() {
-return false;
-}
-// syntax error
-if len == 1 || len >= 2 && ((unsafe { *mode_option.wrapping_offset(1 as isize) }) as i32) == 44 {
-extra_ptr = mode_option;
-} else {
-options_ptr = mode_option.wrapping_offset(-(1 as isize));
-}
-freestanding = true;
-}
-if !bpp_ptr.is_null() {
-ret = drm_mode_parse_cmdline_bpp(bpp_ptr, core::ptr::addr_of_mut!(bpp_end_ptr), mode);
-if ret != 0 {
-return false;
-}
-unsafe {
-(*mode).bpp_specified = true;
-}
-}
-if !refresh_ptr.is_null() {
-ret = drm_mode_parse_cmdline_refresh(refresh_ptr, core::ptr::addr_of_mut!(refresh_end_ptr), mode);
-if ret != 0 {
-return false;
-}
-unsafe {
-(*mode).refresh_specified = true;
-}
-}
-// Locate the end of the bpp / refresh, and parse the extras
-// if relevant
-if !bpp_ptr.is_null() && !refresh_ptr.is_null() {
-let mut __v3: *mut u8;
-let __UNIQUE_ID_x__699: *mut u8 = bpp_end_ptr;
-let __UNIQUE_ID_y__700: *mut u8 = refresh_end_ptr;
-loop {
-if __types_ok__7!(__UNIQUE_ID_x__699, __UNIQUE_ID_y__700) == 0 {
-unsafe { __compiletime_assert_701() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = if __UNIQUE_ID_x__699 > __UNIQUE_ID_y__700 { __UNIQUE_ID_x__699 } else { __UNIQUE_ID_y__700 };
-extra_ptr = __v3 as *const u8;
-} else {
-if !bpp_ptr.is_null() {
-extra_ptr = bpp_end_ptr as *const u8;
-} else {
-if !refresh_ptr.is_null() {
-extra_ptr = refresh_end_ptr as *const u8;
-}
-}
-}
-if !extra_ptr.is_null() {
-if !options_ptr.is_null() {
-len = ((unsafe { options_ptr.offset_from(extra_ptr as *const u8) }) as i64) as i32;
-} else {
-len = (unsafe { strlen(extra_ptr) }) as i32;
-}
-ret = drm_mode_parse_cmdline_extra(extra_ptr, len, freestanding, connector, mode);
-if ret != 0 {
-return false;
-}
-}
-if !options_ptr.is_null() {
-ret = drm_mode_parse_cmdline_options(options_ptr.wrapping_offset(1 as isize), freestanding, connector, mode);
-if ret != 0 {
-return false;
-}
-}
-true
+extern "C" fn drm_mode_parse_command_line_for_connector(
+    mode_option: *const u8,
+    connector: *const drm_connector,
+    mode: *mut drm_cmdline_mode,
+) -> bool {
+    let mut name: *const u8 = core::ptr::null();
+    let mut freestanding: bool = false;
+    let mut parse_extras: bool = false;
+    let mut bpp_off: u32 = 0;
+    let mut refresh_off: u32 = 0;
+    let mut options_off: u32 = 0;
+    let mut mode_end: u32 = 0;
+    let mut bpp_ptr: *const u8 = core::ptr::null::<u8>();
+    let mut refresh_ptr: *const u8 = core::ptr::null::<u8>();
+    let mut extra_ptr: *const u8 = core::ptr::null::<u8>();
+    let mut options_ptr: *const u8 = core::ptr::null::<u8>();
+    let mut bpp_end_ptr: *mut u8 = core::ptr::null_mut::<u8>();
+    let mut refresh_end_ptr: *mut u8 = core::ptr::null_mut::<u8>();
+    let mut len: i32 = 0;
+    let mut ret: i32 = 0;
+    unsafe {
+        memset(mode as *mut (), 0i32, core::mem::size_of::<drm_cmdline_mode>() as u64)
+    };
+    unsafe {
+        (*mode).panel_orientation = DRM_MODE_PANEL_ORIENTATION_UNKNOWN;
+    }
+    if ::slate_support::opaque_is_null(mode_option) {
+        return false;
+    }
+    name = mode_option;
+    // Locate the start of named options
+    options_ptr = unsafe { strchr(name, b',' as i32) as *const u8 };
+    if !::slate_support::opaque_is_null(options_ptr) {
+        options_off = unsafe {
+            (options_ptr.offset_from(name as *const u8) as i64) as u32
+        };
+    } else {
+        options_off = unsafe { strlen(name) as u32 };
+    }
+    // Try to locate the bpp and refresh specifiers, if any
+    bpp_ptr = unsafe { strnchr(name, options_off as u64, b'-' as i32) as *const u8 };
+    while !::slate_support::opaque_is_null(bpp_ptr)
+        && isdigit(unsafe { *bpp_ptr.wrapping_offset(1 as isize) as i32 }) == 0 {
+        bpp_ptr = unsafe {
+            strnchr(bpp_ptr.wrapping_offset(1 as isize), options_off as u64, b'-' as i32)
+                as *const u8
+        };
+    }
+    if !::slate_support::opaque_is_null(bpp_ptr) {
+        bpp_off = unsafe { (bpp_ptr.offset_from(name as *const u8) as i64) as u32 };
+    }
+    refresh_ptr = unsafe { strnchr(name, options_off as u64, b'@' as i32) as *const u8 };
+    if !::slate_support::opaque_is_null(refresh_ptr) {
+        refresh_off = unsafe {
+            (refresh_ptr.offset_from(name as *const u8) as i64) as u32
+        };
+    }
+    // Locate the end of the name / resolution, and parse it
+    if !::slate_support::opaque_is_null(bpp_ptr) {
+        mode_end = bpp_off;
+    } else {
+        if !::slate_support::opaque_is_null(refresh_ptr) {
+            mode_end = refresh_off;
+        } else {
+            if !::slate_support::opaque_is_null(options_ptr) {
+                mode_end = options_off;
+                parse_extras = true;
+            } else {
+                mode_end = unsafe { strlen(name) as u32 };
+                parse_extras = true;
+            }
+        }
+    }
+    if mode_end == 0 {
+        return false;
+    }
+    ret = drm_mode_parse_cmdline_named_mode(name, mode_end, mode);
+    if ret < 0 {
+        return false;
+    }
+    // Having a mode that starts by a letter (and thus is named) and
+    // an at-sign (used to specify a refresh rate) is disallowed.
+    if ret != 0 && !::slate_support::opaque_is_null(refresh_ptr) {
+        return false;
+    }
+    // No named mode? Check for a normal mode argument, e.g. 1024x768
+    if !unsafe { (*mode).specified }
+        && isdigit(unsafe { *name.wrapping_offset(0 as isize) as i32 }) != 0 {
+        ret = drm_mode_parse_cmdline_res_mode(
+            name,
+            mode_end,
+            parse_extras,
+            connector,
+            mode,
+        );
+        if ret != 0 {
+            return false;
+        }
+        unsafe {
+            (*mode).specified = true;
+        }
+    }
+    // No mode? Check for freestanding extras and/or options
+    if !unsafe { (*mode).specified } {
+        let len: u32 = unsafe { strlen(mode_option) as u32 };
+        if !::slate_support::opaque_is_null(bpp_ptr)
+            || !::slate_support::opaque_is_null(refresh_ptr) {
+            return false;
+        } // syntax error
+        if len == 1
+            || len >= 2
+                && (unsafe { *mode_option.wrapping_offset(1 as isize) as i32 })
+                    == (b',' as i32) {
+            extra_ptr = mode_option;
+        } else {
+            options_ptr = mode_option.wrapping_offset(-(1 as isize));
+        }
+        freestanding = true;
+    }
+    if !::slate_support::opaque_is_null(bpp_ptr) {
+        ret = drm_mode_parse_cmdline_bpp(
+            bpp_ptr,
+            core::ptr::addr_of_mut!(bpp_end_ptr),
+            mode,
+        );
+        if ret != 0 {
+            return false;
+        }
+        unsafe {
+            (*mode).bpp_specified = true;
+        }
+    }
+    if !::slate_support::opaque_is_null(refresh_ptr) {
+        ret = drm_mode_parse_cmdline_refresh(
+            refresh_ptr,
+            core::ptr::addr_of_mut!(refresh_end_ptr),
+            mode,
+        );
+        if ret != 0 {
+            return false;
+        }
+        unsafe {
+            (*mode).refresh_specified = true;
+        }
+    }
+    // Locate the end of the bpp / refresh, and parse the extras
+    // if relevant
+    if !::slate_support::opaque_is_null(bpp_ptr)
+        && !::slate_support::opaque_is_null(refresh_ptr) {
+        let mut __v1: *mut u8;
+        let __UNIQUE_ID_x__699: *mut u8 = bpp_end_ptr;
+        let __UNIQUE_ID_y__700: *mut u8 = refresh_end_ptr;
+        if __types_ok__7!(__UNIQUE_ID_x__699, __UNIQUE_ID_y__700) == 0 {
+            unsafe { __compiletime_assert_701() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = if __UNIQUE_ID_x__699 > __UNIQUE_ID_y__700 {
+            __UNIQUE_ID_x__699
+        } else {
+            __UNIQUE_ID_y__700
+        };
+        extra_ptr = __v1 as *const u8;
+    } else {
+        if !::slate_support::opaque_is_null(bpp_ptr) {
+            extra_ptr = bpp_end_ptr as *const u8;
+        } else {
+            if !::slate_support::opaque_is_null(refresh_ptr) {
+                extra_ptr = refresh_end_ptr as *const u8;
+            }
+        }
+    }
+    if !::slate_support::opaque_is_null(extra_ptr) {
+        if !::slate_support::opaque_is_null(options_ptr) {
+            len = unsafe {
+                (options_ptr.offset_from(extra_ptr as *const u8) as i64) as i32
+            };
+        } else {
+            len = unsafe { strlen(extra_ptr) as i32 };
+        }
+        ret = drm_mode_parse_cmdline_extra(
+            extra_ptr,
+            len,
+            freestanding,
+            connector,
+            mode,
+        );
+        if ret != 0 {
+            return false;
+        }
+    }
+    if !::slate_support::opaque_is_null(options_ptr) {
+        ret = drm_mode_parse_cmdline_options(
+            options_ptr.wrapping_offset(1 as isize),
+            freestanding,
+            connector,
+            mode,
+        );
+        if ret != 0 {
+            return false;
+        }
+    }
+    true
 }
 
 #[repr(C)]
@@ -12834,7 +12609,6 @@ struct drm_mode_config_funcs {
     atomic_state_clear: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
     atomic_state_free: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12951,7 +12725,6 @@ struct drm_mode_config {
     helper_private: *const drm_mode_config_helper_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_device {
@@ -12972,7 +12745,7 @@ struct drm_device {
     anon_inode: *mut inode,
     unique: *mut u8,
     master_mutex: mutex,
-    open_count: __SlateRecord_types_h_190,
+    open_count: __SlateRecord_types_h_188,
     filelist_mutex: mutex,
     filelist: list_head,
     filelist_internal: list_head,
@@ -12998,14 +12771,12 @@ struct drm_device {
     gem_lru_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kmsg_dump_detail {
     reason: u32,
     description: *const u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13016,7 +12787,6 @@ struct kmsg_dumper {
     registered: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_rect {
@@ -13025,7 +12795,6 @@ struct drm_rect {
     x2: i32,
     y2: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13063,7 +12832,6 @@ struct drm_plane_state {
     __slate_bits_0: __slate_bits::__SlateBits998U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_plane_funcs {
@@ -13083,7 +12851,6 @@ struct drm_plane_funcs {
     format_mod_supported: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
     format_mod_supported_async: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13121,7 +12888,6 @@ struct drm_plane {
     kmsg_panic: kmsg_dumper,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_crtc_crc_entry {
@@ -13129,7 +12895,6 @@ struct drm_crtc_crc_entry {
     frame: u32,
     crcs: [u32; 10],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13144,7 +12909,6 @@ struct drm_crtc_crc {
     values_cnt: u64,
     wq: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13175,7 +12939,6 @@ struct drm_crtc_state {
     state: *mut drm_atomic_commit,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_crtc_funcs {
@@ -13205,7 +12968,6 @@ struct drm_crtc_funcs {
     disable_vblank: Option<unsafe extern "C" fn(*mut drm_crtc)>,
     get_vblank_timestamp: Option<unsafe extern "C" fn(*mut drm_crtc, *mut i32, *mut i64, bool) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13245,8 +13007,41 @@ struct drm_crtc {
     self_refresh_data: *mut drm_self_refresh_data,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_debug_printmodeline: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_create: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_destroy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_probed_add: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_analog_tv_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_cvt_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_gtf_mode_complex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_gtf_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_set_name: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_vrefresh: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_get_hv_timing: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_set_crtcinfo: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_copy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_duplicate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_match: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_equal: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_equal_no_clocks: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_equal_no_clocks_no_stereo: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_validate_driver: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_validate_size: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_validate_ycbcr420: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_prune_invalid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_sort: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_connector_list_update: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_parse_command_line_for_connector: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_create_from_cmdline_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_is_420_only: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_is_420_also: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_is_420: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_set_preferred_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous", sym drm_mode_debug_printmodeline, sym drm_mode_create, sym drm_mode_destroy, sym drm_mode_probed_add, sym drm_analog_tv_mode, sym drm_cvt_mode, sym drm_gtf_mode_complex, sym drm_gtf_mode, sym drm_mode_set_name, sym drm_mode_vrefresh, sym drm_mode_get_hv_timing, sym drm_mode_set_crtcinfo, sym drm_mode_copy, sym drm_mode_init, sym drm_mode_duplicate, sym drm_mode_match, sym drm_mode_equal, sym drm_mode_equal_no_clocks, sym drm_mode_equal_no_clocks_no_stereo, sym drm_mode_validate_driver, sym drm_mode_validate_size, sym drm_mode_validate_ycbcr420, sym drm_mode_prune_invalid, sym drm_mode_sort, sym drm_connector_list_update, sym drm_mode_parse_command_line_for_connector, sym drm_mode_create_from_cmdline_mode, sym drm_mode_is_420_only, sym drm_mode_is_420_also, sym drm_mode_is_420, sym drm_set_preferred_mode, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_debug_printmodeline: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_create: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_destroy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_probed_add: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_analog_tv_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_cvt_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_gtf_mode_complex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_gtf_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_set_name: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_vrefresh: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_get_hv_timing: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_set_crtcinfo: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_copy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_duplicate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_match: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_equal: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_equal_no_clocks: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_equal_no_clocks_no_stereo: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_validate_driver: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_validate_size: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_validate_ycbcr420: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_prune_invalid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_sort: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_connector_list_update: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_parse_command_line_for_connector: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_create_from_cmdline_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_is_420_only: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_is_420_also: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_is_420: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_set_preferred_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous",
+    sym drm_mode_debug_printmodeline,
+    sym drm_mode_create,
+    sym drm_mode_destroy,
+    sym drm_mode_probed_add,
+    sym drm_analog_tv_mode,
+    sym drm_cvt_mode,
+    sym drm_gtf_mode_complex,
+    sym drm_gtf_mode,
+    sym drm_mode_set_name,
+    sym drm_mode_vrefresh,
+    sym drm_mode_get_hv_timing,
+    sym drm_mode_set_crtcinfo,
+    sym drm_mode_copy,
+    sym drm_mode_init,
+    sym drm_mode_duplicate,
+    sym drm_mode_match,
+    sym drm_mode_equal,
+    sym drm_mode_equal_no_clocks,
+    sym drm_mode_equal_no_clocks_no_stereo,
+    sym drm_mode_validate_driver,
+    sym drm_mode_validate_size,
+    sym drm_mode_validate_ycbcr420,
+    sym drm_mode_prune_invalid,
+    sym drm_mode_sort,
+    sym drm_connector_list_update,
+    sym drm_mode_parse_command_line_for_connector,
+    sym drm_mode_create_from_cmdline_mode,
+    sym drm_mode_is_420_only,
+    sym drm_mode_is_420_also,
+    sym drm_mode_is_420,
+    sym drm_set_preferred_mode,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13260,7 +13055,6 @@ struct drm_mode_set {
     num_connectors: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_printer {
@@ -13273,14 +13067,16 @@ struct drm_printer {
     category: u32,
 }
 
-
 fn __drm_to_dev(drm: *const drm_device) -> *mut device {
-if !drm.is_null() { unsafe { (*drm).dev } } else { core::ptr::null_mut::<device>() }
+    if !::slate_support::opaque_is_null(drm) {
+        unsafe { (*drm).dev }
+    } else {
+        core::ptr::null_mut::<device>()
+    }
 }
 
 // for KHZ2PICOS()
 // Helper for struct drm_device based logging.
-// NOTE: this is deprecated in favor of drm_dbg_kms(NULL, ...).
 /// drm_mode_debug_printmodeline - print a mode to dmesg
 /// @mode: mode to print
 ///
@@ -13288,12 +13084,34 @@ if !drm.is_null() { unsafe { (*drm).dev } } else { core::ptr::null_mut::<device>
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_debug_printmodeline")]
 extern "C" fn drm_mode_debug_printmodeline(mode: *const drm_display_mode) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), core::ptr::null::<device>(), 2u32, c"Modeline \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n".as_ptr() as *const u8, (*mode).name.as_ptr() as *const u8, drm_mode_vrefresh(mode), (*mode).clock, (*mode).hdisplay as i32, (*mode).hsync_start as i32, (*mode).hsync_end as i32, (*mode).htotal as i32, (*mode).vdisplay as i32, (*mode).vsync_start as i32, (*mode).vsync_end as i32, (*mode).vtotal as i32, (*mode).r#type as i32, (*mode).flags) };
+    unsafe {
+        DRM_DEBUG_KMS__4!(
+            c"Modeline \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n".as_ptr()
+                as *mut u8,
+            (*mode).name.as_ptr(),
+            drm_mode_vrefresh(mode),
+            (*mode).clock,
+            (*mode).hdisplay as i32,
+            (*mode).hsync_start as i32,
+            (*mode).hsync_end as i32,
+            (*mode).htotal as i32,
+            (*mode).vdisplay as i32,
+            (*mode).vsync_start as i32,
+            (*mode).vsync_end as i32,
+            (*mode).vtotal as i32,
+            (*mode).r#type as i32,
+            (*mode).flags
+        );
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_debug_printmodeline_656: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode)>, *mut ()>(Some(drm_mode_debug_printmodeline)) };
+static mut __UNIQUE_ID_addressable_drm_mode_debug_printmodeline_656: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode)>, *mut ()>(
+        Some(drm_mode_debug_printmodeline),
+    )
+};
 
 /// drm_mode_create - create a new display mode
 /// @dev: DRM device
@@ -13306,39 +13124,70 @@ static mut __UNIQUE_ID_addressable_drm_mode_debug_printmodeline_656: *mut () = u
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_create")]
 extern "C" fn drm_mode_create(dev: *mut drm_device) -> *mut drm_display_mode {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __v0: *mut drm_display_mode;
-let __obj_size: u64 = size_mul(core::mem::size_of::<drm_display_mode>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut drm_display_mode;
-let nmode: *mut drm_display_mode = __v0;
-if nmode.is_null() {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-nmode
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut nmode: *mut drm_display_mode = core::ptr::null_mut();
+    let mut __v0: *mut drm_display_mode;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<drm_display_mode>() as u64,
+        1u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut drm_display_mode;
+    nmode = __v0;
+    if ::slate_support::opaque_is_null(nmode) {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    nmode
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_create_657: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device) -> *mut drm_display_mode>, *mut ()>(Some(drm_mode_create)) };
+static mut __UNIQUE_ID_addressable_drm_mode_create_657: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device) -> *mut drm_display_mode>, *mut ()>(
+        Some(drm_mode_create),
+    )
+};
 
 /// drm_mode_destroy - remove a mode
 /// @dev: DRM device
@@ -13348,15 +13197,19 @@ static mut __UNIQUE_ID_addressable_drm_mode_create_657: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_destroy")]
 extern "C" fn drm_mode_destroy(dev: *mut drm_device, mode: *mut drm_display_mode) {
-if mode.is_null() {
-return;
-}
-unsafe { kfree(mode as *const ()) };
+    if ::slate_support::opaque_is_null(mode) {
+        return;
+    }
+    unsafe { kfree(mode as *const ()) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_destroy_658: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_display_mode)>, *mut ()>(Some(drm_mode_destroy)) };
+static mut __UNIQUE_ID_addressable_drm_mode_destroy_658: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_display_mode)>, *mut ()>(
+        Some(drm_mode_destroy),
+    )
+};
 
 /// drm_mode_probed_add - add a mode to a connector's probed_mode list
 /// @connector: connector the new mode
@@ -13367,38 +13220,53 @@ static mut __UNIQUE_ID_addressable_drm_mode_destroy_658: *mut () = unsafe { core
 /// the hardware moved to the @connector's modes list.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_probed_add")]
-extern "C" fn drm_mode_probed_add(connector: *mut drm_connector, mode: *mut drm_display_mode) {
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!(!unsafe { mutex_is_locked(core::ptr::addr_of_mut!((*(*connector).dev).mode_config.mutex)) })) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("659: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 659b - ., 3; .popsection\n# {0}", const 659 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_mode_probed_add_1, sym __slate_asm_string_drm_mode_probed_add_2, const 114 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("660: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 660b - ., 4; .popsection\n# {0}", const 660 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-list_add_tail(unsafe { core::ptr::addr_of_mut!((*mode).head) }, unsafe { core::ptr::addr_of_mut!((*connector).probed_modes) });
+extern "C" fn drm_mode_probed_add(
+    connector: *mut drm_connector,
+    mode: *mut drm_display_mode,
+) {
+    let __ret_warn_on: i32 = !unsafe {
+        mutex_is_locked(core::ptr::addr_of_mut!((*(*connector).dev).mode_config.mutex))
+    } as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "659: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 659b - ., 3; .popsection\n# {0}",
+                const 659i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_mode_probed_add_0,
+                sym __slate_asm_string_drm_mode_probed_add_1,
+                const 114i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "660: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 660b - ., 4; .popsection\n# {0}",
+                const 660i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    unsafe {
+        list_add_tail(
+            core::ptr::addr_of_mut!((*mode).head),
+            core::ptr::addr_of_mut!((*connector).probed_modes),
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_probed_add_661: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, *mut drm_display_mode)>, *mut ()>(Some(drm_mode_probed_add)) };
+static mut __UNIQUE_ID_addressable_drm_mode_probed_add_661: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, *mut drm_display_mode)>, *mut ()>(
+        Some(drm_mode_probed_add),
+    )
+};
 
 // The timings come from:
 // - https://web.archive.org/web/20220406232708/http://www.kolumbus.fi/pami1/video/pal_ntsc.html
@@ -13413,7 +13281,6 @@ struct analog_param_field {
     odd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct analog_param_range {
@@ -13421,7 +13288,6 @@ struct analog_param_range {
     typ: u32,
     max: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13438,7 +13304,6 @@ struct analog_parameters {
     vslen_lines: analog_param_field,
     vbp_lines: analog_param_field,
 }
-
 
 /// The front porch is actually 6 short sync
 /// pulses for the even field, and 5 for the
@@ -13479,187 +13344,383 @@ struct analog_parameters {
 /// for the rest of the blanking area that
 /// can't be in either the front porch or sync
 /// period.
-static tv_modes_parameters: __SlateAlign16<[analog_parameters; 2]> = __SlateAlign16([analog_parameters { num_lines: 525u32, line_duration_ns: 63556u32, hact_ns: analog_param_range { min: 52456u32, typ: 52656u32, max: 52856u32 }, hfp_ns: analog_param_range { min: 1270u32, typ: 1500u32, max: 2220u32 }, hslen_ns: analog_param_range { min: 4600u32, typ: 4700u32, max: 4800u32 }, hbp_ns: analog_param_range { min: 4600u32, typ: 4700u32, max: 4800u32 }, hblk_ns: analog_param_range { min: 10700u32, typ: 10900u32, max: 11100u32 }, bt601_hfp: 16u32, vfp_lines: analog_param_field { even: 3u32, odd: 3u32 }, vslen_lines: analog_param_field { even: 3u32, odd: 3u32 }, vbp_lines: analog_param_field { even: 17u32, odd: 16u32 } }, analog_parameters { num_lines: 625u32, line_duration_ns: 64000u32, hact_ns: analog_param_range { min: 51850u32, typ: 51950u32, max: 52350u32 }, hfp_ns: analog_param_range { min: 1550u32, typ: 1650u32, max: 2050u32 }, hslen_ns: analog_param_range { min: 4500u32, typ: 4700u32, max: 4900u32 }, hbp_ns: analog_param_range { min: 5500u32, typ: 5700u32, max: 5900u32 }, hblk_ns: analog_param_range { min: 11650u32, typ: 12050u32, max: 12150u32 }, bt601_hfp: 12u32, vfp_lines: analog_param_field { even: 2u32, odd: 3u32 }, vslen_lines: analog_param_field { even: 3u32, odd: 3u32 }, vbp_lines: analog_param_field { even: 20u32, odd: 19u32 } }]);
+static tv_modes_parameters: __SlateAlign16<[analog_parameters; 2]> = __SlateAlign16(
+    [
+        analog_parameters {
+            num_lines: 525u32,
+            line_duration_ns: 63556u32,
+            hact_ns: analog_param_range {
+                min: 63556u32.wrapping_sub(10900u32.wrapping_add(200u32)),
+                typ: 63556u32.wrapping_sub(10900u32),
+                max: 63556u32.wrapping_sub(10900u32.wrapping_sub(200u32)),
+            },
+            hfp_ns: analog_param_range {
+                min: 1270u32,
+                typ: 1500u32,
+                max: 2220u32,
+            },
+            hslen_ns: analog_param_range {
+                min: 4700i32.wrapping_sub(100i32) as u32,
+                typ: 4700u32,
+                max: 4700i32.wrapping_add(100i32) as u32,
+            },
+            hbp_ns: analog_param_range {
+                min: 4700i32.wrapping_sub(100i32) as u32,
+                typ: 4700u32,
+                max: 4700i32.wrapping_add(100i32) as u32,
+            },
+            hblk_ns: analog_param_range {
+                min: 10900u32.wrapping_sub(200u32),
+                typ: 10900u32,
+                max: 10900u32.wrapping_add(200u32),
+            },
+            bt601_hfp: 16u32,
+            vfp_lines: analog_param_field {
+                even: 3u32,
+                odd: 3u32,
+            },
+            vslen_lines: analog_param_field {
+                even: 3u32,
+                odd: 3u32,
+            },
+            vbp_lines: analog_param_field {
+                even: 17u32,
+                odd: 16u32,
+            },
+        },
+        analog_parameters {
+            num_lines: 625u32,
+            line_duration_ns: 64000u32,
+            hact_ns: analog_param_range {
+                min: 51950u32.wrapping_sub(100u32),
+                typ: 51950u32,
+                max: 51950u32.wrapping_add(400u32),
+            },
+            hfp_ns: analog_param_range {
+                min: 1650i32.wrapping_sub(100i32) as u32,
+                typ: 1650u32,
+                max: 1650i32.wrapping_add(400i32) as u32,
+            },
+            hslen_ns: analog_param_range {
+                min: 4700i32.wrapping_sub(200i32) as u32,
+                typ: 4700u32,
+                max: 4700i32.wrapping_add(200i32) as u32,
+            },
+            hbp_ns: analog_param_range {
+                min: 5700i32.wrapping_sub(200i32) as u32,
+                typ: 5700u32,
+                max: 5700i32.wrapping_add(200i32) as u32,
+            },
+            hblk_ns: analog_param_range {
+                min: 64000u32.wrapping_sub(51950u32.wrapping_add(400u32)),
+                typ: 64000u32.wrapping_sub(51950u32),
+                max: 64000u32.wrapping_sub(51950u32.wrapping_sub(100u32)),
+            },
+            bt601_hfp: 12u32,
+            vfp_lines: analog_param_field {
+                even: 2u32,
+                odd: 3u32,
+            },
+            vslen_lines: analog_param_field {
+                even: 3u32,
+                odd: 3u32,
+            },
+            vbp_lines: analog_param_field {
+                even: 20u32,
+                odd: 19u32,
+            },
+        },
+    ],
+);
 
-fn fill_analog_mode(dev: *mut drm_device, mode: *mut drm_display_mode, params: *const analog_parameters, pixel_clock_hz: u64, hactive: u32, vactive: u32, interlace: bool) -> i32 {
-let pixel_duration_ns: u64 = 1000000000 / pixel_clock_hz;
-let mut htotal: u32 = 0;
-let mut vtotal: u32 = 0;
-let mut max_hact: u32 = 0;
-let mut hact_duration_ns: u32 = 0;
-let mut hblk: u32 = 0;
-let mut hblk_duration_ns: u32 = 0;
-let mut hfp: u32 = 0;
-let mut hfp_duration_ns: u32 = 0;
-let mut hslen: u32 = 0;
-let mut hslen_duration_ns: u32 = 0;
-let mut hbp: u32 = 0;
-let mut hbp_duration_ns: u32 = 0;
-let mut porches: u32 = 0;
-let mut porches_duration_ns: u32 = 0;
-let mut vfp: u32 = 0;
-let mut vfp_min: u32 = 0;
-let mut vbp: u32 = 0;
-let mut vbp_min: u32 = 0;
-let mut vslen: u32 = 0;
-let mut bt601: bool = false;
-let mut porches_rem: i32 = 0;
-let mut result: u64 = 0;
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Generating a %ux%u%c, %u-line mode with a %lu kHz clock\n".as_ptr() as *const u8, hactive, vactive, if interlace { 105i32 } else { 112i32 }, (*params).num_lines, pixel_clock_hz / 1000) };
-max_hact = (((unsafe { (*params).hact_ns.max }) as u64) / pixel_duration_ns) as u32;
-if pixel_clock_hz == 13500000 && hactive > max_hact && hactive <= 720 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Trying to generate a BT.601 mode. Disabling checks.\n".as_ptr() as *const u8) };
-bt601 = true;
-}
-// Our pixel duration is going to be round down by the division,
-// so rounding up is probably going to introduce even more
-// deviation.
-result = ((unsafe { (*params).line_duration_ns }) as u64).wrapping_mul(pixel_clock_hz);
-do_div__3!(result, 1000000000i64);
-htotal = result as u32;
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Total Horizontal Number of Pixels: %u\n".as_ptr() as *const u8, htotal) };
-hact_duration_ns = (hactive as u64).wrapping_mul(pixel_duration_ns) as u32;
-if !bt601 && (hact_duration_ns < unsafe { (*params).hact_ns.min } || hact_duration_ns > unsafe { (*params).hact_ns.max }) {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] *ERROR* Invalid horizontal active area duration: %uns (min: %u, max %u)\n".as_ptr() as *const u8, hact_duration_ns, (*params).hact_ns.min, (*params).hact_ns.max) };
-return 22i32.wrapping_neg();
-}
-hblk = htotal.wrapping_sub(hactive);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Horizontal Blanking Period: %u\n".as_ptr() as *const u8, hblk) };
-hblk_duration_ns = (hblk as u64).wrapping_mul(pixel_duration_ns) as u32;
-if !bt601 && (hblk_duration_ns < unsafe { (*params).hblk_ns.min } || hblk_duration_ns > unsafe { (*params).hblk_ns.max }) {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] *ERROR* Invalid horizontal blanking duration: %uns (min: %u, max %u)\n".as_ptr() as *const u8, hblk_duration_ns, (*params).hblk_ns.min, (*params).hblk_ns.max) };
-return 22i32.wrapping_neg();
-}
-hslen = (((unsafe { (*params).hslen_ns.typ }) as u64).wrapping_add(pixel_duration_ns).wrapping_sub(1) / pixel_duration_ns) as u32;
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Horizontal Sync Period: %u\n".as_ptr() as *const u8, hslen) };
-hslen_duration_ns = (hslen as u64).wrapping_mul(pixel_duration_ns) as u32;
-if !bt601 && (hslen_duration_ns < unsafe { (*params).hslen_ns.min } || hslen_duration_ns > unsafe { (*params).hslen_ns.max }) {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] *ERROR* Invalid horizontal sync duration: %uns (min: %u, max %u)\n".as_ptr() as *const u8, hslen_duration_ns, (*params).hslen_ns.min, (*params).hslen_ns.max) };
-return 22i32.wrapping_neg();
-}
-porches = hblk.wrapping_sub(hslen);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Remaining horizontal pixels for both porches: %u\n".as_ptr() as *const u8, porches) };
-porches_duration_ns = (porches as u64).wrapping_mul(pixel_duration_ns) as u32;
-if !bt601 && (porches_duration_ns > unsafe { (*params).hfp_ns.max }.wrapping_add(unsafe { (*params).hbp_ns.max }) || porches_duration_ns < unsafe { (*params).hfp_ns.min }.wrapping_add(unsafe { (*params).hbp_ns.min })) {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] *ERROR* Invalid horizontal porches duration: %uns\n".as_ptr() as *const u8, porches_duration_ns) };
-return 22i32.wrapping_neg();
-}
-if bt601 {
-hfp = unsafe { (*params).bt601_hfp };
-} else {
-let hfp_min: u32 = (((unsafe { (*params).hfp_ns.min }) as u64).wrapping_add(pixel_duration_ns).wrapping_sub(1) / pixel_duration_ns) as u32;
-let hbp_min: u32 = (((unsafe { (*params).hbp_ns.min }) as u64).wrapping_add(pixel_duration_ns).wrapping_sub(1) / pixel_duration_ns) as u32;
-let porches_rem: i32 = porches.wrapping_sub(hfp_min).wrapping_sub(hbp_min) as i32;
-hfp = hfp_min.wrapping_add((porches_rem.wrapping_add(2).wrapping_sub(1) / 2) as u32);
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Horizontal Front Porch: %u\n".as_ptr() as *const u8, hfp) };
-hfp_duration_ns = (hfp as u64).wrapping_mul(pixel_duration_ns) as u32;
-if !bt601 && (hfp_duration_ns < unsafe { (*params).hfp_ns.min } || hfp_duration_ns > unsafe { (*params).hfp_ns.max }) {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] *ERROR* Invalid horizontal front porch duration: %uns (min: %u, max %u)\n".as_ptr() as *const u8, hfp_duration_ns, (*params).hfp_ns.min, (*params).hfp_ns.max) };
-return 22i32.wrapping_neg();
-}
-hbp = porches.wrapping_sub(hfp);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Horizontal Back Porch: %u\n".as_ptr() as *const u8, hbp) };
-hbp_duration_ns = (hbp as u64).wrapping_mul(pixel_duration_ns) as u32;
-if !bt601 && (hbp_duration_ns < unsafe { (*params).hbp_ns.min } || hbp_duration_ns > unsafe { (*params).hbp_ns.max }) {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] *ERROR* Invalid horizontal back porch duration: %uns (min: %u, max %u)\n".as_ptr() as *const u8, hbp_duration_ns, (*params).hbp_ns.min, (*params).hbp_ns.max) };
-return 22i32.wrapping_neg();
-}
-if htotal != hactive.wrapping_add(hfp).wrapping_add(hslen).wrapping_add(hbp) {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).clock = (pixel_clock_hz / 1000) as i32;
-}
-unsafe {
-(*mode).hdisplay = hactive as u16;
-}
-unsafe {
-(*mode).hsync_start = (((*mode).hdisplay as i32) as u32).wrapping_add(hfp) as u16;
-}
-unsafe {
-(*mode).hsync_end = (((*mode).hsync_start as i32) as u32).wrapping_add(hslen) as u16;
-}
-unsafe {
-(*mode).htotal = (((*mode).hsync_end as i32) as u32).wrapping_add(hbp) as u16;
-}
-if interlace {
-vfp_min = unsafe { (*params).vfp_lines.even }.wrapping_add(unsafe { (*params).vfp_lines.odd });
-vbp_min = unsafe { (*params).vbp_lines.even }.wrapping_add(unsafe { (*params).vbp_lines.odd });
-vslen = unsafe { (*params).vslen_lines.even }.wrapping_add(unsafe { (*params).vslen_lines.odd });
-} else {
-// By convention, NTSC (aka 525/60) systems start with
-// the even field, but PAL (aka 625/50) systems start
-// with the odd one.
-//
-// PAL systems also have asymmetric timings between the
-// even and odd field, while NTSC is symmetric.
-//
-// Moreover, if we want to create a progressive mode for
-// PAL, we need to use the odd field timings.
-//
-// Since odd == even for NTSC, we can just use the odd
-// one all the time to simplify the code a bit.
-vfp_min = unsafe { (*params).vfp_lines.odd };
-vbp_min = unsafe { (*params).vbp_lines.odd };
-vslen = unsafe { (*params).vslen_lines.odd };
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Vertical Sync Period: %u\n".as_ptr() as *const u8, vslen) };
-porches = unsafe { (*params).num_lines }.wrapping_sub(vactive).wrapping_sub(vslen);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Remaining vertical pixels for both porches: %u\n".as_ptr() as *const u8, porches) };
-porches_rem = porches.wrapping_sub(vfp_min).wrapping_sub(vbp_min) as i32;
-vfp = vfp_min.wrapping_add((porches_rem / 2) as u32);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Vertical Front Porch: %u\n".as_ptr() as *const u8, vfp) };
-vbp = porches.wrapping_sub(vfp);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Vertical Back Porch: %u\n".as_ptr() as *const u8, vbp) };
-vtotal = vactive.wrapping_add(vfp).wrapping_add(vslen).wrapping_add(vbp);
-if (unsafe { (*params).num_lines }) != vtotal {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] *ERROR* Invalid vertical total: %upx (expected %upx)\n".as_ptr() as *const u8, vtotal, (*params).num_lines) };
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).vdisplay = vactive as u16;
-}
-unsafe {
-(*mode).vsync_start = (((*mode).vdisplay as i32) as u32).wrapping_add(vfp) as u16;
-}
-unsafe {
-(*mode).vsync_end = (((*mode).vsync_start as i32) as u32).wrapping_add(vslen) as u16;
-}
-unsafe {
-(*mode).vtotal = (((*mode).vsync_end as i32) as u32).wrapping_add(vbp) as u16;
-}
-if (((unsafe { (*mode).vtotal }) as i32) as u32) != unsafe { (*params).num_lines } {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).r#type = 64u8;
-}
-unsafe {
-(*mode).flags = 10u32;
-}
-if interlace {
-unsafe {
-(*mode).flags = (*mode).flags | 16u32;
-}
-}
-drm_mode_set_name(mode);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Generated mode \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n".as_ptr() as *const u8, (*mode).name.as_mut_ptr() as *mut u8, drm_mode_vrefresh(mode as *const drm_display_mode), (*mode).clock, (*mode).hdisplay as i32, (*mode).hsync_start as i32, (*mode).hsync_end as i32, (*mode).htotal as i32, (*mode).vdisplay as i32, (*mode).vsync_start as i32, (*mode).vsync_end as i32, (*mode).vtotal as i32, (*mode).r#type as i32, (*mode).flags) };
-0
+fn fill_analog_mode(
+    dev: *mut drm_device,
+    mode: *mut drm_display_mode,
+    params: *const analog_parameters,
+    pixel_clock_hz: u64,
+    hactive: u32,
+    vactive: u32,
+    interlace: bool,
+) -> i32 {
+    let pixel_duration_ns: u64 = (NSEC_PER_SEC as u64) / pixel_clock_hz;
+    let mut htotal: u32 = 0;
+    let mut vtotal: u32 = 0;
+    let mut max_hact: u32 = 0;
+    let mut hact_duration_ns: u32 = 0;
+    let mut hblk: u32 = 0;
+    let mut hblk_duration_ns: u32 = 0;
+    let mut hfp: u32 = 0;
+    let mut hfp_duration_ns: u32 = 0;
+    let mut hslen: u32 = 0;
+    let mut hslen_duration_ns: u32 = 0;
+    let mut hbp: u32 = 0;
+    let mut hbp_duration_ns: u32 = 0;
+    let mut porches: u32 = 0;
+    let mut porches_duration_ns: u32 = 0;
+    let mut vfp: u32 = 0;
+    let mut vfp_min: u32 = 0;
+    let mut vbp: u32 = 0;
+    let mut vbp_min: u32 = 0;
+    let mut vslen: u32 = 0;
+    let mut bt601: bool = false;
+    let mut porches_rem: i32 = 0;
+    let mut result: u64 = 0;
+    unsafe {
+        drm_dbg_kms__8!(
+            dev,
+            c"Generating a %ux%u%c, %u-line mode with a %lu kHz clock\n".as_ptr()
+                as *mut u8,
+            hactive,
+            vactive,
+            if interlace { b'i' as i32 } else { b'p' as i32 },
+            (*params).num_lines,
+            pixel_clock_hz / 1000
+        );
+    }
+    max_hact = ((unsafe { (*params).hact_ns.max as u64 }) / pixel_duration_ns) as u32;
+    if pixel_clock_hz == 13500000 && hactive > max_hact && hactive <= 720 {
+        drm_dbg_kms__5!(
+            dev,
+            c"Trying to generate a BT.601 mode. Disabling checks.\n".as_ptr() as *mut u8
+        );
+        bt601 = true;
+    }
+    // Our pixel duration is going to be round down by the division,
+    // so rounding up is probably going to introduce even more
+    // deviation.
+    result = unsafe { ((*params).line_duration_ns as u64).wrapping_mul(pixel_clock_hz) };
+    do_div!(result, NSEC_PER_SEC);
+    htotal = result as u32;
+    drm_dbg_kms__2!(
+        dev,
+        c"Total Horizontal Number of Pixels: %u\n".as_ptr() as *mut u8,
+        htotal
+    );
+    hact_duration_ns = (hactive as u64).wrapping_mul(pixel_duration_ns) as u32;
+    if !bt601
+        && (hact_duration_ns < unsafe { (*params).hact_ns.min }
+            || hact_duration_ns > unsafe { (*params).hact_ns.max }) {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev(dev as *const drm_device),
+                c"[drm] *ERROR* Invalid horizontal active area duration: %uns (min: %u, max %u)\n"
+                    .as_ptr() as *mut u8,
+                hact_duration_ns,
+                (*params).hact_ns.min,
+                (*params).hact_ns.max
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    hblk = htotal.wrapping_sub(hactive);
+    drm_dbg_kms__2!(dev, c"Horizontal Blanking Period: %u\n".as_ptr() as *mut u8, hblk);
+    hblk_duration_ns = (hblk as u64).wrapping_mul(pixel_duration_ns) as u32;
+    if !bt601
+        && (hblk_duration_ns < unsafe { (*params).hblk_ns.min }
+            || hblk_duration_ns > unsafe { (*params).hblk_ns.max }) {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev(dev as *const drm_device),
+                c"[drm] *ERROR* Invalid horizontal blanking duration: %uns (min: %u, max %u)\n"
+                    .as_ptr() as *mut u8,
+                hblk_duration_ns,
+                (*params).hblk_ns.min,
+                (*params).hblk_ns.max
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    hslen = ((unsafe {
+        ((*params).hslen_ns.typ as u64).wrapping_add(pixel_duration_ns).wrapping_sub(1)
+    }) / pixel_duration_ns) as u32;
+    drm_dbg_kms__2!(dev, c"Horizontal Sync Period: %u\n".as_ptr() as *mut u8, hslen);
+    hslen_duration_ns = (hslen as u64).wrapping_mul(pixel_duration_ns) as u32;
+    if !bt601
+        && (hslen_duration_ns < unsafe { (*params).hslen_ns.min }
+            || hslen_duration_ns > unsafe { (*params).hslen_ns.max }) {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev(dev as *const drm_device),
+                c"[drm] *ERROR* Invalid horizontal sync duration: %uns (min: %u, max %u)\n"
+                    .as_ptr() as *mut u8,
+                hslen_duration_ns,
+                (*params).hslen_ns.min,
+                (*params).hslen_ns.max
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    porches = hblk.wrapping_sub(hslen);
+    drm_dbg_kms__2!(
+        dev,
+        c"Remaining horizontal pixels for both porches: %u\n".as_ptr() as *mut u8,
+        porches
+    );
+    porches_duration_ns = (porches as u64).wrapping_mul(pixel_duration_ns) as u32;
+    if !bt601
+        && (porches_duration_ns
+            > unsafe { (*params).hfp_ns.max.wrapping_add((*params).hbp_ns.max) }
+            || porches_duration_ns
+                < unsafe { (*params).hfp_ns.min.wrapping_add((*params).hbp_ns.min) }) {
+        dev_printk_index_wrap!(
+            __drm_to_dev(dev as *const drm_device),
+            c"[drm] *ERROR* Invalid horizontal porches duration: %uns\n".as_ptr()
+                as *mut u8,
+            porches_duration_ns
+        );
+        return EINVAL.wrapping_neg();
+    }
+    if bt601 {
+        hfp = unsafe { (*params).bt601_hfp };
+    } else {
+        let hfp_min: u32 = ((unsafe {
+            ((*params).hfp_ns.min as u64).wrapping_add(pixel_duration_ns).wrapping_sub(1)
+        }) / pixel_duration_ns) as u32;
+        let hbp_min: u32 = ((unsafe {
+            ((*params).hbp_ns.min as u64).wrapping_add(pixel_duration_ns).wrapping_sub(1)
+        }) / pixel_duration_ns) as u32;
+        let porches_rem: i32 = porches.wrapping_sub(hfp_min).wrapping_sub(hbp_min)
+            as i32;
+        hfp = hfp_min
+            .wrapping_add((porches_rem.wrapping_add(2).wrapping_sub(1) / 2) as u32);
+    }
+    drm_dbg_kms__2!(dev, c"Horizontal Front Porch: %u\n".as_ptr() as *mut u8, hfp);
+    hfp_duration_ns = (hfp as u64).wrapping_mul(pixel_duration_ns) as u32;
+    if !bt601
+        && (hfp_duration_ns < unsafe { (*params).hfp_ns.min }
+            || hfp_duration_ns > unsafe { (*params).hfp_ns.max }) {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev(dev as *const drm_device),
+                c"[drm] *ERROR* Invalid horizontal front porch duration: %uns (min: %u, max %u)\n"
+                    .as_ptr() as *mut u8,
+                hfp_duration_ns,
+                (*params).hfp_ns.min,
+                (*params).hfp_ns.max
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    hbp = porches.wrapping_sub(hfp);
+    drm_dbg_kms__2!(dev, c"Horizontal Back Porch: %u\n".as_ptr() as *mut u8, hbp);
+    hbp_duration_ns = (hbp as u64).wrapping_mul(pixel_duration_ns) as u32;
+    if !bt601
+        && (hbp_duration_ns < unsafe { (*params).hbp_ns.min }
+            || hbp_duration_ns > unsafe { (*params).hbp_ns.max }) {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev(dev as *const drm_device),
+                c"[drm] *ERROR* Invalid horizontal back porch duration: %uns (min: %u, max %u)\n"
+                    .as_ptr() as *mut u8,
+                hbp_duration_ns,
+                (*params).hbp_ns.min,
+                (*params).hbp_ns.max
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    if htotal != hactive.wrapping_add(hfp).wrapping_add(hslen).wrapping_add(hbp) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*mode).clock = (pixel_clock_hz / 1000) as i32;
+        (*mode).hdisplay = hactive as u16;
+        (*mode).hsync_start = ((*mode).hdisplay as u32).wrapping_add(hfp) as u16;
+        (*mode).hsync_end = ((*mode).hsync_start as u32).wrapping_add(hslen) as u16;
+        (*mode).htotal = ((*mode).hsync_end as u32).wrapping_add(hbp) as u16;
+    }
+    if interlace {
+        vfp_min = unsafe {
+            (*params).vfp_lines.even.wrapping_add((*params).vfp_lines.odd)
+        };
+        vbp_min = unsafe {
+            (*params).vbp_lines.even.wrapping_add((*params).vbp_lines.odd)
+        };
+        vslen = unsafe {
+            (*params).vslen_lines.even.wrapping_add((*params).vslen_lines.odd)
+        };
+    } else {
+        // By convention, NTSC (aka 525/60) systems start with
+        // the even field, but PAL (aka 625/50) systems start
+        // with the odd one.
+        //
+        // PAL systems also have asymmetric timings between the
+        // even and odd field, while NTSC is symmetric.
+        //
+        // Moreover, if we want to create a progressive mode for
+        // PAL, we need to use the odd field timings.
+        //
+        // Since odd == even for NTSC, we can just use the odd
+        // one all the time to simplify the code a bit.
+        vfp_min = unsafe { (*params).vfp_lines.odd };
+        vbp_min = unsafe { (*params).vbp_lines.odd };
+        vslen = unsafe { (*params).vslen_lines.odd };
+    }
+    drm_dbg_kms__2!(dev, c"Vertical Sync Period: %u\n".as_ptr() as *mut u8, vslen);
+    porches = unsafe { (*params).num_lines.wrapping_sub(vactive).wrapping_sub(vslen) };
+    drm_dbg_kms__2!(
+        dev,
+        c"Remaining vertical pixels for both porches: %u\n".as_ptr() as *mut u8,
+        porches
+    );
+    porches_rem = porches.wrapping_sub(vfp_min).wrapping_sub(vbp_min) as i32;
+    vfp = vfp_min.wrapping_add((porches_rem / 2) as u32);
+    drm_dbg_kms__2!(dev, c"Vertical Front Porch: %u\n".as_ptr() as *mut u8, vfp);
+    vbp = porches.wrapping_sub(vfp);
+    drm_dbg_kms__2!(dev, c"Vertical Back Porch: %u\n".as_ptr() as *mut u8, vbp);
+    vtotal = vactive.wrapping_add(vfp).wrapping_add(vslen).wrapping_add(vbp);
+    if (unsafe { (*params).num_lines }) != vtotal {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev(dev as *const drm_device),
+                c"[drm] *ERROR* Invalid vertical total: %upx (expected %upx)\n".as_ptr()
+                    as *mut u8,
+                vtotal,
+                (*params).num_lines
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*mode).vdisplay = vactive as u16;
+        (*mode).vsync_start = ((*mode).vdisplay as u32).wrapping_add(vfp) as u16;
+        (*mode).vsync_end = ((*mode).vsync_start as u32).wrapping_add(vslen) as u16;
+        (*mode).vtotal = ((*mode).vsync_end as u32).wrapping_add(vbp) as u16;
+    }
+    if unsafe { ((*mode).vtotal as u32) != (*params).num_lines } {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*mode).r#type = DRM_MODE_TYPE_DRIVER as u8;
+        (*mode).flags = (DRM_MODE_FLAG_NVSYNC | DRM_MODE_FLAG_NHSYNC) as u32;
+    }
+    if interlace {
+        unsafe {
+            (*mode).flags |= DRM_MODE_FLAG_INTERLACE as u32;
+        }
+    }
+    drm_mode_set_name(mode);
+    unsafe {
+        drm_dbg_kms__6!(
+            dev,
+            c"Generated mode \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n".as_ptr()
+                as *mut u8,
+            (*mode).name.as_mut_ptr(),
+            drm_mode_vrefresh(mode as *const drm_display_mode),
+            (*mode).clock,
+            (*mode).hdisplay as i32,
+            (*mode).hsync_start as i32,
+            (*mode).hsync_end as i32,
+            (*mode).htotal as i32,
+            (*mode).vdisplay as i32,
+            (*mode).vsync_start as i32,
+            (*mode).vsync_end as i32,
+            (*mode).vtotal as i32,
+            (*mode).r#type as i32,
+            (*mode).flags
+        );
+    }
+    0
 }
 
 /// drm_analog_tv_mode - create a display mode for an analog TV
@@ -13683,75 +13744,58 @@ unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *co
 /// on error.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_analog_tv_mode")]
-extern "C" fn drm_analog_tv_mode(dev: *mut drm_device, tv_mode: u32, pixel_clock_hz: u64, hdisplay: u32, vdisplay: u32, interlace: bool) -> *mut drm_display_mode {
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut analog: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(analog) as *mut u32;
-let mut mode: core::mem::MaybeUninit<*mut drm_display_mode> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut drm_display_mode = core::ptr::addr_of_mut!(mode) as *mut *mut drm_display_mode;
-unsafe {
-'__join_4: {
-'__join_10: {
-'__join_11: {
-'__join_12: {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __t0: u32 = tv_mode as u32;
-if __t0 == 0 {
-break '__join_12;
-} else {
-if __t0 == 1 {
-break '__join_12;
-} else {
-if __t0 == 2 {
-break '__join_11;
-} else {
-if __t0 == 4 {
-break '__join_10;
-} else {
-if __t0 != 3 {
-if __t0 != 5 {
-if __t0 != 6 {
-if __t0 != 7 {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-}
-}
-}
-}
-}
-}
-}
-*__slate_slot_1 = 1;
-break '__join_4;
-}
-}
-}
-*__slate_slot_1 = 0;
-}
-*__slate_slot_2 = drm_mode_create(dev);
-if (*__slate_slot_2).is_null() {
-return core::ptr::null_mut::<drm_display_mode>();
-} else {
-*__slate_slot_0 = fill_analog_mode(dev, *__slate_slot_2, (core::ptr::addr_of!(tv_modes_parameters.0) as *const analog_parameters).wrapping_offset((*__slate_slot_1 as u32) as isize), pixel_clock_hz, hdisplay, vdisplay, interlace);
-if *__slate_slot_0 != 0 {
-drm_mode_destroy(dev, *__slate_slot_2);
-return core::ptr::null_mut::<drm_display_mode>();
-} else {
-return *__slate_slot_2;
-}
-}
-}
+extern "C" fn drm_analog_tv_mode(
+    dev: *mut drm_device,
+    tv_mode: u32,
+    pixel_clock_hz: u64,
+    hdisplay: u32,
+    vdisplay: u32,
+    interlace: bool,
+) -> *mut drm_display_mode {
+    let mut mode: *mut drm_display_mode = core::ptr::null_mut();
+    let mut analog: u32 = 0;
+    let mut ret: i32 = 0;
+    match tv_mode {
+        DRM_MODE_TV_MODE_NTSC | DRM_MODE_TV_MODE_NTSC_443 | DRM_MODE_TV_MODE_NTSC_J
+            | DRM_MODE_TV_MODE_PAL_M => {
+            analog = DRM_MODE_ANALOG_NTSC;
+        }
+        DRM_MODE_TV_MODE_PAL | DRM_MODE_TV_MODE_PAL_N | DRM_MODE_TV_MODE_SECAM
+            | DRM_MODE_TV_MODE_MONOCHROME => {
+            analog = DRM_MODE_ANALOG_PAL;
+        }
+        _ => {
+            return core::ptr::null_mut::<drm_display_mode>();
+        }
+    }
+    mode = drm_mode_create(dev);
+    if ::slate_support::opaque_is_null(mode) {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    ret = fill_analog_mode(
+        dev,
+        mode,
+        (core::ptr::addr_of!(tv_modes_parameters.0) as *const analog_parameters)
+            .wrapping_offset(analog as isize),
+        pixel_clock_hz,
+        hdisplay,
+        vdisplay,
+        interlace,
+    );
+    if ret == 0 {
+        return mode;
+    }
+    drm_mode_destroy(dev, mode);
+    core::ptr::null_mut::<drm_display_mode>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_analog_tv_mode_662: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, u32, u64, u32, u32, bool) -> *mut drm_display_mode>, *mut ()>(Some(drm_analog_tv_mode)) };
+static mut __UNIQUE_ID_addressable_drm_analog_tv_mode_662: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, u32, u64, u32, u32, bool) -> *mut drm_display_mode>, *mut ()>(
+        Some(drm_analog_tv_mode),
+    )
+};
 
 /// drm_cvt_mode -create a modeline based on the CVT algorithm
 /// @dev: drm device
@@ -13777,234 +13821,276 @@ static mut __UNIQUE_ID_addressable_drm_analog_tv_mode_662: *mut () = unsafe { co
 /// when no mode could be allocated.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_cvt_mode")]
-extern "C" fn drm_cvt_mode(dev: *mut drm_device, hdisplay: i32, vdisplay: i32, mut vrefresh: i32, reduced: bool, interlaced: bool, margins: bool) -> *mut drm_display_mode {
-// 1) top/bottom margin size (% of height) - default: 1.8,
-// 2) character cell horizontal granularity (pixels) - default 8
-// 3) Minimum vertical porch (lines) - default 3
-// 4) Minimum number of vertical back porch lines - default 6
-// Pixel Clock step (kHz)
-let mut vfieldrate: u32 = 0;
-let mut hperiod: u32 = 0;
-let mut hdisplay_rnd: i32 = 0;
-// determine the left&right borders
-let mut hmargin: i32 = 0;
-let mut vdisplay_rnd: i32 = 0;
-// find the top & bottom borders
-let mut vmargin: i32 = 0;
-let mut vsync: i32 = 0;
-let mut interlace: i32 = 0;
-let mut tmp: u64 = 0;
-if hdisplay == 0 || vdisplay == 0 {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-// allocate the drm_display_mode structure. If failure, we will
-// return directly
-let drm_mode: *mut drm_display_mode = drm_mode_create(dev);
-if drm_mode.is_null() {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-// the CVT default refresh rate is 60Hz
-if vrefresh == 0 {
-vrefresh = 60;
-}
-// the required field fresh rate
-if interlaced {
-vfieldrate = vrefresh.wrapping_mul(2) as u32;
-} else {
-vfieldrate = vrefresh as u32;
-}
-// horizontal pixels
-hdisplay_rnd = hdisplay.wrapping_sub(hdisplay % 8);
-if margins {
-hmargin = hdisplay_rnd.wrapping_mul(18) / 1000;
-hmargin = hmargin.wrapping_sub(hmargin % 8);
-}
-// find the total active pixels
-unsafe {
-(*drm_mode).hdisplay = hdisplay_rnd.wrapping_add(2i32.wrapping_mul(hmargin)) as u16;
-}
-// find the number of lines per field
-if interlaced {
-vdisplay_rnd = vdisplay / 2;
-} else {
-vdisplay_rnd = vdisplay;
-}
-if margins {
-vmargin = vdisplay_rnd.wrapping_mul(18) / 1000;
-}
-unsafe {
-(*drm_mode).vdisplay = vdisplay.wrapping_add(2i32.wrapping_mul(vmargin)) as u16;
-}
-// Interlaced
-if interlaced {
-interlace = 1;
-} else {
-interlace = 0;
-}
-// Determine VSync Width from aspect ratio
-if vdisplay % 3 == 0 && vdisplay.wrapping_mul(4) / 3 == hdisplay {
-vsync = 4;
-} else {
-if vdisplay % 9 == 0 && vdisplay.wrapping_mul(16) / 9 == hdisplay {
-vsync = 5;
-} else {
-if vdisplay % 10 == 0 && vdisplay.wrapping_mul(16) / 10 == hdisplay {
-vsync = 6;
-} else {
-if vdisplay % 4 == 0 && vdisplay.wrapping_mul(5) / 4 == hdisplay {
-vsync = 7;
-} else {
-if vdisplay % 9 == 0 && vdisplay.wrapping_mul(15) / 9 == hdisplay {
-vsync = 7;
-} else {
-vsync = 10;
-}
-}
-}
-}
-}
-// custom
-if !reduced {
-// simplify the GTF calculation
-//
-// 4) Minimum time of vertical sync + back porch interval (µs)
-// default 550.0
-let mut tmp1: i32 = 0;
-let mut tmp2: i32 = 0;
-// 3) Nominal HSync width (% of line period) - default 8
-let mut hblank_percentage: u32 = 0;
-let mut vsyncandback_porch: i32 = 0;
-let mut vback_porch: i32 = 0;
-let mut hblank: i32 = 0;
-// estimated the horizontal period
-tmp1 = 1000000000u32.wrapping_sub(550000u32.wrapping_mul(vfieldrate)) as i32;
-tmp2 = vdisplay_rnd.wrapping_add(2i32.wrapping_mul(vmargin)).wrapping_add(3).wrapping_mul(2).wrapping_add(interlace);
-hperiod = (tmp1.wrapping_mul(2) as u32) / (tmp2 as u32).wrapping_mul(vfieldrate);
-tmp1 = (550000u32 / hperiod).wrapping_add(1) as i32;
-// 9. Find number of lines in sync + backporch
-if tmp1 < vsync.wrapping_add(3) {
-vsyncandback_porch = vsync.wrapping_add(3);
-} else {
-vsyncandback_porch = tmp1;
-}
-// 10. Find number of lines in back porch
-vback_porch = vsyncandback_porch.wrapping_sub(vsync);
-unsafe {
-(*drm_mode).vtotal = vdisplay_rnd.wrapping_add(2i32.wrapping_mul(vmargin)).wrapping_add(vsyncandback_porch).wrapping_add(3) as u16;
-}
-// 5) Definition of Horizontal blanking time limitation
-//
-// Gradient (%/kHz) - default 600
-// Offset (%) - default 40
-// Blanking time scaling factor - default 128
-// Scaling factor weighting - default 20
-// 12. Find ideal blanking duty cycle from formula
-hblank_percentage = 30000u32.wrapping_sub(300u32.wrapping_mul(hperiod) / 1000);
-// 13. Blanking time
-if hblank_percentage < 20000u32 {
-hblank_percentage = 20000u32;
-}
-hblank = ((((unsafe { (*drm_mode).hdisplay }) as i32) as u32).wrapping_mul(hblank_percentage) / 100000u32.wrapping_sub(hblank_percentage)) as i32;
-hblank = hblank.wrapping_sub(hblank % 16i32);
-// 14. find the total pixels per line
-unsafe {
-(*drm_mode).htotal = ((*drm_mode).hdisplay as i32).wrapping_add(hblank) as u16;
-}
-unsafe {
-(*drm_mode).hsync_end = ((*drm_mode).hdisplay as i32).wrapping_add(hblank / 2) as u16;
-}
-unsafe {
-(*drm_mode).hsync_start = ((*drm_mode).hsync_end as i32).wrapping_sub(((*drm_mode).htotal as i32).wrapping_mul(8) / 100) as u16;
-}
-unsafe {
-(*drm_mode).hsync_start = ((*drm_mode).hsync_start as i32).wrapping_add(8i32.wrapping_sub(((*drm_mode).hsync_start as i32) % 8)) as u16;
-}
-// fill the Vsync values
-unsafe {
-(*drm_mode).vsync_start = ((*drm_mode).vdisplay as i32).wrapping_add(3) as u16;
-}
-unsafe {
-(*drm_mode).vsync_end = ((*drm_mode).vsync_start as i32).wrapping_add(vsync) as u16;
-}
-} else {
-// Reduced blanking
-//
-// Minimum vertical blanking interval time (µs)- default 460
-// Fixed number of clocks for horizontal sync
-// Fixed number of clocks for horizontal blanking
-// Fixed number of lines for vertical front porch - default 3
-let mut vbilines: i32 = 0;
-let mut tmp1: i32 = 0;
-let mut tmp2: i32 = 0;
-// 8. Estimate Horizontal period.
-tmp1 = 1000000000u32.wrapping_sub(460000u32.wrapping_mul(vfieldrate)) as i32;
-tmp2 = vdisplay_rnd.wrapping_add(2i32.wrapping_mul(vmargin));
-hperiod = (tmp1 as u32) / (tmp2 as u32).wrapping_mul(vfieldrate);
-// 9. Find number of lines in vertical blanking
-vbilines = (460000u32 / hperiod).wrapping_add(1) as i32;
-// 10. Check if vertical blanking is sufficient
-if vbilines < 3i32.wrapping_add(vsync).wrapping_add(6) {
-vbilines = 3i32.wrapping_add(vsync).wrapping_add(6);
-}
-// 11. Find total number of lines in vertical field
-unsafe {
-(*drm_mode).vtotal = vdisplay_rnd.wrapping_add(2i32.wrapping_mul(vmargin)).wrapping_add(vbilines) as u16;
-}
-// 12. Find total number of pixels in a line
-unsafe {
-(*drm_mode).htotal = ((*drm_mode).hdisplay as i32).wrapping_add(160) as u16;
-}
-// Fill in HSync values
-unsafe {
-(*drm_mode).hsync_end = ((*drm_mode).hdisplay as i32).wrapping_add(160 / 2) as u16;
-}
-unsafe {
-(*drm_mode).hsync_start = ((*drm_mode).hsync_end as i32).wrapping_sub(32) as u16;
-}
-// Fill in VSync values
-unsafe {
-(*drm_mode).vsync_start = ((*drm_mode).vdisplay as i32).wrapping_add(3) as u16;
-}
-unsafe {
-(*drm_mode).vsync_end = ((*drm_mode).vsync_start as i32).wrapping_add(vsync) as u16;
-}
-}
-// 15/13. Find pixel clock frequency (kHz for xf86)
-tmp = (unsafe { (*drm_mode).htotal }) as u64; // perform intermediate calcs in u64
-tmp = tmp.wrapping_mul(1000000u64);
-do_div__4!(tmp, hperiod);
-tmp = tmp.wrapping_sub(((unsafe { (*drm_mode).clock }) % 250) as u64);
-unsafe {
-(*drm_mode).clock = tmp as i32;
-}
-// 18/16. Find actual vertical frame frequency
-//
-// ignore - just set the mode flag for interlaced
-if interlaced {
-unsafe {
-(*drm_mode).vtotal = ((*drm_mode).vtotal as i32).wrapping_mul(2) as u16;
-}
-unsafe {
-(*drm_mode).flags = (*drm_mode).flags | 16u32;
-}
-}
-// Fill the mode line name
-drm_mode_set_name(drm_mode);
-if reduced {
-unsafe {
-(*drm_mode).flags = (*drm_mode).flags | 9u32;
-}
-} else {
-unsafe {
-(*drm_mode).flags = (*drm_mode).flags | 6u32;
-}
-}
-drm_mode
+extern "C" fn drm_cvt_mode(
+    dev: *mut drm_device,
+    hdisplay: i32,
+    vdisplay: i32,
+    mut vrefresh: i32,
+    reduced: bool,
+    interlaced: bool,
+    margins: bool,
+) -> *mut drm_display_mode {
+    // 1) top/bottom margin size (% of height) - default: 1.8,
+    // 2) character cell horizontal granularity (pixels) - default 8
+    // 3) Minimum vertical porch (lines) - default 3
+    // 4) Minimum number of vertical back porch lines - default 6
+    // Pixel Clock step (kHz)
+    let mut drm_mode: *mut drm_display_mode = core::ptr::null_mut();
+    let mut vfieldrate: u32 = 0;
+    let mut hperiod: u32 = 0;
+    let mut hdisplay_rnd: i32 = 0;
+    let mut hmargin: i32 = 0;
+    let mut vdisplay_rnd: i32 = 0;
+    let mut vmargin: i32 = 0;
+    let mut vsync: i32 = 0;
+    let mut interlace: i32 = 0;
+    let mut tmp: u64 = 0;
+    if hdisplay == 0 || vdisplay == 0 {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    // allocate the drm_display_mode structure. If failure, we will
+    // return directly
+    drm_mode = drm_mode_create(dev);
+    if ::slate_support::opaque_is_null(drm_mode) {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    // the CVT default refresh rate is 60Hz
+    if vrefresh == 0 {
+        vrefresh = 60;
+    }
+    // the required field fresh rate
+    if interlaced {
+        vfieldrate = vrefresh.wrapping_mul(2) as u32;
+    } else {
+        vfieldrate = vrefresh as u32;
+    }
+    // horizontal pixels
+    hdisplay_rnd = hdisplay.wrapping_sub(hdisplay % CVT_H_GRANULARITY);
+    // determine the left&right borders
+    hmargin = 0;
+    if margins {
+        hmargin = hdisplay_rnd.wrapping_mul(CVT_MARGIN_PERCENTAGE) / 1000;
+        hmargin = hmargin.wrapping_sub(hmargin % CVT_H_GRANULARITY);
+    }
+    // find the total active pixels
+    unsafe {
+        (*drm_mode).hdisplay = hdisplay_rnd.wrapping_add(2i32.wrapping_mul(hmargin))
+            as u16;
+    }
+    // find the number of lines per field
+    if interlaced {
+        vdisplay_rnd = vdisplay / 2;
+    } else {
+        vdisplay_rnd = vdisplay;
+    }
+    // find the top & bottom borders
+    vmargin = 0;
+    if margins {
+        vmargin = vdisplay_rnd.wrapping_mul(CVT_MARGIN_PERCENTAGE) / 1000;
+    }
+    unsafe {
+        (*drm_mode).vdisplay = vdisplay.wrapping_add(2i32.wrapping_mul(vmargin)) as u16;
+    }
+    // Interlaced
+    if interlaced {
+        interlace = 1;
+    } else {
+        interlace = 0;
+    }
+    // Determine VSync Width from aspect ratio
+    if vdisplay % 3 == 0 && vdisplay.wrapping_mul(4) / 3 == hdisplay {
+        vsync = 4;
+    } else {
+        if vdisplay % 9 == 0 && vdisplay.wrapping_mul(16) / 9 == hdisplay {
+            vsync = 5;
+        } else {
+            if vdisplay % 10 == 0 && vdisplay.wrapping_mul(16) / 10 == hdisplay {
+                vsync = 6;
+            } else {
+                if vdisplay % 4 == 0 && vdisplay.wrapping_mul(5) / 4 == hdisplay {
+                    vsync = 7;
+                } else {
+                    if vdisplay % 9 == 0 && vdisplay.wrapping_mul(15) / 9 == hdisplay {
+                        vsync = 7;
+                    } else {
+                        vsync = 10;
+                    }
+                }
+            }
+        }
+    } // custom
+    if !reduced {
+        // simplify the GTF calculation
+        //
+        // 4) Minimum time of vertical sync + back porch interval (µs)
+        // default 550.0
+        let mut tmp1: i32 = 0;
+        let mut tmp2: i32 = 0;
+        // 3) Nominal HSync width (% of line period) - default 8
+        let mut hblank_percentage: u32 = 0;
+        let mut vsyncandback_porch: i32 = 0;
+        let mut vback_porch: i32 = 0;
+        let mut hblank: i32 = 0;
+        // estimated the horizontal period
+        tmp1 = (HV_FACTOR.wrapping_mul(1000000) as u32)
+            .wrapping_sub(
+                (CVT_MIN_VSYNC_BP.wrapping_mul(HV_FACTOR) as u32)
+                    .wrapping_mul(vfieldrate),
+            ) as i32;
+        tmp2 = vdisplay_rnd
+            .wrapping_add(2i32.wrapping_mul(vmargin))
+            .wrapping_add(CVT_MIN_V_PORCH)
+            .wrapping_mul(2)
+            .wrapping_add(interlace);
+        hperiod = (tmp1.wrapping_mul(2) as u32) / (tmp2 as u32).wrapping_mul(vfieldrate);
+        tmp1 = ((CVT_MIN_VSYNC_BP.wrapping_mul(HV_FACTOR) as u32) / hperiod)
+            .wrapping_add(1) as i32;
+        // 9. Find number of lines in sync + backporch
+        if tmp1 < vsync.wrapping_add(CVT_MIN_V_PORCH) {
+            vsyncandback_porch = vsync.wrapping_add(CVT_MIN_V_PORCH);
+        } else {
+            vsyncandback_porch = tmp1;
+        }
+        // 10. Find number of lines in back porch
+        vback_porch = vsyncandback_porch.wrapping_sub(vsync);
+        unsafe {
+            (*drm_mode).vtotal = vdisplay_rnd
+                .wrapping_add(2i32.wrapping_mul(vmargin))
+                .wrapping_add(vsyncandback_porch)
+                .wrapping_add(CVT_MIN_V_PORCH) as u16;
+        }
+        // 5) Definition of Horizontal blanking time limitation
+        //
+        // Gradient (%/kHz) - default 600
+        // Offset (%) - default 40
+        // Blanking time scaling factor - default 128
+        // Scaling factor weighting - default 20
+        // 12. Find ideal blanking duty cycle from formula
+        hblank_percentage = (CVT_C_PRIME!().wrapping_mul(HV_FACTOR) as u32)
+            .wrapping_sub((CVT_M_PRIME!() as u32).wrapping_mul(hperiod) / 1000);
+        // 13. Blanking time
+        if hblank_percentage < (20i32.wrapping_mul(HV_FACTOR) as u32) {
+            hblank_percentage = 20i32.wrapping_mul(HV_FACTOR) as u32;
+        }
+        hblank = ((unsafe {
+            ((*drm_mode).hdisplay as u32).wrapping_mul(hblank_percentage)
+        }) / (100i32.wrapping_mul(HV_FACTOR) as u32).wrapping_sub(hblank_percentage))
+            as i32;
+        hblank = hblank.wrapping_sub(hblank % 2i32.wrapping_mul(CVT_H_GRANULARITY));
+        // 14. find the total pixels per line
+        unsafe {
+            (*drm_mode).htotal = ((*drm_mode).hdisplay as i32).wrapping_add(hblank)
+                as u16;
+            (*drm_mode).hsync_end = ((*drm_mode).hdisplay as i32)
+                .wrapping_add(hblank / 2) as u16;
+            (*drm_mode).hsync_start = ((*drm_mode).hsync_end as i32)
+                .wrapping_sub(
+                    ((*drm_mode).htotal as i32).wrapping_mul(CVT_HSYNC_PERCENTAGE) / 100,
+                ) as u16;
+            (*drm_mode).hsync_start = ((*drm_mode).hsync_start as i32)
+                .wrapping_add(
+                    CVT_H_GRANULARITY
+                        .wrapping_sub(
+                            ((*drm_mode).hsync_start as i32) % CVT_H_GRANULARITY,
+                        ),
+                ) as u16;
+        }
+        // fill the Vsync values
+        unsafe {
+            (*drm_mode).vsync_start = ((*drm_mode).vdisplay as i32)
+                .wrapping_add(CVT_MIN_V_PORCH) as u16;
+            (*drm_mode).vsync_end = ((*drm_mode).vsync_start as i32).wrapping_add(vsync)
+                as u16;
+        }
+    } else {
+        // Reduced blanking
+        //
+        // Minimum vertical blanking interval time (µs)- default 460
+        // Fixed number of clocks for horizontal sync
+        // Fixed number of clocks for horizontal blanking
+        // Fixed number of lines for vertical front porch - default 3
+        let mut vbilines: i32 = 0;
+        let mut tmp1: i32 = 0;
+        let mut tmp2: i32 = 0;
+        // 8. Estimate Horizontal period.
+        tmp1 = (HV_FACTOR.wrapping_mul(1000000) as u32)
+            .wrapping_sub(
+                (CVT_RB_MIN_VBLANK.wrapping_mul(HV_FACTOR) as u32)
+                    .wrapping_mul(vfieldrate),
+            ) as i32;
+        tmp2 = vdisplay_rnd.wrapping_add(2i32.wrapping_mul(vmargin));
+        hperiod = (tmp1 as u32) / (tmp2 as u32).wrapping_mul(vfieldrate);
+        // 9. Find number of lines in vertical blanking
+        vbilines = ((CVT_RB_MIN_VBLANK.wrapping_mul(HV_FACTOR) as u32) / hperiod)
+            .wrapping_add(1) as i32;
+        // 10. Check if vertical blanking is sufficient
+        if vbilines < CVT_RB_VFPORCH.wrapping_add(vsync).wrapping_add(CVT_MIN_V_BPORCH) {
+            vbilines = CVT_RB_VFPORCH.wrapping_add(vsync).wrapping_add(CVT_MIN_V_BPORCH);
+        }
+        // 11. Find total number of lines in vertical field
+        unsafe {
+            (*drm_mode).vtotal = vdisplay_rnd
+                .wrapping_add(2i32.wrapping_mul(vmargin))
+                .wrapping_add(vbilines) as u16;
+        }
+        // 12. Find total number of pixels in a line
+        unsafe {
+            (*drm_mode).htotal = ((*drm_mode).hdisplay as i32)
+                .wrapping_add(CVT_RB_H_BLANK) as u16;
+        }
+        // Fill in HSync values
+        unsafe {
+            (*drm_mode).hsync_end = ((*drm_mode).hdisplay as i32)
+                .wrapping_add(CVT_RB_H_BLANK / 2) as u16;
+            (*drm_mode).hsync_start = ((*drm_mode).hsync_end as i32)
+                .wrapping_sub(CVT_RB_H_SYNC) as u16;
+        }
+        // Fill in VSync values
+        unsafe {
+            (*drm_mode).vsync_start = ((*drm_mode).vdisplay as i32)
+                .wrapping_add(CVT_RB_VFPORCH) as u16;
+            (*drm_mode).vsync_end = ((*drm_mode).vsync_start as i32).wrapping_add(vsync)
+                as u16;
+        }
+    }
+    // 15/13. Find pixel clock frequency (kHz for xf86)
+    tmp = unsafe { (*drm_mode).htotal as u64 }; // perform intermediate calcs in u64
+    tmp = tmp.wrapping_mul(HV_FACTOR.wrapping_mul(1000) as u64);
+    do_div__2!(tmp, hperiod);
+    tmp = tmp.wrapping_sub(((unsafe { (*drm_mode).clock }) % CVT_CLOCK_STEP) as u64);
+    unsafe {
+        (*drm_mode).clock = tmp as i32;
+    }
+    // 18/16. Find actual vertical frame frequency
+    //
+    // ignore - just set the mode flag for interlaced
+    if interlaced {
+        unsafe {
+            (*drm_mode).vtotal = ((*drm_mode).vtotal as i32).wrapping_mul(2) as u16;
+            (*drm_mode).flags |= DRM_MODE_FLAG_INTERLACE as u32;
+        }
+    }
+    // Fill the mode line name
+    drm_mode_set_name(drm_mode);
+    if reduced {
+        unsafe {
+            (*drm_mode).flags |= (DRM_MODE_FLAG_PHSYNC | DRM_MODE_FLAG_NVSYNC) as u32;
+        }
+    } else {
+        unsafe {
+            (*drm_mode).flags |= (DRM_MODE_FLAG_PVSYNC | DRM_MODE_FLAG_NHSYNC) as u32;
+        }
+    }
+    drm_mode
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_cvt_mode_663: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, i32, i32, i32, bool, bool, bool) -> *mut drm_display_mode>, *mut ()>(Some(drm_cvt_mode)) };
+static mut __UNIQUE_ID_addressable_drm_cvt_mode_663: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, i32, i32, i32, bool, bool, bool) -> *mut drm_display_mode>, *mut ()>(
+        Some(drm_cvt_mode),
+    )
+};
 
 /// drm_gtf_mode_complex - create the modeline based on the full GTF algorithm
 /// @dev: drm device
@@ -14027,189 +14113,214 @@ static mut __UNIQUE_ID_addressable_drm_cvt_mode_663: *mut () = unsafe { core::me
 /// when no mode could be allocated.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_gtf_mode_complex")]
-extern "C" fn drm_gtf_mode_complex(dev: *mut drm_device, hdisplay: i32, vdisplay: i32, vrefresh: i32, interlaced: bool, margins: i32, GTF_M: i32, GTF_2C: i32, GTF_K: i32, GTF_2J: i32) -> *mut drm_display_mode {
-// 1) top/bottom margin size (% of height) - default: 1.8,
-// 2) character cell horizontal granularity (pixels) - default 8
-// 3) Minimum vertical porch (lines) - default 3
-// width of vsync in lines
-// width of hsync as % of total line
-// min time of vsync + back porch (microsec)
-// C' and M' are part of the Blanking Duty Cycle computation
-let mut hdisplay_rnd: u32 = 0;
-let mut vdisplay_rnd: u32 = 0;
-let mut vfieldrate_rqd: u32 = 0;
-// 4. Find number of lines in Top margin:
-let mut top_margin: i32 = 0;
-let mut bottom_margin: i32 = 0;
-let mut interlace: i32 = 0;
-let mut hfreq_est: u32 = 0;
-let mut vsync_plus_bp: i32 = 0;
-let mut vback_porch: i32 = 0;
-let mut vtotal_lines: u32 = 0;
-let mut vfieldrate_est: u32 = 0;
-let mut hperiod: u32 = 0;
-let mut vfield_rate: u32 = 0;
-let mut vframe_rate: u32 = 0;
-let mut left_margin: i32 = 0;
-let mut right_margin: i32 = 0;
-let mut total_active_pixels: u32 = 0;
-let mut ideal_duty_cycle: u32 = 0;
-let mut hblank: u32 = 0;
-let mut total_pixels: u32 = 0;
-let mut pixel_freq: u32 = 0;
-let mut hsync: i32 = 0;
-let mut hfront_porch: i32 = 0;
-//  36. Find the number of lines in the odd front porch period:
-let vodd_front_porch_lines: i32 = 1;
-let mut tmp1: u32 = 0;
-let mut tmp2: u32 = 0;
-if hdisplay == 0 || vdisplay == 0 {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-let drm_mode: *mut drm_display_mode = drm_mode_create(dev);
-if drm_mode.is_null() {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-// 1. In order to give correct results, the number of horizontal
-// pixels requested is first processed to ensure that it is divisible
-// by the character size, by rounding it to the nearest character
-// cell boundary:
-hdisplay_rnd = (hdisplay.wrapping_add(8 / 2) / 8) as u32;
-hdisplay_rnd = hdisplay_rnd.wrapping_mul(8);
-// 2. If interlace is requested, the number of vertical lines assumed
-// by the calculation must be halved, as the computation calculates
-// the number of vertical lines per field.
-if interlaced {
-vdisplay_rnd = (vdisplay / 2) as u32;
-} else {
-vdisplay_rnd = vdisplay as u32;
-}
-// 3. Find the frame rate required:
-if interlaced {
-vfieldrate_rqd = vrefresh.wrapping_mul(2) as u32;
-} else {
-vfieldrate_rqd = vrefresh as u32;
-}
-if margins != 0 {
-top_margin = (vdisplay_rnd.wrapping_mul(18).wrapping_add(500) / 1000) as i32;
-}
-// 5. Find number of lines in bottom margin:
-bottom_margin = top_margin;
-// 6. If interlace is required, then set variable interlace:
-if interlaced {
-interlace = 1;
-} else {
-interlace = 0;
-}
-// 7. Estimate the Horizontal frequency
-tmp1 = 1000000u32.wrapping_sub(550u32.wrapping_mul(vfieldrate_rqd)) / 500;
-tmp2 = vdisplay_rnd.wrapping_add(2i32.wrapping_mul(top_margin) as u32).wrapping_add(1).wrapping_mul(2).wrapping_add(interlace as u32);
-hfreq_est = tmp2.wrapping_mul(1000).wrapping_mul(vfieldrate_rqd) / tmp1;
-// 8. Find the number of lines in V sync + back porch
-//
-// [V SYNC+BP] = RINT(([MIN VSYNC+BP] * hfreq_est / 1000000))
-vsync_plus_bp = (550u32.wrapping_mul(hfreq_est) / 1000) as i32;
-vsync_plus_bp = vsync_plus_bp.wrapping_add(500) / 1000;
-//  9. Find the number of lines in V back porch alone:
-vback_porch = vsync_plus_bp.wrapping_sub(3);
-//  10. Find the total number of lines in Vertical field period:
-vtotal_lines = vdisplay_rnd.wrapping_add(top_margin as u32).wrapping_add(bottom_margin as u32).wrapping_add(vsync_plus_bp as u32).wrapping_add(1);
-//  11. Estimate the Vertical field frequency:
-vfieldrate_est = hfreq_est / vtotal_lines;
-//  12. Find the actual horizontal period:
-hperiod = 1000000 / vfieldrate_rqd.wrapping_mul(vtotal_lines);
-//  13. Find the actual Vertical field frequency:
-vfield_rate = hfreq_est / vtotal_lines;
-//  14. Find the Vertical frame frequency:
-if interlaced {
-vframe_rate = vfield_rate / 2;
-} else {
-vframe_rate = vfield_rate;
-}
-//  15. Find number of pixels in left margin:
-if margins != 0 {
-left_margin = (hdisplay_rnd.wrapping_mul(18).wrapping_add(500) / 1000) as i32;
-} else {
-left_margin = 0;
-}
-// 16.Find number of pixels in right margin:
-right_margin = left_margin;
-// 17.Find total number of active pixels in image and left and right
-total_active_pixels = hdisplay_rnd.wrapping_add(left_margin as u32).wrapping_add(right_margin as u32);
-// 18.Find the ideal blanking duty cycle from blanking duty cycle
-ideal_duty_cycle = (((GTF_2C.wrapping_sub(GTF_2J).wrapping_mul(GTF_K) / 256).wrapping_add(GTF_2J) / 2).wrapping_mul(1000) as u32).wrapping_sub(((GTF_K.wrapping_mul(GTF_M) / 256).wrapping_mul(1000000) as u32) / hfreq_est);
-// 19.Find the number of pixels in the blanking time to the nearest
-// double character cell:
-hblank = total_active_pixels.wrapping_mul(ideal_duty_cycle) / 100000u32.wrapping_sub(ideal_duty_cycle);
-hblank = hblank.wrapping_add(8) / 16u32;
-hblank = hblank.wrapping_mul(2).wrapping_mul(8);
-// 20.Find total number of pixels:
-total_pixels = total_active_pixels.wrapping_add(hblank);
-// 21.Find pixel clock frequency:
-pixel_freq = total_pixels.wrapping_mul(hfreq_est) / 1000;
-// Stage 1 computations are now complete; I should really pass
-// the results to another function and do the Stage 2 computations,
-// but I only need a few more values so I'll just append the
-// computations here for now
-//
-// 17. Find the number of pixels in the horizontal sync period:
-hsync = (8u32.wrapping_mul(total_pixels) / 100) as i32;
-hsync = hsync.wrapping_add(8 / 2) / 8;
-hsync = hsync.wrapping_mul(8);
-// 18. Find the number of pixels in horizontal front porch period
-hfront_porch = (hblank / 2).wrapping_sub(hsync as u32) as i32;
-// finally, pack the results in the mode struct
-unsafe {
-(*drm_mode).hdisplay = hdisplay_rnd as u16;
-}
-unsafe {
-(*drm_mode).hsync_start = hdisplay_rnd.wrapping_add(hfront_porch as u32) as u16;
-}
-unsafe {
-(*drm_mode).hsync_end = ((*drm_mode).hsync_start as i32).wrapping_add(hsync) as u16;
-}
-unsafe {
-(*drm_mode).htotal = total_pixels as u16;
-}
-unsafe {
-(*drm_mode).vdisplay = vdisplay_rnd as u16;
-}
-unsafe {
-(*drm_mode).vsync_start = vdisplay_rnd.wrapping_add(vodd_front_porch_lines as u32) as u16;
-}
-unsafe {
-(*drm_mode).vsync_end = ((*drm_mode).vsync_start as i32).wrapping_add(3) as u16;
-}
-unsafe {
-(*drm_mode).vtotal = vtotal_lines as u16;
-}
-unsafe {
-(*drm_mode).clock = pixel_freq as i32;
-}
-if interlaced {
-unsafe {
-(*drm_mode).vtotal = ((*drm_mode).vtotal as i32).wrapping_mul(2) as u16;
-}
-unsafe {
-(*drm_mode).flags = (*drm_mode).flags | 16u32;
-}
-}
-drm_mode_set_name(drm_mode);
-if GTF_M == 600 && GTF_2C == 80 && GTF_K == 128 && GTF_2J == 40 {
-unsafe {
-(*drm_mode).flags = 6u32;
-}
-} else {
-unsafe {
-(*drm_mode).flags = 9u32;
-}
-}
-drm_mode
+extern "C" fn drm_gtf_mode_complex(
+    dev: *mut drm_device,
+    hdisplay: i32,
+    vdisplay: i32,
+    vrefresh: i32,
+    interlaced: bool,
+    margins: i32,
+    GTF_M: i32,
+    GTF_2C: i32,
+    GTF_K: i32,
+    GTF_2J: i32,
+) -> *mut drm_display_mode {
+    // 1) top/bottom margin size (% of height) - default: 1.8,
+    // 2) character cell horizontal granularity (pixels) - default 8
+    // 3) Minimum vertical porch (lines) - default 3
+    // width of vsync in lines
+    // width of hsync as % of total line
+    // min time of vsync + back porch (microsec)
+    // C' and M' are part of the Blanking Duty Cycle computation
+    let mut drm_mode: *mut drm_display_mode = core::ptr::null_mut();
+    let mut hdisplay_rnd: u32 = 0;
+    let mut vdisplay_rnd: u32 = 0;
+    let mut vfieldrate_rqd: u32 = 0;
+    let mut top_margin: i32 = 0;
+    let mut bottom_margin: i32 = 0;
+    let mut interlace: i32 = 0;
+    let mut hfreq_est: u32 = 0;
+    let mut vsync_plus_bp: i32 = 0;
+    let mut vback_porch: i32 = 0;
+    let mut vtotal_lines: u32 = 0;
+    let mut vfieldrate_est: u32 = 0;
+    let mut hperiod: u32 = 0;
+    let mut vfield_rate: u32 = 0;
+    let mut vframe_rate: u32 = 0;
+    let mut left_margin: i32 = 0;
+    let mut right_margin: i32 = 0;
+    let mut total_active_pixels: u32 = 0;
+    let mut ideal_duty_cycle: u32 = 0;
+    let mut hblank: u32 = 0;
+    let mut total_pixels: u32 = 0;
+    let mut pixel_freq: u32 = 0;
+    let mut hsync: i32 = 0;
+    let mut hfront_porch: i32 = 0;
+    let mut vodd_front_porch_lines: i32 = 0;
+    let mut tmp1: u32 = 0;
+    let mut tmp2: u32 = 0;
+    if hdisplay == 0 || vdisplay == 0 {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    drm_mode = drm_mode_create(dev);
+    if ::slate_support::opaque_is_null(drm_mode) {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    // 1. In order to give correct results, the number of horizontal
+    // pixels requested is first processed to ensure that it is divisible
+    // by the character size, by rounding it to the nearest character
+    // cell boundary:
+    hdisplay_rnd = (hdisplay.wrapping_add(GTF_CELL_GRAN / 2) / GTF_CELL_GRAN) as u32;
+    hdisplay_rnd = hdisplay_rnd.wrapping_mul(GTF_CELL_GRAN as u32);
+    // 2. If interlace is requested, the number of vertical lines assumed
+    // by the calculation must be halved, as the computation calculates
+    // the number of vertical lines per field.
+    if interlaced {
+        vdisplay_rnd = (vdisplay / 2) as u32;
+    } else {
+        vdisplay_rnd = vdisplay as u32;
+    }
+    // 3. Find the frame rate required:
+    if interlaced {
+        vfieldrate_rqd = vrefresh.wrapping_mul(2) as u32;
+    } else {
+        vfieldrate_rqd = vrefresh as u32;
+    }
+    // 4. Find number of lines in Top margin:
+    top_margin = 0;
+    if margins != 0 {
+        top_margin = (vdisplay_rnd
+            .wrapping_mul(GTF_MARGIN_PERCENTAGE as u32)
+            .wrapping_add(500) / 1000) as i32;
+    }
+    // 5. Find number of lines in bottom margin:
+    bottom_margin = top_margin;
+    // 6. If interlace is required, then set variable interlace:
+    if interlaced {
+        interlace = 1;
+    } else {
+        interlace = 0;
+    }
+    // 7. Estimate the Horizontal frequency
+    tmp1 = 1000000u32
+        .wrapping_sub((MIN_VSYNC_PLUS_BP as u32).wrapping_mul(vfieldrate_rqd)) / 500;
+    tmp2 = vdisplay_rnd
+        .wrapping_add(2i32.wrapping_mul(top_margin) as u32)
+        .wrapping_add(GTF_MIN_V_PORCH as u32)
+        .wrapping_mul(2)
+        .wrapping_add(interlace as u32);
+    hfreq_est = tmp2.wrapping_mul(1000).wrapping_mul(vfieldrate_rqd) / tmp1;
+    // 8. Find the number of lines in V sync + back porch
+    //
+    // [V SYNC+BP] = RINT(([MIN VSYNC+BP] * hfreq_est / 1000000))
+    vsync_plus_bp = ((MIN_VSYNC_PLUS_BP as u32).wrapping_mul(hfreq_est) / 1000) as i32;
+    vsync_plus_bp = vsync_plus_bp.wrapping_add(500) / 1000;
+    //  9. Find the number of lines in V back porch alone:
+    vback_porch = vsync_plus_bp.wrapping_sub(V_SYNC_RQD);
+    //  10. Find the total number of lines in Vertical field period:
+    vtotal_lines = vdisplay_rnd
+        .wrapping_add(top_margin as u32)
+        .wrapping_add(bottom_margin as u32)
+        .wrapping_add(vsync_plus_bp as u32)
+        .wrapping_add(GTF_MIN_V_PORCH as u32);
+    //  11. Estimate the Vertical field frequency:
+    vfieldrate_est = hfreq_est / vtotal_lines;
+    //  12. Find the actual horizontal period:
+    hperiod = 1000000 / vfieldrate_rqd.wrapping_mul(vtotal_lines);
+    //  13. Find the actual Vertical field frequency:
+    vfield_rate = hfreq_est / vtotal_lines;
+    //  14. Find the Vertical frame frequency:
+    if interlaced {
+        vframe_rate = vfield_rate / 2;
+    } else {
+        vframe_rate = vfield_rate;
+    }
+    //  15. Find number of pixels in left margin:
+    if margins != 0 {
+        left_margin = (hdisplay_rnd
+            .wrapping_mul(GTF_MARGIN_PERCENTAGE as u32)
+            .wrapping_add(500) / 1000) as i32;
+    } else {
+        left_margin = 0;
+    }
+    // 16.Find number of pixels in right margin:
+    right_margin = left_margin;
+    // 17.Find total number of active pixels in image and left and right
+    total_active_pixels = hdisplay_rnd
+        .wrapping_add(left_margin as u32)
+        .wrapping_add(right_margin as u32);
+    // 18.Find the ideal blanking duty cycle from blanking duty cycle
+    ideal_duty_cycle = (((GTF_2C.wrapping_sub(GTF_2J).wrapping_mul(GTF_K) / 256)
+                .wrapping_add(GTF_2J) / 2)
+            .wrapping_mul(1000) as u32)
+        .wrapping_sub(
+            ((GTF_K.wrapping_mul(GTF_M) / 256).wrapping_mul(1000000) as u32) / hfreq_est,
+        );
+    // 19.Find the number of pixels in the blanking time to the nearest
+    // double character cell:
+    hblank = total_active_pixels.wrapping_mul(ideal_duty_cycle)
+        / 100000u32.wrapping_sub(ideal_duty_cycle);
+    hblank = hblank.wrapping_add(GTF_CELL_GRAN as u32)
+        / (2i32.wrapping_mul(GTF_CELL_GRAN) as u32);
+    hblank = hblank.wrapping_mul(2).wrapping_mul(GTF_CELL_GRAN as u32);
+    // 20.Find total number of pixels:
+    total_pixels = total_active_pixels.wrapping_add(hblank);
+    // 21.Find pixel clock frequency:
+    pixel_freq = total_pixels.wrapping_mul(hfreq_est) / 1000;
+    // Stage 1 computations are now complete; I should really pass
+    // the results to another function and do the Stage 2 computations,
+    // but I only need a few more values so I'll just append the
+    // computations here for now
+    //
+    // 17. Find the number of pixels in the horizontal sync period:
+    hsync = ((H_SYNC_PERCENT as u32).wrapping_mul(total_pixels) / 100) as i32;
+    hsync = hsync.wrapping_add(GTF_CELL_GRAN / 2) / GTF_CELL_GRAN;
+    hsync = hsync.wrapping_mul(GTF_CELL_GRAN);
+    // 18. Find the number of pixels in horizontal front porch period
+    hfront_porch = (hblank / 2).wrapping_sub(hsync as u32) as i32;
+    //  36. Find the number of lines in the odd front porch period:
+    vodd_front_porch_lines = GTF_MIN_V_PORCH;
+    // finally, pack the results in the mode struct
+    unsafe {
+        (*drm_mode).hdisplay = hdisplay_rnd as u16;
+        (*drm_mode).hsync_start = hdisplay_rnd.wrapping_add(hfront_porch as u32) as u16;
+        (*drm_mode).hsync_end = ((*drm_mode).hsync_start as i32).wrapping_add(hsync)
+            as u16;
+        (*drm_mode).htotal = total_pixels as u16;
+        (*drm_mode).vdisplay = vdisplay_rnd as u16;
+        (*drm_mode).vsync_start = vdisplay_rnd
+            .wrapping_add(vodd_front_porch_lines as u32) as u16;
+        (*drm_mode).vsync_end = ((*drm_mode).vsync_start as i32).wrapping_add(V_SYNC_RQD)
+            as u16;
+        (*drm_mode).vtotal = vtotal_lines as u16;
+        (*drm_mode).clock = pixel_freq as i32;
+    }
+    if interlaced {
+        unsafe {
+            (*drm_mode).vtotal = ((*drm_mode).vtotal as i32).wrapping_mul(2) as u16;
+            (*drm_mode).flags |= DRM_MODE_FLAG_INTERLACE as u32;
+        }
+    }
+    drm_mode_set_name(drm_mode);
+    if GTF_M == 600 && GTF_2C == 80 && GTF_K == 128 && GTF_2J == 40 {
+        unsafe {
+            (*drm_mode).flags = (DRM_MODE_FLAG_NHSYNC | DRM_MODE_FLAG_PVSYNC) as u32;
+        }
+    } else {
+        unsafe {
+            (*drm_mode).flags = (DRM_MODE_FLAG_PHSYNC | DRM_MODE_FLAG_NVSYNC) as u32;
+        }
+    }
+    drm_mode
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_gtf_mode_complex_664: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, i32, i32, i32, bool, i32, i32, i32, i32, i32) -> *mut drm_display_mode>, *mut ()>(Some(drm_gtf_mode_complex)) };
+static mut __UNIQUE_ID_addressable_drm_gtf_mode_complex_664: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, i32, i32, i32, bool, i32, i32, i32, i32, i32) -> *mut drm_display_mode>, *mut ()>(
+        Some(drm_gtf_mode_complex),
+    )
+};
 
 /// drm_gtf_mode - create the modeline based on the GTF algorithm
 /// @dev: drm device
@@ -14245,13 +14356,35 @@ static mut __UNIQUE_ID_addressable_drm_gtf_mode_complex_664: *mut () = unsafe { 
 /// when no mode could be allocated.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_gtf_mode")]
-extern "C" fn drm_gtf_mode(dev: *mut drm_device, hdisplay: i32, vdisplay: i32, vrefresh: i32, interlaced: bool, margins: i32) -> *mut drm_display_mode {
-drm_gtf_mode_complex(dev, hdisplay, vdisplay, vrefresh, interlaced, margins, 600i32, 80i32, 128i32, 40i32)
+extern "C" fn drm_gtf_mode(
+    dev: *mut drm_device,
+    hdisplay: i32,
+    vdisplay: i32,
+    vrefresh: i32,
+    interlaced: bool,
+    margins: i32,
+) -> *mut drm_display_mode {
+    drm_gtf_mode_complex(
+        dev,
+        hdisplay,
+        vdisplay,
+        vrefresh,
+        interlaced,
+        margins,
+        600i32,
+        40i32.wrapping_mul(2i32),
+        128i32,
+        20i32.wrapping_mul(2i32),
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_gtf_mode_665: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, i32, i32, i32, bool, i32) -> *mut drm_display_mode>, *mut ()>(Some(drm_gtf_mode)) };
+static mut __UNIQUE_ID_addressable_drm_gtf_mode_665: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, i32, i32, i32, bool, i32) -> *mut drm_display_mode>, *mut ()>(
+        Some(drm_gtf_mode),
+    )
+};
 
 /// drm_mode_set_name - set the name on a mode
 /// @mode: name will be set in this mode
@@ -14261,13 +14394,27 @@ static mut __UNIQUE_ID_addressable_drm_gtf_mode_665: *mut () = unsafe { core::me
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_set_name")]
 extern "C" fn drm_mode_set_name(mode: *mut drm_display_mode) {
-let interlaced: bool = (unsafe { (*mode).flags }) & 16u32 != 0;
-unsafe { snprintf((*mode).name.as_mut_ptr() as *mut u8, 32u64, c"%dx%d%s".as_ptr() as *const u8, (*mode).hdisplay as i32, (*mode).vdisplay as i32, if interlaced { c"i".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
+    let interlaced: bool = (unsafe { (*mode).flags }) & (DRM_MODE_FLAG_INTERLACE as u32)
+        != 0;
+    unsafe {
+        snprintf(
+            (*mode).name.as_mut_ptr(),
+            DRM_DISPLAY_MODE_LEN as u64,
+            c"%dx%d%s".as_ptr() as *const u8,
+            (*mode).hdisplay as i32,
+            (*mode).vdisplay as i32,
+            if interlaced { c"i".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 },
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_set_name_666: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_display_mode)>, *mut ()>(Some(drm_mode_set_name)) };
+static mut __UNIQUE_ID_addressable_drm_mode_set_name_666: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_display_mode)>, *mut ()>(
+        Some(drm_mode_set_name),
+    )
+};
 
 /// drm_mode_vrefresh - get the vrefresh of a mode
 /// @mode: mode
@@ -14277,32 +14424,50 @@ static mut __UNIQUE_ID_addressable_drm_mode_set_name_666: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_vrefresh")]
 extern "C" fn drm_mode_vrefresh(mode: *const drm_display_mode) -> i32 {
-let mut num: u32 = 1;
-let mut den: u32 = 1;
-if ((unsafe { (*mode).htotal }) as i32) == 0 || ((unsafe { (*mode).vtotal }) as i32) == 0 {
-return 0;
-}
-if (unsafe { (*mode).flags }) & 16u32 != 0 {
-num = num.wrapping_mul(2);
-}
-if (unsafe { (*mode).flags }) & 32u32 != 0 {
-den = den.wrapping_mul(2);
-}
-if ((unsafe { (*mode).vscan }) as i32) > 1 {
-den = den.wrapping_mul(((unsafe { (*mode).vscan }) as i32) as u32);
-}
-if check_mul_overflow__2!(unsafe { (*mode).clock }, num, core::ptr::addr_of_mut!(num)) {
-return 0;
-}
-if check_mul_overflow__2!(((unsafe { (*mode).htotal }) as i32).wrapping_mul((unsafe { (*mode).vtotal }) as i32), den, core::ptr::addr_of_mut!(den)) {
-return 0;
-}
-DIV_ROUND_CLOSEST_ULL__2!(mul_u32_u32(num, 1000u32), den) as i32
+    let mut num: u32 = 1;
+    let mut den: u32 = 1;
+    if (unsafe { (*mode).htotal as i32 }) == 0
+        || (unsafe { (*mode).vtotal as i32 }) == 0 {
+        return 0;
+    }
+    if (unsafe { (*mode).flags }) & (DRM_MODE_FLAG_INTERLACE as u32) != 0 {
+        num = num.wrapping_mul(2);
+    }
+    if (unsafe { (*mode).flags }) & (DRM_MODE_FLAG_DBLSCAN as u32) != 0 {
+        den = den.wrapping_mul(2);
+    }
+    if (unsafe { (*mode).vscan as i32 }) > 1 {
+        den = den.wrapping_mul(unsafe { (*mode).vscan as u32 });
+    }
+    if unsafe {
+        check_mul_overflow__2!((*mode).clock, num, core::ptr::addr_of_mut!(num))
+    } {
+        return 0;
+    }
+    if unsafe {
+        check_mul_overflow__2!(
+            ((*mode).htotal as i32).wrapping_mul((*mode).vtotal as i32),
+            den,
+            core::ptr::addr_of_mut!(den)
+        )
+    } {
+        return 0;
+    }
+    let mut __v0: u64;
+    let __d: u32 = den;
+    let mut _tmp: u64 = mul_u32_u32(num, 1000u32).wrapping_add((__d / 2) as u64);
+    do_div__2!(_tmp, __d);
+    __v0 = _tmp;
+    __v0 as i32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_vrefresh_667: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode) -> i32>, *mut ()>(Some(drm_mode_vrefresh)) };
+static mut __UNIQUE_ID_addressable_drm_mode_vrefresh_667: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode) -> i32>, *mut ()>(
+        Some(drm_mode_vrefresh),
+    )
+};
 
 /// drm_mode_get_hv_timing - Fetches hdisplay/vdisplay for given mode
 /// @mode: mode to query
@@ -14313,25 +14478,32 @@ static mut __UNIQUE_ID_addressable_drm_mode_vrefresh_667: *mut () = unsafe { cor
 /// the appropriate layout.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_get_hv_timing")]
-extern "C" fn drm_mode_get_hv_timing(mode: *const drm_display_mode, hdisplay: *mut i32, vdisplay: *mut i32) {
-let mut adjusted: drm_display_mode = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(adjusted) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 120usize);
-}
-drm_mode_init(core::ptr::addr_of_mut!(adjusted), mode);
-drm_mode_set_crtcinfo(core::ptr::addr_of_mut!(adjusted), 14i32);
-unsafe {
-*hdisplay = adjusted.crtc_hdisplay as i32;
-}
-unsafe {
-*vdisplay = adjusted.crtc_vdisplay as i32;
-}
+extern "C" fn drm_mode_get_hv_timing(
+    mode: *const drm_display_mode,
+    hdisplay: *mut i32,
+    vdisplay: *mut i32,
+) {
+    let mut adjusted: drm_display_mode = drm_display_mode::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(adjusted) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 120usize) };
+    }
+    drm_mode_init(core::ptr::addr_of_mut!(adjusted), mode);
+    drm_mode_set_crtcinfo(core::ptr::addr_of_mut!(adjusted), CRTC_STEREO_DOUBLE_ONLY);
+    unsafe {
+        *hdisplay = adjusted.crtc_hdisplay as i32;
+        *vdisplay = adjusted.crtc_vdisplay as i32;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_get_hv_timing_668: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *mut i32, *mut i32)>, *mut ()>(Some(drm_mode_get_hv_timing)) };
+static mut __UNIQUE_ID_addressable_drm_mode_get_hv_timing_668: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *mut i32, *mut i32)>, *mut ()>(
+        Some(drm_mode_get_hv_timing),
+    )
+};
 
 // drm_mode_set_crtcinfo - set CRTC modesetting timing parameters
 // @p: mode
@@ -14348,7 +14520,11 @@ static mut __UNIQUE_ID_addressable_drm_mode_get_hv_timing_668: *mut () = unsafe 
 //   be performed for doublescan and vscan > 1 modes respectively.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_set_crtcinfo_681: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_display_mode, i32)>, *mut ()>(Some(drm_mode_set_crtcinfo)) };
+static mut __UNIQUE_ID_addressable_drm_mode_set_crtcinfo_681: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_display_mode, i32)>, *mut ()>(
+        Some(drm_mode_set_crtcinfo),
+    )
+};
 
 /// drm_mode_copy - copy the mode
 /// @dst: mode to overwrite
@@ -14359,18 +14535,20 @@ static mut __UNIQUE_ID_addressable_drm_mode_set_crtcinfo_681: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_copy")]
 extern "C" fn drm_mode_copy(dst: *mut drm_display_mode, src: *const drm_display_mode) {
-let head: list_head = unsafe { (*dst).head };
-unsafe {
-*dst = *src;
-}
-unsafe {
-(*dst).head = head;
-}
+    let head: list_head = unsafe { (*dst).head };
+    unsafe {
+        *dst = *src;
+        (*dst).head = head;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_copy_682: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_display_mode, *const drm_display_mode)>, *mut ()>(Some(drm_mode_copy)) };
+static mut __UNIQUE_ID_addressable_drm_mode_copy_682: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_display_mode, *const drm_display_mode)>, *mut ()>(
+        Some(drm_mode_copy),
+    )
+};
 
 /// drm_mode_init - initialize the mode from another mode
 /// @dst: mode to overwrite
@@ -14383,13 +14561,19 @@ static mut __UNIQUE_ID_addressable_drm_mode_copy_682: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_init")]
 extern "C" fn drm_mode_init(dst: *mut drm_display_mode, src: *const drm_display_mode) {
-unsafe { memset(dst as *mut (), 0i32, core::mem::size_of::<drm_display_mode>() as u64) };
-drm_mode_copy(dst, src);
+    unsafe {
+        memset(dst as *mut (), 0i32, core::mem::size_of::<drm_display_mode>() as u64)
+    };
+    drm_mode_copy(dst, src);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_init_683: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_display_mode, *const drm_display_mode)>, *mut ()>(Some(drm_mode_init)) };
+static mut __UNIQUE_ID_addressable_drm_mode_init_683: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_display_mode, *const drm_display_mode)>, *mut ()>(
+        Some(drm_mode_init),
+    )
+};
 
 /// drm_mode_duplicate - allocate and duplicate an existing mode
 /// @dev: drm_device to allocate the duplicated mode for
@@ -14402,51 +14586,107 @@ static mut __UNIQUE_ID_addressable_drm_mode_init_683: *mut () = unsafe { core::m
 /// Pointer to duplicated mode on success, NULL on error.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_duplicate")]
-extern "C" fn drm_mode_duplicate(dev: *mut drm_device, mode: *const drm_display_mode) -> *mut drm_display_mode {
-let nmode: *mut drm_display_mode = drm_mode_create(dev);
-if nmode.is_null() {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-drm_mode_copy(nmode, mode);
-nmode
+extern "C" fn drm_mode_duplicate(
+    dev: *mut drm_device,
+    mode: *const drm_display_mode,
+) -> *mut drm_display_mode {
+    let mut nmode: *mut drm_display_mode = core::ptr::null_mut();
+    nmode = drm_mode_create(dev);
+    if ::slate_support::opaque_is_null(nmode) {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    drm_mode_copy(nmode, mode);
+    nmode
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_duplicate_684: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *const drm_display_mode) -> *mut drm_display_mode>, *mut ()>(Some(drm_mode_duplicate)) };
+static mut __UNIQUE_ID_addressable_drm_mode_duplicate_684: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *const drm_display_mode) -> *mut drm_display_mode>, *mut ()>(
+        Some(drm_mode_duplicate),
+    )
+};
 
-fn drm_mode_match_timings_vrr(mode1: *const drm_display_mode, mode2: *const drm_display_mode) -> bool {
-let mode1_vsync_start_offset: i32 = ((unsafe { (*mode1).vtotal }) as i32).wrapping_sub((unsafe { (*mode1).vsync_start }) as i32);
-let mode1_vsync_end_offset: i32 = ((unsafe { (*mode1).vtotal }) as i32).wrapping_sub((unsafe { (*mode1).vsync_end }) as i32);
-let mode2_vsync_start_offset: i32 = ((unsafe { (*mode2).vtotal }) as i32).wrapping_sub((unsafe { (*mode2).vsync_start }) as i32);
-let mode2_vsync_end_offset: i32 = ((unsafe { (*mode2).vtotal }) as i32).wrapping_sub((unsafe { (*mode2).vsync_end }) as i32);
-((unsafe { (*mode1).hdisplay }) as i32) == ((unsafe { (*mode2).hdisplay }) as i32) && ((unsafe { (*mode1).hsync_start }) as i32) == ((unsafe { (*mode2).hsync_start }) as i32) && ((unsafe { (*mode1).hsync_end }) as i32) == ((unsafe { (*mode2).hsync_end }) as i32) && ((unsafe { (*mode1).htotal }) as i32) == ((unsafe { (*mode2).htotal }) as i32) && ((unsafe { (*mode1).hskew }) as i32) == ((unsafe { (*mode2).hskew }) as i32) && ((unsafe { (*mode1).vdisplay }) as i32) == ((unsafe { (*mode2).vdisplay }) as i32) && mode1_vsync_start_offset == mode2_vsync_start_offset && mode1_vsync_end_offset == mode2_vsync_end_offset && ((unsafe { (*mode1).vscan }) as i32) == ((unsafe { (*mode2).vscan }) as i32)
+fn drm_mode_match_timings_vrr(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+) -> bool {
+    let mode1_vsync_start_offset: i32 = unsafe {
+        ((*mode1).vtotal as i32).wrapping_sub((*mode1).vsync_start as i32)
+    };
+    let mode1_vsync_end_offset: i32 = unsafe {
+        ((*mode1).vtotal as i32).wrapping_sub((*mode1).vsync_end as i32)
+    };
+    let mode2_vsync_start_offset: i32 = unsafe {
+        ((*mode2).vtotal as i32).wrapping_sub((*mode2).vsync_start as i32)
+    };
+    let mode2_vsync_end_offset: i32 = unsafe {
+        ((*mode2).vtotal as i32).wrapping_sub((*mode2).vsync_end as i32)
+    };
+    (unsafe {
+        ((*mode1).hdisplay as i32) == ((*mode2).hdisplay as i32)
+            && ((*mode1).hsync_start as i32) == ((*mode2).hsync_start as i32)
+            && ((*mode1).hsync_end as i32) == ((*mode2).hsync_end as i32)
+            && ((*mode1).htotal as i32) == ((*mode2).htotal as i32)
+            && ((*mode1).hskew as i32) == ((*mode2).hskew as i32)
+            && ((*mode1).vdisplay as i32) == ((*mode2).vdisplay as i32)
+    }) && mode1_vsync_start_offset == mode2_vsync_start_offset
+        && mode1_vsync_end_offset == mode2_vsync_end_offset
+        && unsafe { ((*mode1).vscan as i32) == ((*mode2).vscan as i32) }
 }
 
-fn drm_mode_match_timings(mode1: *const drm_display_mode, mode2: *const drm_display_mode) -> bool {
-((unsafe { (*mode1).hdisplay }) as i32) == ((unsafe { (*mode2).hdisplay }) as i32) && ((unsafe { (*mode1).hsync_start }) as i32) == ((unsafe { (*mode2).hsync_start }) as i32) && ((unsafe { (*mode1).hsync_end }) as i32) == ((unsafe { (*mode2).hsync_end }) as i32) && ((unsafe { (*mode1).htotal }) as i32) == ((unsafe { (*mode2).htotal }) as i32) && ((unsafe { (*mode1).hskew }) as i32) == ((unsafe { (*mode2).hskew }) as i32) && ((unsafe { (*mode1).vdisplay }) as i32) == ((unsafe { (*mode2).vdisplay }) as i32) && ((unsafe { (*mode1).vsync_start }) as i32) == ((unsafe { (*mode2).vsync_start }) as i32) && ((unsafe { (*mode1).vsync_end }) as i32) == ((unsafe { (*mode2).vsync_end }) as i32) && ((unsafe { (*mode1).vtotal }) as i32) == ((unsafe { (*mode2).vtotal }) as i32) && ((unsafe { (*mode1).vscan }) as i32) == ((unsafe { (*mode2).vscan }) as i32)
+fn drm_mode_match_timings(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+) -> bool {
+    unsafe {
+        ((*mode1).hdisplay as i32) == ((*mode2).hdisplay as i32)
+            && ((*mode1).hsync_start as i32) == ((*mode2).hsync_start as i32)
+            && ((*mode1).hsync_end as i32) == ((*mode2).hsync_end as i32)
+            && ((*mode1).htotal as i32) == ((*mode2).htotal as i32)
+            && ((*mode1).hskew as i32) == ((*mode2).hskew as i32)
+            && ((*mode1).vdisplay as i32) == ((*mode2).vdisplay as i32)
+            && ((*mode1).vsync_start as i32) == ((*mode2).vsync_start as i32)
+            && ((*mode1).vsync_end as i32) == ((*mode2).vsync_end as i32)
+            && ((*mode1).vtotal as i32) == ((*mode2).vtotal as i32)
+            && ((*mode1).vscan as i32) == ((*mode2).vscan as i32)
+    }
 }
 
-fn drm_mode_match_clock(mode1: *const drm_display_mode, mode2: *const drm_display_mode) -> bool {
-// do clock check convert to PICOS
-// so fb modes get matched the same
-if (unsafe { (*mode1).clock }) != 0 && (unsafe { (*mode2).clock }) != 0 {
-return KHZ2PICOS!(unsafe { (*mode1).clock }) == KHZ2PICOS!(unsafe { (*mode2).clock });
-} else {
-return (unsafe { (*mode1).clock }) == unsafe { (*mode2).clock };
-}
-}
-
-fn drm_mode_match_flags(mode1: *const drm_display_mode, mode2: *const drm_display_mode) -> bool {
-(unsafe { (*mode1).flags }) & 4294459391u32 == (unsafe { (*mode2).flags }) & 4294459391u32
-}
-
-fn drm_mode_match_3d_flags(mode1: *const drm_display_mode, mode2: *const drm_display_mode) -> bool {
-(unsafe { (*mode1).flags }) & 507904u32 == (unsafe { (*mode2).flags }) & 507904u32
+fn drm_mode_match_clock(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+) -> bool {
+    // do clock check convert to PICOS
+    // so fb modes get matched the same
+    if (unsafe { (*mode1).clock }) != 0 && (unsafe { (*mode2).clock }) != 0 {
+        return unsafe { KHZ2PICOS!((*mode1).clock) == KHZ2PICOS!((*mode2).clock) };
+    } else {
+        return unsafe { (*mode1).clock == (*mode2).clock };
+    }
 }
 
-fn drm_mode_match_aspect_ratio(mode1: *const drm_display_mode, mode2: *const drm_display_mode) -> bool {
-((unsafe { (*mode1).picture_aspect_ratio }) as u32) == ((unsafe { (*mode2).picture_aspect_ratio }) as u32)
+fn drm_mode_match_flags(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+) -> bool {
+    (unsafe { (*mode1).flags }) & (!DRM_MODE_FLAG_3D_MASK as u32)
+        == (unsafe { (*mode2).flags }) & (!DRM_MODE_FLAG_3D_MASK as u32)
+}
+
+fn drm_mode_match_3d_flags(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+) -> bool {
+    (unsafe { (*mode1).flags }) & (DRM_MODE_FLAG_3D_MASK as u32)
+        == (unsafe { (*mode2).flags }) & (DRM_MODE_FLAG_3D_MASK as u32)
+}
+
+fn drm_mode_match_aspect_ratio(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+) -> bool {
+    unsafe { (*mode1).picture_aspect_ratio == (*mode2).picture_aspect_ratio }
 }
 
 /// drm_mode_match - test modes for (partial) equality
@@ -14460,43 +14700,51 @@ fn drm_mode_match_aspect_ratio(mode1: *const drm_display_mode, mode2: *const drm
 /// True if the modes are (partially) equal, false otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_match")]
-extern "C" fn drm_mode_match(mode1: *const drm_display_mode, mode2: *const drm_display_mode, match_flags: u32) -> bool {
-if mode1.is_null() && mode2.is_null() {
-return true;
-}
-if mode1.is_null() || mode2.is_null() {
-return false;
-}
-let __v0: bool = match_flags & 32u32 != 0 && !drm_mode_match_timings_vrr(mode1, mode2);
-if __v0 {
-return false;
-}
-let __v1: bool = match_flags & 1u32 != 0 && !drm_mode_match_timings(mode1, mode2);
-if __v1 {
-return false;
-}
-let __v2: bool = match_flags & 2u32 != 0 && !drm_mode_match_clock(mode1, mode2);
-if __v2 {
-return false;
-}
-let __v3: bool = match_flags & 4u32 != 0 && !drm_mode_match_flags(mode1, mode2);
-if __v3 {
-return false;
-}
-let __v4: bool = match_flags & 8u32 != 0 && !drm_mode_match_3d_flags(mode1, mode2);
-if __v4 {
-return false;
-}
-let __v5: bool = match_flags & 16u32 != 0 && !drm_mode_match_aspect_ratio(mode1, mode2);
-if __v5 {
-return false;
-}
-true
+extern "C" fn drm_mode_match(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+    match_flags: u32,
+) -> bool {
+    if ::slate_support::opaque_is_null(mode1) && ::slate_support::opaque_is_null(mode2) {
+        return true;
+    }
+    if ::slate_support::opaque_is_null(mode1) || ::slate_support::opaque_is_null(mode2) {
+        return false;
+    }
+    if match_flags & (DRM_MODE_MATCH_TIMINGS_VRR as u32) != 0
+        && !drm_mode_match_timings_vrr(mode1, mode2) {
+        return false;
+    }
+    if match_flags & (DRM_MODE_MATCH_TIMINGS as u32) != 0
+        && !drm_mode_match_timings(mode1, mode2) {
+        return false;
+    }
+    if match_flags & (DRM_MODE_MATCH_CLOCK as u32) != 0
+        && !drm_mode_match_clock(mode1, mode2) {
+        return false;
+    }
+    if match_flags & (DRM_MODE_MATCH_FLAGS as u32) != 0
+        && !drm_mode_match_flags(mode1, mode2) {
+        return false;
+    }
+    if match_flags & (DRM_MODE_MATCH_3D_FLAGS as u32) != 0
+        && !drm_mode_match_3d_flags(mode1, mode2) {
+        return false;
+    }
+    if match_flags & (DRM_MODE_MATCH_ASPECT_RATIO as u32) != 0
+        && !drm_mode_match_aspect_ratio(mode1, mode2) {
+        return false;
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_match_685: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *const drm_display_mode, u32) -> bool>, *mut ()>(Some(drm_mode_match)) };
+static mut __UNIQUE_ID_addressable_drm_mode_match_685: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *const drm_display_mode, u32) -> bool>, *mut ()>(
+        Some(drm_mode_match),
+    )
+};
 
 /// drm_mode_equal - test modes for equality
 /// @mode1: first mode
@@ -14508,13 +14756,25 @@ static mut __UNIQUE_ID_addressable_drm_mode_match_685: *mut () = unsafe { core::
 /// True if the modes are equal, false otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_equal")]
-extern "C" fn drm_mode_equal(mode1: *const drm_display_mode, mode2: *const drm_display_mode) -> bool {
-drm_mode_match(mode1, mode2, 31u32)
+extern "C" fn drm_mode_equal(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+) -> bool {
+    drm_mode_match(
+        mode1,
+        mode2,
+        (DRM_MODE_MATCH_TIMINGS | DRM_MODE_MATCH_CLOCK | DRM_MODE_MATCH_FLAGS
+            | DRM_MODE_MATCH_3D_FLAGS | DRM_MODE_MATCH_ASPECT_RATIO) as u32,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_equal_686: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *const drm_display_mode) -> bool>, *mut ()>(Some(drm_mode_equal)) };
+static mut __UNIQUE_ID_addressable_drm_mode_equal_686: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *const drm_display_mode) -> bool>, *mut ()>(
+        Some(drm_mode_equal),
+    )
+};
 
 /// drm_mode_equal_no_clocks - test modes for equality
 /// @mode1: first mode
@@ -14527,13 +14787,24 @@ static mut __UNIQUE_ID_addressable_drm_mode_equal_686: *mut () = unsafe { core::
 /// True if the modes are equal, false otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_equal_no_clocks")]
-extern "C" fn drm_mode_equal_no_clocks(mode1: *const drm_display_mode, mode2: *const drm_display_mode) -> bool {
-drm_mode_match(mode1, mode2, 13u32)
+extern "C" fn drm_mode_equal_no_clocks(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+) -> bool {
+    drm_mode_match(
+        mode1,
+        mode2,
+        (DRM_MODE_MATCH_TIMINGS | DRM_MODE_MATCH_FLAGS | DRM_MODE_MATCH_3D_FLAGS) as u32,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_equal_no_clocks_687: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *const drm_display_mode) -> bool>, *mut ()>(Some(drm_mode_equal_no_clocks)) };
+static mut __UNIQUE_ID_addressable_drm_mode_equal_no_clocks_687: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *const drm_display_mode) -> bool>, *mut ()>(
+        Some(drm_mode_equal_no_clocks),
+    )
+};
 
 /// drm_mode_equal_no_clocks_no_stereo - test modes for equality
 /// @mode1: first mode
@@ -14546,34 +14817,48 @@ static mut __UNIQUE_ID_addressable_drm_mode_equal_no_clocks_687: *mut () = unsaf
 /// True if the modes are equal, false otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_equal_no_clocks_no_stereo")]
-extern "C" fn drm_mode_equal_no_clocks_no_stereo(mode1: *const drm_display_mode, mode2: *const drm_display_mode) -> bool {
-drm_mode_match(mode1, mode2, 5u32)
+extern "C" fn drm_mode_equal_no_clocks_no_stereo(
+    mode1: *const drm_display_mode,
+    mode2: *const drm_display_mode,
+) -> bool {
+    drm_mode_match(mode1, mode2, (DRM_MODE_MATCH_TIMINGS | DRM_MODE_MATCH_FLAGS) as u32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_equal_no_clocks_no_stereo_688: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *const drm_display_mode) -> bool>, *mut ()>(Some(drm_mode_equal_no_clocks_no_stereo)) };
+static mut __UNIQUE_ID_addressable_drm_mode_equal_no_clocks_no_stereo_688: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *const drm_display_mode) -> bool>, *mut ()>(
+        Some(drm_mode_equal_no_clocks_no_stereo),
+    )
+};
 
 fn drm_mode_validate_basic(mode: *const drm_display_mode) -> i32 {
-if ((unsafe { (*mode).r#type }) as i32) & -105i32 != 0 {
-return -2;
-}
-if (unsafe { (*mode).flags }) & 4294446080u32 != 0 {
-return -2;
-}
-if (unsafe { (*mode).flags }) & 507904u32 > 131072u32 {
-return -2;
-}
-if (unsafe { (*mode).clock }) == 0 {
-return 16;
-}
-if ((unsafe { (*mode).hdisplay }) as i32) == 0 || ((unsafe { (*mode).hsync_start }) as i32) < ((unsafe { (*mode).hdisplay }) as i32) || ((unsafe { (*mode).hsync_end }) as i32) < ((unsafe { (*mode).hsync_start }) as i32) || ((unsafe { (*mode).htotal }) as i32) < ((unsafe { (*mode).hsync_end }) as i32) {
-return 3;
-}
-if ((unsafe { (*mode).vdisplay }) as i32) == 0 || ((unsafe { (*mode).vsync_start }) as i32) < ((unsafe { (*mode).vdisplay }) as i32) || ((unsafe { (*mode).vsync_end }) as i32) < ((unsafe { (*mode).vsync_start }) as i32) || ((unsafe { (*mode).vtotal }) as i32) < ((unsafe { (*mode).vsync_end }) as i32) {
-return 4;
-}
-0
+    if (unsafe { (*mode).r#type as i32 }) & !DRM_MODE_TYPE_ALL != 0 {
+        return MODE_BAD;
+    }
+    if (unsafe { (*mode).flags }) & (!DRM_MODE_FLAG_ALL as u32) != 0 {
+        return MODE_BAD;
+    }
+    if (unsafe { (*mode).flags }) & (DRM_MODE_FLAG_3D_MASK as u32)
+        > (DRM_MODE_FLAG_3D_MAX as u32) {
+        return MODE_BAD;
+    }
+    if (unsafe { (*mode).clock }) == 0 {
+        return MODE_CLOCK_LOW;
+    }
+    if (unsafe { (*mode).hdisplay as i32 }) == 0
+        || unsafe { ((*mode).hsync_start as i32) < ((*mode).hdisplay as i32) }
+        || unsafe { ((*mode).hsync_end as i32) < ((*mode).hsync_start as i32) }
+        || unsafe { ((*mode).htotal as i32) < ((*mode).hsync_end as i32) } {
+        return MODE_H_ILLEGAL;
+    }
+    if (unsafe { (*mode).vdisplay as i32 }) == 0
+        || unsafe { ((*mode).vsync_start as i32) < ((*mode).vdisplay as i32) }
+        || unsafe { ((*mode).vsync_end as i32) < ((*mode).vsync_start as i32) }
+        || unsafe { ((*mode).vtotal as i32) < ((*mode).vsync_end as i32) } {
+        return MODE_V_ILLEGAL;
+    }
+    MODE_OK
 }
 
 /// drm_mode_validate_driver - make sure the mode is somewhat sane
@@ -14588,21 +14873,29 @@ return 4;
 /// The mode status
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_validate_driver")]
-extern "C" fn drm_mode_validate_driver(dev: *mut drm_device, mode: *const drm_display_mode) -> i32 {
-let status: i32 = drm_mode_validate_basic(mode);
-if (status as i32) != 0 {
-return status;
-}
-if (unsafe { (*(*dev).mode_config.funcs).mode_valid }) != None {
-return unsafe { unsafe { (*(*dev).mode_config.funcs).mode_valid }.unwrap()(dev, mode) };
-} else {
-return 0;
-}
+extern "C" fn drm_mode_validate_driver(
+    dev: *mut drm_device,
+    mode: *const drm_display_mode,
+) -> i32 {
+    let mut status: i32 = 0;
+    status = drm_mode_validate_basic(mode);
+    if status != MODE_OK {
+        return status;
+    }
+    if (unsafe { (*(*dev).mode_config.funcs).mode_valid }) != None {
+        return unsafe { (*(*dev).mode_config.funcs).mode_valid.unwrap()(dev, mode) };
+    } else {
+        return MODE_OK;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_validate_driver_689: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *const drm_display_mode) -> i32>, *mut ()>(Some(drm_mode_validate_driver)) };
+static mut __UNIQUE_ID_addressable_drm_mode_validate_driver_689: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *const drm_display_mode) -> i32>, *mut ()>(
+        Some(drm_mode_validate_driver),
+    )
+};
 
 /// drm_mode_validate_size - make sure modes adhere to size constraints
 /// @mode: mode to check
@@ -14618,19 +14911,27 @@ static mut __UNIQUE_ID_addressable_drm_mode_validate_driver_689: *mut () = unsaf
 /// The mode status
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_validate_size")]
-extern "C" fn drm_mode_validate_size(mode: *const drm_display_mode, maxX: i32, maxY: i32) -> i32 {
-if maxX > 0 && ((unsafe { (*mode).hdisplay }) as i32) > maxX {
-return 11;
-}
-if maxY > 0 && ((unsafe { (*mode).vdisplay }) as i32) > maxY {
-return 12;
-}
-0
+extern "C" fn drm_mode_validate_size(
+    mode: *const drm_display_mode,
+    maxX: i32,
+    maxY: i32,
+) -> i32 {
+    if maxX > 0 && (unsafe { (*mode).hdisplay as i32 }) > maxX {
+        return MODE_VIRTUAL_X;
+    }
+    if maxY > 0 && (unsafe { (*mode).vdisplay as i32 }) > maxY {
+        return MODE_VIRTUAL_Y;
+    }
+    MODE_OK
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_validate_size_690: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, i32, i32) -> i32>, *mut ()>(Some(drm_mode_validate_size)) };
+static mut __UNIQUE_ID_addressable_drm_mode_validate_size_690: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, i32, i32) -> i32>, *mut ()>(
+        Some(drm_mode_validate_size),
+    )
+};
 
 /// drm_mode_validate_ycbcr420 - add 'ycbcr420-only' modes only when allowed
 /// @mode: mode to check
@@ -14643,52 +14944,110 @@ static mut __UNIQUE_ID_addressable_drm_mode_validate_size_690: *mut () = unsafe 
 /// The mode status
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_validate_ycbcr420")]
-extern "C" fn drm_mode_validate_ycbcr420(mode: *const drm_display_mode, connector: *mut drm_connector) -> i32 {
-let __v0: bool = !unsafe { (*connector).ycbcr_420_allowed } && drm_mode_is_420_only((unsafe { core::ptr::addr_of_mut!((*connector).display_info) }) as *const drm_display_info, mode);
-if __v0 {
-return 36;
-}
-0
+extern "C" fn drm_mode_validate_ycbcr420(
+    mode: *const drm_display_mode,
+    connector: *mut drm_connector,
+) -> i32 {
+    if !unsafe { (*connector).ycbcr_420_allowed }
+        && drm_mode_is_420_only(
+            unsafe {
+                core::ptr::addr_of_mut!((*connector).display_info)
+                    as *const drm_display_info
+            },
+            mode,
+        ) {
+        return MODE_NO_420;
+    }
+    MODE_OK
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_validate_ycbcr420_691: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *mut drm_connector) -> i32>, *mut ()>(Some(drm_mode_validate_ycbcr420)) };
+static mut __UNIQUE_ID_addressable_drm_mode_validate_ycbcr420_691: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_mode, *mut drm_connector) -> i32>, *mut ()>(
+        Some(drm_mode_validate_ycbcr420),
+    )
+};
 
-static drm_mode_status_names: __SlateAlign16<[*const u8; 40]> = __SlateAlign16([(b"STALE\0".as_ptr() as *mut u8) as *const u8, (b"BAD\0".as_ptr() as *mut u8) as *const u8, (b"ERROR\0".as_ptr() as *mut u8) as *const u8, (b"OK\0".as_ptr() as *mut u8) as *const u8, (b"HSYNC\0".as_ptr() as *mut u8) as *const u8, (b"VSYNC\0".as_ptr() as *mut u8) as *const u8, (b"H_ILLEGAL\0".as_ptr() as *mut u8) as *const u8, (b"V_ILLEGAL\0".as_ptr() as *mut u8) as *const u8, (b"BAD_WIDTH\0".as_ptr() as *mut u8) as *const u8, (b"NOMODE\0".as_ptr() as *mut u8) as *const u8, (b"NO_INTERLACE\0".as_ptr() as *mut u8) as *const u8, (b"NO_DBLESCAN\0".as_ptr() as *mut u8) as *const u8, (b"NO_VSCAN\0".as_ptr() as *mut u8) as *const u8, (b"MEM\0".as_ptr() as *mut u8) as *const u8, (b"VIRTUAL_X\0".as_ptr() as *mut u8) as *const u8, (b"VIRTUAL_Y\0".as_ptr() as *mut u8) as *const u8, (b"MEM_VIRT\0".as_ptr() as *mut u8) as *const u8, (b"NOCLOCK\0".as_ptr() as *mut u8) as *const u8, (b"CLOCK_HIGH\0".as_ptr() as *mut u8) as *const u8, (b"CLOCK_LOW\0".as_ptr() as *mut u8) as *const u8, (b"CLOCK_RANGE\0".as_ptr() as *mut u8) as *const u8, (b"BAD_HVALUE\0".as_ptr() as *mut u8) as *const u8, (b"BAD_VVALUE\0".as_ptr() as *mut u8) as *const u8, (b"BAD_VSCAN\0".as_ptr() as *mut u8) as *const u8, (b"HSYNC_NARROW\0".as_ptr() as *mut u8) as *const u8, (b"HSYNC_WIDE\0".as_ptr() as *mut u8) as *const u8, (b"HBLANK_NARROW\0".as_ptr() as *mut u8) as *const u8, (b"HBLANK_WIDE\0".as_ptr() as *mut u8) as *const u8, (b"VSYNC_NARROW\0".as_ptr() as *mut u8) as *const u8, (b"VSYNC_WIDE\0".as_ptr() as *mut u8) as *const u8, (b"VBLANK_NARROW\0".as_ptr() as *mut u8) as *const u8, (b"VBLANK_WIDE\0".as_ptr() as *mut u8) as *const u8, (b"PANEL\0".as_ptr() as *mut u8) as *const u8, (b"INTERLACE_WIDTH\0".as_ptr() as *mut u8) as *const u8, (b"ONE_WIDTH\0".as_ptr() as *mut u8) as *const u8, (b"ONE_HEIGHT\0".as_ptr() as *mut u8) as *const u8, (b"ONE_SIZE\0".as_ptr() as *mut u8) as *const u8, (b"NO_REDUCED\0".as_ptr() as *mut u8) as *const u8, (b"NO_STEREO\0".as_ptr() as *mut u8) as *const u8, (b"NO_420\0".as_ptr() as *mut u8) as *const u8]);
+static drm_mode_status_names: __SlateAlign16<[*const u8; 40]> = __SlateAlign16(
+    [
+        c"STALE".as_ptr() as *const u8,
+        c"BAD".as_ptr() as *const u8,
+        c"ERROR".as_ptr() as *const u8,
+        c"OK".as_ptr() as *const u8,
+        c"HSYNC".as_ptr() as *const u8,
+        c"VSYNC".as_ptr() as *const u8,
+        c"H_ILLEGAL".as_ptr() as *const u8,
+        c"V_ILLEGAL".as_ptr() as *const u8,
+        c"BAD_WIDTH".as_ptr() as *const u8,
+        c"NOMODE".as_ptr() as *const u8,
+        c"NO_INTERLACE".as_ptr() as *const u8,
+        c"NO_DBLESCAN".as_ptr() as *const u8,
+        c"NO_VSCAN".as_ptr() as *const u8,
+        c"MEM".as_ptr() as *const u8,
+        c"VIRTUAL_X".as_ptr() as *const u8,
+        c"VIRTUAL_Y".as_ptr() as *const u8,
+        c"MEM_VIRT".as_ptr() as *const u8,
+        c"NOCLOCK".as_ptr() as *const u8,
+        c"CLOCK_HIGH".as_ptr() as *const u8,
+        c"CLOCK_LOW".as_ptr() as *const u8,
+        c"CLOCK_RANGE".as_ptr() as *const u8,
+        c"BAD_HVALUE".as_ptr() as *const u8,
+        c"BAD_VVALUE".as_ptr() as *const u8,
+        c"BAD_VSCAN".as_ptr() as *const u8,
+        c"HSYNC_NARROW".as_ptr() as *const u8,
+        c"HSYNC_WIDE".as_ptr() as *const u8,
+        c"HBLANK_NARROW".as_ptr() as *const u8,
+        c"HBLANK_WIDE".as_ptr() as *const u8,
+        c"VSYNC_NARROW".as_ptr() as *const u8,
+        c"VSYNC_WIDE".as_ptr() as *const u8,
+        c"VBLANK_NARROW".as_ptr() as *const u8,
+        c"VBLANK_WIDE".as_ptr() as *const u8,
+        c"PANEL".as_ptr() as *const u8,
+        c"INTERLACE_WIDTH".as_ptr() as *const u8,
+        c"ONE_WIDTH".as_ptr() as *const u8,
+        c"ONE_HEIGHT".as_ptr() as *const u8,
+        c"ONE_SIZE".as_ptr() as *const u8,
+        c"NO_REDUCED".as_ptr() as *const u8,
+        c"NO_STEREO".as_ptr() as *const u8,
+        c"NO_420".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn drm_get_mode_status_name(status: i32) -> *const u8 {
-let index: i32 = (status as i32).wrapping_add(3);
-let mut __v0: i64;
-let __ret_warn_on: i32 = (index < 0 || (index as u64) >= ARRAY_SIZE__52!()) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("692: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 692b - ., 3; .popsection\n# {0}", const 692 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_get_mode_status_name_1, sym __slate_asm_string_drm_get_mode_status_name_2, const 1812 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("693: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 693b - ., 4; .popsection\n# {0}", const 693 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return c"".as_ptr() as *const u8;
-}
-unsafe { drm_mode_status_names.0[index as usize] }
+    let index: i32 = status.wrapping_add(3);
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (index < 0 || (index as u64) >= ARRAY_SIZE__18!()) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "692: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 692b - ., 3; .popsection\n# {0}",
+                const 692i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_get_mode_status_name_1,
+                sym __slate_asm_string_drm_get_mode_status_name_2,
+                const 1812i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "693: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 693b - ., 4; .popsection\n# {0}",
+                const 693i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return c"".as_ptr() as *const u8;
+    }
+    drm_mode_status_names.0[index as usize]
 }
 
 /// drm_mode_prune_invalid - remove invalid modes from mode list
@@ -14702,32 +15061,77 @@ unsafe { drm_mode_status_names.0[index as usize] }
 /// printed to dmesg.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_prune_invalid")]
-extern "C" fn drm_mode_prune_invalid(dev: *mut drm_device, mode_list: *mut list_head, verbose: bool) {
-let mut mode: *mut drm_display_mode = unsafe { core::mem::zeroed() };
-let mut t: *mut drm_display_mode = unsafe { core::mem::zeroed() };
-mode = list_first_entry__4!(mode_list);
-t = list_next_entry!(mode, head);
-while list_entry_is_head!(mode, mode_list, head) == 0 {
-if ((unsafe { (*mode).status }) as i32) != 0 {
-list_del(unsafe { core::ptr::addr_of_mut!((*mode).head) });
-if ((unsafe { (*mode).r#type }) as i32) & 32i32 != 0 {
-while false {
-}
-unsafe { _dev_warn(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] User-defined mode not supported: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n".as_ptr() as *const u8, (*mode).name.as_mut_ptr() as *mut u8, drm_mode_vrefresh(mode as *const drm_display_mode), (*mode).clock, (*mode).hdisplay as i32, (*mode).hsync_start as i32, (*mode).hsync_end as i32, (*mode).htotal as i32, (*mode).vdisplay as i32, (*mode).vsync_start as i32, (*mode).vsync_end as i32, (*mode).vtotal as i32, (*mode).r#type as i32, (*mode).flags) };
-}
-if verbose {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 2u32, c"Rejected mode: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x (%s)\n".as_ptr() as *const u8, (*mode).name.as_mut_ptr() as *mut u8, drm_mode_vrefresh(mode as *const drm_display_mode), (*mode).clock, (*mode).hdisplay as i32, (*mode).hsync_start as i32, (*mode).hsync_end as i32, (*mode).htotal as i32, (*mode).vdisplay as i32, (*mode).vsync_start as i32, (*mode).vsync_end as i32, (*mode).vtotal as i32, (*mode).r#type as i32, (*mode).flags, drm_get_mode_status_name((*mode).status)) };
-}
-drm_mode_destroy(dev, mode);
-}
-mode = t;
-t = list_next_entry!(t, head);
-}
+extern "C" fn drm_mode_prune_invalid(
+    dev: *mut drm_device,
+    mode_list: *mut list_head,
+    verbose: bool,
+) {
+    let mut mode: *mut drm_display_mode = core::ptr::null_mut();
+    let mut t: *mut drm_display_mode = core::ptr::null_mut();
+    mode = list_first_entry__4!(mode_list);
+    t = list_next_entry!(mode, head);
+    while list_entry_is_head!(mode, mode_list, head) == 0 {
+        if (unsafe { (*mode).status }) != MODE_OK {
+            list_del(unsafe { core::ptr::addr_of_mut!((*mode).head) });
+            if (unsafe { (*mode).r#type as i32 }) & DRM_MODE_TYPE_USERDEF != 0 {
+                unsafe {
+                    dev_printk_index_wrap__3!(
+                        __drm_to_dev(dev as *const drm_device),
+                        c"[drm] User-defined mode not supported: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n"
+                            .as_ptr() as *mut u8,
+                        (*mode).name.as_mut_ptr(),
+                        drm_mode_vrefresh(mode as *const drm_display_mode),
+                        (*mode).clock,
+                        (*mode).hdisplay as i32,
+                        (*mode).hsync_start as i32,
+                        (*mode).hsync_end as i32,
+                        (*mode).htotal as i32,
+                        (*mode).vdisplay as i32,
+                        (*mode).vsync_start as i32,
+                        (*mode).vsync_end as i32,
+                        (*mode).vtotal as i32,
+                        (*mode).r#type as i32,
+                        (*mode).flags
+                    );
+                }
+            }
+            if verbose {
+                unsafe {
+                    drm_dbg_kms__11!(
+                        dev,
+                        c"Rejected mode: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x (%s)\n"
+                            .as_ptr() as *mut u8,
+                        (*mode).name.as_mut_ptr(),
+                        drm_mode_vrefresh(mode as *const drm_display_mode),
+                        (*mode).clock,
+                        (*mode).hdisplay as i32,
+                        (*mode).hsync_start as i32,
+                        (*mode).hsync_end as i32,
+                        (*mode).htotal as i32,
+                        (*mode).vdisplay as i32,
+                        (*mode).vsync_start as i32,
+                        (*mode).vsync_end as i32,
+                        (*mode).vtotal as i32,
+                        (*mode).r#type as i32,
+                        (*mode).flags,
+                        drm_get_mode_status_name((*mode).status)
+                    );
+                }
+            }
+            drm_mode_destroy(dev, mode);
+        }
+        mode = t;
+        t = list_next_entry!(t, head);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_prune_invalid_694: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut list_head, bool)>, *mut ()>(Some(drm_mode_prune_invalid)) };
+static mut __UNIQUE_ID_addressable_drm_mode_prune_invalid_694: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut list_head, bool)>, *mut ()>(
+        Some(drm_mode_prune_invalid),
+    )
+};
 
 /// drm_mode_compare - compare modes for favorability
 /// @priv: unused
@@ -14741,23 +15145,36 @@ static mut __UNIQUE_ID_addressable_drm_mode_prune_invalid_694: *mut () = unsafe 
 /// Negative if @lh_a is better than @lh_b, zero if they're equivalent, or
 /// positive if @lh_b is better than @lh_a.
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_compare")]
-extern "C" fn drm_mode_compare(r#priv: *mut (), lh_a: *const list_head, lh_b: *const list_head) -> i32 {
-let a: *mut drm_display_mode = list_entry__6!(lh_a, drm_display_mode);
-let b: *mut drm_display_mode = list_entry__6!(lh_b, drm_display_mode);
-let mut diff: i32 = ((((unsafe { (*b).r#type }) as i32) & 8i32 != 0) as i32).wrapping_sub((((unsafe { (*a).r#type }) as i32) & 8i32 != 0) as i32);
-if diff != 0 {
-return diff;
-}
-diff = ((unsafe { (*b).hdisplay }) as i32).wrapping_mul((unsafe { (*b).vdisplay }) as i32).wrapping_sub(((unsafe { (*a).hdisplay }) as i32).wrapping_mul((unsafe { (*a).vdisplay }) as i32));
-if diff != 0 {
-return diff;
-}
-diff = drm_mode_vrefresh(b as *const drm_display_mode).wrapping_sub(drm_mode_vrefresh(a as *const drm_display_mode));
-if diff != 0 {
-return diff;
-}
-diff = unsafe { (*b).clock }.wrapping_sub(unsafe { (*a).clock });
-diff
+extern "C" fn drm_mode_compare(
+    r#priv: *mut (),
+    lh_a: *const list_head,
+    lh_b: *const list_head,
+) -> i32 {
+    let a: *mut drm_display_mode = list_entry__7!(lh_a, drm_display_mode);
+    let b: *mut drm_display_mode = list_entry__7!(lh_b, drm_display_mode);
+    let mut diff: i32 = 0;
+    diff = (((unsafe { (*b).r#type as i32 }) & DRM_MODE_TYPE_PREFERRED != 0) as i32)
+        .wrapping_sub(
+            ((unsafe { (*a).r#type as i32 }) & DRM_MODE_TYPE_PREFERRED != 0) as i32,
+        );
+    if diff != 0 {
+        return diff;
+    }
+    diff = unsafe {
+        ((*b).hdisplay as i32)
+            .wrapping_mul((*b).vdisplay as i32)
+            .wrapping_sub(((*a).hdisplay as i32).wrapping_mul((*a).vdisplay as i32))
+    };
+    if diff != 0 {
+        return diff;
+    }
+    diff = drm_mode_vrefresh(b as *const drm_display_mode)
+        .wrapping_sub(drm_mode_vrefresh(a as *const drm_display_mode));
+    if diff != 0 {
+        return diff;
+    }
+    diff = unsafe { (*b).clock.wrapping_sub((*a).clock) };
+    diff
 }
 
 /// drm_mode_sort - sort mode list
@@ -14767,12 +15184,16 @@ diff
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_sort")]
 extern "C" fn drm_mode_sort(mode_list: *mut list_head) {
-unsafe { list_sort(core::ptr::null_mut::<()>(), mode_list, Some(drm_mode_compare)) };
+    unsafe { list_sort(core::ptr::null_mut::<()>(), mode_list, Some(drm_mode_compare)) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_sort_695: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut list_head)>, *mut ()>(Some(drm_mode_sort)) };
+static mut __UNIQUE_ID_addressable_drm_mode_sort_695: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut list_head)>, *mut ()>(
+        Some(drm_mode_sort),
+    )
+};
 
 /// drm_connector_list_update - update the mode list for the connector
 /// @connector: the connector to update
@@ -14786,441 +15207,581 @@ static mut __UNIQUE_ID_addressable_drm_mode_sort_695: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_connector_list_update")]
 extern "C" fn drm_connector_list_update(connector: *mut drm_connector) {
-let mut pmode: *mut drm_display_mode = unsafe { core::mem::zeroed() };
-let mut pt: *mut drm_display_mode = unsafe { core::mem::zeroed() };
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!(!unsafe { mutex_is_locked(core::ptr::addr_of_mut!((*(*connector).dev).mode_config.mutex)) })) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("696: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 696b - ., 3; .popsection\n# {0}", const 696 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_connector_list_update_1, sym __slate_asm_string_drm_connector_list_update_2, const 1914 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("697: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 697b - ., 4; .popsection\n# {0}", const 697 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-pmode = list_first_entry__4!(unsafe { core::ptr::addr_of_mut!((*connector).probed_modes) });
-pt = list_next_entry!(pmode, head);
-while list_entry_is_head!(pmode, unsafe { core::ptr::addr_of_mut!((*connector).probed_modes) }, head) == 0 {
-let mut mode: *mut drm_display_mode = unsafe { core::mem::zeroed() };
-let mut found_it: bool = false;
-// go through current modes checking for the new probed mode
-mode = list_first_entry__4!(unsafe { core::ptr::addr_of_mut!((*connector).modes) });
-while list_entry_is_head!(mode, unsafe { core::ptr::addr_of_mut!((*connector).modes) }, head) == 0 {
-if drm_mode_equal(pmode as *const drm_display_mode, mode as *const drm_display_mode) {
-found_it = true;
-// If the old matching mode is stale (ie. left over
-// from a previous probe) just replace it outright.
-// Otherwise just merge the type bits between all
-// equal probed modes.
-//
-// If two probed modes are considered equal, pick the
-// actual timings from the one that's marked as
-// preferred (in case the match isn't 100%). If
-// multiple or zero preferred modes are present, favor
-// the mode added to the probed_modes list first.
-if ((unsafe { (*mode).status }) as i32) == -3 {
-drm_mode_copy(mode, pmode as *const drm_display_mode);
-} else {
-if ((unsafe { (*mode).r#type }) as i32) & 8i32 == 0 && ((unsafe { (*pmode).r#type }) as i32) & 8i32 != 0 {
-unsafe {
-(*pmode).r#type = (((*pmode).r#type as i32) | ((*mode).r#type as i32)) as u8;
-}
-drm_mode_copy(mode, pmode as *const drm_display_mode);
-} else {
-unsafe {
-(*mode).r#type = (((*mode).r#type as i32) | ((*pmode).r#type as i32)) as u8;
-}
-}
-}
-list_del(unsafe { core::ptr::addr_of_mut!((*pmode).head) });
-drm_mode_destroy(unsafe { (*connector).dev }, pmode);
-break;
-}
-mode = list_next_entry!(mode, head);
-}
-if !found_it {
-list_move_tail(unsafe { core::ptr::addr_of_mut!((*pmode).head) }, unsafe { core::ptr::addr_of_mut!((*connector).modes) });
-}
-pmode = pt;
-pt = list_next_entry!(pt, head);
-}
+    let mut pmode: *mut drm_display_mode = core::ptr::null_mut();
+    let mut pt: *mut drm_display_mode = core::ptr::null_mut();
+    let __ret_warn_on: i32 = !unsafe {
+        mutex_is_locked(core::ptr::addr_of_mut!((*(*connector).dev).mode_config.mutex))
+    } as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "696: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 696b - ., 3; .popsection\n# {0}",
+                const 696i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_connector_list_update_0,
+                sym __slate_asm_string_drm_connector_list_update_1,
+                const 1914i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "697: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 697b - ., 4; .popsection\n# {0}",
+                const 697i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    pmode = unsafe {
+        list_first_entry__4!(core::ptr::addr_of_mut!((*connector).probed_modes))
+    };
+    pt = list_next_entry!(pmode, head);
+    while (unsafe {
+        list_entry_is_head!(
+            pmode,
+            core::ptr::addr_of_mut!((*connector).probed_modes),
+            head
+        )
+    }) == 0 {
+        let mut mode: *mut drm_display_mode = core::ptr::null_mut();
+        let mut found_it: bool = false;
+        // go through current modes checking for the new probed mode
+        mode = unsafe {
+            list_first_entry__4!(core::ptr::addr_of_mut!((*connector).modes))
+        };
+        while (unsafe {
+            list_entry_is_head!(mode, core::ptr::addr_of_mut!((*connector).modes), head)
+        }) == 0 {
+            if drm_mode_equal(
+                pmode as *const drm_display_mode,
+                mode as *const drm_display_mode,
+            ) {
+                found_it = true;
+                // If the old matching mode is stale (ie. left over
+                // from a previous probe) just replace it outright.
+                // Otherwise just merge the type bits between all
+                // equal probed modes.
+                //
+                // If two probed modes are considered equal, pick the
+                // actual timings from the one that's marked as
+                // preferred (in case the match isn't 100%). If
+                // multiple or zero preferred modes are present, favor
+                // the mode added to the probed_modes list first.
+                if (unsafe { (*mode).status }) == MODE_STALE {
+                    drm_mode_copy(mode, pmode as *const drm_display_mode);
+                } else {
+                    if (unsafe { (*mode).r#type as i32 }) & DRM_MODE_TYPE_PREFERRED == 0
+                        && (unsafe { (*pmode).r#type as i32 }) & DRM_MODE_TYPE_PREFERRED
+                            != 0 {
+                        unsafe {
+                            (*pmode).r#type = (((*pmode).r#type as i32)
+                                | ((*mode).r#type as i32)) as u8;
+                        }
+                        drm_mode_copy(mode, pmode as *const drm_display_mode);
+                    } else {
+                        unsafe {
+                            (*mode).r#type = (((*mode).r#type as i32)
+                                | ((*pmode).r#type as i32)) as u8;
+                        }
+                    }
+                }
+                list_del(unsafe { core::ptr::addr_of_mut!((*pmode).head) });
+                drm_mode_destroy(unsafe { (*connector).dev }, pmode);
+                break;
+            }
+            mode = list_next_entry!(mode, head);
+        }
+        if !found_it {
+            unsafe {
+                list_move_tail(
+                    core::ptr::addr_of_mut!((*pmode).head),
+                    core::ptr::addr_of_mut!((*connector).modes),
+                )
+            };
+        }
+        pmode = pt;
+        pt = list_next_entry!(pt, head);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_connector_list_update_698: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector)>, *mut ()>(Some(drm_connector_list_update)) };
+static mut __UNIQUE_ID_addressable_drm_connector_list_update_698: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector)>, *mut ()>(
+        Some(drm_connector_list_update),
+    )
+};
 
-fn drm_mode_parse_cmdline_bpp(mut str: *const u8, end_ptr: *mut *mut u8, mode: *mut drm_cmdline_mode) -> i32 {
-let mut bpp: u32 = 0;
-if ((unsafe { *str.wrapping_offset(0 as isize) }) as i32) != 45 {
-return 22i32.wrapping_neg();
-}
-let __v0: *const u8 = str;
-str = __v0.wrapping_offset(1 as isize);
-bpp = (unsafe { simple_strtol(str, end_ptr, 10u32) }) as u32;
-if (unsafe { *end_ptr }) == (str as *mut u8) {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).bpp = bpp as i32;
-}
-unsafe {
-(*mode).bpp_specified = true;
-}
-0
-}
-
-fn drm_mode_parse_cmdline_refresh(mut str: *const u8, end_ptr: *mut *mut u8, mode: *mut drm_cmdline_mode) -> i32 {
-let mut refresh: u32 = 0;
-if ((unsafe { *str.wrapping_offset(0 as isize) }) as i32) != 64 {
-return 22i32.wrapping_neg();
-}
-let __v0: *const u8 = str;
-str = __v0.wrapping_offset(1 as isize);
-refresh = (unsafe { simple_strtol(str, end_ptr, 10u32) }) as u32;
-if (unsafe { *end_ptr }) == (str as *mut u8) {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).refresh = refresh as i32;
-}
-unsafe {
-(*mode).refresh_specified = true;
-}
-0
+fn drm_mode_parse_cmdline_bpp(
+    mut str: *const u8,
+    end_ptr: *mut *mut u8,
+    mode: *mut drm_cmdline_mode,
+) -> i32 {
+    let mut bpp: u32 = 0;
+    if (unsafe { *str.wrapping_offset(0 as isize) as i32 }) != (b'-' as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    str = str.wrapping_offset(1 as isize);
+    bpp = unsafe { simple_strtol(str, end_ptr, 10u32) as u32 };
+    if (unsafe { *end_ptr }) == (str as *mut u8) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*mode).bpp = bpp as i32;
+        (*mode).bpp_specified = true;
+    }
+    0
 }
 
-fn drm_mode_parse_cmdline_extra(str: *const u8, length: i32, freestanding: bool, connector: *const drm_connector, mode: *mut drm_cmdline_mode) -> i32 {
-for i in 0..length {
-match (unsafe { *str.wrapping_offset(i as isize) }) as i32 {
-105 => {
-if freestanding {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).interlace = true;
-}
-}
-109 => {
-if freestanding {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).margins = true;
-}
-}
-68 => {
-if ((unsafe { (*mode).force }) as u32) != 0 {
-return 22i32.wrapping_neg();
-}
-if (unsafe { (*connector).connector_type }) != 2 && (unsafe { (*connector).connector_type }) != 12 {
-unsafe {
-(*mode).force = 2;
-}
-} else {
-unsafe {
-(*mode).force = 3;
-}
-}
-}
-100 => {
-if ((unsafe { (*mode).force }) as u32) != 0 {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).force = 1;
-}
-}
-101 => {
-if ((unsafe { (*mode).force }) as u32) != 0 {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).force = 2;
-}
-}
-_ => {
-return 22i32.wrapping_neg();
-}
-}
-}
-0
+fn drm_mode_parse_cmdline_refresh(
+    mut str: *const u8,
+    end_ptr: *mut *mut u8,
+    mode: *mut drm_cmdline_mode,
+) -> i32 {
+    let mut refresh: u32 = 0;
+    if (unsafe { *str.wrapping_offset(0 as isize) as i32 }) != (b'@' as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    str = str.wrapping_offset(1 as isize);
+    refresh = unsafe { simple_strtol(str, end_ptr, 10u32) as u32 };
+    if (unsafe { *end_ptr }) == (str as *mut u8) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*mode).refresh = refresh as i32;
+        (*mode).refresh_specified = true;
+    }
+    0
 }
 
-fn drm_mode_parse_cmdline_res_mode(mut str: *const u8, length: u32, extras: bool, connector: *const drm_connector, mode: *mut drm_cmdline_mode) -> i32 {
-let str_start: *const u8 = str;
-let mut rb: bool = false;
-let mut cvt: bool = false;
-let mut xres: i32 = 0;
-let mut yres: i32 = 0;
-let mut remaining: i32 = 0;
-let mut end_ptr: *mut u8 = unsafe { core::mem::zeroed() };
-xres = (unsafe { simple_strtol(str, core::ptr::addr_of_mut!(end_ptr), 10u32) }) as i32;
-if end_ptr == (str as *mut u8) {
-return 22i32.wrapping_neg();
+fn drm_mode_parse_cmdline_extra(
+    str: *const u8,
+    length: i32,
+    freestanding: bool,
+    connector: *const drm_connector,
+    mode: *mut drm_cmdline_mode,
+) -> i32 {
+    for i in 0..length {
+        match unsafe { *str.wrapping_offset(i as isize) as i32 } {
+            105 => {
+                if freestanding {
+                    return EINVAL.wrapping_neg();
+                }
+                unsafe {
+                    (*mode).interlace = true;
+                }
+            }
+            109 => {
+                if freestanding {
+                    return EINVAL.wrapping_neg();
+                }
+                unsafe {
+                    (*mode).margins = true;
+                }
+            }
+            68 => {
+                if (unsafe { (*mode).force }) != DRM_FORCE_UNSPECIFIED {
+                    return EINVAL.wrapping_neg();
+                }
+                if (unsafe { (*connector).connector_type }) != DRM_MODE_CONNECTOR_DVII
+                    && (unsafe { (*connector).connector_type })
+                        != DRM_MODE_CONNECTOR_HDMIB {
+                    unsafe {
+                        (*mode).force = DRM_FORCE_ON;
+                    }
+                } else {
+                    unsafe {
+                        (*mode).force = DRM_FORCE_ON_DIGITAL;
+                    }
+                }
+            }
+            100 => {
+                if (unsafe { (*mode).force }) != DRM_FORCE_UNSPECIFIED {
+                    return EINVAL.wrapping_neg();
+                }
+                unsafe {
+                    (*mode).force = DRM_FORCE_OFF;
+                }
+            }
+            101 => {
+                if (unsafe { (*mode).force }) != DRM_FORCE_UNSPECIFIED {
+                    return EINVAL.wrapping_neg();
+                }
+                unsafe {
+                    (*mode).force = DRM_FORCE_ON;
+                }
+            }
+            _ => {
+                return EINVAL.wrapping_neg();
+            }
+        }
+    }
+    0
 }
-if ((unsafe { *end_ptr.wrapping_offset(0 as isize) }) as i32) != 120 {
-return 22i32.wrapping_neg();
-}
-let __v0: *mut u8 = end_ptr;
-end_ptr = __v0.wrapping_offset(1 as isize);
-str = end_ptr as *const u8;
-yres = (unsafe { simple_strtol(str, core::ptr::addr_of_mut!(end_ptr), 10u32) }) as i32;
-if end_ptr == (str as *mut u8) {
-return 22i32.wrapping_neg();
-}
-remaining = (length as i64).wrapping_sub((unsafe { end_ptr.offset_from(str_start as *mut u8) }) as i64) as i32;
-if remaining < 0 {
-return 22i32.wrapping_neg();
-}
-for i in 0..remaining {
-match (unsafe { *end_ptr.wrapping_offset(i as isize) }) as i32 {
-77 => {
-cvt = true;
-}
-82 => {
-rb = true;
-}
-_ => {
-if extras {
-let ret: i32 = drm_mode_parse_cmdline_extra(end_ptr.wrapping_offset(i as isize) as *const u8, 1i32, false, connector, mode);
-if ret != 0 {
-return ret;
-}
-} else {
-return 22i32.wrapping_neg();
-}
-// Try to pass that to our extras parsing
-// function to handle the case where the
-// extras are directly after the resolution
-}
-}
-}
-unsafe {
-(*mode).xres = xres;
-}
-unsafe {
-(*mode).yres = yres;
-}
-unsafe {
-(*mode).cvt = cvt;
-}
-unsafe {
-(*mode).rb = rb;
-}
-0
+
+fn drm_mode_parse_cmdline_res_mode(
+    mut str: *const u8,
+    length: u32,
+    extras: bool,
+    connector: *const drm_connector,
+    mode: *mut drm_cmdline_mode,
+) -> i32 {
+    let str_start: *const u8 = str;
+    let mut rb: bool = false;
+    let mut cvt: bool = false;
+    let mut xres: i32 = 0;
+    let mut yres: i32 = 0;
+    let mut remaining: i32 = 0;
+    let mut end_ptr: *mut u8 = core::ptr::null_mut();
+    xres = unsafe { simple_strtol(str, core::ptr::addr_of_mut!(end_ptr), 10u32) as i32 };
+    if end_ptr == (str as *mut u8) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { *end_ptr.wrapping_offset(0 as isize) as i32 }) != (b'x' as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    end_ptr = end_ptr.wrapping_offset(1 as isize);
+    str = end_ptr as *const u8;
+    yres = unsafe { simple_strtol(str, core::ptr::addr_of_mut!(end_ptr), 10u32) as i32 };
+    if end_ptr == (str as *mut u8) {
+        return EINVAL.wrapping_neg();
+    }
+    remaining = (length as i64)
+        .wrapping_sub(unsafe { end_ptr.offset_from(str_start as *mut u8) as i64 })
+        as i32;
+    if remaining < 0 {
+        return EINVAL.wrapping_neg();
+    }
+    for i in 0..remaining {
+        match unsafe { *end_ptr.wrapping_offset(i as isize) as i32 } {
+            77 => {
+                cvt = true;
+            }
+            82 => {
+                rb = true;
+            }
+            _ => {
+                if extras {
+                    let ret: i32 = drm_mode_parse_cmdline_extra(
+                        end_ptr.wrapping_offset(i as isize) as *const u8,
+                        1i32,
+                        false,
+                        connector,
+                        mode,
+                    );
+                    if ret != 0 {
+                        return ret;
+                    }
+                } else {
+                    return EINVAL.wrapping_neg();
+                }
+                // Try to pass that to our extras parsing
+                // function to handle the case where the
+                // extras are directly after the resolution
+            }
+        }
+    }
+    unsafe {
+        (*mode).xres = xres;
+        (*mode).yres = yres;
+        (*mode).cvt = cvt;
+        (*mode).rb = rb;
+    }
+    0
 }
 
 fn drm_mode_parse_cmdline_int(delim: *const u8, int_ret: &mut u32) -> i32 {
-let mut endp: *mut u8 = unsafe { core::mem::zeroed() };
-// delim must point to the '=', otherwise it is a syntax error and
-// if delim points to the terminating zero, then delim + 1 will point
-// past the end of the string.
-if ((unsafe { *delim }) as i32) != 61 {
-return 22i32.wrapping_neg();
-}
-let value: *const u8 = delim.wrapping_offset(1 as isize);
-unsafe {
-*(int_ret as *mut u32) = simple_strtol(value, core::ptr::addr_of_mut!(endp), 10u32) as u32;
-}
-// Make sure we have parsed something
-if endp == (value as *mut u8) {
-return 22i32.wrapping_neg();
-}
-0
+    let mut value: *const u8 = core::ptr::null();
+    let mut endp: *mut u8 = core::ptr::null_mut();
+    // delim must point to the '=', otherwise it is a syntax error and
+    // if delim points to the terminating zero, then delim + 1 will point
+    // past the end of the string.
+    if (unsafe { *delim as i32 }) != (b'=' as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    value = delim.wrapping_offset(1 as isize);
+    *int_ret = unsafe {
+        simple_strtol(value, core::ptr::addr_of_mut!(endp), 10u32) as u32
+    };
+    // Make sure we have parsed something
+    if endp == (value as *mut u8) {
+        return EINVAL.wrapping_neg();
+    }
+    0
 }
 
-fn drm_mode_parse_panel_orientation(mut delim: *const u8, mode: *mut drm_cmdline_mode) -> i32 {
-if ((unsafe { *delim }) as i32) != 61 {
-return 22i32.wrapping_neg();
-}
-let value: *const u8 = delim.wrapping_offset(1 as isize);
-delim = (unsafe { strchr(value, 44i32) }) as *const u8;
-if delim.is_null() {
-delim = value.wrapping_offset((unsafe { strlen(value) }) as isize);
-}
-if (unsafe { strncmp(value, c"normal".as_ptr() as *const u8, (delim.offset_from(value as *const u8) as i64) as u64) }) == 0 {
-unsafe {
-(*mode).panel_orientation = 0;
-}
-} else {
-if (unsafe { strncmp(value, c"upside_down".as_ptr() as *const u8, (delim.offset_from(value as *const u8) as i64) as u64) }) == 0 {
-unsafe {
-(*mode).panel_orientation = 1;
-}
-} else {
-if (unsafe { strncmp(value, c"left_side_up".as_ptr() as *const u8, (delim.offset_from(value as *const u8) as i64) as u64) }) == 0 {
-unsafe {
-(*mode).panel_orientation = 2;
-}
-} else {
-if (unsafe { strncmp(value, c"right_side_up".as_ptr() as *const u8, (delim.offset_from(value as *const u8) as i64) as u64) }) == 0 {
-unsafe {
-(*mode).panel_orientation = 3;
-}
-} else {
-return 22i32.wrapping_neg();
-}
-}
-}
-}
-0
+fn drm_mode_parse_panel_orientation(
+    mut delim: *const u8,
+    mode: *mut drm_cmdline_mode,
+) -> i32 {
+    let mut value: *const u8 = core::ptr::null();
+    if (unsafe { *delim as i32 }) != (b'=' as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    value = delim.wrapping_offset(1 as isize);
+    delim = unsafe { strchr(value, b',' as i32) as *const u8 };
+    if ::slate_support::opaque_is_null(delim) {
+        delim = value.wrapping_offset(unsafe { strlen(value) as isize });
+    }
+    if (unsafe {
+        strncmp(
+            value,
+            c"normal".as_ptr() as *const u8,
+            (delim.offset_from(value as *const u8) as i64) as u64,
+        )
+    }) == 0 {
+        unsafe {
+            (*mode).panel_orientation = DRM_MODE_PANEL_ORIENTATION_NORMAL;
+        }
+    } else {
+        if (unsafe {
+            strncmp(
+                value,
+                c"upside_down".as_ptr() as *const u8,
+                (delim.offset_from(value as *const u8) as i64) as u64,
+            )
+        }) == 0 {
+            unsafe {
+                (*mode).panel_orientation = DRM_MODE_PANEL_ORIENTATION_BOTTOM_UP;
+            }
+        } else {
+            if (unsafe {
+                strncmp(
+                    value,
+                    c"left_side_up".as_ptr() as *const u8,
+                    (delim.offset_from(value as *const u8) as i64) as u64,
+                )
+            }) == 0 {
+                unsafe {
+                    (*mode).panel_orientation = DRM_MODE_PANEL_ORIENTATION_LEFT_UP;
+                }
+            } else {
+                if (unsafe {
+                    strncmp(
+                        value,
+                        c"right_side_up".as_ptr() as *const u8,
+                        (delim.offset_from(value as *const u8) as i64) as u64,
+                    )
+                }) == 0 {
+                    unsafe {
+                        (*mode).panel_orientation = DRM_MODE_PANEL_ORIENTATION_RIGHT_UP;
+                    }
+                } else {
+                    return EINVAL.wrapping_neg();
+                }
+            }
+        }
+    }
+    0
 }
 
 fn drm_mode_parse_tv_mode(mut delim: *const u8, mode: *mut drm_cmdline_mode) -> i32 {
-let mut ret: i32 = 0;
-if ((unsafe { *delim }) as i32) != 61 {
-return 22i32.wrapping_neg();
-}
-let value: *const u8 = delim.wrapping_offset(1 as isize);
-delim = (unsafe { strchr(value, 44i32) }) as *const u8;
-if delim.is_null() {
-delim = value.wrapping_offset((unsafe { strlen(value) }) as isize);
-}
-ret = unsafe { drm_get_tv_mode_from_name(value, (delim.offset_from(value as *const u8) as i64) as u64) };
-if ret < 0 {
-return ret;
-}
-unsafe {
-(*mode).tv_mode_specified = true;
-}
-unsafe {
-(*mode).tv_mode = ret as u32;
-}
-0
+    let mut value: *const u8 = core::ptr::null();
+    let mut ret: i32 = 0;
+    if (unsafe { *delim as i32 }) != (b'=' as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    value = delim.wrapping_offset(1 as isize);
+    delim = unsafe { strchr(value, b',' as i32) as *const u8 };
+    if ::slate_support::opaque_is_null(delim) {
+        delim = value.wrapping_offset(unsafe { strlen(value) as isize });
+    }
+    ret = unsafe {
+        drm_get_tv_mode_from_name(
+            value,
+            (delim.offset_from(value as *const u8) as i64) as u64,
+        )
+    };
+    if ret < 0 {
+        return ret;
+    }
+    unsafe {
+        (*mode).tv_mode_specified = true;
+        (*mode).tv_mode = ret as u32;
+    }
+    0
 }
 
-fn drm_mode_parse_cmdline_options(str: *const u8, freestanding: bool, connector: *const drm_connector, mode: *mut drm_cmdline_mode) -> i32 {
-let mut deg: u32 = 0;
-let mut margin: u32 = 0;
-let mut rotation: u32 = 0;
-let mut delim: *const u8 = unsafe { core::mem::zeroed() };
-let mut option: *const u8 = unsafe { core::mem::zeroed() };
-let mut sep: *const u8 = unsafe { core::mem::zeroed() };
-option = str;
-loop {
-delim = (unsafe { strchr(option, 61i32) }) as *const u8;
-if delim.is_null() {
-delim = (unsafe { strchr(option, 44i32) }) as *const u8;
-if delim.is_null() {
-delim = option.wrapping_offset((unsafe { strlen(option) }) as isize);
-}
-}
-if (unsafe { strncmp(option, c"rotate".as_ptr() as *const u8, (delim.offset_from(option as *const u8) as i64) as u64) }) == 0 {
-if drm_mode_parse_cmdline_int(delim, unsafe { &mut (*core::ptr::addr_of_mut!(deg)) }) != 0 {
-return 22i32.wrapping_neg();
-}
-match deg {
-0 => {
-rotation |= 1u32;
-}
-90 => {
-rotation |= 2u32;
-}
-180 => {
-rotation |= 4u32;
-}
-270 => {
-rotation |= 8u32;
-}
-_ => {
-return 22i32.wrapping_neg();
-}
-}
-} else {
-if (unsafe { strncmp(option, c"reflect_x".as_ptr() as *const u8, (delim.offset_from(option as *const u8) as i64) as u64) }) == 0 {
-rotation |= 16u32;
-} else {
-if (unsafe { strncmp(option, c"reflect_y".as_ptr() as *const u8, (delim.offset_from(option as *const u8) as i64) as u64) }) == 0 {
-rotation |= 32u32;
-} else {
-if (unsafe { strncmp(option, c"margin_right".as_ptr() as *const u8, (delim.offset_from(option as *const u8) as i64) as u64) }) == 0 {
-if drm_mode_parse_cmdline_int(delim, unsafe { &mut (*core::ptr::addr_of_mut!(margin)) }) != 0 {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).tv_margins.right = margin;
-}
-} else {
-if (unsafe { strncmp(option, c"margin_left".as_ptr() as *const u8, (delim.offset_from(option as *const u8) as i64) as u64) }) == 0 {
-if drm_mode_parse_cmdline_int(delim, unsafe { &mut (*core::ptr::addr_of_mut!(margin)) }) != 0 {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).tv_margins.left = margin;
-}
-} else {
-if (unsafe { strncmp(option, c"margin_top".as_ptr() as *const u8, (delim.offset_from(option as *const u8) as i64) as u64) }) == 0 {
-if drm_mode_parse_cmdline_int(delim, unsafe { &mut (*core::ptr::addr_of_mut!(margin)) }) != 0 {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).tv_margins.top = margin;
-}
-} else {
-if (unsafe { strncmp(option, c"margin_bottom".as_ptr() as *const u8, (delim.offset_from(option as *const u8) as i64) as u64) }) == 0 {
-if drm_mode_parse_cmdline_int(delim, unsafe { &mut (*core::ptr::addr_of_mut!(margin)) }) != 0 {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).tv_margins.bottom = margin;
-}
-} else {
-if (unsafe { strncmp(option, c"panel_orientation".as_ptr() as *const u8, (delim.offset_from(option as *const u8) as i64) as u64) }) == 0 {
-if drm_mode_parse_panel_orientation(delim, mode) != 0 {
-return 22i32.wrapping_neg();
-}
-} else {
-if (unsafe { strncmp(option, c"tv_mode".as_ptr() as *const u8, (delim.offset_from(option as *const u8) as i64) as u64) }) == 0 {
-if drm_mode_parse_tv_mode(delim, mode) != 0 {
-return 22i32.wrapping_neg();
-}
-} else {
-return 22i32.wrapping_neg();
-}
-}
-}
-}
-}
-}
-}
-}
-}
-sep = (unsafe { strchr(delim, 44i32) }) as *const u8;
-option = sep.wrapping_offset(1 as isize);
-if sep.is_null() {
-break;
-}
-}
-if rotation != 0 && freestanding {
-return 22i32.wrapping_neg();
-}
-if rotation & 15u32 == 0 {
-rotation |= 1u32;
-}
-// Make sure there is exactly one rotation defined
-if !is_power_of_2((rotation & 15u32) as u64) {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*mode).rotation_reflection = rotation;
-}
-0
+fn drm_mode_parse_cmdline_options(
+    str: *const u8,
+    freestanding: bool,
+    connector: *const drm_connector,
+    mode: *mut drm_cmdline_mode,
+) -> i32 {
+    let mut deg: u32 = 0;
+    let mut margin: u32 = 0;
+    let mut rotation: u32 = 0;
+    let mut delim: *const u8 = core::ptr::null();
+    let mut option: *const u8 = core::ptr::null();
+    let mut sep: *const u8 = core::ptr::null();
+    option = str;
+    loop {
+        delim = unsafe { strchr(option, b'=' as i32) as *const u8 };
+        if ::slate_support::opaque_is_null(delim) {
+            delim = unsafe { strchr(option, b',' as i32) as *const u8 };
+            if ::slate_support::opaque_is_null(delim) {
+                delim = option.wrapping_offset(unsafe { strlen(option) as isize });
+            }
+        }
+        if (unsafe {
+            strncmp(
+                option,
+                c"rotate".as_ptr() as *const u8,
+                (delim.offset_from(option as *const u8) as i64) as u64,
+            )
+        }) == 0 {
+            if drm_mode_parse_cmdline_int(delim, &mut deg) != 0 {
+                return EINVAL.wrapping_neg();
+            }
+            match deg {
+                0 => {
+                    rotation |= DRM_MODE_ROTATE_0 as u32;
+                }
+                90 => {
+                    rotation |= DRM_MODE_ROTATE_90 as u32;
+                }
+                180 => {
+                    rotation |= DRM_MODE_ROTATE_180 as u32;
+                }
+                270 => {
+                    rotation |= DRM_MODE_ROTATE_270 as u32;
+                }
+                _ => {
+                    return EINVAL.wrapping_neg();
+                }
+            }
+        } else {
+            if (unsafe {
+                strncmp(
+                    option,
+                    c"reflect_x".as_ptr() as *const u8,
+                    (delim.offset_from(option as *const u8) as i64) as u64,
+                )
+            }) == 0 {
+                rotation |= DRM_MODE_REFLECT_X as u32;
+            } else {
+                if (unsafe {
+                    strncmp(
+                        option,
+                        c"reflect_y".as_ptr() as *const u8,
+                        (delim.offset_from(option as *const u8) as i64) as u64,
+                    )
+                }) == 0 {
+                    rotation |= DRM_MODE_REFLECT_Y as u32;
+                } else {
+                    if (unsafe {
+                        strncmp(
+                            option,
+                            c"margin_right".as_ptr() as *const u8,
+                            (delim.offset_from(option as *const u8) as i64) as u64,
+                        )
+                    }) == 0 {
+                        if drm_mode_parse_cmdline_int(delim, &mut margin) != 0 {
+                            return EINVAL.wrapping_neg();
+                        }
+                        unsafe {
+                            (*mode).tv_margins.right = margin;
+                        }
+                    } else {
+                        if (unsafe {
+                            strncmp(
+                                option,
+                                c"margin_left".as_ptr() as *const u8,
+                                (delim.offset_from(option as *const u8) as i64) as u64,
+                            )
+                        }) == 0 {
+                            if drm_mode_parse_cmdline_int(delim, &mut margin) != 0 {
+                                return EINVAL.wrapping_neg();
+                            }
+                            unsafe {
+                                (*mode).tv_margins.left = margin;
+                            }
+                        } else {
+                            if (unsafe {
+                                strncmp(
+                                    option,
+                                    c"margin_top".as_ptr() as *const u8,
+                                    (delim.offset_from(option as *const u8) as i64) as u64,
+                                )
+                            }) == 0 {
+                                if drm_mode_parse_cmdline_int(delim, &mut margin) != 0 {
+                                    return EINVAL.wrapping_neg();
+                                }
+                                unsafe {
+                                    (*mode).tv_margins.top = margin;
+                                }
+                            } else {
+                                if (unsafe {
+                                    strncmp(
+                                        option,
+                                        c"margin_bottom".as_ptr() as *const u8,
+                                        (delim.offset_from(option as *const u8) as i64) as u64,
+                                    )
+                                }) == 0 {
+                                    if drm_mode_parse_cmdline_int(delim, &mut margin) != 0 {
+                                        return EINVAL.wrapping_neg();
+                                    }
+                                    unsafe {
+                                        (*mode).tv_margins.bottom = margin;
+                                    }
+                                } else {
+                                    if (unsafe {
+                                        strncmp(
+                                            option,
+                                            c"panel_orientation".as_ptr() as *const u8,
+                                            (delim.offset_from(option as *const u8) as i64) as u64,
+                                        )
+                                    }) == 0 {
+                                        if drm_mode_parse_panel_orientation(delim, mode) != 0 {
+                                            return EINVAL.wrapping_neg();
+                                        }
+                                    } else {
+                                        if (unsafe {
+                                            strncmp(
+                                                option,
+                                                c"tv_mode".as_ptr() as *const u8,
+                                                (delim.offset_from(option as *const u8) as i64) as u64,
+                                            )
+                                        }) == 0 {
+                                            if drm_mode_parse_tv_mode(delim, mode) != 0 {
+                                                return EINVAL.wrapping_neg();
+                                            }
+                                        } else {
+                                            return EINVAL.wrapping_neg();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        sep = unsafe { strchr(delim, b',' as i32) as *const u8 };
+        option = sep.wrapping_offset(1 as isize);
+        if ::slate_support::opaque_is_null(sep) {
+            break;
+        }
+    }
+    if rotation != 0 && freestanding {
+        return EINVAL.wrapping_neg();
+    }
+    if rotation & (DRM_MODE_ROTATE_MASK as u32) == 0 {
+        rotation |= DRM_MODE_ROTATE_0 as u32;
+    }
+    // Make sure there is exactly one rotation defined
+    if !is_power_of_2((rotation & (DRM_MODE_ROTATE_MASK as u32)) as u64) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*mode).rotation_reflection = rotation;
+    }
+    0
 }
 
 #[repr(C)]
@@ -15234,96 +15795,108 @@ struct drm_named_mode {
     tv_mode: u32,
 }
 
+static drm_named_modes: __SlateAlign16<[drm_named_mode; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: drm_named_mode = unsafe { core::mem::zeroed() };
+            __t0.name = c"NTSC".as_ptr() as *const u8;
+            __t0.pixel_clock_khz = 13500u32;
+            __t0.xres = 720u32;
+            __t0.yres = 480u32;
+            __t0.flags = (1i32 << 4i32) as u32;
+            __t0.tv_mode = DRM_MODE_TV_MODE_NTSC;
+            __t0
+        },
+        {
+            let mut __t1: drm_named_mode = unsafe { core::mem::zeroed() };
+            __t1.name = c"NTSC-J".as_ptr() as *const u8;
+            __t1.pixel_clock_khz = 13500u32;
+            __t1.xres = 720u32;
+            __t1.yres = 480u32;
+            __t1.flags = (1i32 << 4i32) as u32;
+            __t1.tv_mode = DRM_MODE_TV_MODE_NTSC_J;
+            __t1
+        },
+        {
+            let mut __t2: drm_named_mode = unsafe { core::mem::zeroed() };
+            __t2.name = c"PAL".as_ptr() as *const u8;
+            __t2.pixel_clock_khz = 13500u32;
+            __t2.xres = 720u32;
+            __t2.yres = 576u32;
+            __t2.flags = (1i32 << 4i32) as u32;
+            __t2.tv_mode = DRM_MODE_TV_MODE_PAL;
+            __t2
+        },
+        {
+            let mut __t3: drm_named_mode = unsafe { core::mem::zeroed() };
+            __t3.name = c"PAL-M".as_ptr() as *const u8;
+            __t3.pixel_clock_khz = 13500u32;
+            __t3.xres = 720u32;
+            __t3.yres = 480u32;
+            __t3.flags = (1i32 << 4i32) as u32;
+            __t3.tv_mode = DRM_MODE_TV_MODE_PAL_M;
+            __t3
+        },
+    ],
+);
 
-static drm_named_modes: __SlateAlign16<[drm_named_mode; 4]> = __SlateAlign16([{
-let mut __t0: drm_named_mode = unsafe { core::mem::zeroed() };
-__t0.name = (b"NTSC\0".as_ptr() as *mut u8) as *const u8;
-__t0.pixel_clock_khz = 13500u32;
-__t0.xres = 720u32;
-__t0.yres = 480u32;
-__t0.flags = 16u32;
-__t0.tv_mode = 0u32;
-__t0
-}, {
-let mut __t1: drm_named_mode = unsafe { core::mem::zeroed() };
-__t1.name = (b"NTSC-J\0".as_ptr() as *mut u8) as *const u8;
-__t1.pixel_clock_khz = 13500u32;
-__t1.xres = 720u32;
-__t1.yres = 480u32;
-__t1.flags = 16u32;
-__t1.tv_mode = 2u32;
-__t1
-}, {
-let mut __t2: drm_named_mode = unsafe { core::mem::zeroed() };
-__t2.name = (b"PAL\0".as_ptr() as *mut u8) as *const u8;
-__t2.pixel_clock_khz = 13500u32;
-__t2.xres = 720u32;
-__t2.yres = 576u32;
-__t2.flags = 16u32;
-__t2.tv_mode = 3u32;
-__t2
-}, {
-let mut __t3: drm_named_mode = unsafe { core::mem::zeroed() };
-__t3.name = (b"PAL-M\0".as_ptr() as *mut u8) as *const u8;
-__t3.pixel_clock_khz = 13500u32;
-__t3.xres = 720u32;
-__t3.yres = 480u32;
-__t3.flags = 16u32;
-__t3.tv_mode = 4u32;
-__t3
-}]);
-
-fn drm_mode_parse_cmdline_named_mode(name: *const u8, name_end: u32, cmdline_mode: *mut drm_cmdline_mode) -> i32 {
-// We're sure we're a named mode at this point, iterate over the
-// list of modes we're aware of.
-let mut i: u32 = 0;
-if name_end == 0 {
-return 0;
-}
-// If the name starts with a digit, it's not a named mode
-if isdigit((unsafe { *name.wrapping_offset(0 as isize) }) as i32) != 0 {
-return 0;
-}
-// If there's an equal sign in the name, the command-line
-// contains only an option and no mode.
-if !unsafe { strnchr(name, name_end as u64, 61i32) }.is_null() {
-return 0;
-}
-// The connection status extras can be set without a mode.
-if name_end == 1 && (((unsafe { *name.wrapping_offset(0 as isize) }) as i32) == 100 || ((unsafe { *name.wrapping_offset(0 as isize) }) as i32) == 68 || ((unsafe { *name.wrapping_offset(0 as isize) }) as i32) == 101) {
-return 0;
-}
-while (i as u64) < ARRAY_SIZE__23!() {
-let mode: *const drm_named_mode = unsafe { core::ptr::addr_of!(drm_named_modes.0) as *const drm_named_mode }.wrapping_offset(i as isize);
-let ret: i32 = str_has_prefix(name, unsafe { (*mode).name }) as i32;
-if (ret as u32) == name_end {
-unsafe { sized_strscpy((*cmdline_mode).name.as_mut_ptr() as *mut u8, (*mode).name, (core::mem::size_of::<[u8; 32]>() as u64).wrapping_add(__must_be_cstr__3!() as u64).wrapping_add(__must_be_cstr__16!() as u64)) };
-unsafe {
-(*cmdline_mode).pixel_clock = (*mode).pixel_clock_khz;
-}
-unsafe {
-(*cmdline_mode).xres = (*mode).xres as i32;
-}
-unsafe {
-(*cmdline_mode).yres = (*mode).yres as i32;
-}
-unsafe {
-(*cmdline_mode).interlace = (*mode).flags & 16u32 != 0;
-}
-unsafe {
-(*cmdline_mode).tv_mode = (*mode).tv_mode as u32;
-}
-unsafe {
-(*cmdline_mode).tv_mode_specified = true;
-}
-unsafe {
-(*cmdline_mode).specified = true;
-}
-return 1;
-}
-i = i.wrapping_add(1);
-}
-22i32.wrapping_neg()
+fn drm_mode_parse_cmdline_named_mode(
+    name: *const u8,
+    name_end: u32,
+    cmdline_mode: *mut drm_cmdline_mode,
+) -> i32 {
+    let mut i: u32 = 0;
+    if name_end == 0 {
+        return 0;
+    }
+    // If the name starts with a digit, it's not a named mode
+    if isdigit(unsafe { *name.wrapping_offset(0 as isize) as i32 }) != 0 {
+        return 0;
+    }
+    // If there's an equal sign in the name, the command-line
+    // contains only an option and no mode.
+    if !::slate_support::opaque_is_null(
+        unsafe { strnchr(name, name_end as u64, b'=' as i32) },
+    ) {
+        return 0;
+    }
+    // The connection status extras can be set without a mode.
+    if name_end == 1
+        && ((unsafe { *name.wrapping_offset(0 as isize) as i32 }) == (b'd' as i32)
+            || (unsafe { *name.wrapping_offset(0 as isize) as i32 }) == (b'D' as i32)
+            || (unsafe { *name.wrapping_offset(0 as isize) as i32 }) == (b'e' as i32)) {
+        return 0;
+    }
+    // We're sure we're a named mode at this point, iterate over the
+    // list of modes we're aware of.
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__17!() {
+        let mode: *const drm_named_mode = (core::ptr::addr_of!(drm_named_modes.0)
+                as *const drm_named_mode)
+            .wrapping_offset(i as isize);
+        let mut ret: i32 = 0;
+        ret = str_has_prefix(name, unsafe { (*mode).name }) as i32;
+        if (ret as u32) == name_end {
+            unsafe {
+                strscpy!(
+                    (*cmdline_mode).name.as_mut_ptr(),
+                    (*mode).name,
+                    core::mem::size_of::<[u8; 32]>() as u64
+                );
+                (*cmdline_mode).pixel_clock = (*mode).pixel_clock_khz;
+                (*cmdline_mode).xres = (*mode).xres as i32;
+                (*cmdline_mode).yres = (*mode).yres as i32;
+                (*cmdline_mode).interlace = (*mode).flags
+                    & (DRM_MODE_FLAG_INTERLACE as u32) != 0;
+                (*cmdline_mode).tv_mode = (*mode).tv_mode;
+                (*cmdline_mode).tv_mode_specified = true;
+                (*cmdline_mode).specified = true;
+            }
+            return 1;
+        }
+        i = i.wrapping_add(1);
+    }
+    EINVAL.wrapping_neg()
 }
 
 // drm_mode_parse_command_line_for_connector - parse command line modeline for connector
@@ -15350,20 +15923,40 @@ i = i.wrapping_add(1);
 // True if a valid modeline has been parsed, false otherwise.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_parse_command_line_for_connector_702: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const drm_connector, *mut drm_cmdline_mode) -> bool>, *mut ()>(Some(drm_mode_parse_command_line_for_connector)) };
+static mut __UNIQUE_ID_addressable_drm_mode_parse_command_line_for_connector_702: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const drm_connector, *mut drm_cmdline_mode) -> bool>, *mut ()>(
+        Some(drm_mode_parse_command_line_for_connector),
+    )
+};
 
-fn drm_named_mode(dev: *mut drm_device, cmd: *mut drm_cmdline_mode) -> *mut drm_display_mode {
-let mut i: u32 = 0;
-while (i as u64) < ARRAY_SIZE__51!() {
-let named_mode: *const drm_named_mode = unsafe { core::ptr::addr_of!(drm_named_modes.0) as *const drm_named_mode }.wrapping_offset(i as isize);
-if (unsafe { strcmp(((*cmd).name.as_mut_ptr() as *mut u8) as *const u8, (*named_mode).name) }) == 0 {
-if unsafe { (*cmd).tv_mode_specified } {
-return drm_analog_tv_mode(dev, (unsafe { (*named_mode).tv_mode }) as u32, unsafe { (*named_mode).pixel_clock_khz }.wrapping_mul(1000) as u64, unsafe { (*named_mode).xres }, unsafe { (*named_mode).yres }, (unsafe { (*named_mode).flags }) & 16u32 != 0);
-}
-}
-i = i.wrapping_add(1);
-}
-core::ptr::null_mut::<drm_display_mode>()
+fn drm_named_mode(
+    dev: *mut drm_device,
+    cmd: *mut drm_cmdline_mode,
+) -> *mut drm_display_mode {
+    let mut i: u32 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__59!() {
+        let named_mode: *const drm_named_mode = (core::ptr::addr_of!(drm_named_modes.0)
+                as *const drm_named_mode)
+            .wrapping_offset(i as isize);
+        if (unsafe { strcmp((*cmd).name.as_mut_ptr() as *const u8, (*named_mode).name) })
+            == 0 {
+            if unsafe { (*cmd).tv_mode_specified } {
+                return unsafe {
+                    drm_analog_tv_mode(
+                        dev,
+                        (*named_mode).tv_mode,
+                        (*named_mode).pixel_clock_khz.wrapping_mul(1000) as u64,
+                        (*named_mode).xres,
+                        (*named_mode).yres,
+                        (*named_mode).flags & (DRM_MODE_FLAG_INTERLACE as u32) != 0,
+                    )
+                };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    core::ptr::null_mut::<drm_display_mode>()
 }
 
 /// drm_mode_create_from_cmdline_mode - convert a command line modeline into a DRM display mode
@@ -15374,37 +15967,63 @@ core::ptr::null_mut::<drm_display_mode>()
 /// Pointer to converted mode on success, NULL on error.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_create_from_cmdline_mode")]
-extern "C" fn drm_mode_create_from_cmdline_mode(dev: *mut drm_device, cmd: *mut drm_cmdline_mode) -> *mut drm_display_mode {
-let mut mode: *mut drm_display_mode = unsafe { core::mem::zeroed() };
-if (unsafe { (*cmd).xres }) == 0 || (unsafe { (*cmd).yres }) == 0 {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-if (unsafe { strlen(((*cmd).name.as_mut_ptr() as *mut u8) as *const u8) }) != 0 {
-mode = drm_named_mode(dev, cmd);
-} else {
-if unsafe { (*cmd).cvt } {
-mode = drm_cvt_mode(dev, unsafe { (*cmd).xres }, unsafe { (*cmd).yres }, if unsafe { (*cmd).refresh_specified } { unsafe { (*cmd).refresh } } else { 60i32 }, unsafe { (*cmd).rb }, unsafe { (*cmd).interlace }, unsafe { (*cmd).margins });
-} else {
-mode = drm_gtf_mode(dev, unsafe { (*cmd).xres }, unsafe { (*cmd).yres }, if unsafe { (*cmd).refresh_specified } { unsafe { (*cmd).refresh } } else { 60i32 }, unsafe { (*cmd).interlace }, (unsafe { (*cmd).margins }) as i32);
-}
-}
-if mode.is_null() {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-unsafe {
-(*mode).r#type = (((*mode).r#type as i32) | 32i32) as u8;
-}
-// fix up 1368x768: GFT/CVT can't express 1366 width due to alignment
-if (unsafe { (*cmd).xres }) == 1366 {
-unsafe { drm_mode_fixup_1366x768(mode) };
-}
-drm_mode_set_crtcinfo(mode, 1i32);
-mode
+extern "C" fn drm_mode_create_from_cmdline_mode(
+    dev: *mut drm_device,
+    cmd: *mut drm_cmdline_mode,
+) -> *mut drm_display_mode {
+    let mut mode: *mut drm_display_mode = core::ptr::null_mut();
+    if (unsafe { (*cmd).xres }) == 0 || (unsafe { (*cmd).yres }) == 0 {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    if (unsafe { strlen((*cmd).name.as_mut_ptr() as *const u8) }) != 0 {
+        mode = drm_named_mode(dev, cmd);
+    } else {
+        if unsafe { (*cmd).cvt } {
+            mode = unsafe {
+                drm_cvt_mode(
+                    dev,
+                    (*cmd).xres,
+                    (*cmd).yres,
+                    if (*cmd).refresh_specified { (*cmd).refresh } else { 60i32 },
+                    (*cmd).rb,
+                    (*cmd).interlace,
+                    (*cmd).margins,
+                )
+            };
+        } else {
+            mode = unsafe {
+                drm_gtf_mode(
+                    dev,
+                    (*cmd).xres,
+                    (*cmd).yres,
+                    if (*cmd).refresh_specified { (*cmd).refresh } else { 60i32 },
+                    (*cmd).interlace,
+                    (*cmd).margins as i32,
+                )
+            };
+        }
+    }
+    if ::slate_support::opaque_is_null(mode) {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    unsafe {
+        (*mode).r#type = (((*mode).r#type as i32) | DRM_MODE_TYPE_USERDEF) as u8;
+    }
+    // fix up 1368x768: GFT/CVT can't express 1366 width due to alignment
+    if (unsafe { (*cmd).xres }) == 1366 {
+        unsafe { drm_mode_fixup_1366x768(mode) };
+    }
+    drm_mode_set_crtcinfo(mode, CRTC_INTERLACE_HALVE_V);
+    mode
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_create_from_cmdline_mode_703: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_cmdline_mode) -> *mut drm_display_mode>, *mut ()>(Some(drm_mode_create_from_cmdline_mode)) };
+static mut __UNIQUE_ID_addressable_drm_mode_create_from_cmdline_mode_703: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_cmdline_mode) -> *mut drm_display_mode>, *mut ()>(
+        Some(drm_mode_create_from_cmdline_mode),
+    )
+};
 
 /// drm_mode_convert_to_umode - convert a drm_display_mode into a modeinfo
 /// @out: drm_mode_modeinfo struct to return to the user
@@ -15413,115 +16032,107 @@ static mut __UNIQUE_ID_addressable_drm_mode_create_from_cmdline_mode_703: *mut (
 /// Convert a drm_display_mode into a drm_mode_modeinfo structure to return to
 /// the user.
 #[unsafe(no_mangle)]
-extern "C" fn drm_mode_convert_to_umode(out: *mut drm_mode_modeinfo, r#in: *const drm_display_mode) {
-unsafe {
-(*out).clock = (*r#in).clock as u32;
-}
-unsafe {
-(*out).hdisplay = (*r#in).hdisplay;
-}
-unsafe {
-(*out).hsync_start = (*r#in).hsync_start;
-}
-unsafe {
-(*out).hsync_end = (*r#in).hsync_end;
-}
-unsafe {
-(*out).htotal = (*r#in).htotal;
-}
-unsafe {
-(*out).hskew = (*r#in).hskew;
-}
-unsafe {
-(*out).vdisplay = (*r#in).vdisplay;
-}
-unsafe {
-(*out).vsync_start = (*r#in).vsync_start;
-}
-unsafe {
-(*out).vsync_end = (*r#in).vsync_end;
-}
-unsafe {
-(*out).vtotal = (*r#in).vtotal;
-}
-unsafe {
-(*out).vscan = (*r#in).vscan;
-}
-unsafe {
-(*out).vrefresh = drm_mode_vrefresh(r#in) as u32;
-}
-unsafe {
-(*out).flags = (*r#in).flags;
-}
-unsafe {
-(*out).r#type = (*r#in).r#type as u32;
-}
-match (unsafe { (*r#in).picture_aspect_ratio }) as u32 {
-1 => {
-unsafe {
-(*out).flags = (*out).flags | 524288u32;
-}
-}
-2 => {
-unsafe {
-(*out).flags = (*out).flags | 1048576u32;
-}
-}
-3 => {
-unsafe {
-(*out).flags = (*out).flags | 1572864u32;
-}
-}
-4 => {
-unsafe {
-(*out).flags = (*out).flags | 2097152u32;
-}
-}
-0 => {
-unsafe {
-(*out).flags = (*out).flags | 0u32;
-}
-}
-_ => {
-let mut __v13: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"Invalid aspect ratio (0%x) on mode\n".as_ptr() as *const u8, (*r#in).picture_aspect_ratio as u32) };
-let mut __v14: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v14 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v15: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t1: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t1, sym __slate_asm_string_drm_mode_convert_to_umode_16, sym __slate_asm_string_drm_mode_convert_to_umode_17, const 2638 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t1 as u64) };
-}
-__v15 = bug;
-unsafe { __v14.unwrap()(__v15, (*r#in).picture_aspect_ratio as u32) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v13 = (__ret_warn_on != 0) as i64;
-let _v23: u32 = unsafe { (*out).flags };
-let _v24: u32 = _v23 | 0u32;
-unsafe {
-(*out).flags = _v24;
-}
-}
-}
-sized_strscpy_pad__2!(unsafe { (*out).name.as_mut_ptr() as *mut u8 }, unsafe { (*r#in).name.as_ptr() as *const u8 }, (core::mem::size_of::<[u8; 32]>() as u64).wrapping_add(__must_be_cstr__2!() as u64).wrapping_add(__must_be_cstr!() as u64));
+extern "C" fn drm_mode_convert_to_umode(
+    out: *mut drm_mode_modeinfo,
+    r#in: *const drm_display_mode,
+) {
+    unsafe {
+        (*out).clock = (*r#in).clock as u32;
+        (*out).hdisplay = (*r#in).hdisplay;
+        (*out).hsync_start = (*r#in).hsync_start;
+        (*out).hsync_end = (*r#in).hsync_end;
+        (*out).htotal = (*r#in).htotal;
+        (*out).hskew = (*r#in).hskew;
+        (*out).vdisplay = (*r#in).vdisplay;
+        (*out).vsync_start = (*r#in).vsync_start;
+        (*out).vsync_end = (*r#in).vsync_end;
+        (*out).vtotal = (*r#in).vtotal;
+        (*out).vscan = (*r#in).vscan;
+        (*out).vrefresh = drm_mode_vrefresh(r#in) as u32;
+        (*out).flags = (*r#in).flags;
+        (*out).r#type = (*r#in).r#type as u32;
+    }
+    match unsafe { (*r#in).picture_aspect_ratio } {
+        HDMI_PICTURE_ASPECT_4_3 => {
+            unsafe {
+                (*out).flags |= DRM_MODE_FLAG_PIC_AR_4_3 as u32;
+            }
+        }
+        HDMI_PICTURE_ASPECT_16_9 => {
+            unsafe {
+                (*out).flags |= DRM_MODE_FLAG_PIC_AR_16_9 as u32;
+            }
+        }
+        HDMI_PICTURE_ASPECT_64_27 => {
+            unsafe {
+                (*out).flags |= DRM_MODE_FLAG_PIC_AR_64_27 as u32;
+            }
+        }
+        HDMI_PICTURE_ASPECT_256_135 => {
+            unsafe {
+                (*out).flags |= DRM_MODE_FLAG_PIC_AR_256_135 as u32;
+            }
+        }
+        HDMI_PICTURE_ASPECT_NONE => {
+            unsafe {
+                (*out).flags |= DRM_MODE_FLAG_PIC_AR_NONE as u32;
+            }
+        }
+        _ => {
+            let __ret_warn_on: i32 = true as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+                unsafe {
+                    __WARN_validate_printf(
+                        c"Invalid aspect ratio (0%x) on mode\n".as_ptr() as *const u8,
+                        (*r#in).picture_aspect_ratio,
+                    )
+                };
+                let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                __v1 = unsafe {
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                        __SCT__WARN_trap as *const (),
+                    )
+                };
+                let mut __v2: *mut bug_entry;
+                let mut bug: *mut bug_entry = core::ptr::null_mut();
+                unsafe {
+                    core::arch::asm!(
+                        "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                        lateout(reg) bug,
+                        sym __slate_asm_string_drm_mode_convert_to_umode_3,
+                        sym __slate_asm_string_drm_mode_convert_to_umode_4,
+                        const 2638i32,
+                        const 2321i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                __v2 = bug;
+                unsafe { __v1.unwrap()(__v2, (*r#in).picture_aspect_ratio) };
+                unsafe {
+                    core::arch::asm!("", options(att_syntax));
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            unsafe {
+                (*out).flags |= DRM_MODE_FLAG_PIC_AR_NONE as u32;
+            }
+        }
+    }
+    unsafe {
+        strscpy_pad!(
+            (*out).name.as_mut_ptr(),
+            (*r#in).name.as_ptr(),
+            core::mem::size_of::<[u8; 32]>() as u64
+        );
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_704: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_704: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 /// drm_mode_convert_umode - convert a modeinfo into a drm_display_mode
 /// @dev: drm device
@@ -15534,99 +16145,85 @@ static mut __UNIQUE_ID_addressable___SCK__WARN_trap_704: *mut () = (unsafe { cor
 /// Returns:
 /// Zero on success, negative errno on failure.
 #[unsafe(no_mangle)]
-extern "C" fn drm_mode_convert_umode(dev: *mut drm_device, out: *mut drm_display_mode, r#in: *const drm_mode_modeinfo) -> i32 {
-if (unsafe { (*r#in).clock }) > 2147483647u32 || (unsafe { (*r#in).vrefresh }) > 2147483647u32 {
-return 34i32.wrapping_neg();
-}
-unsafe {
-(*out).clock = (*r#in).clock as i32;
-}
-unsafe {
-(*out).hdisplay = (*r#in).hdisplay;
-}
-unsafe {
-(*out).hsync_start = (*r#in).hsync_start;
-}
-unsafe {
-(*out).hsync_end = (*r#in).hsync_end;
-}
-unsafe {
-(*out).htotal = (*r#in).htotal;
-}
-unsafe {
-(*out).hskew = (*r#in).hskew;
-}
-unsafe {
-(*out).vdisplay = (*r#in).vdisplay;
-}
-unsafe {
-(*out).vsync_start = (*r#in).vsync_start;
-}
-unsafe {
-(*out).vsync_end = (*r#in).vsync_end;
-}
-unsafe {
-(*out).vtotal = (*r#in).vtotal;
-}
-unsafe {
-(*out).vscan = (*r#in).vscan;
-}
-unsafe {
-(*out).flags = (*r#in).flags;
-}
-// Old xf86-video-vmware (possibly others too) used to
-// leave 'type' uninitialized. Just ignore any bits we
-// don't like. It's a just hint after all, and more
-// useful for the kernel->userspace direction anyway.
-unsafe {
-(*out).r#type = ((*r#in).r#type & 104u32) as u8;
-}
-sized_strscpy_pad__2!(unsafe { (*out).name.as_mut_ptr() as *mut u8 }, unsafe { (*r#in).name.as_ptr() as *const u8 }, (core::mem::size_of::<[u8; 32]>() as u64).wrapping_add(__must_be_cstr__5!() as u64).wrapping_add(__must_be_cstr__18!() as u64));
-// Clearing picture aspect ratio bits from out flags,
-// as the aspect-ratio information is not stored in
-// flags for kernel-mode, but in picture_aspect_ratio.
-let __v3: u32 = (unsafe { (*out).flags }) & 4287102975u32;
-unsafe {
-(*out).flags = __v3;
-}
-match (unsafe { (*r#in).flags }) & 7864320u32 {
-524288 => {
-unsafe {
-(*out).picture_aspect_ratio = 1;
-}
-}
-1048576 => {
-unsafe {
-(*out).picture_aspect_ratio = 2;
-}
-}
-1572864 => {
-unsafe {
-(*out).picture_aspect_ratio = 3;
-}
-}
-2097152 => {
-unsafe {
-(*out).picture_aspect_ratio = 4;
-}
-}
-0 => {
-unsafe {
-(*out).picture_aspect_ratio = 0;
-}
-}
-_ => {
-return 22i32.wrapping_neg();
-}
-}
-unsafe {
-(*out).status = drm_mode_validate_driver(dev, out as *const drm_display_mode);
-}
-if ((unsafe { (*out).status }) as i32) != 0 {
-return 22i32.wrapping_neg();
-}
-drm_mode_set_crtcinfo(out, 1i32);
-0
+extern "C" fn drm_mode_convert_umode(
+    dev: *mut drm_device,
+    out: *mut drm_display_mode,
+    r#in: *const drm_mode_modeinfo,
+) -> i32 {
+    if (unsafe { (*r#in).clock }) > (INT_MAX as u32)
+        || (unsafe { (*r#in).vrefresh }) > (INT_MAX as u32) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe {
+        (*out).clock = (*r#in).clock as i32;
+        (*out).hdisplay = (*r#in).hdisplay;
+        (*out).hsync_start = (*r#in).hsync_start;
+        (*out).hsync_end = (*r#in).hsync_end;
+        (*out).htotal = (*r#in).htotal;
+        (*out).hskew = (*r#in).hskew;
+        (*out).vdisplay = (*r#in).vdisplay;
+        (*out).vsync_start = (*r#in).vsync_start;
+        (*out).vsync_end = (*r#in).vsync_end;
+        (*out).vtotal = (*r#in).vtotal;
+        (*out).vscan = (*r#in).vscan;
+        (*out).flags = (*r#in).flags;
+    }
+    // Old xf86-video-vmware (possibly others too) used to
+    // leave 'type' uninitialized. Just ignore any bits we
+    // don't like. It's a just hint after all, and more
+    // useful for the kernel->userspace direction anyway.
+    unsafe {
+        (*out).r#type = ((*r#in).r#type & (DRM_MODE_TYPE_ALL as u32)) as u8;
+        strscpy_pad__4!(
+            (*out).name.as_mut_ptr(),
+            (*r#in).name.as_ptr(),
+            core::mem::size_of::<[u8; 32]>() as u64
+        );
+    }
+    // Clearing picture aspect ratio bits from out flags,
+    // as the aspect-ratio information is not stored in
+    // flags for kernel-mode, but in picture_aspect_ratio.
+    unsafe {
+        (*out).flags &= !DRM_MODE_FLAG_PIC_AR_MASK as u32;
+    }
+    match (unsafe { (*r#in).flags }) & (DRM_MODE_FLAG_PIC_AR_MASK as u32) {
+        524288 => {
+            unsafe {
+                (*out).picture_aspect_ratio = HDMI_PICTURE_ASPECT_4_3;
+            }
+        }
+        1048576 => {
+            unsafe {
+                (*out).picture_aspect_ratio = HDMI_PICTURE_ASPECT_16_9;
+            }
+        }
+        1572864 => {
+            unsafe {
+                (*out).picture_aspect_ratio = HDMI_PICTURE_ASPECT_64_27;
+            }
+        }
+        2097152 => {
+            unsafe {
+                (*out).picture_aspect_ratio = HDMI_PICTURE_ASPECT_256_135;
+            }
+        }
+        0 => {
+            unsafe {
+                (*out).picture_aspect_ratio = HDMI_PICTURE_ASPECT_NONE;
+            }
+        }
+        _ => {
+            return EINVAL.wrapping_neg();
+        }
+    }
+    unsafe {
+        (*out).status = drm_mode_validate_driver(dev, out as *const drm_display_mode);
+    }
+    if (unsafe { (*out).status }) != MODE_OK {
+        return EINVAL.wrapping_neg();
+    }
+    drm_mode_set_crtcinfo(out, CRTC_INTERLACE_HALVE_V);
+    0
 }
 
 /// drm_mode_is_420_only - if a given videomode can be only supported in YCBCR420
@@ -15640,14 +16237,21 @@ drm_mode_set_crtcinfo(out, 1i32);
 /// false if not.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_is_420_only")]
-extern "C" fn drm_mode_is_420_only(display: *const drm_display_info, mode: *const drm_display_mode) -> bool {
-let vic: u8 = unsafe { drm_match_cea_mode(mode) };
-test_bit__2!(vic, unsafe { (*display).hdmi.y420_vdb_modes.as_ptr() as *const u64 }) != 0
+extern "C" fn drm_mode_is_420_only(
+    display: *const drm_display_info,
+    mode: *const drm_display_mode,
+) -> bool {
+    let vic: u8 = unsafe { drm_match_cea_mode(mode) };
+    (unsafe { test_bit__3!(vic, (*display).hdmi.y420_vdb_modes.as_ptr()) }) != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_is_420_only_705: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_info, *const drm_display_mode) -> bool>, *mut ()>(Some(drm_mode_is_420_only)) };
+static mut __UNIQUE_ID_addressable_drm_mode_is_420_only_705: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_info, *const drm_display_mode) -> bool>, *mut ()>(
+        Some(drm_mode_is_420_only),
+    )
+};
 
 /// drm_mode_is_420_also - if a given videomode can be supported in YCBCR420
 /// output format also (along with RGB/YCBCR444/422)
@@ -15660,14 +16264,21 @@ static mut __UNIQUE_ID_addressable_drm_mode_is_420_only_705: *mut () = unsafe { 
 /// false if not.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_is_420_also")]
-extern "C" fn drm_mode_is_420_also(display: *const drm_display_info, mode: *const drm_display_mode) -> bool {
-let vic: u8 = unsafe { drm_match_cea_mode(mode) };
-test_bit__2!(vic, unsafe { (*display).hdmi.y420_cmdb_modes.as_ptr() as *const u64 }) != 0
+extern "C" fn drm_mode_is_420_also(
+    display: *const drm_display_info,
+    mode: *const drm_display_mode,
+) -> bool {
+    let vic: u8 = unsafe { drm_match_cea_mode(mode) };
+    (unsafe { test_bit__3!(vic, (*display).hdmi.y420_cmdb_modes.as_ptr()) }) != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_is_420_also_706: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_info, *const drm_display_mode) -> bool>, *mut ()>(Some(drm_mode_is_420_also)) };
+static mut __UNIQUE_ID_addressable_drm_mode_is_420_also_706: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_info, *const drm_display_mode) -> bool>, *mut ()>(
+        Some(drm_mode_is_420_also),
+    )
+};
 
 /// drm_mode_is_420 - if a given videomode can be supported in YCBCR420
 /// output format
@@ -15680,13 +16291,20 @@ static mut __UNIQUE_ID_addressable_drm_mode_is_420_also_706: *mut () = unsafe { 
 /// false if not.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_mode_is_420")]
-extern "C" fn drm_mode_is_420(display: *const drm_display_info, mode: *const drm_display_mode) -> bool {
-drm_mode_is_420_only(display, mode) || drm_mode_is_420_also(display, mode)
+extern "C" fn drm_mode_is_420(
+    display: *const drm_display_info,
+    mode: *const drm_display_mode,
+) -> bool {
+    drm_mode_is_420_only(display, mode) || drm_mode_is_420_also(display, mode)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_is_420_707: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_info, *const drm_display_mode) -> bool>, *mut ()>(Some(drm_mode_is_420)) };
+static mut __UNIQUE_ID_addressable_drm_mode_is_420_707: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_display_info, *const drm_display_mode) -> bool>, *mut ()>(
+        Some(drm_mode_is_420),
+    )
+};
 
 /// drm_set_preferred_mode - Sets the preferred mode of a connector
 /// @connector: connector whose mode list should be processed
@@ -15697,43 +16315,61 @@ static mut __UNIQUE_ID_addressable_drm_mode_is_420_707: *mut () = unsafe { core:
 /// and @vpref.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_modes.drm_set_preferred_mode")]
-extern "C" fn drm_set_preferred_mode(connector: *mut drm_connector, hpref: i32, vpref: i32) {
-let mut mode: *mut drm_display_mode = unsafe { core::mem::zeroed() };
-mode = list_first_entry__4!(unsafe { core::ptr::addr_of_mut!((*connector).probed_modes) });
-while list_entry_is_head!(mode, unsafe { core::ptr::addr_of_mut!((*connector).probed_modes) }, head) == 0 {
-if ((unsafe { (*mode).hdisplay }) as i32) == hpref && ((unsafe { (*mode).vdisplay }) as i32) == vpref {
-unsafe {
-(*mode).r#type = (((*mode).r#type as i32) | 8i32) as u8;
-}
-}
-mode = list_next_entry!(mode, head);
-}
+extern "C" fn drm_set_preferred_mode(
+    connector: *mut drm_connector,
+    hpref: i32,
+    vpref: i32,
+) {
+    let mut mode: *mut drm_display_mode = core::ptr::null_mut();
+    mode = unsafe {
+        list_first_entry__4!(core::ptr::addr_of_mut!((*connector).probed_modes))
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            mode,
+            core::ptr::addr_of_mut!((*connector).probed_modes),
+            head
+        )
+    }) == 0 {
+        if (unsafe { (*mode).hdisplay as i32 }) == hpref
+            && (unsafe { (*mode).vdisplay as i32 }) == vpref {
+            unsafe {
+                (*mode).r#type = (((*mode).r#type as i32) | DRM_MODE_TYPE_PREFERRED)
+                    as u8;
+            }
+        }
+        mode = list_next_entry!(mode, head);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_set_preferred_mode_708: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, i32, i32)>, *mut ()>(Some(drm_set_preferred_mode)) };
+static mut __UNIQUE_ID_addressable_drm_set_preferred_mode_708: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, i32, i32)>, *mut ()>(
+        Some(drm_set_preferred_mode),
+    )
+};
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_drm_connector_list_update_1: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_connector_list_update_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_connector_list_update_2: [u8; 57] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_modes.c\0";
+static __slate_asm_string_drm_connector_list_update_1: [u8; 57] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_modes.c\0";
 
 static __slate_asm_string_drm_get_mode_status_name_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string_drm_get_mode_status_name_2: [u8; 57] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_modes.c\0";
 
-static __slate_asm_string_drm_mode_convert_to_umode_16: [u8; 36] = *b"Invalid aspect ratio (0%x) on mode\n\0";
+static __slate_asm_string_drm_mode_convert_to_umode_3: [u8; 36] = *b"Invalid aspect ratio (0%x) on mode\n\0";
 
-static __slate_asm_string_drm_mode_convert_to_umode_17: [u8; 57] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_modes.c\0";
+static __slate_asm_string_drm_mode_convert_to_umode_4: [u8; 57] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_modes.c\0";
 
-static __slate_asm_string_drm_mode_probed_add_1: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_mode_probed_add_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_mode_probed_add_2: [u8; 57] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_modes.c\0";
+static __slate_asm_string_drm_mode_probed_add_1: [u8; 57] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_modes.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

@@ -2408,10 +2408,22 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const BIOS_RAM_SIZE_KB_PTR: i32 = 0x413i32;
+
+const BIOS_START_MAX: u32 = 0x9f000u32;
+
+const BIOS_START_MIN: u32 = 0x20000u32;
+
+macro_rules! NUMA_NO_NODE {
+    () => {
+        1i32.wrapping_neg()
+    };
+}
+
 macro_rules! __va {
-($x:expr) => {
-(($x) as u64).wrapping_add(unsafe { page_offset_base }) as *mut ()
-};
+    ($x:expr) => {
+        (($x) as u64).wrapping_add(unsafe { page_offset_base }) as *mut ()
+    };
 }
 
 unsafe extern "C" {
@@ -2426,13 +2438,11 @@ struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits13U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits14U0,
 }
-
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
@@ -2464,7 +2474,6 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_144 {
@@ -2472,7 +2481,6 @@ union __SlateRecord_ptrace_h_144 {
     csx: u64,
     fred_cs: fred_cs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2482,7 +2490,6 @@ union __SlateRecord_ptrace_h_156 {
     fred_ss: fred_ss,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
@@ -2490,12 +2497,9 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ghcb {
-}
-
+struct ghcb {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2508,13 +2512,11 @@ struct x86_guest {
     enc_kexec_finish: Option<unsafe extern "C" fn()>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_legacy_devices {
     pnpbios: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2527,7 +2529,6 @@ struct x86_legacy_features {
     devices: x86_legacy_devices,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_hyper_runtime {
@@ -2536,7 +2537,6 @@ struct x86_hyper_runtime {
     sev_es_hcall_finish: Option<unsafe extern "C" fn(*mut ghcb, *mut pt_regs) -> bool>,
     is_private_mmio: Option<unsafe extern "C" fn(u64) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2559,7 +2559,6 @@ struct x86_platform_ops {
     hyper: x86_hyper_runtime,
     guest: x86_guest,
 }
-
 
 mod __slate_bits {
     #[bitfields::bitfield(u64, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2607,21 +2606,21 @@ mod __slate_bits {
 }
 
 fn phys_to_virt(address: u64) -> *mut () {
-__va!(address)
+    __va!(address)
 }
 
 #[inline(always)]
 fn memblock_reserve(base: u64, size: u64) -> i32 {
-unsafe { __memblock_reserve(base, size, 1i32.wrapping_neg(), 0u32) }
+    unsafe { __memblock_reserve(base, size, NUMA_NO_NODE!(), 0u32) }
 }
 
 // We are using top down, so it is safe to use 0 here
 fn get_bios_ebda() -> u32 {
-// There is a real-mode segmented pointer pointing to the
-// 4K EBDA area at 0x40E.
-let mut address: u32 = (unsafe { *(phys_to_virt(1038u64) as *mut u16) }) as u32;
-address <<= 4i32;
-return address; // 0 means none
+    // There is a real-mode segmented pointer pointing to the
+    // 4K EBDA area at 0x40E.
+    let mut address: u32 = unsafe { *(phys_to_virt(0x40eu64) as *mut u16) as u32 };
+    address <<= 4i32;
+    return address; // 0 means none
 }
 
 // This function reserves all conventional PC system BIOS related
@@ -2663,39 +2662,37 @@ return address; // 0 means none
 // Using memory that is in use by the BIOS or by some DMA device
 // the BIOS didn't shut down *is* a big problem to the kernel,
 // obviously.
-// 128K, less than this is insane
-// 640K, absolute maximum
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn reserve_bios_regions() {
-let mut bios_start: u32 = 0;
-let mut ebda_start: u32 = 0;
-// NOTE: In a paravirtual environment the BIOS reserved
-// area is absent. We'll just have to assume that the
-// paravirt case can handle memory setup correctly,
-// without our help.
-if (unsafe { x86_platform.legacy.reserve_bios_regions }) == 0 {
-return;
-}
-// BIOS RAM size is encoded in kilobytes, convert it
-// to bytes to get a first guess at where the BIOS
-// firmware area starts:
-bios_start = (unsafe { *(__va!(1043i32) as *mut u16) }) as u32;
-bios_start <<= 10i32;
-// If bios_start is less than 128K, assume it is bogus
-// and bump it up to 640K.  Similarly, if bios_start is above 640K,
-// don't trust it.
-if bios_start < 131072 || bios_start > 651264 {
-bios_start = 651264;
-}
-// Get the start address of the EBDA page:
-ebda_start = get_bios_ebda();
-// If the EBDA start address is sane and is below the BIOS region,
-// then also reserve everything from the EBDA start address up to
-// the BIOS region.
-if ebda_start >= 131072 && ebda_start < bios_start {
-bios_start = ebda_start;
-}
-// Reserve all memory between bios_start and the 1MB mark:
-memblock_reserve(bios_start as u64, 1048576u32.wrapping_sub(bios_start) as u64);
+    let mut bios_start: u32 = 0;
+    let mut ebda_start: u32 = 0;
+    // NOTE: In a paravirtual environment the BIOS reserved
+    // area is absent. We'll just have to assume that the
+    // paravirt case can handle memory setup correctly,
+    // without our help.
+    if (unsafe { x86_platform.legacy.reserve_bios_regions }) == 0 {
+        return;
+    }
+    // BIOS RAM size is encoded in kilobytes, convert it
+    // to bytes to get a first guess at where the BIOS
+    // firmware area starts:
+    bios_start = unsafe { *(__va!(BIOS_RAM_SIZE_KB_PTR) as *mut u16) as u32 };
+    bios_start <<= 10i32;
+    // If bios_start is less than 128K, assume it is bogus
+    // and bump it up to 640K.  Similarly, if bios_start is above 640K,
+    // don't trust it.
+    if bios_start < BIOS_START_MIN || bios_start > BIOS_START_MAX {
+        bios_start = BIOS_START_MAX;
+    }
+    // Get the start address of the EBDA page:
+    ebda_start = get_bios_ebda();
+    // If the EBDA start address is sane and is below the BIOS region,
+    // then also reserve everything from the EBDA start address up to
+    // the BIOS region.
+    if ebda_start >= BIOS_START_MIN && ebda_start < bios_start {
+        bios_start = ebda_start;
+    }
+    // Reserve all memory between bios_start and the 1MB mark:
+    memblock_reserve(bios_start as u64, 0x100000u32.wrapping_sub(bios_start) as u64);
 }

@@ -2368,7 +2368,14 @@ unsafe extern "C" {
     fn zlib_deflate(arg0: *mut z_stream_s, arg1: i32) -> i32;
     fn zlib_deflateEnd(arg0: *mut z_stream_s) -> i32;
     fn zlib_deflateReset(arg0: *mut z_stream_s) -> i32;
-    fn zlib_deflateInit2(arg0: *mut z_stream_s, arg1: i32, arg2: i32, arg3: i32, arg4: i32, arg5: i32) -> i32;
+    fn zlib_deflateInit2(
+        arg0: *mut z_stream_s,
+        arg1: i32,
+        arg2: i32,
+        arg3: i32,
+        arg4: i32,
+        arg5: i32,
+    ) -> i32;
 }
 
 #[repr(C)]
@@ -2388,7 +2395,6 @@ struct z_stream_s {
     reserved: u64,
 }
 
-
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
@@ -2399,41 +2405,79 @@ struct internal_state {
     dummy: i32,
 }
 
+#[used(compiler)]
+#[unsafe(link_section = ".discard.addressable")]
+static mut __UNIQUE_ID_addressable_zlib_deflate_workspacesize_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32, i32) -> i32>>(
+            zlib_deflate_workspacesize as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_deflate_workspacesize_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32, i32) -> i32>>(zlib_deflate_workspacesize as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_deflate_dfltcc_enabled_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            zlib_deflate_dfltcc_enabled as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_deflate_dfltcc_enabled_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(zlib_deflate_dfltcc_enabled as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_deflate_443: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>>(
+            zlib_deflate as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_deflate_443: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>>(zlib_deflate as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_deflateInit2_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s, i32, i32, i32, i32, i32) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s, i32, i32, i32, i32, i32) -> i32>>(
+            zlib_deflateInit2 as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_deflateInit2_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s, i32, i32, i32, i32, i32) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s, i32, i32, i32, i32, i32) -> i32>>(zlib_deflateInit2 as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_deflateEnd_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(
+            zlib_deflateEnd as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_deflateEnd_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(zlib_deflateEnd as *const ()) }) };
-
-#[used(compiler)]
-#[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_deflateReset_446: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(zlib_deflateReset as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_deflateReset_446: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(
+            zlib_deflateReset as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_447: [u8; 72] = [122, 108, 105, 98, 95, 100, 101, 102, 108, 97, 116, 101, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 68, 97, 116, 97, 32, 99, 111, 109, 112, 114, 101, 115, 115, 105, 111, 110, 32, 117, 115, 105, 110, 103, 32, 116, 104, 101, 32, 100, 101, 102, 108, 97, 116, 105, 111, 110, 32, 97, 108, 103, 111, 114, 105, 116, 104, 109, 0];
+static __UNIQUE_ID_modinfo_447: [u8; 72] = *b"zlib_deflate.description=Data compression using the deflation algorithm\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_448: [u8; 48] = [122, 108, 105, 98, 95, 100, 101, 102, 108, 97, 116, 101, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 122, 108, 105, 98, 95, 100, 101, 102, 108, 97, 116, 101, 47, 122, 108, 105, 98, 95, 100, 101, 102, 108, 97, 116, 101, 0];
+static __UNIQUE_ID_modinfo_448: [u8; 48] = *b"zlib_deflate.file=lib/zlib_deflate/zlib_deflate\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_449: [u8; 25] = [122, 108, 105, 98, 95, 100, 101, 102, 108, 97, 116, 101, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_449: [u8; 25] = *b"zlib_deflate.license=GPL\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflate_workspacesize: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflate_workspacesize ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflate_dfltcc_enabled: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflate_dfltcc_enabled ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflate ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflateInit2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflateInit2 ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflateEnd: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflateEnd ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflateReset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflateReset ; .previous", options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflate_workspacesize: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflate_workspacesize ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflate_dfltcc_enabled: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflate_dfltcc_enabled ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflate ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflateInit2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflateInit2 ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflateEnd: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflateEnd ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_deflateReset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_deflateReset ; .previous",
+    options(att_syntax),
+);

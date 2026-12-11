@@ -1759,8 +1759,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Byte/Word/Dword/Zero/One/Ones
-// byte_const, multiple data_term/Constant/super_name
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1780,499 +1778,760 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+macro_rules! ACPI_DEBUG_PRINT__3 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__203 {
-() => {
-unsafe { acpi_ut_trace(62u32, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__149 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                718u32,
+                c"acpi_ns_check_package_elements".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__241 {
-() => {
-unsafe { acpi_ut_trace(718u32, c"acpi_ns_check_package_elements".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__273 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                62u32,
+                c"acpi_ns_check_package".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__66 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(201i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_RTYPE_INTEGER: i32 = 0x02i32;
+
+const ACPI_RTYPE_PACKAGE: i32 = 0x10i32;
+
+const ACPI_RTYPE_STRING: i32 = 0x04i32;
+
+macro_rules! ACPI_TRACE_EXIT__63 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    155u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__242 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(746i32 as $type, c"acpi_ns_check_package_elements".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__298 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(217i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__89 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    336u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__349 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(155i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__165 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    201u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__363 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(353i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__204 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    356u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__306 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    729u32,
+                    c"acpi_ns_check_package_elements".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__341 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    329u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__419 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    189u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__430 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    660u32,
+                    c"acpi_ns_custom_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__438 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(189i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__475 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(356i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    353u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__521 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(98i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__531 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(319i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__516 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    366u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__621 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(660i32 as $type, c"acpi_ns_custom_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__640 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(329i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__541 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    638u32,
+                    c"acpi_ns_custom_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__753 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(645i32 as $type, c"acpi_ns_custom_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__764 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(366i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__591 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    91u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__765 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(282i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__785 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(685i32 as $type, c"acpi_ns_custom_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__602 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    685u32,
+                    c"acpi_ns_custom_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__877 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(674i32 as $type, c"acpi_ns_custom_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__909 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(91i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__843 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    319u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__941 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(729i32 as $type, c"acpi_ns_check_package_elements".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__945 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(237i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__846 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    740u32,
+                    c"acpi_ns_check_package_elements".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1055 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(336i32 as $type, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__1071 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(740i32 as $type, c"acpi_ns_check_package_elements".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__868 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    746u32,
+                    c"acpi_ns_check_package_elements".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1079 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(638i32 as $type, c"acpi_ns_custom_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__870 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    217u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__931 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    645u32,
+                    c"acpi_ns_custom_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__934 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    98u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__984 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    282u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1064 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    674u32,
+                    c"acpi_ns_custom_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1108 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    237u32,
+                    c"acpi_ns_check_package".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_TYPE_INTEGER: i32 = 0x01i32;
+
+const ACPI_TYPE_PACKAGE: i32 = 0x04i32;
 
 macro_rules! ACPI_WARN_PREDEFINED {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr, $plist__4:expr $(, $plist:expr)*) => {
-unsafe { acpi_ut_predefined_warning($plist__0, ($plist__1) as u32, $plist__2, $plist__3, ($plist__4) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr, $plist__4:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_ut_predefined_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                $plist__3,
+                ($plist__4) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
+
+macro_rules! AE_AML_INTERNAL {
+    () => {
+        EXCEP_AML!(0x000fi32)
+    };
+}
+
+macro_rules! AE_AML_OPERAND_TYPE {
+    () => {
+        EXCEP_AML!(0x0003i32)
+    };
+}
+
+macro_rules! AE_AML_OPERAND_VALUE {
+    () => {
+        EXCEP_AML!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__18 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__909!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__118 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__945!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__14 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__868!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__199 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__363!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__297 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__621!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__60 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__591!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__356 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__475!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__159 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__984!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__509 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__438!(u32, $status);
+macro_rules! return_ACPI_STATUS__259 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__341!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__287 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1108!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__350 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__843!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__376 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__204!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__470 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__516!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__516 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__165!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__526 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__764!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__609 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__298!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__870!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__631 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__877!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__636 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__66!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__593 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__846!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__687 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__765!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__703 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1071!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__640 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__89!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__758 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__640!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__763 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__349!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__736 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__602!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__835 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__785!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__841 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1079!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__757 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__541!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__849 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__242!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__906 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__521!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__789 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__306!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__932 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__941!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__997 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__753!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__837 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1064!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1038 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__531!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__934 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__438!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1078 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1055!(u32, $status);
+macro_rules! return_ACPI_STATUS__940 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__430!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__950 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__931!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__975 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__63!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1019 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__419!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1058 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__934!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
     static mut acpi_dbg_level: u32;
     static mut acpi_dbg_layer: u32;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
-    fn acpi_ut_predefined_warning(arg0: *const u8, arg1: u32, arg2: *mut u8, arg3: u16, arg4: *const u8, ...);
-    fn acpi_ns_check_object_type(arg0: *mut acpi_evaluate_info, arg1: *mut *mut acpi_operand_object, arg2: u32, arg3: u32) -> u32;
-    fn acpi_ns_wrap_with_package(arg0: *mut acpi_evaluate_info, arg1: *mut acpi_operand_object, arg2: *mut *mut acpi_operand_object) -> u32;
-    fn acpi_ns_remove_null_elements(arg0: *mut acpi_evaluate_info, arg1: u8, arg2: *mut acpi_operand_object);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
+    fn acpi_ut_predefined_warning(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut u8,
+        arg3: u16,
+        arg4: *const u8,
+        ...
+    );
+    fn acpi_ns_check_object_type(
+        arg0: *mut acpi_evaluate_info,
+        arg1: *mut *mut acpi_operand_object,
+        arg2: u32,
+        arg3: u32,
+    ) -> u32;
+    fn acpi_ns_wrap_with_package(
+        arg0: *mut acpi_evaluate_info,
+        arg1: *mut acpi_operand_object,
+        arg2: *mut *mut acpi_operand_object,
+    ) -> u32;
+    fn acpi_ns_remove_null_elements(
+        arg0: *mut acpi_evaluate_info,
+        arg1: u8,
+        arg2: *mut acpi_operand_object,
+    );
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -2285,7 +2544,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2301,7 +2559,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_name_info {
@@ -2309,7 +2566,6 @@ struct acpi_name_info {
     argument_list: u16,
     expected_btypes: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2322,7 +2578,6 @@ struct acpi_package_info {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_package_info2 {
@@ -2331,7 +2586,6 @@ struct acpi_package_info2 {
     object_type: [u8; 4],
     reserved: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2342,7 +2596,6 @@ struct acpi_package_info3 {
     tail_object_type: u8,
     reserved: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2355,7 +2608,6 @@ struct acpi_package_info4 {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_predefined_info {
@@ -2365,7 +2617,6 @@ union acpi_predefined_info {
     ret_info3: acpi_package_info3,
     ret_info4: acpi_package_info4,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2377,14 +2628,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2393,7 +2642,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2406,14 +2654,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2426,7 +2672,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2445,7 +2690,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2454,7 +2698,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2467,7 +2710,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2478,7 +2720,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2496,7 +2737,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2512,7 +2752,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2523,7 +2762,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2540,7 +2778,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2555,7 +2792,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2567,14 +2803,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2590,7 +2824,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2605,7 +2838,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2618,7 +2850,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2629,7 +2860,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2670,7 +2900,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2692,7 +2921,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2738,7 +2966,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2746,7 +2973,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2763,7 +2989,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2778,7 +3003,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2790,7 +3014,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2808,7 +3031,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2823,7 +3045,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2840,7 +3061,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2851,7 +3071,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2872,7 +3091,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2889,7 +3107,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2911,7 +3128,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2927,7 +3143,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2941,14 +3156,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2963,7 +3176,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2980,7 +3192,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2992,7 +3203,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -3026,7 +3236,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -3051,7 +3260,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -3072,7 +3280,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3095,7 +3302,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -3117,7 +3323,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -3132,7 +3337,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3153,7 +3357,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3173,7 +3376,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3189,7 +3391,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3202,7 +3403,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -3213,7 +3413,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3245,7 +3444,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3304,7 +3502,6 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_evaluate_info {
@@ -3326,8 +3523,9 @@ struct acpi_evaluate_info {
     flags: u8,
 }
 
+const ACPI_PTYPE1_VAR: u32 = 2;
 
-static _acpi_module_name: [u8; 9] = [110, 115, 112, 114, 101, 112, 107, 103, 0];
+static _acpi_module_name: [u8; 9] = *b"nsprepkg\0";
 
 // FUNCTION:    acpi_ns_check_package
 //
@@ -3340,263 +3538,324 @@ static _acpi_module_name: [u8; 9] = [110, 115, 112, 114, 101, 112, 107, 103, 0];
 // DESCRIPTION: Check a returned package object for the correct count and
 //              correct type of all sub-objects.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_check_package(info: *mut acpi_evaluate_info, return_object_ptr: *mut *mut acpi_operand_object) -> u32 {
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut count: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut u32 = core::ptr::addr_of_mut!(count) as *mut u32;
-let mut expected_count: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u32 = core::ptr::addr_of_mut!(expected_count) as *mut u32;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-let mut elements: core::mem::MaybeUninit<*mut *mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(elements) as *mut *mut *mut acpi_operand_object;
-let mut package: core::mem::MaybeUninit<*const acpi_predefined_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut *const acpi_predefined_info = core::ptr::addr_of_mut!(package) as *mut *const acpi_predefined_info;
-let mut return_object: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-unsafe {
-return_object = *return_object_ptr;
-let __slate_auto_bytes = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-status = 0;
-let __slate_auto_bytes_2 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE__203!();
-// The package info for this name is in the next table entry
-*__slate_slot_23 = unsafe { (*info).predefined }.wrapping_offset(1 as isize);
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1024u32, 16i32) {
-acpi_debug_print(1024u32, 68u32, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"%s Validating return Package of Type %X, Count %X\n".as_ptr() as *const u8, (*info).full_pathname, (*(*__slate_slot_23)).ret_info.r#type as i32, (*return_object).package.count);
-}
-if true {
-break;
-}
-}
-// For variable-length Packages, we can safely remove all embedded
-// and trailing NULL package elements
-acpi_ns_remove_null_elements(info, (*(*__slate_slot_23)).ret_info.r#type, return_object);
-// Extract package count and elements array
-*__slate_slot_22 = (*return_object).package.elements;
-*__slate_slot_19 = (*return_object).package.count;
-// Most packages must have at least one element. The only exception
-// is the variable-length package (ACPI_PTYPE1_VAR).
-if *__slate_slot_19 == 0 {
-if ((*(*__slate_slot_23)).ret_info.r#type as i32) == 2 {
-return_ACPI_STATUS__18!(0u32);
-}
-ACPI_WARN_PREDEFINED!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 94i32, unsafe { (*info).full_pathname }, unsafe { (*info).node_flags }, c"Return Package has no elements (empty)".as_ptr() as *mut u8);
-return_ACPI_STATUS__906!(EXCEP_AML!(4i32));
-}
-'__join_0: {
-'__join_1: {
-// Decode the type of the expected package contents
-//
-// PTYPE1 packages contain no subpackages
-// PTYPE2 packages contain subpackages
-let __t0: i32 = (*(*__slate_slot_23)).ret_info.r#type as i32;
-if __t0 == 13 {
-status = acpi_ns_custom_package(info, *__slate_slot_22, *__slate_slot_19);
-break '__join_1;
-} else {
-if __t0 == 1 {
-*__slate_slot_20 = ((*(*__slate_slot_23)).ret_info.count1 as i32).wrapping_add((*(*__slate_slot_23)).ret_info.count2 as i32) as u32;
-// The package count is fixed and there are no subpackages
-//
-// If package is too small, exit.
-// If package is larger than expected, issue warning but continue
-if *__slate_slot_19 < *__slate_slot_20 {
-break '__join_0;
-} else {
-if *__slate_slot_19 > *__slate_slot_20 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(8u32, 16i32) {
-acpi_debug_print(8u32, 125u32, c"acpi_ns_check_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"%s: Return Package is larger than needed - found %u, expected %u\n".as_ptr() as *const u8, (*info).full_pathname, *__slate_slot_19, *__slate_slot_20);
-}
-if true {
-break;
-}
-}
-}
-// Validate all elements of the returned package
-status = acpi_ns_check_package_elements(info, *__slate_slot_22, (*(*__slate_slot_23)).ret_info.object_type1, (*(*__slate_slot_23)).ret_info.count1 as u32, (*(*__slate_slot_23)).ret_info.object_type2, (*(*__slate_slot_23)).ret_info.count2 as u32, 0u32);
-break '__join_1;
-}
-} else {
-if __t0 == 2 {
-*__slate_slot_18 = 0;
-while *__slate_slot_18 < *__slate_slot_19 {
-status = acpi_ns_check_object_type(info, *__slate_slot_22, (*(*__slate_slot_23)).ret_info.object_type1 as u32, *__slate_slot_18);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__763!(status);
-}
-let __v17: *mut *mut acpi_operand_object = *__slate_slot_22;
-*__slate_slot_22 = __v17.wrapping_offset(1 as isize);
-let __v15: u32 = *__slate_slot_18;
-*__slate_slot_18 = __v15.wrapping_add(1);
-}
-// The package count is variable, there are no subpackages, and all
-// elements must be of the same type
-break '__join_1;
-} else {
-if __t0 == 3 {
-*__slate_slot_20 = (*(*__slate_slot_23)).ret_info3.count as u32;
-// The package count is variable, there are no subpackages. There are
-// a fixed number of required elements, and a variable number of
-// optional elements.
-//
-// Check if package is at least as large as the minimum required
-if *__slate_slot_19 < *__slate_slot_20 {
-break '__join_0;
-} else {
-// Variable number of sub-objects
-*__slate_slot_18 = 0;
-loop {
-if *__slate_slot_18 < *__slate_slot_19 {
-if *__slate_slot_18 < (((*(*__slate_slot_23)).ret_info3.count as i32) as u32) {
-// These are the required package elements (0, 1, or 2)
-status = acpi_ns_check_object_type(info, *__slate_slot_22, (core::ptr::addr_of!((*(*__slate_slot_23)).ret_info3.object_type) as *const u8).wrapping_offset(*__slate_slot_18 as isize).read_unaligned() as u32, *__slate_slot_18);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__509!(status);
-}
-} else {
-// These are the optional package elements
-status = acpi_ns_check_object_type(info, *__slate_slot_22, (*(*__slate_slot_23)).ret_info3.tail_object_type as u32, *__slate_slot_18);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__636!(status);
-}
-}
-let __v13: *mut *mut acpi_operand_object = *__slate_slot_22;
-*__slate_slot_22 = __v13.wrapping_offset(1 as isize);
-let __v11: u32 = *__slate_slot_18;
-*__slate_slot_18 = __v11.wrapping_add(1);
-} else {
-break '__join_1;
-}
-}
-}
-} else {
-if __t0 == 9 {
-status = acpi_ns_check_object_type(info, *__slate_slot_22, 2u32, 0u32); // First element is the (Integer) revision
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__609!(status);
-}
-let __v9: *mut *mut acpi_operand_object = *__slate_slot_22;
-*__slate_slot_22 = __v9.wrapping_offset(1 as isize);
-let __v7: u32 = *__slate_slot_19;
-*__slate_slot_19 = __v7.wrapping_sub(1);
-// Examine the subpackages
-status = acpi_ns_check_package_list(info, *__slate_slot_23, *__slate_slot_22, *__slate_slot_19);
-break '__join_1;
-} else {
-if __t0 == 6 {
-status = acpi_ns_check_object_type(info, *__slate_slot_22, 2u32, 0u32); // First element is the (Integer) count of subpackages to follow
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__118!(status);
-}
-// Count cannot be larger than the parent package length, but allow it
-// to be smaller. The >= accounts for the Integer above.
-*__slate_slot_20 = (*(*(*__slate_slot_22))).integer.value as u32;
-if *__slate_slot_20 >= *__slate_slot_19 {
-break '__join_0;
-} else {
-*__slate_slot_19 = *__slate_slot_20;
-let __v5: *mut *mut acpi_operand_object = *__slate_slot_22;
-*__slate_slot_22 = __v5.wrapping_offset(1 as isize);
-// Examine the subpackages
-status = acpi_ns_check_package_list(info, *__slate_slot_23, *__slate_slot_22, *__slate_slot_19);
-break '__join_1;
-}
-} else {
-if __t0 != 4 {
-if __t0 != 7 {
-if __t0 != 8 {
-if __t0 != 5 {
-if __t0 != 10 {
-if __t0 == 11 {
-break '__join_1;
-} else {
-if __t0 == 12 {
-if *__slate_slot_19 & 1 != 0 {
-*__slate_slot_20 = (*__slate_slot_19).wrapping_add(1);
-break '__join_0;
-} else {
-// The package must contain pairs of (UUID + type)
-loop {
-if *__slate_slot_19 > 0 {
-status = acpi_ns_check_object_type(info, *__slate_slot_22, (*(*__slate_slot_23)).ret_info.object_type1 as u32, 0u32);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1038!(status);
-}
-// Validate length of the UUID buffer
-if (*(*(*__slate_slot_22))).buffer.length != 16 {
-ACPI_WARN_PREDEFINED!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 325i32, unsafe { (*info).full_pathname }, unsafe { (*info).node_flags }, c"Invalid length for UUID Buffer".as_ptr() as *mut u8);
-return_ACPI_STATUS__758!(EXCEP_AML!(4i32));
-}
-status = acpi_ns_check_object_type(info, (*__slate_slot_22).wrapping_offset(1 as isize), (*(*__slate_slot_23)).ret_info.object_type2 as u32, 0u32);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1078!(status);
-}
-let __v3: *mut *mut acpi_operand_object = *__slate_slot_22;
-*__slate_slot_22 = __v3.wrapping_offset(2 as isize);
-let __v1: u32 = *__slate_slot_19;
-*__slate_slot_19 = __v1.wrapping_sub(2);
-} else {
-break '__join_1;
-}
-}
-}
-} else {
-ACPI_WARN_PREDEFINED!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 348i32, unsafe { (*info).full_pathname }, unsafe { (*info).node_flags }, c"Invalid internal return type in table entry: %X".as_ptr() as *mut u8, (*(*__slate_slot_23)).ret_info.r#type as i32); // Should not get here if predefined info table is correct
-return_ACPI_STATUS__199!(EXCEP_AML!(15i32));
-break '__join_1;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-if !unsafe { *(*__slate_slot_22) }.is_null() && ((*(*(*__slate_slot_22))).common.r#type as i32) != 4 {
-// Create the new outer package and populate it
-status = acpi_ns_wrap_with_package(info, return_object, return_object_ptr);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__687!(status);
-}
-// Update locals to point to the new package (of 1 element)
-return_object = *return_object_ptr;
-*__slate_slot_22 = (*return_object).package.elements;
-*__slate_slot_19 = 1;
-}
-// These types all return a single Package that consists of a
-// variable number of subpackages.
-//
-// First, ensure that the first element is a subpackage. If not,
-// the BIOS may have incorrectly returned the object as a single
-// package instead of a Package of Packages (a common error if
-// there is only one entry). We may be able to repair this by
-// wrapping the returned Package with a new outer Package.
-// Examine the subpackages
-status = acpi_ns_check_package_list(info, *__slate_slot_23, *__slate_slot_22, *__slate_slot_19);
-}
-return_ACPI_STATUS__356!(status);
-}
-ACPI_WARN_PREDEFINED!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 362i32, unsafe { (*info).full_pathname }, unsafe { (*info).node_flags }, c"Return Package is too small - found %u elements, expected %u".as_ptr() as *mut u8, *__slate_slot_19, *__slate_slot_20); // Error exit for the case with an incorrect package count
-return_ACPI_STATUS__526!(EXCEP_AML!(4i32));
-}
-// Returns a variable list of packages, each with a variable list
-// of objects.
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ns_check_package(
+    info: *mut acpi_evaluate_info,
+    return_object_ptr: *mut *mut acpi_operand_object,
+) -> u32 {
+    let mut return_object: *mut acpi_operand_object = unsafe { *return_object_ptr };
+    let mut package: *const acpi_predefined_info = core::ptr::null();
+    let mut elements: *mut *mut acpi_operand_object = core::ptr::null_mut();
+    let mut status: u32 = AE_OK;
+    let mut expected_count: u32 = 0;
+    let mut count: u32 = 0;
+    ACPI_FUNCTION_TRACE__273!();
+    // The package info for this name is in the next table entry
+    package = unsafe { (*info).predefined.wrapping_offset(1 as isize) };
+    unsafe {
+        ACPI_DEBUG_PRINT__3!(
+            0x00000400i32 as u32,
+            0x00000010i32,
+            68i32,
+            c"acpi_ns_check_package".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"%s Validating return Package of Type %X, Count %X\n".as_ptr() as *mut u8,
+            (*info).full_pathname,
+            (*package).ret_info.r#type as i32,
+            (*return_object).package.count
+        );
+    }
+    // For variable-length Packages, we can safely remove all embedded
+    // and trailing NULL package elements
+    unsafe {
+        acpi_ns_remove_null_elements(info, (*package).ret_info.r#type, return_object)
+    };
+    // Extract package count and elements array
+    elements = unsafe { (*return_object).package.elements };
+    count = unsafe { (*return_object).package.count };
+    // Most packages must have at least one element. The only exception
+    // is the variable-length package (ACPI_PTYPE1_VAR).
+    if count == 0 {
+        if (unsafe { (*package).ret_info.r#type as i32 }) == (ACPI_PTYPE1_VAR as i32) {
+            return_ACPI_STATUS__60!(AE_OK);
+        }
+        unsafe {
+            ACPI_WARN_PREDEFINED!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                94i32,
+                (*info).full_pathname,
+                (*info).node_flags,
+                c"Return Package has no elements (empty)".as_ptr() as *mut u8
+            );
+        }
+        return_ACPI_STATUS__1058!(AE_AML_OPERAND_VALUE!());
+    }
+    // Decode the type of the expected package contents
+    //
+    // PTYPE1 packages contain no subpackages
+    // PTYPE2 packages contain subpackages
+    '__slate_break_0: {
+        '__slate_break_1: {
+            match unsafe { (*package).ret_info.r#type as i32 } {
+                13 => {
+                    status = acpi_ns_custom_package(info, elements, count);
+                }
+                1 => {
+                    expected_count = unsafe {
+                        ((*package).ret_info.count1 as i32)
+                            .wrapping_add((*package).ret_info.count2 as i32) as u32
+                    };
+                    // The package count is fixed and there are no subpackages
+                    //
+                    // If package is too small, exit.
+                    // If package is larger than expected, issue warning but continue
+                    if count < expected_count {
+                        break '__slate_break_0;
+                    } else {
+                        if count > expected_count {
+                            unsafe {
+                                ACPI_DEBUG_PRINT__3!(
+                                    0x00000008i32 as u32,
+                                    0x00000010i32,
+                                    125i32,
+                                    c"acpi_ns_check_package".as_ptr() as *mut u8,
+                                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                    c"%s: Return Package is larger than needed - found %u, expected %u\n"
+                                        .as_ptr() as *mut u8,
+                                    (*info).full_pathname,
+                                    count,
+                                    expected_count
+                                );
+                            }
+                        }
+                    }
+                    // Validate all elements of the returned package
+                    status = unsafe {
+                        acpi_ns_check_package_elements(
+                            info,
+                            elements,
+                            (*package).ret_info.object_type1,
+                            (*package).ret_info.count1 as u32,
+                            (*package).ret_info.object_type2,
+                            (*package).ret_info.count2 as u32,
+                            0u32,
+                        )
+                    };
+                }
+                2 => {
+                    for i in 0..count {
+                        status = unsafe {
+                            acpi_ns_check_object_type(
+                                info,
+                                elements,
+                                (*package).ret_info.object_type1 as u32,
+                                i,
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            return_ACPI_STATUS__975!(status);
+                        }
+                        elements = elements.wrapping_offset(1 as isize);
+                    }
+                    // The package count is variable, there are no subpackages, and all
+                    // elements must be of the same type
+                }
+                3 => {
+                    expected_count = unsafe { (*package).ret_info3.count as u32 };
+                    // The package count is variable, there are no subpackages. There are
+                    // a fixed number of required elements, and a variable number of
+                    // optional elements.
+                    //
+                    // Check if package is at least as large as the minimum required
+                    if count < expected_count {
+                        break '__slate_break_0;
+                    }
+                    // Variable number of sub-objects
+                    for i in 0..count {
+                        if i < unsafe { (*package).ret_info3.count as u32 } {
+                            // These are the required package elements (0, 1, or 2)
+                            status = unsafe {
+                                acpi_ns_check_object_type(
+                                    info,
+                                    elements,
+                                    (core::ptr::addr_of!((*package).ret_info3.object_type)
+                                            as *const u8)
+                                        .wrapping_offset(i as isize)
+                                        .read_unaligned() as u32,
+                                    i,
+                                )
+                            };
+                            if ACPI_FAILURE!(status) != 0 {
+                                return_ACPI_STATUS__1019!(status);
+                            }
+                        } else {
+                            // These are the optional package elements
+                            status = unsafe {
+                                acpi_ns_check_object_type(
+                                    info,
+                                    elements,
+                                    (*package).ret_info3.tail_object_type as u32,
+                                    i,
+                                )
+                            };
+                            if ACPI_FAILURE!(status) != 0 {
+                                return_ACPI_STATUS__516!(status);
+                            }
+                        }
+                        elements = elements.wrapping_offset(1 as isize);
+                    }
+                }
+                9 => {
+                    status = unsafe {
+                        acpi_ns_check_object_type(
+                            info,
+                            elements,
+                            ACPI_RTYPE_INTEGER as u32,
+                            0u32,
+                        )
+                    }; // First element is the (Integer) revision
+                    if ACPI_FAILURE!(status) != 0 {
+                        return_ACPI_STATUS__526!(status);
+                    }
+                    elements = elements.wrapping_offset(1 as isize);
+                    count = count.wrapping_sub(1);
+                    // Examine the subpackages
+                    status = acpi_ns_check_package_list(info, package, elements, count);
+                }
+                6 => {
+                    status = unsafe {
+                        acpi_ns_check_object_type(
+                            info,
+                            elements,
+                            ACPI_RTYPE_INTEGER as u32,
+                            0u32,
+                        )
+                    }; // First element is the (Integer) count of subpackages to follow
+                    if ACPI_FAILURE!(status) != 0 {
+                        return_ACPI_STATUS__287!(status);
+                    }
+                    // Count cannot be larger than the parent package length, but allow it
+                    // to be smaller. The >= accounts for the Integer above.
+                    expected_count = unsafe { (*(*elements)).integer.value as u32 };
+                    if expected_count >= count {
+                        break '__slate_break_0;
+                    }
+                    count = expected_count;
+                    elements = elements.wrapping_offset(1 as isize);
+                    // Examine the subpackages
+                    status = acpi_ns_check_package_list(info, package, elements, count);
+                }
+                4 | 5 | 7 | 8 | 10 => {
+                    if !::slate_support::opaque_is_null(unsafe { *elements })
+                        && (unsafe { (*(*elements)).common.r#type as i32 })
+                            != ACPI_TYPE_PACKAGE {
+                        // Create the new outer package and populate it
+                        status = unsafe {
+                            acpi_ns_wrap_with_package(
+                                info,
+                                return_object,
+                                return_object_ptr,
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            return_ACPI_STATUS__159!(status);
+                        }
+                        // Update locals to point to the new package (of 1 element)
+                        return_object = unsafe { *return_object_ptr };
+                        elements = unsafe { (*return_object).package.elements };
+                        count = 1;
+                    }
+                    // These types all return a single Package that consists of a
+                    // variable number of subpackages.
+                    //
+                    // First, ensure that the first element is a subpackage. If not,
+                    // the BIOS may have incorrectly returned the object as a single
+                    // package instead of a Package of Packages (a common error if
+                    // there is only one entry). We may be able to repair this by
+                    // wrapping the returned Package with a new outer Package.
+                    // Examine the subpackages
+                    status = acpi_ns_check_package_list(info, package, elements, count);
+                }
+                11 => {
+                    break '__slate_break_1;
+                    // Returns a variable list of packages, each with a variable list
+                    // of objects.
+                }
+                12 => {
+                    if count & 1 != 0 {
+                        expected_count = count.wrapping_add(1);
+                        break '__slate_break_0;
+                    } // The package must contain pairs of (UUID + type)
+                    while count > 0 {
+                        status = unsafe {
+                            acpi_ns_check_object_type(
+                                info,
+                                elements,
+                                (*package).ret_info.object_type1 as u32,
+                                0u32,
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            return_ACPI_STATUS__350!(status);
+                        }
+                        // Validate length of the UUID buffer
+                        if (unsafe { (*(*elements)).buffer.length }) != 16 {
+                            unsafe {
+                                ACPI_WARN_PREDEFINED!(
+                                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                    325i32,
+                                    (*info).full_pathname,
+                                    (*info).node_flags,
+                                    c"Invalid length for UUID Buffer".as_ptr() as *mut u8
+                                );
+                            }
+                            return_ACPI_STATUS__259!(AE_AML_OPERAND_VALUE!());
+                        }
+                        status = unsafe {
+                            acpi_ns_check_object_type(
+                                info,
+                                elements.wrapping_offset(1 as isize),
+                                (*package).ret_info.object_type2 as u32,
+                                0u32,
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            return_ACPI_STATUS__640!(status);
+                        }
+                        elements = elements.wrapping_offset(2 as isize);
+                        count = count.wrapping_sub(2);
+                    }
+                }
+                _ => {
+                    unsafe {
+                        ACPI_WARN_PREDEFINED!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            348i32,
+                            (*info).full_pathname,
+                            (*info).node_flags,
+                            c"Invalid internal return type in table entry: %X".as_ptr()
+                                as *mut u8,
+                            (*package).ret_info.r#type as i32
+                        );
+                    } // Should not get here if predefined info table is correct
+                    return_ACPI_STATUS__934!(AE_AML_INTERNAL!());
+                }
+            }
+        }
+        return_ACPI_STATUS__376!(status);
+    }
+    unsafe {
+        ACPI_WARN_PREDEFINED!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            362i32,
+            (*info).full_pathname,
+            (*info).node_flags,
+            c"Return Package is too small - found %u elements, expected %u".as_ptr()
+                as *mut u8,
+            count,
+            expected_count
+        );
+    } // Error exit for the case with an incorrect package count
+    return_ACPI_STATUS__470!(AE_AML_OPERAND_VALUE!());
 }
 
 // FUNCTION:    acpi_ns_check_package_list
@@ -3611,179 +3870,234 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Examine a list of subpackages
 /// Local prototypes
-fn acpi_ns_check_package_list(info: *mut acpi_evaluate_info, package: *const acpi_predefined_info, mut elements: *mut *mut acpi_operand_object, count: u32) -> u32 {
-let mut j: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u32 = core::ptr::addr_of_mut!(j) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut expected_count: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u32 = core::ptr::addr_of_mut!(expected_count) as *mut u32;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut sub_elements: core::mem::MaybeUninit<*mut *mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(sub_elements) as *mut *mut *mut acpi_operand_object;
-let mut sub_package: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(sub_package) as *mut *mut acpi_operand_object;
-unsafe {
-let __slate_auto_bytes = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// Validate each subpackage in the parent Package
-//
-// NOTE: assumes list of subpackages contains no NULL elements.
-// Any NULL elements should have been removed by earlier call
-// to acpi_ns_remove_null_elements.
-*__slate_slot_7 = 0;
-'__join_0: {
-'__join_9: {
-while *__slate_slot_7 < count {
-*__slate_slot_11 = *elements;
-*__slate_slot_10 = (*(*__slate_slot_11)).package.elements;
-(*info).parent_package = *__slate_slot_11;
-// Each sub-object must be of type Package
-*__slate_slot_9 = acpi_ns_check_object_type(info, core::ptr::addr_of_mut!(*__slate_slot_11), 16u32, *__slate_slot_7);
-if ACPI_FAILURE!(*__slate_slot_9) != 0 {
-return *__slate_slot_9;
-} else {
-'__join_3: {
-// Examine the different types of expected subpackages
-(*info).parent_package = *__slate_slot_11;
-let __t0: i32 = (*package).ret_info.r#type as i32;
-if __t0 != 4 {
-if __t0 != 6 {
-if __t0 != 9 {
-if __t0 == 10 {
-*__slate_slot_8 = ((*package).ret_info.count1 as i32).wrapping_add((*package).ret_info.count2 as i32) as u32;
-// Each subpackage has a fixed number of elements and an
-// optional element
-if (*(*__slate_slot_11)).package.count < *__slate_slot_8 {
-break '__join_0;
-} else {
-*__slate_slot_9 = acpi_ns_check_package_elements(info, *__slate_slot_10, (*package).ret_info.object_type1, (*package).ret_info.count1 as u32, (*package).ret_info.object_type2, unsafe { (*(*__slate_slot_11)).package.count }.wrapping_sub(((*package).ret_info.count1 as i32) as u32), 0u32);
-if ACPI_FAILURE!(*__slate_slot_9) != 0 {
-return *__slate_slot_9;
-} else {
-break '__join_3;
-}
-}
-} else {
-if __t0 == 11 {
-break '__join_3;
-} else {
-if __t0 == 7 {
-*__slate_slot_8 = (*package).ret_info2.count as u32; // Each subpackage has a fixed length
-if (*(*__slate_slot_11)).package.count < *__slate_slot_8 {
-break '__join_0;
-} else {
-// Check the type of each subpackage element
-*__slate_slot_6 = 0;
-loop {
-if *__slate_slot_6 < *__slate_slot_8 {
-*__slate_slot_9 = acpi_ns_check_object_type(info, (*__slate_slot_10).wrapping_offset(*__slate_slot_6 as isize), *((*package).ret_info2.object_type.as_ptr() as *const u8).wrapping_offset(*__slate_slot_6 as isize) as u32, *__slate_slot_6);
-if ACPI_FAILURE!(*__slate_slot_9) != 0 {
-return *__slate_slot_9;
-} else {
-let __v5: u32 = *__slate_slot_6;
-*__slate_slot_6 = __v5.wrapping_add(1);
-}
-} else {
-break '__join_3;
-}
-}
-}
-} else {
-if __t0 == 8 {
-*__slate_slot_8 = (*package).ret_info.count1 as u32; // Each subpackage has a variable but minimum length
-if (*(*__slate_slot_11)).package.count < *__slate_slot_8 {
-break '__join_0;
-} else {
-// Check the type of each subpackage element
-*__slate_slot_9 = acpi_ns_check_package_elements(info, *__slate_slot_10, (*package).ret_info.object_type1, (*(*__slate_slot_11)).package.count, 0u8, 0u32, 0u32);
-if ACPI_FAILURE!(*__slate_slot_9) != 0 {
-return *__slate_slot_9;
-} else {
-break '__join_3;
-}
-}
-} else {
-if __t0 == 5 {
-*__slate_slot_9 = acpi_ns_check_object_type(info, *__slate_slot_10, 2u32, 0u32);
-// First element is the (Integer) count of elements, including
-// the count field (the ACPI name is num_elements)
-if ACPI_FAILURE!(*__slate_slot_9) != 0 {
-return *__slate_slot_9;
-} else {
-// Make sure package is large enough for the Count and is
-// is as large as the minimum size
-*__slate_slot_8 = (*(*(*__slate_slot_10))).integer.value as u32;
-if (*(*__slate_slot_11)).package.count < *__slate_slot_8 {
-break '__join_0;
-} else {
-if (*(*__slate_slot_11)).package.count < (((*package).ret_info.count1 as i32) as u32) {
-break '__join_9;
-} else {
-if *__slate_slot_8 == 0 {
-// Either the num_entries element was originally zero or it was
-// a NULL element and repaired to an Integer of value zero.
-// In either case, repair it by setting num_entries to be the
-// actual size of the subpackage.
-*__slate_slot_8 = (*(*__slate_slot_11)).package.count;
-(*(*(*__slate_slot_10))).integer.value = *__slate_slot_8 as u64;
-}
-// Check the type of each subpackage element
-*__slate_slot_9 = acpi_ns_check_package_elements(info, (*__slate_slot_10).wrapping_offset(1 as isize), (*package).ret_info.object_type1, (*__slate_slot_8).wrapping_sub(1), 0u8, 0u32, 1u32);
-if ACPI_FAILURE!(*__slate_slot_9) != 0 {
-return *__slate_slot_9;
-} else {
-break '__join_3;
-}
-}
-}
-}
-} else {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 583i32, c"Invalid Package type: %X".as_ptr() as *mut u8, (*package).ret_info.r#type as i32); // Should not get here, type was validated by caller
-return EXCEP_AML!(15i32);
-}
-}
-}
-}
-}
-}
-}
-}
-*__slate_slot_8 = ((*package).ret_info.count1 as i32).wrapping_add((*package).ret_info.count2 as i32) as u32; // Each subpackage has a fixed number of elements
-if (*(*__slate_slot_11)).package.count < *__slate_slot_8 {
-break '__join_0;
-} else {
-*__slate_slot_9 = acpi_ns_check_package_elements(info, *__slate_slot_10, (*package).ret_info.object_type1, (*package).ret_info.count1 as u32, (*package).ret_info.object_type2, (*package).ret_info.count2 as u32, 0u32);
-if ACPI_FAILURE!(*__slate_slot_9) != 0 {
-return *__slate_slot_9;
-}
-}
-}
-let __v3: *mut *mut acpi_operand_object = elements;
-elements = __v3.wrapping_offset(1 as isize);
-let __v1: u32 = *__slate_slot_7;
-*__slate_slot_7 = __v1.wrapping_add(1);
-}
-}
-return 0;
-}
-*__slate_slot_8 = (*package).ret_info.count1 as u32;
-}
-ACPI_WARN_PREDEFINED!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 597i32, unsafe { (*info).full_pathname }, unsafe { (*info).node_flags }, c"Return SubPackage[%u] is too small - found %u elements, expected %u".as_ptr() as *mut u8, *__slate_slot_7, unsafe { (*(*__slate_slot_11)).package.count }, *__slate_slot_8); // The subpackage count was smaller than required
-return EXCEP_AML!(4i32);
-}
-// Each subpackage has a fixed or variable number of elements
+fn acpi_ns_check_package_list(
+    info: *mut acpi_evaluate_info,
+    package: *const acpi_predefined_info,
+    mut elements: *mut *mut acpi_operand_object,
+    count: u32,
+) -> u32 {
+    let mut sub_package: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut sub_elements: *mut *mut acpi_operand_object = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut expected_count: u32 = 0;
+    let mut i: u32 = 0;
+    // Validate each subpackage in the parent Package
+    //
+    // NOTE: assumes list of subpackages contains no NULL elements.
+    // Any NULL elements should have been removed by earlier call
+    // to acpi_ns_remove_null_elements.
+    '__slate_break_0: {
+        i = 0;
+        while i < count {
+            sub_package = unsafe { *elements };
+            sub_elements = unsafe { (*sub_package).package.elements };
+            unsafe {
+                (*info).parent_package = sub_package;
+            }
+            // Each sub-object must be of type Package
+            status = unsafe {
+                acpi_ns_check_object_type(
+                    info,
+                    core::ptr::addr_of_mut!(sub_package),
+                    ACPI_RTYPE_PACKAGE as u32,
+                    i,
+                )
+            };
+            if ACPI_FAILURE!(status) != 0 {
+                return status;
+            }
+            // Examine the different types of expected subpackages
+            unsafe {
+                (*info).parent_package = sub_package;
+            }
+            '__slate_break_1: {
+                match unsafe { (*package).ret_info.r#type as i32 } {
+                    4 | 6 | 9 => {
+                        expected_count = unsafe {
+                            ((*package).ret_info.count1 as i32)
+                                .wrapping_add((*package).ret_info.count2 as i32) as u32
+                        }; // Each subpackage has a fixed number of elements
+                        if (unsafe { (*sub_package).package.count }) < expected_count {
+                            break '__slate_break_0;
+                        }
+                        status = unsafe {
+                            acpi_ns_check_package_elements(
+                                info,
+                                sub_elements,
+                                (*package).ret_info.object_type1,
+                                (*package).ret_info.count1 as u32,
+                                (*package).ret_info.object_type2,
+                                (*package).ret_info.count2 as u32,
+                                0u32,
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            return status;
+                        }
+                    }
+                    10 => {
+                        expected_count = unsafe {
+                            ((*package).ret_info.count1 as i32)
+                                .wrapping_add((*package).ret_info.count2 as i32) as u32
+                        };
+                        // Each subpackage has a fixed number of elements and an
+                        // optional element
+                        if (unsafe { (*sub_package).package.count }) < expected_count {
+                            break '__slate_break_0;
+                        }
+                        status = unsafe {
+                            acpi_ns_check_package_elements(
+                                info,
+                                sub_elements,
+                                (*package).ret_info.object_type1,
+                                (*package).ret_info.count1 as u32,
+                                (*package).ret_info.object_type2,
+                                (*sub_package).package.count
+                                    .wrapping_sub((*package).ret_info.count1 as u32),
+                                0u32,
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            return status;
+                        }
+                    }
+                    11 => {
+                        break '__slate_break_1; // Each subpackage has a fixed or variable number of elements
+                    }
+                    7 => {
+                        expected_count = unsafe {
+                            (*package).ret_info2.count as u32
+                        }; // Each subpackage has a fixed length
+                        if (unsafe { (*sub_package).package.count }) < expected_count {
+                            break '__slate_break_0;
+                        }
+                        // Check the type of each subpackage element
+                        for j in 0..expected_count {
+                            status = unsafe {
+                                acpi_ns_check_object_type(
+                                    info,
+                                    sub_elements.wrapping_offset(j as isize),
+                                    *(*package).ret_info2.object_type
+                                        .as_ptr()
+                                        .wrapping_offset(j as isize) as u32,
+                                    j,
+                                )
+                            };
+                            if ACPI_FAILURE!(status) != 0 {
+                                return status;
+                            }
+                        }
+                    }
+                    8 => {
+                        expected_count = unsafe {
+                            (*package).ret_info.count1 as u32
+                        }; // Each subpackage has a variable but minimum length
+                        if (unsafe { (*sub_package).package.count }) < expected_count {
+                            break '__slate_break_0;
+                        }
+                        // Check the type of each subpackage element
+                        status = unsafe {
+                            acpi_ns_check_package_elements(
+                                info,
+                                sub_elements,
+                                (*package).ret_info.object_type1,
+                                (*sub_package).package.count,
+                                0u8,
+                                0u32,
+                                0u32,
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            return status;
+                        }
+                    }
+                    5 => {
+                        status = unsafe {
+                            acpi_ns_check_object_type(
+                                info,
+                                sub_elements,
+                                ACPI_RTYPE_INTEGER as u32,
+                                0u32,
+                            )
+                        };
+                        // First element is the (Integer) count of elements, including
+                        // the count field (the ACPI name is num_elements)
+                        if ACPI_FAILURE!(status) != 0 {
+                            return status;
+                        }
+                        // Make sure package is large enough for the Count and is
+                        // is as large as the minimum size
+                        expected_count = unsafe {
+                            (*(*sub_elements)).integer.value as u32
+                        };
+                        if (unsafe { (*sub_package).package.count }) < expected_count {
+                            break '__slate_break_0;
+                        }
+                        if unsafe {
+                            (*sub_package).package.count
+                                < ((*package).ret_info.count1 as u32)
+                        } {
+                            expected_count = unsafe {
+                                (*package).ret_info.count1 as u32
+                            };
+                            break '__slate_break_0;
+                        }
+                        if expected_count == 0 {
+                            // Either the num_entries element was originally zero or it was
+                            // a NULL element and repaired to an Integer of value zero.
+                            // In either case, repair it by setting num_entries to be the
+                            // actual size of the subpackage.
+                            expected_count = unsafe { (*sub_package).package.count };
+                            unsafe {
+                                (*(*sub_elements)).integer.value = expected_count as u64;
+                            }
+                        }
+                        // Check the type of each subpackage element
+                        status = acpi_ns_check_package_elements(
+                            info,
+                            sub_elements.wrapping_offset(1 as isize),
+                            unsafe { (*package).ret_info.object_type1 },
+                            expected_count.wrapping_sub(1),
+                            0u8,
+                            0u32,
+                            1u32,
+                        );
+                        if ACPI_FAILURE!(status) != 0 {
+                            return status;
+                        }
+                    }
+                    _ => {
+                        unsafe {
+                            ACPI_ERROR!(
+                                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                583i32,
+                                c"Invalid Package type: %X".as_ptr() as *mut u8,
+                                (*package).ret_info.r#type as i32
+                            );
+                        } // Should not get here, type was validated by caller
+                        return AE_AML_INTERNAL!();
+                    }
+                }
+            }
+            elements = elements.wrapping_offset(1 as isize);
+            i = i.wrapping_add(1);
+        }
+        return AE_OK;
+    }
+    unsafe {
+        ACPI_WARN_PREDEFINED!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            597i32,
+            (*info).full_pathname,
+            (*info).node_flags,
+            c"Return SubPackage[%u] is too small - found %u elements, expected %u"
+                .as_ptr() as *mut u8,
+            i,
+            (*sub_package).package.count,
+            expected_count
+        );
+    } // The subpackage count was smaller than required
+    AE_AML_OPERAND_VALUE!()
 }
 
 // FUNCTION:    acpi_ns_custom_package
@@ -3799,50 +4113,103 @@ return EXCEP_AML!(4i32);
 //
 // NOTE: Currently used for the _BIX method only. When needed for two or more
 // methods, probably a detect/dispatch mechanism will be required.
-fn acpi_ns_custom_package(info: *mut acpi_evaluate_info, elements: *mut *mut acpi_operand_object, count: u32) -> u32 {
-// Version 1
-let mut expected_count: u32 = 21;
-let mut version: u32 = 0;
-let mut status: u32 = 0;
-// Get version number, must be Integer
-if unsafe { *elements }.is_null() {
-ACPI_WARN_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 635i32, unsafe { (*info).full_pathname }, unsafe { (*info).node_flags }, c"Return Package has a NULL version element".as_ptr() as *mut u8);
-return_ACPI_STATUS__841!(EXCEP_AML!(3i32));
-}
-if ((unsafe { (*(*elements)).common.r#type }) as i32) != 1 {
-ACPI_WARN_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 642i32, unsafe { (*info).full_pathname }, unsafe { (*info).node_flags }, c"Return Package has invalid object type for version number".as_ptr() as *mut u8);
-return_ACPI_STATUS__997!(EXCEP_AML!(3i32));
-}
-version = (unsafe { (*(*elements)).integer.value }) as u32;
-if version == 0 {
-expected_count = 20; // Version 0
-}
-if count < expected_count {
-ACPI_WARN_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 656i32, unsafe { (*info).full_pathname }, unsafe { (*info).node_flags }, c"Return Package is too small - found %u elements, expected %u".as_ptr() as *mut u8, count, expected_count);
-return_ACPI_STATUS__297!(EXCEP_AML!(4i32));
-} else {
-if count > expected_count {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(8u32, 16i32) {
-unsafe { acpi_debug_print(8u32, 662u32, c"acpi_ns_custom_package".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"%s: Return Package is larger than needed - found %u, expected %u\n".as_ptr() as *const u8, (*info).full_pathname, count, expected_count) };
-}
-if true {
-break;
-}
-}
-}
-}
-// Validate all elements of the returned package
-status = acpi_ns_check_package_elements(info, elements, 2u8, 16u32, 4u8, 4u32, 0u32);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__631!(status);
-}
-// Version 1 has a single trailing integer
-if version > 0 {
-status = acpi_ns_check_package_elements(info, elements.wrapping_offset(20 as isize), 2u8, 1u32, 0u8, 0u32, 20u32);
-}
-return_ACPI_STATUS__835!(status);
-unsafe { core::mem::zeroed() }
+fn acpi_ns_custom_package(
+    info: *mut acpi_evaluate_info,
+    elements: *mut *mut acpi_operand_object,
+    count: u32,
+) -> u32 {
+    let mut expected_count: u32 = 0;
+    let mut version: u32 = 0;
+    let mut status: u32 = AE_OK;
+    // Get version number, must be Integer
+    if ::slate_support::opaque_is_null(unsafe { *elements }) {
+        unsafe {
+            ACPI_WARN_PREDEFINED!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                635i32,
+                (*info).full_pathname,
+                (*info).node_flags,
+                c"Return Package has a NULL version element".as_ptr() as *mut u8
+            );
+        }
+        return_ACPI_STATUS__757!(AE_AML_OPERAND_TYPE!());
+    }
+    if (unsafe { (*(*elements)).common.r#type as i32 }) != ACPI_TYPE_INTEGER {
+        unsafe {
+            ACPI_WARN_PREDEFINED!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                642i32,
+                (*info).full_pathname,
+                (*info).node_flags,
+                c"Return Package has invalid object type for version number".as_ptr()
+                    as *mut u8
+            );
+        }
+        return_ACPI_STATUS__950!(AE_AML_OPERAND_TYPE!());
+    }
+    version = unsafe { (*(*elements)).integer.value as u32 };
+    expected_count = 21; // Version 1
+    if version == 0 {
+        expected_count = 20; // Version 0
+    }
+    if count < expected_count {
+        unsafe {
+            ACPI_WARN_PREDEFINED!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                656i32,
+                (*info).full_pathname,
+                (*info).node_flags,
+                c"Return Package is too small - found %u elements, expected %u".as_ptr()
+                    as *mut u8,
+                count,
+                expected_count
+            );
+        }
+        return_ACPI_STATUS__940!(AE_AML_OPERAND_VALUE!());
+    } else {
+        if count > expected_count {
+            unsafe {
+                ACPI_DEBUG_PRINT__3!(
+                    0x00000008i32 as u32,
+                    0x00000010i32,
+                    662i32,
+                    c"acpi_ns_custom_package".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"%s: Return Package is larger than needed - found %u, expected %u\n"
+                        .as_ptr() as *mut u8,
+                    (*info).full_pathname,
+                    count,
+                    expected_count
+                );
+            }
+        }
+    }
+    // Validate all elements of the returned package
+    status = acpi_ns_check_package_elements(
+        info,
+        elements,
+        ACPI_RTYPE_INTEGER as u8,
+        16u32,
+        ACPI_RTYPE_STRING as u8,
+        4u32,
+        0u32,
+    );
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__837!(status);
+    }
+    // Version 1 has a single trailing integer
+    if version > 0 {
+        status = acpi_ns_check_package_elements(
+            info,
+            elements.wrapping_offset(20 as isize),
+            ACPI_RTYPE_INTEGER as u8,
+            1u32,
+            0u8,
+            0u32,
+            20u32,
+        );
+    }
+    return_ACPI_STATUS__736!(status);
 }
 
 // FUNCTION:    acpi_ns_check_package_elements
@@ -3859,32 +4226,48 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Check that all elements of a package are of the correct object
 //              type. Supports up to two groups of different object types.
-fn acpi_ns_check_package_elements(info: *mut acpi_evaluate_info, mut this_element: *mut *mut acpi_operand_object, type1: u8, count1: u32, type2: u8, count2: u32, start_index: u32) -> u32 {
-let mut status: u32 = 0;
-// Up to two groups of package elements are supported by the data
-// structure. All elements in each group must be of the same type.
-// The second group can have a count of zero.
-let mut i: u32 = 0;
-ACPI_FUNCTION_TRACE__241!();
-while i < count1 {
-status = unsafe { acpi_ns_check_object_type(info, this_element, type1 as u32, i.wrapping_add(start_index)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__932!(status);
-}
-let __v1: *mut *mut acpi_operand_object = this_element;
-this_element = __v1.wrapping_offset(1 as isize);
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < count2 {
-status = unsafe { acpi_ns_check_object_type(info, this_element, type2 as u32, i.wrapping_add(count1).wrapping_add(start_index)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__703!(status);
-}
-let __v7: *mut *mut acpi_operand_object = this_element;
-this_element = __v7.wrapping_offset(1 as isize);
-i = i.wrapping_add(1);
-}
-return_ACPI_STATUS__849!(0u32);
-unsafe { core::mem::zeroed() }
+fn acpi_ns_check_package_elements(
+    info: *mut acpi_evaluate_info,
+    elements: *mut *mut acpi_operand_object,
+    type1: u8,
+    count1: u32,
+    type2: u8,
+    count2: u32,
+    start_index: u32,
+) -> u32 {
+    let mut this_element: *mut *mut acpi_operand_object = elements;
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__149!();
+    // Up to two groups of package elements are supported by the data
+    // structure. All elements in each group must be of the same type.
+    // The second group can have a count of zero.
+    for i in 0..count1 {
+        status = unsafe {
+            acpi_ns_check_object_type(
+                info,
+                this_element,
+                type1 as u32,
+                i.wrapping_add(start_index),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__789!(status);
+        }
+        this_element = this_element.wrapping_offset(1 as isize);
+    }
+    for i in 0..count2 {
+        status = unsafe {
+            acpi_ns_check_object_type(
+                info,
+                this_element,
+                type2 as u32,
+                i.wrapping_add(count1).wrapping_add(start_index),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__593!(status);
+        }
+        this_element = this_element.wrapping_offset(1 as isize);
+    }
+    return_ACPI_STATUS__14!(AE_OK);
 }

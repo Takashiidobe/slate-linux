@@ -492,7 +492,6 @@
 //! Note: The descriptor_type and Type fields must appear in the identical
 //! position in both the struct acpi_namespace_node and union acpi_operand_object
 //! structures.
-//! ACPI 2.0
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -1764,7 +1763,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Byte/Word/Dword/Zero/One/Ones
 // byte_const, multiple data_term/Constant/super_name
 // These are object types that do not map directly to the ACPI
 // object_type() operator. They are used for various internal purposes
@@ -1772,7 +1770,6 @@
 // specification), these internal types must move upwards. (There
 // is code that depends on these values being contiguous with the
 // external types above.)
-// Arg#, Local#, Name, Debug, ref_of, Index
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1789,152 +1786,241 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__42 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__23!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__21 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__59!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__110 {
-() => {
-unsafe { acpi_ut_trace(41u32, c"acpi_ex_resolve_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__220 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                41u32,
+                c"acpi_ex_resolve_object".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__23 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(165u32, c"acpi_ex_store_object_to_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__59 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                165u32,
+                c"acpi_ex_store_object_to_object".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__158 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(204i32 as $type, c"acpi_ex_store_object_to_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__365 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(118i32 as $type, c"acpi_ex_resolve_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__342 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    177u32,
+                    c"acpi_ex_store_object_to_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__908 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(260i32 as $type, c"acpi_ex_store_object_to_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__1095 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(177i32 as $type, c"acpi_ex_store_object_to_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__526 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    118u32,
+                    c"acpi_ex_resolve_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1126 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(195i32 as $type, c"acpi_ex_store_object_to_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__618 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    204u32,
+                    c"acpi_ex_store_object_to_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__986 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    195u32,
+                    c"acpi_ex_store_object_to_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__1103 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    260u32,
+                    c"acpi_ex_store_object_to_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+const ACPI_TYPE_BUFFER: i32 = 0x03i32;
+
+const ACPI_TYPE_INTEGER: i32 = 0x01i32;
+
+const ACPI_TYPE_LOCAL_REFERENCE: i32 = 0x14i32;
+
+const ACPI_TYPE_STRING: i32 = 0x02i32;
 
 macro_rules! ACPI_WARNING {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_warning($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
+macro_rules! AE_AML_INTERNAL {
+    () => {
+        EXCEP_AML!(0x000fi32)
+    };
+}
+
+macro_rules! AE_AML_OPERAND_TYPE {
+    () => {
+        EXCEP_AML!(0x0003i32)
+    };
+}
+
+macro_rules! AE_NOT_IMPLEMENTED {
+    () => {
+        EXCEP_ENV!(0x000ei32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+const AML_COPY_OBJECT_OP: u16 = 0x9di32 as u16;
+
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__76 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1126!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__531 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__365!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__144 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1103!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__912 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1095!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__951 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__158!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__179 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__526!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1011 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__908!(u32, $status);
+macro_rules! return_ACPI_STATUS__247 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__342!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__355 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__986!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__368 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__618!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -1942,15 +2028,45 @@ unsafe extern "C" {
     fn acpi_warning(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_ut_get_type_name(arg0: u32) -> *const u8;
     fn acpi_ut_get_object_type_name(arg0: *mut acpi_operand_object) -> *const u8;
-    fn acpi_ut_copy_iobject_to_iobject(arg0: *mut acpi_operand_object, arg1: *mut *mut acpi_operand_object, arg2: *mut acpi_walk_state) -> u32;
+    fn acpi_ut_copy_iobject_to_iobject(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut *mut acpi_operand_object,
+        arg2: *mut acpi_walk_state,
+    ) -> u32;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_trace_ptr(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const ());
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_trace_ptr(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const (),
+    );
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
-    fn acpi_ex_convert_to_target_type(arg0: u32, arg1: *mut acpi_operand_object, arg2: *mut *mut acpi_operand_object, arg3: *mut acpi_walk_state) -> u32;
-    fn acpi_ex_resolve_to_value(arg0: *mut *mut acpi_operand_object, arg1: *mut acpi_walk_state) -> u32;
-    fn acpi_ex_store_buffer_to_buffer(arg0: *mut acpi_operand_object, arg1: *mut acpi_operand_object) -> u32;
-    fn acpi_ex_store_string_to_string(arg0: *mut acpi_operand_object, arg1: *mut acpi_operand_object) -> u32;
+    fn acpi_ex_convert_to_target_type(
+        arg0: u32,
+        arg1: *mut acpi_operand_object,
+        arg2: *mut *mut acpi_operand_object,
+        arg3: *mut acpi_walk_state,
+    ) -> u32;
+    fn acpi_ex_resolve_to_value(
+        arg0: *mut *mut acpi_operand_object,
+        arg1: *mut acpi_walk_state,
+    ) -> u32;
+    fn acpi_ex_store_buffer_to_buffer(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut acpi_operand_object,
+    ) -> u32;
+    fn acpi_ex_store_string_to_string(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut acpi_operand_object,
+    ) -> u32;
     fn acpi_ex_truncate_for32bit_table(arg0: *mut acpi_operand_object) -> u8;
 }
 
@@ -1964,7 +2080,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1980,7 +2095,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1991,14 +2105,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2007,7 +2119,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2020,14 +2131,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2040,7 +2149,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2059,7 +2167,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2068,7 +2175,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2081,7 +2187,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2092,7 +2197,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2110,7 +2214,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2126,7 +2229,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2137,7 +2239,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2154,7 +2255,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2169,7 +2269,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2181,14 +2280,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2204,7 +2301,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2219,7 +2315,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2232,7 +2327,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2243,7 +2337,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2284,7 +2377,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2306,7 +2398,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2352,7 +2443,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2360,7 +2450,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2377,7 +2466,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2392,7 +2480,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2404,7 +2491,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2422,7 +2508,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2437,7 +2522,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2454,7 +2538,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2465,7 +2548,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2486,7 +2568,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2503,7 +2584,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2525,7 +2605,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2541,7 +2620,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2555,14 +2633,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2577,7 +2653,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2594,7 +2669,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2606,7 +2680,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2640,7 +2713,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2665,7 +2737,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2686,7 +2757,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2709,7 +2779,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2731,7 +2800,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2746,7 +2814,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2767,7 +2834,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2787,7 +2853,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2803,7 +2868,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2816,7 +2880,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2827,7 +2890,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2859,7 +2921,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2918,8 +2979,9 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
+const ACPI_REFCLASS_TABLE: u32 = 4;
 
-static _acpi_module_name: [u8; 9] = [101, 120, 115, 116, 111, 114, 101, 110, 0];
+static _acpi_module_name: [u8; 9] = *b"exstoren\0";
 
 /// FUNCTION:    acpi_ex_resolve_object
 ///
@@ -2932,51 +2994,80 @@ static _acpi_module_name: [u8; 9] = [101, 120, 115, 116, 111, 114, 101, 110, 0];
 /// DESCRIPTION: Resolve an object. If the object is a reference, dereference
 ///              it and return the actual object in the source_desc_ptr.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_resolve_object(source_desc_ptr: *mut *mut acpi_operand_object, target_type: u32, walk_state: *mut acpi_walk_state) -> u32 {
-let source_desc: *mut acpi_operand_object = unsafe { *source_desc_ptr };
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__110!();
-// Ensure we have a Target that can be stored to
-'__slate_break_0: {
-match target_type {
-1..=3 | 14 | 17..=19 => {
-if ((unsafe { (*source_desc).common.r#type }) as i32) == 20 {
-// Resolve a reference object first
-status = unsafe { acpi_ex_resolve_to_value(source_desc_ptr, walk_state) };
-if ACPI_FAILURE!(status) != 0 {
-break '__slate_break_0;
-}
-}
-// These cases all require only Integers or values that
-// can be converted to Integers (Strings or Buffers)
-// Stores into a Field/Region or into a Integer/Buffer/String
-// are all essentially the same. This case handles the
-// "interchangeable" types Integer, String, and Buffer.
-// For copy_object, no further validation necessary
-if ((unsafe { (*walk_state).opcode }) as i32) != 157 {
-// Must have a Integer, Buffer, or String
-if ((unsafe { (*source_desc).common.r#type }) as i32) != 1 && ((unsafe { (*source_desc).common.r#type }) as i32) != 3 && ((unsafe { (*source_desc).common.r#type }) as i32) != 2 && !(((unsafe { (*source_desc).common.r#type }) as i32) == 20 && ((unsafe { (*source_desc).reference.class }) as i32) == 4) {
-// Conversion successful but still not a valid type
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 90i32, c"Cannot assign type [%s] to [%s] (must be type Int/Str/Buf)".as_ptr() as *mut u8, unsafe { acpi_ut_get_object_type_name(source_desc) }, unsafe { acpi_ut_get_type_name(target_type) });
-status = EXCEP_AML!(3i32);
-}
-}
-}
-21 | 22 => {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 105i32, c"Store into an unresolved Alias object".as_ptr() as *mut u8);
-// All aliases should have been resolved earlier, during the
-// operand resolution phase.
-status = EXCEP_AML!(15i32);
-}
-_ => {
-break '__slate_break_0;
-// All other types than Alias and the various Fields come here,
-// including the untyped case - ACPI_TYPE_ANY.
-}
-}
-}
-return_ACPI_STATUS__531!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_resolve_object(
+    source_desc_ptr: *mut *mut acpi_operand_object,
+    target_type: u32,
+    walk_state: *mut acpi_walk_state,
+) -> u32 {
+    let source_desc: *mut acpi_operand_object = unsafe { *source_desc_ptr };
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE__220!();
+    // Ensure we have a Target that can be stored to
+    '__slate_break_0: {
+        match target_type {
+            0x01..=0x03 | 0x0e | 0x11..=0x13 => {
+                if (unsafe { (*source_desc).common.r#type as i32 })
+                    == ACPI_TYPE_LOCAL_REFERENCE {
+                    // Resolve a reference object first
+                    status = unsafe {
+                        acpi_ex_resolve_to_value(source_desc_ptr, walk_state)
+                    };
+                    if ACPI_FAILURE!(status) != 0 {
+                        break '__slate_break_0;
+                    }
+                }
+                // These cases all require only Integers or values that
+                // can be converted to Integers (Strings or Buffers)
+                // Stores into a Field/Region or into a Integer/Buffer/String
+                // are all essentially the same. This case handles the
+                // "interchangeable" types Integer, String, and Buffer.
+                // For copy_object, no further validation necessary
+                if (unsafe { (*walk_state).opcode as i32 })
+                    != (AML_COPY_OBJECT_OP as i32) {
+                    // Must have a Integer, Buffer, or String
+                    if (unsafe { (*source_desc).common.r#type as i32 })
+                        != ACPI_TYPE_INTEGER
+                        && (unsafe { (*source_desc).common.r#type as i32 })
+                            != ACPI_TYPE_BUFFER
+                        && (unsafe { (*source_desc).common.r#type as i32 })
+                            != ACPI_TYPE_STRING
+                        && !((unsafe { (*source_desc).common.r#type as i32 })
+                            == ACPI_TYPE_LOCAL_REFERENCE
+                            && (unsafe { (*source_desc).reference.class as i32 })
+                                == (ACPI_REFCLASS_TABLE as i32)) {
+                        // Conversion successful but still not a valid type
+                        unsafe {
+                            ACPI_ERROR!(
+                                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                90i32,
+                                c"Cannot assign type [%s] to [%s] (must be type Int/Str/Buf)"
+                                    .as_ptr() as *mut u8,
+                                acpi_ut_get_object_type_name(source_desc),
+                                acpi_ut_get_type_name(target_type)
+                            );
+                        }
+                        status = AE_AML_OPERAND_TYPE!();
+                    }
+                }
+            }
+            0x15 | 0x16 => {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    105i32,
+                    c"Store into an unresolved Alias object".as_ptr() as *mut u8
+                );
+                // All aliases should have been resolved earlier, during the
+                // operand resolution phase.
+                status = AE_AML_INTERNAL!();
+            }
+            _ => {
+                break '__slate_break_0;
+                // All other types than Alias and the various Fields come here,
+                // including the untyped case - ACPI_TYPE_ANY.
+            }
+        }
+    }
+    return_ACPI_STATUS__179!(status);
 }
 
 // FUNCTION:    acpi_ex_store_object_to_object
@@ -3010,70 +3101,102 @@ unsafe { core::mem::zeroed() }
 //              resolution (from a reference object) must be performed by
 //              the caller if necessary.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_store_object_to_object(source_desc: *mut acpi_operand_object, mut dest_desc: *mut acpi_operand_object, new_desc: *mut *mut acpi_operand_object, walk_state: *mut acpi_walk_state) -> u32 {
-let mut actual_src_desc: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE_PTR__42!(source_desc);
-actual_src_desc = source_desc;
-if dest_desc.is_null() {
-// There is no destination object (An uninitialized node or
-// package element), so we can simply copy the source object
-// creating a new destination object
-status = unsafe { acpi_ut_copy_iobject_to_iobject(actual_src_desc, new_desc, walk_state) };
-return_ACPI_STATUS__912!(status);
-}
-if ((unsafe { (*source_desc).common.r#type }) as i32) != ((unsafe { (*dest_desc).common.r#type }) as i32) {
-// The source type does not match the type of the destination.
-// Perform the "implicit conversion" of the source to the current type
-// of the target as per the ACPI specification.
-//
-// If no conversion performed, actual_src_desc = source_desc.
-// Otherwise, actual_src_desc is a temporary object to hold the
-// converted object.
-status = unsafe { acpi_ex_convert_to_target_type((*dest_desc).common.r#type as u32, source_desc, core::ptr::addr_of_mut!(actual_src_desc), walk_state) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__76!(status);
-}
-if source_desc == actual_src_desc {
-// No conversion was performed. Return the source_desc as the
-// new object.
-unsafe {
-*new_desc = source_desc;
-}
-return_ACPI_STATUS__951!(0u32);
-}
-}
-// We now have two objects of identical types, and we can perform a
-// copy of the *value* of the source object.
-match (unsafe { (*dest_desc).common.r#type }) as i32 {
-1 => {
-unsafe {
-(*dest_desc).integer.value = (*actual_src_desc).integer.value;
-}
-// Truncate value if we are executing from a 32-bit ACPI table
-unsafe { acpi_ex_truncate_for32bit_table(dest_desc) };
-}
-2 => {
-status = unsafe { acpi_ex_store_string_to_string(actual_src_desc, dest_desc) };
-}
-3 => {
-status = unsafe { acpi_ex_store_buffer_to_buffer(actual_src_desc, dest_desc) };
-}
-4 => {
-status = unsafe { acpi_ut_copy_iobject_to_iobject(actual_src_desc, core::ptr::addr_of_mut!(dest_desc), walk_state) };
-}
-_ => {
-ACPI_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 245i32, c"Store into type [%s] not implemented".as_ptr() as *mut u8, unsafe { acpi_ut_get_object_type_name(dest_desc) }); // All other types come here.
-status = EXCEP_ENV!(14i32);
-}
-}
-if actual_src_desc != source_desc {
-// Delete the intermediate (temporary) source object
-unsafe { acpi_ut_remove_reference(actual_src_desc) };
-}
-unsafe {
-*new_desc = dest_desc;
-}
-return_ACPI_STATUS__1011!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_store_object_to_object(
+    source_desc: *mut acpi_operand_object,
+    mut dest_desc: *mut acpi_operand_object,
+    new_desc: *mut *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) -> u32 {
+    let mut actual_src_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE_PTR__21!(source_desc);
+    actual_src_desc = source_desc;
+    if ::slate_support::opaque_is_null(dest_desc) {
+        // There is no destination object (An uninitialized node or
+        // package element), so we can simply copy the source object
+        // creating a new destination object
+        status = unsafe {
+            acpi_ut_copy_iobject_to_iobject(actual_src_desc, new_desc, walk_state)
+        };
+        return_ACPI_STATUS__247!(status);
+    }
+    if unsafe {
+        ((*source_desc).common.r#type as i32) != ((*dest_desc).common.r#type as i32)
+    } {
+        // The source type does not match the type of the destination.
+        // Perform the "implicit conversion" of the source to the current type
+        // of the target as per the ACPI specification.
+        //
+        // If no conversion performed, actual_src_desc = source_desc.
+        // Otherwise, actual_src_desc is a temporary object to hold the
+        // converted object.
+        status = unsafe {
+            acpi_ex_convert_to_target_type(
+                (*dest_desc).common.r#type as u32,
+                source_desc,
+                core::ptr::addr_of_mut!(actual_src_desc),
+                walk_state,
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__355!(status);
+        }
+        if source_desc == actual_src_desc {
+            // No conversion was performed. Return the source_desc as the
+            // new object.
+            unsafe {
+                *new_desc = source_desc;
+            }
+            return_ACPI_STATUS__368!(AE_OK);
+        }
+    }
+    // We now have two objects of identical types, and we can perform a
+    // copy of the *value* of the source object.
+    match unsafe { (*dest_desc).common.r#type as i32 } {
+        0x01 => {
+            unsafe {
+                (*dest_desc).integer.value = (*actual_src_desc).integer.value;
+            }
+            // Truncate value if we are executing from a 32-bit ACPI table
+            unsafe { acpi_ex_truncate_for32bit_table(dest_desc) };
+        }
+        0x02 => {
+            status = unsafe {
+                acpi_ex_store_string_to_string(actual_src_desc, dest_desc)
+            };
+        }
+        0x03 => {
+            status = unsafe {
+                acpi_ex_store_buffer_to_buffer(actual_src_desc, dest_desc)
+            };
+        }
+        0x04 => {
+            status = unsafe {
+                acpi_ut_copy_iobject_to_iobject(
+                    actual_src_desc,
+                    core::ptr::addr_of_mut!(dest_desc),
+                    walk_state,
+                )
+            };
+        }
+        _ => {
+            unsafe {
+                ACPI_WARNING!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    245i32,
+                    c"Store into type [%s] not implemented".as_ptr() as *mut u8,
+                    acpi_ut_get_object_type_name(dest_desc)
+                );
+            } // All other types come here.
+            status = AE_NOT_IMPLEMENTED!();
+        }
+    }
+    if actual_src_desc != source_desc {
+        // Delete the intermediate (temporary) source object
+        unsafe { acpi_ut_remove_reference(actual_src_desc) };
+    }
+    unsafe {
+        *new_desc = dest_desc;
+    }
+    return_ACPI_STATUS__144!(status);
 }

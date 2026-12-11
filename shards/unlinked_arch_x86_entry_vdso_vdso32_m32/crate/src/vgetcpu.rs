@@ -76,7 +76,6 @@
 //! __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 //! the symbol table so that objtool can reference it when it generates the
 //! .static_call_sites section.
-//! Bit size and mask of CPU number stored in the per CPU data (and TSC_AUX)
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -427,35 +426,43 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-core::arch::global_asm!(".weak getcpu\n.set getcpu, {}", sym __vdso_getcpu);
+const VDSO_CPUNODE_BITS: i32 = 12i32;
+
+const VDSO_CPUNODE_MASK: i32 = 0xfffi32;
+
+core::arch::global_asm!(".weak getcpu\n.set getcpu, {0}", sym __vdso_getcpu);
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn vdso_read_cpunode(cpu: *mut u32, node: *mut u32) {
-let mut p: u32 = 0;
-// Load CPU and node number from the GDT.  LSL is faster than RDTSCP
-// and works on all CPUs.  This is volatile so that it orders
-// correctly with respect to barrier() and to keep GCC from cleverly
-// hoisting it out of the calling function.
-//
-// If RDPID is available, use it.
-unsafe {
-let __t0: u32;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tlsl {2:e},{0:e}\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (16*32+22)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\trdpid {0:e}\n775:\n.popsection\n\n# {1}", lateout(reg) __t0, const 0 as i32, in(reg) (15 as i32).wrapping_mul(8 as i32).wrapping_add(3 as i32) as u32, options(nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-if !cpu.is_null() {
-unsafe {
-*cpu = p & 4095;
-}
-}
-if !node.is_null() {
-unsafe {
-*node = p >> 12i32;
-}
-}
+    let mut p: u32 = 0;
+    // Load CPU and node number from the GDT.  LSL is faster than RDTSCP
+    // and works on all CPUs.  This is volatile so that it orders
+    // correctly with respect to barrier() and to keep GCC from cleverly
+    // hoisting it out of the calling function.
+    //
+    // If RDPID is available, use it.
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tlsl {2:e},{0:e}\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (16*32+22)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\trdpid {0:e}\n775:\n.popsection\n\n# {1}",
+            lateout(reg) p,
+            const 0i32,
+            in(reg) 15i32.wrapping_mul(8i32).wrapping_add(3i32),
+            options(nostack, att_syntax),
+        );
+    }
+    if !::slate_support::opaque_is_null(cpu) {
+        unsafe {
+            *cpu = p & (VDSO_CPUNODE_MASK as u32);
+        }
+    }
+    if !::slate_support::opaque_is_null(node) {
+        unsafe {
+            *node = p >> VDSO_CPUNODE_BITS;
+        }
+    }
 }
 
 // early_idt_handler_array is an array of entry points referenced in the
@@ -471,6 +478,6 @@ unsafe {
 // Save a segment register away:
 #[unsafe(no_mangle)]
 extern "C" fn __vdso_getcpu(cpu: *mut u32, node: *mut u32, unused: *mut ()) -> i32 {
-vdso_read_cpunode(cpu, node);
-0
+    vdso_read_cpunode(cpu, node);
+    0
 }

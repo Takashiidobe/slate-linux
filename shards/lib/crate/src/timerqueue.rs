@@ -1192,63 +1192,71 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 macro_rules! RB_CLEAR_NODE {
-($node:expr) => {
-unsafe {
-(*$node).__rb_parent_color = ($node) as u64;
-}
-};
+    ($node:expr) => {
+        unsafe {
+            (*$node).__rb_parent_color = ($node) as u64;
+        }
+    };
 }
 
 /// 'empty' nodes are nodes that are known not to be inserted in an rbtree
 macro_rules! RB_EMPTY_NODE {
-($node:expr) => {
-(unsafe { (*$node).__rb_parent_color }) == (($node) as u64)
-};
+    ($node:expr) => {
+        (unsafe { (*$node).__rb_parent_color }) == (($node) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __node_2_linked_node {
-($_n:expr) => {
-{
-let mut __v: *mut rb_node_linked;
-__v = ((unsafe { ((($_n) as *mut ()) as *const u8).wrapping_offset(-(offsetof__3!(rb_node_linked) as isize)) }) as *mut ()) as *mut rb_node_linked;
-__v
-}
-};
+    ($_n:expr) => {
+        container_of__3!($_n, rb_node_linked)
+    };
 }
 
 macro_rules! __node_2_tq {
-($_n:expr) => {
-{
-let mut __v: *mut timerqueue_node;
-__v = ((unsafe { ((($_n) as *mut ()) as *const u8).wrapping_offset(-(offsetof__3!(timerqueue_node) as isize)) }) as *mut ()) as *mut timerqueue_node;
-__v
-}
-};
+    ($_n:expr) => {
+        container_of__3!($_n, timerqueue_node)
+    };
 }
 
 macro_rules! __node_2_tq_linked {
-($_n:expr) => {
-{
-let mut __v: *mut timerqueue_linked_node;
-let mut __v2: *mut rb_node_linked;
-__v2 = ((unsafe { ((($_n) as *mut ()) as *const u8).wrapping_offset(-(core::mem::offset_of!(rb_node_linked, node) as isize)) }) as *mut ()) as *mut rb_node_linked;
-__v = ((unsafe { (__v2 as *const u8).wrapping_offset(-(offsetof__3!(timerqueue_linked_node) as isize)) }) as *mut ()) as *mut timerqueue_linked_node;
-__v
-}
-};
+    ($_n:expr) => {
+        {
+            let mut __v: *mut timerqueue_linked_node;
+            let mut __v2: *mut rb_node_linked;
+            __v2 = unsafe {
+                (((($_n) as *mut ()) as *const u8)
+                    .wrapping_offset(
+                        -((core::mem::offset_of!(rb_node_linked, node) as u64) as isize),
+                    ) as *mut ()) as *mut rb_node_linked
+            };
+            __v = unsafe {
+                (((__v2 as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__3!(timerqueue_linked_node) as isize))
+                    as *mut ()) as *mut timerqueue_linked_node
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -1258,26 +1266,30 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__6 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__3!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+macro_rules! container_of__3 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__3!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! offsetof__3 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, node) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, node) as u64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1296,7 +1308,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -1305,13 +1316,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1320,14 +1329,12 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root_linked {
     rb_root: rb_root,
     rb_leftmost: *mut rb_node_linked,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1336,13 +1343,11 @@ struct timerqueue_node {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1351,220 +1356,278 @@ struct timerqueue_linked_node {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_linked_head {
     rb_root: rb_root_linked,
 }
 
-
 fn rb_link_node(node: *mut rb_node, parent: *mut rb_node, rb_link: *mut *mut rb_node) {
-unsafe {
-(*node).__rb_parent_color = parent as u64;
-}
-unsafe {
-(*node).rb_right = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-(*node).rb_left = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-*rb_link = node;
-}
+    unsafe {
+        (*node).__rb_parent_color = parent as u64;
+        (*node).rb_right = core::ptr::null_mut::<rb_node>();
+        (*node).rb_left = core::ptr::null_mut::<rb_node>();
+        *rb_link = node;
+    }
 }
 
 // Same as rb_first(), but O(1)
-fn rb_insert_color_cached(node: *mut rb_node, root: *mut rb_root_cached, leftmost: bool) {
-if leftmost {
-unsafe {
-(*root).rb_leftmost = node;
-}
-}
-unsafe { rb_insert_color(node, core::ptr::addr_of_mut!((*root).rb_root)) };
+fn rb_insert_color_cached(
+    node: *mut rb_node,
+    root: *mut rb_root_cached,
+    leftmost: bool,
+) {
+    if leftmost {
+        unsafe {
+            (*root).rb_leftmost = node;
+        }
+    }
+    unsafe { rb_insert_color(node, core::ptr::addr_of_mut!((*root).rb_root)) };
 }
 
 fn rb_erase_cached(node: *mut rb_node, root: *mut rb_root_cached) -> *mut rb_node {
-let mut leftmost: *mut rb_node = core::ptr::null_mut::<rb_node>();
-if (unsafe { (*root).rb_leftmost }) == node {
-let __v0: *mut rb_node = unsafe { rb_next(node as *const rb_node) };
-unsafe {
-(*root).rb_leftmost = __v0;
-}
-leftmost = __v0;
-}
-unsafe { rb_erase(node, core::ptr::addr_of_mut!((*root).rb_root)) };
-leftmost
+    let mut leftmost: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    if (unsafe { (*root).rb_leftmost }) == node {
+        let __v0: *mut rb_node = unsafe { rb_next(node as *const rb_node) };
+        unsafe {
+            (*root).rb_leftmost = __v0;
+        }
+        leftmost = __v0;
+    }
+    unsafe { rb_erase(node, core::ptr::addr_of_mut!((*root).rb_root)) };
+    leftmost
 }
 
 #[inline(always)]
-fn rb_add_cached(node: *mut rb_node, tree: *mut rb_root_cached, less: Option<unsafe extern "C" fn(*mut rb_node, *const rb_node) -> bool>) -> *mut rb_node {
-let mut link: *mut *mut rb_node = unsafe { core::ptr::addr_of_mut!((*tree).rb_root.rb_node) };
-let mut parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
-let mut leftmost: bool = true;
-while !unsafe { *link }.is_null() {
-parent = unsafe { *link };
-if unsafe { less.unwrap()(node, parent as *const rb_node) } {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb_left) };
-} else {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb_right) };
-leftmost = false;
-}
-}
-rb_link_node(node, parent, link);
-rb_insert_color_cached(node, tree, leftmost);
-if leftmost { node } else { core::ptr::null_mut::<rb_node>() }
+fn rb_add_cached(
+    node: *mut rb_node,
+    tree: *mut rb_root_cached,
+    less: Option<unsafe extern "C" fn(*mut rb_node, *const rb_node) -> bool>,
+) -> *mut rb_node {
+    let mut link: *mut *mut rb_node = unsafe {
+        core::ptr::addr_of_mut!((*tree).rb_root.rb_node)
+    };
+    let mut parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    let mut leftmost: bool = true;
+    while !::slate_support::opaque_is_null(unsafe { *link }) {
+        parent = unsafe { *link };
+        if unsafe { less.unwrap()(node, parent as *const rb_node) } {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb_left) };
+        } else {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb_right) };
+            leftmost = false;
+        }
+    }
+    rb_link_node(node, parent, link);
+    rb_insert_color_cached(node, tree, leftmost);
+    if leftmost { node } else { core::ptr::null_mut::<rb_node>() }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_timerqueue_add: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_timerqueue_del: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_timerqueue_iterate_next: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_timerqueue_linked_add: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym timerqueue_add, sym timerqueue_del, sym timerqueue_iterate_next, sym timerqueue_linked_add, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_timerqueue_add: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_timerqueue_del: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_timerqueue_iterate_next: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_timerqueue_linked_add: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym timerqueue_add,
+    sym timerqueue_del,
+    sym timerqueue_iterate_next,
+    sym timerqueue_linked_add,
+    options(att_syntax),
+);
 
 #[inline(always)]
-fn __rb_add(node: *mut rb_node, tree: *mut rb_root, less: Option<unsafe extern "C" fn(*mut rb_node, *const rb_node) -> bool>, linkop: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node, *mut *mut rb_node)>) {
-let mut link: *mut *mut rb_node = unsafe { core::ptr::addr_of_mut!((*tree).rb_node) };
-let mut parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
-while !unsafe { *link }.is_null() {
-parent = unsafe { *link };
-if unsafe { less.unwrap()(node, parent as *const rb_node) } {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb_left) };
-} else {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb_right) };
-}
-}
-unsafe { linkop.unwrap()(node, parent, link) };
-rb_link_node(node, parent, link);
-unsafe { rb_insert_color(node, tree) };
+fn __rb_add(
+    node: *mut rb_node,
+    tree: *mut rb_root,
+    less: Option<unsafe extern "C" fn(*mut rb_node, *const rb_node) -> bool>,
+    linkop: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node, *mut *mut rb_node)>,
+) {
+    let mut link: *mut *mut rb_node = unsafe {
+        core::ptr::addr_of_mut!((*tree).rb_node)
+    };
+    let mut parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    while !::slate_support::opaque_is_null(unsafe { *link }) {
+        parent = unsafe { *link };
+        if unsafe { less.unwrap()(node, parent as *const rb_node) } {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb_left) };
+        } else {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb_right) };
+        }
+    }
+    unsafe { linkop.unwrap()(node, parent, link) };
+    rb_link_node(node, parent, link);
+    unsafe { rb_insert_color(node, tree) };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.timerqueue.rb_link_linked_node")]
-extern "C" fn rb_link_linked_node(node: *mut rb_node, parent: *mut rb_node, link: *mut *mut rb_node) {
-if parent.is_null() {
-return;
-}
-let nnew: *mut rb_node_linked = __node_2_linked_node!(node);
-let npar: *mut rb_node_linked = __node_2_linked_node!(parent);
-if link == unsafe { core::ptr::addr_of_mut!((*parent).rb_left) } {
-unsafe {
-(*nnew).prev = (*npar).prev;
-}
-unsafe {
-(*nnew).next = npar;
-}
-unsafe {
-(*npar).prev = nnew;
-}
-if !unsafe { (*nnew).prev }.is_null() {
-unsafe {
-(*(*nnew).prev).next = nnew;
-}
-}
-} else {
-unsafe {
-(*nnew).next = (*npar).next;
-}
-unsafe {
-(*nnew).prev = npar;
-}
-unsafe {
-(*npar).next = nnew;
-}
-if !unsafe { (*nnew).next }.is_null() {
-unsafe {
-(*(*nnew).next).prev = nnew;
-}
-}
-}
+extern "C" fn rb_link_linked_node(
+    node: *mut rb_node,
+    parent: *mut rb_node,
+    link: *mut *mut rb_node,
+) {
+    if ::slate_support::opaque_is_null(parent) {
+        return;
+    }
+    let nnew: *mut rb_node_linked = __node_2_linked_node!(node);
+    let npar: *mut rb_node_linked = __node_2_linked_node!(parent);
+    if link == unsafe { core::ptr::addr_of_mut!((*parent).rb_left) } {
+        unsafe {
+            (*nnew).prev = (*npar).prev;
+            (*nnew).next = npar;
+            (*npar).prev = nnew;
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*nnew).prev }) {
+            unsafe {
+                (*(*nnew).prev).next = nnew;
+            }
+        }
+    } else {
+        unsafe {
+            (*nnew).next = (*npar).next;
+            (*nnew).prev = npar;
+            (*npar).next = nnew;
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*nnew).next }) {
+            unsafe {
+                (*(*nnew).next).prev = nnew;
+            }
+        }
+    }
 }
 
 #[inline(always)]
-fn rb_add_linked(node: *mut rb_node_linked, tree: *mut rb_root_linked, less: Option<unsafe extern "C" fn(*mut rb_node, *const rb_node) -> bool>) -> bool {
-__rb_add(unsafe { core::ptr::addr_of_mut!((*node).node) }, unsafe { core::ptr::addr_of_mut!((*tree).rb_root) }, less, Some(rb_link_linked_node));
-if unsafe { (*node).prev }.is_null() {
-unsafe {
-(*tree).rb_leftmost = node;
-}
-}
-unsafe { (*node).prev }.is_null()
+fn rb_add_linked(
+    node: *mut rb_node_linked,
+    tree: *mut rb_root_linked,
+    less: Option<unsafe extern "C" fn(*mut rb_node, *const rb_node) -> bool>,
+) -> bool {
+    unsafe {
+        __rb_add(
+            core::ptr::addr_of_mut!((*node).node),
+            core::ptr::addr_of_mut!((*tree).rb_root),
+            less,
+            Some(rb_link_linked_node),
+        )
+    };
+    if ::slate_support::opaque_is_null(unsafe { (*node).prev }) {
+        unsafe {
+            (*tree).rb_leftmost = node;
+        }
+    }
+    ::slate_support::opaque_is_null(unsafe { (*node).prev })
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timerqueue.timerqueue_add")]
-extern "C" fn timerqueue_add(head: *mut timerqueue_head, node: *mut timerqueue_node) -> bool {
-// Make sure we don't add nodes that are already added
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!(!RB_EMPTY_NODE!(unsafe { core::ptr::addr_of_mut!((*node).node) }))) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("117: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 117b - ., 3; .popsection\n# {0}", const 117 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_timerqueue_add_1, sym __slate_asm_string_timerqueue_add_2, const 38 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("118: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 118b - ., 4; .popsection\n# {0}", const 118 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-!rb_add_cached(unsafe { core::ptr::addr_of_mut!((*node).node) }, unsafe { core::ptr::addr_of_mut!((*head).rb_root) }, Some(__timerqueue_less)).is_null()
+extern "C" fn timerqueue_add(
+    head: *mut timerqueue_head,
+    node: *mut timerqueue_node,
+) -> bool {
+    // Make sure we don't add nodes that are already added
+    let __ret_warn_on: i32 = !unsafe {
+        RB_EMPTY_NODE!(core::ptr::addr_of_mut!((*node).node))
+    } as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "117: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 117b - ., 3; .popsection\n# {0}",
+                const 117i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_timerqueue_add_0,
+                sym __slate_asm_string_timerqueue_add_1,
+                const 38i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "118: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 118b - ., 4; .popsection\n# {0}",
+                const 118i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    !::slate_support::opaque_is_null(
+        unsafe {
+            rb_add_cached(
+                core::ptr::addr_of_mut!((*node).node),
+                core::ptr::addr_of_mut!((*head).rb_root),
+                Some(__timerqueue_less),
+            )
+        },
+    )
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timerqueue.timerqueue_del")]
-extern "C" fn timerqueue_del(head: *mut timerqueue_head, node: *mut timerqueue_node) -> bool {
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!RB_EMPTY_NODE!(unsafe { core::ptr::addr_of_mut!((*node).node) })) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("120: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 120b - ., 3; .popsection\n# {0}", const 120 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_timerqueue_del_1, sym __slate_asm_string_timerqueue_del_2, const 55 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("121: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 121b - ., 4; .popsection\n# {0}", const 121 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-rb_erase_cached(unsafe { core::ptr::addr_of_mut!((*node).node) }, unsafe { core::ptr::addr_of_mut!((*head).rb_root) });
-RB_CLEAR_NODE!(unsafe { core::ptr::addr_of_mut!((*node).node) });
-let mut __v5: *mut rb_node;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_122() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*head).rb_root.rb_root)).rb_node) as *const *mut rb_node) };
-!__v5.is_null()
+extern "C" fn timerqueue_del(
+    head: *mut timerqueue_head,
+    node: *mut timerqueue_node,
+) -> bool {
+    let __ret_warn_on: i32 = unsafe {
+        RB_EMPTY_NODE!(core::ptr::addr_of_mut!((*node).node)) as i32
+    };
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "120: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 120b - ., 3; .popsection\n# {0}",
+                const 120i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_timerqueue_del_0,
+                sym __slate_asm_string_timerqueue_del_1,
+                const 55i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "121: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 121b - ., 4; .popsection\n# {0}",
+                const 121i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    unsafe {
+        rb_erase_cached(
+            core::ptr::addr_of_mut!((*node).node),
+            core::ptr::addr_of_mut!((*head).rb_root),
+        )
+    };
+    unsafe {
+        RB_CLEAR_NODE!(core::ptr::addr_of_mut!((*node).node));
+    }
+    let mut __v2: *mut rb_node;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_122() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v2 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*head).rb_root.rb_root)).rb_node)
+                as *const *mut rb_node,
+        )
+    };
+    !::slate_support::opaque_is_null(__v2)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.timerqueue.__timerqueue_less")]
 extern "C" fn __timerqueue_less(a: *mut rb_node, b: *const rb_node) -> bool {
-(unsafe { (*__node_2_tq!(a)).expires }) < unsafe { (*__node_2_tq!(b)).expires }
+    let mut __v0: *mut timerqueue_node;
+    __v0 = unsafe {
+        (((a as *mut ()) as *const u8)
+            .wrapping_offset(-(offsetof__3!(timerqueue_node) as isize)) as *mut ())
+            as *mut timerqueue_node
+    };
+    unsafe { (*__v0).expires < (*__node_2_tq!(b)).expires }
 }
 
 // timerqueue_add - Adds timer to timerqueue.
@@ -1577,7 +1640,11 @@ extern "C" fn __timerqueue_less(a: *mut rb_node, b: *const rb_node) -> bool {
 // the queue.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_timerqueue_add_119: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut timerqueue_head, *mut timerqueue_node) -> bool>, *mut ()>(Some(timerqueue_add)) };
+static mut __UNIQUE_ID_addressable_timerqueue_add_119: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut timerqueue_head, *mut timerqueue_node) -> bool>, *mut ()>(
+        Some(timerqueue_add),
+    )
+};
 
 // timerqueue_del - Removes a timer from the timerqueue.
 //
@@ -1588,7 +1655,11 @@ static mut __UNIQUE_ID_addressable_timerqueue_add_119: *mut () = unsafe { core::
 // not empty after the remove.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_timerqueue_del_123: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut timerqueue_head, *mut timerqueue_node) -> bool>, *mut ()>(Some(timerqueue_del)) };
+static mut __UNIQUE_ID_addressable_timerqueue_del_123: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut timerqueue_head, *mut timerqueue_node) -> bool>, *mut ()>(
+        Some(timerqueue_del),
+    )
+};
 
 /// timerqueue_iterate_next - Returns the timer after the provided timer
 ///
@@ -1599,41 +1670,74 @@ static mut __UNIQUE_ID_addressable_timerqueue_del_123: *mut () = unsafe { core::
 /// without modifying the list.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timerqueue.timerqueue_iterate_next")]
-extern "C" fn timerqueue_iterate_next(node: *mut timerqueue_node) -> *mut timerqueue_node {
-if node.is_null() {
-return core::ptr::null_mut::<timerqueue_node>();
-}
-let next: *mut rb_node = unsafe { rb_next(core::ptr::addr_of_mut!((*node).node) as *const rb_node) };
-if next.is_null() {
-return core::ptr::null_mut::<timerqueue_node>();
-}
-container_of__6!(next, timerqueue_node)
+extern "C" fn timerqueue_iterate_next(
+    node: *mut timerqueue_node,
+) -> *mut timerqueue_node {
+    let mut next: *mut rb_node = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(node) {
+        return core::ptr::null_mut::<timerqueue_node>();
+    }
+    next = unsafe { rb_next(core::ptr::addr_of_mut!((*node).node) as *const rb_node) };
+    if ::slate_support::opaque_is_null(next) {
+        return core::ptr::null_mut::<timerqueue_node>();
+    }
+    container_of__3!(next, timerqueue_node)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_timerqueue_iterate_next_124: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut timerqueue_node) -> *mut timerqueue_node>, *mut ()>(Some(timerqueue_iterate_next)) };
+static mut __UNIQUE_ID_addressable_timerqueue_iterate_next_124: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut timerqueue_node) -> *mut timerqueue_node>, *mut ()>(
+        Some(timerqueue_iterate_next),
+    )
+};
 
 #[inline(always)]
 #[unsafe(link_section = ".text.slate_distinct.timerqueue.__tq_linked_less")]
 extern "C" fn __tq_linked_less(a: *mut rb_node, b: *const rb_node) -> bool {
-(unsafe { (*__node_2_tq_linked!(a)).expires }) < unsafe { (*__node_2_tq_linked!(b)).expires }
+    let mut __v0: *mut timerqueue_linked_node;
+    let mut __v1: *mut rb_node_linked;
+    __v1 = unsafe {
+        (((a as *mut ()) as *const u8)
+            .wrapping_offset(
+                -((core::mem::offset_of!(rb_node_linked, node) as u64) as isize),
+            ) as *mut ()) as *mut rb_node_linked
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8)
+            .wrapping_offset(-(offsetof__3!(timerqueue_linked_node) as isize))
+            as *mut ()) as *mut timerqueue_linked_node
+    };
+    unsafe { (*__v0).expires < (*__node_2_tq_linked!(b)).expires }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timerqueue.timerqueue_linked_add")]
-extern "C" fn timerqueue_linked_add(head: *mut timerqueue_linked_head, node: *mut timerqueue_linked_node) -> bool {
-rb_add_linked(unsafe { core::ptr::addr_of_mut!((*node).node) }, unsafe { core::ptr::addr_of_mut!((*head).rb_root) }, Some(__tq_linked_less))
+extern "C" fn timerqueue_linked_add(
+    head: *mut timerqueue_linked_head,
+    node: *mut timerqueue_linked_node,
+) -> bool {
+    unsafe {
+        rb_add_linked(
+            core::ptr::addr_of_mut!((*node).node),
+            core::ptr::addr_of_mut!((*head).rb_root),
+            Some(__tq_linked_less),
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_timerqueue_linked_add_125: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut timerqueue_linked_head, *mut timerqueue_linked_node) -> bool>, *mut ()>(Some(timerqueue_linked_add)) };
+static mut __UNIQUE_ID_addressable_timerqueue_linked_add_125: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut timerqueue_linked_head, *mut timerqueue_linked_node) -> bool>, *mut ()>(
+        Some(timerqueue_linked_add),
+    )
+};
 
-static __slate_asm_string_timerqueue_add_1: [u8; 1] = *b"\0";
+static __slate_asm_string_timerqueue_add_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_timerqueue_add_2: [u8; 46] = *b"/home/takashi/c-corpus/linux/lib/timerqueue.c\0";
+static __slate_asm_string_timerqueue_add_1: [u8; 46] = *b"/home/takashi/c-corpus/linux/lib/timerqueue.c\0";
 
-static __slate_asm_string_timerqueue_del_1: [u8; 1] = *b"\0";
+static __slate_asm_string_timerqueue_del_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_timerqueue_del_2: [u8; 46] = *b"/home/takashi/c-corpus/linux/lib/timerqueue.c\0";
+static __slate_asm_string_timerqueue_del_1: [u8; 46] = *b"/home/takashi/c-corpus/linux/lib/timerqueue.c\0";

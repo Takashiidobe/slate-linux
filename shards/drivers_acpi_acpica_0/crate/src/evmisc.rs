@@ -1762,8 +1762,6 @@
 // Name, multiple Node
 // Name,byte_const,Dword_const,byte_const,multi nm_o
 // Name, multiple Node
-// Used as index, must be SYSTEM_NOTIFY -1
-// Used as index, must be DEVICE_NOTIFY -1
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1783,53 +1781,167 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+macro_rules! ACPI_DEBUG_PRINT__5 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr, $plist__12:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11,
+            $plist__12
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__3 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10
+        );
+    };
+}
+
+const ACPI_DESC_TYPE_STATE_NOTIFY: i32 = 0x0ai32;
+
+const ACPI_DEVICE_HANDLER_LIST: i32 = 1i32;
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_EXCEPTION {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
-unsafe { acpi_exception($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_exception(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__65 {
-() => {
-unsafe { acpi_ut_trace(211u32, c"acpi_ev_terminate".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__41 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                211u32,
+                c"acpi_ev_terminate".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
+const ACPI_MAX_SYS_NOTIFY: i32 = 0x7fi32;
+
+macro_rules! ACPI_NUM_FIXED_EVENTS {
+    () => {
+        4i32.wrapping_add(1i32)
+    };
+}
+
+const ACPI_SYSTEM_HANDLER_LIST: i32 = 0i32;
+
+const ACPI_SYS_MODE_LEGACY: i32 = 0x0002i32;
+
+const ACPI_TYPE_ANY: i32 = 0x00i32;
+
 macro_rules! ACPI_WARNING {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_warning($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! AE_TYPE {
+    () => {
+        EXCEP_ENV!(0x0008i32)
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 unsafe extern "C" {
@@ -1838,14 +1950,30 @@ unsafe extern "C" {
     static mut acpi_gbl_global_notify: [acpi_global_notify_handler; 2];
     static mut acpi_gbl_original_mode: u32;
     static mut acpi_gbl_events_initialized: u8;
-    fn acpi_os_execute(arg0: u32, arg1: Option<unsafe extern "C" fn(*mut ())>, arg2: *mut ()) -> u32;
+    fn acpi_os_execute(
+        arg0: u32,
+        arg1: Option<unsafe extern "C" fn(*mut ())>,
+        arg2: *mut (),
+    ) -> u32;
     fn acpi_disable() -> u32;
     fn acpi_disable_event(arg0: u32, arg1: u32) -> u32;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_exception(arg0: *const u8, arg1: u32, arg2: u32, arg3: *const u8, ...);
     fn acpi_warning(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
-    fn acpi_hw_disable_gpe_block(arg0: *mut acpi_gpe_xrupt_info, arg1: *mut acpi_gpe_block_info, arg2: *mut ()) -> u32;
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
+    fn acpi_hw_disable_gpe_block(
+        arg0: *mut acpi_gpe_xrupt_info,
+        arg1: *mut acpi_gpe_block_info,
+        arg2: *mut (),
+    ) -> u32;
     fn acpi_ut_get_notify_name(arg0: u32, arg1: u32) -> *const u8;
     fn acpi_ut_get_type_name(arg0: u32) -> *const u8;
     fn acpi_ut_get_node_name(arg0: *mut ()) -> *const u8;
@@ -1855,10 +1983,19 @@ unsafe extern "C" {
     fn acpi_ut_create_generic_state() -> *mut acpi_generic_state;
     fn acpi_ut_delete_generic_state(arg0: *mut acpi_generic_state);
     fn acpi_ev_remove_global_lock_handler() -> u32;
-    fn acpi_ev_walk_gpe_list(arg0: Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>, arg1: *mut ()) -> u32;
-    fn acpi_ev_delete_gpe_handlers(arg0: *mut acpi_gpe_xrupt_info, arg1: *mut acpi_gpe_block_info, arg2: *mut ()) -> u32;
+    fn acpi_ev_walk_gpe_list(
+        arg0: Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>,
+        arg1: *mut (),
+    ) -> u32;
+    fn acpi_ev_delete_gpe_handlers(
+        arg0: *mut acpi_gpe_xrupt_info,
+        arg1: *mut acpi_gpe_block_info,
+        arg2: *mut (),
+    ) -> u32;
     fn acpi_ev_remove_all_sci_handlers() -> u32;
-    fn acpi_ns_get_attached_object(arg0: *mut acpi_namespace_node) -> *mut acpi_operand_object;
+    fn acpi_ns_get_attached_object(
+        arg0: *mut acpi_namespace_node,
+    ) -> *mut acpi_operand_object;
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -1871,7 +2008,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1887,7 +2023,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1898,14 +2033,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1914,7 +2047,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1927,14 +2059,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1947,7 +2077,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1966,7 +2095,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1975,7 +2103,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -1988,7 +2115,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -1999,7 +2125,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2017,7 +2142,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2033,7 +2157,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2044,7 +2167,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2061,7 +2183,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2076,7 +2197,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2088,14 +2208,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2111,7 +2229,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2126,7 +2243,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2139,7 +2255,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2150,7 +2265,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2191,7 +2305,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2213,7 +2326,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2259,7 +2371,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2267,7 +2378,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2284,7 +2394,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2299,7 +2408,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2311,7 +2419,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2329,7 +2436,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2344,7 +2450,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2361,7 +2466,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2372,7 +2476,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2393,7 +2496,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2410,7 +2512,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2432,7 +2533,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2448,7 +2548,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2462,14 +2561,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2484,7 +2581,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2501,7 +2597,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2513,7 +2608,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2547,7 +2641,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2572,7 +2665,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2593,7 +2685,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2616,7 +2707,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2638,7 +2728,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2653,7 +2742,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2674,7 +2762,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2694,7 +2781,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2710,7 +2796,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2723,7 +2808,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2734,7 +2818,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2766,7 +2849,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2825,8 +2907,9 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
+const OSL_NOTIFY_HANDLER: u32 = 1;
 
-static _acpi_module_name: [u8; 7] = [101, 118, 109, 105, 115, 99, 0];
+static _acpi_module_name: [u8; 7] = *b"evmisc\0";
 
 // FUNCTION:    acpi_ev_is_notify_object
 //
@@ -2839,15 +2922,16 @@ static _acpi_module_name: [u8; 7] = [101, 118, 109, 105, 115, 99, 0];
 //              TBD: This could be replaced by a flag bit in the node.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ev_is_notify_object(node: *mut acpi_namespace_node) -> u8 {
-match (unsafe { (*node).r#type }) as i32 {
-6 | 12 | 13 => {
-return true as u8; // These are the ONLY objects that can receive ACPI notifications
-}
-_ => {
-return false as u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    match unsafe { (*node).r#type as i32 } {
+        0x06 | 0x0c | 0x0d => {
+            return true
+                as u8; // These are the ONLY objects that can receive ACPI notifications
+        }
+        _ => {
+            return false as u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 // FUNCTION:    acpi_ev_queue_notify_request
@@ -2860,75 +2944,95 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Dispatch a device notification event to a previously
 //              installed handler.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ev_queue_notify_request(node: *mut acpi_namespace_node, notify_value: u32) -> u32 {
-let mut handler_list_head: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
-let mut handler_list_id: u8 = 0;
-let mut status: u32 = 0;
-// Are Notifies allowed on this object?
-if acpi_ev_is_notify_object(node) == 0 {
-return EXCEP_ENV!(8i32);
-}
-// Get the correct notify list type (System or Device)
-if notify_value <= 127 {
-handler_list_id = 0;
-} else {
-handler_list_id = 1;
-}
-// Get the notify object attached to the namespace Node
-let obj_desc: *mut acpi_operand_object = unsafe { acpi_ns_get_attached_object(node) };
-if !obj_desc.is_null() {
-// We have an attached object, Get the correct handler list
-handler_list_head = unsafe { *((*obj_desc).common_notify.notify_list.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset((handler_list_id as i32) as isize) };
-}
-// If there is no notify handler (Global or Local)
-// for this object, just ignore the notify
-if (unsafe { acpi_gbl_global_notify[(handler_list_id as i32) as usize].handler }) == None && handler_list_head.is_null() {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(4u32, 4i32) {
-unsafe { acpi_debug_print(4u32, 109u32, c"acpi_ev_queue_notify_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"No notify handler for Notify, ignoring (%4.4s, %X) node %p\n".as_ptr() as *const u8, acpi_ut_get_node_name(node as *mut ()), notify_value, node) };
-}
-if true {
-break;
-}
-}
-return 0;
-}
-// Setup notify info and schedule the notify dispatcher
-let info: *mut acpi_generic_state = unsafe { acpi_ut_create_generic_state() };
-if info.is_null() {
-return EXCEP_ENV!(4i32);
-}
-unsafe {
-(*info).common.descriptor_type = 10;
-}
-unsafe {
-(*info).notify.node = node;
-}
-unsafe {
-(*info).notify.value = notify_value as u16;
-}
-unsafe {
-(*info).notify.handler_list_id = handler_list_id;
-}
-unsafe {
-(*info).notify.handler_list_head = handler_list_head;
-}
-unsafe {
-(*info).notify.global = (core::ptr::addr_of_mut!(acpi_gbl_global_notify) as *mut acpi_global_notify_handler).wrapping_offset((handler_list_id as i32) as isize);
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(4u32, 4i32) {
-unsafe { acpi_debug_print(4u32, 132u32, c"acpi_ev_queue_notify_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"Dispatching Notify on [%4.4s] (%s) Value 0x%2.2X (%s) Node %p\n".as_ptr() as *const u8, acpi_ut_get_node_name(node as *mut ()), acpi_ut_get_type_name((*node).r#type as u32), notify_value, acpi_ut_get_notify_name(notify_value, 0u32), node) };
-}
-if true {
-break;
-}
-}
-status = unsafe { acpi_os_execute(1u32, Some(acpi_ev_notify_dispatch), info as *mut ()) };
-if ACPI_FAILURE!(status) != 0 {
-unsafe { acpi_ut_delete_generic_state(info) };
-}
-status
+extern "C" fn acpi_ev_queue_notify_request(
+    node: *mut acpi_namespace_node,
+    notify_value: u32,
+) -> u32 {
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut handler_list_head: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
+    let mut info: *mut acpi_generic_state = core::ptr::null_mut();
+    let mut handler_list_id: u8 = 0;
+    let mut status: u32 = AE_OK;
+    // Are Notifies allowed on this object?
+    if acpi_ev_is_notify_object(node) == 0 {
+        return AE_TYPE!();
+    }
+    // Get the correct notify list type (System or Device)
+    if notify_value <= (ACPI_MAX_SYS_NOTIFY as u32) {
+        handler_list_id = ACPI_SYSTEM_HANDLER_LIST as u8;
+    } else {
+        handler_list_id = ACPI_DEVICE_HANDLER_LIST as u8;
+    }
+    // Get the notify object attached to the namespace Node
+    obj_desc = unsafe { acpi_ns_get_attached_object(node) };
+    if !::slate_support::opaque_is_null(obj_desc) {
+        // We have an attached object, Get the correct handler list
+        handler_list_head = unsafe {
+            *(*obj_desc).common_notify.notify_list
+                .as_mut_ptr()
+                .wrapping_offset(handler_list_id as isize)
+        };
+    }
+    // If there is no notify handler (Global or Local)
+    // for this object, just ignore the notify
+    if (unsafe { acpi_gbl_global_notify[handler_list_id as usize].handler }) == None
+        && ::slate_support::opaque_is_null(handler_list_head) {
+        unsafe {
+            ACPI_DEBUG_PRINT__3!(
+                0x00000004i32 as u32,
+                0x00000004i32,
+                109i32,
+                c"acpi_ev_queue_notify_request".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"No notify handler for Notify, ignoring (%4.4s, %X) node %p\n".as_ptr()
+                    as *mut u8,
+                acpi_ut_get_node_name(node as *mut ()),
+                notify_value,
+                node
+            );
+        }
+        return AE_OK;
+    }
+    // Setup notify info and schedule the notify dispatcher
+    info = unsafe { acpi_ut_create_generic_state() };
+    if ::slate_support::opaque_is_null(info) {
+        return AE_NO_MEMORY!();
+    }
+    unsafe {
+        (*info).common.descriptor_type = ACPI_DESC_TYPE_STATE_NOTIFY as u8;
+        (*info).notify.node = node;
+        (*info).notify.value = notify_value as u16;
+        (*info).notify.handler_list_id = handler_list_id;
+        (*info).notify.handler_list_head = handler_list_head;
+        (*info).notify.global = (core::ptr::addr_of_mut!(acpi_gbl_global_notify)
+                as *mut acpi_global_notify_handler)
+            .wrapping_offset(handler_list_id as isize);
+        ACPI_DEBUG_PRINT__5!(
+            0x00000004i32 as u32,
+            0x00000004i32,
+            132i32,
+            c"acpi_ev_queue_notify_request".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Dispatching Notify on [%4.4s] (%s) Value 0x%2.2X (%s) Node %p\n".as_ptr()
+                as *mut u8,
+            acpi_ut_get_node_name(node as *mut ()),
+            acpi_ut_get_type_name((*node).r#type as u32),
+            notify_value,
+            acpi_ut_get_notify_name(notify_value, ACPI_TYPE_ANY as u32),
+            node
+        );
+    }
+    status = unsafe {
+        acpi_os_execute(
+            OSL_NOTIFY_HANDLER,
+            Some(acpi_ev_notify_dispatch),
+            info as *mut (),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        unsafe { acpi_ut_delete_generic_state(info) };
+    }
+    status
 }
 
 // FUNCTION:    acpi_ev_notify_dispatch
@@ -2942,21 +3046,39 @@ status
 /// Local prototypes
 #[unsafe(link_section = ".text.slate_distinct.evmisc.acpi_ev_notify_dispatch")]
 extern "C" fn acpi_ev_notify_dispatch(context: *mut ()) {
-let info: *mut acpi_generic_state = context as *mut acpi_generic_state;
-let mut handler_obj: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_ENTRY!();
-// Invoke a global notify handler if installed
-if (unsafe { (*(*info).notify.global).handler }) != None {
-unsafe { unsafe { (*(*info).notify.global).handler }.unwrap()((*info).notify.node as *mut (), (*info).notify.value as u32, (*(*info).notify.global).context) };
-}
-// Now invoke the local notify handler(s) if any are installed
-handler_obj = unsafe { (*info).notify.handler_list_head };
-while !handler_obj.is_null() {
-unsafe { unsafe { (*handler_obj).notify.handler }.unwrap()((*info).notify.node as *mut (), (*info).notify.value as u32, (*handler_obj).notify.context) };
-handler_obj = unsafe { *((*handler_obj).notify.next.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(((*info).notify.handler_list_id as i32) as isize) };
-}
-// All done with the info object
-unsafe { acpi_ut_delete_generic_state(info) };
+    let info: *mut acpi_generic_state = context as *mut acpi_generic_state;
+    let mut handler_obj: *mut acpi_operand_object = core::ptr::null_mut();
+    ACPI_FUNCTION_ENTRY!();
+    // Invoke a global notify handler if installed
+    if (unsafe { (*(*info).notify.global).handler }) != None {
+        unsafe {
+            (*(*info).notify.global).handler
+                .unwrap()(
+                (*info).notify.node as *mut (),
+                (*info).notify.value as u32,
+                (*(*info).notify.global).context,
+            )
+        };
+    }
+    // Now invoke the local notify handler(s) if any are installed
+    handler_obj = unsafe { (*info).notify.handler_list_head };
+    while !::slate_support::opaque_is_null(handler_obj) {
+        unsafe {
+            (*handler_obj).notify.handler
+                .unwrap()(
+                (*info).notify.node as *mut (),
+                (*info).notify.value as u32,
+                (*handler_obj).notify.context,
+            )
+        };
+        handler_obj = unsafe {
+            *(*handler_obj).notify.next
+                .as_mut_ptr()
+                .wrapping_offset((*info).notify.handler_list_id as isize)
+        };
+    }
+    // All done with the info object
+    unsafe { acpi_ut_delete_generic_state(info) };
 }
 
 // FUNCTION:    acpi_ev_terminate
@@ -2968,53 +3090,97 @@ unsafe { acpi_ut_delete_generic_state(info) };
 // DESCRIPTION: Disable events and free memory allocated for table storage.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ev_terminate() {
-let mut i: u32 = 0;
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__65!();
-if (unsafe { acpi_gbl_events_initialized }) != 0 {
-// Disable all event-related functionality. In all cases, on error,
-// print a message but obviously we don't abort.
-// Disable all fixed events
-i = 0;
-while i < 5u32 {
-status = unsafe { acpi_disable_event(i, 0u32) };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 224i32, c"Could not disable fixed event %u".as_ptr() as *mut u8, i);
-}
-i = i.wrapping_add(1);
-}
-// Disable all GPEs in all GPE blocks
-status = unsafe { acpi_ev_walk_gpe_list(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>>(acpi_hw_disable_gpe_block as *const ()) }, core::ptr::null_mut::<()>()) };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 234i32, status, c"Could not disable GPEs in GPE block".as_ptr() as *mut u8);
-}
-status = unsafe { acpi_ev_remove_global_lock_handler() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 240i32, status, c"Could not remove Global Lock handler".as_ptr() as *mut u8);
-}
-unsafe {
-acpi_gbl_events_initialized = false as u8;
-}
-}
-// Remove SCI handlers
-status = unsafe { acpi_ev_remove_all_sci_handlers() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 251i32, c"Could not remove SCI handler".as_ptr() as *mut u8);
-}
-// Deallocate all handler objects installed within GPE info structs
-status = unsafe { acpi_ev_walk_gpe_list(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>>(acpi_ev_delete_gpe_handlers as *const ()) }, core::ptr::null_mut::<()>()) };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 258i32, status, c"Could not delete GPE handlers".as_ptr() as *mut u8);
-}
-// Return to original mode if necessary
-if (unsafe { acpi_gbl_original_mode }) == 2 {
-status = unsafe { acpi_disable() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 267i32, c"AcpiDisable failed".as_ptr() as *mut u8);
-}
-}
-loop {
-unsafe { acpi_ut_exit(270u32, c"acpi_ev_terminate".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-return;
-}
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__41!();
+    if (unsafe { acpi_gbl_events_initialized }) != 0 {
+        // Disable all event-related functionality. In all cases, on error,
+        // print a message but obviously we don't abort.
+        // Disable all fixed events
+        for i in 0..ACPI_NUM_FIXED_EVENTS!() as u32 {
+            status = unsafe { acpi_disable_event(i, 0u32) };
+            if ACPI_FAILURE!(status) != 0 {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    224i32,
+                    c"Could not disable fixed event %u".as_ptr() as *mut u8,
+                    i
+                );
+            }
+        }
+        // Disable all GPEs in all GPE blocks
+        status = unsafe {
+            acpi_ev_walk_gpe_list(
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>>(
+                    acpi_hw_disable_gpe_block as *const (),
+                ),
+                core::ptr::null_mut::<()>(),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            ACPI_EXCEPTION!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                234i32,
+                status,
+                c"Could not disable GPEs in GPE block".as_ptr() as *mut u8
+            );
+        }
+        status = unsafe { acpi_ev_remove_global_lock_handler() };
+        if ACPI_FAILURE!(status) != 0 {
+            ACPI_EXCEPTION!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                240i32,
+                status,
+                c"Could not remove Global Lock handler".as_ptr() as *mut u8
+            );
+        }
+        unsafe {
+            acpi_gbl_events_initialized = false as u8;
+        }
+    }
+    // Remove SCI handlers
+    status = unsafe { acpi_ev_remove_all_sci_handlers() };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            251i32,
+            c"Could not remove SCI handler".as_ptr() as *mut u8
+        );
+    }
+    // Deallocate all handler objects installed within GPE info structs
+    status = unsafe {
+        acpi_ev_walk_gpe_list(
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>>(
+                acpi_ev_delete_gpe_handlers as *const (),
+            ),
+            core::ptr::null_mut::<()>(),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            258i32,
+            status,
+            c"Could not delete GPE handlers".as_ptr() as *mut u8
+        );
+    }
+    // Return to original mode if necessary
+    if (unsafe { acpi_gbl_original_mode }) == (ACPI_SYS_MODE_LEGACY as u32) {
+        status = unsafe { acpi_disable() };
+        if ACPI_FAILURE!(status) != 0 {
+            ACPI_WARNING!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                267i32,
+                c"AcpiDisable failed".as_ptr() as *mut u8
+            );
+        }
+    }
+    unsafe {
+        acpi_ut_exit(
+            270u32,
+            c"acpi_ev_terminate".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000004u32,
+        )
+    };
+    return;
 }

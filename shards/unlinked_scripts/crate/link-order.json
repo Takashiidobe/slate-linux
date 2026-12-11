@@ -1,7 +1,7 @@
 {
   "units": [
     {
-      "file": "scripts/module-common.c",
+      "file": "../scripts/module-common.c",
       "module": "__slate_unit_module_common"
     }
   ],

@@ -2403,68 +2403,82 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-macro_rules! error_putstr__2 {
-($__x:expr) => {
-unsafe { __putstr($__x) };
-};
+macro_rules! error_putstr {
+    ($__x:expr) => {
+        unsafe { __putstr(($__x) as *const i8) };
+    };
 }
 
-macro_rules! error_putstr {
-($__x:expr) => {
-unsafe { __putstr(($__x) as *const i8) };
-};
+macro_rules! error_putstr__2 {
+    ($__x:expr) => {
+        unsafe { __putstr($__x) };
+    };
 }
 
 macro_rules! va_end {
-() => {
-};
+    () => {};
 }
 
 unsafe extern "C" {
-    fn vsnprintf(arg0: *mut i8, arg1: u64, arg2: *const i8, arg3: core::ffi::VaList<'static>) -> i32;
+    fn vsnprintf(
+        arg0: *mut i8,
+        arg1: u64,
+        arg2: *const i8,
+        arg3: core::ffi::VaList<'static>,
+    ) -> i32;
     fn __putstr(arg0: *const i8);
 }
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[unsafe(no_mangle)]
 extern "C" fn warn(m: *const i8) {
-error_putstr!(c"\n\n".as_ptr() as *mut i8);
-error_putstr__2!(m);
-error_putstr!(c"\n\n".as_ptr() as *mut i8);
+    error_putstr!(c"\n\n".as_ptr() as *mut i8);
+    error_putstr__2!(m);
+    error_putstr!(c"\n\n".as_ptr() as *mut i8);
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.error.error")]
 extern "C" fn error(m: *mut i8) {
-warn(m as *const i8);
-error_putstr!(c" -- System halted".as_ptr() as *mut i8);
-while true {
-unsafe {
-core::arch::asm!("hlt", options(att_syntax));
-}
-}
+    warn(m as *const i8);
+    error_putstr!(c" -- System halted".as_ptr() as *mut i8);
+    loop {
+        unsafe {
+            core::arch::asm!("hlt", options(att_syntax));
+        }
+    }
 }
 
 /// EFI libstub  provides vsnprintf()
 #[unsafe(no_mangle)]
 unsafe extern "C" fn panic(fmt: *const i8, mut __va_args: ...) {
-let mut args: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-let mut len: i32 = 0;
-args = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-len = unsafe { vsnprintf(core::ptr::addr_of_mut!(buf.0) as *mut i8, core::mem::size_of::<[i8; 1024]>() as u64, fmt, args.clone()) };
-va_end!();
-if len != 0 && ((unsafe { buf.0[(len - 1) as usize] }) as i32) == 10 {
-unsafe {
-buf.0[(len - 1) as usize] = 0;
-}
-}
-error(unsafe { core::ptr::addr_of_mut!(buf.0) as *mut i8 });
-unsafe { core::hint::unreachable_unchecked() };
+    let mut args: core::ffi::VaList<'static> = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    let len: i32 = unsafe {
+        vsnprintf(
+            core::ptr::addr_of_mut!(buf.0) as *mut i8,
+            core::mem::size_of::<[i8; 1024]>() as u64,
+            fmt,
+            args.clone(),
+        )
+    };
+    va_end!();
+    if len != 0 && (unsafe { buf.0[(len - 1) as usize] as i32 }) == (b'\n' as i32) {
+        unsafe {
+            buf.0[(len - 1) as usize] = b'\0' as i8;
+        }
+    }
+    error(unsafe { core::ptr::addr_of_mut!(buf.0) as *mut i8 });
+    unsafe { core::hint::unreachable_unchecked() };
 }
 
-static mut buf: __SlateAlign16<[i8; 1024]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut buf: __SlateAlign16<[i8; 1024]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);

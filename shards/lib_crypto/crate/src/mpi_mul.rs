@@ -1607,7 +1607,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // Invalid argument
@@ -2421,23 +2420,17 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ENOMEM: i32 = 12i32;
+
 /// Copy N limbs from S to D.
 macro_rules! MPN_COPY {
-($d:expr, $s:expr, $n:expr) => {
-loop {
-let mut _i: i32 = 0;
-while _i < $n {
-unsafe {
-*$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
-}
-let __v: i32 = _i;
-_i = __v.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-};
+    ($d:expr, $s:expr, $n:expr) => {
+        for _i in 0..$n {
+            unsafe {
+                *$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
+            }
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2447,7 +2440,14 @@ unsafe extern "C" {
     fn mpi_alloc_limb_space(arg0: u32) -> *mut u64;
     fn mpi_free_limb_space(arg0: *mut u64);
     fn mpi_assign_limb_space(arg0: *mut gcry_mpi, arg1: *mut u64, arg2: u32);
-    fn mpihelp_mul(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: *mut u64, arg4: i32, arg5: *mut u64) -> i32;
+    fn mpihelp_mul(
+        arg0: *mut u64,
+        arg1: *mut u64,
+        arg2: i32,
+        arg3: *mut u64,
+        arg4: i32,
+        arg5: *mut u64,
+    ) -> i32;
 }
 
 // generic data direction definitions
@@ -2458,17 +2458,15 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2485,35 +2483,31 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct raw_spinlock {
     raw_lock: qspinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2523,12 +2517,9 @@ struct semaphore {
     first_waiter: *mut semaphore_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct semaphore_waiter {
-}
-
+struct semaphore_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2541,176 +2532,146 @@ struct gcry_mpi {
     d: *mut u64,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_mul.mpi_mul")]
 extern "C" fn mpi_mul(w: *mut gcry_mpi, u: *mut gcry_mpi, v: *mut gcry_mpi) -> i32 {
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut tmp_limb: *mut u64 = unsafe { core::mem::zeroed() };
-let mut assign_wp: i32 = unsafe { core::mem::zeroed() };
-let mut sign_product: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut i32 = core::ptr::addr_of_mut!(sign_product) as *mut i32;
-let mut vsign: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(vsign) as *mut i32;
-let mut usign: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut i32 = core::ptr::addr_of_mut!(usign) as *mut i32;
-let mut cy: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(cy) as *mut u64;
-let mut wp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut u64 = core::ptr::addr_of_mut!(wp) as *mut *mut u64;
-let mut vp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut u64 = core::ptr::addr_of_mut!(vp) as *mut *mut u64;
-let mut up: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut u64 = core::ptr::addr_of_mut!(up) as *mut *mut u64;
-let mut wsize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut i32 = core::ptr::addr_of_mut!(wsize) as *mut i32;
-let mut vsize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut i32 = core::ptr::addr_of_mut!(vsize) as *mut i32;
-let mut usize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut i32 = core::ptr::addr_of_mut!(usize) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-assign_wp = 0;
-tmp_limb = core::ptr::null_mut::<u64>();
-err = 0;
-if (*u).nlimbs < (*v).nlimbs {
-// Swap U and V.
-*__slate_slot_16 = (*v).nlimbs;
-*__slate_slot_9 = (*v).sign;
-*__slate_slot_13 = (*v).d;
-*__slate_slot_15 = (*u).nlimbs;
-*__slate_slot_8 = (*u).sign;
-*__slate_slot_12 = (*u).d;
-} else {
-*__slate_slot_16 = (*u).nlimbs;
-*__slate_slot_9 = (*u).sign;
-*__slate_slot_13 = (*u).d;
-*__slate_slot_15 = (*v).nlimbs;
-*__slate_slot_8 = (*v).sign;
-*__slate_slot_12 = (*v).d;
-}
-*__slate_slot_7 = *__slate_slot_9 ^ *__slate_slot_8;
-*__slate_slot_11 = (*w).d;
-// Ensure W has space enough to store the result.
-*__slate_slot_14 = (*__slate_slot_16).wrapping_add(*__slate_slot_15);
-if (*w).alloced < *__slate_slot_14 {
-if *__slate_slot_11 == *__slate_slot_13 || *__slate_slot_11 == *__slate_slot_12 {
-*__slate_slot_11 = mpi_alloc_limb_space(*__slate_slot_14 as u32);
-if (*__slate_slot_11).is_null() {
-return 12i32.wrapping_neg();
-} else {
-assign_wp = 1;
-}
-} else {
-err = mpi_resize(w, *__slate_slot_14 as u32);
-if err != 0 {
-return err;
-} else {
-*__slate_slot_11 = (*w).d;
-}
-}
-} else {
-// Make U and V not overlap with W.
-if *__slate_slot_11 == *__slate_slot_13 {
-// W and U are identical.  Allocate temporary space for U.
-let __v2: *mut u64 = mpi_alloc_limb_space(*__slate_slot_16 as u32);
-tmp_limb = __v2;
-*__slate_slot_13 = __v2;
-if (*__slate_slot_13).is_null() {
-return 12i32.wrapping_neg();
-} else {
-// Is V identical too?  Keep it identical with U.
-if *__slate_slot_11 == *__slate_slot_12 {
-*__slate_slot_12 = *__slate_slot_13;
-}
-// Copy to the temporary space.
-MPN_COPY!(*__slate_slot_13, *__slate_slot_11, *__slate_slot_16);
-}
-} else {
-if *__slate_slot_11 == *__slate_slot_12 {
-// W and V are identical.  Allocate temporary space for V.
-let __v3: *mut u64 = mpi_alloc_limb_space(*__slate_slot_15 as u32);
-tmp_limb = __v3;
-*__slate_slot_12 = __v3;
-if (*__slate_slot_12).is_null() {
-return 12i32.wrapping_neg();
-} else {
-// Copy to the temporary space.
-MPN_COPY!(*__slate_slot_12, *__slate_slot_11, *__slate_slot_15);
-}
-}
-}
-}
-'__join_2: {
-'__join_5: {
-if *__slate_slot_15 == 0 {
-*__slate_slot_14 = 0;
-break '__join_5;
-} else {
-err = mpihelp_mul(*__slate_slot_11, *__slate_slot_13, *__slate_slot_16, *__slate_slot_12, *__slate_slot_15, core::ptr::addr_of_mut!(*__slate_slot_10));
-if err != 0 {
-if assign_wp != 0 {
-mpi_free_limb_space(*__slate_slot_11);
-break '__join_2;
-} else {
-break '__join_2;
-}
-} else {
-let __v1: i32 = *__slate_slot_14;
-*__slate_slot_14 = __v1.wrapping_sub(if *__slate_slot_10 != 0 { 0 } else { 1 });
-}
-}
-}
-if assign_wp != 0 {
-mpi_assign_limb_space(w, *__slate_slot_11, *__slate_slot_14 as u32);
-}
-(*w).nlimbs = *__slate_slot_14;
-(*w).sign = *__slate_slot_7;
-}
-if !tmp_limb.is_null() {
-mpi_free_limb_space(tmp_limb);
-}
-return err;
-}
+    let mut usize: i32 = 0;
+    let mut vsize: i32 = 0;
+    let mut wsize: i32 = 0;
+    let mut up: *mut u64 = core::ptr::null_mut();
+    let mut vp: *mut u64 = core::ptr::null_mut();
+    let mut wp: *mut u64 = core::ptr::null_mut();
+    let mut cy: u64 = 0;
+    let mut usign: i32 = 0;
+    let mut vsign: i32 = 0;
+    let mut sign_product: i32 = 0;
+    let mut assign_wp: bool = false;
+    let mut tmp_limb: *mut u64 = core::ptr::null_mut::<u64>();
+    let mut err: i32 = 0;
+    if unsafe { (*u).nlimbs < (*v).nlimbs } {
+        // Swap U and V.
+        usize = unsafe { (*v).nlimbs };
+        usign = unsafe { (*v).sign };
+        up = unsafe { (*v).d };
+        vsize = unsafe { (*u).nlimbs };
+        vsign = unsafe { (*u).sign };
+        vp = unsafe { (*u).d };
+    } else {
+        usize = unsafe { (*u).nlimbs };
+        usign = unsafe { (*u).sign };
+        up = unsafe { (*u).d };
+        vsize = unsafe { (*v).nlimbs };
+        vsign = unsafe { (*v).sign };
+        vp = unsafe { (*v).d };
+    }
+    sign_product = usign ^ vsign;
+    wp = unsafe { (*w).d };
+    // Ensure W has space enough to store the result.
+    wsize = usize.wrapping_add(vsize);
+    if (unsafe { (*w).alloced }) < wsize {
+        if wp == up || wp == vp {
+            wp = unsafe { mpi_alloc_limb_space(wsize as u32) };
+            if ::slate_support::opaque_is_null(wp) {
+                return ENOMEM.wrapping_neg();
+            }
+            assign_wp = true;
+        } else {
+            err = unsafe { mpi_resize(w, wsize as u32) };
+            if err != 0 {
+                return err;
+            }
+            wp = unsafe { (*w).d };
+        }
+    } else {
+        // Make U and V not overlap with W.
+        if wp == up {
+            // W and U are identical.  Allocate temporary space for U.
+            let __v0: *mut u64 = unsafe { mpi_alloc_limb_space(usize as u32) };
+            tmp_limb = __v0;
+            up = __v0;
+            if ::slate_support::opaque_is_null(up) {
+                return ENOMEM.wrapping_neg();
+            }
+            // Is V identical too?  Keep it identical with U.
+            if wp == vp {
+                vp = up;
+            }
+            // Copy to the temporary space.
+            MPN_COPY!(up, wp, usize);
+        } else {
+            if wp == vp {
+                // W and V are identical.  Allocate temporary space for V.
+                let __v2: *mut u64 = unsafe { mpi_alloc_limb_space(vsize as u32) };
+                tmp_limb = __v2;
+                vp = __v2;
+                if ::slate_support::opaque_is_null(vp) {
+                    return ENOMEM.wrapping_neg();
+                }
+                // Copy to the temporary space.
+                MPN_COPY!(vp, wp, vsize);
+            }
+        }
+    }
+    '__slate_break_4: {
+        if vsize == 0 {
+            wsize = 0;
+        } else {
+            err = unsafe {
+                mpihelp_mul(wp, up, usize, vp, vsize, core::ptr::addr_of_mut!(cy))
+            };
+            if err != 0 {
+                if assign_wp {
+                    unsafe { mpi_free_limb_space(wp) };
+                }
+                break '__slate_break_4;
+            }
+            wsize = wsize.wrapping_sub((cy == 0) as i32);
+        }
+        if assign_wp {
+            unsafe { mpi_assign_limb_space(w, wp, wsize as u32) };
+        }
+        unsafe {
+            (*w).nlimbs = wsize;
+            (*w).sign = sign_product;
+        }
+    }
+    if !::slate_support::opaque_is_null(tmp_limb) {
+        unsafe { mpi_free_limb_space(tmp_limb) };
+    }
+    err
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_mul_498: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi) -> i32>, *mut ()>(Some(mpi_mul)) };
+static mut __UNIQUE_ID_addressable_mpi_mul_498: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi) -> i32>, *mut ()>(
+        Some(mpi_mul),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_mpi_mul: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_mulm: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym mpi_mul, sym mpi_mulm, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_mpi_mul: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_mulm: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym mpi_mul,
+    sym mpi_mulm,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_mul.mpi_mulm")]
-extern "C" fn mpi_mulm(w: *mut gcry_mpi, u: *mut gcry_mpi, v: *mut gcry_mpi, m: *mut gcry_mpi) -> i32 {
-let __v0: i32 = mpi_mul(w, u, v);
-let __v1: i32 = if __v0 != 0 {
-__v0
-} else {
-unsafe { mpi_tdiv_r(w, w, m) }
-};
-__v1
+extern "C" fn mpi_mulm(
+    w: *mut gcry_mpi,
+    u: *mut gcry_mpi,
+    v: *mut gcry_mpi,
+    m: *mut gcry_mpi,
+) -> i32 {
+    let __v0: i32 = mpi_mul(w, u, v);
+    if __v0 != 0 { __v0 } else { unsafe { mpi_tdiv_r(w, w, m) } }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_mulm_499: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi) -> i32>, *mut ()>(Some(mpi_mulm)) };
+static mut __UNIQUE_ID_addressable_mpi_mulm_499: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi) -> i32>, *mut ()>(
+        Some(mpi_mulm),
+    )
+};

@@ -508,9 +508,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1333,36 +1330,6 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1743,7 +1710,6 @@
 // @lock:	The lock variable
 // Maximum number of zones on a zonelist
 // zone_idx() returns 0 for the ZONE_DMA zone, 1 for the ZONE_NORMAL zone, etc.
-// Programmer exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1767,156 +1733,346 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! ACPI_DEBUG_PRINT__7 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr, $plist__12:expr, $plist__13:expr, $plist__14:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11,
+            $plist__12,
+            $plist__13,
+            $plist__14
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__4 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FREE {
-($a:expr) => {
-acpi_os_free(($a) as *mut ());
-};
+    ($a:expr) => {
+        acpi_os_free(($a) as *mut ());
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__90 {
-() => {
-unsafe { acpi_ut_trace(92u32, c"acpi_hw_derive_pci_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__65 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                92u32,
+                c"acpi_hw_derive_pci_id".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_HIWORD {
-($integer:expr) => {
-((($integer) as u32) >> 16i32) as u16
-};
+    ($integer:expr) => {
+        ((($integer) as u32) >> 16i32) as u16
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
 macro_rules! ACPI_LODWORD {
-($integer64:expr) => {
-(($integer64) as u64) as u32
-};
+    ($integer64:expr) => {
+        (($integer64) as u64) as u32
+    };
 }
 
 macro_rules! ACPI_LOWORD {
-($integer:expr) => {
-(($integer) as u32) as u16
-};
+    ($integer:expr) => {
+        ($integer) as u16
+    };
 }
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__373 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(95i32 as $type, c"acpi_hw_derive_pci_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__12 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    95u32,
+                    c"acpi_hw_derive_pci_id".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__682 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(113i32 as $type, c"acpi_hw_derive_pci_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__29 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    113u32,
+                    c"acpi_hw_derive_pci_id".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+const ACPI_TYPE_DEVICE: i32 = 0x06i32;
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
 }
-};
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
 }
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+const PCI_CFG_HEADER_TYPE_REG: i32 = 0x0ei32;
+
+const PCI_CFG_PRIMARY_BUS_NUMBER_REG: i32 = 0x18i32;
+
+const PCI_CFG_SECONDARY_BUS_NUMBER_REG: i32 = 0x19i32;
+
+const PCI_HEADER_TYPE_MASK: i32 = 0x7fi32;
+
+const PCI_TYPE_BRIDGE: i32 = 0x01i32;
+
+const PCI_TYPE_CARDBUS_BRIDGE: i32 = 0x02i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
+}
+
+macro_rules! X86_EFLAGS_IF {
+    () => {
+        _BITUL!(9i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1926,50 +2082,47 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
-macro_rules! return_ACPI_STATUS__51 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__373!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__183 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__29!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__844 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__682!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__1051 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__12!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -1983,13 +2136,36 @@ unsafe extern "C" {
     fn __kmalloc_noprof(arg0: u64, arg1: u32) -> *mut ();
     fn __kmalloc_cache_noprof(arg0: *mut kmem_cache, arg1: u32, arg2: u64) -> *mut ();
     fn __kmalloc_large_noprof(arg0: u64, arg1: u32) -> *mut ();
-    fn acpi_os_read_pci_configuration(arg0: *mut acpi_pci_id, arg1: u32, arg2: *mut u64, arg3: u32) -> u32;
+    fn acpi_os_read_pci_configuration(
+        arg0: *mut acpi_pci_id,
+        arg1: u32,
+        arg2: *mut u64,
+        arg3: u32,
+    ) -> u32;
     fn acpi_get_type(arg0: *mut (), arg1: *mut u32) -> u32;
     fn acpi_get_parent(arg0: *mut (), arg1: *mut *mut ()) -> u32;
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
-    fn acpi_ut_evaluate_numeric_object(arg0: *const u8, arg1: *mut acpi_namespace_node, arg2: *mut u64) -> u32;
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
+    fn acpi_ut_evaluate_numeric_object(
+        arg0: *const u8,
+        arg1: *mut acpi_namespace_node,
+        arg2: *mut u64,
+    ) -> u32;
 }
 
 unsafe extern "llvm-intrinsic" {
@@ -1999,34 +2175,33 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn native_save_fl() -> u64 {
-let mut flags: u64 = 0;
-// "=rm" is safe here, because "pop" adjusts the stack before
-// it evaluates its effective address -- this is part of the
-// documented behavior of the "pop" instruction.
-unsafe {
-let __t0: u64;
-core::arch::asm!("# __raw_save_flags\n\tpushf ; pop {0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-flags = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-// no input
-flags
+    let mut flags: u64 = 0;
+    // "=rm" is safe here, because "pop" adjusts the stack before
+    // it evaluates its effective address -- this is part of the
+    // documented behavior of the "pop" instruction.
+    unsafe {
+        core::arch::asm!(
+            "# __raw_save_flags\n\tpushf ; pop {0:r}",
+            lateout(reg) flags,
+            options(nostack, att_syntax),
+        );
+    } // no input
+    flags
 }
 
 #[inline(always)]
 fn arch_local_save_flags() -> u64 {
-native_save_fl()
+    native_save_fl()
 }
 
 #[inline(always)]
 fn arch_irqs_disabled_flags(flags: u64) -> i32 {
-(flags & _BITUL!(9i32) == 0) as i32
+    (flags & X86_EFLAGS_IF!() == 0) as i32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2038,14 +2213,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2054,16 +2227,13 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2071,145 +2241,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // Synchronization objects - Mutexes, Semaphores, and spin_locks
@@ -2218,7 +2401,6 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // Map the OSL Mutex interfaces to binary semaphores.
 // Normal memory allocation directly via the OS services layer
 // Fixed by ACPI spec
-// Name, multiple Node
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_pci_id {
@@ -2228,7 +2410,6 @@ struct acpi_pci_id {
     function: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
@@ -2236,9 +2417,8 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
 #[repr(C)]
@@ -2255,7 +2435,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -2266,14 +2445,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2282,7 +2459,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2295,14 +2471,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2315,7 +2489,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2334,7 +2507,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2343,7 +2515,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2356,7 +2527,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2367,7 +2537,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2385,7 +2554,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2401,7 +2569,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2412,7 +2579,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2429,7 +2595,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2444,7 +2609,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2456,14 +2620,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2479,7 +2641,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2494,7 +2655,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2507,7 +2667,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2518,7 +2677,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2559,7 +2717,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2581,7 +2738,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2627,7 +2783,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2635,7 +2790,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2652,7 +2806,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2667,7 +2820,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2679,7 +2831,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2697,14 +2848,12 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2721,7 +2870,6 @@ struct acpi_object_buffer {
     node: *mut acpi_namespace_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_package {
@@ -2737,7 +2885,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2748,7 +2895,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2769,7 +2915,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2786,7 +2931,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2808,7 +2952,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2824,7 +2967,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2837,7 +2979,6 @@ struct acpi_object_device {
     handler: *mut acpi_operand_object,
     gpe_block: *mut acpi_gpe_block_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2852,7 +2993,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2869,7 +3009,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2881,7 +3020,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2915,7 +3053,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2940,7 +3077,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2961,7 +3097,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2984,7 +3119,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -3006,7 +3140,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -3022,6 +3155,29 @@ struct acpi_object_notify_handler {
     next: [*mut acpi_operand_object; 2],
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_HIGH_BIT: u32 = 5;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3042,7 +3198,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3062,7 +3217,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3078,7 +3232,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3091,7 +3244,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -3102,7 +3254,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3134,7 +3285,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3193,18 +3343,14 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
+static _acpi_module_name: [u8; 6] = *b"hwpci\0";
 
-static _acpi_module_name: [u8; 6] = [104, 119, 112, 99, 105, 0];
-
-// PCI configuration space values
-// PCI header values
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_pci_device {
     device: *mut (),
     next: *mut acpi_pci_device,
 }
-
 
 // Local prototypes
 // FUNCTION:    acpi_hw_derive_pci_id
@@ -3242,23 +3388,26 @@ struct acpi_pci_device {
 //              specifically avoids any use of recursion by building a local
 //              temporary device list.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_hw_derive_pci_id(pci_id: *mut acpi_pci_id, root_pci_device: *mut (), pci_region: *mut ()) -> u32 {
-let mut status: u32 = 0;
-let mut list_head: *mut acpi_pci_device = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_TRACE__90!();
-if pci_id.is_null() {
-return_ACPI_STATUS__51!(EXCEP_PGM!(1i32));
-}
-// Build a list of PCI devices, from pci_region up to root_pci_device
-status = acpi_hw_build_pci_list(root_pci_device, pci_region, unsafe { &mut (*core::ptr::addr_of_mut!(list_head)) });
-if ACPI_SUCCESS!(status) {
-// Walk the list, updating the PCI device/function/bus numbers
-status = acpi_hw_process_pci_list(pci_id, list_head);
-// Delete the list
-acpi_hw_delete_pci_list(list_head);
-}
-return_ACPI_STATUS__844!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_hw_derive_pci_id(
+    pci_id: *mut acpi_pci_id,
+    root_pci_device: *mut (),
+    pci_region: *mut (),
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut list_head: *mut acpi_pci_device = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__65!();
+    if ::slate_support::opaque_is_null(pci_id) {
+        return_ACPI_STATUS__1051!(AE_BAD_PARAMETER!());
+    }
+    // Build a list of PCI devices, from pci_region up to root_pci_device
+    status = acpi_hw_build_pci_list(root_pci_device, pci_region, &mut list_head);
+    if ACPI_SUCCESS!(status) {
+        // Walk the list, updating the PCI device/function/bus numbers
+        status = acpi_hw_process_pci_list(pci_id, list_head);
+        // Delete the list
+        acpi_hw_delete_pci_list(list_head);
+    }
+    return_ACPI_STATUS__183!(status);
 }
 
 // FUNCTION:    acpi_hw_build_pci_list
@@ -3275,109 +3424,125 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Builds a list of devices from the input PCI region up to the
 //              Root PCI device for this namespace subtree.
-fn acpi_hw_build_pci_list(root_pci_device: *mut (), pci_region: *mut (), return_list_head: &mut *mut acpi_pci_device) -> u32 {
-let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_14: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut current_device: *mut () = unsafe { core::mem::zeroed() };
-let mut parent_device: *mut () = unsafe { core::mem::zeroed() };
-let mut status: u32 = 0;
-// Ascend namespace branch until the root_pci_device is reached, building
-// a list of device nodes. Loop will exit when either the PCI device is
-// found, or the root of the namespace is reached.
-unsafe {
-*(return_list_head as *mut *mut acpi_pci_device) = core::ptr::null_mut::<acpi_pci_device>();
-}
-current_device = pci_region;
-'__slate_break_15: while true {
-status = unsafe { acpi_get_parent(current_device, core::ptr::addr_of_mut!(parent_device)) };
-if ACPI_FAILURE!(status) != 0 {
-// Must delete the list before exit
-acpi_hw_delete_pci_list(unsafe { *(return_list_head as *mut *mut acpi_pci_device) });
-return status;
-}
-// Finished when we reach the PCI root device (PNP0A03 or PNP0A08)
-if parent_device == root_pci_device {
-return 0;
-}
-let mut __v0: *mut ();
-let mut __v1: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-let mut __v2: i32;
-let mut _flags: u64 = 0;
-loop {
-let mut __v3: i32;
-let mut __dummy: u64 = 0;
-let mut __dummy2: u64 = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v3 = 1;
-_flags = arch_local_save_flags();
-if true {
-break;
-}
-}
-let mut __v5: i32;
-let mut __v6: i32;
-let mut __dummy: u64 = 0;
-let mut __dummy2: u64 = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v6 = 1;
-__v5 = arch_irqs_disabled_flags(_flags);
-__v2 = __v5;
-_res = _kmalloc_noprof(core::mem::size_of::<acpi_pci_device>() as u64, if __v2 != 0 { 2080u32 } else { 3264u32 }, unsafe { *{
-__slate_compound_7 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_7)
-} });
-alloc_tag_restore!();
-} else {
-let mut __v9: i32;
-let mut _flags: u64 = 0;
-loop {
-let mut __v10: i32;
-let mut __dummy: u64 = 0;
-let mut __dummy2: u64 = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v10 = 1;
-_flags = arch_local_save_flags();
-if true {
-break;
-}
-}
-let mut __v12: i32;
-let mut __v13: i32;
-let mut __dummy: u64 = 0;
-let mut __dummy2: u64 = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v13 = 1;
-__v12 = arch_irqs_disabled_flags(_flags);
-__v9 = __v12;
-_res = _kmalloc_noprof(core::mem::size_of::<acpi_pci_device>() as u64, if __v9 != 0 { 2080u32 } else { 3264u32 }, unsafe { *{
-__slate_compound_14 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_14)
-} });
-}
-__v1 = _res;
-__v0 = __v1;
-let list_element: *mut acpi_pci_device = __v0 as *mut acpi_pci_device;
-if list_element.is_null() {
-// Must delete the list before exit
-acpi_hw_delete_pci_list(unsafe { *(return_list_head as *mut *mut acpi_pci_device) });
-return EXCEP_ENV!(4i32);
-}
-// Put new element at the head of the list
-unsafe {
-(*list_element).next = *(return_list_head as *mut *mut acpi_pci_device);
-}
-unsafe {
-(*list_element).device = parent_device;
-}
-unsafe {
-*(return_list_head as *mut *mut acpi_pci_device) = list_element;
-}
-current_device = parent_device;
-}
-unsafe { core::mem::zeroed() }
+fn acpi_hw_build_pci_list(
+    root_pci_device: *mut (),
+    pci_region: *mut (),
+    return_list_head: &mut *mut acpi_pci_device,
+) -> u32 {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut current_device: *mut () = core::ptr::null_mut();
+    let mut parent_device: *mut () = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut list_element: *mut acpi_pci_device = core::ptr::null_mut();
+    // Ascend namespace branch until the root_pci_device is reached, building
+    // a list of device nodes. Loop will exit when either the PCI device is
+    // found, or the root of the namespace is reached.
+    *return_list_head = core::ptr::null_mut::<acpi_pci_device>();
+    current_device = pci_region;
+    loop {
+        status = unsafe {
+            acpi_get_parent(current_device, core::ptr::addr_of_mut!(parent_device))
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            // Must delete the list before exit
+            acpi_hw_delete_pci_list(*return_list_head);
+            return status;
+        }
+        // Finished when we reach the PCI root device (PNP0A03 or PNP0A08)
+        if parent_device == root_pci_device {
+            return AE_OK;
+        }
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            let mut __v2: i32;
+            let mut _flags: u64 = 0;
+            let mut __dummy: u64 = 0;
+            let mut __dummy2: u64 = 0;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            _flags = arch_local_save_flags();
+            let mut __v3: i32;
+            let mut __dummy: u64 = 0;
+            let mut __dummy2: u64 = 0;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v3 = arch_irqs_disabled_flags(_flags);
+            __v2 = __v3;
+            _res = _kmalloc_noprof(
+                core::mem::size_of::<acpi_pci_device>() as u64,
+                if __v2 != 0 {
+                    ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                } else {
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                },
+                unsafe {
+                    *{
+                        __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_4)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            let mut __v5: i32;
+            let mut _flags: u64 = 0;
+            let mut __dummy: u64 = 0;
+            let mut __dummy2: u64 = 0;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            _flags = arch_local_save_flags();
+            let mut __v6: i32;
+            let mut __dummy: u64 = 0;
+            let mut __dummy2: u64 = 0;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v6 = arch_irqs_disabled_flags(_flags);
+            __v5 = __v6;
+            _res = _kmalloc_noprof(
+                core::mem::size_of::<acpi_pci_device>() as u64,
+                if __v5 != 0 {
+                    ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                } else {
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                },
+                unsafe {
+                    *{
+                        __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_7)
+                    }
+                },
+            );
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        list_element = __v0 as *mut acpi_pci_device;
+        if ::slate_support::opaque_is_null(list_element) {
+            // Must delete the list before exit
+            acpi_hw_delete_pci_list(*return_list_head);
+            return AE_NO_MEMORY!();
+        }
+        // Put new element at the head of the list
+        unsafe {
+            (*list_element).next = *return_list_head;
+            (*list_element).device = parent_device;
+        }
+        *return_list_head = list_element;
+        current_device = parent_device;
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 // FUNCTION:    acpi_hw_process_pci_list
@@ -3392,42 +3557,67 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Walk downward through the PCI device list, getting the device
 //              info for each, via the PCI configuration space and updating
 //              the PCI ID as necessary. Deletes the list during traversal.
-fn acpi_hw_process_pci_list(pci_id: *mut acpi_pci_id, list_head: *mut acpi_pci_device) -> u32 {
-let mut status: u32 = 0;
-let mut info: *mut acpi_pci_device = unsafe { core::mem::zeroed() };
-let mut bus_number: u16 = 0;
-let mut is_bridge: u8 = true as u8;
-loop {
-if ACPI_IS_DEBUG_ENABLED!(2048u32, 16i32) {
-unsafe { acpi_debug_print(2048u32, 215u32, c"acpi_hw_process_pci_list".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"Input PciId:  Seg %4.4X Bus %4.4X Dev %4.4X Func %4.4X\n".as_ptr() as *const u8, (*pci_id).segment as i32, (*pci_id).bus as i32, (*pci_id).device as i32, (*pci_id).function as i32) };
-}
-if true {
-break;
-}
-}
-bus_number = unsafe { (*pci_id).bus };
-// Descend down the namespace tree, collecting PCI device, function,
-// and bus numbers. bus_number is only important for PCI bridges.
-// Algorithm: As we descend the tree, use the last valid PCI device,
-// function, and bus numbers that are discovered, and assign them
-// to the PCI ID for the target device.
-info = list_head;
-while !info.is_null() {
-status = acpi_hw_get_pci_device_info(pci_id, unsafe { (*info).device }, unsafe { &mut (*core::ptr::addr_of_mut!(bus_number)) }, unsafe { &mut (*core::ptr::addr_of_mut!(is_bridge)) });
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-info = unsafe { (*info).next };
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(2048u32, 16i32) {
-unsafe { acpi_debug_print(2048u32, 240u32, c"acpi_hw_process_pci_list".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"Output PciId: Seg %4.4X Bus %4.4X Dev %4.4X Func %4.4X Status %X BusNumber %X IsBridge %X\n".as_ptr() as *const u8, (*pci_id).segment as i32, (*pci_id).bus as i32, (*pci_id).device as i32, (*pci_id).function as i32, status, bus_number as i32, is_bridge as i32) };
-}
-if true {
-break;
-}
-}
-0
+fn acpi_hw_process_pci_list(
+    pci_id: *mut acpi_pci_id,
+    list_head: *mut acpi_pci_device,
+) -> u32 {
+    let mut status: u32 = AE_OK;
+    let mut info: *mut acpi_pci_device = core::ptr::null_mut();
+    let mut bus_number: u16 = 0;
+    let mut is_bridge: u8 = true as u8;
+    unsafe {
+        ACPI_DEBUG_PRINT__4!(
+            0x00000800i32 as u32,
+            0x00000010i32,
+            215i32,
+            c"acpi_hw_process_pci_list".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Input PciId:  Seg %4.4X Bus %4.4X Dev %4.4X Func %4.4X\n".as_ptr()
+                as *mut u8,
+            (*pci_id).segment as i32,
+            (*pci_id).bus as i32,
+            (*pci_id).device as i32,
+            (*pci_id).function as i32
+        );
+    }
+    bus_number = unsafe { (*pci_id).bus };
+    // Descend down the namespace tree, collecting PCI device, function,
+    // and bus numbers. bus_number is only important for PCI bridges.
+    // Algorithm: As we descend the tree, use the last valid PCI device,
+    // function, and bus numbers that are discovered, and assign them
+    // to the PCI ID for the target device.
+    info = list_head;
+    while !::slate_support::opaque_is_null(info) {
+        status = acpi_hw_get_pci_device_info(
+            pci_id,
+            unsafe { (*info).device },
+            &mut bus_number,
+            &mut is_bridge,
+        );
+        if ACPI_FAILURE!(status) != 0 {
+            return status;
+        }
+        info = unsafe { (*info).next };
+    }
+    unsafe {
+        ACPI_DEBUG_PRINT__7!(
+            0x00000800i32 as u32,
+            0x00000010i32,
+            240i32,
+            c"acpi_hw_process_pci_list".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Output PciId: Seg %4.4X Bus %4.4X Dev %4.4X Func %4.4X Status %X BusNumber %X IsBridge %X\n"
+                .as_ptr() as *mut u8,
+            (*pci_id).segment as i32,
+            (*pci_id).bus as i32,
+            (*pci_id).device as i32,
+            (*pci_id).function as i32,
+            status,
+            bus_number as i32,
+            is_bridge as i32
+        );
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_hw_delete_pci_list
@@ -3439,13 +3629,14 @@ break;
 //
 // DESCRIPTION: Free the entire PCI list.
 fn acpi_hw_delete_pci_list(list_head: *mut acpi_pci_device) {
-let mut next: *mut acpi_pci_device = unsafe { core::mem::zeroed() };
-next = list_head;
-while !next.is_null() {
-let previous: *mut acpi_pci_device = next;
-next = unsafe { (*previous).next };
-ACPI_FREE!(previous);
-}
+    let mut next: *mut acpi_pci_device = core::ptr::null_mut();
+    let mut previous: *mut acpi_pci_device = core::ptr::null_mut();
+    next = list_head;
+    while !::slate_support::opaque_is_null(next) {
+        previous = next;
+        next = unsafe { (*previous).next };
+        ACPI_FREE!(previous);
+    }
 }
 
 // FUNCTION:    acpi_hw_get_pci_device_info
@@ -3463,76 +3654,101 @@ ACPI_FREE!(previous);
 //              _ADR (contains PCI device and function numbers), and for PCI
 //              bridge devices, get the bus number from PCI configuration
 //              space.
-fn acpi_hw_get_pci_device_info(pci_id: *mut acpi_pci_id, pci_device: *mut (), bus_number: &mut u16, is_bridge: &mut u8) -> u32 {
-let mut status: u32 = 0;
-let mut object_type: u32 = 0;
-let mut return_value: u64 = 0;
-let mut pci_value: u64 = 0;
-// We only care about objects of type Device
-status = unsafe { acpi_get_type(pci_device, core::ptr::addr_of_mut!(object_type)) };
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-if object_type != 6 {
-return 0;
-}
-// We need an _ADR. Ignore device if not present
-status = unsafe { acpi_ut_evaluate_numeric_object(c"_ADR".as_ptr() as *const u8, pci_device as *mut acpi_namespace_node, core::ptr::addr_of_mut!(return_value)) };
-if ACPI_FAILURE!(status) != 0 {
-return 0;
-}
-// From _ADR, get the PCI Device and Function and
-// update the PCI ID.
-unsafe {
-(*pci_id).device = ACPI_HIWORD!(ACPI_LODWORD!(return_value));
-}
-unsafe {
-(*pci_id).function = ACPI_LOWORD!(ACPI_LODWORD!(return_value));
-}
-// If the previous device was a bridge, use the previous
-// device bus number
-if (unsafe { *(is_bridge as *mut u8) }) != 0 {
-unsafe {
-(*pci_id).bus = *(bus_number as *mut u16);
-}
-}
-// Get the bus numbers from PCI Config space:
-//
-// First, get the PCI header_type
-unsafe {
-*(is_bridge as *mut u8) = false as u8;
-}
-status = unsafe { acpi_os_read_pci_configuration(pci_id, 14u32, core::ptr::addr_of_mut!(pci_value), 8u32) };
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-// We only care about bridges (1=pci_bridge, 2=card_bus_bridge)
-pci_value &= 127;
-if pci_value != 1 && pci_value != 2 {
-return 0;
-}
-// Bridge: Get the Primary bus_number
-status = unsafe { acpi_os_read_pci_configuration(pci_id, 24u32, core::ptr::addr_of_mut!(pci_value), 8u32) };
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-unsafe {
-*(is_bridge as *mut u8) = true as u8;
-}
-unsafe {
-(*pci_id).bus = pci_value as u16;
-}
-// Bridge: Get the Secondary bus_number
-status = unsafe { acpi_os_read_pci_configuration(pci_id, 25u32, core::ptr::addr_of_mut!(pci_value), 8u32) };
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-unsafe {
-*(bus_number as *mut u16) = pci_value as u16;
-}
-0
+fn acpi_hw_get_pci_device_info(
+    pci_id: *mut acpi_pci_id,
+    pci_device: *mut (),
+    bus_number: &mut u16,
+    is_bridge: &mut u8,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut object_type: u32 = 0;
+    let mut return_value: u64 = 0;
+    let mut pci_value: u64 = 0;
+    // We only care about objects of type Device
+    status = unsafe { acpi_get_type(pci_device, core::ptr::addr_of_mut!(object_type)) };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    if object_type != (ACPI_TYPE_DEVICE as u32) {
+        return AE_OK;
+    }
+    // We need an _ADR. Ignore device if not present
+    status = unsafe {
+        acpi_ut_evaluate_numeric_object(
+            c"_ADR".as_ptr() as *const u8,
+            pci_device as *mut acpi_namespace_node,
+            core::ptr::addr_of_mut!(return_value),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return AE_OK;
+    }
+    // From _ADR, get the PCI Device and Function and
+    // update the PCI ID.
+    unsafe {
+        (*pci_id).device = ACPI_HIWORD!(ACPI_LODWORD!(return_value));
+        (*pci_id).function = ACPI_LOWORD!(ACPI_LODWORD!(return_value));
+    }
+    // If the previous device was a bridge, use the previous
+    // device bus number
+    if *is_bridge != 0 {
+        unsafe {
+            (*pci_id).bus = *bus_number;
+        }
+    }
+    // Get the bus numbers from PCI Config space:
+    //
+    // First, get the PCI header_type
+    *is_bridge = false as u8;
+    status = unsafe {
+        acpi_os_read_pci_configuration(
+            pci_id,
+            PCI_CFG_HEADER_TYPE_REG as u32,
+            core::ptr::addr_of_mut!(pci_value),
+            8u32,
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // We only care about bridges (1=pci_bridge, 2=card_bus_bridge)
+    pci_value &= PCI_HEADER_TYPE_MASK as u64;
+    if pci_value != (PCI_TYPE_BRIDGE as u64)
+        && pci_value != (PCI_TYPE_CARDBUS_BRIDGE as u64) {
+        return AE_OK;
+    }
+    // Bridge: Get the Primary bus_number
+    status = unsafe {
+        acpi_os_read_pci_configuration(
+            pci_id,
+            PCI_CFG_PRIMARY_BUS_NUMBER_REG as u32,
+            core::ptr::addr_of_mut!(pci_value),
+            8u32,
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    *is_bridge = true as u8;
+    unsafe {
+        (*pci_id).bus = pci_value as u16;
+    }
+    // Bridge: Get the Secondary bus_number
+    status = unsafe {
+        acpi_os_read_pci_configuration(
+            pci_id,
+            PCI_CFG_SECONDARY_BUS_NUMBER_REG as u32,
+            core::ptr::addr_of_mut!(pci_value),
+            8u32,
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    *bus_number = pci_value as u16;
+    AE_OK
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

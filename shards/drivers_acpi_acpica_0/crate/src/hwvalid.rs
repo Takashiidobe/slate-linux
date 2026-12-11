@@ -471,7 +471,6 @@
 //! kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 //! kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 //! and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
-//! 0xFFFF
 //! For values, see Producer/Consumer above
 //! Debug level macros that are used in the DEBUG_PRINT macros
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
@@ -1764,7 +1763,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Programmer exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1811,225 +1809,363 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ACPI_ALWAYS_ILLEGAL: i32 = 0x00i32;
+
 macro_rules! ACPI_ARRAY_LENGTH {
-() => {
-(core::mem::size_of::<[acpi_port_info; 17]>() as u64) / (core::mem::size_of::<acpi_port_info>() as u64)
-};
+    () => {
+        (core::mem::size_of::<[acpi_port_info; 17]>() as u64)
+            / (core::mem::size_of::<acpi_port_info>() as u64)
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__6 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr, $plist__12:expr, $plist__13:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11,
+            $plist__12,
+            $plist__13
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__5 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr, $plist__12:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11,
+            $plist__12
+        );
+    };
 }
 
 macro_rules! ACPI_DIV_8 {
-($a:expr) => {
-_ACPI_DIV!($a, 3i32)
-};
+    ($a:expr) => {
+        _ACPI_DIV!($a, 3i32)
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__244 {
-() => {
-unsafe { acpi_ut_trace(97u32, c"acpi_hw_validate_io_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__142 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                97u32,
+                c"acpi_hw_validate_io_request".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_HIDWORD {
-($integer64:expr) => {
-((($integer64) as u64) >> 32i32) as u32
-};
+    ($integer64:expr) => {
+        ((($integer64) as u64) >> 32i32) as u32
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
 macro_rules! ACPI_LODWORD {
-($integer64:expr) => {
-(($integer64) as u64) as u32
-};
+    ($integer64:expr) => {
+        (($integer64) as u64) as u32
+    };
 }
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__267 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(128i32 as $type, c"acpi_hw_validate_io_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__303 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(168i32 as $type, c"acpi_hw_validate_io_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__30 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    104u32,
+                    c"acpi_hw_validate_io_request".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__305 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(104i32 as $type, c"acpi_hw_validate_io_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__390 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(324i32 as $type, c"acpi_hw_validate_io_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__57 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    157u32,
+                    c"acpi_hw_validate_io_request".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__506 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(157i32 as $type, c"acpi_hw_validate_io_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__529 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(319i32 as $type, c"acpi_hw_validate_io_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__83 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    319u32,
+                    c"acpi_hw_validate_io_block".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1046 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(122i32 as $type, c"acpi_hw_validate_io_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__696 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    122u32,
+                    c"acpi_hw_validate_io_request".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__732 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    128u32,
+                    c"acpi_hw_validate_io_request".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__773 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    324u32,
+                    c"acpi_hw_validate_io_block".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__851 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    168u32,
+                    c"acpi_hw_validate_io_request".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_UINT16_MAX: u16 = !((0i32 as u16) as i32) as u16;
+
+macro_rules! AE_AML_ILLEGAL_ADDRESS {
+    () => {
+        EXCEP_AML!(0x0020i32)
+    };
+}
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_LIMIT {
+    () => {
+        EXCEP_ENV!(0x0010i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 /// Fast power-of-two math macros for non-optimized compilers
 macro_rules! _ACPI_DIV {
-($value:expr, $power_of2:expr) => {
-($value) >> $power_of2
-};
+    ($value:expr, $power_of2:expr) => {
+        ($value) >> $power_of2
+    };
 }
 
-macro_rules! return_ACPI_STATUS__278 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__305!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__284 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__303!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__245 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__773!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__566 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__529!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__600 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__506!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__398 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__30!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__626 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1046!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__907 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__390!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__459 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__732!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1043 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__267!(u32, $status);
+macro_rules! return_ACPI_STATUS__788 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__83!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__859 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__696!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__905 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__851!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1004 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__57!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2040,9 +2176,23 @@ unsafe extern "C" {
     fn acpi_os_read_port(arg0: u64, arg1: *mut u32, arg2: u32) -> u32;
     fn acpi_os_write_port(arg0: u64, arg1: u32, arg2: u32) -> u32;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
 }
 
 // Parent op
@@ -2075,14 +2225,12 @@ struct acpi_port_info {
     osi_dependency: u8,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static _acpi_module_name: [u8; 8] = [104, 119, 118, 97, 108, 105, 100, 0];
+static _acpi_module_name: [u8; 8] = *b"hwvalid\0";
 
 // Protected I/O ports. Some ports are always illegal, and some are
 // conditionally illegal. This table must remain ordered by port address.
@@ -2113,126 +2261,146 @@ static _acpi_module_name: [u8; 8] = [104, 119, 118, 97, 108, 105, 100, 0];
 //  IDMA:  ISA DMA
 //  ELCR:  PIC edge/level registers
 //  PCI:   PCI configuration space
-static acpi_protected_ports: __SlateAlign16<[acpi_port_info; 17]> = __SlateAlign16([{
-let mut __t0: acpi_port_info = unsafe { core::mem::zeroed() };
-__t0.name = b"DMA\0".as_ptr() as *mut u8;
-__t0.start = 0u16;
-__t0.end = 15u16;
-__t0.osi_dependency = 2u8;
-__t0
-}, {
-let mut __t1: acpi_port_info = unsafe { core::mem::zeroed() };
-__t1.name = b"PIC0\0".as_ptr() as *mut u8;
-__t1.start = 32u16;
-__t1.end = 33u16;
-__t1.osi_dependency = 0u8;
-__t1
-}, {
-let mut __t2: acpi_port_info = unsafe { core::mem::zeroed() };
-__t2.name = b"PIT1\0".as_ptr() as *mut u8;
-__t2.start = 64u16;
-__t2.end = 67u16;
-__t2.osi_dependency = 2u8;
-__t2
-}, {
-let mut __t3: acpi_port_info = unsafe { core::mem::zeroed() };
-__t3.name = b"PIT2\0".as_ptr() as *mut u8;
-__t3.start = 72u16;
-__t3.end = 75u16;
-__t3.osi_dependency = 2u8;
-__t3
-}, {
-let mut __t4: acpi_port_info = unsafe { core::mem::zeroed() };
-__t4.name = b"RTC\0".as_ptr() as *mut u8;
-__t4.start = 112u16;
-__t4.end = 113u16;
-__t4.osi_dependency = 2u8;
-__t4
-}, {
-let mut __t5: acpi_port_info = unsafe { core::mem::zeroed() };
-__t5.name = b"CMOS\0".as_ptr() as *mut u8;
-__t5.start = 116u16;
-__t5.end = 118u16;
-__t5.osi_dependency = 2u8;
-__t5
-}, {
-let mut __t6: acpi_port_info = unsafe { core::mem::zeroed() };
-__t6.name = b"DMA1\0".as_ptr() as *mut u8;
-__t6.start = 129u16;
-__t6.end = 131u16;
-__t6.osi_dependency = 2u8;
-__t6
-}, {
-let mut __t7: acpi_port_info = unsafe { core::mem::zeroed() };
-__t7.name = b"DMA1L\0".as_ptr() as *mut u8;
-__t7.start = 135u16;
-__t7.end = 135u16;
-__t7.osi_dependency = 2u8;
-__t7
-}, {
-let mut __t8: acpi_port_info = unsafe { core::mem::zeroed() };
-__t8.name = b"DMA2\0".as_ptr() as *mut u8;
-__t8.start = 137u16;
-__t8.end = 139u16;
-__t8.osi_dependency = 2u8;
-__t8
-}, {
-let mut __t9: acpi_port_info = unsafe { core::mem::zeroed() };
-__t9.name = b"DMA2L\0".as_ptr() as *mut u8;
-__t9.start = 143u16;
-__t9.end = 143u16;
-__t9.osi_dependency = 2u8;
-__t9
-}, {
-let mut __t10: acpi_port_info = unsafe { core::mem::zeroed() };
-__t10.name = b"ARBC\0".as_ptr() as *mut u8;
-__t10.start = 144u16;
-__t10.end = 145u16;
-__t10.osi_dependency = 2u8;
-__t10
-}, {
-let mut __t11: acpi_port_info = unsafe { core::mem::zeroed() };
-__t11.name = b"SETUP\0".as_ptr() as *mut u8;
-__t11.start = 147u16;
-__t11.end = 148u16;
-__t11.osi_dependency = 2u8;
-__t11
-}, {
-let mut __t12: acpi_port_info = unsafe { core::mem::zeroed() };
-__t12.name = b"POS\0".as_ptr() as *mut u8;
-__t12.start = 150u16;
-__t12.end = 151u16;
-__t12.osi_dependency = 2u8;
-__t12
-}, {
-let mut __t13: acpi_port_info = unsafe { core::mem::zeroed() };
-__t13.name = b"PIC1\0".as_ptr() as *mut u8;
-__t13.start = 160u16;
-__t13.end = 161u16;
-__t13.osi_dependency = 0u8;
-__t13
-}, {
-let mut __t14: acpi_port_info = unsafe { core::mem::zeroed() };
-__t14.name = b"IDMA\0".as_ptr() as *mut u8;
-__t14.start = 192u16;
-__t14.end = 223u16;
-__t14.osi_dependency = 2u8;
-__t14
-}, {
-let mut __t15: acpi_port_info = unsafe { core::mem::zeroed() };
-__t15.name = b"ELCR\0".as_ptr() as *mut u8;
-__t15.start = 1232u16;
-__t15.end = 1233u16;
-__t15.osi_dependency = 0u8;
-__t15
-}, {
-let mut __t16: acpi_port_info = unsafe { core::mem::zeroed() };
-__t16.name = b"PCI\0".as_ptr() as *mut u8;
-__t16.start = 3320u16;
-__t16.end = 3327u16;
-__t16.osi_dependency = 2u8;
-__t16
-}]);
+static acpi_protected_ports: __SlateAlign16<[acpi_port_info; 17]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t0.name = c"DMA".as_ptr() as *mut u8;
+            __t0.start = 0x0000u16;
+            __t0.end = 0x000fu16;
+            __t0.osi_dependency = 0x02u8;
+            __t0
+        },
+        {
+            let mut __t1: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t1.name = c"PIC0".as_ptr() as *mut u8;
+            __t1.start = 0x0020u16;
+            __t1.end = 0x0021u16;
+            __t1.osi_dependency = 0x00u8;
+            __t1
+        },
+        {
+            let mut __t2: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t2.name = c"PIT1".as_ptr() as *mut u8;
+            __t2.start = 0x0040u16;
+            __t2.end = 0x0043u16;
+            __t2.osi_dependency = 0x02u8;
+            __t2
+        },
+        {
+            let mut __t3: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t3.name = c"PIT2".as_ptr() as *mut u8;
+            __t3.start = 0x0048u16;
+            __t3.end = 0x004bu16;
+            __t3.osi_dependency = 0x02u8;
+            __t3
+        },
+        {
+            let mut __t4: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t4.name = c"RTC".as_ptr() as *mut u8;
+            __t4.start = 0x0070u16;
+            __t4.end = 0x0071u16;
+            __t4.osi_dependency = 0x02u8;
+            __t4
+        },
+        {
+            let mut __t5: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t5.name = c"CMOS".as_ptr() as *mut u8;
+            __t5.start = 0x0074u16;
+            __t5.end = 0x0076u16;
+            __t5.osi_dependency = 0x02u8;
+            __t5
+        },
+        {
+            let mut __t6: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t6.name = c"DMA1".as_ptr() as *mut u8;
+            __t6.start = 0x0081u16;
+            __t6.end = 0x0083u16;
+            __t6.osi_dependency = 0x02u8;
+            __t6
+        },
+        {
+            let mut __t7: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t7.name = c"DMA1L".as_ptr() as *mut u8;
+            __t7.start = 0x0087u16;
+            __t7.end = 0x0087u16;
+            __t7.osi_dependency = 0x02u8;
+            __t7
+        },
+        {
+            let mut __t8: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t8.name = c"DMA2".as_ptr() as *mut u8;
+            __t8.start = 0x0089u16;
+            __t8.end = 0x008bu16;
+            __t8.osi_dependency = 0x02u8;
+            __t8
+        },
+        {
+            let mut __t9: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t9.name = c"DMA2L".as_ptr() as *mut u8;
+            __t9.start = 0x008fu16;
+            __t9.end = 0x008fu16;
+            __t9.osi_dependency = 0x02u8;
+            __t9
+        },
+        {
+            let mut __t10: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t10.name = c"ARBC".as_ptr() as *mut u8;
+            __t10.start = 0x0090u16;
+            __t10.end = 0x0091u16;
+            __t10.osi_dependency = 0x02u8;
+            __t10
+        },
+        {
+            let mut __t11: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t11.name = c"SETUP".as_ptr() as *mut u8;
+            __t11.start = 0x0093u16;
+            __t11.end = 0x0094u16;
+            __t11.osi_dependency = 0x02u8;
+            __t11
+        },
+        {
+            let mut __t12: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t12.name = c"POS".as_ptr() as *mut u8;
+            __t12.start = 0x0096u16;
+            __t12.end = 0x0097u16;
+            __t12.osi_dependency = 0x02u8;
+            __t12
+        },
+        {
+            let mut __t13: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t13.name = c"PIC1".as_ptr() as *mut u8;
+            __t13.start = 0x00a0u16;
+            __t13.end = 0x00a1u16;
+            __t13.osi_dependency = 0x00u8;
+            __t13
+        },
+        {
+            let mut __t14: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t14.name = c"IDMA".as_ptr() as *mut u8;
+            __t14.start = 0x00c0u16;
+            __t14.end = 0x00dfu16;
+            __t14.osi_dependency = 0x02u8;
+            __t14
+        },
+        {
+            let mut __t15: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t15.name = c"ELCR".as_ptr() as *mut u8;
+            __t15.start = 0x04d0u16;
+            __t15.end = 0x04d1u16;
+            __t15.osi_dependency = 0x00u8;
+            __t15
+        },
+        {
+            let mut __t16: acpi_port_info = unsafe { core::mem::zeroed() };
+            __t16.name = c"PCI".as_ptr() as *mut u8;
+            __t16.start = 0x0cf8u16;
+            __t16.end = 0x0cffu16;
+            __t16.osi_dependency = 0x02u8;
+            __t16
+        },
+    ],
+);
 
 // FUNCTION:    acpi_hw_validate_io_request
 //
@@ -2247,69 +2415,101 @@ __t16
 //              _OSI method.
 /// Local prototypes
 fn acpi_hw_validate_io_request(address: u64, bit_width: u32) -> u32 {
-let mut i: u32 = 0;
-let mut byte_width: u32 = 0;
-let mut last_address: u64 = 0;
-let mut port_info: *const acpi_port_info = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_TRACE__244!();
-// Supported widths are 8/16/32
-if bit_width != 8 && bit_width != 16 && bit_width != 32 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 102i32, c"Bad BitWidth parameter: %8.8X".as_ptr() as *mut u8, bit_width);
-return_ACPI_STATUS__278!(EXCEP_PGM!(1i32));
-}
-port_info = unsafe { core::ptr::addr_of!(acpi_protected_ports.0) as *const acpi_port_info };
-byte_width = ACPI_DIV_8!(bit_width);
-last_address = address.wrapping_add(byte_width as u64).wrapping_sub(1);
-loop {
-if ACPI_IS_DEBUG_ENABLED!(67108864u32, 2i32) {
-unsafe { acpi_debug_print(67108864u32, 111u32, c"acpi_hw_validate_io_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32, c"Address %8.8X%8.8X LastAddress %8.8X%8.8X Length %X".as_ptr() as *const u8, ACPI_HIDWORD!(address), ACPI_LODWORD!(address), ACPI_HIDWORD!(last_address), ACPI_LODWORD!(last_address), byte_width) };
-}
-if true {
-break;
-}
-}
-// Maximum 16-bit address in I/O space
-if last_address > 65535u64 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 119i32, c"Illegal I/O port address/length above 64K: %8.8X%8.8X/0x%X".as_ptr() as *mut u8, ACPI_HIDWORD!(address), ACPI_LODWORD!(address), byte_width);
-return_ACPI_STATUS__626!(EXCEP_ENV!(16i32));
-}
-// Exit if requested address is not within the protected port table
-if address > (((unsafe { acpi_protected_ports.0[ACPI_ARRAY_LENGTH!().wrapping_sub(1) as usize].end }) as i32) as u64) {
-return_ACPI_STATUS__1043!(0u32);
-}
-// Check request against the list of protected I/O ports
-while (i as u64) < ACPI_ARRAY_LENGTH!() {
-// Check if the requested address range will write to a reserved
-// port. There are four cases to consider:
-//
-// 1) Address range is contained completely in the port address range
-// 2) Address range overlaps port range at the port range start
-// 3) Address range overlaps port range at the port range end
-// 4) Address range completely encompasses the port range
-if address <= (((unsafe { (*port_info).end }) as i32) as u64) && last_address >= (((unsafe { (*port_info).start }) as i32) as u64) {
-// Port illegality may depend on the _OSI calls made by the BIOS
-if ((unsafe { (*port_info).osi_dependency }) as i32) == 0 || ((unsafe { acpi_gbl_osi_data }) as i32) == ((unsafe { (*port_info).osi_dependency }) as i32) {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16384u32, 2i32) {
-unsafe { acpi_debug_print(16384u32, 150u32, c"acpi_hw_validate_io_request".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32, c"Denied AML access to port 0x%8.8X%8.8X/%X (%s 0x%.4X-0x%.4X)\n".as_ptr() as *const u8, ACPI_HIDWORD!(address), ACPI_LODWORD!(address), byte_width, (*port_info).name, (*port_info).start as i32, (*port_info).end as i32) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__600!(EXCEP_AML!(32i32));
-}
-}
-// Finished if address range ends before the end of this port
-if last_address <= (((unsafe { (*port_info).end }) as i32) as u64) {
-break;
-}
-i = i.wrapping_add(1);
-let __v9: *const acpi_port_info = port_info;
-port_info = __v9.wrapping_offset(1 as isize);
-}
-return_ACPI_STATUS__284!(0u32);
-unsafe { core::mem::zeroed() }
+    let mut i: u32 = 0;
+    let mut byte_width: u32 = 0;
+    let mut last_address: u64 = 0;
+    let mut port_info: *const acpi_port_info = core::ptr::null();
+    ACPI_FUNCTION_TRACE__142!();
+    // Supported widths are 8/16/32
+    if bit_width != 8 && bit_width != 16 && bit_width != 32 {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            102i32,
+            c"Bad BitWidth parameter: %8.8X".as_ptr() as *mut u8,
+            bit_width
+        );
+        return_ACPI_STATUS__398!(AE_BAD_PARAMETER!());
+    }
+    port_info = core::ptr::addr_of!(acpi_protected_ports.0) as *const acpi_port_info;
+    byte_width = ACPI_DIV_8!(bit_width);
+    last_address = address.wrapping_add(byte_width as u64).wrapping_sub(1);
+    ACPI_DEBUG_PRINT__5!(
+        0x04000000i32 as u32,
+        0x00000002i32,
+        111i32,
+        c"acpi_hw_validate_io_request".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"Address %8.8X%8.8X LastAddress %8.8X%8.8X Length %X".as_ptr() as *mut u8,
+        ACPI_HIDWORD!(address),
+        ACPI_LODWORD!(address),
+        ACPI_HIDWORD!(last_address),
+        ACPI_LODWORD!(last_address),
+        byte_width
+    );
+    // Maximum 16-bit address in I/O space
+    if last_address > ((ACPI_UINT16_MAX as i32) as u64) {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            119i32,
+            c"Illegal I/O port address/length above 64K: %8.8X%8.8X/0x%X".as_ptr()
+                as *mut u8,
+            ACPI_HIDWORD!(address),
+            ACPI_LODWORD!(address),
+            byte_width
+        );
+        return_ACPI_STATUS__859!(AE_LIMIT!());
+    }
+    // Exit if requested address is not within the protected port table
+    if address
+        > (acpi_protected_ports.0[ACPI_ARRAY_LENGTH!().wrapping_sub(1) as usize].end
+            as u64) {
+        return_ACPI_STATUS__459!(AE_OK);
+    }
+    // Check request against the list of protected I/O ports
+    i = 0;
+    while (i as u64) < ACPI_ARRAY_LENGTH!() {
+        // Check if the requested address range will write to a reserved
+        // port. There are four cases to consider:
+        //
+        // 1) Address range is contained completely in the port address range
+        // 2) Address range overlaps port range at the port range start
+        // 3) Address range overlaps port range at the port range end
+        // 4) Address range completely encompasses the port range
+        if address <= unsafe { (*port_info).end as u64 }
+            && last_address >= unsafe { (*port_info).start as u64 } {
+            // Port illegality may depend on the _OSI calls made by the BIOS
+            if (unsafe { (*port_info).osi_dependency as i32 }) == ACPI_ALWAYS_ILLEGAL
+                || unsafe {
+                    (acpi_gbl_osi_data as i32) == ((*port_info).osi_dependency as i32)
+                } {
+                unsafe {
+                    ACPI_DEBUG_PRINT__6!(
+                        0x00004000i32 as u32,
+                        0x00000002i32,
+                        150i32,
+                        c"acpi_hw_validate_io_request".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"Denied AML access to port 0x%8.8X%8.8X/%X (%s 0x%.4X-0x%.4X)\n"
+                            .as_ptr() as *mut u8,
+                        ACPI_HIDWORD!(address),
+                        ACPI_LODWORD!(address),
+                        byte_width,
+                        (*port_info).name,
+                        (*port_info).start as i32,
+                        (*port_info).end as i32
+                    );
+                }
+                return_ACPI_STATUS__1004!(AE_AML_ILLEGAL_ADDRESS!());
+            }
+        }
+        // Finished if address range ends before the end of this port
+        if last_address <= unsafe { (*port_info).end as u64 } {
+            break;
+        }
+        i = i.wrapping_add(1);
+        port_info = port_info.wrapping_offset(1 as isize);
+    }
+    return_ACPI_STATUS__905!(AE_OK);
 }
 
 // FUNCTION:    acpi_hw_read_port
@@ -2325,44 +2525,46 @@ unsafe { core::mem::zeroed() }
 //              address and the length.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_read_port(mut address: u64, value: *mut u32, width: u32) -> u32 {
-let mut status: u32 = 0;
-let mut one_byte: u32 = 0;
-// There has been a protection violation within the request. Fall
-// back to byte granularity port I/O and ignore the failing bytes.
-// This provides compatibility with other ACPI implementations.
-let mut i: u32 = 0;
-// Truncate address to 16 bits if requested
-if (unsafe { acpi_gbl_truncate_io_addresses }) != 0 {
-let __v1: u64 = address & 65535u64;
-address = __v1;
-}
-// Validate the entire request and perform the I/O
-status = acpi_hw_validate_io_request(address, width);
-if ACPI_SUCCESS!(status) {
-status = unsafe { acpi_os_read_port(address, value, width) };
-return status;
-}
-if status != EXCEP_AML!(32i32) {
-return status;
-}
-unsafe {
-*value = 0;
-}
-while i < width {
-// Validate and read one byte
-if acpi_hw_validate_io_request(address, 8u32) == 0 {
-status = unsafe { acpi_os_read_port(address, core::ptr::addr_of_mut!(one_byte), 8u32) };
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-unsafe {
-*value = *value | one_byte << i;
-}
-}
-address = address.wrapping_add(1);
-i = i.wrapping_add(8);
-}
-0
+    let mut status: u32 = 0;
+    let mut one_byte: u32 = 0;
+    let mut i: u32 = 0;
+    // Truncate address to 16 bits if requested
+    if (unsafe { acpi_gbl_truncate_io_addresses }) != 0 {
+        address &= (ACPI_UINT16_MAX as i32) as u64;
+    }
+    // Validate the entire request and perform the I/O
+    status = acpi_hw_validate_io_request(address, width);
+    if ACPI_SUCCESS!(status) {
+        status = unsafe { acpi_os_read_port(address, value, width) };
+        return status;
+    }
+    if status != AE_AML_ILLEGAL_ADDRESS!() {
+        return status;
+    }
+    // There has been a protection violation within the request. Fall
+    // back to byte granularity port I/O and ignore the failing bytes.
+    // This provides compatibility with other ACPI implementations.
+    i = 0;
+    unsafe {
+        *value = 0;
+    }
+    while i < width {
+        // Validate and read one byte
+        if acpi_hw_validate_io_request(address, 8u32) == AE_OK {
+            status = unsafe {
+                acpi_os_read_port(address, core::ptr::addr_of_mut!(one_byte), 8u32)
+            };
+            if ACPI_FAILURE!(status) != 0 {
+                return status;
+            }
+            unsafe {
+                *value |= one_byte << i;
+            }
+        }
+        address = address.wrapping_add(1);
+        i = i.wrapping_add(8);
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_hw_write_port
@@ -2378,37 +2580,37 @@ i = i.wrapping_add(8);
 //              address and the length.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_write_port(mut address: u64, value: u32, width: u32) -> u32 {
-let mut status: u32 = 0;
-// There has been a protection violation within the request. Fall
-// back to byte granularity port I/O and ignore the failing bytes.
-// This provides compatibility with other ACPI implementations.
-let mut i: u32 = 0;
-// Truncate address to 16 bits if requested
-if (unsafe { acpi_gbl_truncate_io_addresses }) != 0 {
-let __v1: u64 = address & 65535u64;
-address = __v1;
-}
-// Validate the entire request and perform the I/O
-status = acpi_hw_validate_io_request(address, width);
-if ACPI_SUCCESS!(status) {
-status = unsafe { acpi_os_write_port(address, value, width) };
-return status;
-}
-if status != EXCEP_AML!(32i32) {
-return status;
-}
-while i < width {
-// Validate and write one byte
-if acpi_hw_validate_io_request(address, 8u32) == 0 {
-status = unsafe { acpi_os_write_port(address, value >> i & 255, 8u32) };
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-}
-address = address.wrapping_add(1);
-i = i.wrapping_add(8);
-}
-0
+    let mut status: u32 = 0;
+    let mut i: u32 = 0;
+    // Truncate address to 16 bits if requested
+    if (unsafe { acpi_gbl_truncate_io_addresses }) != 0 {
+        address &= (ACPI_UINT16_MAX as i32) as u64;
+    }
+    // Validate the entire request and perform the I/O
+    status = acpi_hw_validate_io_request(address, width);
+    if ACPI_SUCCESS!(status) {
+        status = unsafe { acpi_os_write_port(address, value, width) };
+        return status;
+    }
+    if status != AE_AML_ILLEGAL_ADDRESS!() {
+        return status;
+    }
+    // There has been a protection violation within the request. Fall
+    // back to byte granularity port I/O and ignore the failing bytes.
+    // This provides compatibility with other ACPI implementations.
+    i = 0;
+    while i < width {
+        // Validate and write one byte
+        if acpi_hw_validate_io_request(address, 8u32) == AE_OK {
+            status = unsafe { acpi_os_write_port(address, value >> i & 0xff, 8u32) };
+            if ACPI_FAILURE!(status) != 0 {
+                return status;
+            }
+        }
+        address = address.wrapping_add(1);
+        i = i.wrapping_add(8);
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_hw_validate_io_block
@@ -2421,21 +2623,23 @@ i = i.wrapping_add(8);
 //
 // DESCRIPTION: Validates a block of I/O ports/registers.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_hw_validate_io_block(mut address: u64, bit_width: u32, mut count: u32) -> u32 {
-let mut status: u32 = 0;
-loop {
-let __v3: u32 = count;
-count = __v3.wrapping_sub(1);
-if __v3 == 0 {
-break;
-}
-status = acpi_hw_validate_io_request(address, bit_width);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__566!(status);
-}
-let __v1: u64 = address;
-address = __v1.wrapping_add(ACPI_DIV_8!(bit_width) as u64);
-}
-return_ACPI_STATUS__907!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_hw_validate_io_block(
+    mut address: u64,
+    bit_width: u32,
+    mut count: u32,
+) -> u32 {
+    let mut status: u32 = 0;
+    loop {
+        let __v0: u32 = count;
+        count = __v0.wrapping_sub(1);
+        if __v0 == 0 {
+            break;
+        }
+        status = acpi_hw_validate_io_request(address as u64, bit_width);
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__788!(status);
+        }
+        address = address.wrapping_add(ACPI_DIV_8!(bit_width) as u64);
+    }
+    return_ACPI_STATUS__245!(AE_OK);
 }

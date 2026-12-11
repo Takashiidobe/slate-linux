@@ -1825,22 +1825,31 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_BIOS_WARNING {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_bios_warning($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_bios_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_COMPARE_NAMESEG {
-($a:expr, $b:expr) => {
-(unsafe { *ACPI_CAST_PTR!(u32, $a) }) == unsafe { *ACPI_CAST_PTR!(u32, $b) }
-};
+    ($a:expr, $b:expr) => {
+        unsafe { *ACPI_CAST_PTR!(u32, $a) == *ACPI_CAST_PTR!(u32, $b) }
+    };
 }
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 unsafe extern "C" {
     static mut acpi_gbl_CDAT: *mut u8;
@@ -1865,7 +1874,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_table_cdat {
@@ -1876,9 +1884,8 @@ struct acpi_table_cdat {
     sequence: u32,
 }
 
-
 // This module used for application-level code only
-static _acpi_module_name: [u8; 8] = [117, 116, 99, 107, 115, 117, 109, 0];
+static _acpi_module_name: [u8; 8] = *b"utcksum\0";
 
 /// FUNCTION:    acpi_ut_verify_checksum
 ///
@@ -1893,21 +1900,47 @@ static _acpi_module_name: [u8; 8] = [117, 116, 99, 107, 115, 117, 109, 0];
 ///              not in the RSDT/XSDT, and the CDAT table is never installed
 ///              via ACPICA.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_verify_checksum(table: *mut acpi_table_header, mut length: u32) -> u32 {
-let mut checksum: u8 = 0;
-// FACS/S3PT:
-// They are the odd tables, have no standard ACPI header and no checksum
-if ACPI_COMPARE_NAMESEG!(unsafe { core::ptr::addr_of_mut!((*table).signature) as *mut u8 }, c"S3PT".as_ptr() as *mut u8) || ACPI_COMPARE_NAMESEG!(unsafe { core::ptr::addr_of_mut!((*table).signature) as *mut u8 }, c"FACS".as_ptr() as *mut u8) {
-return 0;
-}
-// Compute the checksum on the table
-length = unsafe { (*table).length };
-checksum = acpi_ut_generate_checksum(ACPI_CAST_PTR!(u8, table) as *mut (), length, unsafe { (*table).checksum });
-// Computed checksum matches table?
-if (checksum as i32) != ((unsafe { (*table).checksum }) as i32) {
-ACPI_BIOS_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 58i32, c"Incorrect checksum in table [%4.4s] - 0x%2.2X, should be 0x%2.2X".as_ptr() as *mut u8, unsafe { core::ptr::addr_of_mut!((*table).signature) as *mut u8 }, (unsafe { (*table).checksum }) as i32, ((unsafe { (*table).checksum }) as i32).wrapping_sub(checksum as i32));
-}
-0
+extern "C" fn acpi_ut_verify_checksum(
+    table: *mut acpi_table_header,
+    mut length: u32,
+) -> u32 {
+    let mut checksum: u8 = 0;
+    // FACS/S3PT:
+    // They are the odd tables, have no standard ACPI header and no checksum
+    if unsafe {
+        ACPI_COMPARE_NAMESEG!(
+            core::ptr::addr_of_mut!((*table).signature) as *mut u8,
+            c"S3PT".as_ptr() as *mut u8
+        )
+            || ACPI_COMPARE_NAMESEG!(
+                core::ptr::addr_of_mut!((*table).signature) as *mut u8,
+                c"FACS".as_ptr() as *mut u8
+            )
+    } {
+        return AE_OK;
+    }
+    // Compute the checksum on the table
+    length = unsafe { (*table).length };
+    checksum = acpi_ut_generate_checksum(
+        ACPI_CAST_PTR!(u8, table) as *mut (),
+        length,
+        unsafe { (*table).checksum },
+    );
+    // Computed checksum matches table?
+    if (checksum as i32) != unsafe { (*table).checksum as i32 } {
+        unsafe {
+            ACPI_BIOS_WARNING!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                58i32,
+                c"Incorrect checksum in table [%4.4s] - 0x%2.2X, should be 0x%2.2X"
+                    .as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!((*table).signature) as *mut u8,
+                (*table).checksum as i32,
+                ((*table).checksum as i32).wrapping_sub(checksum as i32)
+            );
+        }
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_ut_verify_cdat_checksum
@@ -1920,18 +1953,37 @@ ACPI_BIOS_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 
 // DESCRIPTION: Verifies that the CDAT table checksums to zero. Optionally
 //              returns an exception on bad checksum.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_verify_cdat_checksum(cdat_table: *mut acpi_table_cdat, length: u32) -> u32 {
-let mut checksum: u8 = 0;
-// Compute the checksum on the table
-checksum = acpi_ut_generate_checksum(ACPI_CAST_PTR!(u8, cdat_table) as *mut (), unsafe { (*cdat_table).length }, unsafe { (*cdat_table).checksum });
-// Computed checksum matches table?
-if (checksum as i32) != ((unsafe { (*cdat_table).checksum }) as i32) {
-ACPI_BIOS_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 100i32, c"Incorrect checksum in table [%4.4s] - 0x%2.2X, should be 0x%2.2X".as_ptr() as *mut u8, unsafe { acpi_gbl_CDAT }, (unsafe { (*cdat_table).checksum }) as i32, checksum as i32);
-}
-unsafe {
-(*cdat_table).checksum = checksum;
-}
-0
+extern "C" fn acpi_ut_verify_cdat_checksum(
+    cdat_table: *mut acpi_table_cdat,
+    length: u32,
+) -> u32 {
+    let mut checksum: u8 = 0;
+    // Compute the checksum on the table
+    checksum = unsafe {
+        acpi_ut_generate_checksum(
+            ACPI_CAST_PTR!(u8, cdat_table) as *mut (),
+            (*cdat_table).length,
+            (*cdat_table).checksum,
+        )
+    };
+    // Computed checksum matches table?
+    if (checksum as i32) != unsafe { (*cdat_table).checksum as i32 } {
+        unsafe {
+            ACPI_BIOS_WARNING!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                100i32,
+                c"Incorrect checksum in table [%4.4s] - 0x%2.2X, should be 0x%2.2X"
+                    .as_ptr() as *mut u8,
+                acpi_gbl_CDAT,
+                (*cdat_table).checksum as i32,
+                checksum as i32
+            );
+        }
+    }
+    unsafe {
+        (*cdat_table).checksum = checksum;
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_ut_generate_checksum
@@ -1944,15 +1996,19 @@ unsafe {
 //
 // DESCRIPTION: Computes an 8 bit checksum of the table.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_generate_checksum(table: *mut (), length: u32, original_checksum: u8) -> u8 {
-let mut checksum: u8 = 0;
-// Sum the entire table as-is
-checksum = acpi_ut_checksum(table as *mut u8, length);
-// Subtract off the existing checksum value in the table
-checksum = (checksum as i32).wrapping_sub(original_checksum as i32) as u8;
-// Compute and return the final checksum
-checksum = 0i32.wrapping_sub(checksum as i32) as u8;
-checksum
+extern "C" fn acpi_ut_generate_checksum(
+    table: *mut (),
+    length: u32,
+    original_checksum: u8,
+) -> u8 {
+    let mut checksum: u8 = 0;
+    // Sum the entire table as-is
+    checksum = acpi_ut_checksum(table as *mut u8, length);
+    // Subtract off the existing checksum value in the table
+    checksum = (checksum as i32).wrapping_sub(original_checksum as i32) as u8;
+    // Compute and return the final checksum
+    checksum = 0i32.wrapping_sub(checksum as i32) as u8;
+    checksum
 }
 
 // FUNCTION:    acpi_ut_checksum
@@ -1965,12 +2021,12 @@ checksum
 // DESCRIPTION: Calculates circular checksum of memory region.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_checksum(mut buffer: *mut u8, length: u32) -> u8 {
-let mut sum: u8 = 0;
-let end: *mut u8 = buffer.wrapping_offset(length as isize);
-while buffer < end {
-let __v0: *mut u8 = buffer;
-buffer = __v0.wrapping_offset(1 as isize);
-sum = (sum as i32).wrapping_add((unsafe { *__v0 }) as i32) as u8;
-}
-sum
+    let mut sum: u8 = 0;
+    let end: *mut u8 = buffer.wrapping_offset(length as isize);
+    while buffer < end {
+        let __v0: *mut u8 = buffer;
+        buffer = __v0.wrapping_offset(1 as isize);
+        sum = (sum as i32).wrapping_add(unsafe { *__v0 as i32 }) as u8;
+    }
+    sum
 }

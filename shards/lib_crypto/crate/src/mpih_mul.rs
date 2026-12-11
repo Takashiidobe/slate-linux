@@ -640,9 +640,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1213,7 +1210,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // Invalid argument
@@ -1584,37 +1580,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2384,150 +2350,197 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+const ENOMEM: i32 = 12i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
-/// Copy N limbs from S to D.
-macro_rules! MPN_COPY__2 {
-($d:expr, $s:expr, $n:expr) => {
-loop {
-let mut _i: i32 = 0;
-while _i < $n {
-unsafe {
-*$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
-let __v: i32 = _i;
-_i = __v.wrapping_add(1);
+
+const KARATSUBA_THRESHOLD: i32 = 16i32;
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
 }
-if true {
-break;
-}
-}
-};
-}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 /// Copy N limbs from S to D.
 macro_rules! MPN_COPY {
-($d:expr, $s:expr, $n:expr) => {
-loop {
-let mut _i: i32 = 0;
-while _i < $n {
-unsafe {
-*$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
-}
-let __v: i32 = _i;
-_i = __v.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-};
+    ($d:expr, $s:expr, $n:expr) => {
+        for _i in 0..$n {
+            unsafe {
+                *$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
+            }
+        }
+    };
 }
 
 macro_rules! MPN_MUL_N_RECURSE {
-($prodp:expr, $up:expr, $vp:expr, $size:expr, $tspace:expr) => {
-loop {
-if ($size) < 16 {
-mul_n_basecase($prodp, $up, $vp, $size);
-} else {
-mul_n($prodp, $up, $vp, $size, $tspace);
-}
-if true {
-break;
-}
-}
-};
+    ($prodp:expr, $up:expr, $vp:expr, $size:expr, $tspace:expr) => {
+        if ($size) < 16 {
+            mul_n_basecase($prodp, $up, $vp, $size);
+        } else {
+            mul_n($prodp, $up, $vp, $size, $tspace);
+        }
+    };
 }
 
 macro_rules! MPN_SQR_N_RECURSE {
-($prodp:expr, $up:expr, $size:expr, $tspace:expr) => {
-loop {
-if ($size) < 16 {
-mpih_sqr_n_basecase($prodp, $up, $size);
-} else {
-mpih_sqr_n($prodp, $up, $size, $tspace);
-}
-if true {
-break;
-}
-}
-};
+    ($prodp:expr, $up:expr, $size:expr, $tspace:expr) => {
+        if ($size) < 16 {
+            mpih_sqr_n_basecase($prodp, $up, $size);
+        } else {
+            mpih_sqr_n($prodp, $up, $size, $tspace);
+        }
+    };
 }
 
 /// Zero N limbs at D
 macro_rules! MPN_ZERO {
-($d:expr, $n:expr) => {
-loop {
-let mut _i: i32 = 0;
-while _i < $n {
-unsafe {
-*$d.wrapping_offset(_i as isize) = 0;
-}
-let __v: i32 = _i;
-_i = __v.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-};
+    ($d:expr, $n:expr) => {
+        for _i in 0..$n {
+            unsafe {
+                *$d.wrapping_offset(_i as isize) = 0;
+            }
+        }
+    };
 }
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2537,22 +2550,19 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2565,35 +2575,37 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2626,40 +2638,36 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely__2!(overflow) != 0
+    unlikely__2!(overflow) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 // check_add_overflow() - Calculate addition with overflow checking
 // @a: first addend
@@ -2681,19 +2689,18 @@ struct __SlateRecord_qspinlock_types_h_44_3 {
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2714,7 +2721,6 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct codetag {
@@ -2725,12 +2731,9 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2739,12 +2742,9 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct semaphore_waiter {
-}
-
+struct semaphore_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2753,10 +2753,33 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2766,12 +2789,9 @@ struct semaphore {
     first_waiter: *mut semaphore_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2779,145 +2799,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_392() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}", const 393 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_392() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}",
+                const 393i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -2930,7 +2963,7 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -2943,63 +2976,67 @@ struct karatsuba_ctx {
     tp_size: i32,
 }
 
+impl karatsuba_ctx {
+    const ZERO: Self = Self {
+        next: core::ptr::null_mut(),
+        tspace: core::ptr::null_mut(),
+        tspace_size: 0i32,
+        tp: core::ptr::null_mut(),
+        tp_size: 0i32,
+    };
+}
 
-fn mpihelp_add_1(mut res_ptr: *mut u64, mut s1_ptr: *mut u64, mut s1_size: i32, mut s2_limb: u64) -> u64 {
-// copy the rest
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut x: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(x) as *mut u64;
-unsafe {
-'__join_4: {
-let __slate_auto_bytes = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __v14: *mut u64 = s1_ptr;
-s1_ptr = __v14.wrapping_offset(1 as isize);
-*__slate_slot_15 = *__v14;
-s2_limb = s2_limb.wrapping_add(*__slate_slot_15);
-let __v10: *mut u64 = res_ptr;
-res_ptr = __v10.wrapping_offset(1 as isize);
-*__v10 = s2_limb;
-if s2_limb < *__slate_slot_15 {
-// sum is less than the left operand: handle carry
-loop {
-let __v3: i32 = s1_size.wrapping_sub(1);
-s1_size = __v3;
-if __v3 != 0 {
-let __v8: *mut u64 = s1_ptr;
-s1_ptr = __v8.wrapping_offset(1 as isize);
-*__slate_slot_15 = unsafe { *__v8 }.wrapping_add(1); // add carry
-let __v6: *mut u64 = res_ptr;
-res_ptr = __v6.wrapping_offset(1 as isize);
-*__v6 = *__slate_slot_15;
-// and store
-if *__slate_slot_15 != 0 {
-break '__join_4;
-}
-// not 0 (no overflow): we can stop
-} else {
-break;
-}
-}
-return 1;
-}
-}
-if res_ptr != s1_ptr {
-// not the same variable
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = 0;
-while *__slate_slot_2 < s1_size.wrapping_sub(1) {
-*res_ptr.wrapping_offset(*__slate_slot_2 as isize) = *s1_ptr.wrapping_offset(*__slate_slot_2 as isize);
-let __v1: i32 = *__slate_slot_2;
-*__slate_slot_2 = __v1.wrapping_add(1);
-}
-}
-return 0;
-}
-// return carry (size of s1 to small)
-// no carry
+fn mpihelp_add_1(
+    mut res_ptr: *mut u64,
+    mut s1_ptr: *mut u64,
+    mut s1_size: i32,
+    mut s2_limb: u64,
+) -> u64 {
+    let mut x: u64 = 0;
+    let __v0: *mut u64 = s1_ptr;
+    s1_ptr = __v0.wrapping_offset(1 as isize);
+    x = unsafe { *__v0 };
+    s2_limb = s2_limb.wrapping_add(x);
+    let __v1: *mut u64 = res_ptr;
+    res_ptr = __v1.wrapping_offset(1 as isize);
+    unsafe {
+        *__v1 = s2_limb;
+    }
+    '__slate_break_2: {
+        if s2_limb < x {
+            // sum is less than the left operand: handle carry
+            loop {
+                let __v5: i32 = s1_size.wrapping_sub(1);
+                s1_size = __v5;
+                if __v5 == 0 {
+                    break;
+                }
+                let __v3: *mut u64 = s1_ptr;
+                s1_ptr = __v3.wrapping_offset(1 as isize);
+                x = unsafe { (*__v3).wrapping_add(1) }; // add carry
+                let __v4: *mut u64 = res_ptr;
+                res_ptr = __v4.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v4 = x;
+                } // and store
+                if x != 0 {
+                    break '__slate_break_2;
+                } // not 0 (no overflow): we can stop
+            }
+            return 1; // return carry (size of s1 to small)
+        }
+    }
+    if res_ptr != s1_ptr {
+        // not the same variable
+        // copy the rest
+        for i in 0..s1_size.wrapping_sub(1) {
+            unsafe {
+                *res_ptr.wrapping_offset(i as isize) = *s1_ptr
+                    .wrapping_offset(i as isize);
+            }
+        }
+    }
+    return 0; // no carry
 }
 
 // Multiply the natural numbers u (pointed to by UP) and v (pointed to by VP),
@@ -3017,381 +3054,606 @@ return 0;
 // on this, both small and huge.  Small ones arrive here immediately.  Huge
 // ones arrive here as this is the base case for Karatsuba's recursive
 // algorithm below.
-fn mul_n_basecase(mut prodp: *mut u64, mut up: *mut u64, vp: *mut u64, size: i32) -> u64 {
-let mut cy: u64 = 0;
-let mut v_limb: u64 = 0;
-// Multiply by the first limb in V separately, as the result can be
-// stored (not added) to PROD.  We also avoid a loop for zeroing.
-v_limb = unsafe { *vp.wrapping_offset(0 as isize) };
-if v_limb <= 1 {
-if v_limb == 1 {
-MPN_COPY!(prodp, up, size);
-} else {
-MPN_ZERO!(prodp, size);
-}
-cy = 0;
-} else {
-cy = unsafe { mpihelp_mul_1(prodp, up, size, v_limb) };
-}
-unsafe {
-*prodp.wrapping_offset(size as isize) = cy;
-}
-let __v8: *mut u64 = prodp;
-prodp = __v8.wrapping_offset(1 as isize);
-// For each iteration in the outer loop, multiply one limb from
-// U with one limb from V, and add it to PROD.
-for i in 1..size {
-v_limb = unsafe { *vp.wrapping_offset(i as isize) };
-if v_limb <= 1 {
-cy = 0;
-if v_limb == 1 {
-cy = unsafe { mpihelp_add_n(prodp, prodp, up, size) };
-}
-} else {
-cy = unsafe { mpihelp_addmul_1(prodp, up, size, v_limb) };
-}
-unsafe {
-*prodp.wrapping_offset(size as isize) = cy;
-}
-let __v10: *mut u64 = prodp;
-prodp = __v10.wrapping_offset(1 as isize);
-}
-cy
+fn mul_n_basecase(mut prodp: *mut u64, up: *mut u64, vp: *mut u64, size: i32) -> u64 {
+    let mut cy: u64 = 0;
+    let mut v_limb: u64 = 0;
+    // Multiply by the first limb in V separately, as the result can be
+    // stored (not added) to PROD.  We also avoid a loop for zeroing.
+    v_limb = unsafe { *vp.wrapping_offset(0 as isize) };
+    if v_limb <= 1 {
+        if v_limb == 1 {
+            MPN_COPY!(prodp, up, size);
+        } else {
+            MPN_ZERO!(prodp, size);
+        }
+        cy = 0;
+    } else {
+        cy = unsafe { mpihelp_mul_1(prodp, up, size, v_limb) };
+    }
+    unsafe {
+        *prodp.wrapping_offset(size as isize) = cy;
+    }
+    prodp = prodp.wrapping_offset(1 as isize);
+    // For each iteration in the outer loop, multiply one limb from
+    // U with one limb from V, and add it to PROD.
+    for i in 1..size {
+        v_limb = unsafe { *vp.wrapping_offset(i as isize) };
+        if v_limb <= 1 {
+            cy = 0;
+            if v_limb == 1 {
+                cy = unsafe { mpihelp_add_n(prodp, prodp, up, size) };
+            }
+        } else {
+            cy = unsafe { mpihelp_addmul_1(prodp, up, size, v_limb) };
+        }
+        unsafe {
+            *prodp.wrapping_offset(size as isize) = cy;
+        }
+        prodp = prodp.wrapping_offset(1 as isize);
+    }
+    cy
 }
 
-fn mul_n(mut prodp: *mut u64, up: *mut u64, vp: *mut u64, size: i32, mut tspace: *mut u64) {
-if size & 1 != 0 {
-// The size is odd, and the code below doesn't handle that.
-// Multiply the least significant (size - 1) limbs with a recursive
-// call, and handle the most significant limb of S1 and S2
-// separately.
-// A slightly faster way to do this would be to make the Karatsuba
-// code below behave as if the size were even, and let it check for
-// odd size in the end.  I.e., in essence move this code to the end.
-// Doing so would save us a recursive call, and potentially make the
-// stack grow a lot less.
-let esize: i32 = size.wrapping_sub(1); // even size
-let mut cy_limb: u64 = 0;
-MPN_MUL_N_RECURSE!(prodp, up, vp, esize, tspace);
-cy_limb = unsafe { mpihelp_addmul_1(prodp.wrapping_offset(esize as isize), up, esize, *vp.wrapping_offset(esize as isize)) };
-unsafe {
-*prodp.wrapping_offset(esize.wrapping_add(esize) as isize) = cy_limb;
-}
-cy_limb = unsafe { mpihelp_addmul_1(prodp.wrapping_offset(esize as isize), vp, size, *up.wrapping_offset(esize as isize)) };
-unsafe {
-*prodp.wrapping_offset(esize.wrapping_add(size) as isize) = cy_limb;
-}
-} else {
-// Anatolij Alekseevich Karatsuba's divide-and-conquer algorithm.
-//
-// Split U in two pieces, U1 and U0, such that
-// U = U0 + U1*(B**n),
-// and V in V1 and V0, such that
-// V = V0 + V1*(B**n).
-//
-// UV is then computed recursively using the identity
-//
-//        2n   n          n                     n
-// UV = (B  + B )U V  +  B (U -U )(V -V )  +  (B + 1)U V
-//                1 1        1  0   0  1              0 0
-//
-// Where B = 2**BITS_PER_MP_LIMB.
-let hsize: i32 = size >> 1i32;
-let mut cy: u64 = 0;
-let mut negflg: i32 = 0;
-// Product H.      ________________  ________________
-//                |_____U1 x V1____||____U0 x V0_____|
-// Put result in upper part of PROD and pass low part of TSPACE
-// as new TSPACE.
-MPN_MUL_N_RECURSE!(prodp.wrapping_offset(size as isize), up.wrapping_offset(hsize as isize), vp.wrapping_offset(hsize as isize), hsize, tspace);
-// Product M.      ________________
-// |_(U1-U0)(V0-V1)_|
-if (unsafe { mpihelp_cmp(up.wrapping_offset(hsize as isize), up, hsize) }) >= 0 {
-unsafe { mpihelp_sub_n(prodp, up.wrapping_offset(hsize as isize), up, hsize) };
-negflg = 0;
-} else {
-unsafe { mpihelp_sub_n(prodp, up, up.wrapping_offset(hsize as isize), hsize) };
-negflg = 1;
-}
-if (unsafe { mpihelp_cmp(vp.wrapping_offset(hsize as isize), vp, hsize) }) >= 0 {
-unsafe { mpihelp_sub_n(prodp.wrapping_offset(hsize as isize), vp.wrapping_offset(hsize as isize), vp, hsize) };
-negflg ^= 1;
-} else {
-unsafe { mpihelp_sub_n(prodp.wrapping_offset(hsize as isize), vp, vp.wrapping_offset(hsize as isize), hsize) };
-// No change of NEGFLG.
-}
-// Read temporary operands from low part of PROD.
-// Put result in low part of TSPACE using upper part of TSPACE
-// as new TSPACE.
-MPN_MUL_N_RECURSE!(tspace, prodp, prodp.wrapping_offset(hsize as isize), hsize, tspace.wrapping_offset(size as isize));
-// Add/copy product H.
-MPN_COPY__2!(prodp.wrapping_offset(hsize as isize), prodp.wrapping_offset(size as isize), hsize);
-cy = unsafe { mpihelp_add_n(prodp.wrapping_offset(size as isize), prodp.wrapping_offset(size as isize), prodp.wrapping_offset(size as isize).wrapping_offset(hsize as isize), hsize) };
-// Add product M (if NEGFLG M is a negative number)
-if negflg != 0 {
-let __v9: u64 = unsafe { mpihelp_sub_n(prodp.wrapping_offset(hsize as isize), prodp.wrapping_offset(hsize as isize), tspace, size) };
-cy = cy.wrapping_sub(__v9);
-} else {
-let __v12: u64 = unsafe { mpihelp_add_n(prodp.wrapping_offset(hsize as isize), prodp.wrapping_offset(hsize as isize), tspace, size) };
-cy = cy.wrapping_add(__v12);
-}
-// Product L.      ________________  ________________
-//                |________________||____U0 x V0_____|
-// Read temporary operands from low part of PROD.
-// Put result in low part of TSPACE using upper part of TSPACE
-// as new TSPACE.
-MPN_MUL_N_RECURSE!(tspace, up, vp, hsize, tspace.wrapping_offset(size as isize));
-// Add/copy Product L (twice)
-let __v16: u64 = unsafe { mpihelp_add_n(prodp.wrapping_offset(hsize as isize), prodp.wrapping_offset(hsize as isize), tspace, size) };
-cy = cy.wrapping_add(__v16);
-if cy != 0 {
-mpihelp_add_1(prodp.wrapping_offset(hsize as isize).wrapping_offset(size as isize), prodp.wrapping_offset(hsize as isize).wrapping_offset(size as isize), hsize, cy);
-}
-MPN_COPY!(prodp, tspace, hsize);
-cy = unsafe { mpihelp_add_n(prodp.wrapping_offset(hsize as isize), prodp.wrapping_offset(hsize as isize), tspace.wrapping_offset(hsize as isize), hsize) };
-if cy != 0 {
-mpihelp_add_1(prodp.wrapping_offset(size as isize), prodp.wrapping_offset(size as isize), size, 1u64);
-}
-}
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn mpih_sqr_n_basecase(mut prodp: *mut u64, mut up: *mut u64, size: i32) {
-let mut cy_limb: u64 = 0;
-let mut v_limb: u64 = 0;
-// Multiply by the first limb in V separately, as the result can be
-// stored (not added) to PROD.  We also avoid a loop for zeroing.
-v_limb = unsafe { *up.wrapping_offset(0 as isize) };
-if v_limb <= 1 {
-if v_limb == 1 {
-MPN_COPY!(prodp, up, size);
-} else {
-MPN_ZERO!(prodp, size);
-}
-cy_limb = 0;
-} else {
-cy_limb = unsafe { mpihelp_mul_1(prodp, up, size, v_limb) };
-}
-unsafe {
-*prodp.wrapping_offset(size as isize) = cy_limb;
-}
-let __v8: *mut u64 = prodp;
-prodp = __v8.wrapping_offset(1 as isize);
-// For each iteration in the outer loop, multiply one limb from
-// U with one limb from V, and add it to PROD.
-for i in 1..size {
-v_limb = unsafe { *up.wrapping_offset(i as isize) };
-if v_limb <= 1 {
-cy_limb = 0;
-if v_limb == 1 {
-cy_limb = unsafe { mpihelp_add_n(prodp, prodp, up, size) };
-}
-} else {
-cy_limb = unsafe { mpihelp_addmul_1(prodp, up, size, v_limb) };
-}
-unsafe {
-*prodp.wrapping_offset(size as isize) = cy_limb;
-}
-let __v10: *mut u64 = prodp;
-prodp = __v10.wrapping_offset(1 as isize);
-}
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn mpih_sqr_n(mut prodp: *mut u64, up: *mut u64, size: i32, mut tspace: *mut u64) {
-if size & 1 != 0 {
-// The size is odd, and the code below doesn't handle that.
-// Multiply the least significant (size - 1) limbs with a recursive
-// call, and handle the most significant limb of S1 and S2
-// separately.
-// A slightly faster way to do this would be to make the Karatsuba
-// code below behave as if the size were even, and let it check for
-// odd size in the end.  I.e., in essence move this code to the end.
-// Doing so would save us a recursive call, and potentially make the
-// stack grow a lot less.
-let esize: i32 = size.wrapping_sub(1); // even size
-let mut cy_limb: u64 = 0;
-MPN_SQR_N_RECURSE!(prodp, up, esize, tspace);
-cy_limb = unsafe { mpihelp_addmul_1(prodp.wrapping_offset(esize as isize), up, esize, *up.wrapping_offset(esize as isize)) };
-unsafe {
-*prodp.wrapping_offset(esize.wrapping_add(esize) as isize) = cy_limb;
-}
-cy_limb = unsafe { mpihelp_addmul_1(prodp.wrapping_offset(esize as isize), up, size, *up.wrapping_offset(esize as isize)) };
-unsafe {
-*prodp.wrapping_offset(esize.wrapping_add(size) as isize) = cy_limb;
-}
-} else {
-let hsize: i32 = size >> 1i32;
-let mut cy: u64 = 0;
-// Product H.      ________________  ________________
-//                |_____U1 x U1____||____U0 x U0_____|
-// Put result in upper part of PROD and pass low part of TSPACE
-// as new TSPACE.
-MPN_SQR_N_RECURSE!(prodp.wrapping_offset(size as isize), up.wrapping_offset(hsize as isize), hsize, tspace);
-// Product M.      ________________
-// |_(U1-U0)(U0-U1)_|
-if (unsafe { mpihelp_cmp(up.wrapping_offset(hsize as isize), up, hsize) }) >= 0 {
-unsafe { mpihelp_sub_n(prodp, up.wrapping_offset(hsize as isize), up, hsize) };
-} else {
-unsafe { mpihelp_sub_n(prodp, up, up.wrapping_offset(hsize as isize), hsize) };
-}
-// Read temporary operands from low part of PROD.
-// Put result in low part of TSPACE using upper part of TSPACE
-// as new TSPACE.
-MPN_SQR_N_RECURSE!(tspace, prodp, hsize, tspace.wrapping_offset(size as isize));
-// Add/copy product H
-MPN_COPY__2!(prodp.wrapping_offset(hsize as isize), prodp.wrapping_offset(size as isize), hsize);
-cy = unsafe { mpihelp_add_n(prodp.wrapping_offset(size as isize), prodp.wrapping_offset(size as isize), prodp.wrapping_offset(size as isize).wrapping_offset(hsize as isize), hsize) };
-// Add product M (if NEGFLG M is a negative number).
-let __v7: u64 = unsafe { mpihelp_sub_n(prodp.wrapping_offset(hsize as isize), prodp.wrapping_offset(hsize as isize), tspace, size) };
-cy = cy.wrapping_sub(__v7);
-// Product L.      ________________  ________________
-//                |________________||____U0 x U0_____|
-// Read temporary operands from low part of PROD.
-// Put result in low part of TSPACE using upper part of TSPACE
-// as new TSPACE.
-MPN_SQR_N_RECURSE!(tspace, up, hsize, tspace.wrapping_offset(size as isize));
-// Add/copy Product L (twice).
-let __v11: u64 = unsafe { mpihelp_add_n(prodp.wrapping_offset(hsize as isize), prodp.wrapping_offset(hsize as isize), tspace, size) };
-cy = cy.wrapping_add(__v11);
-if cy != 0 {
-mpihelp_add_1(prodp.wrapping_offset(hsize as isize).wrapping_offset(size as isize), prodp.wrapping_offset(hsize as isize).wrapping_offset(size as isize), hsize, cy);
-}
-MPN_COPY!(prodp, tspace, hsize);
-cy = unsafe { mpihelp_add_n(prodp.wrapping_offset(hsize as isize), prodp.wrapping_offset(hsize as isize), tspace.wrapping_offset(hsize as isize), hsize) };
-if cy != 0 {
-mpihelp_add_1(prodp.wrapping_offset(size as isize), prodp.wrapping_offset(size as isize), size, 1u64);
-}
-}
+fn mul_n(prodp: *mut u64, up: *mut u64, vp: *mut u64, size: i32, tspace: *mut u64) {
+    if size & 1 != 0 {
+        // The size is odd, and the code below doesn't handle that.
+        // Multiply the least significant (size - 1) limbs with a recursive
+        // call, and handle the most significant limb of S1 and S2
+        // separately.
+        // A slightly faster way to do this would be to make the Karatsuba
+        // code below behave as if the size were even, and let it check for
+        // odd size in the end.  I.e., in essence move this code to the end.
+        // Doing so would save us a recursive call, and potentially make the
+        // stack grow a lot less.
+        let esize: i32 = size.wrapping_sub(1); // even size
+        let mut cy_limb: u64 = 0;
+        MPN_MUL_N_RECURSE!(prodp, up, vp, esize, tspace);
+        cy_limb = unsafe {
+            mpihelp_addmul_1(
+                prodp.wrapping_offset(esize as isize),
+                up,
+                esize,
+                *vp.wrapping_offset(esize as isize),
+            )
+        };
+        unsafe {
+            *prodp.wrapping_offset(esize.wrapping_add(esize) as isize) = cy_limb;
+        }
+        cy_limb = unsafe {
+            mpihelp_addmul_1(
+                prodp.wrapping_offset(esize as isize),
+                vp,
+                size,
+                *up.wrapping_offset(esize as isize),
+            )
+        };
+        unsafe {
+            *prodp.wrapping_offset(esize.wrapping_add(size) as isize) = cy_limb;
+        }
+    } else {
+        // Anatolij Alekseevich Karatsuba's divide-and-conquer algorithm.
+        //
+        // Split U in two pieces, U1 and U0, such that
+        // U = U0 + U1*(B**n),
+        // and V in V1 and V0, such that
+        // V = V0 + V1*(B**n).
+        //
+        // UV is then computed recursively using the identity
+        //
+        //        2n   n          n                     n
+        // UV = (B  + B )U V  +  B (U -U )(V -V )  +  (B + 1)U V
+        //                1 1        1  0   0  1              0 0
+        //
+        // Where B = 2**BITS_PER_MP_LIMB.
+        let hsize: i32 = size >> 1i32;
+        let mut cy: u64 = 0;
+        let mut negflg: i32 = 0;
+        // Product H.      ________________  ________________
+        //                |_____U1 x V1____||____U0 x V0_____|
+        // Put result in upper part of PROD and pass low part of TSPACE
+        // as new TSPACE.
+        MPN_MUL_N_RECURSE!(
+            prodp.wrapping_offset(size as isize),
+            up.wrapping_offset(hsize as isize),
+            vp.wrapping_offset(hsize as isize),
+            hsize,
+            tspace
+        );
+        // Product M.      ________________
+        // |_(U1-U0)(V0-V1)_|
+        if (unsafe { mpihelp_cmp(up.wrapping_offset(hsize as isize), up, hsize) }) >= 0 {
+            unsafe {
+                mpihelp_sub_n(prodp, up.wrapping_offset(hsize as isize), up, hsize)
+            };
+            negflg = 0;
+        } else {
+            unsafe {
+                mpihelp_sub_n(prodp, up, up.wrapping_offset(hsize as isize), hsize)
+            };
+            negflg = 1;
+        }
+        if (unsafe { mpihelp_cmp(vp.wrapping_offset(hsize as isize), vp, hsize) }) >= 0 {
+            unsafe {
+                mpihelp_sub_n(
+                    prodp.wrapping_offset(hsize as isize),
+                    vp.wrapping_offset(hsize as isize),
+                    vp,
+                    hsize,
+                )
+            };
+            negflg ^= 1;
+        } else {
+            unsafe {
+                mpihelp_sub_n(
+                    prodp.wrapping_offset(hsize as isize),
+                    vp,
+                    vp.wrapping_offset(hsize as isize),
+                    hsize,
+                )
+            };
+            // No change of NEGFLG.
+        }
+        // Read temporary operands from low part of PROD.
+        // Put result in low part of TSPACE using upper part of TSPACE
+        // as new TSPACE.
+        MPN_MUL_N_RECURSE!(
+            tspace,
+            prodp,
+            prodp.wrapping_offset(hsize as isize),
+            hsize,
+            tspace.wrapping_offset(size as isize)
+        );
+        // Add/copy product H.
+        MPN_COPY!(
+            prodp.wrapping_offset(hsize as isize),
+            prodp.wrapping_offset(size as isize),
+            hsize
+        );
+        cy = unsafe {
+            mpihelp_add_n(
+                prodp.wrapping_offset(size as isize),
+                prodp.wrapping_offset(size as isize),
+                prodp.wrapping_offset(size as isize).wrapping_offset(hsize as isize),
+                hsize,
+            )
+        };
+        // Add product M (if NEGFLG M is a negative number)
+        if negflg != 0 {
+            cy = cy
+                .wrapping_sub(
+                    unsafe {
+                        mpihelp_sub_n(
+                            prodp.wrapping_offset(hsize as isize),
+                            prodp.wrapping_offset(hsize as isize),
+                            tspace,
+                            size,
+                        )
+                    },
+                );
+        } else {
+            cy = cy
+                .wrapping_add(
+                    unsafe {
+                        mpihelp_add_n(
+                            prodp.wrapping_offset(hsize as isize),
+                            prodp.wrapping_offset(hsize as isize),
+                            tspace,
+                            size,
+                        )
+                    },
+                );
+        }
+        // Product L.      ________________  ________________
+        //                |________________||____U0 x V0_____|
+        // Read temporary operands from low part of PROD.
+        // Put result in low part of TSPACE using upper part of TSPACE
+        // as new TSPACE.
+        MPN_MUL_N_RECURSE!(tspace, up, vp, hsize, tspace.wrapping_offset(size as isize));
+        // Add/copy Product L (twice)
+        cy = cy
+            .wrapping_add(
+                unsafe {
+                    mpihelp_add_n(
+                        prodp.wrapping_offset(hsize as isize),
+                        prodp.wrapping_offset(hsize as isize),
+                        tspace,
+                        size,
+                    )
+                },
+            );
+        if cy != 0 {
+            mpihelp_add_1(
+                prodp.wrapping_offset(hsize as isize).wrapping_offset(size as isize),
+                prodp.wrapping_offset(hsize as isize).wrapping_offset(size as isize),
+                hsize,
+                cy,
+            );
+        }
+        MPN_COPY!(prodp, tspace, hsize);
+        cy = unsafe {
+            mpihelp_add_n(
+                prodp.wrapping_offset(hsize as isize),
+                prodp.wrapping_offset(hsize as isize),
+                tspace.wrapping_offset(hsize as isize),
+                hsize,
+            )
+        };
+        if cy != 0 {
+            mpihelp_add_1(
+                prodp.wrapping_offset(size as isize),
+                prodp.wrapping_offset(size as isize),
+                size,
+                1u64,
+            );
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn mpihelp_mul_karatsuba_case(mut prodp: *mut u64, mut up: *mut u64, mut usize: i32, vp: *mut u64, vsize: i32, ctx: *mut karatsuba_ctx) -> i32 {
-let mut __slate_compound_18: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_20: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut cy: u64 = 0;
-if unsafe { (*ctx).tspace }.is_null() || (unsafe { (*ctx).tspace_size }) < vsize {
-if !unsafe { (*ctx).tspace }.is_null() {
-unsafe { mpi_free_limb_space((*ctx).tspace) };
+extern "C" fn mpih_sqr_n_basecase(mut prodp: *mut u64, up: *mut u64, size: i32) {
+    let mut cy_limb: u64 = 0;
+    let mut v_limb: u64 = 0;
+    // Multiply by the first limb in V separately, as the result can be
+    // stored (not added) to PROD.  We also avoid a loop for zeroing.
+    v_limb = unsafe { *up.wrapping_offset(0 as isize) };
+    if v_limb <= 1 {
+        if v_limb == 1 {
+            MPN_COPY!(prodp, up, size);
+        } else {
+            MPN_ZERO!(prodp, size);
+        }
+        cy_limb = 0;
+    } else {
+        cy_limb = unsafe { mpihelp_mul_1(prodp, up, size, v_limb) };
+    }
+    unsafe {
+        *prodp.wrapping_offset(size as isize) = cy_limb;
+    }
+    prodp = prodp.wrapping_offset(1 as isize);
+    // For each iteration in the outer loop, multiply one limb from
+    // U with one limb from V, and add it to PROD.
+    for i in 1..size {
+        v_limb = unsafe { *up.wrapping_offset(i as isize) };
+        if v_limb <= 1 {
+            cy_limb = 0;
+            if v_limb == 1 {
+                cy_limb = unsafe { mpihelp_add_n(prodp, prodp, up, size) };
+            }
+        } else {
+            cy_limb = unsafe { mpihelp_addmul_1(prodp, up, size, v_limb) };
+        }
+        unsafe {
+            *prodp.wrapping_offset(size as isize) = cy_limb;
+        }
+        prodp = prodp.wrapping_offset(1 as isize);
+    }
 }
-unsafe {
-(*ctx).tspace = mpi_alloc_limb_space(2i32.wrapping_mul(vsize) as u32);
+
+#[unsafe(no_mangle)]
+extern "C" fn mpih_sqr_n(prodp: *mut u64, up: *mut u64, size: i32, tspace: *mut u64) {
+    if size & 1 != 0 {
+        // The size is odd, and the code below doesn't handle that.
+        // Multiply the least significant (size - 1) limbs with a recursive
+        // call, and handle the most significant limb of S1 and S2
+        // separately.
+        // A slightly faster way to do this would be to make the Karatsuba
+        // code below behave as if the size were even, and let it check for
+        // odd size in the end.  I.e., in essence move this code to the end.
+        // Doing so would save us a recursive call, and potentially make the
+        // stack grow a lot less.
+        let esize: i32 = size.wrapping_sub(1); // even size
+        let mut cy_limb: u64 = 0;
+        MPN_SQR_N_RECURSE!(prodp, up, esize, tspace);
+        cy_limb = unsafe {
+            mpihelp_addmul_1(
+                prodp.wrapping_offset(esize as isize),
+                up,
+                esize,
+                *up.wrapping_offset(esize as isize),
+            )
+        };
+        unsafe {
+            *prodp.wrapping_offset(esize.wrapping_add(esize) as isize) = cy_limb;
+        }
+        cy_limb = unsafe {
+            mpihelp_addmul_1(
+                prodp.wrapping_offset(esize as isize),
+                up,
+                size,
+                *up.wrapping_offset(esize as isize),
+            )
+        };
+        unsafe {
+            *prodp.wrapping_offset(esize.wrapping_add(size) as isize) = cy_limb;
+        }
+    } else {
+        let hsize: i32 = size >> 1i32;
+        let mut cy: u64 = 0;
+        // Product H.      ________________  ________________
+        //                |_____U1 x U1____||____U0 x U0_____|
+        // Put result in upper part of PROD and pass low part of TSPACE
+        // as new TSPACE.
+        MPN_SQR_N_RECURSE!(
+            prodp.wrapping_offset(size as isize),
+            up.wrapping_offset(hsize as isize),
+            hsize,
+            tspace
+        );
+        // Product M.      ________________
+        // |_(U1-U0)(U0-U1)_|
+        if (unsafe { mpihelp_cmp(up.wrapping_offset(hsize as isize), up, hsize) }) >= 0 {
+            unsafe {
+                mpihelp_sub_n(prodp, up.wrapping_offset(hsize as isize), up, hsize)
+            };
+        } else {
+            unsafe {
+                mpihelp_sub_n(prodp, up, up.wrapping_offset(hsize as isize), hsize)
+            };
+        }
+        // Read temporary operands from low part of PROD.
+        // Put result in low part of TSPACE using upper part of TSPACE
+        // as new TSPACE.
+        MPN_SQR_N_RECURSE!(tspace, prodp, hsize, tspace.wrapping_offset(size as isize));
+        // Add/copy product H
+        MPN_COPY!(
+            prodp.wrapping_offset(hsize as isize),
+            prodp.wrapping_offset(size as isize),
+            hsize
+        );
+        cy = unsafe {
+            mpihelp_add_n(
+                prodp.wrapping_offset(size as isize),
+                prodp.wrapping_offset(size as isize),
+                prodp.wrapping_offset(size as isize).wrapping_offset(hsize as isize),
+                hsize,
+            )
+        };
+        // Add product M (if NEGFLG M is a negative number).
+        cy = cy
+            .wrapping_sub(
+                unsafe {
+                    mpihelp_sub_n(
+                        prodp.wrapping_offset(hsize as isize),
+                        prodp.wrapping_offset(hsize as isize),
+                        tspace,
+                        size,
+                    )
+                },
+            );
+        // Product L.      ________________  ________________
+        //                |________________||____U0 x U0_____|
+        // Read temporary operands from low part of PROD.
+        // Put result in low part of TSPACE using upper part of TSPACE
+        // as new TSPACE.
+        MPN_SQR_N_RECURSE!(tspace, up, hsize, tspace.wrapping_offset(size as isize));
+        // Add/copy Product L (twice).
+        cy = cy
+            .wrapping_add(
+                unsafe {
+                    mpihelp_add_n(
+                        prodp.wrapping_offset(hsize as isize),
+                        prodp.wrapping_offset(hsize as isize),
+                        tspace,
+                        size,
+                    )
+                },
+            );
+        if cy != 0 {
+            mpihelp_add_1(
+                prodp.wrapping_offset(hsize as isize).wrapping_offset(size as isize),
+                prodp.wrapping_offset(hsize as isize).wrapping_offset(size as isize),
+                hsize,
+                cy,
+            );
+        }
+        MPN_COPY!(prodp, tspace, hsize);
+        cy = unsafe {
+            mpihelp_add_n(
+                prodp.wrapping_offset(hsize as isize),
+                prodp.wrapping_offset(hsize as isize),
+                tspace.wrapping_offset(hsize as isize),
+                hsize,
+            )
+        };
+        if cy != 0 {
+            mpihelp_add_1(
+                prodp.wrapping_offset(size as isize),
+                prodp.wrapping_offset(size as isize),
+                size,
+                1u64,
+            );
+        }
+    }
 }
-if unsafe { (*ctx).tspace }.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*ctx).tspace_size = vsize;
-}
-}
-MPN_MUL_N_RECURSE!(prodp, up, vp, vsize, unsafe { (*ctx).tspace });
-let __v1: *mut u64 = prodp;
-prodp = __v1.wrapping_offset(vsize as isize);
-let __v3: *mut u64 = up;
-up = __v3.wrapping_offset(vsize as isize);
-usize = usize.wrapping_sub(vsize);
-if usize >= vsize {
-if unsafe { (*ctx).tp }.is_null() || (unsafe { (*ctx).tp_size }) < vsize {
-if !unsafe { (*ctx).tp }.is_null() {
-unsafe { mpi_free_limb_space((*ctx).tp) };
-}
-unsafe {
-(*ctx).tp = mpi_alloc_limb_space(2i32.wrapping_mul(vsize) as u32);
-}
-if unsafe { (*ctx).tp }.is_null() {
-if !unsafe { (*ctx).tspace }.is_null() {
-unsafe { mpi_free_limb_space((*ctx).tspace) };
-}
-unsafe {
-(*ctx).tspace = core::ptr::null_mut::<u64>();
-}
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*ctx).tp_size = vsize;
-}
-}
-loop {
-MPN_MUL_N_RECURSE!(unsafe { (*ctx).tp }, up, vp, vsize, unsafe { (*ctx).tspace });
-cy = unsafe { mpihelp_add_n(prodp, prodp, (*ctx).tp, vsize) };
-mpihelp_add_1(prodp.wrapping_offset(vsize as isize), unsafe { (*ctx).tp }.wrapping_offset(vsize as isize), vsize, cy);
-let __v8: *mut u64 = prodp;
-prodp = __v8.wrapping_offset(vsize as isize);
-let __v10: *mut u64 = up;
-up = __v10.wrapping_offset(vsize as isize);
-usize = usize.wrapping_sub(vsize);
-if usize < vsize {
-break;
-}
-}
-}
-if usize != 0 {
-if usize < 16 {
-let mut tmp: u64 = 0;
-if mpihelp_mul(unsafe { (*ctx).tspace }, vp, vsize, up, usize, core::ptr::addr_of_mut!(tmp)) < 0 {
-return 12i32.wrapping_neg();
-}
-} else {
-if unsafe { (*ctx).next }.is_null() {
-let mut __v15: *mut karatsuba_ctx;
-let __obj_size: u64 = size_mul(core::mem::size_of::<karatsuba_ctx>() as u64, 1u64);
-let mut __v16: *mut ();
-let mut __v17: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_18 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_18)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_20 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_20)
-} });
-}
-__v17 = _res;
-__v16 = __v17;
-__v15 = __v16 as *mut karatsuba_ctx;
-unsafe {
-(*ctx).next = __v15;
-}
-if unsafe { (*ctx).next }.is_null() {
-return 12i32.wrapping_neg();
-}
-}
-if mpihelp_mul_karatsuba_case(unsafe { (*ctx).tspace }, vp, vsize, up, usize, unsafe { (*ctx).next }) < 0 {
-return 12i32.wrapping_neg();
-}
-}
-cy = unsafe { mpihelp_add_n(prodp, prodp, (*ctx).tspace, vsize) };
-mpihelp_add_1(prodp.wrapping_offset(vsize as isize), unsafe { (*ctx).tspace }.wrapping_offset(vsize as isize), usize, cy);
-}
-0
+
+#[unsafe(no_mangle)]
+extern "C" fn mpihelp_mul_karatsuba_case(
+    mut prodp: *mut u64,
+    mut up: *mut u64,
+    mut usize: i32,
+    vp: *mut u64,
+    vsize: i32,
+    ctx: *mut karatsuba_ctx,
+) -> i32 {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut cy: u64 = 0;
+    if ::slate_support::opaque_is_null(unsafe { (*ctx).tspace })
+        || (unsafe { (*ctx).tspace_size }) < vsize {
+        if !::slate_support::opaque_is_null(unsafe { (*ctx).tspace }) {
+            unsafe { mpi_free_limb_space((*ctx).tspace) };
+        }
+        unsafe {
+            (*ctx).tspace = mpi_alloc_limb_space(2i32.wrapping_mul(vsize) as u32);
+        }
+        if ::slate_support::opaque_is_null(unsafe { (*ctx).tspace }) {
+            return ENOMEM.wrapping_neg();
+        }
+        unsafe {
+            (*ctx).tspace_size = vsize;
+        }
+    }
+    unsafe {
+        MPN_MUL_N_RECURSE!(prodp, up, vp, vsize, (*ctx).tspace);
+    }
+    prodp = prodp.wrapping_offset(vsize as isize);
+    up = up.wrapping_offset(vsize as isize);
+    usize = usize.wrapping_sub(vsize);
+    if usize >= vsize {
+        if ::slate_support::opaque_is_null(unsafe { (*ctx).tp })
+            || (unsafe { (*ctx).tp_size }) < vsize {
+            if !::slate_support::opaque_is_null(unsafe { (*ctx).tp }) {
+                unsafe { mpi_free_limb_space((*ctx).tp) };
+            }
+            unsafe {
+                (*ctx).tp = mpi_alloc_limb_space(2i32.wrapping_mul(vsize) as u32);
+            }
+            if ::slate_support::opaque_is_null(unsafe { (*ctx).tp }) {
+                if !::slate_support::opaque_is_null(unsafe { (*ctx).tspace }) {
+                    unsafe { mpi_free_limb_space((*ctx).tspace) };
+                }
+                unsafe {
+                    (*ctx).tspace = core::ptr::null_mut::<u64>();
+                }
+                return ENOMEM.wrapping_neg();
+            }
+            unsafe {
+                (*ctx).tp_size = vsize;
+            }
+        }
+        loop {
+            unsafe {
+                MPN_MUL_N_RECURSE!((*ctx).tp, up, vp, vsize, (*ctx).tspace);
+            }
+            cy = unsafe { mpihelp_add_n(prodp, prodp, (*ctx).tp, vsize) };
+            mpihelp_add_1(
+                prodp.wrapping_offset(vsize as isize),
+                unsafe { (*ctx).tp.wrapping_offset(vsize as isize) },
+                vsize,
+                cy,
+            );
+            prodp = prodp.wrapping_offset(vsize as isize);
+            up = up.wrapping_offset(vsize as isize);
+            usize = usize.wrapping_sub(vsize);
+            if usize < vsize {
+                break;
+            }
+        }
+    }
+    if usize != 0 {
+        if usize < KARATSUBA_THRESHOLD {
+            let mut tmp: u64 = 0;
+            if mpihelp_mul(
+                unsafe { (*ctx).tspace },
+                vp,
+                vsize,
+                up,
+                usize,
+                core::ptr::addr_of_mut!(tmp),
+            ) < 0 {
+                return ENOMEM.wrapping_neg();
+            }
+        } else {
+            if ::slate_support::opaque_is_null(unsafe { (*ctx).next }) {
+                let mut __v1: *mut karatsuba_ctx;
+                let __obj_size: u64 = size_mul(
+                    core::mem::size_of::<karatsuba_ctx>() as u64,
+                    1u64,
+                );
+                let mut __v2: *mut ();
+                let mut __v3: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = _kzalloc_noprof(
+                        __obj_size,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_4)
+                            }
+                        },
+                    );
+                    alloc_tag_restore!();
+                } else {
+                    _res = _kzalloc_noprof(
+                        __obj_size,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_5)
+                            }
+                        },
+                    );
+                }
+                __v3 = _res;
+                __v2 = __v3;
+                __v1 = __v2 as *mut karatsuba_ctx;
+                unsafe {
+                    (*ctx).next = __v1;
+                }
+                if ::slate_support::opaque_is_null(unsafe { (*ctx).next }) {
+                    return ENOMEM.wrapping_neg();
+                }
+            }
+            if (unsafe {
+                mpihelp_mul_karatsuba_case(
+                    (*ctx).tspace,
+                    vp,
+                    vsize,
+                    up,
+                    usize,
+                    (*ctx).next,
+                )
+            }) < 0 {
+                return ENOMEM.wrapping_neg();
+            }
+        }
+        cy = unsafe { mpihelp_add_n(prodp, prodp, (*ctx).tspace, vsize) };
+        mpihelp_add_1(
+            prodp.wrapping_offset(vsize as isize),
+            unsafe { (*ctx).tspace.wrapping_offset(vsize as isize) },
+            usize,
+            cy,
+        );
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn mpihelp_release_karatsuba_ctx(mut ctx: *mut karatsuba_ctx) {
-let mut ctx2: *mut karatsuba_ctx = unsafe { core::mem::zeroed() };
-if !unsafe { (*ctx).tp }.is_null() {
-unsafe { mpi_free_limb_space((*ctx).tp) };
-}
-if !unsafe { (*ctx).tspace }.is_null() {
-unsafe { mpi_free_limb_space((*ctx).tspace) };
-}
-ctx = unsafe { (*ctx).next };
-while !ctx.is_null() {
-ctx2 = unsafe { (*ctx).next };
-if !unsafe { (*ctx).tp }.is_null() {
-unsafe { mpi_free_limb_space((*ctx).tp) };
-}
-if !unsafe { (*ctx).tspace }.is_null() {
-unsafe { mpi_free_limb_space((*ctx).tspace) };
-}
-unsafe { kfree(ctx as *const ()) };
-ctx = ctx2;
-}
+    let mut ctx2: *mut karatsuba_ctx = core::ptr::null_mut();
+    if !::slate_support::opaque_is_null(unsafe { (*ctx).tp }) {
+        unsafe { mpi_free_limb_space((*ctx).tp) };
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*ctx).tspace }) {
+        unsafe { mpi_free_limb_space((*ctx).tspace) };
+    }
+    ctx = unsafe { (*ctx).next };
+    while !::slate_support::opaque_is_null(ctx) {
+        ctx2 = unsafe { (*ctx).next };
+        if !::slate_support::opaque_is_null(unsafe { (*ctx).tp }) {
+            unsafe { mpi_free_limb_space((*ctx).tp) };
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*ctx).tspace }) {
+            unsafe { mpi_free_limb_space((*ctx).tspace) };
+        }
+        unsafe { kfree(ctx as *const ()) };
+        ctx = ctx2;
+    }
 }
 
 // Multiply the natural numbers u (pointed to by UP, with USIZE limbs)
@@ -3408,74 +3670,95 @@ ctx = ctx2;
 // 2. PRODP != UP and PRODP != VP, i.e. the destination
 //    must be distinct from the multiplier and the multiplicand.
 #[unsafe(no_mangle)]
-extern "C" fn mpihelp_mul(mut prodp: *mut u64, mut up: *mut u64, usize: i32, vp: *mut u64, vsize: i32, _result: *mut u64) -> i32 {
-let prod_endp: *mut u64 = prodp.wrapping_offset(usize as isize).wrapping_offset(vsize as isize).wrapping_offset(-(1 as isize));
-let mut cy: u64 = 0;
-let mut ctx: karatsuba_ctx = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(ctx) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize);
-}
-if vsize < 16 {
-let mut v_limb: u64 = 0;
-if vsize == 0 {
-unsafe {
-*_result = 0;
-}
-return 0;
-}
-// Multiply by the first limb in V separately, as the result can be
-// stored (not added) to PROD.  We also avoid a loop for zeroing.
-v_limb = unsafe { *vp.wrapping_offset(0 as isize) };
-if v_limb <= 1 {
-if v_limb == 1 {
-MPN_COPY!(prodp, up, usize);
-} else {
-MPN_ZERO!(prodp, usize);
-}
-cy = 0;
-} else {
-cy = unsafe { mpihelp_mul_1(prodp, up, usize, v_limb) };
-}
-unsafe {
-*prodp.wrapping_offset(usize as isize) = cy;
-}
-let __v8: *mut u64 = prodp;
-prodp = __v8.wrapping_offset(1 as isize);
-// For each iteration in the outer loop, multiply one limb from
-// U with one limb from V, and add it to PROD.
-for i in 1..vsize {
-v_limb = unsafe { *vp.wrapping_offset(i as isize) };
-if v_limb <= 1 {
-cy = 0;
-if v_limb == 1 {
-cy = unsafe { mpihelp_add_n(prodp, prodp, up, usize) };
-}
-} else {
-cy = unsafe { mpihelp_addmul_1(prodp, up, usize, v_limb) };
-}
-unsafe {
-*prodp.wrapping_offset(usize as isize) = cy;
-}
-let __v10: *mut u64 = prodp;
-prodp = __v10.wrapping_offset(1 as isize);
-}
-unsafe {
-*_result = cy;
-}
-return 0;
-}
-unsafe { memset(core::ptr::addr_of_mut!(ctx) as *mut (), 0i32, core::mem::size_of::<karatsuba_ctx>() as u64) };
-if mpihelp_mul_karatsuba_case(prodp, up, usize, vp, vsize, core::ptr::addr_of_mut!(ctx)) < 0 {
-return 12i32.wrapping_neg();
-}
-mpihelp_release_karatsuba_ctx(core::ptr::addr_of_mut!(ctx));
-unsafe {
-*_result = *prod_endp;
-}
-0
+extern "C" fn mpihelp_mul(
+    mut prodp: *mut u64,
+    up: *mut u64,
+    usize: i32,
+    vp: *mut u64,
+    vsize: i32,
+    _result: *mut u64,
+) -> i32 {
+    let prod_endp: *mut u64 = prodp
+        .wrapping_offset(usize as isize)
+        .wrapping_offset(vsize as isize)
+        .wrapping_offset(-(1 as isize));
+    let mut cy: u64 = 0;
+    let mut ctx: karatsuba_ctx = karatsuba_ctx::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(ctx) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize) };
+    }
+    if vsize < KARATSUBA_THRESHOLD {
+        let mut v_limb: u64 = 0;
+        if vsize == 0 {
+            unsafe {
+                *_result = 0;
+            }
+            return 0;
+        }
+        // Multiply by the first limb in V separately, as the result can be
+        // stored (not added) to PROD.  We also avoid a loop for zeroing.
+        v_limb = unsafe { *vp.wrapping_offset(0 as isize) };
+        if v_limb <= 1 {
+            if v_limb == 1 {
+                MPN_COPY!(prodp, up, usize);
+            } else {
+                MPN_ZERO!(prodp, usize);
+            }
+            cy = 0;
+        } else {
+            cy = unsafe { mpihelp_mul_1(prodp, up, usize, v_limb) };
+        }
+        unsafe {
+            *prodp.wrapping_offset(usize as isize) = cy;
+        }
+        prodp = prodp.wrapping_offset(1 as isize);
+        // For each iteration in the outer loop, multiply one limb from
+        // U with one limb from V, and add it to PROD.
+        for i in 1..vsize {
+            v_limb = unsafe { *vp.wrapping_offset(i as isize) };
+            if v_limb <= 1 {
+                cy = 0;
+                if v_limb == 1 {
+                    cy = unsafe { mpihelp_add_n(prodp, prodp, up, usize) };
+                }
+            } else {
+                cy = unsafe { mpihelp_addmul_1(prodp, up, usize, v_limb) };
+            }
+            unsafe {
+                *prodp.wrapping_offset(usize as isize) = cy;
+            }
+            prodp = prodp.wrapping_offset(1 as isize);
+        }
+        unsafe {
+            *_result = cy;
+        }
+        return 0;
+    }
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!(ctx) as *mut (),
+            0i32,
+            core::mem::size_of::<karatsuba_ctx>() as u64,
+        )
+    };
+    if mpihelp_mul_karatsuba_case(
+        prodp,
+        up,
+        usize,
+        vp,
+        vsize,
+        core::ptr::addr_of_mut!(ctx),
+    ) < 0 {
+        return ENOMEM.wrapping_neg();
+    }
+    mpihelp_release_karatsuba_ctx(core::ptr::addr_of_mut!(ctx));
+    unsafe {
+        *_result = *prod_endp;
+    }
+    0
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

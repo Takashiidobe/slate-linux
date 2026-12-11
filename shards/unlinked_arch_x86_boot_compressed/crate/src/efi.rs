@@ -1395,7 +1395,6 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // Operation is not supported
@@ -2380,31 +2379,41 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const EINVAL: i32 = 22i32;
+
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
-macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+macro_rules! IS_ENABLED {
+    () => {
+        __or!()
+    };
 }
 
+const SETUP_EFI: i32 = 4i32;
+
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! debug_putstr {
-($__x:expr) => {
-unsafe { __putstr(($__x) as *const i8) };
-};
+    ($__x:expr) => {
+        unsafe { __putstr(($__x) as *const i8) };
+    };
 }
 
 unsafe extern "C" {
@@ -2459,7 +2468,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -2477,10 +2485,15 @@ struct screen_info {
 // Frame buffer base is 64-bit
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
 
+impl __SlateRecord_uuid_h_15 {
+    const ZERO: Self = Self {
+        b: [0u8; 16],
+    };
+}
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -2493,7 +2506,6 @@ struct setup_data {
     data: [u8; 0],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -2501,7 +2513,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2512,7 +2523,6 @@ struct efi_setup_data {
     smbios: u64,
     reserved: [u64; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2527,7 +2537,6 @@ struct apm_bios_info {
     cseg_16_len: u16,
     dseg_len: u16,
 }
-
 
 // max number of signatures to store
 #[repr(C, packed)]
@@ -2553,7 +2562,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct edd_info {
@@ -2566,7 +2574,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_edd_h_87 {
@@ -2578,7 +2585,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -2586,7 +2592,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2598,13 +2603,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2612,20 +2615,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2642,7 +2642,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -2652,7 +2651,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2665,7 +2663,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -2675,14 +2672,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2691,14 +2686,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2707,7 +2700,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -2715,7 +2707,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2727,14 +2718,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2745,13 +2734,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2797,14 +2784,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2814,7 +2799,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2828,7 +2812,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -2872,10 +2855,9 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_33 {
+struct __SlateRecord_efi_h_27 {
     signature: u64,
     revision: u32,
     headersize: u32,
@@ -2883,27 +2865,24 @@ struct __SlateRecord_efi_h_33 {
     reserved: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_59 {
-    guid: __SlateRecord_uuid_h_17,
+struct __SlateRecord_efi_h_56 {
+    guid: __SlateRecord_uuid_h_15,
     table: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_64 {
-    guid: __SlateRecord_uuid_h_17,
+struct __SlateRecord_efi_h_61 {
+    guid: __SlateRecord_uuid_h_15,
     table: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_82 {
-    hdr: __SlateRecord_efi_h_33,
+struct __SlateRecord_efi_h_66 {
+    hdr: __SlateRecord_efi_h_27,
     fw_vendor: u64,
     fw_revision: u32,
     __pad1: u32,
@@ -2920,11 +2899,10 @@ struct __SlateRecord_efi_h_82 {
     tables: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_98 {
-    hdr: __SlateRecord_efi_h_33,
+struct __SlateRecord_efi_h_84 {
+    hdr: __SlateRecord_efi_h_27,
     fw_vendor: u32,
     fw_revision: u32,
     con_in_handle: u32,
@@ -2939,15 +2917,28 @@ struct __SlateRecord_efi_h_98 {
     tables: u32,
 }
 
+const EFI_TYPE_64: u32 = 0;
+
+const EFI_TYPE_32: u32 = 1;
+
+const EFI_TYPE_NONE: u32 = 2;
 
 #[repr(C, align(4))]
 struct __SlateAlign4<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign4<T> {
-}
+unsafe impl<T> Sync for __SlateAlign4<T> {}
 
-fn efi_guidcmp(mut left: __SlateRecord_uuid_h_17, mut right: __SlateRecord_uuid_h_17) -> i32 {
-unsafe { memcmp(core::ptr::addr_of_mut!(left) as *const (), core::ptr::addr_of_mut!(right) as *const (), 16u64) }
+fn efi_guidcmp(
+    mut left: __SlateRecord_uuid_h_15,
+    mut right: __SlateRecord_uuid_h_15,
+) -> i32 {
+    unsafe {
+        memcmp(
+            core::ptr::addr_of_mut!(left) as *const (),
+            core::ptr::addr_of_mut!(right) as *const (),
+            16u64,
+        )
+    }
 }
 
 /// efi_get_type - Given a pointer to boot_params, determine the type of EFI environment.
@@ -2957,21 +2948,22 @@ unsafe { memcmp(core::ptr::addr_of_mut!(left) as *const (), core::ptr::addr_of_m
 /// Return: EFI_TYPE_{32,64} for valid EFI environments, EFI_TYPE_NONE otherwise.
 #[unsafe(no_mangle)]
 extern "C" fn efi_get_type(bp: *mut boot_params) -> u32 {
-let mut ei: *mut efi_info = unsafe { core::mem::zeroed() };
-let mut et: u32 = 0;
-ei = unsafe { core::ptr::addr_of_mut!((*bp).efi_info) };
-let sig: *const i8 = ((unsafe { core::ptr::addr_of_mut!((*ei).efi_loader_signature) }) as *mut i8) as *const i8;
-if (unsafe { strncmp(sig, c"EL64".as_ptr(), 4u64) }) == 0 {
-et = 0;
-} else {
-if (unsafe { strncmp(sig, c"EL32".as_ptr(), 4u64) }) == 0 {
-et = 1;
-} else {
-debug_putstr!(c"No EFI environment detected.\n".as_ptr() as *mut i8);
-et = 2;
-}
-}
-et
+    let mut et: u32 = 0;
+    let ei: *mut efi_info = unsafe { core::ptr::addr_of_mut!((*bp).efi_info) };
+    let sig: *const i8 = unsafe {
+        (core::ptr::addr_of_mut!((*ei).efi_loader_signature) as *mut i8) as *const i8
+    };
+    if (unsafe { strncmp(sig, c"EL64".as_ptr(), 4u64) }) == 0 {
+        et = EFI_TYPE_64;
+    } else {
+        if (unsafe { strncmp(sig, c"EL32".as_ptr(), 4u64) }) == 0 {
+            et = EFI_TYPE_32;
+        } else {
+            debug_putstr!(c"No EFI environment detected.\n".as_ptr() as *mut i8);
+            et = EFI_TYPE_NONE;
+        }
+    }
+    et
 }
 
 /// efi_get_system_table - Given a pointer to boot_params, retrieve the physical address
@@ -2982,15 +2974,16 @@ et
 /// Return: EFI system table address on success. On error, return 0.
 #[unsafe(no_mangle)]
 extern "C" fn efi_get_system_table(bp: *mut boot_params) -> u64 {
-let mut sys_tbl_pa: u64 = 0;
-// Get systab from boot params.
-let ei: *mut efi_info = unsafe { core::ptr::addr_of_mut!((*bp).efi_info) };
-sys_tbl_pa = ((unsafe { (*ei).efi_systab }) as u64) | ((unsafe { (*ei).efi_systab_hi }) as u64) << 32i32;
-if sys_tbl_pa == 0 {
-debug_putstr!(c"EFI system table not found.".as_ptr() as *mut i8);
-return 0;
-}
-sys_tbl_pa
+    let et: u32 = 0;
+    // Get systab from boot params.
+    let ei: *mut efi_info = unsafe { core::ptr::addr_of_mut!((*bp).efi_info) };
+    let sys_tbl_pa: u64 = (unsafe { (*ei).efi_systab as u64 })
+        | (unsafe { (*ei).efi_systab_hi as u64 }) << 32i32;
+    if sys_tbl_pa == 0 {
+        debug_putstr!(c"EFI system table not found.".as_ptr() as *mut i8);
+        return 0;
+    }
+    sys_tbl_pa
 }
 
 /// EFI config table address changes to virtual address after boot, which may
@@ -2998,24 +2991,28 @@ sys_tbl_pa
 /// the initial physical address via a struct setup_data entry, which is
 /// checked for here, along with some sanity checks.
 fn get_kexec_setup_data(bp: *mut boot_params, et: u32) -> *mut efi_setup_data {
-let mut esd: *mut efi_setup_data = core::ptr::null_mut::<efi_setup_data>();
-let mut pa_data: u64 = unsafe { (*bp).hdr.setup_data };
-while pa_data != 0 {
-let data: *mut setup_data = pa_data as *mut setup_data;
-if (unsafe { (*data).r#type }) == 4 {
-esd = pa_data.wrapping_add(16) as *mut efi_setup_data;
-break;
-}
-pa_data = unsafe { (*data).next };
-}
-// Original ACPI code falls back to attempting normal EFI boot in these
-// cases, so maintain existing behavior by indicating non-kexec
-// environment to the caller, but print them for debugging.
-if !esd.is_null() && (unsafe { (*esd).tables }) == 0 {
-debug_putstr!(c"kexec EFI environment missing valid configuration table.\n".as_ptr() as *mut i8);
-return core::ptr::null_mut::<efi_setup_data>();
-}
-esd
+    let mut esd: *mut efi_setup_data = core::ptr::null_mut::<efi_setup_data>();
+    let mut pa_data: u64 = unsafe { (*bp).hdr.setup_data };
+    while pa_data != 0 {
+        let data: *mut setup_data = pa_data as *mut setup_data;
+        if (unsafe { (*data).r#type }) == (SETUP_EFI as u32) {
+            esd = pa_data.wrapping_add(16) as *mut efi_setup_data;
+            break;
+        }
+        pa_data = unsafe { (*data).next };
+    }
+    // Original ACPI code falls back to attempting normal EFI boot in these
+    // cases, so maintain existing behavior by indicating non-kexec
+    // environment to the caller, but print them for debugging.
+    if !esd.is_null() && (unsafe { (*esd).tables }) == 0 {
+        debug_putstr!(
+            c"kexec EFI environment missing valid configuration table.\n".as_ptr()
+                as *mut i8
+        );
+        return core::ptr::null_mut::<efi_setup_data>();
+    }
+    return esd;
+    core::ptr::null_mut::<efi_setup_data>()
 }
 
 /// efi_get_conf_table - Given a pointer to boot_params, locate and return the physical
@@ -3027,71 +3024,77 @@ esd
 ///
 /// Return: 0 on success. On error, return params are left unchanged.
 #[unsafe(no_mangle)]
-extern "C" fn efi_get_conf_table(bp: *mut boot_params, cfg_tbl_pa: *mut u64, cfg_tbl_len: *mut u32) -> i32 {
-let mut sys_tbl_pa: u64 = 0;
-let mut et: u32 = 0;
-if cfg_tbl_pa.is_null() || cfg_tbl_len.is_null() {
-return -22;
-}
-sys_tbl_pa = efi_get_system_table(bp);
-if sys_tbl_pa == 0 {
-return -22;
-}
-// Handle EFI bitness properly
-et = efi_get_type(bp);
-if (et as u32) == 0 {
-let stbl: *mut __SlateRecord_efi_h_82 = sys_tbl_pa as *mut __SlateRecord_efi_h_82;
-// kexec provides an alternative EFI conf table, check for it.
-let esd: *mut efi_setup_data = get_kexec_setup_data(bp, et);
-unsafe {
-*cfg_tbl_pa = if !esd.is_null() { (*esd).tables } else { (*stbl).tables };
-}
-unsafe {
-*cfg_tbl_len = (*stbl).nr_tables;
-}
-} else {
-if (et as u32) == 1 {
-unsafe {
-*cfg_tbl_pa = (*(sys_tbl_pa as *mut __SlateRecord_efi_h_98)).tables as u64;
-}
-unsafe {
-*cfg_tbl_len = (*(sys_tbl_pa as *mut __SlateRecord_efi_h_98)).nr_tables;
-}
-} else {
-return -22;
-}
-}
-0
+extern "C" fn efi_get_conf_table(
+    bp: *mut boot_params,
+    cfg_tbl_pa: *mut u64,
+    cfg_tbl_len: *mut u32,
+) -> i32 {
+    let ret: i32 = 0;
+    if cfg_tbl_pa.is_null() || cfg_tbl_len.is_null() {
+        return -EINVAL;
+    }
+    let sys_tbl_pa: u64 = efi_get_system_table(bp);
+    if sys_tbl_pa == 0 {
+        return -EINVAL;
+    }
+    // Handle EFI bitness properly
+    let et: u32 = efi_get_type(bp);
+    if et == EFI_TYPE_64 {
+        let stbl: *mut __SlateRecord_efi_h_66 = sys_tbl_pa
+            as *mut __SlateRecord_efi_h_66;
+        // kexec provides an alternative EFI conf table, check for it.
+        let esd: *mut efi_setup_data = get_kexec_setup_data(bp, et);
+        unsafe {
+            *cfg_tbl_pa = if !esd.is_null() { (*esd).tables } else { (*stbl).tables };
+            *cfg_tbl_len = (*stbl).nr_tables;
+        }
+    } else {
+        if et == EFI_TYPE_32 {
+            let stbl: *mut __SlateRecord_efi_h_84 = sys_tbl_pa
+                as *mut __SlateRecord_efi_h_84;
+            unsafe {
+                *cfg_tbl_pa = (*stbl).tables as u64;
+                *cfg_tbl_len = (*stbl).nr_tables;
+            }
+        } else {
+            return -EINVAL;
+        }
+    }
+    0
 }
 
 /// Get vendor table address/guid from EFI config table at the given index
-fn get_vendor_table(cfg_tbl: *mut (), idx: u32, vendor_tbl_pa: &mut u64, vendor_tbl_guid: &mut __SlateRecord_uuid_h_17, et: u32) -> i32 {
-if (et as u32) == 0 {
-let tbl_entry: *mut __SlateRecord_efi_h_59 = unsafe { (cfg_tbl as *mut __SlateRecord_efi_h_59).add(idx as usize) };
-if IS_ENABLED__2!() == 0 && (unsafe { (*tbl_entry).table }) >> 32i32 != 0 {
-debug_putstr!(c"Error: EFI config table entry located above 4GB.\n".as_ptr() as *mut i8);
-return -22;
-}
-unsafe {
-*(vendor_tbl_pa as *mut u64) = (*tbl_entry).table;
-}
-unsafe {
-*(vendor_tbl_guid as *mut __SlateRecord_uuid_h_17) = (*tbl_entry).guid;
-}
-} else {
-if (et as u32) == 1 {
-let tbl_entry: *mut __SlateRecord_efi_h_64 = unsafe { (cfg_tbl as *mut __SlateRecord_efi_h_64).add(idx as usize) };
-unsafe {
-*(vendor_tbl_pa as *mut u64) = (*tbl_entry).table as u64;
-}
-unsafe {
-*(vendor_tbl_guid as *mut __SlateRecord_uuid_h_17) = (*tbl_entry).guid;
-}
-} else {
-return -22;
-}
-}
-0
+fn get_vendor_table(
+    cfg_tbl: *mut (),
+    idx: u32,
+    vendor_tbl_pa: &mut u64,
+    vendor_tbl_guid: &mut __SlateRecord_uuid_h_15,
+    et: u32,
+) -> i32 {
+    if et == EFI_TYPE_64 {
+        let tbl_entry: *mut __SlateRecord_efi_h_56 = unsafe {
+            (cfg_tbl as *mut __SlateRecord_efi_h_56).add(idx as usize)
+        };
+        if IS_ENABLED!() == 0 && (unsafe { (*tbl_entry).table }) >> 32i32 != 0 {
+            debug_putstr!(
+                c"Error: EFI config table entry located above 4GB.\n".as_ptr() as *mut i8
+            );
+            return -EINVAL;
+        }
+        *vendor_tbl_pa = unsafe { (*tbl_entry).table };
+        *vendor_tbl_guid = unsafe { (*tbl_entry).guid };
+    } else {
+        if et == EFI_TYPE_32 {
+            let tbl_entry: *mut __SlateRecord_efi_h_61 = unsafe {
+                (cfg_tbl as *mut __SlateRecord_efi_h_61).add(idx as usize)
+            };
+            *vendor_tbl_pa = unsafe { (*tbl_entry).table as u64 };
+            *vendor_tbl_guid = unsafe { (*tbl_entry).guid };
+        } else {
+            return -EINVAL;
+        }
+    }
+    0
 }
 
 /// efi_find_vendor_table - Given EFI config table, search it for the physical
@@ -3104,21 +3107,34 @@ return -22;
 ///
 /// Return: vendor table address on success. On error, return 0.
 #[unsafe(no_mangle)]
-extern "C" fn efi_find_vendor_table(bp: *mut boot_params, cfg_tbl_pa: u64, cfg_tbl_len: u32, guid: __SlateRecord_uuid_h_17) -> u64 {
-let et: u32 = efi_get_type(bp);
-if (et as u32) == 2 {
-return 0;
-}
-for i in 0..cfg_tbl_len {
-let mut vendor_tbl_pa: u64 = 0;
-let mut vendor_tbl_guid: __SlateAlign4<__SlateRecord_uuid_h_17> = __SlateAlign4(unsafe { core::mem::zeroed() });
-let ret: i32 = get_vendor_table(cfg_tbl_pa as *mut (), i, unsafe { &mut (*core::ptr::addr_of_mut!(vendor_tbl_pa)) }, unsafe { &mut (*core::ptr::addr_of_mut!(vendor_tbl_guid.0)) }, et);
-if ret != 0 {
-return 0;
-}
-if efi_guidcmp(guid, vendor_tbl_guid.0) == 0 {
-return vendor_tbl_pa;
-}
-}
-0
+extern "C" fn efi_find_vendor_table(
+    bp: *mut boot_params,
+    cfg_tbl_pa: u64,
+    cfg_tbl_len: u32,
+    guid: __SlateRecord_uuid_h_15,
+) -> u64 {
+    let et: u32 = efi_get_type(bp);
+    if et == EFI_TYPE_NONE {
+        return 0;
+    }
+    for i in 0..cfg_tbl_len {
+        let mut vendor_tbl_pa: u64 = 0;
+        let mut vendor_tbl_guid: __SlateAlign4<__SlateRecord_uuid_h_15> = __SlateAlign4(
+            __SlateRecord_uuid_h_15::ZERO,
+        );
+        let ret: i32 = get_vendor_table(
+            cfg_tbl_pa as *mut (),
+            i,
+            &mut vendor_tbl_pa,
+            &mut vendor_tbl_guid.0,
+            et,
+        );
+        if ret != 0 {
+            return 0;
+        }
+        if efi_guidcmp(guid, vendor_tbl_guid.0) == 0 {
+            return vendor_tbl_pa;
+        }
+    }
+    0
 }

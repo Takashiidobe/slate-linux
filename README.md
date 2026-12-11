@@ -12,8 +12,9 @@ x86_64 `defconfig`, built with clang:
   links with 0 build errors, 0 link errors and 0 objtool warnings.
 - The kernel boots under QEMU to a busybox shell, with the same boot log as the
   native build.
-- 10 kselftest collections (31 tests, 205 subtests) give the same results as the
-  native kernel.
+- 35 kselftest collections (221 tests, 901 subtests) give the same results as
+  the native kernel, apart from two tests that are
+  [flaky on both kernels](#flaky-kselftests).
 
 ## Boot the prebuilt kernel
 
@@ -115,3 +116,17 @@ Boot:
 The shell prints `slate-translated kernel: Linux ...`. Quit with `Ctrl-A X` or
 `poweroff`. Arguments after `--` go to QEMU (`./run-qemu.py -- -s -S` waits for
 gdb on port 1234).
+
+## Flaky kselftests
+
+Two kselftests can fail on either kernel. They fail more often when the host is
+busy, so a failure on the translated kernel alone is not a translation bug.
+
+- `pidfd/pidfd_autoreap_test` (`autoreap_basic`, `autoreap_signaled`,
+  `autoreap_multithreaded`) fails with
+  `Expected 0 != info.mask & PIDFD_INFO_EXIT`. This is a race in Linux 7.3. When
+  an autoreaped child exits, `poll()` on its pidfd reports the exit before
+  `pidfs_exit()` records the exit status. If the test calls `PIDFD_GET_INFO`
+  inside that gap, the reply has no `PIDFD_INFO_EXIT`.
+- `mm/ksft_pagemap.sh` can exit with status 141 (SIGPIPE) in the test initramfs,
+  so a run that would skip it reports a failure.

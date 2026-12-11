@@ -340,6 +340,13 @@
 //!
 //! Return: dividend / divisor rounded up
 //! Parameters used to convert the timespec values:
+//! This is the default CPU features testing macro to use in code.
+//!
+//! It is for detection of features which need kernel infrastructure to be
+//! used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
+//! if you want true runtime testing of CPU features, like in hypervisor code
+//! where you are supporting a possible guest feature where host support for it
+//! is not relevant.
 //! rescheduling necessary
 //! If !LOCKDEP, the value is meaningless
 //! Shortcut for the queued_spin_lock_slowpath() function that allows
@@ -378,7 +385,6 @@
 //! various methods are defined as nops in the case they are not
 //! required.
 //! MXCSR will be initialized
-//! fixmap starts downwards from the 507th entry in level2_fixmap_pgt
 //! These constants are defined in the MSan LLVM instrumentation pass.
 //! get_task_state():
 //! Dependency order vs. p above.
@@ -1507,66 +1513,136 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const BITS_PER_LONG: i32 = 64i32;
+
+const FIXMAP_PMD_NUM: i32 = 2i32;
+
+const FIXMAP_PMD_TOP: i32 = 507i32;
+
+const MAX_PTRS_PER_P4D: i32 = 512i32;
+
+const P4D_SHIFT: i32 = 39i32;
+
+macro_rules! PMD_MASK {
+    () => {
+        !(_AC!() << 21i32).wrapping_sub(1)
+    };
+}
+
+const PMD_SHIFT: i32 = 21i32;
+
+macro_rules! PMD_SIZE {
+    () => {
+        _AC!() << 21i32
+    };
+}
+
+const PTRS_PER_PGD: i32 = 512i32;
+
+const PTRS_PER_PMD: i32 = 512i32;
+
+const PTRS_PER_PUD: i32 = 512i32;
+
+const PUD_SHIFT: i32 = 30i32;
+
+macro_rules! X86_CR4_LA57 {
+    () => {
+        _BITUL!(12i32)
+    };
+}
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-18446744071562067968u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AT {
-($T:ty, $X:expr) => {
-($X) as $T
-};
+    ($T:ty, $X:expr) => {
+        ($X) as $T
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
+}
+
+/// Page tables needs to have Write=1 in order for any lower PTEs to be
+/// writable. This includes shadow stack memory (Write=0, Dirty=1)
+macro_rules! _KERNPG_TABLE_NOENC {
+    () => {
+        _AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | 0 | _AT!(u64, 1i32) << 5i32
+            | 0 | _AT!(u64, 1i32) << 6i32 | 0 | 0
+    };
+}
+
+macro_rules! _PAGE_GLOBAL {
+    () => {
+        _AT!(u64, 1i32) << 8i32
+    };
+}
+
+macro_rules! _PAGE_PRESENT {
+    () => {
+        _AT!(u64, 1i32) << 0i32
+    };
+}
+
+macro_rules! _PAGE_TABLE {
+    () => {
+        _AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | _AT!(u64, 1i32) << 2i32
+            | _AT!(u64, 1i32) << 5i32 | 0 | _AT!(u64, 1i32) << 6i32 | 0 | 0
+            | _AT!(u64, 0u64)
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! _static_cpu_has {
-($bit:expr) => {
-__static_cpu_has__const3(($bit) as u16) as i32
-};
+macro_rules! __AC {
+    () => {
+        0xffffffff80000000u64
+    };
 }
 
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled {
-($bit:expr) => {
-_static_cpu_has!($bit)
-};
+macro_rules! __AC__2 {
+    () => {
+        1u64
+    };
+}
+
+macro_rules! __PAGE_KERNEL_LARGE_EXEC {
+    () => {
+        _AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | 0 | _AT!(u64, 1i32) << 5i32
+            | 0 | _AT!(u64, 1i32) << 6i32 | _AT!(u64, 1i32) << 7i32
+            | _AT!(u64, 1i32) << 8i32
+    };
+}
+
+macro_rules! __START_KERNEL_map {
+    () => {
+        _AC__2!()
+    };
 }
 
 /// Must be a compile-time constant, so implement it as a macro
 macro_rules! pgd_index {
-($a:expr) => {
-($a) >> unsafe { pgdir_shift } & 511u64
-};
-}
-
-macro_rules! pgtable_l5_enabled {
-() => {
-cpu_feature_enabled!(528i32)
-};
+    ($a:expr) => {
+        ($a) >> unsafe { pgdir_shift } & (512i32.wrapping_sub(1i32) as u64)
+    };
 }
 
 unsafe extern "C" {
@@ -1600,108 +1676,144 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn rip_rel_ptr__const1(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym early_dynamic_pgts, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-}
-p
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym early_dynamic_pgts,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
 
 #[inline(always)]
 fn rip_rel_ptr__const2(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym _text, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-}
-p
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym _text,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
 
 #[inline(always)]
 fn rip_rel_ptr__const4(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym _end, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-}
-p
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym _end,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
 
 #[inline(always)]
 fn rip_rel_ptr__const5(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym early_top_pgt, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-}
-p
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym early_top_pgt,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
 
 #[inline(always)]
 fn rip_rel_ptr__const6(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym level4_kernel_pgt, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-}
-p
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym level4_kernel_pgt,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
 
 #[inline(always)]
 fn rip_rel_ptr__const7(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym level2_kernel_pgt, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-}
-p
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym level2_kernel_pgt,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
 
 #[inline(always)]
 fn rip_rel_ptr__const8(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym __start_bss_decrypted, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-}
-p
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym __start_bss_decrypted,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
 
 #[inline(always)]
 fn rip_rel_ptr__const9(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym __end_bss_decrypted, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-}
-p
-}
-
-#[inline(always)]
-fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym __end_bss_decrypted,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn constant_test_bit(nr: i64, addr: &[u64]) -> bool {
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.as_ptr().wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+fn variable_test_bit(nr: i64, addr: &u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) (addr as *const u64) as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
+}
+
+#[inline(always)]
+fn arch_test_bit(nr: u64, addr: &[u64]) -> bool {
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, &addr[0usize]) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -1712,8 +1824,7 @@ __v0 != 0
 // @word: The word to search
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
-fn sme_encrypt_kernel(bp: *mut boot_params) {
-}
+fn sme_encrypt_kernel(bp: *mut boot_params) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1723,13 +1834,11 @@ union __SlateRecord_processor_h_111 {
     __slate_anon_2: __SlateRecord_processor_h_119,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_processor_h_113 {
     __slate_bits_0: __slate_bits::__SlateBits38U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1737,14 +1846,12 @@ struct __SlateRecord_processor_h_119 {
     __slate_bits_0: __slate_bits::__SlateBits39U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_136 {
     __slate_anon_0: __SlateRecord_processor_h_142,
     x86_vfm: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1755,14 +1862,12 @@ struct __SlateRecord_processor_h_142 {
     x86_reserved: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_154 {
     intel_platform_id: u8,
     amd_unused: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1771,9 +1876,8 @@ union __SlateRecord_processor_h_177 {
     x86_capability_alignment: u64,
 }
 
-
 fn sme_get_me_mask() -> u64 {
-0
+    0
 }
 
 // The __sme_pa() and __sme_pa_nodebug() macros are meant for use when
@@ -1786,19 +1890,12 @@ struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
 
-
 // was written to (raised by CPU)
 // on 4KB pages
 // On 2MB or 1GB pages
 // Protection Keys, bit 1/4
 // Saved Dirty bit (leaf)
-// Page tables needs to have Write=1 in order for any lower PTEs to be
-// writable. This includes shadow stack memory (Write=0, Dirty=1)
 // PGDIR_SHIFT determines what a top-level page table entry can map
-// 4th level page in 5-level paging case
-// 3rd level page
-// PMD_SHIFT determines the size of the area a middle-level
-// page table can map
 // entries per page directory level
 // We borrow bit 3 to remember PG_anon_exclusive.
 // Extracts the PFN from a (pte|pmd|pud|pgd)val_t of a 4KB page
@@ -1810,14 +1907,12 @@ struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
 
-
 // No need to mask any bits for !PAE
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_342 {
     p4d: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1830,7 +1925,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -1838,7 +1932,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1850,13 +1943,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1864,20 +1955,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1894,7 +1982,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -1904,7 +1991,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1917,7 +2003,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -1927,14 +2012,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1943,14 +2026,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1959,7 +2040,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -1967,7 +2047,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1979,7 +2058,6 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
@@ -1987,13 +2065,11 @@ struct __SlateRecord_edd_h_164 {
     reserved2: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
@@ -2001,20 +2077,17 @@ struct leaf_0x0_0 {
     __slate_bits_0: __slate_bits::__SlateBits30U0,
 }
 
-
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
 struct leaf_0x1_0 {
     __slate_bits_0: __slate_bits::__SlateBits31U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct leaf_parse_info {
     nr_entries: u32,
 }
-
 
 // __CPUID_LEAF() - Define a CPUID output and parse info entry
 // @_name:	Struct type name of the CPUID leaf/subleaf (e.g. 'leaf_0x7_0'). Such
@@ -2042,23 +2115,23 @@ struct cpuid_leaves {
     leaf_0x1_0_info: leaf_parse_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpuid_table {
     leaves: cpuid_leaves,
 }
 
-
 fn native_read_cr4() -> u64 {
-let mut val: u64 = 0;
-// CR4 always exists on x86_64.
-unsafe {
-let __t0: u64;
-core::arch::asm!("mov %cr4,{0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-val = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-val
+    let mut val: u64 = 0;
+    // CR4 always exists on x86_64.
+    unsafe {
+        core::arch::asm!(
+            "mov %cr4,{0:r}",
+            lateout(reg) val,
+            options(nostack, att_syntax),
+        );
+    }
+    val
 }
 
 // Instruction encoding provided for binutils backwards compatibility.
@@ -2081,171 +2154,13 @@ mod __slate_bits {
         #[bits(4)]
         pub amd_type: u32,
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits30U0 {
-        #[bits(32)]
-        pub max_std_leaf: u32,
-        #[bits(32)]
-        pub cpu_vendorid_0: u32,
-        #[bits(32)]
-        pub cpu_vendorid_2: u32,
-        #[bits(32)]
-        pub cpu_vendorid_1: u32,
+        pub bytes: [u8; 16],
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits31U0 {
-        #[bits(4)]
-        pub stepping: u32,
-        #[bits(4)]
-        pub base_model: u32,
-        #[bits(4)]
-        pub base_family_id: u32,
-        #[bits(2)]
-        pub cpu_type: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_4: u8,
-        #[bits(4)]
-        pub ext_model: u32,
-        #[bits(8)]
-        pub ext_family: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_7: u8,
-        #[bits(8)]
-        pub brand_id: u32,
-        #[bits(8)]
-        pub clflush_size: u32,
-        #[bits(8)]
-        pub n_logical_cpu: u32,
-        #[bits(8)]
-        pub local_apic_id: u32,
-        #[bits(1)]
-        pub sse3: u32,
-        #[bits(1)]
-        pub pclmulqdq: u32,
-        #[bits(1)]
-        pub dtes64: u32,
-        #[bits(1)]
-        pub monitor: u32,
-        #[bits(1)]
-        pub dscpl: u32,
-        #[bits(1)]
-        pub vmx: u32,
-        #[bits(1)]
-        pub smx: u32,
-        #[bits(1)]
-        pub est: u32,
-        #[bits(1)]
-        pub tm2: u32,
-        #[bits(1)]
-        pub ssse3: u32,
-        #[bits(1)]
-        pub cntxt_id: u32,
-        #[bits(1)]
-        pub sdbg: u32,
-        #[bits(1)]
-        pub fma: u32,
-        #[bits(1)]
-        pub cx16: u32,
-        #[bits(1)]
-        pub xtpr_update: u32,
-        #[bits(1)]
-        pub pdcm: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_28: u8,
-        #[bits(1)]
-        pub pcid: u32,
-        #[bits(1)]
-        pub dca: u32,
-        #[bits(1)]
-        pub sse4_1: u32,
-        #[bits(1)]
-        pub sse4_2: u32,
-        #[bits(1)]
-        pub x2apic: u32,
-        #[bits(1)]
-        pub movbe: u32,
-        #[bits(1)]
-        pub popcnt: u32,
-        #[bits(1)]
-        pub tsc_deadline_timer: u32,
-        #[bits(1)]
-        pub aes: u32,
-        #[bits(1)]
-        pub xsave: u32,
-        #[bits(1)]
-        pub osxsave: u32,
-        #[bits(1)]
-        pub avx: u32,
-        #[bits(1)]
-        pub f16c: u32,
-        #[bits(1)]
-        pub rdrand: u32,
-        #[bits(1)]
-        pub guest_status: u32,
-        #[bits(1)]
-        pub fpu: u32,
-        #[bits(1)]
-        pub vme: u32,
-        #[bits(1)]
-        pub de: u32,
-        #[bits(1)]
-        pub pse: u32,
-        #[bits(1)]
-        pub tsc: u32,
-        #[bits(1)]
-        pub msr: u32,
-        #[bits(1)]
-        pub pae: u32,
-        #[bits(1)]
-        pub mce: u32,
-        #[bits(1)]
-        pub cx8: u32,
-        #[bits(1)]
-        pub apic: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_54: u8,
-        #[bits(1)]
-        pub sep: u32,
-        #[bits(1)]
-        pub mtrr: u32,
-        #[bits(1)]
-        pub pge: u32,
-        #[bits(1)]
-        pub mca: u32,
-        #[bits(1)]
-        pub cmov: u32,
-        #[bits(1)]
-        pub pat: u32,
-        #[bits(1)]
-        pub pse36: u32,
-        #[bits(1)]
-        pub psn: u32,
-        #[bits(1)]
-        pub clflush: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_64: u8,
-        #[bits(1)]
-        pub ds: u32,
-        #[bits(1)]
-        pub acpi: u32,
-        #[bits(1)]
-        pub mmx: u32,
-        #[bits(1)]
-        pub fxsr: u32,
-        #[bits(1)]
-        pub sse: u32,
-        #[bits(1)]
-        pub sse2: u32,
-        #[bits(1)]
-        pub selfsnoop: u32,
-        #[bits(1)]
-        pub htt: u32,
-        #[bits(1)]
-        pub tm: u32,
-        #[bits(1)]
-        pub ia64: u32,
-        #[bits(1)]
-        pub pbe: u32,
+        pub bytes: [u8; 16],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits29U0 {
@@ -2253,6 +2168,462 @@ mod __slate_bits {
         pub initialized: u32,
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
+    }
+}
+
+impl __slate_bits::__SlateBits30U0 {
+    const fn __get_max_std_leaf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 32) as u32
+    }
+    const fn __set_max_std_leaf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_0(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 32) as u32
+    }
+    const fn __set_cpu_vendorid_0(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 32) as u32
+    }
+    const fn __set_cpu_vendorid_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 32) as u32
+    }
+    const fn __set_cpu_vendorid_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 32, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits31U0 {
+    const fn __get_stepping(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_stepping(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_base_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_base_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_base_family_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 4) as u32
+    }
+    const fn __set_base_family_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_cpu_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 2) as u32
+    }
+    const fn __set_cpu_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 2, value as u128)
+    }
+    const fn __get_ext_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 4) as u32
+    }
+    const fn __set_ext_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_ext_family(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 8) as u32
+    }
+    const fn __set_ext_family(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 8, value as u128)
+    }
+    const fn __get_brand_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 8) as u32
+    }
+    const fn __set_brand_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 8, value as u128)
+    }
+    const fn __get_clflush_size(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 8) as u32
+    }
+    const fn __set_clflush_size(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 8, value as u128)
+    }
+    const fn __get_n_logical_cpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 48, 8) as u32
+    }
+    const fn __set_n_logical_cpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 48, 8, value as u128)
+    }
+    const fn __get_local_apic_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 56, 8) as u32
+    }
+    const fn __set_local_apic_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 56, 8, value as u128)
+    }
+    const fn __get_sse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 1) as u32
+    }
+    const fn __set_sse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 1, value as u128)
+    }
+    const fn __get_pclmulqdq(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 65, 1) as u32
+    }
+    const fn __set_pclmulqdq(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 65, 1, value as u128)
+    }
+    const fn __get_dtes64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 66, 1) as u32
+    }
+    const fn __set_dtes64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 66, 1, value as u128)
+    }
+    const fn __get_monitor(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 67, 1) as u32
+    }
+    const fn __set_monitor(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 67, 1, value as u128)
+    }
+    const fn __get_dscpl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 68, 1) as u32
+    }
+    const fn __set_dscpl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 68, 1, value as u128)
+    }
+    const fn __get_vmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 69, 1) as u32
+    }
+    const fn __set_vmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 69, 1, value as u128)
+    }
+    const fn __get_smx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 70, 1) as u32
+    }
+    const fn __set_smx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 70, 1, value as u128)
+    }
+    const fn __get_est(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 71, 1) as u32
+    }
+    const fn __set_est(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 71, 1, value as u128)
+    }
+    const fn __get_tm2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 72, 1) as u32
+    }
+    const fn __set_tm2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 72, 1, value as u128)
+    }
+    const fn __get_ssse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 73, 1) as u32
+    }
+    const fn __set_ssse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 73, 1, value as u128)
+    }
+    const fn __get_cntxt_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 74, 1) as u32
+    }
+    const fn __set_cntxt_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 74, 1, value as u128)
+    }
+    const fn __get_sdbg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 75, 1) as u32
+    }
+    const fn __set_sdbg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 75, 1, value as u128)
+    }
+    const fn __get_fma(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 76, 1) as u32
+    }
+    const fn __set_fma(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 76, 1, value as u128)
+    }
+    const fn __get_cx16(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 77, 1) as u32
+    }
+    const fn __set_cx16(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 77, 1, value as u128)
+    }
+    const fn __get_xtpr_update(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 78, 1) as u32
+    }
+    const fn __set_xtpr_update(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 78, 1, value as u128)
+    }
+    const fn __get_pdcm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 79, 1) as u32
+    }
+    const fn __set_pdcm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 79, 1, value as u128)
+    }
+    const fn __get_pcid(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 81, 1) as u32
+    }
+    const fn __set_pcid(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 81, 1, value as u128)
+    }
+    const fn __get_dca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 82, 1) as u32
+    }
+    const fn __set_dca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 82, 1, value as u128)
+    }
+    const fn __get_sse4_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 83, 1) as u32
+    }
+    const fn __set_sse4_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 83, 1, value as u128)
+    }
+    const fn __get_sse4_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 84, 1) as u32
+    }
+    const fn __set_sse4_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 84, 1, value as u128)
+    }
+    const fn __get_x2apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 85, 1) as u32
+    }
+    const fn __set_x2apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 85, 1, value as u128)
+    }
+    const fn __get_movbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 86, 1) as u32
+    }
+    const fn __set_movbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 86, 1, value as u128)
+    }
+    const fn __get_popcnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 87, 1) as u32
+    }
+    const fn __set_popcnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 87, 1, value as u128)
+    }
+    const fn __get_tsc_deadline_timer(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 88, 1) as u32
+    }
+    const fn __set_tsc_deadline_timer(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 88, 1, value as u128)
+    }
+    const fn __get_aes(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 89, 1) as u32
+    }
+    const fn __set_aes(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 89, 1, value as u128)
+    }
+    const fn __get_xsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 90, 1) as u32
+    }
+    const fn __set_xsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 90, 1, value as u128)
+    }
+    const fn __get_osxsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 91, 1) as u32
+    }
+    const fn __set_osxsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 91, 1, value as u128)
+    }
+    const fn __get_avx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 92, 1) as u32
+    }
+    const fn __set_avx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 92, 1, value as u128)
+    }
+    const fn __get_f16c(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 93, 1) as u32
+    }
+    const fn __set_f16c(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 93, 1, value as u128)
+    }
+    const fn __get_rdrand(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 94, 1) as u32
+    }
+    const fn __set_rdrand(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 94, 1, value as u128)
+    }
+    const fn __get_guest_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 95, 1) as u32
+    }
+    const fn __set_guest_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 95, 1, value as u128)
+    }
+    const fn __get_fpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 1) as u32
+    }
+    const fn __set_fpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 1, value as u128)
+    }
+    const fn __get_vme(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 97, 1) as u32
+    }
+    const fn __set_vme(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 97, 1, value as u128)
+    }
+    const fn __get_de(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 98, 1) as u32
+    }
+    const fn __set_de(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 98, 1, value as u128)
+    }
+    const fn __get_pse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 99, 1) as u32
+    }
+    const fn __set_pse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 99, 1, value as u128)
+    }
+    const fn __get_tsc(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 100, 1) as u32
+    }
+    const fn __set_tsc(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 100, 1, value as u128)
+    }
+    const fn __get_msr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 101, 1) as u32
+    }
+    const fn __set_msr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 101, 1, value as u128)
+    }
+    const fn __get_pae(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 102, 1) as u32
+    }
+    const fn __set_pae(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 102, 1, value as u128)
+    }
+    const fn __get_mce(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 103, 1) as u32
+    }
+    const fn __set_mce(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 103, 1, value as u128)
+    }
+    const fn __get_cx8(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 104, 1) as u32
+    }
+    const fn __set_cx8(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 104, 1, value as u128)
+    }
+    const fn __get_apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 105, 1) as u32
+    }
+    const fn __set_apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 105, 1, value as u128)
+    }
+    const fn __get_sep(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 107, 1) as u32
+    }
+    const fn __set_sep(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 107, 1, value as u128)
+    }
+    const fn __get_mtrr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 108, 1) as u32
+    }
+    const fn __set_mtrr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 108, 1, value as u128)
+    }
+    const fn __get_pge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 109, 1) as u32
+    }
+    const fn __set_pge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 109, 1, value as u128)
+    }
+    const fn __get_mca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 110, 1) as u32
+    }
+    const fn __set_mca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 110, 1, value as u128)
+    }
+    const fn __get_cmov(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 111, 1) as u32
+    }
+    const fn __set_cmov(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 111, 1, value as u128)
+    }
+    const fn __get_pat(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 112, 1) as u32
+    }
+    const fn __set_pat(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 112, 1, value as u128)
+    }
+    const fn __get_pse36(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 113, 1) as u32
+    }
+    const fn __set_pse36(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 113, 1, value as u128)
+    }
+    const fn __get_psn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 114, 1) as u32
+    }
+    const fn __set_psn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 114, 1, value as u128)
+    }
+    const fn __get_clflush(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 115, 1) as u32
+    }
+    const fn __set_clflush(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 115, 1, value as u128)
+    }
+    const fn __get_ds(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 117, 1) as u32
+    }
+    const fn __set_ds(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 117, 1, value as u128)
+    }
+    const fn __get_acpi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 118, 1) as u32
+    }
+    const fn __set_acpi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 118, 1, value as u128)
+    }
+    const fn __get_mmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 119, 1) as u32
+    }
+    const fn __set_mmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 119, 1, value as u128)
+    }
+    const fn __get_fxsr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 120, 1) as u32
+    }
+    const fn __set_fxsr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 120, 1, value as u128)
+    }
+    const fn __get_sse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 121, 1) as u32
+    }
+    const fn __set_sse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 121, 1, value as u128)
+    }
+    const fn __get_sse2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 122, 1) as u32
+    }
+    const fn __set_sse2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 122, 1, value as u128)
+    }
+    const fn __get_selfsnoop(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 123, 1) as u32
+    }
+    const fn __set_selfsnoop(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 123, 1, value as u128)
+    }
+    const fn __get_htt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 124, 1) as u32
+    }
+    const fn __set_htt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 124, 1, value as u128)
+    }
+    const fn __get_tm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 125, 1) as u32
+    }
+    const fn __set_tm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 125, 1, value as u128)
+    }
+    const fn __get_ia64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 126, 1) as u32
+    }
+    const fn __set_ia64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 126, 1, value as u128)
+    }
+    const fn __get_pbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 127, 1) as u32
+    }
+    const fn __set_pbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 127, 1, value as u128)
     }
 }
 
@@ -2274,7 +2645,6 @@ struct cpuinfo_topology {
     __slate_anon_12: __SlateRecord_processor_h_111,
     cpu_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2310,27 +2680,34 @@ struct cpuinfo_x86 {
     __slate_bits_0: __slate_bits::__SlateBits29U0,
 }
 
-
 #[inline(always)]
 fn __static_cpu_has__const3(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+114(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 528 as u16, const 1 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
-}
-}
-return true;
-}
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+114(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 528u16,
+            const 1i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
 
 fn pmd_index(address: u64) -> u64 {
-address >> 21i32 & 511u64
+    address >> PMD_SHIFT & (PTRS_PER_PMD.wrapping_sub(1) as u64)
 }
 
 // a shortcut which implies the use of the kernel's pgd, instead
@@ -2342,7 +2719,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2385,7 +2761,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -2415,7 +2790,6 @@ struct apm_bios_info {
     dseg_len: u16,
 }
 
-
 // max number of signatures to store
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2440,7 +2814,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct edd_info {
@@ -2453,7 +2826,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -2463,13 +2835,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2515,14 +2885,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2532,7 +2900,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2546,7 +2913,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -2590,67 +2956,63 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
 #[unsafe(link_section = ".init.text")]
-fn early_snp_set_memory_shared(vaddr: u64, paddr: u64, npages: u64) {
-}
+fn early_snp_set_memory_shared(vaddr: u64, paddr: u64, npages: u64) {}
 
 fn check_la57_support() -> bool {
-// 5-level paging is detected and enabled at kernel decompression
-// stage. Only check if it has been enabled there.
-if native_read_cr4() & _BITUL!(12i32) == 0 {
-return false;
-}
-unsafe {
-__pgtable_l5_enabled = 1;
-}
-unsafe {
-pgdir_shift = 48;
-}
-unsafe {
-ptrs_per_p4d = 512;
-}
-true
+    // 5-level paging is detected and enabled at kernel decompression
+    // stage. Only check if it has been enabled there.
+    if native_read_cr4() & X86_CR4_LA57!() == 0 {
+        return false;
+    }
+    unsafe {
+        __pgtable_l5_enabled = 1;
+        pgdir_shift = 48;
+        ptrs_per_p4d = 512;
+    }
+    true
 }
 
 #[unsafe(link_section = ".init.text")]
 fn sme_postprocess_startup(bp: *mut boot_params, pmd: *mut u64, p2v_offset: u64) -> u64 {
-let mut paddr: u64 = 0;
-let mut paddr_end: u64 = 0;
-let mut i: i32 = 0;
-// Encrypt the kernel and related (if SME is active)
-sme_encrypt_kernel(bp);
-// Clear the memory encryption mask from the .bss..decrypted section.
-// The bss section will be memset to zero later in the initialization so
-// there is no need to zero it after changing the memory encryption
-// attribute.
-if sme_get_me_mask() != 0 {
-paddr = rip_rel_ptr__const8((unsafe { core::ptr::addr_of_mut!(__start_bss_decrypted) as *mut u8 }) as *mut ()) as u64;
-paddr_end = rip_rel_ptr__const9((unsafe { core::ptr::addr_of_mut!(__end_bss_decrypted) as *mut u8 }) as *mut ()) as u64;
-while paddr < paddr_end {
-// On SNP, transition the page to shared in the RMP table so that
-// it is consistent with the page table attribute change.
-//
-// __start_bss_decrypted has a virtual address in the high range
-// mapping (kernel .text). PVALIDATE, by way of
-// early_snp_set_memory_shared(), requires a valid virtual
-// address but the kernel is currently running off of the identity
-// mapping so use the PA to get a *currently* valid virtual address.
-early_snp_set_memory_shared(paddr, paddr, 512u64);
-i = pmd_index(paddr.wrapping_sub(p2v_offset)) as i32;
-let __v0: u64 = sme_get_me_mask();
-let __v1: *mut u64 = pmd.wrapping_offset(i as isize);
-let __v2: u64 = unsafe { *__v1 };
-unsafe {
-*__v1 = __v2.wrapping_sub(__v0);
-}
-let __v5: u64 = paddr;
-paddr = __v5.wrapping_add(_AC!() << 21i32);
-}
-}
-// Return the SME encryption mask (if SME is active) to be used as a
-// modifier for the initial pgdir entry programmed into CR3.
-sme_get_me_mask()
+    let mut paddr: u64 = 0;
+    let mut paddr_end: u64 = 0;
+    let mut i: i32 = 0;
+    // Encrypt the kernel and related (if SME is active)
+    sme_encrypt_kernel(bp);
+    // Clear the memory encryption mask from the .bss..decrypted section.
+    // The bss section will be memset to zero later in the initialization so
+    // there is no need to zero it after changing the memory encryption
+    // attribute.
+    if sme_get_me_mask() != 0 {
+        paddr = rip_rel_ptr__const8(
+            core::ptr::addr_of_mut!(__start_bss_decrypted) as *mut (),
+        ) as u64;
+        paddr_end = rip_rel_ptr__const9(
+            core::ptr::addr_of_mut!(__end_bss_decrypted) as *mut (),
+        ) as u64;
+        while paddr < paddr_end {
+            // On SNP, transition the page to shared in the RMP table so that
+            // it is consistent with the page table attribute change.
+            //
+            // __start_bss_decrypted has a virtual address in the high range
+            // mapping (kernel .text). PVALIDATE, by way of
+            // early_snp_set_memory_shared(), requires a valid virtual
+            // address but the kernel is currently running off of the identity
+            // mapping so use the PA to get a *currently* valid virtual address.
+            early_snp_set_memory_shared(paddr, paddr, PTRS_PER_PMD as u64);
+            i = pmd_index(paddr.wrapping_sub(p2v_offset)) as i32;
+            let __v0: u64 = sme_get_me_mask();
+            unsafe {
+                *pmd.wrapping_offset(i as isize) = (*pmd.wrapping_offset(i as isize))
+                    .wrapping_sub(__v0);
+            }
+            paddr = paddr.wrapping_add(PMD_SIZE!());
+        }
+    }
+    // Return the SME encryption mask (if SME is active) to be used as a
+    // modifier for the initial pgdir entry programmed into CR3.
+    sme_get_me_mask()
 }
 
 /// This code is compiled using PIC codegen because it will execute from the
@@ -2663,179 +3025,195 @@ sme_get_me_mask()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn __startup_64(p2v_offset: u64, bp: *mut boot_params) -> u64 {
-let early_pgts: *mut [__SlateRecord_pgtable_64_types_h_22; 512] = rip_rel_ptr__const1((unsafe { core::ptr::addr_of_mut!(early_dynamic_pgts) as *mut [__SlateRecord_pgtable_64_types_h_22; 512] }) as *mut ()) as *mut [__SlateRecord_pgtable_64_types_h_22; 512];
-let physaddr: u64 = rip_rel_ptr__const2((unsafe { core::ptr::addr_of_mut!(_text) as *mut u8 }) as *mut ()) as u64;
-let mut va_text: u64 = 0;
-let mut va_end: u64 = 0;
-let mut pgtable_flags: u64 = 0;
-let mut load_delta: u64 = 0;
-let mut p4d: *mut u64 = unsafe { core::mem::zeroed() };
-let mut pmd: *mut u64 = unsafe { core::mem::zeroed() };
-let mut pmd_entry: u64 = 0;
-let mut la57: bool = false;
-let mut i: i32 = 507;
-la57 = check_la57_support();
-// Is the address too large?
-if physaddr >> if pgtable_l5_enabled!() != 0 { 52i32 } else { 46i32 } != 0 {
-loop {
-}
-}
-// Compute the delta between the address I am compiled to run at
-// and the address I am actually running at.
-let __v1: u64 = _AC__2!().wrapping_add(p2v_offset);
-load_delta = __v1;
-unsafe {
-phys_base = __v1;
-}
-// Is the address not 2M aligned?
-if load_delta & !(!(_AC!() << 21i32).wrapping_sub(1)) != 0 {
-loop {
-}
-}
-va_text = physaddr.wrapping_sub(p2v_offset);
-va_end = (rip_rel_ptr__const4((unsafe { core::ptr::addr_of_mut!(_end) as *mut u8 }) as *mut ()) as u64).wrapping_sub(p2v_offset);
-// Include the SME encryption mask in the fixup value
-let __v3: u64 = sme_get_me_mask();
-load_delta = load_delta.wrapping_add(__v3);
-// Fixup the physical addresses in the page table
-let pgd: *mut u64 = rip_rel_ptr__const5((unsafe { core::ptr::addr_of_mut!(early_top_pgt) as *mut __SlateRecord_pgtable_types_h_295 }) as *mut ()) as *mut u64;
-let __v6: *mut u64 = pgd.wrapping_offset(pgd_index!(_AC__2!()) as isize);
-let __v7: u64 = unsafe { *__v6 };
-unsafe {
-*__v6 = __v7.wrapping_add(load_delta);
-}
-if la57 {
-p4d = rip_rel_ptr__const6((unsafe { core::ptr::addr_of_mut!(level4_kernel_pgt) as *mut __SlateRecord_pgtable_types_h_342 }) as *mut ()) as *mut u64;
-let __v9: *mut u64 = p4d.wrapping_offset(511i32 as isize);
-let __v10: u64 = unsafe { *__v9 };
-unsafe {
-*__v9 = __v10.wrapping_add(load_delta);
-}
-unsafe {
-*pgd.wrapping_offset(pgd_index!(_AC__2!()) as isize) = (p4d as u64) | (_AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | _AT!(u64, 1i32) << 2i32 | _AT!(u64, 1i32) << 5i32 | 0 | _AT!(u64, 1i32) << 6i32 | 0 | 0 | _AT!(u64, 0u64));
-}
-}
-let __v12: *mut __SlateRecord_pgtable_types_h_368 = unsafe { core::ptr::addr_of_mut!(level3_kernel_pgt) as *mut __SlateRecord_pgtable_types_h_368 }.wrapping_offset(510i32 as isize);
-let __v13: u64 = unsafe { (*__v12).pud };
-unsafe {
-(*__v12).pud = __v13.wrapping_add(load_delta);
-}
-let __v15: *mut __SlateRecord_pgtable_types_h_368 = unsafe { core::ptr::addr_of_mut!(level3_kernel_pgt) as *mut __SlateRecord_pgtable_types_h_368 }.wrapping_offset(511i32 as isize);
-let __v16: u64 = unsafe { (*__v15).pud };
-unsafe {
-(*__v15).pud = __v16.wrapping_add(load_delta);
-}
-while i > 505i32 {
-let __v18: *mut __SlateRecord_pgtable_64_types_h_22 = unsafe { core::ptr::addr_of_mut!(level2_fixmap_pgt) as *mut __SlateRecord_pgtable_64_types_h_22 }.wrapping_offset(i as isize);
-let __v19: u64 = unsafe { (*__v18).pmd };
-unsafe {
-(*__v18).pmd = __v19.wrapping_add(load_delta);
-}
-i = i.wrapping_sub(1);
-}
-// Set up the identity mapping for the switchover.  These
-// entries should *NOT* have the global bit set!  This also
-// creates a bunch of nonsense entries but that is fine --
-// it avoids problems around wraparound.
-let pud: *mut u64 = unsafe { core::ptr::addr_of_mut!((*((*early_pgts.wrapping_offset(0 as isize)).as_mut_ptr() as *mut __SlateRecord_pgtable_64_types_h_22)).pmd) };
-pmd = unsafe { core::ptr::addr_of_mut!((*((*early_pgts.wrapping_offset(1 as isize)).as_mut_ptr() as *mut __SlateRecord_pgtable_64_types_h_22)).pmd) };
-unsafe {
-next_early_pgt = 2;
-}
-pgtable_flags = (_AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | 0 | _AT!(u64, 1i32) << 5i32 | 0 | _AT!(u64, 1i32) << 6i32 | 0 | 0).wrapping_add(sme_get_me_mask());
-if la57 {
-let __v24: u32 = unsafe { next_early_pgt };
-unsafe {
-next_early_pgt = __v24.wrapping_add(1);
-}
-p4d = unsafe { core::ptr::addr_of_mut!((*((*early_pgts.wrapping_offset(__v24 as isize)).as_mut_ptr() as *mut __SlateRecord_pgtable_64_types_h_22)).pmd) };
-i = ((physaddr >> unsafe { pgdir_shift }) % 512) as i32;
-unsafe {
-*pgd.wrapping_offset(i.wrapping_add(0) as isize) = (p4d as u64).wrapping_add(pgtable_flags);
-}
-unsafe {
-*pgd.wrapping_offset(i.wrapping_add(1) as isize) = (p4d as u64).wrapping_add(pgtable_flags);
-}
-i = (physaddr >> 39i32) as i32;
-unsafe {
-*p4d.wrapping_offset(((i.wrapping_add(0) as u32) % ptrs_per_p4d) as isize) = (pud as u64).wrapping_add(pgtable_flags);
-}
-unsafe {
-*p4d.wrapping_offset(((i.wrapping_add(1) as u32) % ptrs_per_p4d) as isize) = (pud as u64).wrapping_add(pgtable_flags);
-}
-} else {
-i = ((physaddr >> unsafe { pgdir_shift }) % 512) as i32;
-unsafe {
-*pgd.wrapping_offset(i.wrapping_add(0) as isize) = (pud as u64).wrapping_add(pgtable_flags);
-}
-unsafe {
-*pgd.wrapping_offset(i.wrapping_add(1) as isize) = (pud as u64).wrapping_add(pgtable_flags);
-}
-}
-i = (physaddr >> 30i32) as i32;
-unsafe {
-*pud.wrapping_offset((i.wrapping_add(0) % 512) as isize) = (pmd as u64).wrapping_add(pgtable_flags);
-}
-unsafe {
-*pud.wrapping_offset((i.wrapping_add(1) % 512) as isize) = (pmd as u64).wrapping_add(pgtable_flags);
-}
-pmd_entry = (_AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | 0 | _AT!(u64, 1i32) << 5i32 | 0 | _AT!(u64, 1i32) << 6i32 | _AT!(u64, 1i32) << 7i32 | _AT!(u64, 1i32) << 8i32) & !(_AT!(u64, 1i32) << 8i32);
-let __v26: u64 = sme_get_me_mask();
-pmd_entry = pmd_entry.wrapping_add(__v26);
-pmd_entry = pmd_entry.wrapping_add(physaddr);
-i = 0;
-while (i as u64) < va_end.wrapping_sub(va_text).wrapping_add(2097152u64).wrapping_sub(1) / 2097152u64 {
-let idx: i32 = (i as u64).wrapping_add(physaddr >> 21i32) as i32;
-unsafe {
-*pmd.wrapping_offset((idx % 512) as isize) = pmd_entry.wrapping_add((i as u64).wrapping_mul(_AC!() << 21i32));
-}
-i = i.wrapping_add(1);
-}
-// Fixup the kernel text+data virtual addresses. Note that
-// we might write invalid pmds, when the kernel is relocated
-// cleanup_highmap() fixes this up along with the mappings
-// beyond _end.
-//
-// Only the region occupied by the kernel image has so far
-// been checked against the table of usable memory regions
-// provided by the firmware, so invalidate pages outside that
-// region. A page table entry that maps to a reserved area of
-// memory would allow processor speculation into that area,
-// and on some hardware (particularly the UV platform) even
-// speculative access to some reserved areas is caught as an
-// error, causing the BIOS to halt the system.
-pmd = rip_rel_ptr__const7((unsafe { core::ptr::addr_of_mut!(level2_kernel_pgt) as *mut __SlateRecord_pgtable_64_types_h_22 }) as *mut ()) as *mut u64;
-// invalidate pages before the kernel image
-i = 0;
-while (i as u64) < pmd_index(va_text) {
-let __v34: *mut u64 = pmd.wrapping_offset(i as isize);
-let __v35: u64 = unsafe { *__v34 };
-let __v36: u64 = __v35 & !(_AT!(u64, 1i32) << 0i32);
-unsafe {
-*__v34 = __v36;
-}
-i = i.wrapping_add(1);
-}
-// fixup pages that are part of the kernel image
-while (i as u64) <= pmd_index(va_end) {
-if (unsafe { *pmd.wrapping_offset(i as isize) }) & _AT!(u64, 1i32) << 0i32 != 0 {
-let __v40: *mut u64 = pmd.wrapping_offset(i as isize);
-let __v41: u64 = unsafe { *__v40 };
-unsafe {
-*__v40 = __v41.wrapping_add(load_delta);
-}
-}
-i = i.wrapping_add(1);
-}
-// invalidate pages after the kernel image
-while i < 512 {
-let __v46: *mut u64 = pmd.wrapping_offset(i as isize);
-let __v47: u64 = unsafe { *__v46 };
-let __v48: u64 = __v47 & !(_AT!(u64, 1i32) << 0i32);
-unsafe {
-*__v46 = __v48;
-}
-i = i.wrapping_add(1);
-}
-sme_postprocess_startup(bp, pmd, p2v_offset)
+    let early_pgts: *mut [__SlateRecord_pgtable_64_types_h_22; 512] = rip_rel_ptr__const1(
+        core::ptr::addr_of_mut!(early_dynamic_pgts) as *mut (),
+    ) as *mut [__SlateRecord_pgtable_64_types_h_22; 512];
+    let physaddr: u64 = rip_rel_ptr__const2(core::ptr::addr_of_mut!(_text) as *mut ())
+        as u64;
+    let mut va_text: u64 = 0;
+    let mut va_end: u64 = 0;
+    let mut pgtable_flags: u64 = 0;
+    let mut load_delta: u64 = 0;
+    let mut pgd: *mut u64 = core::ptr::null_mut();
+    let mut p4d: *mut u64 = core::ptr::null_mut();
+    let mut pud: *mut u64 = core::ptr::null_mut();
+    let mut pmd: *mut u64 = core::ptr::null_mut();
+    let mut pmd_entry: u64 = 0;
+    let mut la57: bool = false;
+    let mut i: i32 = 0;
+    la57 = check_la57_support();
+    // Is the address too large?
+    if physaddr
+        >> if __static_cpu_has__const3(
+            16i32.wrapping_mul(32i32).wrapping_add(16) as u16,
+        ) {
+            52i32
+        } else {
+            46i32
+        } != 0 {
+        loop {}
+    }
+    // Compute the delta between the address I am compiled to run at
+    // and the address I am actually running at.
+    let __v1: u64 = __START_KERNEL_map!().wrapping_add(p2v_offset);
+    load_delta = __v1;
+    unsafe {
+        phys_base = __v1;
+    }
+    // Is the address not 2M aligned?
+    if load_delta & !PMD_MASK!() != 0 {
+        loop {}
+    }
+    va_text = physaddr.wrapping_sub(p2v_offset);
+    va_end = (rip_rel_ptr__const4(core::ptr::addr_of_mut!(_end) as *mut ()) as u64)
+        .wrapping_sub(p2v_offset);
+    // Include the SME encryption mask in the fixup value
+    load_delta = load_delta.wrapping_add(sme_get_me_mask());
+    // Fixup the physical addresses in the page table
+    pgd = rip_rel_ptr__const5(core::ptr::addr_of_mut!(early_top_pgt) as *mut ())
+        as *mut u64;
+    unsafe {
+        *pgd.wrapping_offset(pgd_index!(__START_KERNEL_map!()) as isize) = (*pgd
+                .wrapping_offset(pgd_index!(__START_KERNEL_map!()) as isize))
+            .wrapping_add(load_delta);
+    }
+    if la57 {
+        p4d = rip_rel_ptr__const6(core::ptr::addr_of_mut!(level4_kernel_pgt) as *mut ())
+            as *mut u64;
+        unsafe {
+            *p4d.wrapping_offset(MAX_PTRS_PER_P4D.wrapping_sub(1) as isize) = (*p4d
+                    .wrapping_offset(MAX_PTRS_PER_P4D.wrapping_sub(1) as isize))
+                .wrapping_add(load_delta);
+            *pgd.wrapping_offset(pgd_index!(__START_KERNEL_map!()) as isize) = (p4d
+                as u64) | _PAGE_TABLE!();
+        }
+    }
+    unsafe {
+        level3_kernel_pgt[PTRS_PER_PUD.wrapping_sub(2) as usize].pud = level3_kernel_pgt[PTRS_PER_PUD
+                .wrapping_sub(2) as usize].pud
+            .wrapping_add(load_delta);
+        level3_kernel_pgt[PTRS_PER_PUD.wrapping_sub(1) as usize].pud = level3_kernel_pgt[PTRS_PER_PUD
+                .wrapping_sub(1) as usize].pud
+            .wrapping_add(load_delta);
+    }
+    i = FIXMAP_PMD_TOP;
+    while i > FIXMAP_PMD_TOP.wrapping_sub(FIXMAP_PMD_NUM) {
+        unsafe {
+            level2_fixmap_pgt[i as usize].pmd = level2_fixmap_pgt[i as usize].pmd
+                .wrapping_add(load_delta);
+        }
+        i = i.wrapping_sub(1);
+    }
+    // Set up the identity mapping for the switchover.  These
+    // entries should *NOT* have the global bit set!  This also
+    // creates a bunch of nonsense entries but that is fine --
+    // it avoids problems around wraparound.
+    pud = unsafe {
+        core::ptr::addr_of_mut!((*(*early_pgts.wrapping_offset(0 as isize))
+            .as_mut_ptr()).pmd)
+    };
+    pmd = unsafe {
+        core::ptr::addr_of_mut!((*(*early_pgts.wrapping_offset(1 as isize))
+            .as_mut_ptr()).pmd)
+    };
+    unsafe {
+        next_early_pgt = 2;
+    }
+    pgtable_flags = _KERNPG_TABLE_NOENC!().wrapping_add(sme_get_me_mask());
+    if la57 {
+        let __v4: u32 = unsafe { next_early_pgt };
+        unsafe {
+            next_early_pgt = __v4.wrapping_add(1);
+        }
+        p4d = unsafe {
+            core::ptr::addr_of_mut!((*(*early_pgts.wrapping_offset(__v4 as isize))
+                .as_mut_ptr()).pmd)
+        };
+        i = ((physaddr >> unsafe { pgdir_shift }) % (PTRS_PER_PGD as u64)) as i32;
+        unsafe {
+            *pgd.wrapping_offset(i.wrapping_add(0) as isize) = (p4d as u64)
+                .wrapping_add(pgtable_flags);
+            *pgd.wrapping_offset(i.wrapping_add(1) as isize) = (p4d as u64)
+                .wrapping_add(pgtable_flags);
+        }
+        i = (physaddr >> P4D_SHIFT) as i32;
+        unsafe {
+            *p4d.wrapping_offset(((i.wrapping_add(0) as u32) % ptrs_per_p4d) as isize) = (pud
+                    as u64)
+                .wrapping_add(pgtable_flags);
+            *p4d.wrapping_offset(((i.wrapping_add(1) as u32) % ptrs_per_p4d) as isize) = (pud
+                    as u64)
+                .wrapping_add(pgtable_flags);
+        }
+    } else {
+        i = ((physaddr >> unsafe { pgdir_shift }) % (PTRS_PER_PGD as u64)) as i32;
+        unsafe {
+            *pgd.wrapping_offset(i.wrapping_add(0) as isize) = (pud as u64)
+                .wrapping_add(pgtable_flags);
+            *pgd.wrapping_offset(i.wrapping_add(1) as isize) = (pud as u64)
+                .wrapping_add(pgtable_flags);
+        }
+    }
+    i = (physaddr >> PUD_SHIFT) as i32;
+    unsafe {
+        *pud.wrapping_offset((i.wrapping_add(0) % PTRS_PER_PUD) as isize) = (pmd as u64)
+            .wrapping_add(pgtable_flags);
+        *pud.wrapping_offset((i.wrapping_add(1) % PTRS_PER_PUD) as isize) = (pmd as u64)
+            .wrapping_add(pgtable_flags);
+    }
+    pmd_entry = __PAGE_KERNEL_LARGE_EXEC!() & !_PAGE_GLOBAL!();
+    pmd_entry = pmd_entry.wrapping_add(sme_get_me_mask());
+    pmd_entry = pmd_entry.wrapping_add(physaddr);
+    i = 0;
+    while (i as u64)
+        < va_end.wrapping_sub(va_text).wrapping_add(1u64 << 21i32).wrapping_sub(1)
+            / (1u64 << 21i32) {
+        let idx: i32 = (i as u64).wrapping_add(physaddr >> PMD_SHIFT) as i32;
+        unsafe {
+            *pmd.wrapping_offset((idx % PTRS_PER_PMD) as isize) = pmd_entry
+                .wrapping_add((i as u64).wrapping_mul(PMD_SIZE!()));
+        }
+        i = i.wrapping_add(1);
+    }
+    // Fixup the kernel text+data virtual addresses. Note that
+    // we might write invalid pmds, when the kernel is relocated
+    // cleanup_highmap() fixes this up along with the mappings
+    // beyond _end.
+    //
+    // Only the region occupied by the kernel image has so far
+    // been checked against the table of usable memory regions
+    // provided by the firmware, so invalidate pages outside that
+    // region. A page table entry that maps to a reserved area of
+    // memory would allow processor speculation into that area,
+    // and on some hardware (particularly the UV platform) even
+    // speculative access to some reserved areas is caught as an
+    // error, causing the BIOS to halt the system.
+    pmd = rip_rel_ptr__const7(core::ptr::addr_of_mut!(level2_kernel_pgt) as *mut ())
+        as *mut u64;
+    // invalidate pages before the kernel image
+    i = 0;
+    while (i as u64) < pmd_index(va_text) {
+        unsafe {
+            *pmd.wrapping_offset(i as isize) &= !_PAGE_PRESENT!();
+        }
+        i = i.wrapping_add(1);
+    }
+    // fixup pages that are part of the kernel image
+    while (i as u64) <= pmd_index(va_end) {
+        if (unsafe { *pmd.wrapping_offset(i as isize) }) & _PAGE_PRESENT!() != 0 {
+            unsafe {
+                *pmd.wrapping_offset(i as isize) = (*pmd.wrapping_offset(i as isize))
+                    .wrapping_add(load_delta);
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // invalidate pages after the kernel image
+    while i < PTRS_PER_PMD {
+        unsafe {
+            *pmd.wrapping_offset(i as isize) &= !_PAGE_PRESENT!();
+        }
+        i = i.wrapping_add(1);
+    }
+    sme_postprocess_startup(bp, pmd, p2v_offset)
 }

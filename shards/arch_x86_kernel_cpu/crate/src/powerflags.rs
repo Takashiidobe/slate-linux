@@ -902,28 +902,29 @@
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
-static x86_power_flags: __SlateAlign16<[*const u8; 32]> = __SlateAlign16({
-let mut __t0: [*const u8; 32] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"ts\0".as_ptr() as *mut u8) as *const u8;
-__t0[1] = (b"fid\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"vid\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"ttp\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"tm\0".as_ptr() as *mut u8) as *const u8;
-__t0[5] = (b"stc\0".as_ptr() as *mut u8) as *const u8;
-__t0[6] = (b"100mhzsteps\0".as_ptr() as *mut u8) as *const u8;
-__t0[7] = (b"hwpstate\0".as_ptr() as *mut u8) as *const u8;
-__t0[8] = (b"\0".as_ptr() as *mut u8) as *const u8;
-__t0[9] = (b"cpb\0".as_ptr() as *mut u8) as *const u8;
-__t0[10] = (b"eff_freq_ro\0".as_ptr() as *mut u8) as *const u8;
-__t0[11] = (b"proc_feedback\0".as_ptr() as *mut u8) as *const u8;
-__t0[12] = (b"acc_power\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static x86_power_flags: __SlateAlign16<[*const u8; 32]> = __SlateAlign16(
+    {
+        let mut __t0: [*const u8; 32] = unsafe { core::mem::zeroed() };
+        __t0[0] = c"ts".as_ptr() as *const u8;
+        __t0[1] = c"fid".as_ptr() as *const u8;
+        __t0[2] = c"vid".as_ptr() as *const u8;
+        __t0[3] = c"ttp".as_ptr() as *const u8;
+        __t0[4] = c"tm".as_ptr() as *const u8;
+        __t0[5] = c"stc".as_ptr() as *const u8;
+        __t0[6] = c"100mhzsteps".as_ptr() as *const u8;
+        __t0[7] = c"hwpstate".as_ptr() as *const u8;
+        __t0[8] = c"".as_ptr() as *const u8;
+        __t0[9] = c"cpb".as_ptr() as *const u8;
+        __t0[10] = c"eff_freq_ro".as_ptr() as *const u8;
+        __t0[11] = c"proc_feedback".as_ptr() as *const u8;
+        __t0[12] = c"acc_power".as_ptr() as *const u8;
+        __t0
+    },
+);

@@ -221,7 +221,6 @@
 //!
 //! Note: This definition is required because PAGE_SHIFT is used
 //! in several places throughout the codebase.
-//! Physical address where kernel should be loaded.
 //! ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
 //! @n: parameter
 //!
@@ -617,7 +616,6 @@
 //! above that limit, code will need to be adjusted accordingly.
 //! See the comment in asm-generic/io.h about ioremap_np().
 //! DWORD 3
-//! higher reliability
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -641,9 +639,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1345,7 +1340,6 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // Operation is not supported
@@ -1454,7 +1448,6 @@
 // Undefined if no zero exists, so code should check against ~0UL first.
 // N 32-bit words worth of info
 // N 32-bit bug flags
-// "tsc" Time Stamp Counter
 // "acpi" ACPI via MSR
 // "sse"
 // "rdtscp" RDTSCP
@@ -1462,7 +1455,6 @@
 // "monitor" MONITOR/MWAIT support
 // "est" Enhanced SpeedStep
 // "popcnt" POPCNT instruction
-// "rdrand" RDRAND instruction
 // "3dnowprefetch" 3DNow prefetch instructions
 // "pti" Kernel Page Table Isolation enabled
 // "ibpb" Indirect Branch Prediction Barrier without a guaranteed RSB flush
@@ -2343,88 +2335,180 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ALIGN_DOWN {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x.wrapping_sub($a.wrapping_sub(1)), $a)
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x.wrapping_sub($a.wrapping_sub(1)), $a)
+    };
 }
 
 /// @a is a power of 2 value
 macro_rules! ALIGN {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x, $a)
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x, $a)
+    };
 }
 
+const COMMAND_LINE_SIZE: i32 = 2048i32;
+
+const CONFIG_PHYSICAL_ALIGN: i32 = 0x200000i32;
+
 macro_rules! EAX_EDX_VAL {
-($low:expr, $high:expr) => {
-($low) | ($high) << 32i32
-};
+    ($low:expr, $high:expr) => {
+        ($low) | ($high) << 32i32
+    };
+}
+
+const EFI_CONVENTIONAL_MEMORY: i32 = 7i32;
+
+const EFI_MEMORY_MORE_RELIABLE: u64 = 0x0000000000010000u64;
+
+const EFI_MEMORY_SP: u64 = 0x0000000000040000u64;
+
+const EFI_PAGE_SHIFT: i32 = 12i32;
+
+const EFI_UNACCEPTED_MEMORY: i32 = 15i32;
+
+const EINVAL: i32 = 22i32;
+
+const I8254_CMD_READBACK: i32 = 0xc0i32;
+
+const I8254_PORT_CONTROL: i32 = 0x43i32;
+
+const I8254_PORT_COUNTER0: i32 = 0x40i32;
+
+const I8254_SELECT_COUNTER0: i32 = 0x02i32;
+
+const I8254_STATUS_NOTREADY: i32 = 0x40i32;
+
+/// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
+/// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
+/// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
+macro_rules! IS_ENABLED {
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
-/// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
-/// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
-/// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
-macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
+
+const KASLR_FLAG: i32 = 1i32 << 1i32;
+
+const KERNEL_IMAGE_SIZE: i32 = 1024i32 * 1024i32 * 1024i32;
+
+/// Physical address where kernel should be loaded.
+macro_rules! LOAD_PHYSICAL_ADDR {
+    () => {
+        __ALIGN_KERNEL_MASK!(0x1000000i32, 0x200000i32 - 1i32)
+    };
+}
+
+const MAX_MEMMAP_REGIONS: i32 = 4i32;
+
+const MAX_SLOT_AREA: i32 = 100i32;
+
+const PUD_SHIFT: i32 = 30i32;
+
+macro_rules! PUD_SIZE {
+    () => {
+        _AC!() << 30i32
+    };
+}
+
+const RDRAND_RETRY_LOOPS: i32 = 10i32;
+
+const SETUP_INDIRECT: i32 = 1i32 << 31i32;
+
+const SETUP_KEXEC_KHO: i32 = 10i32;
+
+const ULLONG_MAX: u64 = !0u64;
+
+const X86_FEATURE_RDRAND: i32 = 4i32 * 32i32 + 30i32;
+
+const X86_FEATURE_TSC: i32 = 0i32 * 32i32 + 4i32;
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-($x) + $mask & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        ($x) + $mask & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK__2 {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK__2!($x, (($a) as u64).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK__2!($x, (($a) as u64).wrapping_sub(1))
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __cmp_once__2 {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = $x;
-let __v3: $type = $y;
-__v = if __v2 > __v3 { __v2 } else { __v3 };
-__v
-}
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = $x;
+            let __UNIQUE_ID_y__1: $type = $y;
+            __v = if __UNIQUE_ID_x__1 > __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2434,33 +2518,36 @@ __v
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { _ctype.0[((($x) as u8) as i32) as usize] }
-};
+    ($x:expr) => {
+        _ctype.0[((($x) as u8) as i32) as usize]
+    };
 }
 
 macro_rules! __ismask__2 {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype.0) as *const u8).offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype.0) as *const u8)
+                .offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2485,114 +2572,92 @@ ____or!()
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2 + (__is_nonneg!($ux) as i32) } else { 1 + 2 * ((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2 + (__is_nonneg!($ux) as i32)
+        } else {
+            1 + 2 * ((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
-}
-
-/// check_shl_overflow() - Calculate a left-shifted value and check overflow
-/// @a: Value to be shifted
-/// @s: How many bits left to shift
-/// @d: Pointer to where to store the result
-///
-/// Computes *@d = (@a << @s)
-///
-/// Returns true if '*@d' cannot hold the result or when '@a << @s' doesn't
-/// make sense. Example conditions:
-///
-/// - '@a << @s' causes bits to be lost when stored in *@d.
-/// - '@s' is garbage (e.g. negative) or so large that the result of
-///   '@a << @s' is guaranteed to be 0.
-/// - '@a' is negative.
-/// - '@a << @s' sets the sign bit, if any, in '*@d'.
-///
-/// '*@d' will hold the results of the attempted shift, but is not
-/// considered "safe for use" if true is returned.
-macro_rules! check_shl_overflow {
-($a:expr, $s:expr, $d:expr) => {
-{
-let mut __v: bool;
-let __v2: u64 = $a;
-let __v3: u32 = $s;
-let __v4: *mut u64 = $d;
-let __v5: u64 = __v2;
-let __v6: u32 = if __v3 >= 0 && (__v3 as u64) < 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64) { __v3 } else { 0 };
-unsafe {
-*__v4 = __v5 << __v6;
-}
-__v = __v6 != __v3 || (unsafe { *__v4 }) < 0 || __v2 < 0 || (unsafe { *__v4 }) >> __v6 != __v2;
-__must_check_overflow(__v)
-}
-};
-}
-
-macro_rules! debug_putstr__3 {
-($__x:expr) => {
-unsafe { __putstr($__x) };
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! debug_putstr {
-($__x:expr) => {
-unsafe { __putstr(($__x) as *const i8) };
-};
+    ($__x:expr) => {
+        unsafe { __putstr(($__x) as *const i8) };
+    };
+}
+
+macro_rules! debug_putstr__2 {
+    ($__x:expr) => {
+        unsafe { __putstr($__x) };
+    };
 }
 
 macro_rules! efi_early_memdesc_ptr {
-($map:expr, $desc_size:expr, $n:expr) => {
-((unsafe { ((($map) as *mut ()) as *const u8).offset((($n) as u32).wrapping_mul($desc_size) as isize) }) as *mut ()) as *mut __SlateRecord_efi_h_51
-};
+    ($map:expr, $desc_size:expr, $n:expr) => {
+        unsafe {
+            (((($map) as *mut ()) as *const u8)
+                .add((($n) as u32).wrapping_mul($desc_size) as usize) as *mut ())
+                as *mut __SlateRecord_efi_h_44
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-18446744073709551615u64 < 1
-};
+    () => {
+        (-1i32 as u64) < (1i32 as u64)
+    };
 }
 
 /// Note: isspace() must return false for %NUL-terminator
 macro_rules! isspace {
-($c:expr) => {
-(__ismask__2!($c) as i32) & 32 != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & 0x20 != 0
+    };
 }
 
 /// Note: isspace() must return false for %NUL-terminator
 macro_rules! isspace__2 {
-($c:expr) => {
-(__ismask!($c) as i32) & 32 != 0
-};
+    ($c:expr) => {
+        (__ismask__2!($c) as i32) & 0x20 != 0
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// max_t - return maximum of two values, using the specified type
 /// @type: data type to use
 /// @x: first value
 /// @y: second value
-macro_rules! max_t__2 {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once__2!($type, $x, $y)
-};
+macro_rules! max_t {
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once__2!($type, $x, $y)
+    };
 }
 
 /// Access builtin version by default.
 macro_rules! memcpy {
-($d:expr, $s:expr, $l:expr) => {
-unsafe { __builtin_memcpy(($d) as *mut (), ($s) as *const (), $l) };
-};
+    ($d:expr, $s:expr, $l:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (($s) as *const ()) as *const u8,
+                (($d) as *mut ()) as *mut u8,
+                ($l) as usize,
+            )
+        };
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2601,15 +2666,15 @@ unsafe { __builtin_memcpy(($d) as *mut (), ($s) as *const (), $l) };
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
-macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+macro_rules! unlikely__2 {
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2690,7 +2755,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -2708,7 +2772,7 @@ struct screen_info {
 // Frame buffer base is 64-bit
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely__2!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -2738,12 +2802,29 @@ unlikely!(overflow) != 0
 //
 // *@d holds the results of the attempted multiplication, regardless of whether
 // wrap-around occurred.
+// check_shl_overflow() - Calculate a left-shifted value and check overflow
+// @a: Value to be shifted
+// @s: How many bits left to shift
+// @d: Pointer to where to store the result
+//
+// Computes *@d = (@a << @s)
+//
+// Returns true if '*@d' cannot hold the result or when '@a << @s' doesn't
+// make sense. Example conditions:
+//
+// - '@a << @s' causes bits to be lost when stored in *@d.
+// - '@s' is garbage (e.g. negative) or so large that the result of
+//   '@a << @s' is guaranteed to be 0.
+// - '@a' is negative.
+// - '@a << @s' sets the sign bit, if any, in '*@d'.
+//
+// '*@d' will hold the results of the attempted shift, but is not
+// considered "safe for use" if true is returned.
 fn pgtable_l5_enabled() -> bool {
-(unsafe { __pgtable_l5_enabled }) != 0
+    (unsafe { __pgtable_l5_enabled }) != 0
 }
 
 // 4th level page in 5-level paging case
-// 3rd level page
 // entries per page directory level
 // See Documentation/arch/x86/x86_64/mm.rst for a description of the memory map.
 //
@@ -2753,16 +2834,17 @@ fn pgtable_l5_enabled() -> bool {
 // We borrow bit 3 to remember PG_anon_exclusive.
 #[inline(always)]
 fn rdtsc() -> u64 {
-let mut low: u64 = 0;
-let mut high: u64 = 0;
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("rdtsc", lateout("ax") __t0, lateout("dx") __t1, options(nostack, att_syntax));
-low = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-high = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-EAX_EDX_VAL!(low, high)
+    let mut low: u64 = 0;
+    let mut high: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "rdtsc",
+            lateout("ax") low,
+            lateout("dx") high,
+            options(nostack, att_syntax),
+        );
+    }
+    EAX_EDX_VAL!(low, high)
 }
 
 #[repr(C)]
@@ -2774,7 +2856,6 @@ struct setup_data {
     data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct setup_indirect {
@@ -2784,7 +2865,6 @@ struct setup_indirect {
     addr: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -2792,7 +2872,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2802,7 +2881,6 @@ struct kho_data {
     scratch_addr: u64,
     scratch_size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2815,7 +2893,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -2823,7 +2900,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2835,13 +2911,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2849,20 +2923,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2879,7 +2950,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -2889,7 +2959,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2902,7 +2971,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -2912,14 +2980,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2928,14 +2994,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2944,7 +3008,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -2952,7 +3015,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2964,14 +3026,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2986,7 +3046,6 @@ struct apm_bios_info {
     cseg_16_len: u16,
     dseg_len: u16,
 }
-
 
 // max number of signatures to store
 #[repr(C, packed)]
@@ -3012,7 +3071,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct edd_info {
@@ -3025,7 +3083,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -3035,13 +3092,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3087,14 +3142,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3104,7 +3157,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3118,7 +3170,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -3162,7 +3213,6 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct port_io_ops {
@@ -3171,13 +3221,11 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 // Redirect port I/O operations via pio_ops callbacks.
 // TDX guests override these callbacks with TDX-specific helpers.
-// soft reserved
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_51 {
+struct __SlateRecord_efi_h_44 {
     r#type: u32,
     pad: u32,
     phys_addr: u64,
@@ -3186,15 +3234,19 @@ struct __SlateRecord_efi_h_51 {
     attribute: u64,
 }
 
+const E820_TYPE_RAM: u32 = 1;
+
+const MEM_AVOID_MEMMAP_BEGIN: u32 = 4;
+
+const MEM_AVOID_MAX: u32 = 8;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn efi_soft_reserve_enabled() -> bool {
-IS_ENABLED!() != 0 && unsafe { __efi_soft_reserve_enabled() }
+    IS_ENABLED__2!() != 0 && unsafe { __efi_soft_reserve_enabled() }
 }
 
 #[repr(C)]
@@ -3204,72 +3256,81 @@ struct mem_vector {
     size: u64,
 }
 
+impl mem_vector {
+    const ZERO: Self = Self {
+        start: 0u64,
+        size: 0u64,
+    };
+}
 
 #[unsafe(no_mangle)]
-extern "C" fn choose_random_location(input: u64, input_size: u64, output: *mut u64, output_size: u64, virt_addr: *mut u64) {
-let mut random_addr: u64 = 0;
-let mut min_addr: u64 = 0;
-if (unsafe { cmdline_find_option_bool(c"nokaslr".as_ptr()) }) != 0 {
-unsafe { warn(c"KASLR disabled: 'nokaslr' on cmdline.".as_ptr()) };
-return;
-}
-let __v0: *mut boot_params = unsafe { boot_params_ptr };
-unsafe {
-(*__v0).hdr.loadflags = (((*__v0).hdr.loadflags as i32) | 2i32) as u8;
-}
-if IS_ENABLED!() != 0 {
-unsafe {
-mem_limit = 1073741824u64;
-}
-} else {
-unsafe {
-mem_limit = 1u64 << if pgtable_l5_enabled() { 52i32 } else { 46i32 };
-}
-}
-// Record the various known unsafe memory ranges.
-mem_avoid_init(input, input_size, unsafe { *output });
-// Low end of the randomization range should be the
-// smaller of 512M or the initial kernel image
-// location:
-let mut __v3: u64;
-let __UNIQUE_ID_x__466: u64 = unsafe { *output };
-let __UNIQUE_ID_y__467: u64 = 536870912u64;
-loop {
-if __types_ok!(__UNIQUE_ID_x__466, __UNIQUE_ID_y__467) == 0 {
-unsafe { __compiletime_assert_468() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = if __UNIQUE_ID_x__466 < __UNIQUE_ID_y__467 { __UNIQUE_ID_x__466 } else { __UNIQUE_ID_y__467 };
-min_addr = __v3;
-// Make sure minimum is aligned.
-min_addr = ALIGN!(min_addr, 2097152i32);
-// Walk available memory entries to find a random address.
-random_addr = find_random_phys_addr(min_addr, output_size);
-if random_addr == 0 {
-unsafe { warn(c"Physical KASLR disabled: no suitable memory region!".as_ptr()) };
-} else {
-// Update the new physical address location.
-if (unsafe { *output }) != random_addr {
-unsafe {
-*output = random_addr;
-}
-}
-}
-// Pick random virtual address starting from LOAD_PHYSICAL_ADDR.
-if IS_ENABLED__2!() != 0 {
-random_addr = find_random_virt_addr(__ALIGN_KERNEL_MASK!(16777216i32, 2097151i32) as u64, output_size);
-}
-unsafe {
-*virt_addr = random_addr;
-}
+extern "C" fn choose_random_location(
+    input: u64,
+    input_size: u64,
+    output: *mut u64,
+    output_size: u64,
+    virt_addr: *mut u64,
+) {
+    if (unsafe { cmdline_find_option_bool(c"nokaslr".as_ptr()) }) != 0 {
+        unsafe { warn(c"KASLR disabled: 'nokaslr' on cmdline.".as_ptr()) };
+        return;
+    }
+    unsafe {
+        (*boot_params_ptr).hdr.loadflags = (((*boot_params_ptr).hdr.loadflags as i32)
+            | KASLR_FLAG) as u8;
+    }
+    if IS_ENABLED__2!() != 0 {
+        unsafe {
+            mem_limit = KERNEL_IMAGE_SIZE as u64;
+        }
+    } else {
+        unsafe {
+            mem_limit = 1u64 << if pgtable_l5_enabled() { 52i32 } else { 46i32 };
+        }
+    }
+    // Record the various known unsafe memory ranges.
+    mem_avoid_init(input, input_size, unsafe { *output });
+    // Low end of the randomization range should be the
+    // smaller of 512M or the initial kernel image
+    // location:
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__466: u64 = unsafe { *output };
+    let __UNIQUE_ID_y__467: u64 = 512u64 << 20i32;
+    if __types_ok!(__UNIQUE_ID_x__466, __UNIQUE_ID_y__467) == 0 {
+        unsafe { __compiletime_assert_468() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__466 < __UNIQUE_ID_y__467 {
+        __UNIQUE_ID_x__466
+    } else {
+        __UNIQUE_ID_y__467
+    };
+    let mut min_addr: u64 = __v0;
+    // Make sure minimum is aligned.
+    min_addr = ALIGN!(min_addr, 0x200000i32);
+    // Walk available memory entries to find a random address.
+    let mut random_addr: u64 = find_random_phys_addr(min_addr, output_size);
+    if random_addr == 0 {
+        unsafe { warn(c"Physical KASLR disabled: no suitable memory region!".as_ptr()) };
+    } else {
+        // Update the new physical address location.
+        if (unsafe { *output }) != random_addr {
+            unsafe {
+                *output = random_addr;
+            }
+        }
+    }
+    // Pick random virtual address starting from LOAD_PHYSICAL_ADDR.
+    if IS_ENABLED!() != 0 {
+        random_addr = find_random_virt_addr(LOAD_PHYSICAL_ADDR!() as u64, output_size);
+    }
+    unsafe {
+        *virt_addr = random_addr;
+    }
 }
 
 fn count_immovable_mem_regions() -> i32 {
-0
+    0
 }
 
 #[repr(C)]
@@ -3279,124 +3340,154 @@ struct kho_scratch {
     size: u64,
 }
 
-
 // isspace() in linux/ctype.h is expected by next_args() to filter
 // out "space/lf/tab". While boot/ctype.h conflicts with linux/ctype.h,
 // since isdigit() is implemented in both of them. Hence disable it
 // here.
 // For COMMAND_LINE_SIZE
 /// Simplified build-specific string for starting entropy.
-static build_str: __SlateAlign16<[i8; 143]> = __SlateAlign16([55i8, 46i8, 51i8, 46i8, 48i8, 45i8, 114i8, 99i8, 53i8, 45i8, 103i8, 54i8, 97i8, 100i8, 100i8, 98i8, 52i8, 102i8, 51i8, 56i8, 53i8, 53i8, 55i8, 32i8, 40i8, 116i8, 97i8, 107i8, 97i8, 115i8, 104i8, 105i8, 64i8, 99i8, 97i8, 99i8, 104i8, 121i8, 41i8, 32i8, 40i8, 99i8, 108i8, 97i8, 110i8, 103i8, 32i8, 118i8, 101i8, 114i8, 115i8, 105i8, 111i8, 110i8, 32i8, 50i8, 51i8, 46i8, 49i8, 46i8, 52i8, 44i8, 32i8, 71i8, 78i8, 85i8, 32i8, 108i8, 100i8, 32i8, 40i8, 71i8, 78i8, 85i8, 32i8, 66i8, 105i8, 110i8, 117i8, 116i8, 105i8, 108i8, 115i8, 41i8, 32i8, 50i8, 46i8, 52i8, 55i8, 41i8, 32i8, 35i8, 50i8, 32i8, 83i8, 77i8, 80i8, 32i8, 80i8, 82i8, 69i8, 69i8, 77i8, 80i8, 84i8, 95i8, 68i8, 89i8, 78i8, 65i8, 77i8, 73i8, 67i8, 32i8, 83i8, 117i8, 110i8, 32i8, 78i8, 111i8, 118i8, 32i8, 49i8, 53i8, 32i8, 48i8, 48i8, 58i8, 50i8, 48i8, 58i8, 53i8, 51i8, 32i8, 69i8, 83i8, 84i8, 32i8, 50i8, 48i8, 50i8, 54i8, 0i8]);
+static build_str: __SlateAlign16<[i8; 143]> = __SlateAlign16(
+    slate_support::__slate_chars(
+        b"7.3.0-rc5-g6addb4f38557 (takashi@cachy) (clang version 23.1.4, GNU ld (GNU Binutils) 2.47) #2 SMP PREEMPT_DYNAMIC Sun Nov 15 00:20:53 EST 2026\0",
+    ),
+);
 
 fn rotate_xor(mut hash: u64, area: *const (), size: u64) -> u64 {
-let mut i__0: u64 = 0;
-let ptr: *mut u64 = area as *mut u64;
-while i__0 < size / (core::mem::size_of::<u64>() as u64) {
-// Rotate by odd number of bits and XOR.
-hash = hash << (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(7) | hash >> 7i32;
-hash ^= unsafe { *ptr.add(i__0 as usize) };
-i__0 = i__0.wrapping_add(1);
-}
-hash
+    let ptr: *mut u64 = area as *mut u64;
+    for i__0 in 0..(size / (core::mem::size_of::<u64>() as u64)) {
+        // Rotate by odd number of bits and XOR.
+        hash = hash
+            << (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(7)
+            | hash >> 7i32;
+        hash ^= unsafe { *ptr.add(i__0 as usize) };
+    }
+    hash
 }
 
 /// Attempt to create a simple but unpredictable starting entropy.
 fn get_boot_seed() -> u64 {
-let mut hash: u64 = 0;
-hash = rotate_xor(hash, (unsafe { core::ptr::addr_of!(build_str.0) as *const i8 }) as *const (), core::mem::size_of::<[i8; 143]>() as u64);
-hash = rotate_xor(hash, (unsafe { boot_params_ptr }) as *const (), core::mem::size_of::<boot_params>() as u64);
-hash
+    let mut hash: u64 = 0;
+    hash = rotate_xor(
+        hash,
+        core::ptr::addr_of!(build_str.0) as *const (),
+        core::mem::size_of::<[i8; 143]>() as u64,
+    );
+    hash = rotate_xor(
+        hash,
+        unsafe { boot_params_ptr as *const () },
+        core::mem::size_of::<boot_params>() as u64,
+    );
+    hash
 }
 
-fn rdrand_long(v: &mut u64) -> bool {
-let mut ok: bool = false;
-let mut retry: u32 = 10;
-loop {
-unsafe {
-let __t0: u8;
-let __t1: u64;
-core::arch::asm!("rdrand {1:r}\nsetc {0}", lateout(reg_byte) __t0, lateout(reg) __t1, options(nostack, att_syntax));
-ok = (__t0 as u8) != 0;
-*(v as *mut u64) = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-if ok {
-return true;
-}
-let __v2: u32 = retry.wrapping_sub(1);
-retry = __v2;
-if __v2 == 0 {
-break;
-}
-}
-false
+fn rdrand_long(v: *mut u64) -> bool {
+    let mut ok: bool = false;
+    let mut retry: u32 = RDRAND_RETRY_LOOPS as u32;
+    loop {
+        {
+            let __t0: u8;
+            let __t1: u64;
+            unsafe {
+                core::arch::asm!(
+                    "rdrand {1:r}\nsetc {0}",
+                    lateout(reg_byte) __t0,
+                    lateout(reg) __t1,
+                    options(nostack, att_syntax),
+                );
+            }
+            ok = __t0 != 0;
+            unsafe {
+                *v = __t1;
+            }
+        }
+        if ok {
+            return true;
+        }
+        let __v1: u32 = retry.wrapping_sub(1);
+        retry = __v1;
+        if __v1 == 0 {
+            break;
+        }
+    }
+    false
 }
 
 fn i8254() -> u16 {
-let mut status: u16 = 0;
-let mut timer: u16 = 0;
-loop {
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(194u8, 67u16) };
-status = (unsafe { unsafe { pio_ops.f_inb }.unwrap()(64u16) }) as u16;
-timer = (unsafe { unsafe { pio_ops.f_inb }.unwrap()(64u16) }) as u16;
-let __v0: i32 = ((unsafe { unsafe { pio_ops.f_inb }.unwrap()(64u16) }) as i32) << 8i32;
-timer = ((timer as i32) | __v0) as u16;
-if (status as i32) & 64 == 0 {
-break;
-}
-}
-timer
+    let mut timer: u16 = 0;
+    loop {
+        unsafe {
+            pio_ops.f_outb
+                .unwrap()(
+                (I8254_CMD_READBACK | I8254_SELECT_COUNTER0) as u8,
+                I8254_PORT_CONTROL as u16,
+            )
+        };
+        let status: u16 = unsafe {
+            pio_ops.f_inb.unwrap()(I8254_PORT_COUNTER0 as u16) as u16
+        };
+        timer = unsafe { pio_ops.f_inb.unwrap()(I8254_PORT_COUNTER0 as u16) as u16 };
+        timer = ((timer as i32)
+            | (unsafe { pio_ops.f_inb.unwrap()(I8254_PORT_COUNTER0 as u16) as i32 })
+                << 8i32) as u16;
+        if (status as i32) & I8254_STATUS_NOTREADY == 0 {
+            break;
+        }
+    }
+    timer
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn kaslr_get_random_long(purpose: *const i8) -> u64 {
-let mut mix_const: u64 = 6728387515348454867;
-let mut raw: u64 = 0;
-let mut random: u64 = get_boot_seed();
-let mut use_i8254: bool = true;
-if !purpose.is_null() {
-debug_putstr__3!(purpose);
-debug_putstr!(c" KASLR using".as_ptr() as *mut i8);
-}
-if unsafe { has_cpuflag(158i32) } {
-if !purpose.is_null() {
-debug_putstr!(c" RDRAND".as_ptr() as *mut i8);
-}
-if rdrand_long(unsafe { &mut (*core::ptr::addr_of_mut!(raw)) }) {
-random ^= raw;
-use_i8254 = false;
-}
-}
-if unsafe { has_cpuflag(4i32) } {
-if !purpose.is_null() {
-debug_putstr!(c" RDTSC".as_ptr() as *mut i8);
-}
-raw = rdtsc();
-random ^= raw;
-use_i8254 = false;
-}
-if use_i8254 {
-if !purpose.is_null() {
-debug_putstr!(c" i8254".as_ptr() as *mut i8);
-}
-let __v4: u16 = i8254();
-random ^= (__v4 as i32) as u64;
-}
-// Circular multiply for better bit diffusion
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!(" mulq {0:r}", in(reg) mix_const as u64, lateout("ax") __t0, lateout("dx") __t1, in("ax") random as u64, options(pure, nomem, nostack, att_syntax));
-random = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-raw = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-random = random.wrapping_add(raw);
-if !purpose.is_null() {
-debug_putstr!(c"...\n".as_ptr() as *mut i8);
-}
-random
+    let mix_const: u64 = 0x5d6008cbf3848dd3;
+    let mut raw: u64 = 0;
+    let mut random: u64 = get_boot_seed();
+    let mut use_i8254: bool = true;
+    if !purpose.is_null() {
+        debug_putstr__2!(purpose);
+        debug_putstr!(c" KASLR using".as_ptr() as *mut i8);
+    }
+    if unsafe { has_cpuflag(X86_FEATURE_RDRAND) } {
+        if !purpose.is_null() {
+            debug_putstr!(c" RDRAND".as_ptr() as *mut i8);
+        }
+        if rdrand_long(core::ptr::addr_of_mut!(raw)) {
+            random ^= raw;
+            use_i8254 = false;
+        }
+    }
+    if unsafe { has_cpuflag(X86_FEATURE_TSC) } {
+        if !purpose.is_null() {
+            debug_putstr!(c" RDTSC".as_ptr() as *mut i8);
+        }
+        raw = rdtsc();
+        random ^= raw;
+        use_i8254 = false;
+    }
+    if use_i8254 {
+        if !purpose.is_null() {
+            debug_putstr!(c" i8254".as_ptr() as *mut i8);
+        }
+        let __v0: u16 = i8254();
+        random ^= __v0 as u64;
+    }
+    // Circular multiply for better bit diffusion
+    unsafe {
+        core::arch::asm!(
+            " mulq {0:r}",
+            in(reg) mix_const,
+            lateout("ax") random,
+            lateout("dx") raw,
+            in("ax") random,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    random = random.wrapping_add(raw);
+    if !purpose.is_null() {
+        debug_putstr!(c"...\n".as_ptr() as *mut i8);
+    }
+    random
 }
 
-// Only supporting at most 4 unusable memmap regions with kaslr
 static mut memmap_too_large: bool = unsafe { core::mem::zeroed() };
 
 /// Store memory limit: MAXMEM on 64-bit and KERNEL_IMAGE_SIZE on 32-bit.
@@ -3406,382 +3497,639 @@ static mut mem_limit: u64 = unsafe { core::mem::zeroed() };
 /// Number of immovable memory regions
 static mut num_immovable_mem: i32 = unsafe { core::mem::zeroed() };
 
-static mut mem_avoid: __SlateAlign16<[mem_vector; 8]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut mem_avoid: __SlateAlign16<[mem_vector; 8]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 fn mem_overlaps(one: &mem_vector, two: *mut mem_vector) -> bool {
-// Item one is entirely before item two.
-if unsafe { (*(one as *const mem_vector)).start }.wrapping_add(unsafe { (*(one as *const mem_vector)).size }) <= unsafe { (*two).start } {
-return false;
-}
-// Item one is entirely after item two.
-if (unsafe { (*(one as *const mem_vector)).start }) >= unsafe { (*two).start }.wrapping_add(unsafe { (*two).size }) {
-return false;
-}
-true
+    // Item one is entirely before item two.
+    if (*one).start.wrapping_add((*one).size) <= unsafe { (*two).start } {
+        return false;
+    }
+    // Item one is entirely after item two.
+    if (*one).start >= unsafe { (*two).start.wrapping_add((*two).size) } {
+        return false;
+    }
+    true
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn skip_spaces(mut str: *const i8) -> *mut i8 {
-while isspace!(unsafe { *str }) {
-let __v0: *const i8 = str;
-str = unsafe { __v0.add(1) };
-}
-str as *mut i8
+    while unsafe { isspace__2!(*str) } {
+        str = unsafe { str.add(1) };
+    }
+    str as *mut i8
 }
 
 #[unsafe(no_mangle)]
-static _ctype: __SlateAlign16<[u8; 256]> = __SlateAlign16([8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 40u8, 40u8, 40u8, 40u8, 40u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 160u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 65u8, 65u8, 65u8, 65u8, 65u8, 65u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 66u8, 66u8, 66u8, 66u8, 66u8, 66u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 16u8, 16u8, 16u8, 16u8, 8u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 160u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 16u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 16u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8]);
+static _ctype: __SlateAlign16<[u8; 256]> = __SlateAlign16(
+    [
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        (0x08i32 | 0x20i32) as u8,
+        (0x08i32 | 0x20i32) as u8,
+        (0x08i32 | 0x20i32) as u8,
+        (0x08i32 | 0x20i32) as u8,
+        (0x08i32 | 0x20i32) as u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        0x08u8,
+        (0x20i32 | 0x80i32) as u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x04u8,
+        0x04u8,
+        0x04u8,
+        0x04u8,
+        0x04u8,
+        0x04u8,
+        0x04u8,
+        0x04u8,
+        0x04u8,
+        0x04u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        (0x01i32 | 0x40i32) as u8,
+        (0x01i32 | 0x40i32) as u8,
+        (0x01i32 | 0x40i32) as u8,
+        (0x01i32 | 0x40i32) as u8,
+        (0x01i32 | 0x40i32) as u8,
+        (0x01i32 | 0x40i32) as u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        (0x02i32 | 0x40i32) as u8,
+        (0x02i32 | 0x40i32) as u8,
+        (0x02i32 | 0x40i32) as u8,
+        (0x02i32 | 0x40i32) as u8,
+        (0x02i32 | 0x40i32) as u8,
+        (0x02i32 | 0x40i32) as u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x08u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        (0x20i32 | 0x80i32) as u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x10u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x10u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x01u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x10u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+        0x02u8,
+    ],
+);
 
-fn get_range(str: &mut *mut i8, mut pint: *mut i32, mut n: i32) -> i32 {
-let mut x: i32 = 0;
-let mut inc_counter: i32 = 0;
-let mut upper_range: i32 = 0;
-let __v1: *mut i8 = unsafe { *str };
-unsafe {
-*str = __v1.add(1);
-}
-upper_range = (unsafe { simple_strtol(*(str as *mut *mut i8) as *const i8, core::ptr::null_mut::<*mut i8>(), 0u32) }) as i32;
-inc_counter = upper_range - unsafe { *pint };
-x = unsafe { *pint };
-while n != 0 && x < upper_range {
-let __v3: *mut i32 = pint;
-pint = unsafe { __v3.add(1) };
-unsafe {
-*__v3 = x;
-}
-x += 1;
-n -= 1;
-}
-inc_counter
+fn get_range(str: *mut *mut i8, mut pint: *mut i32, mut n: i32) -> i32 {
+    unsafe {
+        *str = (*str).add(1);
+    }
+    let upper_range: i32 = unsafe {
+        simple_strtol(*str as *const i8, core::ptr::null_mut::<*mut i8>(), 0u32) as i32
+    };
+    let inc_counter: i32 = upper_range - unsafe { *pint };
+    let mut x: i32 = unsafe { *pint };
+    while n != 0 && x < upper_range {
+        let __v0: *mut i32 = pint;
+        pint = unsafe { __v0.add(1) };
+        unsafe {
+            *__v0 = x;
+        }
+        x += 1;
+        n -= 1;
+    }
+    inc_counter
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn get_option(str: *mut *mut i8, pint: *mut i32) -> i32 {
-let mut cur: *mut i8 = unsafe { *str };
-let mut value: i32 = 0;
-if cur.is_null() || (unsafe { *cur }) == 0 {
-return 0;
-}
-if ((unsafe { *cur }) as i32) == 45 {
-let __v0: *mut i8 = cur;
-let __v1: *mut i8 = unsafe { __v0.add(1) };
-cur = __v1;
-value = unsafe { simple_strtoull(__v1 as *const i8, str, 0u32) }.wrapping_neg() as i32;
-} else {
-value = (unsafe { simple_strtoull(cur as *const i8, str, 0u32) }) as i32;
-}
-if !pint.is_null() {
-unsafe {
-*pint = value;
-}
-}
-if cur == unsafe { *str } {
-return 0;
-}
-if ((unsafe { *(*str) }) as i32) == 44 {
-let __v3: *mut i8 = unsafe { *str };
-unsafe {
-*str = __v3.add(1);
-}
-return 2;
-}
-if ((unsafe { *(*str) }) as i32) == 45 {
-return 3;
-}
-1
+    let mut cur: *mut i8 = unsafe { *str };
+    let mut value: i32 = 0;
+    if cur.is_null() || (unsafe { *cur }) == 0 {
+        return 0;
+    }
+    if (unsafe { *cur as i32 }) == (b'-' as i32) {
+        let __v0: *mut i8 = unsafe { cur.add(1) };
+        cur = __v0;
+        value = unsafe {
+            simple_strtoull(__v0 as *const i8, str, 0u32).wrapping_neg() as i32
+        };
+    } else {
+        value = unsafe { simple_strtoull(cur as *const i8, str, 0u32) as i32 };
+    }
+    if !pint.is_null() {
+        unsafe {
+            *pint = value;
+        }
+    }
+    if cur == unsafe { *str } {
+        return 0;
+    }
+    if (unsafe { *(*str) as i32 }) == (b',' as i32) {
+        unsafe {
+            *str = (*str).add(1);
+        }
+        return 2;
+    }
+    if (unsafe { *(*str) as i32 }) == (b'-' as i32) {
+        return 3;
+    }
+    1
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn get_options(mut str: *const i8, nints: i32, ints: *mut i32) -> *mut i8 {
-let validate: bool = nints == 0;
-let mut res: i32 = 0;
-let mut i__0: i32 = 1;
-while i__0 < nints || validate {
-let pint: *mut i32 = if validate { ints } else { unsafe { ints.offset(i__0 as isize) } };
-res = get_option(core::ptr::addr_of_mut!(str) as *mut *mut i8, pint);
-if res == 0 {
-break;
-}
-if res == 3 {
-let n: i32 = if validate { 0 } else { nints - i__0 };
-let range_nums: i32 = get_range(unsafe { &mut (*(core::ptr::addr_of_mut!(str) as *mut *mut i8)) }, pint, n);
-if range_nums < 0 {
-break;
-}
-// Decrement the result by one to leave out the
-// last number in the range.  The next iteration
-// will handle the upper number in the range
-i__0 += range_nums - 1;
-}
-i__0 += 1;
-if res == 1 {
-break;
-}
-}
-unsafe {
-*ints.add(0) = i__0 - 1;
-}
-str as *mut i8
+    let validate: bool = nints == 0;
+    let mut i__0: i32 = 1;
+    while i__0 < nints || validate {
+        let pint: *mut i32 = if validate {
+            ints
+        } else {
+            unsafe { ints.offset(i__0 as isize) }
+        };
+        let res: i32 = get_option(core::ptr::addr_of_mut!(str) as *mut *mut i8, pint);
+        if res == 0 {
+            break;
+        }
+        if res == 3 {
+            let n: i32 = if validate { 0 } else { nints - i__0 };
+            let range_nums: i32 = get_range(
+                core::ptr::addr_of_mut!(str) as *mut *mut i8,
+                pint,
+                n,
+            );
+            if range_nums < 0 {
+                break;
+            }
+            // Decrement the result by one to leave out the
+            // last number in the range.  The next iteration
+            // will handle the upper number in the range
+            i__0 += range_nums - 1;
+        }
+        i__0 += 1;
+        if res == 1 {
+            break;
+        }
+    }
+    unsafe {
+        *ints.add(0) = i__0 - 1;
+    }
+    str as *mut i8
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn memparse(ptr: *const i8, retptr: *mut *mut i8) -> u64 {
-let mut endptr: *mut i8 = unsafe { core::mem::zeroed() }; // local pointer to end of parsed string
-let mut ret: u64 = unsafe { simple_strtoull(ptr, core::ptr::addr_of_mut!(endptr), 0u32) };
-let mut shl: u32 = 0;
-// Consume valid suffix even in case of overflow.
-let mut __t0: i64 = match (unsafe { *endptr }) as i32 { 69 | 101 => 0, 80 | 112 => 1, 84 | 116 => 2, 71 | 103 => 3, 77 | 109 => 4, 75 | 107 => 5, _ => 6 };
-loop {
-match __t0 {
-0 => {
-shl = shl.wrapping_add(10);
-__t0 = 1;
-continue;
-}
-1 => {
-shl = shl.wrapping_add(10);
-__t0 = 2;
-continue;
-}
-2 => {
-shl = shl.wrapping_add(10);
-__t0 = 3;
-continue;
-}
-3 => {
-shl = shl.wrapping_add(10);
-__t0 = 4;
-continue;
-}
-4 => {
-shl = shl.wrapping_add(10);
-__t0 = 5;
-continue;
-}
-5 => {
-shl = shl.wrapping_add(10);
-__t0 = 6;
-continue;
-}
-6 => {
-break;
-}
-_ => {
-break;
-}
-}
-}
-if shl != 0 && likely!(ptr != (endptr as *const i8)) != 0 {
-// Have valid suffix with preceding number.
-if unlikely!(check_shl_overflow!(ret, shl, core::ptr::addr_of_mut!(ret))) != 0 {
-ret = !0;
-}
-let __v19: *mut i8 = endptr;
-endptr = unsafe { __v19.add(1) };
-}
-if !retptr.is_null() {
-unsafe {
-*retptr = endptr;
-}
-}
-ret
+    let mut endptr: *mut i8 = core::ptr::null_mut(); // local pointer to end of parsed string
+    let mut ret: u64 = unsafe {
+        simple_strtoull(ptr, core::ptr::addr_of_mut!(endptr), 0u32)
+    };
+    let mut shl: u32 = 0;
+    // Consume valid suffix even in case of overflow.
+    match unsafe { *endptr as i32 } {
+        69 | 101 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        80 | 112 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        84 | 116 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        71 | 103 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        77 | 109 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        75 | 107 => {
+            shl = shl.wrapping_add(10);
+        }
+        _ => {}
+    }
+    if shl != 0 && likely!(ptr != (endptr as *const i8)) != 0 {
+        // Have valid suffix with preceding number.
+        let mut __v1: bool;
+        let _a: u64 = ret;
+        let _s: u32 = shl;
+        let _d: *mut u64 = core::ptr::addr_of_mut!(ret);
+        let _a_full: u64 = _a;
+        let _to_shift: u32 = if _s >= 0
+            && (_s as u64) < 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64) {
+            _s
+        } else {
+            0
+        };
+        unsafe {
+            *_d = _a_full << _to_shift;
+        }
+        __v1 = _to_shift != _s || (unsafe { *_d }) < 0 || _a < 0
+            || (unsafe { *_d }) >> _to_shift != _a;
+        if (__must_check_overflow(__v1) as i64) != 0 {
+            ret = ULLONG_MAX;
+        }
+        endptr = unsafe { endptr.add(1) };
+    }
+    if !retptr.is_null() {
+        unsafe {
+            *retptr = endptr;
+        }
+    }
+    ret
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn parse_option_str(mut str: *const i8, option: *const i8) -> bool {
-while (unsafe { *str }) != 0 {
-if (unsafe { strncmp(str, option, strlen(option)) }) == 0 {
-let __v0: u64 = unsafe { strlen(option) };
-let __v1: *const i8 = str;
-str = unsafe { __v1.add(__v0 as usize) };
-if (unsafe { *str }) == 0 || ((unsafe { *str }) as i32) == 44 {
-return true;
-}
-}
-while (unsafe { *str }) != 0 && ((unsafe { *str }) as i32) != 44 {
-let __v3: *const i8 = str;
-str = unsafe { __v3.add(1) };
-}
-if ((unsafe { *str }) as i32) == 44 {
-let __v6: *const i8 = str;
-str = unsafe { __v6.add(1) };
-}
-}
-false
+    while (unsafe { *str }) != 0 {
+        if (unsafe { strncmp(str, option, strlen(option)) }) == 0 {
+            str = unsafe { str.add(strlen(option) as usize) };
+            if (unsafe { *str }) == 0 || (unsafe { *str as i32 }) == (b',' as i32) {
+                return true;
+            }
+        }
+        while (unsafe { *str }) != 0 && (unsafe { *str as i32 }) != (b',' as i32) {
+            str = unsafe { str.add(1) };
+        }
+        if (unsafe { *str as i32 }) == (b',' as i32) {
+            str = unsafe { str.add(1) };
+        }
+    }
+    false
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn next_arg(mut args: *mut i8, param: *mut *mut i8, val: *mut *mut i8) -> *mut i8 {
-let mut i__0: u32 = 0;
-let mut equals: u32 = 0;
-let mut in_quote: i32 = 0;
-let mut quoted: i32 = 0;
-if ((unsafe { *args }) as i32) == 34 {
-let __v0: *mut i8 = args;
-args = unsafe { __v0.add(1) };
-in_quote = 1;
-quoted = 1;
-}
-while (unsafe { *args.add(i__0 as usize) }) != 0 {
-if isspace__2!(unsafe { *args.add(i__0 as usize) }) && in_quote == 0 {
-break;
-}
-if equals == 0 {
-if ((unsafe { *args.add(i__0 as usize) }) as i32) == 61 {
-equals = i__0;
-}
-}
-if ((unsafe { *args.add(i__0 as usize) }) as i32) == 34 {
-in_quote = (in_quote == 0) as i32;
-}
-i__0 = i__0.wrapping_add(1);
-}
-unsafe {
-*param = args;
-}
-if equals == 0 {
-unsafe {
-*val = core::ptr::null_mut::<i8>();
-}
-} else {
-unsafe {
-*args.add(equals as usize) = 0;
-}
-unsafe {
-*val = args.add(equals as usize).add(1);
-}
-// Don't include quotes in value.
-if ((unsafe { *(*val) }) as i32) == 34 {
-let __v6: *mut i8 = unsafe { *val };
-unsafe {
-*val = __v6.add(1);
-}
-if ((unsafe { *args.offset(i__0.wrapping_sub(1) as isize) }) as i32) == 34 {
-unsafe {
-*args.offset(i__0.wrapping_sub(1) as isize) = 0;
-}
-}
-}
-}
-if quoted != 0 && i__0 > 0 && ((unsafe { *args.offset(i__0.wrapping_sub(1) as isize) }) as i32) == 34 {
-unsafe {
-*args.offset(i__0.wrapping_sub(1) as isize) = 0;
-}
-}
-if (unsafe { *args.add(i__0 as usize) }) != 0 {
-unsafe {
-*args.add(i__0 as usize) = 0;
-}
-let __v8: *mut i8 = args;
-args = unsafe { __v8.offset(i__0.wrapping_add(1) as isize) };
-} else {
-let __v10: *mut i8 = args;
-args = unsafe { __v10.add(i__0 as usize) };
-}
-// Chew up trailing spaces.
-skip_spaces(args as *const i8)
+extern "C" fn next_arg(
+    mut args: *mut i8,
+    param: *mut *mut i8,
+    val: *mut *mut i8,
+) -> *mut i8 {
+    let mut equals: u32 = 0;
+    let mut in_quote: bool = false;
+    let mut quoted: bool = false;
+    if (unsafe { *args as i32 }) == (b'"' as i32) {
+        args = unsafe { args.add(1) };
+        in_quote = true;
+        quoted = true;
+    }
+    let mut i__0: u32 = 0;
+    while (unsafe { *args.add(i__0 as usize) }) != 0 {
+        if (unsafe { isspace!(*args.add(i__0 as usize)) }) && !in_quote {
+            break;
+        }
+        if equals == 0 {
+            if (unsafe { *args.add(i__0 as usize) as i32 }) == (b'=' as i32) {
+                equals = i__0;
+            }
+        }
+        if (unsafe { *args.add(i__0 as usize) as i32 }) == (b'"' as i32) {
+            in_quote = !in_quote;
+        }
+        i__0 = i__0.wrapping_add(1);
+    }
+    unsafe {
+        *param = args;
+    }
+    if equals == 0 {
+        unsafe {
+            *val = core::ptr::null_mut::<i8>();
+        }
+    } else {
+        unsafe {
+            *args.add(equals as usize) = b'\0' as i8;
+            *val = args.add(equals as usize).add(1);
+        }
+        // Don't include quotes in value.
+        if (unsafe { *(*val) as i32 }) == (b'"' as i32) {
+            unsafe {
+                *val = (*val).add(1);
+            }
+            if (unsafe { *args.add(i__0.wrapping_sub(1) as usize) as i32 })
+                == (b'"' as i32) {
+                unsafe {
+                    *args.add(i__0.wrapping_sub(1) as usize) = b'\0' as i8;
+                }
+            }
+        }
+    }
+    if quoted && i__0 > 0
+        && (unsafe { *args.add(i__0.wrapping_sub(1) as usize) as i32 })
+            == (b'"' as i32) {
+        unsafe {
+            *args.add(i__0.wrapping_sub(1) as usize) = b'\0' as i8;
+        }
+    }
+    if (unsafe { *args.add(i__0 as usize) }) != 0 {
+        unsafe {
+            *args.add(i__0 as usize) = b'\0' as i8;
+        }
+        args = unsafe { args.add(i__0.wrapping_add(1) as usize) };
+    } else {
+        args = unsafe { args.add(i__0 as usize) };
+    }
+    // Chew up trailing spaces.
+    skip_spaces(args as *const i8)
 }
 
 fn parse_memmap(mut p: *mut i8, start: &mut u64, size: &mut u64) -> i32 {
-if p.is_null() {
-return -22;
-}
-// We don't care about this option here
-if (unsafe { strncmp(p as *const i8, c"exactmap".as_ptr(), 8u64) }) == 0 {
-return -22;
-}
-let oldp: *mut i8 = p;
-unsafe {
-*(size as *mut u64) = memparse(p as *const i8, core::ptr::addr_of_mut!(p));
-}
-if p == oldp {
-return -22;
-}
-// memmap=nn@ss specifies usable region, should
-// be skipped
-// If w/o offset, only size specified, memmap=nn[KMG] has the
-// same behaviour as mem=nn[KMG]. It limits the max address
-// system can use. Region above the limit should be avoided.
-match (unsafe { *p }) as i32 {
-33 | 35 | 36 => {
-unsafe {
-*(start as *mut u64) = memparse(p.add(1) as *const i8, core::ptr::addr_of_mut!(p));
-}
-return 0;
-}
-64 => {
-unsafe {
-*(size as *mut u64) = 0;
-}
-// memmap=nn@ss specifies usable region, should
-// be skipped
-unsafe {
-*(start as *mut u64) = 0;
-}
-// If w/o offset, only size specified, memmap=nn[KMG] has the
-// same behaviour as mem=nn[KMG]. It limits the max address
-// system can use. Region above the limit should be avoided.
-return 0;
-}
-_ => {
-unsafe {
-*(start as *mut u64) = 0;
-}
-// If w/o offset, only size specified, memmap=nn[KMG] has the
-// same behaviour as mem=nn[KMG]. It limits the max address
-// system can use. Region above the limit should be avoided.
-return 0;
-}
-}
--22
+    if p.is_null() {
+        return -EINVAL;
+    }
+    // We don't care about this option here
+    if (unsafe { strncmp(p as *const i8, c"exactmap".as_ptr(), 8u64) }) == 0 {
+        return -EINVAL;
+    }
+    let oldp: *mut i8 = p;
+    *size = memparse(p as *const i8, core::ptr::addr_of_mut!(p));
+    if p == oldp {
+        return -EINVAL;
+    }
+    match unsafe { *p as i32 } {
+        33 | 35 | 36 => {
+            *start = memparse(
+                unsafe { p.add(1) as *const i8 },
+                core::ptr::addr_of_mut!(p),
+            );
+            return 0;
+        }
+        64 => {
+            *size = 0;
+            // memmap=nn@ss specifies usable region, should
+            // be skipped
+            *start = 0;
+            // If w/o offset, only size specified, memmap=nn[KMG] has the
+            // same behaviour as mem=nn[KMG]. It limits the max address
+            // system can use. Region above the limit should be avoided.
+            return 0;
+        }
+        _ => {
+            *start = 0;
+            // If w/o offset, only size specified, memmap=nn[KMG] has the
+            // same behaviour as mem=nn[KMG]. It limits the max address
+            // system can use. Region above the limit should be avoided.
+            return 0;
+        }
+    }
+    -EINVAL
 }
 
 fn mem_avoid_memmap(mut str: *mut i8) {
-if (unsafe { i }) >= 4 {
-return;
-}
-while !str.is_null() && (unsafe { i }) < 4 {
-let mut rc: i32 = 0;
-let mut start: u64 = 0;
-let mut size: u64 = 0;
-let mut k: *mut i8 = unsafe { strchr(str as *const i8, 44i32) };
-if !k.is_null() {
-let __v0: *mut i8 = k;
-k = unsafe { __v0.add(1) };
-unsafe {
-*__v0 = 0;
-}
-}
-rc = parse_memmap(str, unsafe { &mut (*core::ptr::addr_of_mut!(start)) }, unsafe { &mut (*core::ptr::addr_of_mut!(size)) });
-if rc < 0 {
-break;
-}
-str = k;
-if start == 0 {
-// Store the specified memory limit if size > 0
-if size > 0 && size < unsafe { mem_limit } {
-unsafe {
-mem_limit = size;
-}
-}
-} else {
-unsafe {
-mem_avoid.0[(4 + i) as usize].start = start;
-}
-unsafe {
-mem_avoid.0[(4 + i) as usize].size = size;
-}
-unsafe {
-i = i + 1;
-}
-}
-}
-// More than 4 memmaps, fail kaslr
-if (unsafe { i }) >= 4 && !str.is_null() {
-unsafe {
-memmap_too_large = true;
-}
-}
+    if (unsafe { i }) >= MAX_MEMMAP_REGIONS {
+        return;
+    }
+    while !str.is_null() && (unsafe { i }) < MAX_MEMMAP_REGIONS {
+        let mut start: u64 = 0;
+        let mut size: u64 = 0;
+        let mut k: *mut i8 = unsafe { strchr(str as *const i8, b',' as i32) };
+        if !k.is_null() {
+            let __v0: *mut i8 = k;
+            k = unsafe { __v0.add(1) };
+            unsafe {
+                *__v0 = 0;
+            }
+        }
+        let rc: i32 = parse_memmap(str, &mut start, &mut size);
+        if rc < 0 {
+            break;
+        }
+        str = k;
+        if start == 0 {
+            // Store the specified memory limit if size > 0
+            if size > 0 && size < unsafe { mem_limit } {
+                unsafe {
+                    mem_limit = size;
+                }
+            }
+            continue;
+        }
+        unsafe {
+            mem_avoid.0[((MEM_AVOID_MEMMAP_BEGIN as i32) + i) as usize].start = start;
+            mem_avoid.0[((MEM_AVOID_MEMMAP_BEGIN as i32) + i) as usize].size = size;
+            i += 1;
+        }
+    }
+    // More than 4 memmaps, fail kaslr
+    if (unsafe { i }) >= MAX_MEMMAP_REGIONS && !str.is_null() {
+        unsafe {
+            memmap_too_large = true;
+        }
+    }
 }
 
 static mut i: i32 = unsafe { core::mem::zeroed() };
@@ -3790,89 +4138,106 @@ static mut i: i32 = unsafe { core::mem::zeroed() };
 static mut max_gb_huge_pages: u64 = unsafe { core::mem::zeroed() };
 
 fn parse_gb_huge_pages(param: *mut i8, val: *mut i8) {
-let mut p: *mut i8 = unsafe { core::mem::zeroed() };
-if (unsafe { strcmp(param as *const i8, c"hugepagesz".as_ptr()) }) == 0 {
-p = val;
-if memparse(p as *const i8, core::ptr::addr_of_mut!(p)) != _AC!() << 30i32 {
-unsafe {
-gbpage_sz = false;
-}
-return;
-}
-if unsafe { gbpage_sz } {
-unsafe { warn(c"Repeatedly set hugeTLB page size of 1G!\n".as_ptr()) };
-}
-unsafe {
-gbpage_sz = true;
-}
-return;
-}
-if (unsafe { strcmp(param as *const i8, c"hugepages".as_ptr()) }) == 0 && unsafe { gbpage_sz } {
-p = val;
-if (unsafe { boot_kstrtoul(p as *const i8, 0u32, core::ptr::addr_of_mut!(max_gb_huge_pages)) }) != 0 {
-unsafe { warn(c"Failed to parse hugepages= boot parameter\n".as_ptr()) };
-}
-return;
-}
+    let mut p: *mut i8 = core::ptr::null_mut();
+    if (unsafe { strcmp(param as *const i8, c"hugepagesz".as_ptr()) }) == 0 {
+        p = val;
+        if memparse(p as *const i8, core::ptr::addr_of_mut!(p)) != PUD_SIZE!() {
+            unsafe {
+                gbpage_sz = false;
+            }
+            return;
+        }
+        if unsafe { gbpage_sz } {
+            unsafe { warn(c"Repeatedly set hugeTLB page size of 1G!\n".as_ptr()) };
+        }
+        unsafe {
+            gbpage_sz = true;
+        }
+        return;
+    }
+    if (unsafe { strcmp(param as *const i8, c"hugepages".as_ptr()) }) == 0
+        && unsafe { gbpage_sz } {
+        p = val;
+        if (unsafe {
+            boot_kstrtoul(
+                p as *const i8,
+                0u32,
+                core::ptr::addr_of_mut!(max_gb_huge_pages),
+            )
+        }) != 0 {
+            unsafe { warn(c"Failed to parse hugepages= boot parameter\n".as_ptr()) };
+        }
+        return;
+    }
 }
 
 static mut gbpage_sz: bool = unsafe { core::mem::zeroed() };
 
 fn handle_mem_options() {
-let mut args: *mut i8 = (unsafe { get_cmd_line_ptr() }) as *mut i8;
-let mut len: u64 = 0;
-let mut param: *mut i8 = unsafe { core::mem::zeroed() };
-let mut val: *mut i8 = unsafe { core::mem::zeroed() };
-let mut mem_size: u64 = 0;
-if args.is_null() {
-return;
-}
-len = unsafe { strnlen(args as *const i8, 2047u64) };
-let tmp_cmdline: *mut i8 = (unsafe { malloc(len.wrapping_add(1) as i32) }) as *mut i8;
-if tmp_cmdline.is_null() {
-unsafe { error(c"Failed to allocate space for tmp_cmdline".as_ptr() as *mut i8) };
-unsafe { core::hint::unreachable_unchecked() };
-}
-memcpy!(tmp_cmdline, args, len);
-unsafe {
-*tmp_cmdline.add(len as usize) = 0;
-}
-args = tmp_cmdline;
-// Chew leading spaces
-args = skip_spaces(args as *const i8);
-while (unsafe { *args }) != 0 {
-args = next_arg(args, core::ptr::addr_of_mut!(param), core::ptr::addr_of_mut!(val));
-// Stop at --
-let __v0: bool = val.is_null() && (unsafe { strcmp(param as *const i8, c"--".as_ptr()) }) == 0;
-if __v0 {
-break;
-}
-if (unsafe { strcmp(param as *const i8, c"memmap".as_ptr()) }) == 0 {
-mem_avoid_memmap(val);
-} else {
-let __v2: bool = IS_ENABLED__2!() != 0 && !unsafe { strstr(param as *const i8, c"hugepages".as_ptr()) }.is_null();
-if __v2 {
-parse_gb_huge_pages(param, val);
-} else {
-if (unsafe { strcmp(param as *const i8, c"mem".as_ptr()) }) == 0 {
-let mut p: *mut i8 = val;
-if (unsafe { strcmp(p as *const i8, c"nopentium".as_ptr()) }) != 0 {
-mem_size = memparse(p as *const i8, core::ptr::addr_of_mut!(p));
-if mem_size == 0 {
-break;
-}
-if mem_size < unsafe { mem_limit } {
-unsafe {
-mem_limit = mem_size;
-}
-}
-}
-}
-}
-}
-}
-unsafe { free(tmp_cmdline as *mut ()) };
-return;
+    let mut args: *mut i8 = unsafe { get_cmd_line_ptr() as *mut i8 };
+    let mut param: *mut i8 = core::ptr::null_mut();
+    let mut val: *mut i8 = core::ptr::null_mut();
+    if args.is_null() {
+        return;
+    }
+    let len: u64 = unsafe { strnlen(args as *const i8, (COMMAND_LINE_SIZE - 1) as u64) };
+    let tmp_cmdline: *mut i8 = unsafe { malloc(len.wrapping_add(1) as i32) as *mut i8 };
+    if tmp_cmdline.is_null() {
+        unsafe {
+            error(c"Failed to allocate space for tmp_cmdline".as_ptr() as *mut i8)
+        };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    memcpy!(tmp_cmdline, args, len);
+    unsafe {
+        *tmp_cmdline.add(len as usize) = 0;
+    }
+    args = tmp_cmdline;
+    // Chew leading spaces
+    args = skip_spaces(args as *const i8);
+    while (unsafe { *args }) != 0 {
+        args = next_arg(
+            args,
+            core::ptr::addr_of_mut!(param),
+            core::ptr::addr_of_mut!(val),
+        );
+        // Stop at --
+        if val.is_null()
+            && (unsafe { strcmp(param as *const i8, c"--".as_ptr()) }) == 0 {
+            break;
+        }
+        if (unsafe { strcmp(param as *const i8, c"memmap".as_ptr()) }) == 0 {
+            mem_avoid_memmap(val);
+        } else {
+            if IS_ENABLED!() != 0
+                && !unsafe {
+                    strstr(param as *const i8, c"hugepages".as_ptr()).is_null()
+                } {
+                parse_gb_huge_pages(param, val);
+            } else {
+                if (unsafe { strcmp(param as *const i8, c"mem".as_ptr()) }) == 0 {
+                    let mut p: *mut i8 = val;
+                    if (unsafe { strcmp(p as *const i8, c"nopentium".as_ptr()) }) == 0 {
+                        continue;
+                    }
+                    let mem_size: u64 = memparse(
+                        p as *const i8,
+                        core::ptr::addr_of_mut!(p),
+                    );
+                    if mem_size == 0 {
+                        break;
+                    }
+                    if mem_size < unsafe { mem_limit } {
+                        unsafe {
+                            mem_limit = mem_size;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    unsafe { free(tmp_cmdline as *mut ()) };
+    return;
 }
 
 /// In theory, KASLR can put the kernel anywhere in the range of [16M, MAXMEM)
@@ -3950,101 +4315,108 @@ return;
 /// they can be merged, resulting in: [input, output+init_size) which
 /// becomes the MEM_AVOID_ZO_RANGE below.
 fn mem_avoid_init(input: u64, input_size: u64, output: u64) {
-let init_size: u64 = (unsafe { (*boot_params_ptr).hdr.init_size }) as u64;
-let mut initrd_start: u64 = 0;
-let mut initrd_size: u64 = 0;
-let mut cmd_line: u64 = 0;
-let mut cmd_line_size: u64 = 0;
-// Avoid the region that is unsafe to overlap during
-// decompression.
-unsafe {
-mem_avoid.0[0].start = input;
-}
-unsafe {
-mem_avoid.0[0].size = output.wrapping_add(init_size).wrapping_sub(input);
-}
-// Avoid initrd.
-initrd_start = ((unsafe { (*boot_params_ptr).ext_ramdisk_image }) as u64) << 32i32;
-initrd_start |= (unsafe { (*boot_params_ptr).hdr.ramdisk_image }) as u64;
-initrd_size = ((unsafe { (*boot_params_ptr).ext_ramdisk_size }) as u64) << 32i32;
-initrd_size |= (unsafe { (*boot_params_ptr).hdr.ramdisk_size }) as u64;
-unsafe {
-mem_avoid.0[1].start = initrd_start;
-}
-unsafe {
-mem_avoid.0[1].size = initrd_size;
-}
-// No need to set mapping for initrd, it will be handled in VO.
-// Avoid kernel command line.
-cmd_line = unsafe { get_cmd_line_ptr() };
-// Calculate size of cmd_line.
-if cmd_line != 0 {
-cmd_line_size = unsafe { strnlen(cmd_line as *const i8, 2047u64) }.wrapping_add(1);
-unsafe {
-mem_avoid.0[2].start = cmd_line;
-}
-unsafe {
-mem_avoid.0[2].size = cmd_line_size;
-}
-}
-// Avoid boot parameters.
-unsafe {
-mem_avoid.0[3].start = boot_params_ptr as u64;
-}
-unsafe {
-mem_avoid.0[3].size = core::mem::size_of::<boot_params>() as u64;
-}
-// We don't need to set a mapping for setup_data.
-// Mark the memmap regions we need to avoid
-handle_mem_options();
-// Enumerate the immovable memory regions
-unsafe {
-num_immovable_mem = count_immovable_mem_regions();
-}
+    let init_size: u64 = unsafe { (*boot_params_ptr).hdr.init_size as u64 };
+    // Avoid the region that is unsafe to overlap during
+    // decompression.
+    unsafe {
+        mem_avoid.0[0].start = input;
+        mem_avoid.0[0].size = output.wrapping_add(init_size).wrapping_sub(input);
+    }
+    // Avoid initrd.
+    let mut initrd_start: u64 = (unsafe { (*boot_params_ptr).ext_ramdisk_image as u64 })
+        << 32i32;
+    initrd_start |= unsafe { (*boot_params_ptr).hdr.ramdisk_image as u64 };
+    let mut initrd_size: u64 = (unsafe { (*boot_params_ptr).ext_ramdisk_size as u64 })
+        << 32i32;
+    initrd_size |= unsafe { (*boot_params_ptr).hdr.ramdisk_size as u64 };
+    unsafe {
+        mem_avoid.0[1].start = initrd_start;
+        mem_avoid.0[1].size = initrd_size;
+    }
+    // No need to set mapping for initrd, it will be handled in VO.
+    // Avoid kernel command line.
+    let cmd_line: u64 = unsafe { get_cmd_line_ptr() };
+    // Calculate size of cmd_line.
+    if cmd_line != 0 {
+        let cmd_line_size: u64 = unsafe {
+            strnlen((cmd_line as *mut i8) as *const i8, (COMMAND_LINE_SIZE - 1) as u64)
+                .wrapping_add(1)
+        };
+        unsafe {
+            mem_avoid.0[2].start = cmd_line;
+            mem_avoid.0[2].size = cmd_line_size;
+        }
+    }
+    // Avoid boot parameters.
+    unsafe {
+        mem_avoid.0[3].start = boot_params_ptr as u64;
+        mem_avoid.0[3].size = core::mem::size_of::<boot_params>() as u64;
+    }
+    // We don't need to set a mapping for setup_data.
+    // Mark the memmap regions we need to avoid
+    handle_mem_options();
+    // Enumerate the immovable memory regions
+    unsafe {
+        num_immovable_mem = count_immovable_mem_regions();
+    }
 }
 
 /// Does this memory vector overlap a known avoided area? If so, record the
 /// overlap region with the lowest address.
 fn mem_avoid_overlap(img: &mem_vector, overlap: &mut mem_vector) -> bool {
-let mut ptr: *mut setup_data = unsafe { core::mem::zeroed() };
-let mut earliest: u64 = unsafe { (*(img as *const mem_vector)).start }.wrapping_add(unsafe { (*(img as *const mem_vector)).size });
-let mut is_overlapping: bool = false;
-for i__0 in 0i32..8i32 {
-if mem_overlaps(img, unsafe { (core::ptr::addr_of_mut!(mem_avoid.0) as *mut mem_vector).offset(i__0 as isize) }) && (unsafe { mem_avoid.0[i__0 as usize].start }) < earliest {
-unsafe {
-*(overlap as *mut mem_vector) = mem_avoid.0[i__0 as usize];
-}
-earliest = unsafe { (*(overlap as *mut mem_vector)).start };
-is_overlapping = true;
-}
-}
-// Avoid all entries in the setup_data linked list.
-ptr = (unsafe { (*boot_params_ptr).hdr.setup_data }) as *mut setup_data;
-while !ptr.is_null() {
-let mut avoid: mem_vector = unsafe { core::mem::zeroed() };
-avoid.start = ptr as u64;
-avoid.size = 16u64.wrapping_add((unsafe { (*ptr).len }) as u64);
-if mem_overlaps(img, core::ptr::addr_of_mut!(avoid)) && avoid.start < earliest {
-unsafe {
-*(overlap as *mut mem_vector) = avoid;
-}
-earliest = unsafe { (*(overlap as *mut mem_vector)).start };
-is_overlapping = true;
-}
-if (unsafe { (*ptr).r#type }) == 2147483648u32 && (unsafe { (*((core::ptr::addr_of_mut!((*ptr).data) as *mut u8) as *mut setup_indirect)).r#type }) != 2147483648u32 {
-avoid.start = unsafe { (*((core::ptr::addr_of_mut!((*ptr).data) as *mut u8) as *mut setup_indirect)).addr };
-avoid.size = unsafe { (*((core::ptr::addr_of_mut!((*ptr).data) as *mut u8) as *mut setup_indirect)).len };
-if mem_overlaps(img, core::ptr::addr_of_mut!(avoid)) && avoid.start < earliest {
-unsafe {
-*(overlap as *mut mem_vector) = avoid;
-}
-earliest = unsafe { (*(overlap as *mut mem_vector)).start };
-is_overlapping = true;
-}
-}
-ptr = (unsafe { (*ptr).next }) as *mut setup_data;
-}
-is_overlapping
+    let mut earliest: u64 = (*img).start.wrapping_add((*img).size);
+    let mut is_overlapping: bool = false;
+    for i__0 in 0..MEM_AVOID_MAX as i32 {
+        if ({
+            let __t0 = unsafe {
+                (core::ptr::addr_of_mut!(mem_avoid.0) as *mut mem_vector)
+                    .offset(i__0 as isize)
+            };
+            mem_overlaps(img, __t0)
+        }) && (unsafe { mem_avoid.0[i__0 as usize].start }) < earliest {
+            *overlap = unsafe { mem_avoid.0[i__0 as usize] };
+            earliest = (*overlap).start;
+            is_overlapping = true;
+        }
+    }
+    // Avoid all entries in the setup_data linked list.
+    let mut ptr: *mut setup_data = unsafe {
+        ((*boot_params_ptr).hdr.setup_data as u64) as *mut setup_data
+    };
+    while !ptr.is_null() {
+        let mut avoid: mem_vector = mem_vector::ZERO;
+        avoid.start = ptr as u64;
+        avoid.size = 16u64.wrapping_add(unsafe { (*ptr).len as u64 });
+        if ({
+            let __t1 = core::ptr::addr_of_mut!(avoid);
+            mem_overlaps(img, __t1)
+        }) && avoid.start < earliest {
+            *overlap = avoid;
+            earliest = (*overlap).start;
+            is_overlapping = true;
+        }
+        if (unsafe { (*ptr).r#type }) == (SETUP_INDIRECT as u32)
+            && (unsafe {
+                (*(core::ptr::addr_of_mut!((*ptr).data) as *mut setup_indirect)).r#type
+            }) != (SETUP_INDIRECT as u32) {
+            avoid.start = unsafe {
+                (*(core::ptr::addr_of_mut!((*ptr).data) as *mut setup_indirect)).addr
+            };
+            avoid.size = unsafe {
+                (*(core::ptr::addr_of_mut!((*ptr).data) as *mut setup_indirect)).len
+            };
+            if ({
+                let __t2 = core::ptr::addr_of_mut!(avoid);
+                mem_overlaps(img, __t2)
+            }) && avoid.start < earliest {
+                *overlap = avoid;
+                earliest = (*overlap).start;
+                is_overlapping = true;
+            }
+        }
+        ptr = unsafe { ((*ptr).next as u64) as *mut setup_data };
+    }
+    is_overlapping
 }
 
 #[repr(C)]
@@ -4054,162 +4426,173 @@ struct slot_area {
     num: u64,
 }
 
+impl slot_area {
+    const ZERO: Self = Self {
+        addr: 0u64,
+        num: 0u64,
+    };
+}
 
-static mut slot_areas: __SlateAlign16<[slot_area; 100]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut slot_areas: __SlateAlign16<[slot_area; 100]> = __SlateAlign16(
+    [slot_area::ZERO; 100],
+);
 
 static mut slot_area_index: u32 = unsafe { core::mem::zeroed() };
 
 static mut slot_max: u64 = unsafe { core::mem::zeroed() };
 
-fn store_slot_info(region: *mut mem_vector, image_size: u64) {
-let mut slot_area: slot_area = unsafe { core::mem::zeroed() };
-if (unsafe { slot_area_index }) == 100 {
-return;
-}
-slot_area.addr = unsafe { (*region).start };
-slot_area.num = 1u64.wrapping_add(unsafe { (*region).size }.wrapping_sub(image_size) / 2097152);
-let __v0: u32 = unsafe { slot_area_index };
-unsafe {
-slot_area_index = __v0.wrapping_add(1);
-}
-unsafe {
-slot_areas.0[__v0 as usize] = slot_area;
-}
-let __v2: u64 = unsafe { slot_max };
-unsafe {
-slot_max = __v2.wrapping_add(slot_area.num);
-}
+fn store_slot_info(region: &mem_vector, image_size: u64) {
+    let mut slot_area: slot_area = slot_area::ZERO;
+    if (unsafe { slot_area_index }) == (MAX_SLOT_AREA as u32) {
+        return;
+    }
+    slot_area.addr = (*region).start;
+    slot_area.num = 1u64
+        .wrapping_add(
+            (*region).size.wrapping_sub(image_size) / (CONFIG_PHYSICAL_ALIGN as u64),
+        );
+    let __v0: u32 = unsafe { slot_area_index };
+    unsafe {
+        slot_area_index = __v0.wrapping_add(1);
+        slot_areas.0[__v0 as usize] = slot_area;
+        slot_max = slot_max.wrapping_add(slot_area.num);
+    }
 }
 
 /// Skip as many 1GB huge pages as possible in the passed region
 /// according to the number which users specified:
-fn process_gb_huge_pages(region: *mut mem_vector, image_size: u64) {
-let mut pud_start: u64 = 0;
-let mut pud_end: u64 = 0;
-let mut gb_huge_pages: u64 = 0;
-let mut tmp: mem_vector = unsafe { core::mem::zeroed() };
-if IS_ENABLED__2!() == 0 || (unsafe { max_gb_huge_pages }) == 0 {
-store_slot_info(region, image_size);
-return;
-}
-// Are there any 1GB pages in the region?
-pud_start = ALIGN!(unsafe { (*region).start }, 1073741824u64);
-pud_end = ALIGN_DOWN!(unsafe { (*region).start }.wrapping_add(unsafe { (*region).size }), 1073741824u64);
-// No good 1GB huge pages found:
-if pud_start >= pud_end {
-store_slot_info(region, image_size);
-return;
-}
-// Check if the head part of the region is usable.
-if pud_start >= unsafe { (*region).start }.wrapping_add(image_size) {
-tmp.start = unsafe { (*region).start };
-tmp.size = pud_start.wrapping_sub(unsafe { (*region).start });
-store_slot_info(core::ptr::addr_of_mut!(tmp), image_size);
-}
-// Skip the good 1GB pages.
-gb_huge_pages = pud_end.wrapping_sub(pud_start) >> 30i32;
-if gb_huge_pages > unsafe { max_gb_huge_pages } {
-pud_end = pud_start.wrapping_add((unsafe { max_gb_huge_pages }) << 30i32);
-unsafe {
-max_gb_huge_pages = 0;
-}
-} else {
-let __v0: u64 = unsafe { max_gb_huge_pages };
-unsafe {
-max_gb_huge_pages = __v0.wrapping_sub(gb_huge_pages);
-}
-}
-// Check if the tail part of the region is usable.
-if unsafe { (*region).start }.wrapping_add(unsafe { (*region).size }) >= pud_end.wrapping_add(image_size) {
-tmp.start = pud_end;
-tmp.size = unsafe { (*region).start }.wrapping_add(unsafe { (*region).size }).wrapping_sub(pud_end);
-store_slot_info(core::ptr::addr_of_mut!(tmp), image_size);
-}
+fn process_gb_huge_pages(region: &mem_vector, image_size: u64) {
+    let mut tmp: mem_vector = mem_vector::ZERO;
+    if IS_ENABLED!() == 0 || (unsafe { max_gb_huge_pages }) == 0 {
+        store_slot_info(region, image_size);
+        return;
+    }
+    // Are there any 1GB pages in the region?
+    let pud_start: u64 = ALIGN!((*region).start, 1u64 << 30i32);
+    let mut pud_end: u64 = ALIGN_DOWN!(
+        (*region).start.wrapping_add((*region).size),
+        1u64 << 30i32
+    );
+    // No good 1GB huge pages found:
+    if pud_start >= pud_end {
+        store_slot_info(region, image_size);
+        return;
+    }
+    // Check if the head part of the region is usable.
+    if pud_start >= (*region).start.wrapping_add(image_size) {
+        tmp.start = (*region).start;
+        tmp.size = pud_start.wrapping_sub((*region).start);
+        store_slot_info(&tmp, image_size);
+    }
+    // Skip the good 1GB pages.
+    let gb_huge_pages: u64 = pud_end.wrapping_sub(pud_start) >> PUD_SHIFT;
+    if gb_huge_pages > unsafe { max_gb_huge_pages } {
+        pud_end = pud_start.wrapping_add((unsafe { max_gb_huge_pages }) << PUD_SHIFT);
+        unsafe {
+            max_gb_huge_pages = 0;
+        }
+    } else {
+        unsafe {
+            max_gb_huge_pages = max_gb_huge_pages.wrapping_sub(gb_huge_pages);
+        }
+    }
+    // Check if the tail part of the region is usable.
+    if (*region).start.wrapping_add((*region).size) >= pud_end.wrapping_add(image_size) {
+        tmp.start = pud_end;
+        tmp.size = (*region).start.wrapping_add((*region).size).wrapping_sub(pud_end);
+        store_slot_info(&tmp, image_size);
+    }
 }
 
 fn slots_fetch_random() -> u64 {
-let mut slot: u64 = 0;
-let mut i__0: u32 = 0;
-// Handle case of no slots stored.
-if (unsafe { slot_max }) == 0 {
-return 0;
-}
-slot = kaslr_get_random_long(c"Physical".as_ptr()) % unsafe { slot_max };
-while i__0 < unsafe { slot_area_index } {
-if slot >= unsafe { slot_areas.0[i__0 as usize].num } {
-slot = slot.wrapping_sub(unsafe { slot_areas.0[i__0 as usize].num });
-} else {
-return unsafe { slot_areas.0[i__0 as usize].addr }.wrapping_add(slot.wrapping_mul(2097152));
-}
-i__0 = i__0.wrapping_add(1);
-}
-if i__0 == unsafe { slot_area_index } {
-debug_putstr!(c"slots_fetch_random() failed!?\n".as_ptr() as *mut i8);
-}
-0
-}
-
-fn __process_mem_region(entry: *mut mem_vector, minimum: u64, image_size: u64) {
-let mut region: mem_vector = unsafe { core::mem::zeroed() };
-let mut overlap: mem_vector = unsafe { core::mem::zeroed() };
-let mut region_end: u64 = 0;
-// Enforce minimum and memory limit.
-region.start = max_t__2!(u64, unsafe { (*entry).start }, minimum);
-let mut __v3: u64;
-let __UNIQUE_ID_x__463: u64 = unsafe { (*entry).start }.wrapping_add(unsafe { (*entry).size });
-let __UNIQUE_ID_y__464: u64 = unsafe { mem_limit };
-loop {
-if __types_ok!(__UNIQUE_ID_x__463, __UNIQUE_ID_y__464) == 0 {
-unsafe { __compiletime_assert_465() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = if __UNIQUE_ID_x__463 < __UNIQUE_ID_y__464 { __UNIQUE_ID_x__463 } else { __UNIQUE_ID_y__464 };
-region_end = __v3;
-// Give up if slot area array is full.
-while (unsafe { slot_area_index }) < 100 {
-// Potentially raise address to meet alignment needs.
-region.start = ALIGN!(region.start, 2097152i32);
-// Did we raise the address above the passed in memory entry?
-if region.start > region_end {
-return;
-}
-// Reduce size by any delta from the original address.
-region.size = region_end.wrapping_sub(region.start);
-// Return if region can't contain decompressed kernel
-if region.size < image_size {
-return;
-}
-// If nothing overlaps, store the region and return.
-if !mem_avoid_overlap(unsafe { &(*core::ptr::addr_of_mut!(region)) }, unsafe { &mut (*core::ptr::addr_of_mut!(overlap)) }) {
-process_gb_huge_pages(core::ptr::addr_of_mut!(region), image_size);
-return;
-}
-// Store beginning of region if holds at least image_size.
-if overlap.start >= region.start.wrapping_add(image_size) {
-region.size = overlap.start.wrapping_sub(region.start);
-process_gb_huge_pages(core::ptr::addr_of_mut!(region), image_size);
-}
-// Clip off the overlapping region and start over.
-region.start = overlap.start.wrapping_add(overlap.size);
-}
+    // Handle case of no slots stored.
+    if (unsafe { slot_max }) == 0 {
+        return 0;
+    }
+    let mut slot: u64 = kaslr_get_random_long(c"Physical".as_ptr())
+        % unsafe { slot_max };
+    let mut i__0: u32 = 0;
+    while i__0 < unsafe { slot_area_index } {
+        if slot >= unsafe { slot_areas.0[i__0 as usize].num } {
+            slot = slot.wrapping_sub(unsafe { slot_areas.0[i__0 as usize].num });
+        } else {
+            return unsafe {
+                slot_areas.0[i__0 as usize].addr
+                    .wrapping_add(
+                        (slot as u64).wrapping_mul(CONFIG_PHYSICAL_ALIGN as u64),
+                    )
+            };
+        }
+        i__0 = i__0.wrapping_add(1);
+    }
+    if i__0 == unsafe { slot_area_index } {
+        debug_putstr!(c"slots_fetch_random() failed!?\n".as_ptr() as *mut i8);
+    }
+    0
 }
 
-fn process_mem_region(region: *mut mem_vector, minimum: u64, image_size: u64) -> bool {
-// If no immovable memory found, or MEMORY_HOTREMOVE disabled,
-// use @region directly.
-if (unsafe { num_immovable_mem }) == 0 {
-__process_mem_region(region, minimum, image_size);
-if (unsafe { slot_area_index }) == 100 {
-debug_putstr!(c"Aborted e820/efi memmap scan (slot_areas full)!\n".as_ptr() as *mut i8);
-return true;
+fn __process_mem_region(entry: &mem_vector, minimum: u64, image_size: u64) {
+    let mut region: mem_vector = mem_vector::ZERO;
+    let mut overlap: mem_vector = mem_vector::ZERO;
+    // Enforce minimum and memory limit.
+    region.start = max_t!(u64, (*entry).start, minimum);
+    let mut __v1: u64;
+    let __UNIQUE_ID_x__463: u64 = (*entry).start.wrapping_add((*entry).size);
+    let __UNIQUE_ID_y__464: u64 = unsafe { mem_limit };
+    if __types_ok!(__UNIQUE_ID_x__463, __UNIQUE_ID_y__464) == 0 {
+        unsafe { __compiletime_assert_465() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = if __UNIQUE_ID_x__463 < __UNIQUE_ID_y__464 {
+        __UNIQUE_ID_x__463
+    } else {
+        __UNIQUE_ID_y__464
+    };
+    let region_end: u64 = __v1;
+    // Give up if slot area array is full.
+    while (unsafe { slot_area_index }) < (MAX_SLOT_AREA as u32) {
+        // Potentially raise address to meet alignment needs.
+        region.start = ALIGN!(region.start, 0x200000i32);
+        // Did we raise the address above the passed in memory entry?
+        if region.start > region_end {
+            return;
+        }
+        // Reduce size by any delta from the original address.
+        region.size = region_end.wrapping_sub(region.start);
+        // Return if region can't contain decompressed kernel
+        if region.size < image_size {
+            return;
+        }
+        // If nothing overlaps, store the region and return.
+        if !mem_avoid_overlap(&region, &mut overlap) {
+            process_gb_huge_pages(&region, image_size);
+            return;
+        }
+        // Store beginning of region if holds at least image_size.
+        if overlap.start >= region.start.wrapping_add(image_size) {
+            region.size = overlap.start.wrapping_sub(region.start);
+            process_gb_huge_pages(&region, image_size);
+        }
+        // Clip off the overlapping region and start over.
+        region.start = overlap.start.wrapping_add(overlap.size);
+    }
 }
-return false;
-}
-false
+
+fn process_mem_region(region: &mem_vector, minimum: u64, image_size: u64) -> bool {
+    let i__0: i32 = 0;
+    // If no immovable memory found, or MEMORY_HOTREMOVE disabled,
+    // use @region directly.
+    if (unsafe { num_immovable_mem }) == 0 {
+        __process_mem_region(region, minimum, image_size);
+        if (unsafe { slot_area_index }) == (MAX_SLOT_AREA as u32) {
+            debug_putstr!(
+                c"Aborted e820/efi memmap scan (slot_areas full)!\n".as_ptr() as *mut i8
+            );
+            return true;
+        }
+        return false;
+    }
+    false
 }
 
 /// Only EFI_CONVENTIONAL_MEMORY and EFI_UNACCEPTED_MEMORY (if supported) are
@@ -4224,145 +4607,171 @@ false
 /// is probably true for Windows.
 ///
 /// Preserve EFI_BOOT_SERVICES_* regions until after SetVirtualAddressMap().
-fn memory_type_is_free(md: *mut __SlateRecord_efi_h_51) -> bool {
-if (unsafe { (*md).r#type }) == 7 {
-return true;
-}
-if IS_ENABLED!() != 0 && (unsafe { (*md).r#type }) == 15 {
-return true;
-}
-false
+fn memory_type_is_free(md: *mut __SlateRecord_efi_h_44) -> bool {
+    if (unsafe { (*md).r#type }) == (EFI_CONVENTIONAL_MEMORY as u32) {
+        return true;
+    }
+    if IS_ENABLED__2!() != 0
+        && (unsafe { (*md).r#type }) == (EFI_UNACCEPTED_MEMORY as u32) {
+        return true;
+    }
+    false
 }
 
 /// Returns true if we processed the EFI memmap, which we prefer over the E820
 /// table if it is available.
 fn process_efi_entries(minimum: u64, image_size: u64) -> bool {
-let e: *mut efi_info = unsafe { core::ptr::addr_of_mut!((*boot_params_ptr).efi_info) };
-let mut efi_mirror_found: bool = false;
-let mut region: mem_vector = unsafe { core::mem::zeroed() };
-let mut md: *mut __SlateRecord_efi_h_51 = unsafe { core::mem::zeroed() };
-let mut pmap: u64 = 0;
-let mut nr_desc: u32 = 0;
-let mut i__0: i32 = 0;
-let signature: *mut i8 = (unsafe { core::ptr::addr_of_mut!((*e).efi_loader_signature) }) as *mut i8;
-let __v0: bool = (unsafe { strncmp(signature as *const i8, c"EL32".as_ptr(), 4u64) }) != 0 && (unsafe { strncmp(signature as *const i8, c"EL64".as_ptr(), 4u64) }) != 0;
-if __v0 {
-return false;
-}
-pmap = ((unsafe { (*e).efi_memmap }) as u64) | ((unsafe { (*e).efi_memmap_hi }) as u64) << 32i32;
-nr_desc = (unsafe { (*e).efi_memmap_size }) / unsafe { (*e).efi_memdesc_size };
-while (i__0 as u32) < nr_desc {
-md = efi_early_memdesc_ptr!(pmap, unsafe { (*e).efi_memdesc_size }, i__0);
-if (unsafe { (*md).attribute }) & 65536 != 0 {
-efi_mirror_found = true;
-break;
-}
-i__0 += 1;
-}
-i__0 = 0;
-while (i__0 as u32) < nr_desc {
-md = efi_early_memdesc_ptr!(pmap, unsafe { (*e).efi_memdesc_size }, i__0);
-if memory_type_is_free(md) {
-if !(efi_soft_reserve_enabled() && (unsafe { (*md).attribute }) & 262144 != 0) {
-if !(efi_mirror_found && (unsafe { (*md).attribute }) & 65536 == 0) {
-region.start = unsafe { (*md).phys_addr };
-region.size = (unsafe { (*md).num_pages }) << 12i32;
-if process_mem_region(core::ptr::addr_of_mut!(region), minimum, image_size) {
-break;
-}
-}
-}
-}
-i__0 += 1;
-}
-true
+    let e: *mut efi_info = unsafe {
+        core::ptr::addr_of_mut!((*boot_params_ptr).efi_info)
+    };
+    let mut efi_mirror_found: bool = false;
+    let mut region: mem_vector = mem_vector::ZERO;
+    let mut md: *mut __SlateRecord_efi_h_44 = core::ptr::null_mut();
+    let signature: *mut i8 = unsafe {
+        core::ptr::addr_of_mut!((*e).efi_loader_signature) as *mut i8
+    };
+    if (unsafe { strncmp(signature as *const i8, c"EL32".as_ptr(), 4u64) }) != 0
+        && (unsafe { strncmp(signature as *const i8, c"EL64".as_ptr(), 4u64) }) != 0 {
+        return false;
+    }
+    let pmap: u64 = (unsafe { (*e).efi_memmap as u64 })
+        | (unsafe { (*e).efi_memmap_hi as u64 }) << 32i32;
+    let nr_desc: u32 = unsafe { (*e).efi_memmap_size / (*e).efi_memdesc_size };
+    let mut i__0: i32 = 0;
+    while (i__0 as u32) < nr_desc {
+        md = unsafe { efi_early_memdesc_ptr!(pmap, (*e).efi_memdesc_size, i__0) };
+        if (unsafe { (*md).attribute }) & EFI_MEMORY_MORE_RELIABLE != 0 {
+            efi_mirror_found = true;
+            break;
+        }
+        i__0 += 1;
+    }
+    i__0 = 0;
+    while (i__0 as u32) < nr_desc {
+        md = unsafe { efi_early_memdesc_ptr!(pmap, (*e).efi_memdesc_size, i__0) };
+        if memory_type_is_free(md) {
+            if !(efi_soft_reserve_enabled()
+                && (unsafe { (*md).attribute }) & EFI_MEMORY_SP != 0) {
+                if !(efi_mirror_found
+                    && (unsafe { (*md).attribute }) & EFI_MEMORY_MORE_RELIABLE == 0) {
+                    region.start = unsafe { (*md).phys_addr };
+                    region.size = (unsafe { (*md).num_pages }) << EFI_PAGE_SHIFT;
+                    if process_mem_region(&region, minimum, image_size) {
+                        break;
+                    }
+                }
+            }
+        }
+        i__0 += 1;
+    }
+    true
 }
 
 fn process_e820_entries(minimum: u64, image_size: u64) {
-let mut i__0: i32 = 0;
-let mut region: mem_vector = unsafe { core::mem::zeroed() };
-// Verify potential e820 positions, appending to slots list.
-while i__0 < ((unsafe { (*boot_params_ptr).e820_entries }) as i32) {
-let entry: *mut boot_e820_entry = unsafe { (core::ptr::addr_of_mut!((*boot_params_ptr).e820_table) as *mut boot_e820_entry).offset(i__0 as isize) };
-// Skip non-RAM entries.
-if (unsafe { (*entry).r#type }) == 1 {
-region.start = unsafe { (*entry).addr };
-region.size = unsafe { (*entry).size };
-if process_mem_region(core::ptr::addr_of_mut!(region), minimum, image_size) {
-break;
-}
-}
-i__0 += 1;
-}
+    let mut region: mem_vector = mem_vector::ZERO;
+    // Verify potential e820 positions, appending to slots list.
+    let mut i__0: i32 = 0;
+    while i__0 < unsafe { (*boot_params_ptr).e820_entries as i32 } {
+        let entry: *mut boot_e820_entry = unsafe {
+            (core::ptr::addr_of_mut!((*boot_params_ptr).e820_table)
+                    as *mut boot_e820_entry)
+                .offset(i__0 as isize)
+        };
+        // Skip non-RAM entries.
+        if (unsafe { (*entry).r#type }) == E820_TYPE_RAM {
+            region.start = unsafe { (*entry).addr };
+            region.size = unsafe { (*entry).size };
+            if process_mem_region(&region, minimum, image_size) {
+                break;
+            }
+        }
+        i__0 += 1;
+    }
 }
 
 /// If KHO is active, only process its scratch areas to ensure we are not
 /// stepping onto preserved memory.
 fn process_kho_entries(minimum: u64, image_size: u64) -> bool {
-let mut kho_scratch: *mut kho_scratch = unsafe { core::mem::zeroed() };
-let mut ptr: *mut setup_data = unsafe { core::mem::zeroed() };
-let mut nr_areas: i32 = 0;
-if IS_ENABLED!() == 0 {
-return false;
-}
-ptr = (unsafe { (*boot_params_ptr).hdr.setup_data }) as *mut setup_data;
-while !ptr.is_null() {
-if (unsafe { (*ptr).r#type }) == 10 {
-let kho: *mut kho_data = ((unsafe { core::ptr::addr_of_mut!((*ptr).data) as *mut u8 }) as u64) as *mut kho_data;
-kho_scratch = ((unsafe { (*kho).scratch_addr }) as *mut ()) as *mut kho_scratch;
-nr_areas = ((unsafe { (*kho).scratch_size }) / (core::mem::size_of::<kho_scratch>() as u64)) as i32;
-break;
-}
-ptr = (unsafe { (*ptr).next }) as *mut setup_data;
-}
-if nr_areas == 0 {
-return false;
-}
-for i__0 in 0..nr_areas {
-let area: *mut kho_scratch = unsafe { kho_scratch.offset(i__0 as isize) };
-let mut region: mem_vector = mem_vector { start: unsafe { (*area).addr }, size: unsafe { (*area).size } };
-if process_mem_region(core::ptr::addr_of_mut!(region), minimum, image_size) {
-break;
-}
-}
-true
+    let mut kho_scratch: *mut kho_scratch = core::ptr::null_mut();
+    let mut nr_areas: i32 = 0;
+    if IS_ENABLED__2!() == 0 {
+        return false;
+    }
+    let mut ptr: *mut setup_data = unsafe {
+        ((*boot_params_ptr).hdr.setup_data as u64) as *mut setup_data
+    };
+    while !ptr.is_null() {
+        if (unsafe { (*ptr).r#type }) == (SETUP_KEXEC_KHO as u32) {
+            let kho: *mut kho_data = unsafe {
+                ((core::ptr::addr_of_mut!((*ptr).data) as *mut u8) as u64)
+                    as *mut kho_data
+            };
+            kho_scratch = unsafe {
+                (((*kho).scratch_addr as u64) as *mut ()) as *mut kho_scratch
+            };
+            nr_areas = ((unsafe { (*kho).scratch_size })
+                / (core::mem::size_of::<kho_scratch>() as u64)) as i32;
+            break;
+        }
+        ptr = unsafe { ((*ptr).next as u64) as *mut setup_data };
+    }
+    if nr_areas == 0 {
+        return false;
+    }
+    for i__0 in 0..nr_areas {
+        let area: *mut kho_scratch = unsafe { kho_scratch.offset(i__0 as isize) };
+        let region: mem_vector = unsafe {
+            mem_vector {
+                start: (*area).addr,
+                size: (*area).size,
+            }
+        };
+        if process_mem_region(&region, minimum, image_size) {
+            break;
+        }
+    }
+    true
 }
 
 fn find_random_phys_addr(minimum: u64, image_size: u64) -> u64 {
-let mut phys_addr: u64 = 0;
-// Bail out early if it's impossible to succeed.
-if minimum.wrapping_add(image_size) > unsafe { mem_limit } {
-return 0;
-}
-// Check if we had too many memmaps.
-if unsafe { memmap_too_large } {
-debug_putstr!(c"Aborted memory entries scan (more than 4 memmap= args)!\n".as_ptr() as *mut i8);
-return 0;
-}
-// During kexec handover only process KHO scratch areas that are known
-// not to contain any data that must be preserved.
-let __v0: bool = !process_kho_entries(minimum, image_size) && !process_efi_entries(minimum, image_size);
-if __v0 {
-process_e820_entries(minimum, image_size);
-}
-phys_addr = slots_fetch_random();
-// Perform a final check to make sure the address is in range.
-if phys_addr < minimum || phys_addr.wrapping_add(image_size) > unsafe { mem_limit } {
-unsafe { warn(c"Invalid physical address chosen!\n".as_ptr()) };
-return 0;
-}
-phys_addr
+    // Bail out early if it's impossible to succeed.
+    if minimum.wrapping_add(image_size) > unsafe { mem_limit } {
+        return 0;
+    }
+    // Check if we had too many memmaps.
+    if unsafe { memmap_too_large } {
+        debug_putstr!(
+            c"Aborted memory entries scan (more than 4 memmap= args)!\n".as_ptr()
+                as *mut i8
+        );
+        return 0;
+    }
+    // During kexec handover only process KHO scratch areas that are known
+    // not to contain any data that must be preserved.
+    if !process_kho_entries(minimum, image_size)
+        && !process_efi_entries(minimum, image_size) {
+        process_e820_entries(minimum, image_size);
+    }
+    let phys_addr: u64 = slots_fetch_random();
+    // Perform a final check to make sure the address is in range.
+    if phys_addr < minimum || phys_addr.wrapping_add(image_size) > unsafe { mem_limit } {
+        unsafe { warn(c"Invalid physical address chosen!\n".as_ptr()) };
+        return 0;
+    }
+    phys_addr as u64
 }
 
 fn find_random_virt_addr(minimum: u64, image_size: u64) -> u64 {
-let mut slots: u64 = 0;
-let mut random_addr: u64 = 0;
-// There are how many CONFIG_PHYSICAL_ALIGN-sized slots
-// that can hold image_size within the range of minimum to
-// KERNEL_IMAGE_SIZE?
-slots = 1u64.wrapping_add(1073741824u64.wrapping_sub(minimum).wrapping_sub(image_size) / 2097152);
-random_addr = kaslr_get_random_long(c"Virtual".as_ptr()) % slots;
-random_addr.wrapping_mul(2097152).wrapping_add(minimum)
+    // There are how many CONFIG_PHYSICAL_ALIGN-sized slots
+    // that can hold image_size within the range of minimum to
+    // KERNEL_IMAGE_SIZE?
+    let slots: u64 = 1u64
+        .wrapping_add(
+            (KERNEL_IMAGE_SIZE as u64).wrapping_sub(minimum).wrapping_sub(image_size)
+                / (CONFIG_PHYSICAL_ALIGN as u64),
+        );
+    let random_addr: u64 = kaslr_get_random_long(c"Virtual".as_ptr()) % slots;
+    random_addr.wrapping_mul(CONFIG_PHYSICAL_ALIGN as u64).wrapping_add(minimum)
 }
 
 // Since this function examines addresses much more numerically,

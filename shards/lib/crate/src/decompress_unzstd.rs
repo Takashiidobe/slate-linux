@@ -2274,49 +2274,18 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
-}
+const UINTPTR_MAX: u64 = !0u64;
+
+const ZSTD_IOBUF_SIZE: i32 = 1i32 << 17i32;
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! large_free {
-($a:expr) => {
-unsafe { vfree(($a) as *const ()) };
-};
-}
-
-macro_rules! large_malloc {
-($a:expr) => {
-alloc_hooks!(unsafe { vmalloc_noprof($a) })
-};
-}
-
-macro_rules! large_malloc__2 {
-($a:expr) => {
-alloc_hooks!(unsafe { vmalloc_noprof(($a) as u64) })
-};
+    ($a:expr) => {
+        unsafe { vfree(($a) as *const ()) };
+    };
 }
 
 unsafe extern "C" {
@@ -2326,12 +2295,26 @@ unsafe extern "C" {
     fn zstd_get_error_code(arg0: u64) -> u32;
     fn zstd_dctx_workspace_bound() -> u64;
     fn zstd_init_dctx(arg0: *mut (), arg1: u64) -> *mut ZSTD_DCtx_s;
-    fn zstd_decompress_dctx(arg0: *mut ZSTD_DCtx_s, arg1: *mut (), arg2: u64, arg3: *const (), arg4: u64) -> u64;
+    fn zstd_decompress_dctx(
+        arg0: *mut ZSTD_DCtx_s,
+        arg1: *mut (),
+        arg2: u64,
+        arg3: *const (),
+        arg4: u64,
+    ) -> u64;
     fn zstd_dstream_workspace_bound(arg0: u64) -> u64;
     fn zstd_init_dstream(arg0: u64, arg1: *mut (), arg2: u64) -> *mut ZSTD_DCtx_s;
-    fn zstd_decompress_stream(arg0: *mut ZSTD_DCtx_s, arg1: *mut ZSTD_outBuffer_s, arg2: *mut ZSTD_inBuffer_s) -> u64;
+    fn zstd_decompress_stream(
+        arg0: *mut ZSTD_DCtx_s,
+        arg1: *mut ZSTD_outBuffer_s,
+        arg2: *mut ZSTD_inBuffer_s,
+    ) -> u64;
     fn zstd_find_frame_compressed_size(arg0: *const (), arg1: u64) -> u64;
-    fn zstd_get_frame_header(arg0: *mut __SlateRecord_zstd_lib_h_1489, arg1: *const (), arg2: u64) -> u64;
+    fn zstd_get_frame_header(
+        arg0: *mut __SlateRecord_zstd_lib_h_1479,
+        arg1: *const (),
+        arg2: u64,
+    ) -> u64;
 }
 
 #[repr(C)]
@@ -2344,14 +2327,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2360,15 +2341,12 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ZSTD_DCtx_s {
-}
-
+struct ZSTD_DCtx_s {}
 
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -2379,6 +2357,13 @@ struct ZSTD_inBuffer_s {
     pos: u64,
 }
 
+impl ZSTD_inBuffer_s {
+    const ZERO: Self = Self {
+        src: core::ptr::null(),
+        size: 0u64,
+        pos: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2388,10 +2373,27 @@ struct ZSTD_outBuffer_s {
     pos: u64,
 }
 
+impl ZSTD_outBuffer_s {
+    const ZERO: Self = Self {
+        dst: core::ptr::null_mut(),
+        size: 0u64,
+        pos: 0u64,
+    };
+}
+
+const ZSTD_error_prefix_unknown: u32 = 10;
+
+const ZSTD_error_corruption_detected: u32 = 20;
+
+const ZSTD_error_checksum_wrong: u32 = 22;
+
+const ZSTD_error_memory_allocation: u32 = 64;
+
+const ZSTD_error_dstSize_tooSmall: u32 = 70;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_zstd_lib_h_1489 {
+struct __SlateRecord_zstd_lib_h_1479 {
     frameContentSize: u64,
     windowSize: u64,
     blockSizeMax: u32,
@@ -2403,6 +2405,19 @@ struct __SlateRecord_zstd_lib_h_1489 {
     _reserved2: u32,
 }
 
+impl __SlateRecord_zstd_lib_h_1479 {
+    const ZERO: Self = Self {
+        frameContentSize: 0u64,
+        windowSize: 0u64,
+        blockSizeMax: 0u32,
+        frameType: 0u32,
+        headerSize: 0u32,
+        dictID: 0u32,
+        checksumFlag: 0u32,
+        _reserved1: 0u32,
+        _reserved2: 0u32,
+    };
+}
 
 // Important notes about in-place decompression
 //
@@ -2465,276 +2480,414 @@ struct __SlateRecord_zstd_lib_h_1489 {
 // Define __DISABLE_EXPORTS in preboot environments to prevent symbols
 // from xxhash and zstd from being exported by the EXPORT_SYMBOL macro.
 // 128MB is the maximum window size supported by zstd.
-// Size of the input and output buffers in multi-call mode.
-// Pick a larger size because it isn't used during kernel decompression,
-// since that is single pass, and we have to allocate a large buffer for
-// zstd's window anyway. The larger size speeds up initramfs decompression.
 #[unsafe(link_section = ".init.text")]
 fn handle_zstd_error(ret: u64, error: Option<unsafe extern "C" fn(*mut u8)>) -> i32 {
-let err: u32 = unsafe { zstd_get_error_code(ret) };
-if (unsafe { zstd_is_error(ret) }) == 0 {
-return 0;
-}
-// zstd_get_error_name() cannot be used because error takes a char *
-// not a const char *
-match err as u32 {
-64 => {
-unsafe { error.unwrap()(c"ZSTD decompressor ran out of memory".as_ptr() as *mut u8) };
-}
-10 => {
-unsafe { error.unwrap()(c"Input is not in the ZSTD format (wrong magic bytes)".as_ptr() as *mut u8) };
-}
-20 | 22 | 70 => {
-unsafe { error.unwrap()(c"ZSTD-compressed data is corrupt".as_ptr() as *mut u8) };
-}
-_ => {
-unsafe { error.unwrap()(c"ZSTD-compressed data is probably corrupt".as_ptr() as *mut u8) };
-}
-}
-1i32.wrapping_neg()
+    let err: u32 = unsafe { zstd_get_error_code(ret) };
+    if (unsafe { zstd_is_error(ret) }) == 0 {
+        return 0;
+    }
+    // zstd_get_error_name() cannot be used because error takes a char *
+    // not a const char *
+    match err {
+        ZSTD_error_memory_allocation => {
+            unsafe {
+                error
+                    .unwrap()(c"ZSTD decompressor ran out of memory".as_ptr() as *mut u8)
+            };
+        }
+        ZSTD_error_prefix_unknown => {
+            unsafe {
+                error
+                    .unwrap()(
+                    c"Input is not in the ZSTD format (wrong magic bytes)".as_ptr()
+                        as *mut u8,
+                )
+            };
+        }
+        ZSTD_error_dstSize_tooSmall | ZSTD_error_corruption_detected
+            | ZSTD_error_checksum_wrong => {
+            unsafe {
+                error.unwrap()(c"ZSTD-compressed data is corrupt".as_ptr() as *mut u8)
+            };
+        }
+        _ => {
+            unsafe {
+                error
+                    .unwrap()(
+                    c"ZSTD-compressed data is probably corrupt".as_ptr() as *mut u8,
+                )
+            };
+        }
+    }
+    -1
 }
 
 /// Handle the case where we have the entire input and output in one segment.
 /// We can allocate less memory (no circular buffer for the sliding window),
 /// and avoid some memcpy() calls.
 #[unsafe(link_section = ".init.text")]
-fn decompress_single(in_buf: *const u8, mut in_len: i64, out_buf: *mut u8, out_len: i64, in_pos: *mut i64, error: Option<unsafe extern "C" fn(*mut u8)>) -> i32 {
-let mut ret: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(ret) as *mut u64;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut dctx: *mut ZSTD_DCtx_s = unsafe { core::mem::zeroed() };
-let mut wksp: *mut () = unsafe { core::mem::zeroed() };
-unsafe {
-let wksp_size: u64 = zstd_dctx_workspace_bound();
-wksp = large_malloc!(wksp_size);
-dctx = zstd_init_dctx(wksp, wksp_size);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if dctx.is_null() {
-error.unwrap()(c"Out of memory while allocating zstd_dctx".as_ptr() as *mut u8);
-*__slate_slot_1 = 1i32.wrapping_neg();
-} else {
-// Find out how large the frame actually is, there may be junk at
-// the end of the frame that zstd_decompress_dctx() can't handle.
-*__slate_slot_0 = zstd_find_frame_compressed_size(in_buf as *const (), in_len as u64);
-*__slate_slot_1 = handle_zstd_error(*__slate_slot_0, error);
-if *__slate_slot_1 == 0 {
-in_len = *__slate_slot_0 as i64;
-*__slate_slot_0 = zstd_decompress_dctx(dctx, out_buf as *mut (), out_len as u64, in_buf as *const (), in_len as u64);
-*__slate_slot_1 = handle_zstd_error(*__slate_slot_0, error);
-if *__slate_slot_1 == 0 {
-if !in_pos.is_null() {
-*in_pos = in_len;
-}
-*__slate_slot_1 = 0;
-}
-}
-}
-if !wksp.is_null() {
-large_free!(wksp);
-}
-return *__slate_slot_1;
-}
+fn decompress_single(
+    in_buf: *const u8,
+    mut in_len: i64,
+    out_buf: *mut u8,
+    out_len: i64,
+    in_pos: *mut i64,
+    error: Option<unsafe extern "C" fn(*mut u8)>,
+) -> i32 {
+    let wksp_size: u64 = unsafe { zstd_dctx_workspace_bound() };
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe { vmalloc_noprof(wksp_size) };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe { vmalloc_noprof(wksp_size) };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    let wksp: *mut () = __v0;
+    let dctx: *mut ZSTD_DCtx_s = unsafe { zstd_init_dctx(wksp, wksp_size) };
+    let mut err: i32 = 0;
+    let mut ret: u64 = 0;
+    if ::slate_support::opaque_is_null(dctx) {
+        unsafe {
+            error
+                .unwrap()(
+                c"Out of memory while allocating zstd_dctx".as_ptr() as *mut u8,
+            )
+        };
+        err = -1;
+    } else {
+        // Find out how large the frame actually is, there may be junk at
+        // the end of the frame that zstd_decompress_dctx() can't handle.
+        ret = unsafe {
+            zstd_find_frame_compressed_size(in_buf as *const (), in_len as u64)
+        };
+        err = handle_zstd_error(ret, error);
+        if err == 0 {
+            in_len = ret as i64;
+            ret = unsafe {
+                zstd_decompress_dctx(
+                    dctx,
+                    out_buf as *mut (),
+                    out_len as u64,
+                    in_buf as *const (),
+                    in_len as u64,
+                )
+            };
+            err = handle_zstd_error(ret, error);
+            if err == 0 {
+                if !::slate_support::opaque_is_null(in_pos) {
+                    unsafe {
+                        *in_pos = in_len;
+                    }
+                }
+                err = 0;
+            }
+        }
+    }
+    if !::slate_support::opaque_is_null(wksp) {
+        large_free!(wksp);
+    }
+    err
 }
 
 #[unsafe(link_section = ".init.text")]
-fn __unzstd(mut in_buf: *mut u8, mut in_len: i64, fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, mut out_buf: *mut u8, mut out_len: i64, in_pos: *mut i64, error: Option<unsafe extern "C" fn(*mut u8)>) -> i32 {
-let mut __v3: i64 = unsafe { core::mem::zeroed() };
-let mut ret: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(ret) as *mut u64;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut dstream: core::mem::MaybeUninit<*mut ZSTD_DCtx_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *mut ZSTD_DCtx_s = core::ptr::addr_of_mut!(dstream) as *mut *mut ZSTD_DCtx_s;
-let mut wksp_size: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(wksp_size) as *mut u64;
-let mut wksp: *mut () = unsafe { core::mem::zeroed() };
-let mut out_allocated: *mut () = unsafe { core::mem::zeroed() };
-let mut in_allocated: *mut () = unsafe { core::mem::zeroed() };
-let mut header: core::mem::MaybeUninit<__SlateRecord_zstd_lib_h_1489> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut __SlateRecord_zstd_lib_h_1489 = core::ptr::addr_of_mut!(header) as *mut __SlateRecord_zstd_lib_h_1489;
-let mut out: core::mem::MaybeUninit<ZSTD_outBuffer_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut ZSTD_outBuffer_s = core::ptr::addr_of_mut!(out) as *mut ZSTD_outBuffer_s;
-let mut r#in: core::mem::MaybeUninit<ZSTD_inBuffer_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut ZSTD_inBuffer_s = core::ptr::addr_of_mut!(r#in) as *mut ZSTD_inBuffer_s;
-unsafe {
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-let __slate_auto_bytes_1 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 24usize);
-let __slate_auto_bytes_2 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 48usize);
-in_allocated = core::ptr::null_mut::<()>();
-out_allocated = core::ptr::null_mut::<()>();
-wksp = core::ptr::null_mut::<()>();
-let __slate_auto_bytes_3 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-// ZSTD decompression code won't be happy if the buffer size is so big
-// that its end address overflows. When the size is not provided, make
-// it as big as possible without having the end address overflow.
-if out_len == 0 {
-out_len = 18446744073709551615u64.wrapping_sub(out_buf as u64) as i64;
-}
-if fill == None && flush == None {
-return decompress_single(in_buf as *const u8, in_len, out_buf, out_len, in_pos, error);
-} else {
-'__join_6: {
-// We can decompress faster and with less memory when we have a
-// single chunk.
-// If in_buf is not provided, we must be using fill(), so allocate
-// a large enough buffer. If it is provided, it must be at least
-// ZSTD_IOBUF_SIZE large.
-if in_buf.is_null() {
-in_allocated = large_malloc__2!(131072i32);
-if in_allocated.is_null() {
-error.unwrap()(c"Out of memory while allocating input buffer".as_ptr() as *mut u8);
-*__slate_slot_8 = 1i32.wrapping_neg();
-break '__join_6;
-} else {
-in_buf = in_allocated as *mut u8;
-in_len = 0;
-}
-}
-// Read the first chunk, since we need to decode the frame header.
-if fill != None {
-in_len = fill.unwrap()(in_buf as *mut (), 131072u64);
-}
-if in_len < 0 {
-error.unwrap()(c"ZSTD-compressed data is truncated".as_ptr() as *mut u8);
-*__slate_slot_8 = 1i32.wrapping_neg();
-} else {
-// Set the first non-empty input buffer.
-(*__slate_slot_16).src = in_buf as *const ();
-(*__slate_slot_16).pos = 0;
-(*__slate_slot_16).size = in_len as u64;
-// Allocate the output buffer if we are using flush().
-if flush != None {
-out_allocated = large_malloc__2!(131072i32);
-if out_allocated.is_null() {
-error.unwrap()(c"Out of memory while allocating output buffer".as_ptr() as *mut u8);
-*__slate_slot_8 = 1i32.wrapping_neg();
-break '__join_6;
-} else {
-out_buf = out_allocated as *mut u8;
-out_len = 131072i64;
-}
-}
-// Set the output buffer.
-(*__slate_slot_15).dst = out_buf as *mut ();
-(*__slate_slot_15).pos = 0;
-(*__slate_slot_15).size = out_len as u64;
-// We need to know the window size to allocate the zstd_dstream.
-// Since we are streaming, we need to allocate a buffer for the sliding
-// window. The window size varies from 1 KB to ZSTD_WINDOWSIZE_MAX
-// (8 MB), so it is important to use the actual value so as not to
-// waste memory when it is smaller.
-*__slate_slot_7 = zstd_get_frame_header(core::ptr::addr_of_mut!(*__slate_slot_14), (*__slate_slot_16).src, (*__slate_slot_16).size);
-*__slate_slot_8 = handle_zstd_error(*__slate_slot_7, error);
-if *__slate_slot_8 == 0 {
-if *__slate_slot_7 != 0 {
-error.unwrap()(c"ZSTD-compressed data has an incomplete frame header".as_ptr() as *mut u8);
-*__slate_slot_8 = 1i32.wrapping_neg();
-} else {
-if (*__slate_slot_14).windowSize > ((1i32 << if (core::mem::size_of::<u64>() as u64) == 4 { 30i32 } else { 31i32 }) as u64) {
-error.unwrap()(c"ZSTD-compressed data has too large a window size".as_ptr() as *mut u8);
-*__slate_slot_8 = 1i32.wrapping_neg();
-} else {
-// Allocate the zstd_dstream now that we know how much memory is
-// required.
-*__slate_slot_10 = zstd_dstream_workspace_bound((*__slate_slot_14).windowSize);
-wksp = large_malloc!(*__slate_slot_10);
-*__slate_slot_9 = zstd_init_dstream((*__slate_slot_14).windowSize, wksp, *__slate_slot_10);
-if (*__slate_slot_9).is_null() {
-error.unwrap()(c"Out of memory while allocating ZSTD_DStream".as_ptr() as *mut u8);
-*__slate_slot_8 = 1i32.wrapping_neg();
-} else {
-// Decompression loop:
-// Read more data if necessary (error if no more data can be read).
-// Call the decompression function, which returns 0 when finished.
-// Flush any data produced if using flush().
-if !in_pos.is_null() {
-*in_pos = 0;
-}
-'__join_17: {
-'__join_12: {
-loop {
-// If we need to reload data, either we have fill() and can
-// try to get more data, or we don't and the input is truncated.
-if (*__slate_slot_16).pos == (*__slate_slot_16).size {
-if !in_pos.is_null() {
-*in_pos = (*in_pos as u64).wrapping_add((*__slate_slot_16).pos) as i64;
-}
-if fill != None {
-__v3 = fill.unwrap()(in_buf as *mut (), 131072u64);
-} else {
-__v3 = 1i32.wrapping_neg() as i64;
-}
-in_len = __v3;
-if in_len < 0 {
-break '__join_17;
-} else {
-(*__slate_slot_16).pos = 0;
-(*__slate_slot_16).size = in_len as u64;
-}
-}
-// Returns zero when the frame is complete.
-*__slate_slot_7 = zstd_decompress_stream(*__slate_slot_9, core::ptr::addr_of_mut!(*__slate_slot_15), core::ptr::addr_of_mut!(*__slate_slot_16));
-*__slate_slot_8 = handle_zstd_error(*__slate_slot_7, error);
-if *__slate_slot_8 != 0 {
-break '__join_6;
-} else {
-// Flush all of the data produced if using flush().
-if flush != None && (*__slate_slot_15).pos > 0 {
-if (*__slate_slot_15).pos != (flush.unwrap()((*__slate_slot_15).dst, (*__slate_slot_15).pos) as u64) {
-break '__join_12;
-} else {
-(*__slate_slot_15).pos = 0;
-}
-}
-if *__slate_slot_7 == 0 {
-break;
-}
-}
-}
-if !in_pos.is_null() {
-*in_pos = (*in_pos as u64).wrapping_add((*__slate_slot_16).pos) as i64;
-}
-*__slate_slot_8 = 0;
-break '__join_6;
-}
-error.unwrap()(c"Failed to flush()".as_ptr() as *mut u8);
-*__slate_slot_8 = 1i32.wrapping_neg();
-break '__join_6;
-}
-error.unwrap()(c"ZSTD-compressed data is truncated".as_ptr() as *mut u8);
-*__slate_slot_8 = 1i32.wrapping_neg();
-}
-}
-}
-}
-}
-}
-if !in_allocated.is_null() {
-large_free!(in_allocated);
-}
-if !out_allocated.is_null() {
-large_free!(out_allocated);
-}
-if !wksp.is_null() {
-large_free!(wksp);
-}
-return *__slate_slot_8;
-}
-}
+fn __unzstd(
+    mut in_buf: *mut u8,
+    mut in_len: i64,
+    fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    mut out_buf: *mut u8,
+    mut out_len: i64,
+    in_pos: *mut i64,
+    error: Option<unsafe extern "C" fn(*mut u8)>,
+) -> i32 {
+    let mut r#in: ZSTD_inBuffer_s = ZSTD_inBuffer_s::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(r#in) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut out: ZSTD_outBuffer_s = ZSTD_outBuffer_s::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(out) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut header: __SlateRecord_zstd_lib_h_1479 = __SlateRecord_zstd_lib_h_1479::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(header) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize) };
+    }
+    let mut in_allocated: *mut () = core::ptr::null_mut::<()>();
+    let mut out_allocated: *mut () = core::ptr::null_mut::<()>();
+    let mut wksp: *mut () = core::ptr::null_mut::<()>();
+    let mut wksp_size: u64 = 0;
+    let mut dstream: *mut ZSTD_DCtx_s = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut ret: u64 = 0;
+    // ZSTD decompression code won't be happy if the buffer size is so big
+    // that its end address overflows. When the size is not provided, make
+    // it as big as possible without having the end address overflow.
+    if out_len == 0 {
+        out_len = UINTPTR_MAX.wrapping_sub(out_buf as u64) as i64;
+    }
+    if fill == None && flush == None {
+        return decompress_single(
+            in_buf as *const u8,
+            in_len,
+            out_buf,
+            out_len,
+            in_pos,
+            error,
+        );
+    }
+    // We can decompress faster and with less memory when we have a
+    // single chunk.
+    // If in_buf is not provided, we must be using fill(), so allocate
+    // a large enough buffer. If it is provided, it must be at least
+    // ZSTD_IOBUF_SIZE large.
+    '__slate_break_0: {
+        if ::slate_support::opaque_is_null(in_buf) {
+            let mut __v1: *mut ();
+            let mut __v2: *mut ();
+            let mut _res: *mut () = core::ptr::null_mut();
+            if mem_alloc_profiling_enabled() {
+                let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                _old = core::ptr::null_mut::<alloc_tag>();
+                _res = unsafe { vmalloc_noprof((1i32 << 17i32) as u64) };
+                alloc_tag_restore!();
+            } else {
+                _res = unsafe { vmalloc_noprof((1i32 << 17i32) as u64) };
+            }
+            __v2 = _res;
+            __v1 = __v2;
+            in_allocated = __v1;
+            if ::slate_support::opaque_is_null(in_allocated) {
+                unsafe {
+                    error
+                        .unwrap()(
+                        c"Out of memory while allocating input buffer".as_ptr()
+                            as *mut u8,
+                    )
+                };
+                err = -1;
+                break '__slate_break_0;
+            }
+            in_buf = in_allocated as *mut u8;
+            in_len = 0;
+        }
+        // Read the first chunk, since we need to decode the frame header.
+        if fill != None {
+            in_len = unsafe { fill.unwrap()(in_buf as *mut (), ZSTD_IOBUF_SIZE as u64) };
+        }
+        if in_len < 0 {
+            unsafe {
+                error.unwrap()(c"ZSTD-compressed data is truncated".as_ptr() as *mut u8)
+            };
+            err = -1;
+        } else {
+            // Set the first non-empty input buffer.
+            r#in.src = in_buf as *const ();
+            r#in.pos = 0;
+            r#in.size = in_len as u64;
+            // Allocate the output buffer if we are using flush().
+            if flush != None {
+                let mut __v3: *mut ();
+                let mut __v4: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = unsafe { vmalloc_noprof((1i32 << 17i32) as u64) };
+                    alloc_tag_restore!();
+                } else {
+                    _res = unsafe { vmalloc_noprof((1i32 << 17i32) as u64) };
+                }
+                __v4 = _res;
+                __v3 = __v4;
+                out_allocated = __v3;
+                if ::slate_support::opaque_is_null(out_allocated) {
+                    unsafe {
+                        error
+                            .unwrap()(
+                            c"Out of memory while allocating output buffer".as_ptr()
+                                as *mut u8,
+                        )
+                    };
+                    err = -1;
+                    break '__slate_break_0;
+                }
+                out_buf = out_allocated as *mut u8;
+                out_len = ZSTD_IOBUF_SIZE as i64;
+            }
+            // Set the output buffer.
+            out.dst = out_buf as *mut ();
+            out.pos = 0;
+            out.size = out_len as u64;
+            // We need to know the window size to allocate the zstd_dstream.
+            // Since we are streaming, we need to allocate a buffer for the sliding
+            // window. The window size varies from 1 KB to ZSTD_WINDOWSIZE_MAX
+            // (8 MB), so it is important to use the actual value so as not to
+            // waste memory when it is smaller.
+            ret = unsafe {
+                zstd_get_frame_header(
+                    core::ptr::addr_of_mut!(header),
+                    r#in.src,
+                    r#in.size,
+                )
+            };
+            err = handle_zstd_error(ret, error);
+            if err == 0 {
+                if ret != 0 {
+                    unsafe {
+                        error
+                            .unwrap()(
+                            c"ZSTD-compressed data has an incomplete frame header"
+                                .as_ptr() as *mut u8,
+                        )
+                    };
+                    err = -1;
+                } else {
+                    if header.windowSize
+                        > ((1i32
+                            << if (core::mem::size_of::<u64>() as u64) == 4 {
+                                30i32
+                            } else {
+                                31i32
+                            }) as u64) {
+                        unsafe {
+                            error
+                                .unwrap()(
+                                c"ZSTD-compressed data has too large a window size".as_ptr()
+                                    as *mut u8,
+                            )
+                        };
+                        err = -1;
+                    } else {
+                        // Allocate the zstd_dstream now that we know how much memory is
+                        // required.
+                        wksp_size = unsafe {
+                            zstd_dstream_workspace_bound(header.windowSize)
+                        };
+                        let mut __v5: *mut ();
+                        let mut __v6: *mut ();
+                        let mut _res: *mut () = core::ptr::null_mut();
+                        if mem_alloc_profiling_enabled() {
+                            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                            _old = core::ptr::null_mut::<alloc_tag>();
+                            _res = unsafe { vmalloc_noprof(wksp_size) };
+                            alloc_tag_restore!();
+                        } else {
+                            _res = unsafe { vmalloc_noprof(wksp_size) };
+                        }
+                        __v6 = _res;
+                        __v5 = __v6;
+                        wksp = __v5;
+                        dstream = unsafe {
+                            zstd_init_dstream(header.windowSize, wksp, wksp_size)
+                        };
+                        if ::slate_support::opaque_is_null(dstream) {
+                            unsafe {
+                                error
+                                    .unwrap()(
+                                    c"Out of memory while allocating ZSTD_DStream".as_ptr()
+                                        as *mut u8,
+                                )
+                            };
+                            err = -1;
+                        } else {
+                            // Decompression loop:
+                            // Read more data if necessary (error if no more data can be read).
+                            // Call the decompression function, which returns 0 when finished.
+                            // Flush any data produced if using flush().
+                            if !::slate_support::opaque_is_null(in_pos) {
+                                unsafe {
+                                    *in_pos = 0;
+                                }
+                            }
+                            loop {
+                                // If we need to reload data, either we have fill() and can
+                                // try to get more data, or we don't and the input is truncated.
+                                if r#in.pos == r#in.size {
+                                    if !::slate_support::opaque_is_null(in_pos) {
+                                        unsafe {
+                                            *in_pos = (*in_pos as u64).wrapping_add(r#in.pos) as i64;
+                                        }
+                                    }
+                                    let __v7: i64 = if fill != None {
+                                        unsafe {
+                                            fill.unwrap()(in_buf as *mut (), ZSTD_IOBUF_SIZE as u64)
+                                        }
+                                    } else {
+                                        -1
+                                    };
+                                    in_len = __v7;
+                                    if in_len < 0 {
+                                        unsafe {
+                                            error
+                                                .unwrap()(
+                                                c"ZSTD-compressed data is truncated".as_ptr() as *mut u8,
+                                            )
+                                        };
+                                        err = -1;
+                                        break '__slate_break_0;
+                                    }
+                                    r#in.pos = 0;
+                                    r#in.size = in_len as u64;
+                                }
+                                // Returns zero when the frame is complete.
+                                ret = unsafe {
+                                    zstd_decompress_stream(
+                                        dstream,
+                                        core::ptr::addr_of_mut!(out),
+                                        core::ptr::addr_of_mut!(r#in),
+                                    )
+                                };
+                                err = handle_zstd_error(ret, error);
+                                if err != 0 {
+                                    break '__slate_break_0;
+                                }
+                                // Flush all of the data produced if using flush().
+                                if flush != None && out.pos > 0 {
+                                    if out.pos
+                                        != unsafe { flush.unwrap()(out.dst, out.pos) as u64 } {
+                                        unsafe {
+                                            error.unwrap()(c"Failed to flush()".as_ptr() as *mut u8)
+                                        };
+                                        err = -1;
+                                        break '__slate_break_0;
+                                    }
+                                    out.pos = 0;
+                                }
+                                if ret == 0 {
+                                    break;
+                                }
+                            }
+                            if !::slate_support::opaque_is_null(in_pos) {
+                                unsafe {
+                                    *in_pos = (*in_pos as u64).wrapping_add(r#in.pos) as i64;
+                                }
+                            }
+                            err = 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if !::slate_support::opaque_is_null(in_allocated) {
+        large_free!(in_allocated);
+    }
+    if !::slate_support::opaque_is_null(out_allocated) {
+        large_free!(out_allocated);
+    }
+    if !::slate_support::opaque_is_null(wksp) {
+        large_free!(wksp);
+    }
+    err
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -2743,6 +2896,14 @@ return *__slate_slot_8;
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn unzstd(buf: *mut u8, len: i64, fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, out_buf: *mut u8, pos: *mut i64, error: Option<unsafe extern "C" fn(*mut u8)>) -> i32 {
-__unzstd(buf, len, fill, flush, out_buf, 0i64, pos, error)
+extern "C" fn unzstd(
+    buf: *mut u8,
+    len: i64,
+    fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    out_buf: *mut u8,
+    pos: *mut i64,
+    error: Option<unsafe extern "C" fn(*mut u8)>,
+) -> i32 {
+    __unzstd(buf, len, fill, flush, out_buf, 0i64, pos, error)
 }

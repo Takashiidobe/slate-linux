@@ -49,13 +49,6 @@
 //! C and GNU-as) passed to '.ascii', but not to '.asciz' and chokes on:
 //!
 //!   .asciz "MODULE_" "kvm" ;
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
 //! See linux/instrumentation.h
@@ -66,23 +59,12 @@
 //! Call a function once. Similar to DO_ONCE(), but does not use jump label
 //! patching via static keys.
 //! warning conditions
-//! Internal kernel timer frequency
 //! casts are necessary for constants, because we never know how for sure
 //! how U/UL/ULL map to __u16, __u32, __u64. At least not in a portable way.
 //! issue num suppressed message on exit
 //! strlen("ratelimit") + 1
 //! label
 //! Prevent speculative execution past this barrier.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! This counts to 15. Any more, it will return 16th argument.
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
@@ -236,7 +218,6 @@
 //! and round up.
 //!
 //! Return: dividend / divisor rounded up
-//! Parameters used to convert the timespec values:
 //! AUX clock support. AUXiliary clocks are dynamically configured by
 //! enabling a clock ID. These clock can be steered independently of the
 //! core timekeeper. The kernel can support up to 8 auxiliary clocks, but
@@ -396,8 +377,6 @@
 //! Keep unconverted code working
 //! The IDR API does not expose the tagging functionality of the radix tree
 //! to users.  Use tag 0 to track whether a node has free space below it.
-//! We avoid low common keys in module aliases so they don't get huge.
-//! Implementation details, userspace should not care about these
 //! number of env pointers
 //! Generate SD flag indexes
 //! Resource type
@@ -506,7 +485,6 @@
 //! Generic info of form tag = "info"
 //! Input
 //! These are specified by iBCS2
-//! Epoll event masks
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -530,9 +508,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1030,43 +1005,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1143,37 +1081,7 @@
 // BUG word(s)
 // "l1tf" CPU is affected by L1 Terminal Fault
 // "div0" AMD DIV0 speculation bug
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1341,14 +1249,9 @@
 // version does not attempt reclaim/compaction at all and is by default used
 // in page fault path, while the non-light is used by khugepaged.
 // No such file or directory
-// Interrupted system call
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
-// Device or resource busy
-// No such device
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // Operation is not supported
@@ -1708,13 +1611,7 @@
 // the tree for this index (no matter what level of the tree it is found at).
 // This means that storing a NULL entry in the tree is the same as deleting
 // the entry from the tree.
-// MT slot being modified
 // Center X touch position
-// Unique ID of initiated contact
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
-// Dummy dev_printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
 // Generate SD flag bits
 // Resource extended types
 // No address assigned yet
@@ -1810,58 +1707,119 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! BITMAP_LAST_WORD_MASK {
-($nbits:expr) => {
-18446744073709551615u64 >> ($nbits.wrapping_neg() & 63u32)
-};
+macro_rules! ABS_CNT {
+    () => {
+        0x3fi32.wrapping_add(1i32)
+    };
 }
 
+const ABS_MAX: i32 = 0x3fi32;
+
+const ABS_MT_FIRST: i32 = 0x30i32;
+
+const ABS_MT_LAST: i32 = 0x3di32;
+
+const ABS_MT_SLOT: i32 = 0x2fi32;
+
+const ABS_MT_TRACKING_ID: i32 = 0x39i32;
+
+macro_rules! BITMAP_LAST_WORD_MASK {
+    ($nbits:expr) => {
+        !0u64 >> ($nbits.wrapping_neg() & (64i32.wrapping_sub(1i32) as u32))
+    };
+}
+
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BITS_TO_LONGS {
-($nr:expr) => {
-__KERNEL_DIV_ROUND_UP!($nr, (core::mem::size_of::<i64>() as u64).wrapping_mul(8))
-};
+    ($nr:expr) => {
+        __KERNEL_DIV_ROUND_UP!($nr, (core::mem::size_of::<i64>() as u64).wrapping_mul(8))
+    };
 }
 
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
-}
-
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_67>() as i32
+    };
+}
+
+const EBUSY: i32 = 16i32;
+
+const EINTR: i32 = 4i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENODEV: i32 = 19i32;
+
+const ENOMEM: i32 = 12i32;
+
+const EPOLLIN: u32 = 0x00000001i32 as u32;
+
+const EPOLLRDNORM: u32 = 0x00000040i32 as u32;
+
+const EV_ABS: i32 = 0x03i32;
+
+macro_rules! EV_CNT {
+    () => {
+        0x1fi32.wrapping_add(1i32)
+    };
+}
+
+const EV_KEY: i32 = 0x01i32;
+
+const EV_LED: i32 = 0x11i32;
+
+const EV_MAX: i32 = 0x1fi32;
+
+const EV_REP: i32 = 0x14i32;
+
+const EV_SND: i32 = 0x12i32;
+
+const EV_SYN: i32 = 0x00i32;
+
+const FF_MAX: i32 = 0x7fi32;
+
 macro_rules! GENMASK_INPUT_CHECK {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_67>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -1873,65 +1831,295 @@ core::mem::size_of::<__SlateRecord_find_h_67>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK {
-($h:expr, $l:expr) => {
-GENMASK_TYPE!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE!(u64, $h, $l)
+    };
 }
 
+macro_rules! GFP_KERNEL {
+    () => {
+        ((BIT!(___GFP_DIRECT_RECLAIM_BIT as i32)
+            | BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            | (BIT!(___GFP_IO_BIT as i32) as u32) | (BIT!(___GFP_FS_BIT as i32) as u32)
+    };
+}
+
+const HZ: i32 = 1000i32;
+
 macro_rules! INPUT_ADD_HOTPLUG_BM_VAR {
-($name:expr, $bm:expr, $max:expr, $env:expr) => {
-{
-loop {
-let err: i32 = input_add_uevent_bm_var($env, ($name) as *const u8, $bm, $max);
-if err != 0 {
-return err;
-}
-if true {
-break;
-}
-}
-}
-};
+    ($name:expr, $bm:expr, $max:expr, $env:expr) => {
+        {
+            let err: i32 = input_add_uevent_bm_var(
+                $env,
+                ($name) as *const u8,
+                $bm,
+                $max,
+            );
+            if err != 0 {
+                return err;
+            }
+        }
+    };
 }
 
 macro_rules! INPUT_ADD_HOTPLUG_MODALIAS_VAR {
-($dev:expr, $env:expr) => {
-{
-loop {
-let err: i32 = input_add_uevent_modalias_var($env, $dev);
-if err != 0 {
-return err;
+    ($dev:expr, $env:expr) => {
+        {
+            let err: i32 = input_add_uevent_modalias_var($env, $dev);
+            if err != 0 {
+                return err;
+            }
+        }
+    };
 }
-if true {
-break;
+
+macro_rules! INPUT_ADD_HOTPLUG_VAR {
+    ($fmt:expr, $env:expr $(, $__VA_ARGS__:expr)*) => {
+        {
+            let err: i32 = unsafe {
+                add_uevent_var($env, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+            };
+            if err != 0 {
+                return err;
+            }
+        }
+    };
 }
+
+macro_rules! INPUT_CLEANSE_BITMASK {
+    ($dev:expr) => {
+        if !((unsafe { test_bit!(0x12i32, (*$dev).evbit.as_mut_ptr()) }) != 0) {
+            unsafe {
+                memset(
+                    (*$dev).sndbit.as_mut_ptr() as *mut (),
+                    0i32,
+                    core::mem::size_of::<[u64; 1]>() as u64,
+                )
+            };
+        }
+    };
 }
+
+macro_rules! INPUT_CLEANSE_BITMASK__2 {
+    ($dev:expr) => {
+        if !((unsafe { test_bit!(0x04i32, (*$dev).evbit.as_mut_ptr()) }) != 0) {
+            unsafe {
+                memset(
+                    (*$dev).mscbit.as_mut_ptr() as *mut (),
+                    0i32,
+                    core::mem::size_of::<[u64; 1]>() as u64,
+                )
+            };
+        }
+    };
 }
-};
+
+macro_rules! INPUT_CLEANSE_BITMASK__3 {
+    ($dev:expr) => {
+        if !((unsafe { test_bit!(0x15i32, (*$dev).evbit.as_mut_ptr()) }) != 0) {
+            unsafe {
+                memset(
+                    (*$dev).ffbit.as_mut_ptr() as *mut (),
+                    0i32,
+                    core::mem::size_of::<[u64; 2]>() as u64,
+                )
+            };
+        }
+    };
 }
+
+macro_rules! INPUT_CLEANSE_BITMASK__4 {
+    ($dev:expr) => {
+        if !((unsafe { test_bit!(0x03i32, (*$dev).evbit.as_mut_ptr()) }) != 0) {
+            unsafe {
+                memset(
+                    (*$dev).absbit.as_mut_ptr() as *mut (),
+                    0i32,
+                    core::mem::size_of::<[u64; 1]>() as u64,
+                )
+            };
+        }
+    };
+}
+
+macro_rules! INPUT_CLEANSE_BITMASK__5 {
+    ($dev:expr) => {
+        if !((unsafe { test_bit!(0x05i32, (*$dev).evbit.as_mut_ptr()) }) != 0) {
+            unsafe {
+                memset(
+                    (*$dev).swbit.as_mut_ptr() as *mut (),
+                    0i32,
+                    core::mem::size_of::<[u64; 1]>() as u64,
+                )
+            };
+        }
+    };
+}
+
+macro_rules! INPUT_CLEANSE_BITMASK__6 {
+    ($dev:expr) => {
+        if !((unsafe { test_bit!(0x11i32, (*$dev).evbit.as_mut_ptr()) }) != 0) {
+            unsafe {
+                memset(
+                    (*$dev).ledbit.as_mut_ptr() as *mut (),
+                    0i32,
+                    core::mem::size_of::<[u64; 1]>() as u64,
+                )
+            };
+        }
+    };
+}
+
+macro_rules! INPUT_CLEANSE_BITMASK__7 {
+    ($dev:expr) => {
+        if !((unsafe { test_bit!(0x02i32, (*$dev).evbit.as_mut_ptr()) }) != 0) {
+            unsafe {
+                memset(
+                    (*$dev).relbit.as_mut_ptr() as *mut (),
+                    0i32,
+                    core::mem::size_of::<[u64; 1]>() as u64,
+                )
+            };
+        }
+    };
+}
+
+macro_rules! INPUT_CLEANSE_BITMASK__8 {
+    ($dev:expr) => {
+        if !((unsafe { test_bit!(0x01i32, (*$dev).evbit.as_mut_ptr()) }) != 0) {
+            unsafe {
+                memset(
+                    (*$dev).keybit.as_mut_ptr() as *mut (),
+                    0i32,
+                    core::mem::size_of::<[u64; 12]>() as u64,
+                )
+            };
+        }
+    };
+}
+
+const INPUT_DEVICE_ID_MATCH_BUS: i32 = 1i32;
+
+const INPUT_DEVICE_ID_MATCH_PRODUCT: i32 = 4i32;
+
+const INPUT_DEVICE_ID_MATCH_VENDOR: i32 = 2i32;
+
+const INPUT_DEVICE_ID_MATCH_VERSION: i32 = 8i32;
+
+macro_rules! INPUT_DO_TOGGLE {
+    ($dev:expr, $bits:ident, $on:expr) => {
+        let mut i: i32 = 0;
+        let mut active: bool = false;
+        if (unsafe { test_bit!(0x11i32, (*$dev).evbit.as_mut_ptr()) }) != 0 {
+            i = 0;
+            loop {
+                i = find_next_bit(
+                    unsafe { (*$dev).ledbit.as_mut_ptr() as *const u64 },
+                    0x0fi32.wrapping_add(1i32) as u64,
+                    i as u64,
+                ) as i32;
+                if i >= 0x0fi32.wrapping_add(1i32) {
+                    break;
+                }
+                active = (unsafe { test_bit__2!(i, (*$dev).$bits.as_mut_ptr()) }) != 0;
+                if !(!active && !$on) {
+                    unsafe {
+                        (*$dev).event
+                            .unwrap()(
+                            $dev,
+                            EV_LED as u32,
+                            i as u32,
+                            if $on { active as i32 } else { 0i32 },
+                        )
+                    };
+                }
+                i = i.wrapping_add(1);
+            }
+        }
+    };
+}
+
+macro_rules! INPUT_DO_TOGGLE__2 {
+    ($dev:expr, $bits:ident, $on:expr) => {
+        let mut i: i32 = 0;
+        let mut active: bool = false;
+        if (unsafe { test_bit!(0x12i32, (*$dev).evbit.as_mut_ptr()) }) != 0 {
+            i = 0;
+            loop {
+                i = find_next_bit(
+                    unsafe { (*$dev).sndbit.as_mut_ptr() as *const u64 },
+                    0x07i32.wrapping_add(1i32) as u64,
+                    i as u64,
+                ) as i32;
+                if i >= 0x07i32.wrapping_add(1i32) {
+                    break;
+                }
+                active = (unsafe { test_bit__2!(i, (*$dev).$bits.as_mut_ptr()) }) != 0;
+                if !(!active && !$on) {
+                    unsafe {
+                        (*$dev).event
+                            .unwrap()(
+                            $dev,
+                            EV_SND as u32,
+                            i as u32,
+                            if $on { active as i32 } else { 0i32 },
+                        )
+                    };
+                }
+                i = i.wrapping_add(1);
+            }
+        }
+    };
+}
+
+const INPUT_FIRST_DYNAMIC_DEV: i32 = 256i32;
+
+const INPUT_FLUSH: i32 = 8i32;
+
+const INPUT_IGNORE_EVENT: i32 = 0i32;
+
+const INPUT_KEYMAP_BY_INDEX: i32 = 1i32 << 0i32;
+
+const INPUT_MAJOR: i32 = 13i32;
+
+const INPUT_MAX_CHAR_DEVICES: i32 = 1024i32;
+
+const INPUT_PASS_TO_ALL: i32 = 1i32 | 2i32;
+
+const INPUT_PASS_TO_DEVICE: i32 = 2i32;
+
+const INPUT_PASS_TO_HANDLERS: i32 = 1i32;
+
+const INPUT_PROP_MAX: i32 = 0x1fi32;
+
+const INPUT_SLOT: i32 = 4i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -1939,121 +2127,282 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const KEY_MAX: i32 = 0x2ffi32;
+
+const KEY_MIN_INTERESTING: i32 = 113i32;
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const KTIME_MAX: i64 = !((1i32 as u64) << 63i32) as i64;
+
+const KTIME_SEC_MAX: i64 = (!((1i32 as u64) << 63i32) as i64) / 1000000000;
+
+const LED_MAX: i32 = 0x0fi32;
+
+/// Change timeval to jiffies, trying to avoid the
+/// most obvious overflows..
+///
+/// And some not so obvious.
+///
+/// Note that we don't want to return LONG_MAX, because
+/// for various timeout reasons we often end up having
+/// to wait "jiffies+1" in order to guarantee that we wait
+/// at _least_ "jiffies" - so "jiffies+1" had better still
+/// be positive.
+macro_rules! MAX_JIFFY_OFFSET {
+    () => {
+        (((!0u64 >> 1i32) as i64) >> 1i32).wrapping_sub(1)
+    };
 }
 
 macro_rules! MKDEV {
-($ma:expr, $mi:expr) => {
-($ma) << 20i32 | $mi
-};
+    ($ma:expr, $mi:expr) => {
+        ($ma) << 20i32 | $mi
+    };
+}
+
+const MSC_MAX: i32 = 0x07i32;
+
+const MSEC_PER_SEC: i64 = 1000i64;
+
+const NSEC_PER_SEC: i64 = 1000000000i64;
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
 }
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 /// RCU_INITIALIZER() - statically initialize an RCU-protected global variable
 /// @v: The value to statically initialize with.
 macro_rules! RCU_INITIALIZER {
-($v:expr) => {
-$v
-};
+    ($v:expr) => {
+        $v
+    };
 }
 
 macro_rules! RCU_LOCKDEP_WARN {
-($c:expr) => {
-loop {
-let __v: bool = false && $c;
-if !__v {
-break;
-}
-}
-};
+    ($c:expr) => {
+        loop {
+            let __v: bool = if 0i32 != 0i32 {
+                $c
+            } else {
+                false
+            };
+            if !__v {
+                break;
+            }
+        }
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+macro_rules! REL_CNT {
+    () => {
+        0x0fi32.wrapping_add(1i32)
+    };
+}
+
+const REL_MAX: i32 = 0x0fi32;
+
+const REP_DELAY: i32 = 0x00i32;
+
+const REP_MAX: i32 = 0x01i32;
+
+const REP_PERIOD: i32 = 0x01i32;
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const SND_MAX: i32 = 0x07i32;
+
+const SW_MAX: i32 = 0x11i32;
+
+const SYN_REPORT: i32 = 0i32;
+
+const UEVENT_ENV_EXTRA_LEN: i32 = 96i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __GUARD_IS_ERR {
-($_ptr:expr) => {
-{
-let mut __v: i64;
-let __v2: u64 = ($_ptr) as u64;
-__v = (__v2.wrapping_sub(1) >= (4095i32.wrapping_neg().wrapping_sub(1) as u64)) as i64;
-__v
-}
-};
+    ($_ptr:expr) => {
+        {
+            let mut __v: i64;
+            let _rc: u64 = ($_ptr) as u64;
+            __v = !(!(_rc.wrapping_sub(1)
+                >= (4095i32.wrapping_neg().wrapping_sub(1) as u64))) as i64;
+            __v
+        }
+    };
 }
 
 macro_rules! __KERNEL_DIV_ROUND_UP {
-($n:expr, $d:expr) => {
-(($n) as u64).wrapping_add($d).wrapping_sub(1) / $d
-};
+    ($n:expr, $d:expr) => {
+        (($n) as u64).wrapping_add($d).wrapping_sub(1) / $d
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
-macro_rules! __WRITE_ONCE__12 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut input_handle, $val) };
-if true {
-break;
-}
-}
-};
+macro_rules! __WRITE_ONCE__11 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut input_handle,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// __acquire() - function to acquire context lock exclusively
@@ -2061,16 +2410,13 @@ macro_rules! ____or {
 ///
 /// No-op function that acquires the given context lock instance @x exclusively.
 macro_rules! __acquire {
-() => {
-__acquire_ctx_lock!();
-};
+    () => {
+        __acquire_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// __acquire_shared() - function to acquire context lock shared
@@ -2079,106 +2425,101 @@ while false {
 /// No-op function that acquires the given context lock instance @x with shared
 /// access.
 macro_rules! __acquire_shared {
-() => {
-__acquire_shared_ctx_lock!();
-};
+    () => {
+        __acquire_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_shared_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! __assume_ctx_lock {
-($var:expr) => {
-loop {
-$var;
-if true {
-break;
-}
-}
-};
+    ($var:expr) => {
+        $var;
+    };
 }
 
 macro_rules! __change_bit {
-($nr:expr, $addr:expr) => {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___change_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___change_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__24!($nr, $addr);
+    };
 }
 
 macro_rules! __clear_bit {
-($nr:expr, $addr:expr) => {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___clear_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__5!($nr, $addr);
+    };
 }
 
 macro_rules! __clear_bit__2 {
-($nr:expr, $addr:expr) => {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___clear_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
-}
-
-macro_rules! __cmp_once__4 {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = ($x) as $type;
-let __v3: $type = ($y) as $type;
-__v = if __v2 < __v3 { __v2 } else { __v3 };
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__11!($nr, $addr);
+    };
 }
 
 macro_rules! __cmp_once__3 {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = $x;
-let __v3: $type = ($y) as $type;
-__v = if __v2 < __v3 { __v2 } else { __v3 };
-__v
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = ($x) as $type;
+            let __UNIQUE_ID_y__1: $type = ($y) as $type;
+            __v = if __UNIQUE_ID_x__1 < __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
-};
+
+macro_rules! __cmp_once__5 {
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = $x;
+            let __UNIQUE_ID_y__1: $type = ($y) as $type;
+            __v = if __UNIQUE_ID_x__1 < __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! __const_hweight16 {
-($w:expr) => {
-__const_hweight8!($w).wrapping_add(__const_hweight8!(($w) >> 8i32))
-};
+    ($w:expr) => {
+        __const_hweight8!($w).wrapping_add(__const_hweight8!(($w) >> 8i32))
+    };
 }
 
 macro_rules! __const_hweight32 {
-($w:expr) => {
-__const_hweight16!($w).wrapping_add(__const_hweight16!(($w) >> 16i32))
-};
+    ($w:expr) => {
+        __const_hweight16!($w).wrapping_add(__const_hweight16!(($w) >> 16i32))
+    };
 }
 
 macro_rules! __const_hweight64 {
-($w:expr) => {
-__const_hweight32!($w).wrapping_add(__const_hweight32!(($w) >> 32i32))
-};
+    ($w:expr) => {
+        __const_hweight32!($w).wrapping_add(__const_hweight32!(($w) >> 32i32))
+    };
 }
 
 /// Compile time versions of __arch_hweightN()
 macro_rules! __const_hweight8 {
-($w:expr) => {
-((($w) & 1u64 != 0) as i32).wrapping_add((($w) & 2u64 != 0) as i32).wrapping_add((($w) & 4u64 != 0) as i32).wrapping_add((($w) & 8u64 != 0) as i32).wrapping_add((($w) & 16u64 != 0) as i32).wrapping_add((($w) & 32u64 != 0) as i32).wrapping_add((($w) & 64u64 != 0) as i32).wrapping_add((($w) & 128u64 != 0) as i32) as u32
-};
+    ($w:expr) => {
+        (!(!(($w) & 1u64 << 0i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 1i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 2i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 3i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 4i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 5i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 6i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 7i32 != 0)) as i32) as u32
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -2186,9 +2527,37 @@ macro_rules! __const_hweight8 {
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
+}
+
+macro_rules! __is_cond_ptr__4 {
+    () => {
+        unsafe { class_mutex_intr_is_conditional }
+    };
+}
+
+macro_rules! __is_cond_ptr__2 {
+    () => {
+        unsafe { class_spinlock_irq_is_conditional }
+    };
+}
+
+macro_rules! __is_cond_ptr {
+    () => {
+        unsafe { class_mutex_is_conditional }
+    };
+}
+
+macro_rules! __is_cond_ptr__6 {
+    () => {
+        unsafe { class_rcu_is_conditional }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2198,60 +2567,81 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__13 {
-() => {
-((const { core::mem::size_of::<*mut input_handle>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut input_handle>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut input_handle>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut input_handle>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__11 {
+    () => {
+        ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
-macro_rules! __rcu_dereference_protected__3 {
-($p:expr, $c:expr) => {
-{
-let mut __v: *mut input_handle;
-RCU_LOCKDEP_WARN!(($c) == 0);
-__v = $p;
-__v
-}
-};
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __release() - function to release context lock exclusively
@@ -2259,16 +2649,13 @@ __v
 ///
 /// No-op function that releases the given context lock instance @x.
 macro_rules! __release {
-() => {
-__release_ctx_lock!();
-};
+    () => {
+        __release_ctx_lock!();
+    };
 }
 
 macro_rules! __release_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// __release_shared() - function to release context lock shared
@@ -2277,40 +2664,29 @@ while false {
 /// No-op function that releases the given context lock instance @x with shared
 /// access.
 macro_rules! __release_shared {
-() => {
-__release_shared_ctx_lock!();
-};
+    () => {
+        __release_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __release_shared_ctx_lock {
-() => {
-while false {
-}
-};
-}
-
-/// The following macros are non-atomic versions of their non-underscored
-/// counterparts.
-macro_rules! __set_bit__2 {
-($nr:expr, $addr:expr) => {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___set_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___set_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    () => {};
 }
 
 /// The following macros are non-atomic versions of their non-underscored
 /// counterparts.
 macro_rules! __set_bit {
-($nr:expr, $addr:expr) => {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___set_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___set_bit(($nr) as u64, ($addr) as *mut u64);
+    ($nr:expr, $addr:expr) => {
+        bitop__3!($nr, $addr);
+    };
 }
-};
+
+/// The following macros are non-atomic versions of their non-underscored
+/// counterparts.
+macro_rules! __set_bit__2 {
+    ($nr:expr, $addr:expr) => {
+        bitop__7!($nr, $addr);
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2335,28 +2711,36 @@ ___set_bit(($nr) as u64, ($addr) as *mut u64);
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 macro_rules! __test_and_clear_bit__2 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___test_and_clear_bit(($nr) as u64, ($addr) as *mut u64) as i32
-} else {
-___test_and_clear_bit(($nr) as u64, ($addr) as *mut u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__20!($nr, $addr)
+    };
 }
 
 macro_rules! __timer_init__2 {
-($_timer:expr, $_flags:expr) => {
-unsafe { timer_init_key($_timer, None, ($_flags) as u32, core::ptr::null::<u8>(), core::ptr::null_mut::<lock_class_key>()) };
-};
+    ($_timer:expr, $_flags:expr) => {
+        unsafe {
+            timer_init_key(
+                $_timer,
+                None,
+                ($_flags) as u32,
+                core::ptr::null::<u8>(),
+                core::ptr::null_mut::<lock_class_key>(),
+            )
+        };
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -2382,27 +2766,31 @@ unsafe { timer_init_key($_timer, None, ($_flags) as u32, core::ptr::null::<u8>()
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 macro_rules! __types_ok3 {
-($ux:expr, $uy:expr, $uz:expr) => {
-__sign_use!($ux) & __sign_use!($uy) & __sign_use!($uz)
-};
+    ($ux:expr, $uy:expr, $uz:expr) => {
+        __sign_use!($ux) & __sign_use!($uy) & __sign_use!($uz)
+    };
 }
 
 macro_rules! __types_ok__2 {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2415,27 +2803,307 @@ __sign_use!($ux) & __sign_use!($uy)
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__2 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_a39e427d3b6c2df4($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__7 {
+    ($nr:expr, $addr:expr) => {
+        if (unsafe {
+            __slate_intrinsic_1c5364fcd9da51fe($nr)
+                && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+        }) && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___set_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___set_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__11 {
+    ($nr:expr, $addr:expr) => {
+        if (unsafe {
+            __slate_intrinsic_1c5364fcd9da51fe($nr)
+                && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+        }) && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__20 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_1c5364fcd9da51fe($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                generic___test_and_clear_bit(($nr) as u64, ($addr) as *mut u64) as i32
+            } else {
+                ___test_and_clear_bit(($nr) as u64, ($addr) as *mut u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__23 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_1c5364fcd9da51fe($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__6 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_1c5364fcd9da51fe($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__15 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__24 {
+    ($nr:expr, $addr:expr) => {
+        if (unsafe {
+            __slate_intrinsic_1c5364fcd9da51fe($nr)
+                && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+        }) && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___change_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___change_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__5 {
+    ($nr:expr, $addr:expr) => {
+        if 1i32 != 0i32
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+            && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__3 {
+    ($nr:expr, $addr:expr) => {
+        if 1i32 != 0i32
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+            && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___set_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___set_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2448,34 +3116,19 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__58 {
-($ptr:expr) => {
-{
-let mut __v: *mut input_dev;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__96!() as isize)) }) as *mut ()) as *mut input_dev;
-__v
-}
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2485,31 +3138,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__77 {
-($ptr:expr) => {
-{
-let mut __v: *mut input_handler;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__98!() as isize)) }) as *mut ()) as *mut input_handler;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__83 {
-($ptr:expr) => {
-{
-let mut __v: *mut input_dev;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__143!() as isize)) }) as *mut ()) as *mut input_dev;
-__v
-}
-};
+macro_rules! container_of__54 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut input_handler;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__99!() as isize)) as *mut ())
+                    as *mut input_handler
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2519,14 +3159,81 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__115 {
-($ptr:expr) => {
-{
-let mut __v: *mut input_handle;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__25!() as isize)) }) as *mut ()) as *mut input_handle;
-__v
+macro_rules! container_of__64 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut input_handle;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__20!() as isize)) as *mut ())
+                    as *mut input_handle
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__80 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut input_handle;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__25!() as isize)) as *mut ())
+                    as *mut input_handle
+            };
+            __v
+        }
+    };
+}
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__90 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut input_dev;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__98!() as isize)) as *mut ())
+                    as *mut input_dev
+            };
+            __v
+        }
+    };
+}
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__117 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut input_dev;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__144!() as isize)) as *mut ())
+                    as *mut input_dev
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2537,84 +3244,178 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__20 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { (($ptr) as *const u8).wrapping_offset(-(offsetof__12!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                ((($ptr) as *const u8).wrapping_offset(-(offsetof__12!($type) as isize))
+                    as *mut ()) as *mut $type
+            };
+            __v
+        }
+    };
 }
 
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__122 {
-($ptr:expr) => {
-{
-let mut __v: *mut input_handle;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__21!() as isize)) }) as *mut ()) as *mut input_handle;
-__v
+macro_rules! dev_dbg {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1
+        );
+    };
 }
-};
+
+macro_rules! dev_err {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap!($dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! dev_err__2 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__2!($dev, $fmt);
+    };
+}
+
+/// Dummy dev_printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! dev_no_printk {
+    ($level:expr, $dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _dev_printk(
+                    ($level) as *const u8,
+                    ($dev) as *const device,
+                    ($fmt) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap__2 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_err(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_err(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__3 {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_warn(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_warn__3 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        dev_printk_index_wrap__3!($dev, $fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! devres_alloc__6 {
+    ($release:expr, $size:expr, $gfp:expr) => {
+        unsafe {
+            __devres_alloc_node(
+                $release,
+                $size,
+                $gfp,
+                1i32.wrapping_neg(),
+                c"devm_input_device_release".as_ptr() as *const u8,
+            )
+        }
+    };
+}
+
+macro_rules! devres_alloc__8 {
+    ($release:expr, $size:expr, $gfp:expr) => {
+        unsafe {
+            __devres_alloc_node(
+                $release,
+                $size,
+                $gfp,
+                1i32.wrapping_neg(),
+                c"devm_input_device_unregister".as_ptr() as *const u8,
+            )
+        }
+    };
 }
 
 macro_rules! hweight32 {
-($w:expr) => {
-{
-let __v: u32 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
-__const_hweight32!($w)
-} else {
-__arch_hweight32(($w) as u32)
-};
-__v
-}
-};
+    ($w:expr) => {
+        {
+            let __v: u32 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
+                __const_hweight32!($w)
+            } else {
+                __arch_hweight32(($w) as u32)
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! hweight64 {
-($w:expr) => {
-{
-let __v: u64 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
-__const_hweight64!($w) as u64
-} else {
-__arch_hweight64($w)
-};
-__v
-}
-};
-}
-
-/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-/// bool and also pointer types.
-macro_rules! is_signed_type__3 {
-() => {
-1i32.wrapping_neg() < 1
-};
+    ($w:expr) => {
+        {
+            let __v: u64 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
+                __const_hweight64!($w) as u64
+            } else {
+                __arch_hweight64($w)
+            };
+            __v
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__3 {
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 /// kcsan_check_read - check regular read access for races
@@ -2622,9 +3423,9 @@ kcsan_check_access($ptr, $size, 7i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(($ptr) as *const (), $size, 0i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(($ptr) as *const (), $size, 0i32);
+    };
 }
 
 /// kcsan_check_read_write - check regular read-write access for races
@@ -2632,9 +3433,9 @@ kcsan_check_access(($ptr) as *const (), $size, 0i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 3i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 1i32 | 1i32 << 0i32);
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -2642,62 +3443,36 @@ kcsan_check_access($ptr, $size, 3i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kcsan_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__22 {
-($ptr:expr) => {
-container_of__115!($ptr)
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__24 {
-($ptr:expr) => {
-container_of__77!($ptr)
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2705,19 +3480,39 @@ container_of__77!($ptr)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__29 {
-($ptr:expr) => {
-container_of__83!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__54!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
 /// @ptr:	the &struct list_head pointer.
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__32 {
-($ptr:expr) => {
-container_of__122!($ptr)
-};
+macro_rules! list_entry__34 {
+    ($ptr:expr) => {
+        container_of__64!($ptr)
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__37 {
+    ($ptr:expr) => {
+        container_of__80!($ptr)
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__54 {
+    ($ptr:expr) => {
+        container_of__117!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -2725,9 +3520,12 @@ container_of__122!($ptr)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2736,10 +3534,10 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__13 {
-($ptr:expr) => {
-list_entry__22!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__55 {
+    ($ptr:expr) => {
+        unsafe { list_entry__29!((*$ptr).next) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2748,10 +3546,10 @@ list_entry__22!(unsafe { (*$ptr).next })
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__52 {
-($ptr:expr) => {
-list_entry__32!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__56 {
+    ($ptr:expr) => {
+        unsafe { list_entry__54!((*$ptr).next) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2760,10 +3558,10 @@ list_entry__32!(unsafe { (*$ptr).next })
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__60 {
-($ptr:expr) => {
-list_entry__29!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__62 {
+    ($ptr:expr) => {
+        unsafe { list_entry__34!((*$ptr).next) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2772,52 +3570,52 @@ list_entry__29!(unsafe { (*$ptr).next })
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__65 {
-($ptr:expr) => {
-list_entry__24!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__14 {
+    ($ptr:expr) => {
+        unsafe { list_entry__37!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__12 {
-($pos:expr, $member:ident) => {
-list_entry__22!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__49 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__29!((*$pos).$member.next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__52 {
-($pos:expr, $member:ident) => {
-list_entry__29!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__13 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__37!((*$pos).$member.next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry__59 {
-($pos:expr, $member:ident) => {
-list_entry__24!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__54!((*$pos).$member.next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__46 {
-($pos:expr, $member:ident) => {
-list_entry__32!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__42 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__34!((*$pos).$member.next) }
+    };
 }
 
 macro_rules! lockdep_assert_held {
-($l:expr) => {
-__assume_ctx_lock!($l);
-};
+    ($l:expr) => {
+        __assume_ctx_lock!($l);
+    };
 }
 
 /// min_t - return minimum of two values, using the specified type
@@ -2825,9 +3623,9 @@ __assume_ctx_lock!($l);
 /// @x: first value
 /// @y: second value
 macro_rules! min_t {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once__3!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once__5!($type, $x, $y)
+    };
 }
 
 /// min_t - return minimum of two values, using the specified type
@@ -2835,123 +3633,234 @@ __cmp_once__3!($type, $x, $y)
 /// @x: first value
 /// @y: second value
 macro_rules! min_t__4 {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once__4!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once__3!($type, $x, $y)
+    };
 }
 
-macro_rules! offsetof__3 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, dev) as u64
-};
+macro_rules! offsetof__2 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, dev) as u64
+    };
 }
 
-macro_rules! offsetof__21 {
-() => {
-core::mem::offset_of!(input_handle, h_node) as u64
-};
+macro_rules! offsetof__20 {
+    () => {
+        core::mem::offset_of!(input_handle, h_node) as u64
+    };
 }
 
 macro_rules! offsetof__12 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, node) as u64
-};
-}
-
-macro_rules! offsetof__96 {
-() => {
-core::mem::offset_of!(input_dev, timer) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, node) as u64
+    };
 }
 
 macro_rules! offsetof__98 {
-() => {
-core::mem::offset_of!(input_handler, node) as u64
-};
+    () => {
+        core::mem::offset_of!(input_dev, timer) as u64
+    };
+}
+
+macro_rules! offsetof__99 {
+    () => {
+        core::mem::offset_of!(input_handler, node) as u64
+    };
 }
 
 macro_rules! offsetof__25 {
-() => {
-core::mem::offset_of!(input_handle, d_node) as u64
-};
+    () => {
+        core::mem::offset_of!(input_handle, d_node) as u64
+    };
 }
 
-macro_rules! offsetof__143 {
-() => {
-core::mem::offset_of!(input_dev, node) as u64
-};
+macro_rules! offsetof__144 {
+    () => {
+        core::mem::offset_of!(input_dev, node) as u64
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! raw_spin_lock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_lock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock_irq($lock) };
+    };
 }
 
-macro_rules! raw_spin_lock_irqsave__2 {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe {
-$flags = _raw_spin_lock_irqsave($lock);
-}
-if true {
-break;
-}
-}
-};
+macro_rules! raw_spin_lock_irqsave {
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_unlock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock_irq($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
-}
-
-/// rcu_dereference_protected() - fetch RCU pointer when updates prevented
-/// @p: The pointer to read, prior to dereferencing
-/// @c: The conditions under which the dereference will take place
-///
-/// Return the value of the specified RCU-protected pointer, but omit
-/// the READ_ONCE().  This is useful in cases where update-side locks
-/// prevent the value of the pointer from changing.  Please note that this
-/// primitive does *not* prevent the compiler from repeating this reference
-/// or combining it with other references, so it should not be used without
-/// protection of appropriate locks.
-///
-/// This function is only for update-side use.  Using this function
-/// when protected only by rcu_read_lock() will result in infrequent
-/// but very ugly failures.
-macro_rules! rcu_dereference_protected__6 {
-($p:expr, $c:expr) => {
-__rcu_dereference_protected__3!($p, $c)
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 macro_rules! rcu_lock_acquire {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! rcu_lock_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2962,9 +3871,10 @@ while false {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits__2 {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2975,22 +3885,18 @@ macro_rules! small_const_nbits__2 {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
-macro_rules! spin_lock_irqsave__2 {
-($lock:expr, $flags:expr) => {
-loop {
-raw_spin_lock_irqsave__2!(spinlock_check($lock), $flags);
-__release!();
-__acquire!();
-if true {
-break;
-}
-}
-};
+macro_rules! spin_lock_irqsave {
+    ($lock:expr, $flags:expr) => {
+        raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
+        __release!();
+        __acquire!();
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2999,98 +3905,56 @@ break;
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 /// swap - swap values of @a and @b
 /// @a: first value
 /// @b: second value
-macro_rules! swap__2 {
-($a:expr, $b:expr) => {
-loop {
-let __tmp: *mut input_value = unsafe { $a };
-unsafe {
-$a = $b;
-}
-$b = __tmp;
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! test_bit__10 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
-}
-
-macro_rules! test_bit__2 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
-}
-
-macro_rules! test_bit__3 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_a39e427d3b6c2df4($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+macro_rules! swap__4 {
+    ($a:expr, $b:expr) => {
+        let __tmp: *mut input_value = $a;
+        $a = $b;
+        $b = __tmp;
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
+    ($nr:expr, $addr:expr) => {
+        bitop!($nr, $addr)
+    };
 }
-};
+
+macro_rules! test_bit__3 {
+    ($nr:expr, $addr:expr) => {
+        bitop__6!($nr, $addr)
+    };
+}
+
+macro_rules! test_bit__10 {
+    ($nr:expr, $addr:expr) => {
+        bitop__23!($nr, $addr)
+    };
+}
+
+macro_rules! test_bit__2 {
+    ($nr:expr, $addr:expr) => {
+        bitop__2!($nr, $addr)
+    };
 }
 
 macro_rules! test_bit__5 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__15!($nr, $addr)
+    };
 }
 
-macro_rules! timer_container_of__5 {
-($callback_timer:expr) => {
-container_of__58!($callback_timer)
-};
+macro_rules! timer_container_of__6 {
+    ($callback_timer:expr) => {
+        container_of__90!($callback_timer)
+    };
 }
 
 /// timer_setup - prepare a timer for first use
@@ -3102,62 +3966,73 @@ container_of__58!($callback_timer)
 /// or timer_setup(). For timers on the stack, timer_setup_on_stack() must
 /// be used and must be balanced with a call to timer_destroy_on_stack().
 macro_rules! timer_setup__2 {
-($timer:expr, $flags:expr) => {
-__timer_init__2!($timer, $flags);
-};
+    ($timer:expr, $flags:expr) => {
+        __timer_init__2!($timer, $flags);
+    };
 }
 
 macro_rules! to_input_dev {
-($d:expr) => {
-{
-let mut __v: *mut input_dev;
-__v = ((unsafe { ((($d) as *mut ()) as *const u8).wrapping_offset(-(offsetof__3!(input_dev) as isize)) }) as *mut ()) as *mut input_dev;
-__v
-}
-};
+    ($d:expr) => {
+        {
+            let mut __v: *mut input_dev;
+            __v = unsafe {
+                (((($d) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__2!(input_dev) as isize)) as *mut ())
+                    as *mut input_dev
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! wake_up {
-($x:expr) => {
-unsafe { __wake_up($x, 3u32, 1i32, core::ptr::null_mut::<()>()) };
-};
+    ($x:expr) => {
+        unsafe {
+            __wake_up(
+                $x,
+                (0x00000001i32 | 0x00000002i32) as u32,
+                1i32,
+                core::ptr::null_mut::<()>(),
+            )
+        };
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut jiffies: u64;
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
@@ -3200,7 +4075,13 @@ unsafe extern "C" {
     fn __msecs_to_jiffies(arg0: u32) -> u64;
     fn ktime_get() -> i64;
     fn ktime_mono_to_any(arg0: i64, arg1: u32) -> i64;
-    fn timer_init_key(arg0: *mut timer_list, arg1: Option<unsafe extern "C" fn(*mut timer_list)>, arg2: u32, arg3: *const u8, arg4: *mut lock_class_key);
+    fn timer_init_key(
+        arg0: *mut timer_list,
+        arg1: Option<unsafe extern "C" fn(*mut timer_list)>,
+        arg2: u32,
+        arg3: *const u8,
+        arg4: *mut lock_class_key,
+    );
     fn mod_timer(arg0: *mut timer_list, arg1: u64) -> i32;
     fn timer_delete_sync(arg0: *mut timer_list) -> i32;
     fn timer_delete(arg0: *mut timer_list) -> i32;
@@ -3214,10 +4095,21 @@ unsafe extern "C" {
     fn add_uevent_var(arg0: *mut kobj_uevent_env, arg1: *const u8, ...) -> i32;
     fn class_register(arg0: *const class) -> i32;
     fn class_unregister(arg0: *const class);
-    fn __devres_alloc_node(arg0: Option<unsafe extern "C" fn(*mut device, *mut ())>, arg1: u64, arg2: u32, arg3: i32, arg4: *const u8) -> *mut ();
+    fn __devres_alloc_node(
+        arg0: Option<unsafe extern "C" fn(*mut device, *mut ())>,
+        arg1: u64,
+        arg2: u32,
+        arg3: i32,
+        arg4: *const u8,
+    ) -> *mut ();
     fn devres_free(arg0: *mut ());
     fn devres_add(arg0: *mut device, arg1: *mut ());
-    fn devres_destroy(arg0: *mut device, arg1: Option<unsafe extern "C" fn(*mut device, *mut ())>, arg2: Option<unsafe extern "C" fn(*mut device, *mut (), *mut ()) -> i32>, arg3: *mut ()) -> i32;
+    fn devres_destroy(
+        arg0: *mut device,
+        arg1: Option<unsafe extern "C" fn(*mut device, *mut ())>,
+        arg2: Option<unsafe extern "C" fn(*mut device, *mut (), *mut ()) -> i32>,
+        arg3: *mut (),
+    ) -> i32;
     fn __compiletime_assert_255();
     fn __compiletime_assert_256();
     fn __compiletime_assert_257();
@@ -3242,7 +4134,12 @@ unsafe extern "C" {
     fn input_ff_destroy(arg0: *mut input_dev);
     fn input_mt_destroy_slots(arg0: *mut input_dev);
     fn proc_mkdir(arg0: *const u8, arg1: *mut proc_dir_entry) -> *mut proc_dir_entry;
-    fn proc_create(arg0: *const u8, arg1: u16, arg2: *mut proc_dir_entry, arg3: *const proc_ops) -> *mut proc_dir_entry;
+    fn proc_create(
+        arg0: *const u8,
+        arg1: u16,
+        arg2: *mut proc_dir_entry,
+        arg3: *const proc_ops,
+    ) -> *mut proc_dir_entry;
     fn remove_proc_entry(arg0: *const u8, arg1: *mut proc_dir_entry);
     fn seq_read(arg0: *mut file, arg1: *mut u8, arg2: u64, arg3: *mut i64) -> i64;
     fn seq_lseek(arg0: *mut file, arg1: i64, arg2: i32) -> i64;
@@ -3255,7 +4152,11 @@ unsafe extern "C" {
     fn seq_open_private(arg0: *mut file, arg1: *const seq_operations, arg2: i32) -> i32;
     fn seq_release_private(arg0: *mut inode, arg1: *mut file) -> i32;
     fn seq_list_start(arg0: *mut list_head, arg1: i64) -> *mut list_head;
-    fn seq_list_next(arg0: *mut (), arg1: *mut list_head, arg2: *mut i64) -> *mut list_head;
+    fn seq_list_next(
+        arg0: *mut (),
+        arg1: *mut list_head,
+        arg2: *mut i64,
+    ) -> *mut list_head;
     fn input_bits_to_string(arg0: *mut u8, arg1: i32, arg2: u64, arg3: bool) -> i32;
     fn input_mt_release_slots(arg0: *mut input_dev);
     fn input_dev_poller_finalize(arg0: *mut input_dev_poller);
@@ -3307,17 +4208,27 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
+impl __SlateRecord_types_h_195 {
+    const ZERO: Self = Self {
+        counter: 0i64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3326,13 +4237,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3341,7 +4250,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -3349,24 +4257,21 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // ASSERT_EXCLUSIVE_WRITER - assert no concurrent writes to @var
 //
@@ -3479,7 +4384,7 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -3502,37 +4407,40 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3541,32 +4449,34 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -3584,22 +4494,21 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
+
+impl lock_class_key {
+    const ZERO: Self = Self {};
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3607,6 +4516,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3614,12 +4528,11 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
@@ -3627,12 +4540,9 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_67 {
-}
-
+struct __SlateRecord_find_h_67 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3644,120 +4554,152 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[inline(always)]
 fn generic___set_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p | mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p |= mask;
+    }
 }
 
 #[inline(always)]
 fn generic___clear_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let __v2: u64 = (unsafe { *p }) & !mask;
-unsafe {
-*p = __v2;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p &= !mask;
+    }
 }
 
 #[inline(always)]
 fn generic___change_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p ^ mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p ^= mask;
+    }
 }
 
 #[inline(always)]
 fn generic___test_and_clear_bit(nr: u64, addr: *mut u64) -> bool {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let old: u64 = unsafe { *p };
-unsafe {
-*p = old & !mask;
-}
-old & mask != 0
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let old: u64 = unsafe { *p };
+    unsafe {
+        *p = old & !mask;
+    }
+    old & mask != 0
 }
 
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
-fn arch___set_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___set_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btsq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn arch___clear_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___clear_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btrq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
-}
-
-
-#[inline(always)]
-fn arch___change_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btcq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+    a_flags: __SlateRecord_types_h_188,
 }
 
 #[inline(always)]
-fn arch___test_and_clear_bit(mut nr: u64, mut addr: *mut u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btrq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
+fn arch___change_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btcq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
-oldbit
+
+#[inline(always)]
+fn arch___test_and_clear_bit(nr: u64, addr: *mut u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btrq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 #[repr(C)]
@@ -3767,7 +4709,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3780,7 +4721,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3790,14 +4730,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3808,15 +4746,17 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -3824,92 +4764,99 @@ word
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn __arch_hweight32(mut w: u32) -> u32 {
-let mut res: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n", lateout("ax") __t0, in("di") w as u32, options(pure, nomem, att_syntax));
-res = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-res
+fn __arch_hweight32(w: u32) -> u32 {
+    let mut res: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n",
+            lateout("ax") res,
+            in("di") w,
+            options(pure, nomem, att_syntax),
+        );
+    }
+    res
 }
 
 #[inline(always)]
-fn __arch_hweight64(mut w: u64) -> u64 {
-let mut res: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tcall __sw_hweight64\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntq %rdi, %rax\n775:\n.popsection\n", lateout("ax") __t0, in("di") w as u64, options(pure, nomem, att_syntax));
-res = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-res
+fn __arch_hweight64(w: u64) -> u64 {
+    let mut res: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tcall __sw_hweight64\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntq %rdi, %rax\n775:\n.popsection\n",
+            lateout("ax") res,
+            in("di") w,
+            options(pure, nomem, att_syntax),
+        );
+    }
+    res
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
 fn instrument_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_write!(v, size);
 }
 
 #[inline(always)]
 fn instrument_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_read_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_read_write!(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}", const 2 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}",
+                    const 2i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -3920,69 +4867,88 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn ___set_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___set_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn ___clear_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___clear_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___clear_bit(nr, addr);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[inline(always)]
 fn ___change_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___change_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___change_bit(nr, addr);
 }
 
 #[inline(always)]
 fn __instrument_read_write_bitop(nr: i64, addr: *mut u64) {
-if IS_ENABLED!() != 0 {
-// We treat non-atomic read-write bitops a little more special.
-// Given the operations here only modify a single bit, assuming
-// non-atomicity of the writer is sufficient may be reasonable
-// for certain usage (and follows the permissible nature of the
-// assume-plain-writes-atomic rule):
-// 1. report read-modify-write races -> check read;
-// 2. do not report races with marked readers, but do report
-//    races with unmarked readers -> check "atomic" write.
-kcsan_check_read!(addr.wrapping_offset(BIT_WORD__2!(nr) as isize), core::mem::size_of::<i64>() as u64);
-// Use generic write instrumentation, in case other sanitizers
-// or tools are enabled alongside KCSAN.
-instrument_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-} else {
-instrument_read_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-}
+    if IS_ENABLED!() != 0 {
+        // We treat non-atomic read-write bitops a little more special.
+        // Given the operations here only modify a single bit, assuming
+        // non-atomicity of the writer is sufficient may be reasonable
+        // for certain usage (and follows the permissible nature of the
+        // assume-plain-writes-atomic rule):
+        // 1. report read-modify-write races -> check read;
+        // 2. do not report races with marked readers, but do report
+        //    races with unmarked readers -> check "atomic" write.
+        kcsan_check_read!(
+            addr.wrapping_offset(BIT_WORD!(nr) as isize),
+            core::mem::size_of::<i64>() as u64
+        );
+        // Use generic write instrumentation, in case other sanitizers
+        // or tools are enabled alongside KCSAN.
+        instrument_write(
+            addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+            core::mem::size_of::<i64>() as u64,
+        );
+    } else {
+        instrument_read_write(
+            addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+            core::mem::size_of::<i64>() as u64,
+        );
+    }
 }
 
 #[inline(always)]
 fn ___test_and_clear_bit(nr: u64, addr: *mut u64) -> bool {
-__instrument_read_write_bitop(nr as i64, addr);
-arch___test_and_clear_bit(nr, addr)
+    __instrument_read_write_bitop(nr as i64, addr);
+    arch___test_and_clear_bit(nr, addr)
 }
 
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 // Check that the bitops prototypes are sane
 #[inline(always)]
 fn hweight_long(w: u64) -> u64 {
-let __v0: u64 = if (core::mem::size_of::<u64>() as u64) == 4 {
-hweight32!(w) as u64
-} else {
-hweight64!(w)
-};
-__v0
+    let __v0: u64 = if (core::mem::size_of::<u64>() as u64) == 4 {
+        hweight32!(w) as u64
+    } else {
+        hweight64!(w as u64)
+    };
+    __v0
 }
 
 // assign_bit - Assign value to a bit in memory
@@ -3992,36 +4958,24 @@ __v0
 // LIST_HEAD - definition of a &struct list_head with initialization values
 // @name: name of the list_head
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_4() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_5() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_4() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_5() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
 #[repr(C)]
@@ -4030,136 +4984,112 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_6() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_6() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 fn list_add_tail(new: *mut list_head, head: *mut list_head) {
-__list_add(new, unsafe { (*head).prev }, head);
+    __list_add(new, unsafe { (*head).prev }, head);
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_9() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_9() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del_init(entry: *mut list_head) {
-__list_del_entry(entry);
-INIT_LIST_HEAD(entry);
+    __list_del_entry(entry);
+    INIT_LIST_HEAD(entry);
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 fn list_empty(head: *const list_head) -> i32 {
-let mut __v0: *mut list_head;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_10() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *const *mut list_head) };
-(__v0 == (head as *mut list_head)) as i32
+    let mut __v0: *mut list_head;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_10() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*head).next) as *const *mut list_head,
+        )
+    };
+    (__v0 == (head as *mut list_head)) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -4175,84 +5105,99 @@ __v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *c
 // @head:	the head for your list.
 // @member:	the name of the list_head within the struct.
 #[inline(always)]
-fn arch_atomic_add_return(i: i32, mut v: *mut __SlateRecord_types_h_190) -> i32 {
-let mut __v0: i32;
-let mut __ret: i32 = i;
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u32;
-core::arch::asm!("lock xaddb {0:l}, ({1:r})", inlateout(reg) __ret as u32 => __t0, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-}
-2 => {
-unsafe {
-let __t1: u32;
-core::arch::asm!("lock xaddw {0:x}, ({1:r})", inlateout(reg) __ret as u32 => __t1, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t1 as u32) };
-}
-}
-4 => {
-unsafe {
-let __t2: u32;
-core::arch::asm!("lock xaddl {0:e}, ({1:r})", inlateout(reg) __ret as u32 => __t2, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t2 as u32) };
-}
-}
-8 => {
-unsafe {
-let __t3: u32;
-core::arch::asm!("lock xaddq {0:r}, ({1:r})", inlateout(reg) __ret as u32 => __t3, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t3 as u32) };
-}
-}
-_ => {
-unsafe { __xadd_wrong_size() };
-}
-}
-__v0 = __ret;
-i.wrapping_add(__v0)
+fn arch_atomic_add_return(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    let mut __v0: i32;
+    let mut __ret: i32 = i;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddb {0:l}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddw {0:x}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddl {0:e}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddq {0:r}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __xadd_wrong_size() };
+        }
+    }
+    __v0 = __ret;
+    i.wrapping_add(__v0)
 }
 
 #[inline(always)]
-fn raw_atomic_add_return(i: i32, v: *mut __SlateRecord_types_h_190) -> i32 {
-arch_atomic_add_return(i, v)
+fn raw_atomic_add_return(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    arch_atomic_add_return(i, v)
 }
 
 #[inline(always)]
-fn raw_atomic_inc_return(v: *mut __SlateRecord_types_h_190) -> i32 {
-raw_atomic_add_return(1i32, v)
+fn raw_atomic_inc_return(v: *mut __SlateRecord_types_h_188) -> i32 {
+    raw_atomic_add_return(1i32, v)
 }
 
 #[inline(always)]
-fn atomic_inc_return(v: *mut __SlateRecord_types_h_190) -> i32 {
-kcsan_mb!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_inc_return(v)
+fn atomic_inc_return(v: *mut __SlateRecord_types_h_188) -> i32 {
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_inc_return(v)
 }
 
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[inline(always)]
 fn find_next_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_next_bit(addr, size, offset) }
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_next_bit(addr, size, offset) }
 }
 
 // same as for_each_set_bit() but use bit as value to start with
@@ -4264,42 +5209,37 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[inline(always)]
 fn bitmap_subset(src1: *const u64, src2: *const u64, nbits: u32) -> bool {
-if small_const_nbits__2!(nbits) {
-return (unsafe { *src1 }) & !unsafe { *src2 } & BITMAP_LAST_WORD_MASK!(nbits) == 0;
-} else {
-return unsafe { __bitmap_subset(src1, src2, nbits) };
-}
+    if small_const_nbits__2!(nbits) {
+        return (unsafe { *src1 }) & !unsafe { *src2 } & BITMAP_LAST_WORD_MASK!(nbits)
+            == 0;
+    } else {
+        return unsafe { __bitmap_subset(src1, src2, nbits) };
+    }
 }
 
 #[inline(always)]
 fn bitmap_weight(src: *const u64, nbits: u32) -> u32 {
-if small_const_nbits__2!(nbits) {
-return hweight_long((unsafe { *src }) & BITMAP_LAST_WORD_MASK!(nbits)) as u32;
-}
-unsafe { __bitmap_weight(src, nbits) }
+    if small_const_nbits__2!(nbits) {
+        return hweight_long((unsafe { *src }) & BITMAP_LAST_WORD_MASK!(nbits)) as u32;
+    }
+    unsafe { __bitmap_weight(src, nbits) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -4312,20 +5252,17 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4336,7 +5273,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
@@ -4344,14 +5280,12 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4362,7 +5296,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4370,7 +5303,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4382,14 +5314,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4401,7 +5331,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4410,14 +5339,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4427,14 +5354,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4444,7 +5369,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
@@ -4452,22 +5376,18 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4477,77 +5397,87 @@ struct restart_block {
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_62() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_62() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 // was written to (raised by CPU)
@@ -4570,13 +5500,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C, packed)]
@@ -4587,7 +5515,6 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits128U0,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct orc_entry {
@@ -4595,7 +5522,6 @@ struct orc_entry {
     bp_offset: i16,
     __slate_bits_0: __slate_bits::__SlateBits129U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4620,7 +5546,6 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_info {
@@ -4629,7 +5554,6 @@ struct thread_info {
     status: u32,
     cpu: u32,
 }
-
 
 // 32-bit address space on 64 bits
 #[repr(C)]
@@ -4642,14 +5566,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4658,17 +5580,21 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
 
+impl optimistic_spin_queue {
+    const ZERO: Self = Self {
+        tail: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4676,12 +5602,9 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4689,22 +5612,27 @@ struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+impl mutex {
+    const ZERO: Self = Self {
+        owner: __SlateRecord_types_h_195::ZERO,
+        wait_lock: raw_spinlock::ZERO,
+        osq: optimistic_spin_queue::ZERO,
+        first_waiter: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4712,7 +5640,6 @@ union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4723,14 +5650,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4740,7 +5665,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -4748,14 +5672,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4768,7 +5690,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_74 {
@@ -4776,14 +5697,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4793,10 +5712,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4806,13 +5724,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4821,20 +5737,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4844,7 +5757,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -4852,7 +5764,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4862,13 +5773,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4877,7 +5786,6 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
@@ -4885,55 +5793,39 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4942,66 +5834,45 @@ struct timerqueue_linked_node {
     expires: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5017,7 +5888,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -5027,40 +5897,31 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5069,13 +5930,11 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5083,7 +5942,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5097,21 +5955,18 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5119,22 +5974,18 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5145,23 +5996,26 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spinlock_check(lock: *mut spinlock) -> *mut raw_spinlock {
-unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
+    unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
 }
 
 #[inline(always)]
 fn spin_lock_irq(lock: *mut spinlock) {
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock_irq!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock_irq(lock: *mut spinlock) {
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock_irq!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[repr(C)]
@@ -5171,19 +6025,21 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[inline(always)]
 fn spin_unlock_irqrestore(lock: *mut spinlock, flags: u64) {
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }, flags);
+    unsafe {
+        raw_spin_unlock_irqrestore!(
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock),
+            flags
+        );
+    }
 }
 
-static class_spinlock_irq_is_conditional: bool = 0i32 != 0i32;
+static class_spinlock_irq_is_conditional: bool = false;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5191,68 +6047,58 @@ struct __SlateRecord_spinlock_h_620 {
     lock: *mut spinlock,
 }
 
-
 #[inline(always)]
 fn class_spinlock_irq_destructor(_T: *mut __SlateRecord_spinlock_h_620) {
-spin_unlock_irq(unsafe { (*_T).lock });
+    spin_unlock_irq(unsafe { (*_T).lock });
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[inline(always)]
-fn class_spinlock_irq_lock_ptr(_T: &mut __SlateRecord_spinlock_h_620) -> *mut () {
-let mut _ptr: *mut () = ((unsafe { *core::ptr::addr_of_mut!((*(_T as *mut __SlateRecord_spinlock_h_620)).lock) }) as u64) as *mut ();
-if IS_ERR(_ptr as *const ()) {
-_ptr = core::ptr::null_mut::<()>();
-}
-_ptr
+fn class_spinlock_irq_lock_ptr(_T: &__SlateRecord_spinlock_h_620) -> *mut () {
+    let mut _ptr: *mut () = unsafe {
+        (*(core::ptr::addr_of!((*_T).lock) as *mut *mut spinlock) as u64) as *mut ()
+    };
+    if IS_ERR(_ptr as *const ()) {
+        _ptr = core::ptr::null_mut::<()>();
+    }
+    _ptr
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[inline(always)]
 fn class_spinlock_irq_constructor(l: *mut spinlock) -> __SlateRecord_spinlock_h_620 {
-let mut _t: __SlateRecord_spinlock_h_620 = __SlateRecord_spinlock_h_620 { lock: l };
-let _T: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(_t);
-spin_lock_irq(unsafe { (*_T).lock });
-return _t;
+    let mut _t: __SlateRecord_spinlock_h_620 = __SlateRecord_spinlock_h_620 {
+        lock: l,
+    };
+    let _T: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(_t);
+    spin_lock_irq(unsafe { (*_T).lock });
+    return _t;
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[inline(always)]
-fn __class_spinlock_irq_cleanup_ctx(_T: *mut *mut __SlateRecord_spinlock_h_620) {
-}
+fn __class_spinlock_irq_cleanup_ctx(_T: *mut *mut __SlateRecord_spinlock_h_620) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5261,27 +6107,33 @@ struct __SlateRecord_spinlock_h_642 {
     flags: u64,
 }
 
+impl __SlateRecord_spinlock_h_642 {
+    const ZERO: Self = Self {
+        lock: core::ptr::null_mut(),
+        flags: 0u64,
+    };
+}
 
 #[inline(always)]
 fn class_spinlock_irqsave_destructor(_T: *mut __SlateRecord_spinlock_h_642) {
-spin_unlock_irqrestore(unsafe { (*_T).lock }, unsafe { (*_T).flags });
+    unsafe { spin_unlock_irqrestore((*_T).lock, (*_T).flags) };
 }
 
 #[inline(always)]
 fn class_spinlock_irqsave_constructor(l: *mut spinlock) -> __SlateRecord_spinlock_h_642 {
-let mut _t: __SlateRecord_spinlock_h_642 = {
-let mut __t0: __SlateRecord_spinlock_h_642 = unsafe { core::mem::zeroed() };
-__t0.lock = l;
-__t0
-};
-let _T: *mut __SlateRecord_spinlock_h_642 = core::ptr::addr_of_mut!(_t);
-spin_lock_irqsave__2!(unsafe { (*_T).lock }, (*_T).flags);
-return _t;
+    let mut _t: __SlateRecord_spinlock_h_642 = __SlateRecord_spinlock_h_642 {
+        lock: l,
+        ..__SlateRecord_spinlock_h_642::ZERO
+    };
+    let _T: *mut __SlateRecord_spinlock_h_642 = core::ptr::addr_of_mut!(_t);
+    unsafe {
+        spin_lock_irqsave!((*_T).lock, (*_T).flags);
+    }
+    return _t;
 }
 
 #[inline(always)]
-fn __class_spinlock_irqsave_cleanup_ctx(_T: *mut *mut __SlateRecord_spinlock_h_642) {
-}
+fn __class_spinlock_irqsave_cleanup_ctx(_T: *mut *mut __SlateRecord_spinlock_h_642) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5292,7 +6144,6 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
@@ -5300,13 +6151,11 @@ struct arch_tlbflush_unmap_batch {
     unmapped_pages: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5316,12 +6165,9 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5331,12 +6177,9 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5350,14 +6193,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5367,7 +6208,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -5375,7 +6215,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5385,15 +6224,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5401,12 +6238,9 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5415,14 +6249,12 @@ struct rseq_ids {
     node_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5432,7 +6264,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5441,7 +6272,6 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
@@ -5449,14 +6279,12 @@ struct __SlateRecord_uprobes_h_44 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_48 {
     reg_offset: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5468,7 +6296,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -5477,13 +6304,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5492,7 +6317,6 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
@@ -5500,14 +6324,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5526,12 +6348,9 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5539,13 +6358,11 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5554,32 +6371,25 @@ struct seqlock {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5588,7 +6398,6 @@ struct unwind_cache {
     nr_entries: u32,
     entries: [u64; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5600,7 +6409,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5609,7 +6417,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5620,14 +6427,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5636,22 +6441,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5660,14 +6461,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5676,16 +6475,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5694,19 +6491,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5716,7 +6511,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -5724,12 +6518,9 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pagemap {
-}
-
+struct dev_pagemap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5738,15 +6529,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5755,17 +6544,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5774,18 +6561,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5794,14 +6579,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5811,14 +6594,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5830,7 +6611,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_cgroup_rsvd: *mut (),
     _hugetlb_hwpoison: *mut (),
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -5881,7 +6661,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -5894,14 +6673,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5917,7 +6694,6 @@ struct sched_avg {
     util_est: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -5925,7 +6701,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5936,14 +6711,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5953,7 +6726,6 @@ struct __SlateRecord_mm_types_h_841 {
     nr_pages: u64,
     pgoff: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5984,7 +6756,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6017,12 +6788,9 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_operations_struct {
-}
-
+struct vm_operations_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6031,7 +6799,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -6039,20 +6806,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6060,7 +6823,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6074,18 +6836,13 @@ struct sched_rt_entity {
     back: *mut sched_rt_entity,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6098,11 +6855,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -6114,7 +6871,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -6135,59 +6892,48 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6209,14 +6955,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -6226,19 +6970,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6357,16 +7097,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -6450,7 +7190,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // I am an IDLE thread
 // Allocating memory to free memory. See memalloc_noreclaim_save()
 // Kernel thread cloned from userspace thread
@@ -6475,7 +7214,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -6490,7 +7228,6 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
@@ -6498,9 +7235,8 @@ struct rcu_gp_seq {
     exp: u64,
 }
 
-
 fn rcu_read_lock_held() -> i32 {
-1
+    1
 }
 
 // Dependency order vs. p above.
@@ -6601,26 +7337,40 @@ fn rcu_read_lock_held() -> i32 {
 // (and from merging fetches), and, more importantly, documents exactly
 // which pointers are protected by RCU and checks that the pointer is
 // annotated as __rcu.
+// rcu_dereference_protected() - fetch RCU pointer when updates prevented
+// @p: The pointer to read, prior to dereferencing
+// @c: The conditions under which the dereference will take place
+//
+// Return the value of the specified RCU-protected pointer, but omit
+// the READ_ONCE().  This is useful in cases where update-side locks
+// prevent the value of the pointer from changing.  Please note that this
+// primitive does *not* prevent the compiler from repeating this reference
+// or combining it with other references, so it should not be used without
+// protection of appropriate locks.
+//
+// This function is only for update-side use.  Using this function
+// when protected only by rcu_read_lock() will result in infrequent
+// but very ugly failures.
 // rcu_dereference() - fetch RCU-protected pointer for dereferencing
 // @p: The pointer to read, prior to dereferencing
 //
 // This is a simple wrapper around rcu_dereference_check().
 #[inline(always)]
 fn rcu_read_lock() {
-unsafe { __rcu_read_lock() };
-__acquire_shared!();
-rcu_lock_acquire!();
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    unsafe { __rcu_read_lock() };
+    __acquire_shared!();
+    rcu_lock_acquire!();
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
 }
 
 fn rcu_read_unlock() {
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
-rcu_lock_release!(); // Keep acq info for rls diags.
-__release_shared!();
-unsafe { __rcu_read_unlock() };
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    rcu_lock_release!(); // Keep acq info for rls diags.
+    __release_shared!();
+    unsafe { __rcu_read_unlock() };
 }
 
-static class_rcu_is_conditional: bool = 0i32 != 0i32;
+static class_rcu_is_conditional: bool = false;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6628,19 +7378,20 @@ struct __SlateRecord_rcupdate_h_1216 {
     lock: *mut (),
 }
 
-
 #[inline(always)]
 fn class_rcu_destructor(_T: *mut __SlateRecord_rcupdate_h_1216) {
-rcu_read_unlock();
+    rcu_read_unlock();
 }
 
 #[inline(always)]
-fn class_rcu_lock_ptr(_T: &mut __SlateRecord_rcupdate_h_1216) -> *mut () {
-let mut _ptr: *mut () = ((unsafe { *core::ptr::addr_of_mut!((*(_T as *mut __SlateRecord_rcupdate_h_1216)).lock) }) as u64) as *mut ();
-if IS_ERR(_ptr as *const ()) {
-_ptr = core::ptr::null_mut::<()>();
-}
-_ptr
+fn class_rcu_lock_ptr(_T: &__SlateRecord_rcupdate_h_1216) -> *mut () {
+    let mut _ptr: *mut () = unsafe {
+        (*(core::ptr::addr_of!((*_T).lock) as *mut *mut ()) as u64) as *mut ()
+    };
+    if IS_ERR(_ptr as *const ()) {
+        _ptr = core::ptr::null_mut::<()>();
+    }
+    _ptr
 }
 
 #[repr(C)]
@@ -6654,18 +7405,18 @@ union __SlateRecord_input_h_480 {
     haptic: ff_haptic_effect,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 #[inline(always)]
 fn class_rcu_constructor() -> __SlateRecord_rcupdate_h_1216 {
-let _t: __SlateRecord_rcupdate_h_1216 = __SlateRecord_rcupdate_h_1216 { lock: 1i32 as *mut () };
-rcu_read_lock();
-return _t;
+    let mut _t: __SlateRecord_rcupdate_h_1216 = __SlateRecord_rcupdate_h_1216 {
+        lock: 1i32 as *mut (),
+    };
+    let _T: *mut __SlateRecord_rcupdate_h_1216 = core::ptr::addr_of_mut!(_t);
+    rcu_read_lock();
+    return _t;
 }
 
 #[repr(C)]
@@ -6675,36 +7426,27 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct ns_common {}
 
 fn __mutex_init(lock: *mut mutex, name: *const u8, key: *mut lock_class_key) {
-unsafe { mutex_init_generic(lock) };
+    unsafe { mutex_init_generic(lock) };
 }
 
-static class_mutex_is_conditional: bool = 0i32 != 0i32;
+static class_mutex_is_conditional: bool = false;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6712,36 +7454,43 @@ struct __SlateRecord_mutex_h_253 {
     lock: *mut mutex,
 }
 
+impl __SlateRecord_mutex_h_253 {
+    const ZERO: Self = Self {
+        lock: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[inline(always)]
 fn class_mutex_destructor(_T: *mut __SlateRecord_mutex_h_253) {
-unsafe { mutex_unlock((*_T).lock) };
+    unsafe { mutex_unlock((*_T).lock) };
 }
 
 #[inline(always)]
-fn class_mutex_lock_ptr(_T: &mut __SlateRecord_mutex_h_253) -> *mut () {
-let mut _ptr: *mut () = ((unsafe { *core::ptr::addr_of_mut!((*(_T as *mut __SlateRecord_mutex_h_253)).lock) }) as u64) as *mut ();
-if IS_ERR(_ptr as *const ()) {
-_ptr = core::ptr::null_mut::<()>();
-}
-_ptr
+fn class_mutex_lock_ptr(_T: &__SlateRecord_mutex_h_253) -> *mut () {
+    let mut _ptr: *mut () = unsafe {
+        (*(core::ptr::addr_of!((*_T).lock) as *mut *mut mutex) as u64) as *mut ()
+    };
+    if IS_ERR(_ptr as *const ()) {
+        _ptr = core::ptr::null_mut::<()>();
+    }
+    _ptr
 }
 
 #[inline(always)]
 fn class_mutex_constructor(l: *mut mutex) -> __SlateRecord_mutex_h_253 {
-let mut _t: __SlateRecord_mutex_h_253 = __SlateRecord_mutex_h_253 { lock: l };
-let _T: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(_t);
-unsafe { mutex_lock((*_T).lock) };
-return _t;
+    let mut _t: __SlateRecord_mutex_h_253 = __SlateRecord_mutex_h_253 {
+        lock: l,
+    };
+    let _T: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(_t);
+    unsafe { mutex_lock((*_T).lock) };
+    return _t;
 }
 
-static class_mutex_intr_is_conditional: bool = 1i32 != 0i32;
+static class_mutex_intr_is_conditional: bool = true;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6751,56 +7500,52 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 #[inline(always)]
 fn class_mutex_intr_destructor(_T: *mut __SlateRecord_mutex_h_253) {
-if __GUARD_IS_ERR!(unsafe { (*_T).lock }) != 0 {
-return;
-}
-class_mutex_destructor(_T);
+    if (unsafe { __GUARD_IS_ERR!((*_T).lock) }) != 0 {
+        return;
+    }
+    class_mutex_destructor(_T);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[inline(always)]
 fn class_mutex_intr_constructor(l: *mut mutex) -> __SlateRecord_mutex_h_253 {
-let mut __v0: __SlateRecord_mutex_h_253;
-let mut _t: __SlateRecord_mutex_h_253 = __SlateRecord_mutex_h_253 { lock: l };
-let _T: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(_t);
-let _RET: i32 = unsafe { mutex_lock_interruptible((*_T).lock) };
-if !unsafe { (*_T).lock }.is_null() && _RET != 0 {
-unsafe {
-(*_T).lock = ERR_PTR(_RET as i64) as *mut mutex;
-}
-}
-__v0 = _t;
-let t: __SlateRecord_mutex_h_253 = __v0;
-return t;
-}
-
-#[inline(always)]
-fn class_mutex_intr_lock_ptr(_T: &mut __SlateRecord_mutex_h_253) -> *mut () {
-class_mutex_lock_ptr(_T)
+    let mut __v0: __SlateRecord_mutex_h_253;
+    let mut _t: __SlateRecord_mutex_h_253 = __SlateRecord_mutex_h_253 {
+        lock: l,
+    };
+    let _T: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(_t);
+    let _RET: i32 = unsafe { mutex_lock_interruptible((*_T).lock) };
+    if !::slate_support::opaque_is_null(unsafe { (*_T).lock }) && _RET != 0 {
+        unsafe {
+            (*_T).lock = ERR_PTR(_RET as i64) as *mut mutex;
+        }
+    }
+    __v0 = _t;
+    let t: __SlateRecord_mutex_h_253 = __v0;
+    return t;
 }
 
 #[inline(always)]
-fn __class_mutex_cleanup_ctx(_T: *mut *mut __SlateRecord_mutex_h_253) {
+fn class_mutex_intr_lock_ptr(_T: &__SlateRecord_mutex_h_253) -> *mut () {
+    class_mutex_lock_ptr(_T)
 }
 
 #[inline(always)]
-fn __class_mutex_intr_cleanup_ctx(_T: *mut *mut __SlateRecord_mutex_h_253) {
-}
+fn __class_mutex_cleanup_ctx(_T: *mut *mut __SlateRecord_mutex_h_253) {}
+
+#[inline(always)]
+fn __class_mutex_intr_cleanup_ctx(_T: *mut *mut __SlateRecord_mutex_h_253) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -6813,14 +7558,12 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
     is_visible: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, i32) -> u16>,
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6829,17 +7572,15 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6848,14 +7589,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6864,38 +7603,28 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
-// Change timeval to jiffies, trying to avoid the
-// most obvious overflows..
-//
-// And some not so obvious.
-//
-// Note that we don't want to return LONG_MAX, because
-// for various timeout reasons we often end up having
-// to wait "jiffies+1" in order to guarantee that we wait
-// at _least_ "jiffies" - so "jiffies+1" had better still
-// be positive.
 fn _msecs_to_jiffies(m: u32) -> u64 {
-((m as i64).wrapping_add(1000 / 1000).wrapping_sub(1) / (1000 / 1000)) as u64
+    ((m as i64).wrapping_add(MSEC_PER_SEC / (HZ as i64)).wrapping_sub(1)
+        / (MSEC_PER_SEC / (HZ as i64))) as u64
 }
 
 #[inline(always)]
 fn msecs_to_jiffies(m: u32) -> u64 {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
-if (m as i32) < 0 {
-return 4611686018427387902u64;
-}
-return _msecs_to_jiffies(m);
-} else {
-return unsafe { __msecs_to_jiffies(m) };
-}
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
+        if (m as i32) < 0 {
+            return MAX_JIFFY_OFFSET!() as u64;
+        }
+        return _msecs_to_jiffies(m);
+    } else {
+        return unsafe { __msecs_to_jiffies(m) };
+    }
 }
 
 fn ktime_set(secs: i64, nsecs: u64) -> i64 {
-if unlikely!(secs >= 9223372036i64) != 0 {
-return 9223372036854775807i64;
-}
-secs.wrapping_mul(1000000000).wrapping_add(nsecs as i64)
+    if unlikely!(secs >= KTIME_SEC_MAX) != 0 {
+        return KTIME_MAX;
+    }
+    secs.wrapping_mul(NSEC_PER_SEC).wrapping_add(nsecs as i64)
 }
 
 // Add a ktime_t variable and a scalar nanosecond value.
@@ -6904,34 +7633,30 @@ secs.wrapping_mul(1000000000).wrapping_add(nsecs as i64)
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 fn ktime_compare(cmp1: i64, cmp2: i64) -> i32 {
-if cmp1 < cmp2 {
-return 1i32.wrapping_neg();
-}
-if cmp1 > cmp2 {
-return 1;
-}
-0
+    if cmp1 < cmp2 {
+        return -1;
+    }
+    if cmp1 > cmp2 {
+        return 1;
+    }
+    0
 }
 
 fn ktime_mono_to_real(mono: i64) -> i64 {
-unsafe { ktime_mono_to_any(mono, 0u32) }
+    unsafe { ktime_mono_to_any(mono, TK_OFFS_REAL) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6941,7 +7666,6 @@ struct delayed_work {
     wq: *mut workqueue_struct,
     cpu: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6954,20 +7678,16 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fwnode_handle {
-}
-
+struct fwnode_handle {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6991,7 +7711,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -7003,7 +7722,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7026,14 +7744,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7045,12 +7762,9 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7061,7 +7775,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -7070,7 +7783,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_58 {
@@ -7078,14 +7790,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7098,12 +7808,9 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7113,7 +7820,6 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -7121,7 +7827,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7139,14 +7844,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7163,13 +7866,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7180,18 +7881,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -7199,55 +7897,45 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7258,13 +7946,11 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7273,7 +7959,6 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
@@ -7281,12 +7966,9 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7296,7 +7978,6 @@ struct pfnmap_track_ctx {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -7304,12 +7985,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7318,14 +7996,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7337,7 +8013,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -7345,14 +8020,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7363,7 +8036,6 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits395U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
@@ -7371,21 +8043,17 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7396,7 +8064,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vm_area_desc {
@@ -7406,13 +8073,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7429,7 +8095,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -7439,15 +8105,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7456,7 +8120,6 @@ struct mm_struct {
     flexible_array: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xarray {
@@ -7464,7 +8127,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -7475,24 +8137,17 @@ struct ida {
     xa: xarray,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7502,7 +8157,6 @@ struct input_id {
     product: u16,
     version: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7515,7 +8169,6 @@ struct input_absinfo {
     resolution: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_keymap_entry {
@@ -7526,14 +8179,12 @@ struct input_keymap_entry {
     scancode: [u8; 32],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_replay {
     length: u16,
     delay: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7542,15 +8193,13 @@ struct ff_trigger {
     interval: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7561,14 +8210,12 @@ struct ff_envelope {
     fade_level: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_constant_effect {
     level: i16,
     envelope: ff_envelope,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7577,7 +8224,6 @@ struct ff_ramp_effect {
     end_level: i16,
     envelope: ff_envelope,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7589,7 +8235,6 @@ struct ff_condition_effect {
     deadband: u16,
     center: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7604,14 +8249,12 @@ struct ff_periodic_effect {
     custom_data: *mut i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_rumble_effect {
     strong_magnitude: u16,
     weak_magnitude: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7624,7 +8267,6 @@ struct ff_haptic_effect {
     retrigger_period: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_effect {
@@ -7636,7 +8278,6 @@ struct ff_effect {
     u: __SlateRecord_input_h_480,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_dir {
@@ -7646,13 +8287,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7663,12 +8302,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -7683,18 +8321,13 @@ struct kernfs_node {
     rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct block_device {
-}
-
+struct block_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7713,60 +8346,41 @@ struct kernfs_open_file {
     vm_ops: *const vm_operations_struct,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7786,7 +8400,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -7797,7 +8410,6 @@ struct kobj_ns_type_operations {
     initial_ns: Option<unsafe extern "C" fn() -> *const ns_common>,
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7811,8 +8423,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -7831,14 +8443,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
     lock_count: u64,
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7847,14 +8457,12 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7867,7 +8475,6 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
@@ -7875,14 +8482,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7897,12 +8502,9 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7910,7 +8512,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7921,14 +8522,12 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // Permissions on a sysfs file: you didn't miss the 0 prefix did you?
 // USER_READABLE >= GROUP_READABLE >= OTHER_READABLE
@@ -7948,9 +8547,8 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits458U0,
 }
 
-
 fn kobject_name(kobj: *const kobject) -> *const u8 {
-unsafe { (*kobj).name }
+    unsafe { (*kobj).name }
 }
 
 #[repr(C)]
@@ -7961,9 +8559,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7975,18 +8572,13 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7996,58 +8588,43 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8058,19 +8635,15 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8100,6 +8673,33 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
+impl dev_pm_ops {
+    const ZERO: Self = Self {
+        prepare: None,
+        complete: None,
+        suspend: None,
+        resume: None,
+        freeze: None,
+        thaw: None,
+        poweroff: None,
+        restore: None,
+        suspend_late: None,
+        resume_early: None,
+        freeze_late: None,
+        thaw_early: None,
+        poweroff_late: None,
+        restore_early: None,
+        suspend_noirq: None,
+        resume_noirq: None,
+        freeze_noirq: None,
+        thaw_noirq: None,
+        poweroff_noirq: None,
+        restore_noirq: None,
+        runtime_suspend: None,
+        runtime_resume: None,
+        runtime_idle: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8108,14 +8708,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8124,12 +8722,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8137,7 +8732,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8148,12 +8742,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8161,7 +8752,6 @@ struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8180,8 +8770,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits483U2,
     links_count: u32,
     request: u32,
@@ -8199,7 +8789,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits483U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -8207,14 +8796,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8225,18 +8812,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8250,12 +8832,9 @@ struct dev_pm_domain {
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8284,7 +8863,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -8298,17 +8876,32 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
 
+impl class {
+    const ZERO: Self = Self {
+        name: core::ptr::null(),
+        class_groups: core::ptr::null(),
+        dev_groups: core::ptr::null(),
+        dev_uevent: None,
+        devnode: None,
+        class_release: None,
+        dev_release: None,
+        shutdown_pre: None,
+        ns_type: core::ptr::null(),
+        namespace: None,
+        get_ownership: None,
+        pm: core::ptr::null(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8317,14 +8910,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8333,7 +8924,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8346,7 +8936,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct shrink_control {
@@ -8356,7 +8945,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8371,9 +8959,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8383,14 +8970,12 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8398,12 +8983,9 @@ struct list_lru {
     node: *mut list_lru_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8412,131 +8994,97 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 fn __list_add_rcu(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-let _r_a_p__v: u64 = new as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_255() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { core::ptr::addr_of_mut!((*prev).next) }, _r_a_p__v as *mut list_head);
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word__2!() {
-unsafe { __compiletime_assert_256() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_257() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { core::ptr::addr_of_mut!((*prev).next) }, RCU_INITIALIZER!(_r_a_p__v as *mut list_head));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-unsafe {
-(*next).prev = new;
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    let _r_a_p__v: u64 = new as u64;
+    if false && _r_a_p__v == 0 {
+        if !(__native_word__2!()
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_255() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE!(
+                *core::ptr::addr_of_mut!((*prev).next),
+                _r_a_p__v as *mut list_head
+            );
+        }
+    } else {
+        kcsan_release!();
+        if !__native_word__2!() {
+            unsafe { __compiletime_assert_256() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        if !(__native_word__2!()
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_257() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE!(
+                *core::ptr::addr_of_mut!((*prev).next),
+                RCU_INITIALIZER!(_r_a_p__v as *mut list_head)
+            );
+        }
+    }
+    unsafe {
+        (*next).prev = new;
+    }
 }
 
 fn list_add_rcu(new: *mut list_head, head: *mut list_head) {
-__list_add_rcu(new, head, unsafe { (*head).next });
+    __list_add_rcu(new, head, unsafe { (*head).next });
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 fn list_add_tail_rcu(new: *mut list_head, head: *mut list_head) {
-__list_add_rcu(new, unsafe { (*head).prev }, head);
+    __list_add_rcu(new, unsafe { (*head).prev }, head);
 }
 
 fn list_del_rcu(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 // list_entry_rcu - get the struct for this entry
@@ -8568,16 +9116,13 @@ unsafe {
 // return the first or the next element in an RCU protected hlist
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8587,37 +9132,27 @@ struct exception_table_entry {
     data: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8626,14 +9161,12 @@ union __SlateRecord_device_h_108 {
     show_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *mut u8) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_114 {
     store: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>,
     store_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *const u8, u64) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8642,7 +9175,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -8650,7 +9182,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8662,14 +9193,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8678,18 +9207,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8699,12 +9223,9 @@ struct key_restriction {
     keytype: *mut key_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct input_dev_poller {
-}
-
+struct input_dev_poller {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8717,8 +9238,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -8729,42 +9250,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -8784,7 +9302,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -8795,7 +9312,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8811,727 +9327,537 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1345 {
-}
+struct __SlateRecord_input_c_1345 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1345_2 {
-}
+struct __SlateRecord_input_c_1345_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1345_3 {
-}
+struct __SlateRecord_input_c_1345_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1345_4 {
-}
+struct __SlateRecord_input_c_1345_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1345_5 {
-}
-
+struct __SlateRecord_input_c_1345_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1345_6 {
-}
-
+struct __SlateRecord_input_c_1345_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1346 {
-}
-
+struct __SlateRecord_input_c_1346 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1346_2 {
-}
+struct __SlateRecord_input_c_1346_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1346_3 {
-}
+struct __SlateRecord_input_c_1346_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1346_4 {
-}
+struct __SlateRecord_input_c_1346_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1346_5 {
-}
+struct __SlateRecord_input_c_1346_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1346_6 {
-}
-
+struct __SlateRecord_input_c_1346_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1347 {
-}
-
+struct __SlateRecord_input_c_1347 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1347_2 {
-}
-
+struct __SlateRecord_input_c_1347_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1347_3 {
-}
+struct __SlateRecord_input_c_1347_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1347_4 {
-}
+struct __SlateRecord_input_c_1347_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1347_5 {
-}
+struct __SlateRecord_input_c_1347_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1347_6 {
-}
+struct __SlateRecord_input_c_1347_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1463 {
-}
-
+struct __SlateRecord_input_c_1463 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1463_2 {
-}
-
+struct __SlateRecord_input_c_1463_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1463_3 {
-}
-
+struct __SlateRecord_input_c_1463_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1463_4 {
-}
+struct __SlateRecord_input_c_1463_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1463_5 {
-}
+struct __SlateRecord_input_c_1463_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1463_6 {
-}
+struct __SlateRecord_input_c_1463_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1477 {
-}
+struct __SlateRecord_input_c_1477 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1477_2 {
-}
+struct __SlateRecord_input_c_1477_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1477_3 {
-}
+struct __SlateRecord_input_c_1477_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1477_4 {
-}
+struct __SlateRecord_input_c_1477_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1477_5 {
-}
+struct __SlateRecord_input_c_1477_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1477_6 {
-}
-
+struct __SlateRecord_input_c_1477_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1513 {
-}
-
+struct __SlateRecord_input_c_1513 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1513_2 {
-}
-
+struct __SlateRecord_input_c_1513_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1513_3 {
-}
+struct __SlateRecord_input_c_1513_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1513_4 {
-}
+struct __SlateRecord_input_c_1513_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1513_5 {
-}
+struct __SlateRecord_input_c_1513_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1513_6 {
-}
+struct __SlateRecord_input_c_1513_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1539 {
-}
-
+struct __SlateRecord_input_c_1539 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1539_2 {
-}
-
+struct __SlateRecord_input_c_1539_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1539_3 {
-}
-
+struct __SlateRecord_input_c_1539_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1539_4 {
-}
+struct __SlateRecord_input_c_1539_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1539_5 {
-}
+struct __SlateRecord_input_c_1539_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1539_6 {
-}
+struct __SlateRecord_input_c_1539_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1540 {
-}
+struct __SlateRecord_input_c_1540 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1540_2 {
-}
-
+struct __SlateRecord_input_c_1540_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1540_3 {
-}
-
+struct __SlateRecord_input_c_1540_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1540_4 {
-}
-
+struct __SlateRecord_input_c_1540_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1540_5 {
-}
+struct __SlateRecord_input_c_1540_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1540_6 {
-}
+struct __SlateRecord_input_c_1540_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1541 {
-}
+struct __SlateRecord_input_c_1541 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1541_2 {
-}
+struct __SlateRecord_input_c_1541_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1541_3 {
-}
-
+struct __SlateRecord_input_c_1541_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1541_4 {
-}
-
+struct __SlateRecord_input_c_1541_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1541_5 {
-}
-
+struct __SlateRecord_input_c_1541_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1541_6 {
-}
-
+struct __SlateRecord_input_c_1541_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1542 {
-}
-
+struct __SlateRecord_input_c_1542 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1542_2 {
-}
-
+struct __SlateRecord_input_c_1542_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1542_3 {
-}
-
+struct __SlateRecord_input_c_1542_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1542_4 {
-}
+struct __SlateRecord_input_c_1542_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1542_5 {
-}
+struct __SlateRecord_input_c_1542_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1542_6 {
-}
+struct __SlateRecord_input_c_1542_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1599 {
-}
+struct __SlateRecord_input_c_1599 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1599_2 {
-}
-
+struct __SlateRecord_input_c_1599_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1599_3 {
-}
-
+struct __SlateRecord_input_c_1599_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1599_4 {
-}
-
+struct __SlateRecord_input_c_1599_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1599_5 {
-}
+struct __SlateRecord_input_c_1599_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1599_6 {
-}
+struct __SlateRecord_input_c_1599_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1600 {
-}
+struct __SlateRecord_input_c_1600 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1600_2 {
-}
+struct __SlateRecord_input_c_1600_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1600_3 {
-}
-
+struct __SlateRecord_input_c_1600_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1600_4 {
-}
-
+struct __SlateRecord_input_c_1600_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1600_5 {
-}
-
+struct __SlateRecord_input_c_1600_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1600_6 {
-}
+struct __SlateRecord_input_c_1600_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1601 {
-}
+struct __SlateRecord_input_c_1601 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1601_2 {
-}
+struct __SlateRecord_input_c_1601_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1601_3 {
-}
+struct __SlateRecord_input_c_1601_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1601_4 {
-}
-
+struct __SlateRecord_input_c_1601_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1601_5 {
-}
-
+struct __SlateRecord_input_c_1601_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1601_6 {
-}
-
+struct __SlateRecord_input_c_1601_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1602 {
-}
+struct __SlateRecord_input_c_1602 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1602_2 {
-}
+struct __SlateRecord_input_c_1602_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1602_3 {
-}
+struct __SlateRecord_input_c_1602_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1602_4 {
-}
+struct __SlateRecord_input_c_1602_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1602_5 {
-}
+struct __SlateRecord_input_c_1602_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1602_6 {
-}
+struct __SlateRecord_input_c_1602_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1603 {
-}
+struct __SlateRecord_input_c_1603 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1603_2 {
-}
+struct __SlateRecord_input_c_1603_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1603_3 {
-}
-
+struct __SlateRecord_input_c_1603_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1603_4 {
-}
-
+struct __SlateRecord_input_c_1603_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1603_5 {
-}
-
+struct __SlateRecord_input_c_1603_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1603_6 {
-}
+struct __SlateRecord_input_c_1603_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1604 {
-}
+struct __SlateRecord_input_c_1604 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1604_2 {
-}
+struct __SlateRecord_input_c_1604_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1604_3 {
-}
+struct __SlateRecord_input_c_1604_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1604_4 {
-}
-
+struct __SlateRecord_input_c_1604_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1604_5 {
-}
-
+struct __SlateRecord_input_c_1604_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1604_6 {
-}
-
+struct __SlateRecord_input_c_1604_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1605 {
-}
+struct __SlateRecord_input_c_1605 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1605_2 {
-}
+struct __SlateRecord_input_c_1605_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1605_3 {
-}
+struct __SlateRecord_input_c_1605_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1605_4 {
-}
+struct __SlateRecord_input_c_1605_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1605_5 {
-}
-
+struct __SlateRecord_input_c_1605_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1605_6 {
-}
-
+struct __SlateRecord_input_c_1605_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1606 {
-}
-
+struct __SlateRecord_input_c_1606 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1606_2 {
-}
+struct __SlateRecord_input_c_1606_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1606_3 {
-}
+struct __SlateRecord_input_c_1606_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1606_4 {
-}
+struct __SlateRecord_input_c_1606_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1606_5 {
-}
+struct __SlateRecord_input_c_1606_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1606_6 {
-}
-
+struct __SlateRecord_input_c_1606_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1607 {
-}
-
+struct __SlateRecord_input_c_1607 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1607_2 {
-}
-
+struct __SlateRecord_input_c_1607_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1607_3 {
-}
-
+struct __SlateRecord_input_c_1607_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1607_4 {
-}
-
+struct __SlateRecord_input_c_1607_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1607_5 {
-}
-
+struct __SlateRecord_input_c_1607_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_input_c_1607_6 {
-}
-
+struct __SlateRecord_input_c_1607_6 {}
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const ___GFP_LAST_BIT: u32 = 24;
+
+const TK_OFFS_REAL: u32 = 0;
+
+const TK_OFFS_BOOT: u32 = 1;
+
+const XA_LOCK_IRQ: u32 = 1;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const INPUT_CLK_REAL: u32 = 0;
+
+const INPUT_CLK_MONO: u32 = 1;
+
+const INPUT_CLK_BOOT: u32 = 2;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -9627,30 +9953,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits128U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits130U0 {
@@ -9683,18 +9988,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits129U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits395U0 {
@@ -9794,6 +10090,102 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits128U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits129U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sighand_struct {
@@ -9802,7 +10194,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9816,7 +10207,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -9824,22 +10214,19 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9848,21 +10235,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -9877,7 +10262,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits272U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -9927,25 +10312,27 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_388() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_388() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -9957,7 +10344,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -9965,16 +10351,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9982,7 +10366,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9998,7 +10381,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -10013,7 +10395,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -10023,14 +10404,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10045,7 +10425,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -10057,11 +10436,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10084,7 +10462,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -10100,14 +10477,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10121,7 +10496,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10139,7 +10513,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -10148,7 +10521,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10160,7 +10532,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -10170,7 +10541,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10205,7 +10575,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -10226,7 +10595,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -10247,7 +10616,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -10256,7 +10625,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -10277,7 +10646,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -10288,14 +10656,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -10304,7 +10670,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10327,7 +10692,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -10348,14 +10712,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10364,15 +10726,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10383,36 +10743,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_409() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_409() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -10420,9 +10779,7 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -10430,145 +10787,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_415() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("416: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 416b - ., 3; .popsection\n# {0}", const 416 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_415() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "416: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 416b - ., 3; .popsection\n# {0}",
+                const 416i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -10581,15 +10951,14 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -10616,7 +10985,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10630,7 +10998,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10655,7 +11022,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -10663,7 +11029,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -10674,13 +11040,11 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10690,8 +11054,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -10722,12 +11086,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -10738,7 +11102,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -10748,11 +11111,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10765,7 +11127,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10788,9 +11149,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -10807,7 +11167,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10848,7 +11207,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10880,7 +11238,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -10915,7 +11272,6 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
@@ -10923,13 +11279,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10938,7 +11292,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10962,7 +11315,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -10974,7 +11326,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -10983,7 +11334,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10997,14 +11347,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11016,13 +11364,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11030,7 +11376,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11040,7 +11385,6 @@ struct mod_arch_specific {
     orc_unwind: *mut orc_entry,
     its_pages: its_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11052,7 +11396,6 @@ struct module_kobject {
     kobj_completion: *mut completion,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_attribute {
@@ -11063,7 +11406,6 @@ struct module_attribute {
     test: Option<unsafe extern "C" fn(*mut module) -> i32>,
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
-
 
 // module_exit() - driver exit entry point
 // @x: function to be run when driver is removed
@@ -11125,7 +11467,6 @@ struct mod_tree_node {
     node: latch_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_memory {
@@ -11134,7 +11475,6 @@ struct module_memory {
     size: u32,
     mtn: mod_tree_node,
 }
-
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -11145,7 +11485,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -11207,9 +11546,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11220,7 +11558,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -11229,7 +11566,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11256,12 +11592,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11269,11 +11602,21 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
 
+impl device_type {
+    const ZERO: Self = Self {
+        name: core::ptr::null(),
+        groups: core::ptr::null_mut(),
+        uevent: None,
+        devnode: None,
+        release: None,
+        pm: core::ptr::null(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11282,7 +11625,6 @@ struct device_attribute {
     __slate_anon_1: __SlateRecord_device_h_108,
     __slate_anon_2: __SlateRecord_device_h_114,
 }
-
 
 // DEVICE_ATTR - Define a device attribute.
 // @_name: Attribute name.
@@ -11314,7 +11656,6 @@ struct device_dma_parameters {
     segment_boundary_mask: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_links_info {
@@ -11324,14 +11665,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11343,8 +11682,45 @@ struct device_physical_location {
     lid: bool,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_input_event: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_inject_event: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_alloc_absinfo: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_set_abs_params: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_copy_abs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_grab_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_release_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_open_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_flush_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_close_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_scancode_to_scalar: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_default_setkeycode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_get_keycode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_set_keycode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_match_device_id: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_reset_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_class: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_allocate_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_devm_input_allocate_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_free_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_set_timestamp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_get_timestamp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_set_capability: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_enable_softrepeat: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_device_enabled: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_register_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_unregister_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_register_handler: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_unregister_handler: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_handler_for_each_handle: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_register_handle: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_unregister_handle: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_get_new_minor: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_free_minor: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section\t\".initcall4.init\", \"a\"\t\t\n__initcall__kmod_input_core__646_2822_input_init4:\t\t\t\n.long\t{34} - .\t\n.previous\t\t\t\t\t\n", sym input_event, sym input_inject_event, sym input_alloc_absinfo, sym input_set_abs_params, sym input_copy_abs, sym input_grab_device, sym input_release_device, sym input_open_device, sym input_flush_device, sym input_close_device, sym input_scancode_to_scalar, sym input_default_setkeycode, sym input_get_keycode, sym input_set_keycode, sym input_match_device_id, sym input_reset_device, sym input_class, sym input_allocate_device, sym devm_input_allocate_device, sym input_free_device, sym input_set_timestamp, sym input_get_timestamp, sym input_set_capability, sym input_enable_softrepeat, sym input_device_enabled, sym input_register_device, sym input_unregister_device, sym input_register_handler, sym input_unregister_handler, sym input_handler_for_each_handle, sym input_register_handle, sym input_unregister_handle, sym input_get_new_minor, sym input_free_minor, sym input_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_input_event: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_inject_event: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_alloc_absinfo: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_set_abs_params: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_copy_abs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_grab_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_release_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_open_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_flush_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_close_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_scancode_to_scalar: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_default_setkeycode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_get_keycode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_set_keycode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_match_device_id: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_reset_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_class: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_allocate_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_devm_input_allocate_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_free_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_set_timestamp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_get_timestamp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_set_capability: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_enable_softrepeat: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_device_enabled: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_register_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_unregister_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_register_handler: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_unregister_handler: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_handler_for_each_handle: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_register_handle: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_unregister_handle: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_get_new_minor: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_input_free_minor: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section\t\".initcall4.init\", \"a\"\t\t\n__initcall__kmod_input_core__646_2822_input_init4:\t\t\t\n.long\t{34} - .\t\n.previous\t\t\t\t\t\n",
+    sym input_event,
+    sym input_inject_event,
+    sym input_alloc_absinfo,
+    sym input_set_abs_params,
+    sym input_copy_abs,
+    sym input_grab_device,
+    sym input_release_device,
+    sym input_open_device,
+    sym input_flush_device,
+    sym input_close_device,
+    sym input_scancode_to_scalar,
+    sym input_default_setkeycode,
+    sym input_get_keycode,
+    sym input_set_keycode,
+    sym input_match_device_id,
+    sym input_reset_device,
+    sym input_class,
+    sym input_allocate_device,
+    sym devm_input_allocate_device,
+    sym input_free_device,
+    sym input_set_timestamp,
+    sym input_get_timestamp,
+    sym input_set_capability,
+    sym input_enable_softrepeat,
+    sym input_device_enabled,
+    sym input_register_device,
+    sym input_unregister_device,
+    sym input_register_handler,
+    sym input_unregister_handler,
+    sym input_handler_for_each_handle,
+    sym input_register_handle,
+    sym input_unregister_handle,
+    sym input_get_new_minor,
+    sym input_free_minor,
+    sym input_init,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11389,7 +11765,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -11414,13 +11789,12 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits480U0,
 }
 
-
 fn dev_name(dev: *const device) -> *const u8 {
-// Use the init name until the kobject becomes available
-if !unsafe { (*dev).init_name }.is_null() {
-return unsafe { (*dev).init_name };
-}
-kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
+    // Use the init name until the kobject becomes available
+    if !::slate_support::opaque_is_null(unsafe { (*dev).init_name }) {
+        return unsafe { (*dev).init_name };
+    }
+    kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
 }
 
 #[repr(C)]
@@ -11444,7 +11818,6 @@ struct input_device_id {
     driver_info: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_value {
@@ -11452,7 +11825,6 @@ struct input_value {
     code: u16,
     value: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11509,7 +11881,6 @@ struct input_dev {
     ready: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_handler {
@@ -11530,7 +11901,6 @@ struct input_handler {
     node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_handle {
@@ -11544,544 +11914,624 @@ struct input_handle {
     h_node: list_head,
 }
 
-
 fn input_put_device(dev: *mut input_dev) {
-if !dev.is_null() {
-unsafe { put_device(core::ptr::addr_of_mut!((*dev).dev)) };
-}
+    if !::slate_support::opaque_is_null(dev) {
+        unsafe { put_device(core::ptr::addr_of_mut!((*dev).dev)) };
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_register_device")]
 extern "C" fn input_register_device(dev: *mut input_dev) -> i32 {
-let mut __UNIQUE_ID_unlock_618: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_618) as *mut *mut __SlateRecord_mutex_h_253;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_mutex_h_253;
-let mut error: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut i32 = core::ptr::addr_of_mut!(error) as *mut i32;
-let mut path: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *const u8 = core::ptr::addr_of_mut!(path) as *mut *const u8;
-let mut handler: core::mem::MaybeUninit<*mut input_handler> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut input_handler = core::ptr::addr_of_mut!(handler) as *mut *mut input_handler;
-let mut devres: *mut input_devres = unsafe { core::mem::zeroed() };
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_mutex_intr_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-devres = core::ptr::null_mut::<input_devres>();
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if test_bit!(3i32, (*dev).evbit.as_mut_ptr() as *mut u64) != 0 && unsafe { (*dev).absinfo }.is_null() {
-while false {
-}
-_dev_err(core::ptr::addr_of_mut!((*dev).dev) as *const device, c"Absolute device without dev->absinfo, refusing to register\n".as_ptr() as *const u8);
-return 22i32.wrapping_neg();
-} else {
-if (*dev).devres_managed {
-devres = __devres_alloc_node(Some(devm_input_device_unregister), core::mem::size_of::<input_devres>() as u64, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32), 1i32.wrapping_neg(), c"devm_input_device_unregister".as_ptr() as *const u8) as *mut input_devres;
-if devres.is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*devres).input = dev;
-}
-}
-'__join_0: {
-// Every input device generates EV_SYN/SYN_REPORT events.
-__set_bit!(0i32, (*dev).evbit.as_mut_ptr() as *mut u64);
-// KEY_RESERVED is not supposed to be transmitted to userspace.
-__clear_bit!(0i32, (*dev).keybit.as_mut_ptr() as *mut u64);
-// Make sure that bitmasks not mentioned in dev->evbit are clean.
-input_cleanse_bitmasks(dev);
-*__slate_slot_3 = input_device_tune_vals(dev);
-if *__slate_slot_3 == 0 {
-// If delay and period are pre-set by the driver, then autorepeating
-// is handled by the driver itself and we don't do it in input.c.
-if *((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(0 as isize) == 0 && *((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) == 0 {
-input_enable_softrepeat(dev, 250i32, 33i32);
-}
-if (*dev).getkeycode == None {
-(*dev).getkeycode = Some(input_default_getkeycode);
-}
-if (*dev).setkeycode == None {
-(*dev).setkeycode = Some(input_default_setkeycode);
-}
-if !unsafe { (*dev).poller }.is_null() {
-input_dev_poller_finalize((*dev).poller);
-}
-*__slate_slot_3 = device_add(core::ptr::addr_of_mut!((*dev).dev));
-if *__slate_slot_3 == 0 {
-*__slate_slot_4 = kobject_get_path(core::ptr::addr_of_mut!((*dev).dev.kobj) as *const kobject, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32)) as *const u8;
-while false {
-}
-_printk(c"\x016input: %s as %s\n".as_ptr() as *const u8, if !unsafe { (*dev).name }.is_null() { (*dev).name } else { c"Unspecified device".as_ptr() as *const u8 }, if !(*__slate_slot_4).is_null() { *__slate_slot_4 } else { c"N/A".as_ptr() as *const u8 });
-kfree(*__slate_slot_4 as *const ());
-*__slate_slot_3 = 4i32.wrapping_neg();
-core::ptr::write(__slate_slot_1, class_mutex_intr_constructor(core::ptr::addr_of_mut!(input_mutex)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!(input_mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_0.set(true);
-if true {
-if class_mutex_intr_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_1))).is_null() {
-while false {
-}
-__slate_cleanup_armed_0.set(false);
-__class_mutex_intr_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_mutex_intr_destructor(__slate_slot_1 as *mut _);
-device_del(core::ptr::addr_of_mut!((*dev).dev));
-break '__join_0;
-} else {
-list_add_tail(core::ptr::addr_of_mut!((*dev).node), core::ptr::addr_of_mut!(input_dev_list));
-*__slate_slot_5 = list_first_entry__65!(core::ptr::addr_of_mut!(input_handler_list));
-while list_entry_is_head!(*__slate_slot_5, core::ptr::addr_of_mut!(input_handler_list), node) == 0 {
-input_attach_handler(dev, *__slate_slot_5);
-*__slate_slot_5 = list_next_entry__59!(*__slate_slot_5, node);
-}
-input_wakeup_procfs_readers();
-}
-}
-__slate_cleanup_armed_0.set(false);
-__class_mutex_intr_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_mutex_intr_destructor(__slate_slot_1 as *mut _);
-if (*dev).devres_managed {
-devres_add((*dev).dev.parent, devres as *mut ());
-}
-return 0;
-}
-}
-}
-devres_free(devres as *mut ());
-return *__slate_slot_3;
-}
-}
+    let mut devres: *mut input_devres = core::ptr::null_mut::<input_devres>();
+    let mut handler: *mut input_handler = core::ptr::null_mut();
+    let mut path: *const u8 = core::ptr::null();
+    let mut error: i32 = 0;
+    let __v0: i32 = if true
+        && unsafe {
+            __slate_intrinsic_1cfe0293d0a2af8d(((*dev).evbit.as_mut_ptr() as u64) != 0)
+        } && (unsafe { (*dev).evbit.as_mut_ptr() as u64 }) != 0
+        && unsafe {
+            __slate_intrinsic_f217c4720f04f6db(
+                *((*dev).evbit.as_mut_ptr() as *const u64),
+            )
+        } {
+        const_test_bit(0x03u64, unsafe { (*dev).evbit.as_mut_ptr() as *const u64 })
+            as i32
+    } else {
+        _test_bit(0x03u64, unsafe { (*dev).evbit.as_mut_ptr() as *const u64 }) as i32
+    };
+    if __v0 != 0 && ::slate_support::opaque_is_null(unsafe { (*dev).absinfo }) {
+        unsafe {
+            dev_err__2!(
+                core::ptr::addr_of_mut!((*dev).dev),
+                c"Absolute device without dev->absinfo, refusing to register\n".as_ptr()
+                    as *mut u8
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    if unsafe { (*dev).devres_managed } {
+        devres = devres_alloc__8!(
+            Some(devm_input_device_unregister),
+            core::mem::size_of::<input_devres>() as u64,
+            GFP_KERNEL!()
+        ) as *mut input_devres;
+        if ::slate_support::opaque_is_null(devres) {
+            return ENOMEM.wrapping_neg();
+        }
+        unsafe {
+            (*devres).input = dev;
+        }
+    }
+    // Every input device generates EV_SYN/SYN_REPORT events.
+    unsafe {
+        __set_bit!(0x00i32, (*dev).evbit.as_mut_ptr());
+    }
+    // KEY_RESERVED is not supposed to be transmitted to userspace.
+    unsafe {
+        __clear_bit!(0i32, (*dev).keybit.as_mut_ptr());
+    }
+    // Make sure that bitmasks not mentioned in dev->evbit are clean.
+    input_cleanse_bitmasks(dev);
+    error = input_device_tune_vals(dev);
+    if error == 0 {
+        // If delay and period are pre-set by the driver, then autorepeating
+        // is handled by the driver itself and we don't do it in input.c.
+        if (unsafe { *(*dev).rep.as_mut_ptr().wrapping_offset(REP_DELAY as isize) }) == 0
+            && (unsafe { *(*dev).rep.as_mut_ptr().wrapping_offset(REP_PERIOD as isize) })
+                == 0 {
+            input_enable_softrepeat(dev, 250i32, 33i32);
+        }
+        if (unsafe { (*dev).getkeycode }) == None {
+            unsafe {
+                (*dev).getkeycode = Some(input_default_getkeycode);
+            }
+        }
+        if (unsafe { (*dev).setkeycode }) == None {
+            unsafe {
+                (*dev).setkeycode = Some(input_default_setkeycode);
+            }
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*dev).poller }) {
+            unsafe { input_dev_poller_finalize((*dev).poller) };
+        }
+        error = unsafe { device_add(core::ptr::addr_of_mut!((*dev).dev)) };
+        if error == 0 {
+            path = unsafe {
+                kobject_get_path(
+                    core::ptr::addr_of_mut!((*dev).dev.kobj) as *const kobject,
+                    GFP_KERNEL!(),
+                ) as *const u8
+            };
+            printk__3!(
+                c"\x016input: %s as %s\n".as_ptr() as *mut u8,
+                if !::slate_support::opaque_is_null(unsafe { (*dev).name }) {
+                    unsafe { (*dev).name }
+                } else {
+                    c"Unspecified device".as_ptr() as *const u8
+                },
+                if !::slate_support::opaque_is_null(path) {
+                    path
+                } else {
+                    c"N/A".as_ptr() as *const u8
+                }
+            );
+            unsafe { kfree(path as *const ()) };
+            error = EINTR.wrapping_neg();
+            '__slate_break_2: {
+                {
+                    let mut scope: __SlateRecord_mutex_h_253 = class_mutex_intr_constructor(
+                        core::ptr::addr_of_mut!(input_mutex),
+                    );
+                    let __slate_cleanup_ptr_3 = core::ptr::addr_of_mut!(scope) as *mut _;
+                    let __slate_cleanup_3 = ::slate_support::Guard(
+                        &mut || class_mutex_intr_destructor(
+                            __slate_cleanup_ptr_3 as *mut _,
+                        ),
+                    );
+                    let mut __UNIQUE_ID_unlock_618: *mut __SlateRecord_mutex_h_253 = ((core::ptr::addr_of_mut!(input_mutex)
+                        as u64) as *mut ()) as *mut __SlateRecord_mutex_h_253;
+                    let __slate_cleanup_ptr_4 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_618)
+                        as *mut _;
+                    let __slate_cleanup_4 = ::slate_support::Guard(
+                        &mut || __class_mutex_intr_cleanup_ctx(
+                            __slate_cleanup_ptr_4 as *mut _,
+                        ),
+                    );
+                    loop {
+                        if ::slate_support::opaque_is_null(
+                            class_mutex_intr_lock_ptr(&scope),
+                        ) {
+                            if !__is_cond_ptr__4!() {
+                                unsafe { __compiletime_assert_619() };
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                            break '__slate_break_2;
+                            break;
+                        } else {
+                            list_add_tail(
+                                unsafe { core::ptr::addr_of_mut!((*dev).node) },
+                                core::ptr::addr_of_mut!(input_dev_list),
+                            );
+                            handler = list_first_entry__55!(
+                                core::ptr::addr_of_mut!(input_handler_list)
+                            );
+                            while list_entry_is_head!(
+                                handler,
+                                core::ptr::addr_of_mut!(input_handler_list),
+                                node
+                            ) == 0 {
+                                input_attach_handler(dev, handler);
+                                handler = list_next_entry__49!(handler, node);
+                            }
+                            input_wakeup_procfs_readers();
+                        }
+                        break;
+                    }
+                }
+                if unsafe { (*dev).devres_managed } {
+                    unsafe {
+                        dev_dbg!(
+                            (*dev).dev.parent,
+                            c"%s: registering %s with devres.\n".as_ptr() as *mut u8,
+                            c"input_register_device".as_ptr() as *mut u8,
+                            dev_name(
+                                core::ptr::addr_of_mut!((*dev).dev) as *const device,
+                            )
+                        );
+                    }
+                    unsafe { devres_add((*dev).dev.parent, devres as *mut ()) };
+                }
+                return 0;
+            }
+            unsafe { device_del(core::ptr::addr_of_mut!((*dev).dev)) };
+        }
+    }
+    unsafe { devres_free(devres as *mut ()) };
+    error
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_register_handler")]
 extern "C" fn input_register_handler(handler: *mut input_handler) -> i32 {
-let mut __UNIQUE_ID_unlock_625: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_625) as *mut *mut __SlateRecord_mutex_h_253;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_mutex_h_253;
-let mut error: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(error) as *mut i32;
-let mut dev: core::mem::MaybeUninit<*mut input_dev> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut input_dev = core::ptr::addr_of_mut!(dev) as *mut *mut input_dev;
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_mutex_intr_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = input_handler_check_methods(handler as *const input_handler);
-if *__slate_slot_2 != 0 {
-return *__slate_slot_2;
-} else {
-core::ptr::write(__slate_slot_1, class_mutex_intr_constructor(core::ptr::addr_of_mut!(input_mutex)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!(input_mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_0.set(true);
-if true {
-if class_mutex_intr_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_1))).is_null() {
-while false {
-}
-return 4i32.wrapping_neg();
-} else {
-INIT_LIST_HEAD(core::ptr::addr_of_mut!((*handler).h_list));
-list_add_tail(core::ptr::addr_of_mut!((*handler).node), core::ptr::addr_of_mut!(input_handler_list));
-*__slate_slot_3 = list_first_entry__60!(core::ptr::addr_of_mut!(input_dev_list));
-while list_entry_is_head!(*__slate_slot_3, core::ptr::addr_of_mut!(input_dev_list), node) == 0 {
-input_attach_handler(*__slate_slot_3, handler);
-*__slate_slot_3 = list_next_entry__52!(*__slate_slot_3, node);
-}
-input_wakeup_procfs_readers();
-}
-}
-__slate_cleanup_armed_0.set(false);
-__class_mutex_intr_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_mutex_intr_destructor(__slate_slot_1 as *mut _);
-return 0;
-}
-}
+    let mut dev: *mut input_dev = core::ptr::null_mut();
+    let mut error: i32 = 0;
+    error = input_handler_check_methods(handler as *const input_handler);
+    if error != 0 {
+        return error;
+    }
+    {
+        let mut scope: __SlateRecord_mutex_h_253 = class_mutex_intr_constructor(
+            core::ptr::addr_of_mut!(input_mutex),
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_mutex_intr_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_625: *mut __SlateRecord_mutex_h_253 = ((core::ptr::addr_of_mut!(input_mutex)
+            as u64) as *mut ()) as *mut __SlateRecord_mutex_h_253;
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_625)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        loop {
+            if ::slate_support::opaque_is_null(class_mutex_intr_lock_ptr(&scope)) {
+                if !__is_cond_ptr__4!() {
+                    unsafe { __compiletime_assert_626() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                return EINTR.wrapping_neg();
+                break;
+            } else {
+                INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*handler).h_list) });
+                list_add_tail(
+                    unsafe { core::ptr::addr_of_mut!((*handler).node) },
+                    core::ptr::addr_of_mut!(input_handler_list),
+                );
+                dev = list_first_entry__56!(core::ptr::addr_of_mut!(input_dev_list));
+                while list_entry_is_head!(
+                    dev,
+                    core::ptr::addr_of_mut!(input_dev_list),
+                    node
+                ) == 0 {
+                    input_attach_handler(dev, handler);
+                    dev = list_next_entry__59!(dev, node);
+                }
+                input_wakeup_procfs_readers();
+            }
+            break;
+        }
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_handler_for_each_handle")]
-extern "C" fn input_handler_for_each_handle(handler: *mut input_handler, data: *mut (), r#fn: Option<unsafe extern "C" fn(*mut input_handle, *mut ()) -> i32>) -> i32 {
-let mut handle: *mut input_handle = unsafe { core::mem::zeroed() };
-let mut retval: i32 = 0;
-let mut __UNIQUE_ID_guard_633: __SlateRecord_rcupdate_h_1216 = class_rcu_constructor();
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_633) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_rcu_destructor(__slate_cleanup_ptr_0 as *mut _));
-let mut __v1: *mut input_handle;
-let mut __v2: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_634() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*handler).h_list)).next) as *const *mut list_head) };
-__v1 = ((unsafe { (__v2 as *const u8).wrapping_offset(-(offsetof__21!() as isize)) }) as *mut ()) as *mut input_handle;
-handle = __v1;
-while (unsafe { core::ptr::addr_of_mut!((*handle).h_node) }) != unsafe { core::ptr::addr_of_mut!((*handler).h_list) } {
-retval = unsafe { r#fn.unwrap()(handle, data) };
-if retval != 0 {
-return retval;
-}
-let mut __v6: *mut input_handle;
-let mut __v7: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_635() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v7 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*handle).h_node.next) as *const *mut list_head) };
-__v6 = ((unsafe { (__v7 as *const u8).wrapping_offset(-(offsetof__21!() as isize)) }) as *mut ()) as *mut input_handle;
-handle = __v6;
-}
-0
+extern "C" fn input_handler_for_each_handle(
+    handler: *mut input_handler,
+    data: *mut (),
+    r#fn: Option<unsafe extern "C" fn(*mut input_handle, *mut ()) -> i32>,
+) -> i32 {
+    let mut handle: *mut input_handle = core::ptr::null_mut();
+    let mut retval: i32 = 0;
+    let mut __UNIQUE_ID_guard_633: __SlateRecord_rcupdate_h_1216 = class_rcu_constructor();
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_633) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_rcu_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __v1: *mut input_handle;
+    let mut __v2: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_634() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v2 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*handler).h_list)).next)
+                as *const *mut list_head,
+        )
+    };
+    __v1 = unsafe {
+        (((__v2 as *mut ()) as *const u8).wrapping_offset(-(offsetof__20!() as isize))
+            as *mut ()) as *mut input_handle
+    };
+    handle = __v1;
+    while unsafe {
+        core::ptr::addr_of_mut!((*handle).h_node)
+            != core::ptr::addr_of_mut!((*handler).h_list)
+    } {
+        retval = unsafe { r#fn.unwrap()(handle, data) };
+        if retval != 0 {
+            return retval;
+        }
+        let mut __v4: *mut input_handle;
+        let mut __v5: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_635() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v5 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*handle).h_node.next) as *const *mut list_head,
+            )
+        };
+        __v4 = unsafe {
+            (((__v5 as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof__20!() as isize)) as *mut ())
+                as *mut input_handle
+        };
+        handle = __v4;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_register_handle")]
 extern "C" fn input_register_handle(handle: *mut input_handle) -> i32 {
-let mut __UNIQUE_ID_unlock_638: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_638) as *mut *mut __SlateRecord_mutex_h_253;
-// We take dev->mutex here to prevent race with
-// input_release_device().
-let mut scope: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_mutex_h_253;
-let mut dev: *mut input_dev = unsafe { core::mem::zeroed() };
-let mut handler: *mut input_handler = unsafe { core::mem::zeroed() };
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_mutex_intr_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-handler = (*handle).handler;
-dev = (*handle).dev;
-input_handle_setup_event_handler(handle);
-core::ptr::write(__slate_slot_1, class_mutex_intr_constructor(core::ptr::addr_of_mut!((*dev).mutex)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_0.set(true);
-if true {
-if class_mutex_intr_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_1))).is_null() {
-while false {
-}
-return 4i32.wrapping_neg();
-} else {
-// Filters go to the head of the list, normal handlers
-// to the tail.
-if (*handler).filter != None {
-list_add_rcu(core::ptr::addr_of_mut!((*handle).d_node), core::ptr::addr_of_mut!((*dev).h_list));
-} else {
-list_add_tail_rcu(core::ptr::addr_of_mut!((*handle).d_node), core::ptr::addr_of_mut!((*dev).h_list));
-}
-}
-}
-__slate_cleanup_armed_0.set(false);
-__class_mutex_intr_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_mutex_intr_destructor(__slate_slot_1 as *mut _);
-// Since we are supposed to be called from ->connect()
-// which is mutually exclusive with ->disconnect()
-// we can't be racing with input_unregister_handle()
-// and so separate lock is not needed here.
-list_add_tail_rcu(core::ptr::addr_of_mut!((*handle).h_node), core::ptr::addr_of_mut!((*handler).h_list));
-return 0;
-}
+    let handler: *mut input_handler = unsafe { (*handle).handler };
+    let dev: *mut input_dev = unsafe { (*handle).dev };
+    input_handle_setup_event_handler(handle);
+    // We take dev->mutex here to prevent race with
+    // input_release_device().
+    {
+        let mut scope: __SlateRecord_mutex_h_253 = class_mutex_intr_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_mutex_intr_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_638: *mut __SlateRecord_mutex_h_253 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+                as *mut __SlateRecord_mutex_h_253
+        };
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_638)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        loop {
+            if ::slate_support::opaque_is_null(class_mutex_intr_lock_ptr(&scope)) {
+                if !__is_cond_ptr__4!() {
+                    unsafe { __compiletime_assert_639() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                return EINTR.wrapping_neg();
+                break;
+            } else {
+                // Filters go to the head of the list, normal handlers
+                // to the tail.
+                if (unsafe { (*handler).filter }) != None {
+                    unsafe {
+                        list_add_rcu(
+                            core::ptr::addr_of_mut!((*handle).d_node),
+                            core::ptr::addr_of_mut!((*dev).h_list),
+                        )
+                    };
+                } else {
+                    unsafe {
+                        list_add_tail_rcu(
+                            core::ptr::addr_of_mut!((*handle).d_node),
+                            core::ptr::addr_of_mut!((*dev).h_list),
+                        )
+                    };
+                }
+            }
+            break;
+        }
+    }
+    // Since we are supposed to be called from ->connect()
+    // which is mutually exclusive with ->disconnect()
+    // we can't be racing with input_unregister_handle()
+    // and so separate lock is not needed here.
+    unsafe {
+        list_add_tail_rcu(
+            core::ptr::addr_of_mut!((*handle).h_node),
+            core::ptr::addr_of_mut!((*handler).h_list),
+        )
+    };
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_grab_device")]
 extern "C" fn input_grab_device(handle: *mut input_handle) -> i32 {
-let mut _r_a_p__v: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_unlock_485: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_485) as *mut *mut __SlateRecord_mutex_h_253;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_mutex_h_253;
-let mut dev: *mut input_dev = unsafe { core::mem::zeroed() };
-let __slate_cleanup_ptr_2 = __slate_slot_2;
-let __slate_cleanup_armed_2 = core::cell::Cell::new(false);
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_2.get() {
-unsafe { class_mutex_intr_destructor(__slate_cleanup_ptr_2 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-unsafe {
-dev = (*handle).dev;
-core::ptr::write(__slate_slot_2, class_mutex_intr_constructor(core::ptr::addr_of_mut!((*dev).mutex)));
-__slate_cleanup_armed_2.set(true);
-core::ptr::write(__slate_slot_1, (core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_1.set(true);
-if true {
-if class_mutex_intr_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_2))).is_null() {
-while false {
-}
-return 4i32.wrapping_neg();
-} else {
-if !unsafe { (*dev).grab }.is_null() {
-return 16i32.wrapping_neg();
-} else {
-_r_a_p__v = handle as u64;
-loop {
-kcsan_release!();
-loop {
-if true {
-core::arch::asm!("", options(nostack, att_syntax));
-loop {
-if true {
-__WRITE_ONCE__12!(*core::ptr::addr_of_mut!((*dev).grab), RCU_INITIALIZER!(_r_a_p__v as *mut input_handle));
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-}
-}
-__slate_cleanup_armed_1.set(false);
-__class_mutex_intr_cleanup_ctx(__slate_slot_1 as *mut _);
-__slate_cleanup_armed_2.set(false);
-class_mutex_intr_destructor(__slate_slot_2 as *mut _);
-return 0;
-}
+    let dev: *mut input_dev = unsafe { (*handle).dev };
+    {
+        let mut scope: __SlateRecord_mutex_h_253 = class_mutex_intr_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_mutex_intr_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_485: *mut __SlateRecord_mutex_h_253 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+                as *mut __SlateRecord_mutex_h_253
+        };
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_485)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        loop {
+            if ::slate_support::opaque_is_null(class_mutex_intr_lock_ptr(&scope)) {
+                if !__is_cond_ptr__4!() {
+                    unsafe { __compiletime_assert_486() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                return EINTR.wrapping_neg();
+                break;
+            } else {
+                if !::slate_support::opaque_is_null(unsafe { (*dev).grab }) {
+                    return EBUSY.wrapping_neg();
+                }
+                let _r_a_p__v: u64 = handle as u64;
+                if false && _r_a_p__v == 0 {
+                    if !(__native_word__11!()
+                        || ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                        unsafe { __compiletime_assert_487() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    unsafe {
+                        __WRITE_ONCE__11!((*dev).grab, _r_a_p__v as *mut input_handle);
+                    }
+                } else {
+                    kcsan_release!();
+                    if !__native_word__11!() {
+                        unsafe { __compiletime_assert_488() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    unsafe {
+                        core::arch::asm!("", options(nostack, att_syntax));
+                    }
+                    if !(__native_word__11!()
+                        || ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                        unsafe { __compiletime_assert_489() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    unsafe {
+                        __WRITE_ONCE__11!(
+                            *core::ptr::addr_of_mut!((*dev).grab),
+                            RCU_INITIALIZER!(_r_a_p__v as *mut input_handle)
+                        );
+                    }
+                }
+            }
+            break;
+        }
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_open_device")]
 extern "C" fn input_open_device(handle: *mut input_handle) -> i32 {
-let mut __UNIQUE_ID_unlock_500: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_500) as *mut *mut __SlateRecord_mutex_h_253;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_mutex_h_253;
-let mut error: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(error) as *mut i32;
-let mut dev: *mut input_dev = unsafe { core::mem::zeroed() };
-let __slate_cleanup_ptr_7 = __slate_slot_7;
-let __slate_cleanup_armed_7 = core::cell::Cell::new(false);
-let __slate_cleanup_7 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_7.get() {
-unsafe { class_mutex_intr_destructor(__slate_cleanup_ptr_7 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_6 = __slate_slot_6;
-let __slate_cleanup_armed_6 = core::cell::Cell::new(false);
-let __slate_cleanup_6 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_6.get() {
-unsafe { __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_6 as *mut _) };
-}
-});
-unsafe {
-dev = (*handle).dev;
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-core::ptr::write(__slate_slot_7, class_mutex_intr_constructor(core::ptr::addr_of_mut!((*dev).mutex)));
-__slate_cleanup_armed_7.set(true);
-core::ptr::write(__slate_slot_6, (core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_6.set(true);
-if true {
-if class_mutex_intr_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_7))).is_null() {
-while false {
-}
-return 4i32.wrapping_neg();
-} else {
-if (*dev).going_away {
-return 19i32.wrapping_neg();
-} else {
-let __v4: i32 = (*handle).open;
-(*handle).open = __v4.wrapping_add(1);
-if !(*(*handle).handler).passive_observer {
-*__slate_slot_8 = input_start_device(dev);
-if *__slate_slot_8 != 0 {
-let __v1: i32 = (*handle).open;
-(*handle).open = __v1.wrapping_sub(1);
-// Make sure we are not delivering any more
-// events through this handle.
-synchronize_rcu();
-return *__slate_slot_8;
-}
-}
-if (*handle).open == 1 && (*(*handle).handler).start != None {
-unsafe { (*(*handle).handler).start }.unwrap()(handle);
-}
-}
-}
-}
-__slate_cleanup_armed_6.set(false);
-__class_mutex_intr_cleanup_ctx(__slate_slot_6 as *mut _);
-__slate_cleanup_armed_7.set(false);
-class_mutex_intr_destructor(__slate_slot_7 as *mut _);
-return 0;
-}
+    let dev: *mut input_dev = unsafe { (*handle).dev };
+    let mut error: i32 = 0;
+    {
+        let mut scope: __SlateRecord_mutex_h_253 = class_mutex_intr_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_mutex_intr_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_500: *mut __SlateRecord_mutex_h_253 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+                as *mut __SlateRecord_mutex_h_253
+        };
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_500)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        loop {
+            if ::slate_support::opaque_is_null(class_mutex_intr_lock_ptr(&scope)) {
+                if !__is_cond_ptr__4!() {
+                    unsafe { __compiletime_assert_501() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                return EINTR.wrapping_neg();
+                break;
+            } else {
+                if unsafe { (*dev).going_away } {
+                    return ENODEV.wrapping_neg();
+                }
+                unsafe {
+                    (*handle).open = (*handle).open.wrapping_add(1);
+                }
+                if !unsafe { (*(*handle).handler).passive_observer } {
+                    error = input_start_device(dev);
+                    if error != 0 {
+                        unsafe {
+                            (*handle).open = (*handle).open.wrapping_sub(1);
+                        }
+                        // Make sure we are not delivering any more
+                        // events through this handle.
+                        unsafe { synchronize_rcu() };
+                        return error;
+                    }
+                }
+                if (unsafe { (*handle).open }) == 1
+                    && (unsafe { (*(*handle).handler).start }) != None {
+                    unsafe { (*(*handle).handler).start.unwrap()(handle) };
+                }
+            }
+            break;
+        }
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_flush_device")]
 extern "C" fn input_flush_device(handle: *mut input_handle, file: *mut file) -> i32 {
-let mut __UNIQUE_ID_unlock_504: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_504) as *mut *mut __SlateRecord_mutex_h_253;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_mutex_h_253;
-let mut dev: *mut input_dev = unsafe { core::mem::zeroed() };
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_mutex_intr_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-dev = (*handle).dev;
-core::ptr::write(__slate_slot_1, class_mutex_intr_constructor(core::ptr::addr_of_mut!((*dev).mutex)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_0.set(true);
-if true {
-if class_mutex_intr_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_1))).is_null() {
-while false {
-}
-return 4i32.wrapping_neg();
-} else {
-if (*dev).flush != None {
-return unsafe { (*dev).flush }.unwrap()(dev, file);
-}
-}
-}
-__slate_cleanup_armed_0.set(false);
-__class_mutex_intr_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_mutex_intr_destructor(__slate_slot_1 as *mut _);
-return 0;
-}
+    let dev: *mut input_dev = unsafe { (*handle).dev };
+    {
+        let mut scope: __SlateRecord_mutex_h_253 = class_mutex_intr_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_mutex_intr_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_504: *mut __SlateRecord_mutex_h_253 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+                as *mut __SlateRecord_mutex_h_253
+        };
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_504)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_mutex_intr_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        loop {
+            if ::slate_support::opaque_is_null(class_mutex_intr_lock_ptr(&scope)) {
+                if !__is_cond_ptr__4!() {
+                    unsafe { __compiletime_assert_505() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                return EINTR.wrapping_neg();
+                break;
+            } else {
+                if (unsafe { (*dev).flush }) != None {
+                    return unsafe { (*dev).flush.unwrap()(dev, file) };
+                }
+            }
+            break;
+        }
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_inject_event")]
-extern "C" fn input_inject_event(handle: *mut input_handle, r#type: u32, code: u32, value: i32) {
-let dev: *mut input_dev = unsafe { (*handle).dev };
-if is_event_supported(r#type, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }, 31u32) != 0 {
-let mut __UNIQUE_ID_guard_473: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_473) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_0 as *mut _));
-let mut __UNIQUE_ID_unlock_474: *mut __SlateRecord_spinlock_h_642 = ((unsafe { core::ptr::addr_of_mut!((*dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_642;
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_474) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _));
-let mut __UNIQUE_ID_guard_475: __SlateRecord_rcupdate_h_1216 = class_rcu_constructor();
-let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_475) as *mut _;
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || class_rcu_destructor(__slate_cleanup_ptr_2 as *mut _));
-let mut __v3: *mut input_handle;
-let mut __v4: *mut input_handle;
-loop {
-if !(__native_word__13!() || ((const { core::mem::size_of::<*mut input_handle>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_477() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v4 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*dev).grab) as *const *mut input_handle) };
-let __UNIQUE_ID_rcu_476: *mut input_handle = __v4;
-loop {
-let __v7: bool = if false {
-let __v8: bool = false || rcu_read_lock_held() != 0;
-!__v8
-} else {
-false
-};
-if !__v7 {
-break;
-}
-}
-__v3 = __UNIQUE_ID_rcu_476;
-let grab: *mut input_handle = __v3;
-if grab.is_null() || grab == handle {
-input_handle_event(dev, r#type, code, value);
-}
-}
+extern "C" fn input_inject_event(
+    handle: *mut input_handle,
+    r#type: u32,
+    code: u32,
+    value: i32,
+) {
+    let dev: *mut input_dev = unsafe { (*handle).dev };
+    let mut grab: *mut input_handle = core::ptr::null_mut();
+    if is_event_supported(r#type, unsafe { (*dev).evbit.as_mut_ptr() }, EV_MAX as u32)
+        != 0 {
+        let mut __UNIQUE_ID_guard_473: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_473)
+            as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_474: *mut __SlateRecord_spinlock_h_642 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+                as *mut __SlateRecord_spinlock_h_642
+        };
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_474)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        let mut __UNIQUE_ID_guard_475: __SlateRecord_rcupdate_h_1216 = class_rcu_constructor();
+        let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_475)
+            as *mut _;
+        let __slate_cleanup_2 = ::slate_support::Guard(
+            &mut || class_rcu_destructor(__slate_cleanup_ptr_2 as *mut _),
+        );
+        let mut __v3: *mut input_handle;
+        let mut __v4: *mut input_handle;
+        if !(__native_word__11!()
+            || ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_477() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*dev).grab) as *const *mut input_handle,
+            )
+        };
+        let __UNIQUE_ID_rcu_476: *mut input_handle = __v4;
+        RCU_LOCKDEP_WARN!(!(0i32 != 0i32 || rcu_read_lock_held() != 0));
+        __v3 = __UNIQUE_ID_rcu_476;
+        grab = __v3;
+        if ::slate_support::opaque_is_null(grab) || grab == handle {
+            input_handle_event(dev, r#type, code, value);
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
-static input_class: __SlateConst<class> = __SlateConst({
-let mut __t0: class = unsafe { core::mem::zeroed() };
-__t0.name = (b"input\0".as_ptr() as *mut u8) as *const u8;
-__t0.devnode = Some(input_devnode);
-__t0
-});
+static input_class: __SlateConst<class> = __SlateConst(
+    class {
+        name: c"input".as_ptr() as *const u8,
+        devnode: Some(input_devnode),
+        ..class::ZERO
+    },
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12101,7 +12551,6 @@ struct ff_device {
     effect_owners: [*mut file; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_mt_slot {
@@ -12109,7 +12558,6 @@ struct input_mt_slot {
     frame: u32,
     key: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12123,17 +12571,16 @@ struct input_mt {
     slots: [input_mt_slot; 0],
 }
 
-
 fn input_mt_slot(dev: *mut input_dev, slot: i32) {
-input_event(dev, 3u32, 47u32, slot);
+    input_event(dev, EV_ABS as u32, ABS_MT_SLOT as u32, slot);
 }
 
 fn input_is_mt_value(axis: i32) -> bool {
-axis >= 48 && axis <= 61
+    axis >= ABS_MT_FIRST && axis <= ABS_MT_LAST
 }
 
 fn input_is_mt_axis(axis: i32) -> bool {
-axis == 47 || input_is_mt_value(axis)
+    axis == ABS_MT_SLOT || input_is_mt_value(axis)
 }
 
 #[repr(C)]
@@ -12153,7 +12600,6 @@ struct proc_ops {
     proc_get_unmapped_area: Option<unsafe extern "C" fn(*mut file, u64, u64, u64, u64) -> u64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_file {
@@ -12171,7 +12617,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -12181,18 +12626,18 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[inline(always)]
 fn seq_puts(m: *mut seq_file, s: *const u8) {
-if !unsafe { __slate_intrinsic_70b71f185ebb8c4a(*s) } {
-unsafe { __seq_puts(m, s) };
-} else {
-if (unsafe { *s.wrapping_offset(0 as isize) }) != 0 && (unsafe { *s.wrapping_offset(1 as isize) }) == 0 {
-unsafe { seq_putc(m, *s.wrapping_offset(0 as isize)) };
-} else {
-unsafe { seq_write(m, s as *const (), __builtin_strlen(s)) };
-}
-}
+    if !unsafe { __slate_intrinsic_70b71f185ebb8c4a(*s) } {
+        unsafe { __seq_puts(m, s) };
+    } else {
+        if (unsafe { *s.wrapping_offset(0 as isize) }) != 0
+            && (unsafe { *s.wrapping_offset(1 as isize) }) == 0 {
+            unsafe { seq_putc(m, *s.wrapping_offset(0 as isize)) };
+        } else {
+            unsafe { seq_write(m, s as *const (), __builtin_strlen(s)) };
+        }
+    }
 }
 
 // The rest seem to be more-or-less nonstandard. Check them!
@@ -12204,7 +12649,6 @@ struct pollfd {
     revents: i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct poll_table_struct {
@@ -12212,118 +12656,186 @@ struct poll_table_struct {
     _key: u32,
 }
 
-
-fn poll_wait(filp: *mut file, wait_address: *mut wait_queue_head, p: *mut poll_table_struct) {
-if !p.is_null() && (unsafe { (*p)._qproc }) != None {
-unsafe { unsafe { (*p)._qproc }.unwrap()(filp, wait_address, p) };
-// This memory barrier is paired in the wq_has_sleeper().
-// See the comment above prepare_to_wait(), we need to
-// ensure that subsequent tests in this thread can't be
-// reordered with __add_wait_queue() in _qproc() paths.
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
+fn poll_wait(
+    filp: *mut file,
+    wait_address: *mut wait_queue_head,
+    p: *mut poll_table_struct,
+) {
+    if !::slate_support::opaque_is_null(p) && (unsafe { (*p)._qproc }) != None {
+        unsafe { (*p)._qproc.unwrap()(filp, wait_address, p) };
+        // This memory barrier is paired in the wq_has_sleeper().
+        // See the comment above prepare_to_wait(), we need to
+        // ensure that subsequent tests in this thread can't be
+        // reordered with __add_wait_queue() in _qproc() paths.
+        kcsan_mb!();
+        unsafe {
+            core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_461: [u8; 51] = [105, 110, 112, 117, 116, 95, 99, 111, 114, 101, 46, 97, 117, 116, 104, 111, 114, 61, 86, 111, 106, 116, 101, 99, 104, 32, 80, 97, 118, 108, 105, 107, 32, 60, 118, 111, 106, 116, 101, 99, 104, 64, 115, 117, 115, 101, 46, 99, 122, 62, 0];
+static __UNIQUE_ID_modinfo_461: [u8; 51] = *b"input_core.author=Vojtech Pavlik <vojtech@suse.cz>\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_462: [u8; 34] = [105, 110, 112, 117, 116, 95, 99, 111, 114, 101, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 73, 110, 112, 117, 116, 32, 99, 111, 114, 101, 0];
+static __UNIQUE_ID_modinfo_462: [u8; 34] = *b"input_core.description=Input core\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_463: [u8; 41] = [105, 110, 112, 117, 116, 95, 99, 111, 114, 101, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 105, 110, 112, 117, 116, 47, 105, 110, 112, 117, 116, 45, 99, 111, 114, 101, 0];
+static __UNIQUE_ID_modinfo_463: [u8; 41] = *b"input_core.file=drivers/input/input-core\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_464: [u8; 23] = [105, 110, 112, 117, 116, 95, 99, 111, 114, 101, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_464: [u8; 23] = *b"input_core.license=GPL\0";
 
-static mut input_ida: ida = ida { xa: xarray { xa_lock: spinlock { __slate_anon_0: {
-let mut __t0: __SlateRecord_spinlock_types_h_18 = unsafe { core::mem::zeroed() };
-__t0.rlock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0
-} }, xa_flags: 16777221u32, xa_head: core::ptr::null_mut::<()>() } };
+static mut input_ida: ida = ida {
+    xa: xarray {
+        xa_lock: spinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_spinlock_types_h_18 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.rlock = raw_spinlock {
+                    raw_lock: qspinlock {
+                        __slate_anon_0: {
+                            let mut __t1: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                                core::mem::zeroed()
+                            };
+                            __t1.val = __SlateRecord_types_h_188 {
+                                counter: 0i32,
+                            };
+                            __t1
+                        },
+                    },
+                };
+                __t0
+            },
+        },
+        xa_flags: XA_LOCK_IRQ
+            | (4u32 | ((1u32 << (___GFP_LAST_BIT as i32) << 0u32) as u32)),
+        xa_head: core::ptr::null_mut::<()>(),
+    },
+};
 
-static mut input_dev_list: list_head = list_head { next: unsafe { core::ptr::addr_of_mut!(input_dev_list) }, prev: unsafe { core::ptr::addr_of_mut!(input_dev_list) } };
+static mut input_dev_list: list_head = list_head {
+    next: core::ptr::addr_of_mut!(input_dev_list),
+    prev: core::ptr::addr_of_mut!(input_dev_list),
+};
 
-static mut input_handler_list: list_head = list_head { next: unsafe { core::ptr::addr_of_mut!(input_handler_list) }, prev: unsafe { core::ptr::addr_of_mut!(input_handler_list) } };
+static mut input_handler_list: list_head = list_head {
+    next: core::ptr::addr_of_mut!(input_handler_list),
+    prev: core::ptr::addr_of_mut!(input_handler_list),
+};
 
 /// input_mutex protects access to both input_dev_list and input_handler_list.
 /// This also causes input_[un]register_device and input_[un]register_handler
 /// be mutually exclusive which simplifies locking in drivers implementing
 /// input handlers.
-static mut input_mutex: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut input_mutex: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
-static input_value_sync: input_value = input_value { r#type: 0u16, code: 0u16, value: 1i32 };
+static input_value_sync: input_value = input_value {
+    r#type: 0x00u16,
+    code: 0u16,
+    value: 1i32,
+};
 
-static input_max_code: __SlateAlign16<[u32; 32]> = __SlateAlign16({
-let mut __t0: [u32; 32] = unsafe { core::mem::zeroed() };
-__t0[1] = 767u32;
-__t0[2] = 15u32;
-__t0[3] = 63u32;
-__t0[4] = 7u32;
-__t0[5] = 17u32;
-__t0[17] = 15u32;
-__t0[18] = 7u32;
-__t0[21] = 127u32;
-__t0
-});
+static input_max_code: __SlateAlign16<[u32; 32]> = __SlateAlign16(
+    {
+        let mut __t0: [u32; 32] = unsafe { core::mem::zeroed() };
+        __t0[1] = 0x2ffu32;
+        __t0[2] = 0x0fu32;
+        __t0[3] = 0x3fu32;
+        __t0[4] = 0x07u32;
+        __t0[5] = 0x11u32;
+        __t0[17] = 0x0fu32;
+        __t0[18] = 0x07u32;
+        __t0[21] = 0x7fu32;
+        __t0
+    },
+);
 
 fn is_event_supported(code: u32, bm: *mut u64, max: u32) -> i32 {
-let __v0: bool = code <= max && test_bit__2!(code, bm) != 0;
-__v0 as i32
+    (code <= max && test_bit__3!(code, bm) != 0) as i32
 }
 
 fn input_defuzz_abs_event(value: i32, old_val: i32, fuzz: i32) -> i32 {
-if fuzz != 0 {
-if value > old_val.wrapping_sub(fuzz / 2) && value < old_val.wrapping_add(fuzz / 2) {
-return old_val;
-}
-if value > old_val.wrapping_sub(fuzz) && value < old_val.wrapping_add(fuzz) {
-return old_val.wrapping_mul(3).wrapping_add(value) / 4;
-}
-if value > old_val.wrapping_sub(fuzz.wrapping_mul(2)) && value < old_val.wrapping_add(fuzz.wrapping_mul(2)) {
-return old_val.wrapping_add(value) / 2;
-}
-}
-value
+    if fuzz != 0 {
+        if value > old_val.wrapping_sub(fuzz / 2)
+            && value < old_val.wrapping_add(fuzz / 2) {
+            return old_val;
+        }
+        if value > old_val.wrapping_sub(fuzz) && value < old_val.wrapping_add(fuzz) {
+            return old_val.wrapping_mul(3).wrapping_add(value) / 4;
+        }
+        if value > old_val.wrapping_sub(fuzz.wrapping_mul(2))
+            && value < old_val.wrapping_add(fuzz.wrapping_mul(2)) {
+            return old_val.wrapping_add(value) / 2;
+        }
+    }
+    value
 }
 
 fn input_start_autorepeat(dev: *mut input_dev, code: i32) {
-if test_bit!(20i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 && (unsafe { *((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) }) != 0 && (unsafe { *((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(0 as isize) }) != 0 && (unsafe { (*dev).timer.function }) != None {
-unsafe {
-(*dev).repeat_key = code as u32;
-}
-unsafe { mod_timer(core::ptr::addr_of_mut!((*dev).timer), core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(msecs_to_jiffies(*((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(0 as isize) as u32))) };
-}
+    let __v0: i32 = if true
+        && unsafe {
+            __slate_intrinsic_1cfe0293d0a2af8d(((*dev).evbit.as_mut_ptr() as u64) != 0)
+        } && (unsafe { (*dev).evbit.as_mut_ptr() as u64 }) != 0
+        && unsafe {
+            __slate_intrinsic_f217c4720f04f6db(
+                *((*dev).evbit.as_mut_ptr() as *const u64),
+            )
+        } {
+        const_test_bit(0x14u64, unsafe { (*dev).evbit.as_mut_ptr() as *const u64 })
+            as i32
+    } else {
+        _test_bit(0x14u64, unsafe { (*dev).evbit.as_mut_ptr() as *const u64 }) as i32
+    };
+    if __v0 != 0
+        && (unsafe { *(*dev).rep.as_mut_ptr().wrapping_offset(REP_PERIOD as isize) })
+            != 0
+        && (unsafe { *(*dev).rep.as_mut_ptr().wrapping_offset(REP_DELAY as isize) }) != 0
+        && (unsafe { (*dev).timer.function }) != None {
+        unsafe {
+            (*dev).repeat_key = code as u32;
+        }
+        unsafe {
+            mod_timer(
+                core::ptr::addr_of_mut!((*dev).timer),
+                core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+                    .wrapping_add(
+                        msecs_to_jiffies(
+                            *(*dev).rep.as_mut_ptr().wrapping_offset(REP_DELAY as isize)
+                                as u32,
+                        ),
+                    ),
+            )
+        };
+    }
 }
 
 fn input_stop_autorepeat(dev: *mut input_dev) {
-unsafe { timer_delete(core::ptr::addr_of_mut!((*dev).timer)) };
+    unsafe { timer_delete(core::ptr::addr_of_mut!((*dev).timer)) };
 }
 
 // Pass values first through all filters and then, if event has not been
@@ -12333,330 +12845,532 @@ unsafe { timer_delete(core::ptr::addr_of_mut!((*dev).timer)) };
 //
 // This function is called with dev->event_lock held and interrupts disabled.
 fn input_pass_values(dev: *mut input_dev, vals: *mut input_value, mut count: u32) {
-// trigger auto repeat for key events
-let mut __v2: bool = unsafe { core::mem::zeroed() };
-let mut __v8: bool = unsafe { core::mem::zeroed() };
-let mut __v9: bool = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_rcu_466: *mut input_handle = unsafe { core::mem::zeroed() };
-let mut scope: core::mem::MaybeUninit<__SlateRecord_rcupdate_h_1216> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut __SlateRecord_rcupdate_h_1216 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_rcupdate_h_1216;
-let mut v: core::mem::MaybeUninit<*mut input_value> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut input_value = core::ptr::addr_of_mut!(v) as *mut *mut input_value;
-let mut handle: core::mem::MaybeUninit<*mut input_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut *mut input_handle = core::ptr::addr_of_mut!(handle) as *mut *mut input_handle;
-let __slate_cleanup_ptr_13 = __slate_slot_13;
-let __slate_cleanup_armed_13 = core::cell::Cell::new(false);
-let __slate_cleanup_13 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_13.get() {
-unsafe { class_rcu_destructor(__slate_cleanup_ptr_13 as *mut _) };
-}
-});
-unsafe {
-let __slate_auto_bytes = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-lockdep_assert_held!(core::ptr::addr_of_mut!((*dev).event_lock));
-core::ptr::write(__slate_slot_13, class_rcu_constructor());
-__slate_cleanup_armed_13.set(true);
-if !class_rcu_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_13))).is_null() || !class_rcu_is_conditional {
-if true {
-while false {
-}
-let __v10: *mut input_handle = core::ptr::read_volatile(core::ptr::addr_of_mut!((*dev).grab) as *const *mut input_handle);
-__UNIQUE_ID_rcu_466 = __v10;
-loop {
-if false {
-if false {
-__v8 = true;
-} else {
-__v8 = rcu_read_lock_held() != 0;
-}
-__v9 = !__v8;
-} else {
-__v9 = false;
-}
-if !__v9 {
-break;
-}
-}
-*__slate_slot_15 = __UNIQUE_ID_rcu_466;
-if !(*__slate_slot_15).is_null() {
-count = unsafe { (*(*__slate_slot_15)).handle_events }.unwrap()(*__slate_slot_15, vals, count);
-} else {
-while false {
-}
-let __v6: *mut list_head = core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*dev).h_list)).next) as *const *mut list_head);
-let __v7: *mut input_handle = ((__v6 as *const u8).wrapping_offset(-(offsetof__25!() as isize)) as *mut ()) as *mut input_handle;
-*__slate_slot_15 = __v7;
-while core::ptr::addr_of_mut!((*(*__slate_slot_15)).d_node) != core::ptr::addr_of_mut!((*dev).h_list) {
-if (*(*__slate_slot_15)).open != 0 {
-count = unsafe { (*(*__slate_slot_15)).handle_events }.unwrap()(*__slate_slot_15, vals, count);
-if count == 0 {
-break;
-}
-}
-while false {
-}
-let __v3: *mut list_head = core::ptr::read_volatile(core::ptr::addr_of_mut!((*(*__slate_slot_15)).d_node.next) as *const *mut list_head);
-let __v4: *mut input_handle = ((__v3 as *const u8).wrapping_offset(-(offsetof__25!() as isize)) as *mut ()) as *mut input_handle;
-*__slate_slot_15 = __v4;
-}
-}
-}
-}
-__slate_cleanup_armed_13.set(false);
-class_rcu_destructor(__slate_slot_13 as *mut _);
-if test_bit!(20i32, (*dev).evbit.as_mut_ptr() as *mut u64) != 0 {
-__v2 = test_bit!(1i32, (*dev).evbit.as_mut_ptr() as *mut u64) != 0;
-} else {
-__v2 = false;
-}
-if __v2 {
-*__slate_slot_14 = vals;
-while *__slate_slot_14 != vals.wrapping_offset(count as isize) {
-if ((*(*__slate_slot_14)).r#type as i32) == 1 && (*(*__slate_slot_14)).value != 2 {
-if (*(*__slate_slot_14)).value != 0 {
-input_start_autorepeat(dev, (*(*__slate_slot_14)).code as i32);
-} else {
-input_stop_autorepeat(dev);
-}
-}
-let __v1: *mut input_value = *__slate_slot_14;
-*__slate_slot_14 = __v1.wrapping_offset(1 as isize);
-}
-}
-}
+    let mut handle: *mut input_handle = core::ptr::null_mut();
+    let mut v: *mut input_value = core::ptr::null_mut();
+    unsafe {
+        lockdep_assert_held!(core::ptr::addr_of_mut!((*dev).event_lock));
+    }
+    {
+        let mut scope: __SlateRecord_rcupdate_h_1216 = class_rcu_constructor();
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_rcu_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_rcu_lock_ptr(&scope))
+            || !__is_cond_ptr__6!() {
+            if false {
+                break;
+            } else {
+                let mut __v2: *mut input_handle;
+                let mut __v3: *mut input_handle;
+                if !(__native_word__11!()
+                    || ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_467() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v3 = unsafe {
+                    core::ptr::read_volatile(
+                        core::ptr::addr_of_mut!((*dev).grab) as *const *mut input_handle,
+                    )
+                };
+                let __UNIQUE_ID_rcu_466: *mut input_handle = __v3;
+                RCU_LOCKDEP_WARN!(!(0i32 != 0i32 || rcu_read_lock_held() != 0));
+                __v2 = __UNIQUE_ID_rcu_466;
+                handle = __v2;
+                if !::slate_support::opaque_is_null(handle) {
+                    count = unsafe {
+                        (*handle).handle_events.unwrap()(handle, vals, count)
+                    };
+                    break;
+                }
+                let mut __v6: *mut input_handle;
+                let mut __v7: *mut list_head;
+                if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                    == ((const { core::mem::size_of::<u8>() }) as u64)
+                    || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                        == ((const { core::mem::size_of::<i16>() }) as u64)
+                    || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                        == ((const { core::mem::size_of::<i32>() }) as u64)
+                    || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)
+                    || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_468() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v7 = unsafe {
+                    core::ptr::read_volatile(
+                        core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*dev).h_list)).next)
+                            as *const *mut list_head,
+                    )
+                };
+                __v6 = unsafe {
+                    (((__v7 as *mut ()) as *const u8)
+                        .wrapping_offset(-(offsetof__25!() as isize)) as *mut ())
+                        as *mut input_handle
+                };
+                handle = __v6;
+                while unsafe {
+                    core::ptr::addr_of_mut!((*handle).d_node)
+                        != core::ptr::addr_of_mut!((*dev).h_list)
+                } {
+                    if (unsafe { (*handle).open }) != 0 {
+                        count = unsafe {
+                            (*handle).handle_events.unwrap()(handle, vals, count)
+                        };
+                        if count == 0 {
+                            break;
+                        }
+                    }
+                    let mut __v9: *mut input_handle;
+                    let mut __v10: *mut list_head;
+                    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                        == ((const { core::mem::size_of::<u8>() }) as u64)
+                        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                            == ((const { core::mem::size_of::<i16>() }) as u64)
+                        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                            == ((const { core::mem::size_of::<i32>() }) as u64)
+                        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)
+                        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                        unsafe { __compiletime_assert_469() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v10 = unsafe {
+                        core::ptr::read_volatile(
+                            core::ptr::addr_of_mut!((*handle).d_node.next)
+                                as *const *mut list_head,
+                        )
+                    };
+                    __v9 = unsafe {
+                        (((__v10 as *mut ()) as *const u8)
+                            .wrapping_offset(-(offsetof__25!() as isize)) as *mut ())
+                            as *mut input_handle
+                    };
+                    handle = __v9;
+                }
+            }
+            break;
+        }
+    }
+    // trigger auto repeat for key events
+    let __v11: i32 = if true
+        && unsafe {
+            __slate_intrinsic_1cfe0293d0a2af8d(((*dev).evbit.as_mut_ptr() as u64) != 0)
+        } && (unsafe { (*dev).evbit.as_mut_ptr() as u64 }) != 0
+        && unsafe {
+            __slate_intrinsic_f217c4720f04f6db(
+                *((*dev).evbit.as_mut_ptr() as *const u64),
+            )
+        } {
+        const_test_bit(0x14u64, unsafe { (*dev).evbit.as_mut_ptr() as *const u64 })
+            as i32
+    } else {
+        _test_bit(0x14u64, unsafe { (*dev).evbit.as_mut_ptr() as *const u64 }) as i32
+    };
+    if __v11 != 0 && (unsafe { test_bit!(0x01i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        v = vals;
+        while v != vals.wrapping_offset(count as isize) {
+            if (unsafe { (*v).r#type as i32 }) == EV_KEY
+                && (unsafe { (*v).value }) != 2 {
+                if (unsafe { (*v).value }) != 0 {
+                    input_start_autorepeat(dev, unsafe { (*v).code as i32 });
+                } else {
+                    input_stop_autorepeat(dev);
+                }
+            }
+            v = v.wrapping_offset(1 as isize);
+        }
+    }
 }
 
 fn input_handle_abs_event(dev: *mut input_dev, code: u32, pval: &mut i32) -> i32 {
-let mt: *mut input_mt = unsafe { (*dev).mt };
-let mut is_new_slot: bool = false;
-let mut is_mt_event: bool = false;
-let mut pold: *mut i32 = unsafe { core::mem::zeroed() };
-if code == 47 {
-// "Stage" the event; we'll flush it later, when we
-// get actual touch data.
-if !mt.is_null() && (unsafe { *(pval as *mut i32) }) >= 0 && (unsafe { *(pval as *mut i32) }) < unsafe { (*mt).num_slots } {
-unsafe {
-(*mt).slot = *(pval as *mut i32);
-}
-}
-return 0;
-}
-is_mt_event = input_is_mt_value(code as i32);
-if !is_mt_event {
-pold = unsafe { core::ptr::addr_of_mut!((*unsafe { (*dev).absinfo }.wrapping_offset(code as isize)).value) };
-} else {
-if !mt.is_null() {
-pold = unsafe { (*(core::ptr::addr_of_mut!((*mt).slots) as *mut input_mt_slot).wrapping_offset((*mt).slot as isize)).abs.as_mut_ptr() as *mut i32 }.wrapping_offset(code.wrapping_sub(48) as isize);
-is_new_slot = (unsafe { (*mt).slot }) != unsafe { (*unsafe { (*dev).absinfo }.wrapping_offset(47 as isize)).value };
-} else {
-// Bypass filtering for multi-touch events when
-// not employing slots.
-pold = core::ptr::null_mut::<i32>();
-}
-}
-if !pold.is_null() {
-unsafe {
-*(pval as *mut i32) = input_defuzz_abs_event(*(pval as *mut i32), *pold, (*unsafe { (*dev).absinfo }.wrapping_offset(code as isize)).fuzz);
-}
-if (unsafe { *pold }) == unsafe { *(pval as *mut i32) } {
-return 0;
-}
-unsafe {
-*pold = *(pval as *mut i32);
-}
-}
-// Flush pending "slot" event
-if is_new_slot {
-unsafe {
-(*unsafe { (*dev).absinfo }.wrapping_offset(47 as isize)).value = (*mt).slot;
-}
-return 1 | 4;
-}
-1
-}
-
-fn input_get_disposition(dev: *mut input_dev, r#type: u32, code: u32, pval: &mut i32) -> i32 {
-let mut disposition: i32 = 0;
-let mut value: i32 = unsafe { *(pval as *mut i32) };
-// filter-out events from inhibited devices
-if unsafe { (*dev).inhibited } {
-return 0;
-}
-'__slate_break_1: {
-match r#type {
-0 => {
-match code {
-1 => {
-disposition = 1 | 2;
-}
-0 => {
-disposition = 1 | 8;
-}
-2 => {
-disposition = 1;
-}
-_ => {
-}
-}
-}
-1 => {
-if is_event_supported(code, unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 }, 767u32) != 0 {
-// auto-repeat bypasses state updates
-if value == 2 {
-disposition = 1;
-break '__slate_break_1;
-}
-if ((test_bit__2!(code, unsafe { (*dev).key.as_mut_ptr() as *mut u64 }) != 0) as i32) != ((value != 0) as i32) {
-__change_bit!(code, unsafe { (*dev).key.as_mut_ptr() as *mut u64 });
-disposition = 1;
-}
-}
-}
-5 => {
-let __v3: bool = is_event_supported(code, unsafe { (*dev).swbit.as_mut_ptr() as *mut u64 }, 17u32) != 0 && ((test_bit__2!(code, unsafe { (*dev).sw.as_mut_ptr() as *mut u64 }) != 0) as i32) != ((value != 0) as i32);
-if __v3 {
-__change_bit!(code, unsafe { (*dev).sw.as_mut_ptr() as *mut u64 });
-disposition = 1;
-}
-}
-3 => {
-if is_event_supported(code, unsafe { (*dev).absbit.as_mut_ptr() as *mut u64 }, 63u32) != 0 {
-disposition = input_handle_abs_event(dev, code, unsafe { &mut (*core::ptr::addr_of_mut!(value)) });
-}
-}
-2 => {
-if is_event_supported(code, unsafe { (*dev).relbit.as_mut_ptr() as *mut u64 }, 15u32) != 0 && value != 0 {
-disposition = 1;
-}
-}
-4 => {
-if is_event_supported(code, unsafe { (*dev).mscbit.as_mut_ptr() as *mut u64 }, 7u32) != 0 {
-disposition = 1 | 2;
-}
-}
-17 => {
-let __v5: bool = is_event_supported(code, unsafe { (*dev).ledbit.as_mut_ptr() as *mut u64 }, 15u32) != 0 && ((test_bit__2!(code, unsafe { (*dev).led.as_mut_ptr() as *mut u64 }) != 0) as i32) != ((value != 0) as i32);
-if __v5 {
-__change_bit!(code, unsafe { (*dev).led.as_mut_ptr() as *mut u64 });
-disposition = 1 | 2;
-}
-}
-18 => {
-if is_event_supported(code, unsafe { (*dev).sndbit.as_mut_ptr() as *mut u64 }, 7u32) != 0 {
-if ((test_bit__2!(code, unsafe { (*dev).snd.as_mut_ptr() as *mut u64 }) != 0) as i32) != ((value != 0) as i32) {
-__change_bit!(code, unsafe { (*dev).snd.as_mut_ptr() as *mut u64 });
-}
-disposition = 1 | 2;
-}
-}
-20 => {
-if code <= 1 && value >= 0 && (unsafe { *((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(code as isize) }) != value {
-unsafe {
-*((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(code as isize) = value;
-}
-disposition = 1 | 2;
-}
-}
-21 => {
-if value >= 0 {
-disposition = 1 | 2;
-}
-}
-22 => {
-disposition = 1 | 2;
-}
-_ => {
-}
-}
-}
-unsafe {
-*(pval as *mut i32) = value;
-}
-disposition
+    let mt: *mut input_mt = unsafe { (*dev).mt };
+    let mut is_new_slot: bool = false;
+    let mut is_mt_event: bool = false;
+    let mut pold: *mut i32 = core::ptr::null_mut();
+    if code == (ABS_MT_SLOT as u32) {
+        // "Stage" the event; we'll flush it later, when we
+        // get actual touch data.
+        if !::slate_support::opaque_is_null(mt) && *pval >= 0
+            && *pval < unsafe { (*mt).num_slots } {
+            unsafe {
+                (*mt).slot = *pval;
+            }
+        }
+        return INPUT_IGNORE_EVENT;
+    }
+    is_mt_event = input_is_mt_value(code as i32);
+    if !is_mt_event {
+        pold = unsafe {
+            core::ptr::addr_of_mut!((*(*dev).absinfo
+                .wrapping_offset(code as isize)).value)
+        };
+    } else {
+        if !::slate_support::opaque_is_null(mt) {
+            pold = unsafe {
+                (*(core::ptr::addr_of_mut!((*mt).slots) as *mut input_mt_slot)
+                        .wrapping_offset((*mt).slot as isize)).abs
+                    .as_mut_ptr()
+                    .wrapping_offset(code.wrapping_sub(ABS_MT_FIRST as u32) as isize)
+            };
+            is_new_slot = unsafe {
+                (*mt).slot
+                    != (*(*dev).absinfo.wrapping_offset(ABS_MT_SLOT as isize)).value
+            };
+        } else {
+            // Bypass filtering for multi-touch events when
+            // not employing slots.
+            pold = core::ptr::null_mut::<i32>();
+        }
+    }
+    if !::slate_support::opaque_is_null(pold) {
+        *pval = unsafe {
+            input_defuzz_abs_event(
+                *pval,
+                *pold,
+                (*(*dev).absinfo.wrapping_offset(code as isize)).fuzz,
+            )
+        };
+        if (unsafe { *pold }) == *pval {
+            return INPUT_IGNORE_EVENT;
+        }
+        unsafe {
+            *pold = *pval;
+        }
+    }
+    // Flush pending "slot" event
+    if is_new_slot {
+        unsafe {
+            (*(*dev).absinfo.wrapping_offset(ABS_MT_SLOT as isize)).value = (*mt).slot;
+        }
+        return INPUT_PASS_TO_HANDLERS | INPUT_SLOT;
+    }
+    INPUT_PASS_TO_HANDLERS
 }
 
-fn input_event_dispose(dev: *mut input_dev, disposition: i32, r#type: u32, code: u32, value: i32) {
-if disposition & 2 != 0 && (unsafe { (*dev).event }) != None && unsafe { (*dev).ready } {
-unsafe { unsafe { (*dev).event }.unwrap()(dev, r#type, code, value) };
+fn input_get_disposition(
+    dev: *mut input_dev,
+    r#type: u32,
+    code: u32,
+    pval: &mut i32,
+) -> i32 {
+    let mut disposition: i32 = INPUT_IGNORE_EVENT;
+    let mut value: i32 = *pval;
+    // filter-out events from inhibited devices
+    if unsafe { (*dev).inhibited } {
+        return INPUT_IGNORE_EVENT;
+    }
+    match r#type {
+        0x00 => {
+            match code {
+                1 => {
+                    disposition = INPUT_PASS_TO_ALL;
+                }
+                0 => {
+                    disposition = INPUT_PASS_TO_HANDLERS | INPUT_FLUSH;
+                }
+                2 => {
+                    disposition = INPUT_PASS_TO_HANDLERS;
+                }
+                _ => {}
+            }
+        }
+        0x01 => {
+            if is_event_supported(
+                code,
+                unsafe { (*dev).keybit.as_mut_ptr() },
+                KEY_MAX as u32,
+            ) != 0 {
+                // auto-repeat bypasses state updates
+                if value == 2 {
+                    disposition = INPUT_PASS_TO_HANDLERS;
+                } else {
+                    let __v2: i32 = if (unsafe {
+                        __slate_intrinsic_1c5364fcd9da51fe(code)
+                            && __slate_intrinsic_1cfe0293d0a2af8d(
+                                ((*dev).key.as_mut_ptr() as u64) != 0,
+                            )
+                    }) && (unsafe { (*dev).key.as_mut_ptr() as u64 }) != 0
+                        && unsafe {
+                            __slate_intrinsic_f217c4720f04f6db(
+                                *((*dev).key.as_mut_ptr() as *const u64),
+                            )
+                        } {
+                        const_test_bit(
+                            code as u64,
+                            unsafe { (*dev).key.as_mut_ptr() as *const u64 },
+                        ) as i32
+                    } else {
+                        _test_bit(
+                            code as u64,
+                            unsafe { (*dev).key.as_mut_ptr() as *const u64 },
+                        ) as i32
+                    };
+                    if ((__v2 != 0) as i32) != ((value != 0) as i32) {
+                        unsafe {
+                            __change_bit!(code, (*dev).key.as_mut_ptr());
+                        }
+                        disposition = INPUT_PASS_TO_HANDLERS;
+                    }
+                }
+            }
+        }
+        0x05 => {
+            let __v3: bool = if is_event_supported(
+                code,
+                unsafe { (*dev).swbit.as_mut_ptr() },
+                SW_MAX as u32,
+            ) != 0 {
+                let __v4: i32 = if (unsafe {
+                    __slate_intrinsic_1c5364fcd9da51fe(code)
+                        && __slate_intrinsic_1cfe0293d0a2af8d(
+                            ((*dev).sw.as_mut_ptr() as u64) != 0,
+                        )
+                }) && (unsafe { (*dev).sw.as_mut_ptr() as u64 }) != 0
+                    && unsafe {
+                        __slate_intrinsic_f217c4720f04f6db(
+                            *((*dev).sw.as_mut_ptr() as *const u64),
+                        )
+                    } {
+                    const_test_bit(
+                        code as u64,
+                        unsafe { (*dev).sw.as_mut_ptr() as *const u64 },
+                    ) as i32
+                } else {
+                    _test_bit(
+                        code as u64,
+                        unsafe { (*dev).sw.as_mut_ptr() as *const u64 },
+                    ) as i32
+                };
+                ((__v4 != 0) as i32) != ((value != 0) as i32)
+            } else {
+                false
+            };
+            if __v3 {
+                unsafe {
+                    __change_bit!(code, (*dev).sw.as_mut_ptr());
+                }
+                disposition = INPUT_PASS_TO_HANDLERS;
+            }
+        }
+        0x03 => {
+            if is_event_supported(
+                code,
+                unsafe { (*dev).absbit.as_mut_ptr() },
+                ABS_MAX as u32,
+            ) != 0 {
+                disposition = input_handle_abs_event(dev, code, &mut value);
+            }
+        }
+        0x02 => {
+            if is_event_supported(
+                code,
+                unsafe { (*dev).relbit.as_mut_ptr() },
+                REL_MAX as u32,
+            ) != 0 && value != 0 {
+                disposition = INPUT_PASS_TO_HANDLERS;
+            }
+        }
+        0x04 => {
+            if is_event_supported(
+                code,
+                unsafe { (*dev).mscbit.as_mut_ptr() },
+                MSC_MAX as u32,
+            ) != 0 {
+                disposition = INPUT_PASS_TO_ALL;
+            }
+        }
+        0x11 => {
+            let __v5: bool = if is_event_supported(
+                code,
+                unsafe { (*dev).ledbit.as_mut_ptr() },
+                LED_MAX as u32,
+            ) != 0 {
+                let __v6: i32 = if (unsafe {
+                    __slate_intrinsic_1c5364fcd9da51fe(code)
+                        && __slate_intrinsic_1cfe0293d0a2af8d(
+                            ((*dev).led.as_mut_ptr() as u64) != 0,
+                        )
+                }) && (unsafe { (*dev).led.as_mut_ptr() as u64 }) != 0
+                    && unsafe {
+                        __slate_intrinsic_f217c4720f04f6db(
+                            *((*dev).led.as_mut_ptr() as *const u64),
+                        )
+                    } {
+                    const_test_bit(
+                        code as u64,
+                        unsafe { (*dev).led.as_mut_ptr() as *const u64 },
+                    ) as i32
+                } else {
+                    _test_bit(
+                        code as u64,
+                        unsafe { (*dev).led.as_mut_ptr() as *const u64 },
+                    ) as i32
+                };
+                ((__v6 != 0) as i32) != ((value != 0) as i32)
+            } else {
+                false
+            };
+            if __v5 {
+                unsafe {
+                    __change_bit!(code, (*dev).led.as_mut_ptr());
+                }
+                disposition = INPUT_PASS_TO_ALL;
+            }
+        }
+        0x12 => {
+            if is_event_supported(
+                code,
+                unsafe { (*dev).sndbit.as_mut_ptr() },
+                SND_MAX as u32,
+            ) != 0 {
+                let __v7: i32 = if (unsafe {
+                    __slate_intrinsic_1c5364fcd9da51fe(code)
+                        && __slate_intrinsic_1cfe0293d0a2af8d(
+                            ((*dev).snd.as_mut_ptr() as u64) != 0,
+                        )
+                }) && (unsafe { (*dev).snd.as_mut_ptr() as u64 }) != 0
+                    && unsafe {
+                        __slate_intrinsic_f217c4720f04f6db(
+                            *((*dev).snd.as_mut_ptr() as *const u64),
+                        )
+                    } {
+                    const_test_bit(
+                        code as u64,
+                        unsafe { (*dev).snd.as_mut_ptr() as *const u64 },
+                    ) as i32
+                } else {
+                    _test_bit(
+                        code as u64,
+                        unsafe { (*dev).snd.as_mut_ptr() as *const u64 },
+                    ) as i32
+                };
+                if ((__v7 != 0) as i32) != ((value != 0) as i32) {
+                    unsafe {
+                        __change_bit!(code, (*dev).snd.as_mut_ptr());
+                    }
+                }
+                disposition = INPUT_PASS_TO_ALL;
+            }
+        }
+        0x14 => {
+            if code <= (REP_MAX as u32) && value >= 0
+                && (unsafe { *(*dev).rep.as_mut_ptr().wrapping_offset(code as isize) })
+                    != value {
+                unsafe {
+                    *(*dev).rep.as_mut_ptr().wrapping_offset(code as isize) = value;
+                }
+                disposition = INPUT_PASS_TO_ALL;
+            }
+        }
+        0x15 => {
+            if value >= 0 {
+                disposition = INPUT_PASS_TO_ALL;
+            }
+        }
+        0x16 => {
+            disposition = INPUT_PASS_TO_ALL;
+        }
+        _ => {}
+    }
+    *pval = value;
+    disposition
 }
-if disposition & 1 != 0 {
-let mut v: *mut input_value = unsafe { core::mem::zeroed() };
-if disposition & 4 != 0 {
-let __v1: u32 = unsafe { (*dev).num_vals };
-unsafe {
-(*dev).num_vals = __v1.wrapping_add(1);
-}
-v = unsafe { (*dev).vals }.wrapping_offset(__v1 as isize);
-unsafe {
-(*v).r#type = 3;
-}
-unsafe {
-(*v).code = 47;
-}
-unsafe {
-(*v).value = (*(*dev).mt).slot;
-}
-}
-let __v4: u32 = unsafe { (*dev).num_vals };
-unsafe {
-(*dev).num_vals = __v4.wrapping_add(1);
-}
-v = unsafe { (*dev).vals }.wrapping_offset(__v4 as isize);
-unsafe {
-(*v).r#type = r#type as u16;
-}
-unsafe {
-(*v).code = code as u16;
-}
-unsafe {
-(*v).value = value;
-}
-}
-if disposition & 8 != 0 {
-if (unsafe { (*dev).num_vals }) >= 2 {
-input_pass_values(dev, unsafe { (*dev).vals }, unsafe { (*dev).num_vals });
-}
-unsafe {
-(*dev).num_vals = 0;
-}
-// Reset the timestamp on flush so we won't end up
-// with a stale one. Note we only need to reset the
-// monolithic one as we use its presence when deciding
-// whether to generate a synthetic timestamp.
-unsafe {
-*((*dev).timestamp.as_mut_ptr() as *mut i64).wrapping_offset(1 as isize) = ktime_set(0i64, 0u64);
-}
-} else {
-if (unsafe { (*dev).num_vals }) >= unsafe { (*dev).max_vals }.wrapping_sub(2) {
-let __v7: u32 = unsafe { (*dev).num_vals };
-unsafe {
-(*dev).num_vals = __v7.wrapping_add(1);
-}
-unsafe {
-*unsafe { (*dev).vals }.wrapping_offset(__v7 as isize) = input_value_sync;
-}
-input_pass_values(dev, unsafe { (*dev).vals }, unsafe { (*dev).num_vals });
-unsafe {
-(*dev).num_vals = 0;
-}
-}
-}
+
+fn input_event_dispose(
+    dev: *mut input_dev,
+    disposition: i32,
+    r#type: u32,
+    code: u32,
+    value: i32,
+) {
+    if disposition & INPUT_PASS_TO_DEVICE != 0 && (unsafe { (*dev).event }) != None
+        && unsafe { (*dev).ready } {
+        unsafe { (*dev).event.unwrap()(dev, r#type, code, value) };
+    }
+    if disposition & INPUT_PASS_TO_HANDLERS != 0 {
+        let mut v: *mut input_value = core::ptr::null_mut();
+        if disposition & INPUT_SLOT != 0 {
+            let __v0: *mut input_value = unsafe { (*dev).vals };
+            let __v1: u32 = unsafe { (*dev).num_vals };
+            unsafe {
+                (*dev).num_vals = __v1.wrapping_add(1);
+            }
+            v = __v0.wrapping_offset(__v1 as isize);
+            unsafe {
+                (*v).r#type = EV_ABS as u16;
+                (*v).code = ABS_MT_SLOT as u16;
+                (*v).value = (*(*dev).mt).slot;
+            }
+        }
+        let __v2: *mut input_value = unsafe { (*dev).vals };
+        let __v3: u32 = unsafe { (*dev).num_vals };
+        unsafe {
+            (*dev).num_vals = __v3.wrapping_add(1);
+        }
+        v = __v2.wrapping_offset(__v3 as isize);
+        unsafe {
+            (*v).r#type = r#type as u16;
+            (*v).code = code as u16;
+            (*v).value = value;
+        }
+    }
+    if disposition & INPUT_FLUSH != 0 {
+        if (unsafe { (*dev).num_vals }) >= 2 {
+            unsafe { input_pass_values(dev, (*dev).vals, (*dev).num_vals) };
+        }
+        unsafe {
+            (*dev).num_vals = 0;
+        }
+        // Reset the timestamp on flush so we won't end up
+        // with a stale one. Note we only need to reset the
+        // monolithic one as we use its presence when deciding
+        // whether to generate a synthetic timestamp.
+        unsafe {
+            *(*dev).timestamp
+                .as_mut_ptr()
+                .wrapping_offset((INPUT_CLK_MONO as i32) as isize) = ktime_set(
+                0i64, 0u64,
+            );
+        }
+    } else {
+        if unsafe { (*dev).num_vals >= (*dev).max_vals.wrapping_sub(2) } {
+            let __v4: input_value = unsafe { input_value_sync };
+            let __v5: *mut input_value = unsafe { (*dev).vals };
+            let __v6: u32 = unsafe { (*dev).num_vals };
+            unsafe {
+                (*dev).num_vals = __v6.wrapping_add(1);
+                *__v5.wrapping_offset(__v6 as isize) = __v4;
+            }
+            unsafe { input_pass_values(dev, (*dev).vals, (*dev).num_vals) };
+            unsafe {
+                (*dev).num_vals = 0;
+            }
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn input_handle_event(dev: *mut input_dev, r#type: u32, code: u32, mut value: i32) {
-let mut disposition: i32 = 0;
-lockdep_assert_held!(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-disposition = input_get_disposition(dev, r#type, code, unsafe { &mut (*core::ptr::addr_of_mut!(value)) });
-if disposition != 0 {
-if r#type != 0 {
-unsafe { add_input_randomness(r#type, code, value as u32) };
-}
-input_event_dispose(dev, disposition, r#type, code, value);
-}
+extern "C" fn input_handle_event(
+    dev: *mut input_dev,
+    r#type: u32,
+    code: u32,
+    mut value: i32,
+) {
+    let mut disposition: i32 = 0;
+    unsafe {
+        lockdep_assert_held!(core::ptr::addr_of_mut!((*dev).event_lock));
+    }
+    disposition = input_get_disposition(dev, r#type, code, &mut value);
+    if disposition != INPUT_IGNORE_EVENT {
+        if r#type != (EV_SYN as u32) {
+            unsafe { add_input_randomness(r#type, code, value as u32) };
+        }
+        input_event_dispose(dev, disposition, r#type, code, value);
+    }
 }
 
 /// input_event() - report new input event
@@ -12677,20 +13391,36 @@ input_event_dispose(dev, disposition, r#type, code, value);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_event")]
 extern "C" fn input_event(dev: *mut input_dev, r#type: u32, code: u32, value: i32) {
-if is_event_supported(r#type, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }, 31u32) != 0 {
-let mut __UNIQUE_ID_guard_470: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_470) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_0 as *mut _));
-let mut __UNIQUE_ID_unlock_471: *mut __SlateRecord_spinlock_h_642 = ((unsafe { core::ptr::addr_of_mut!((*dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_642;
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_471) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _));
-input_handle_event(dev, r#type, code, value);
-}
+    if is_event_supported(r#type, unsafe { (*dev).evbit.as_mut_ptr() }, EV_MAX as u32)
+        != 0 {
+        let mut __UNIQUE_ID_guard_470: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_470)
+            as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_471: *mut __SlateRecord_spinlock_h_642 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+                as *mut __SlateRecord_spinlock_h_642
+        };
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_471)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        input_handle_event(dev, r#type, code, value);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_event_472: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, u32, u32, i32)>, *mut ()>(Some(input_event)) };
+static mut __UNIQUE_ID_addressable_input_event_472: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, u32, u32, i32)>, *mut ()>(
+        Some(input_event),
+    )
+};
 
 // input_inject_event() - send input event from input handler
 // @handle: input handle to send event through
@@ -12703,7 +13433,11 @@ static mut __UNIQUE_ID_addressable_input_event_472: *mut () = unsafe { core::mem
 // the device.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_inject_event_478: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle, u32, u32, i32)>, *mut ()>(Some(input_inject_event)) };
+static mut __UNIQUE_ID_addressable_input_inject_event_478: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle, u32, u32, i32)>, *mut ()>(
+        Some(input_inject_event),
+    )
+};
 
 /// input_alloc_absinfo - allocates array of input_absinfo structs
 /// @dev: the input device emitting absolute events
@@ -12713,77 +13447,123 @@ static mut __UNIQUE_ID_addressable_input_inject_event_478: *mut () = unsafe { co
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_alloc_absinfo")]
 extern "C" fn input_alloc_absinfo(dev: *mut input_dev) {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-if !unsafe { (*dev).absinfo }.is_null() {
-return;
-}
-let mut __v0: *mut input_absinfo;
-let __obj_size: u64 = size_mul(core::mem::size_of::<input_absinfo>() as u64, 64u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut input_absinfo;
-unsafe {
-(*dev).absinfo = __v0;
-}
-if unsafe { (*dev).absinfo }.is_null() {
-while false {
-}
-let __v7: *mut device = unsafe { (*dev).dev.parent };
-unsafe { _dev_err((if !__v7.is_null() { __v7 } else { core::ptr::addr_of_mut!((*dev).dev) }) as *const device, c"%s: unable to allocate memory\n".as_ptr() as *const u8, c"input_alloc_absinfo".as_ptr() as *mut u8) };
-// We will handle this allocation failure in
-// input_register_device() when we refuse to register input
-// device with ABS bits but without absinfo.
-}
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    if !::slate_support::opaque_is_null(unsafe { (*dev).absinfo }) {
+        return;
+    }
+    let mut __v0: *mut input_absinfo;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<input_absinfo>() as u64,
+        ABS_CNT!() as u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut input_absinfo;
+    unsafe {
+        (*dev).absinfo = __v0;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*dev).absinfo }) {
+        dev_err!(
+            {
+                let __v5: *mut device = unsafe { (*dev).dev.parent };
+                if !::slate_support::opaque_is_null(__v5) {
+                    __v5
+                } else {
+                    unsafe { core::ptr::addr_of_mut!((*dev).dev) }
+                }
+            },
+            c"%s: unable to allocate memory\n".as_ptr() as *mut u8,
+            c"input_alloc_absinfo".as_ptr() as *mut u8
+        );
+        // We will handle this allocation failure in
+        // input_register_device() when we refuse to register input
+        // device with ABS bits but without absinfo.
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_alloc_absinfo_479: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev)>, *mut ()>(Some(input_alloc_absinfo)) };
+static mut __UNIQUE_ID_addressable_input_alloc_absinfo_479: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev)>, *mut ()>(
+        Some(input_alloc_absinfo),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_set_abs_params")]
-extern "C" fn input_set_abs_params(dev: *mut input_dev, axis: u32, min: i32, max: i32, fuzz: i32, flat: i32) {
-__set_bit!(3i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 });
-__set_bit__2!(axis, unsafe { (*dev).absbit.as_mut_ptr() as *mut u64 });
-input_alloc_absinfo(dev);
-if unsafe { (*dev).absinfo }.is_null() {
-return;
-}
-let absinfo: *mut input_absinfo = unsafe { (*dev).absinfo }.wrapping_offset(axis as isize);
-unsafe {
-(*absinfo).minimum = min;
-}
-unsafe {
-(*absinfo).maximum = max;
-}
-unsafe {
-(*absinfo).fuzz = fuzz;
-}
-unsafe {
-(*absinfo).flat = flat;
-}
+extern "C" fn input_set_abs_params(
+    dev: *mut input_dev,
+    axis: u32,
+    min: i32,
+    max: i32,
+    fuzz: i32,
+    flat: i32,
+) {
+    let mut absinfo: *mut input_absinfo = core::ptr::null_mut();
+    unsafe {
+        __set_bit!(0x03i32, (*dev).evbit.as_mut_ptr());
+        __set_bit__2!(axis, (*dev).absbit.as_mut_ptr());
+    }
+    input_alloc_absinfo(dev);
+    if ::slate_support::opaque_is_null(unsafe { (*dev).absinfo }) {
+        return;
+    }
+    absinfo = unsafe { (*dev).absinfo.wrapping_offset(axis as isize) };
+    unsafe {
+        (*absinfo).minimum = min;
+        (*absinfo).maximum = max;
+        (*absinfo).fuzz = fuzz;
+        (*absinfo).flat = flat;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_set_abs_params_480: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, u32, i32, i32, i32, i32)>, *mut ()>(Some(input_set_abs_params)) };
+static mut __UNIQUE_ID_addressable_input_set_abs_params_480: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, u32, i32, i32, i32, i32)>, *mut ()>(
+        Some(input_set_abs_params),
+    )
+};
 
 /// input_copy_abs - Copy absinfo from one input_dev to another
 /// @dst: Destination input device to copy the abs settings to
@@ -12798,56 +13578,76 @@ static mut __UNIQUE_ID_addressable_input_set_abs_params_480: *mut () = unsafe { 
 /// the touchscreen.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_copy_abs")]
-extern "C" fn input_copy_abs(dst: *mut input_dev, dst_axis: u32, src: *const input_dev, src_axis: u32) {
-// src must have EV_ABS and src_axis set
-let mut __v0: i64;
-let mut __ret_warn_on: i32 = 0;
-let __v1: bool = test_bit__5!(3i32, unsafe { (*src).evbit.as_ptr() as *const u64 }) != 0 && test_bit__10!(src_axis, unsafe { (*src).absbit.as_ptr() as *const u64 }) != 0;
-__ret_warn_on = !__v1 as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("481: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 481b - ., 3; .popsection\n# {0}", const 481 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_input_copy_abs_4, sym __slate_asm_string_input_copy_abs_5, const 493 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("482: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 482b - ., 4; .popsection\n# {0}", const 482 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return;
-}
-// input_alloc_absinfo() may have failed for the source. Our caller is
-// expected to catch this when registering the input devices, which may
-// happen after the input_copy_abs() call.
-if unsafe { (*src).absinfo }.is_null() {
-return;
-}
-input_set_capability(dst, 3u32, dst_axis);
-if unsafe { (*dst).absinfo }.is_null() {
-return;
-}
-unsafe {
-*unsafe { (*dst).absinfo }.wrapping_offset(dst_axis as isize) = *unsafe { (*src).absinfo }.wrapping_offset(src_axis as isize);
-}
+extern "C" fn input_copy_abs(
+    dst: *mut input_dev,
+    dst_axis: u32,
+    src: *const input_dev,
+    src_axis: u32,
+) {
+    // src must have EV_ABS and src_axis set
+    let mut __v0: i64;
+    let __v1: i32 = if true
+        && unsafe {
+            __slate_intrinsic_1cfe0293d0a2af8d(((*src).evbit.as_ptr() as u64) != 0)
+        } && (unsafe { (*src).evbit.as_ptr() as u64 }) != 0
+        && unsafe { __slate_intrinsic_f217c4720f04f6db(*(*src).evbit.as_ptr()) } {
+        const_test_bit(0x03u64, unsafe { (*src).evbit.as_ptr() }) as i32
+    } else {
+        _test_bit(0x03u64, unsafe { (*src).evbit.as_ptr() }) as i32
+    };
+    let __ret_warn_on: i32 = !(__v1 != 0
+        && (unsafe { test_bit__10!(src_axis, (*src).absbit.as_ptr()) }) != 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "481: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 481b - ., 3; .popsection\n# {0}",
+                const 481i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_input_copy_abs_3,
+                sym __slate_asm_string_input_copy_abs_4,
+                const 493i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "482: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 482b - ., 4; .popsection\n# {0}",
+                const 482i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return;
+    }
+    // input_alloc_absinfo() may have failed for the source. Our caller is
+    // expected to catch this when registering the input devices, which may
+    // happen after the input_copy_abs() call.
+    if ::slate_support::opaque_is_null(unsafe { (*src).absinfo }) {
+        return;
+    }
+    input_set_capability(dst, EV_ABS as u32, dst_axis);
+    if ::slate_support::opaque_is_null(unsafe { (*dst).absinfo }) {
+        return;
+    }
+    unsafe {
+        *(*dst).absinfo.wrapping_offset(dst_axis as isize) = *(*src).absinfo
+            .wrapping_offset(src_axis as isize);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_copy_abs_483: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, u32, *const input_dev, u32)>, *mut ()>(Some(input_copy_abs)) };
+static mut __UNIQUE_ID_addressable_input_copy_abs_483: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, u32, *const input_dev, u32)>, *mut ()>(
+        Some(input_copy_abs),
+    )
+};
 
 // input_grab_device - grabs device for exclusive use
 // @handle: input handle that wants to own the device
@@ -12857,79 +13657,72 @@ static mut __UNIQUE_ID_addressable_input_copy_abs_483: *mut () = unsafe { core::
 // by other input handles are ignored while device is grabbed.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_grab_device_490: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle) -> i32>, *mut ()>(Some(input_grab_device)) };
+static mut __UNIQUE_ID_addressable_input_grab_device_490: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle) -> i32>, *mut ()>(
+        Some(input_grab_device),
+    )
+};
 
 fn __input_release_device(mut handle: *mut input_handle) {
-let dev: *mut input_dev = unsafe { (*handle).dev };
-let grabber: *mut input_handle = rcu_dereference_protected__6!(unsafe { (*dev).grab }, unsafe { lockdep_is_held(core::ptr::addr_of_mut!((*dev).mutex) as *const ()) });
-if grabber == handle {
-let _r_a_p__v: u64 = 0;
-if true && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word__13!() || ((const { core::mem::size_of::<*mut input_handle>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_491() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__12!((*dev).grab, _r_a_p__v as *mut input_handle);
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word__13!() {
-unsafe { __compiletime_assert_492() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word__13!() || ((const { core::mem::size_of::<*mut input_handle>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_493() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__12!(*unsafe { core::ptr::addr_of_mut!((*dev).grab) }, RCU_INITIALIZER!(_r_a_p__v as *mut input_handle));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-// Make sure input_pass_values() notices that grab is gone
-unsafe { synchronize_rcu() };
-handle = list_first_entry__13!(unsafe { core::ptr::addr_of_mut!((*dev).h_list) });
-while list_entry_is_head!(handle, unsafe { core::ptr::addr_of_mut!((*dev).h_list) }, d_node) == 0 {
-if (unsafe { (*handle).open }) != 0 && (unsafe { (*(*handle).handler).start }) != None {
-unsafe { unsafe { (*(*handle).handler).start }.unwrap()(handle) };
-}
-handle = list_next_entry__12!(handle, d_node);
-}
-}
+    let dev: *mut input_dev = unsafe { (*handle).dev };
+    let mut grabber: *mut input_handle = core::ptr::null_mut();
+    let mut __v0: *mut input_handle;
+    RCU_LOCKDEP_WARN!(
+        !((unsafe {
+            lockdep_is_held(core::ptr::addr_of_mut!((*dev).mutex) as *const ())
+        }) != 0)
+    );
+    __v0 = unsafe { (*dev).grab };
+    grabber = __v0;
+    if grabber == handle {
+        let _r_a_p__v: u64 = 0;
+        if true && _r_a_p__v == 0 {
+            if !(__native_word__11!()
+                || ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_491() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__11!((*dev).grab, _r_a_p__v as *mut input_handle);
+            }
+        } else {
+            kcsan_release!();
+            if !__native_word__11!() {
+                unsafe { __compiletime_assert_492() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                core::arch::asm!("", options(nostack, att_syntax));
+            }
+            if !(__native_word__11!()
+                || ((const { core::mem::size_of::<*mut input_handle>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_493() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__11!(
+                    *core::ptr::addr_of_mut!((*dev).grab),
+                    RCU_INITIALIZER!(_r_a_p__v as *mut input_handle)
+                );
+            }
+        }
+        // Make sure input_pass_values() notices that grab is gone
+        unsafe { synchronize_rcu() };
+        handle = unsafe {
+            list_first_entry__14!(core::ptr::addr_of_mut!((*dev).h_list))
+        };
+        while (unsafe {
+            list_entry_is_head!(handle, core::ptr::addr_of_mut!((*dev).h_list), d_node)
+        }) == 0 {
+            if (unsafe { (*handle).open }) != 0
+                && (unsafe { (*(*handle).handler).start }) != None {
+                unsafe { (*(*handle).handler).start.unwrap()(handle) };
+            }
+            handle = list_next_entry__13!(handle, d_node);
+        }
+    }
 }
 
 /// input_release_device - release previously grabbed device
@@ -12942,19 +13735,33 @@ handle = list_next_entry__12!(handle, d_node);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_release_device")]
 extern "C" fn input_release_device(handle: *mut input_handle) {
-let dev: *mut input_dev = unsafe { (*handle).dev };
-let mut __UNIQUE_ID_guard_494: __SlateRecord_mutex_h_253 = class_mutex_constructor(unsafe { core::ptr::addr_of_mut!((*dev).mutex) });
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_494) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _));
-let mut __UNIQUE_ID_unlock_495: *mut __SlateRecord_mutex_h_253 = ((unsafe { core::ptr::addr_of_mut!((*dev).mutex) }) as u64) as *mut __SlateRecord_mutex_h_253;
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_495) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _));
-__input_release_device(handle);
+    let dev: *mut input_dev = unsafe { (*handle).dev };
+    let mut __UNIQUE_ID_guard_494: __SlateRecord_mutex_h_253 = class_mutex_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+    );
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_494) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_495: *mut __SlateRecord_mutex_h_253 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+            as *mut __SlateRecord_mutex_h_253
+    };
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_495)
+        as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+    );
+    __input_release_device(handle);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_release_device_496: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle)>, *mut ()>(Some(input_release_device)) };
+static mut __UNIQUE_ID_addressable_input_release_device_496: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle)>, *mut ()>(
+        Some(input_release_device),
+    )
+};
 
 /// Iterate through the logical state of the input device (LEDs, sounds,
 /// auto-repeat) and explicitly push that state down to the hardware
@@ -12966,114 +13773,87 @@ static mut __UNIQUE_ID_addressable_input_release_device_496: *mut () = unsafe { 
 /// or uninhibited, as events might have been dropped by the core while the
 /// hardware was not marked as ready.
 fn input_dev_toggle(dev: *mut input_dev, activate: bool) {
-if (unsafe { (*dev).event }) == None || !unsafe { (*dev).ready } {
-return;
-}
-loop {
-let mut i: i32 = 0;
-let mut active: bool = false;
-if test_bit!(17i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-break;
-}
-loop {
-i = find_next_bit((unsafe { (*dev).ledbit.as_mut_ptr() as *mut u64 }) as *const u64, 16u64, i as u64) as i32;
-if i >= 16i32 {
-break;
-}
-active = test_bit__3!(i, unsafe { (*dev).led.as_mut_ptr() as *mut u64 }) != 0;
-if !(!active && !activate) {
-unsafe { unsafe { (*dev).event }.unwrap()(dev, 17u32, i as u32, if activate { active as i32 } else { 0i32 }) };
-}
-i = i.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-loop {
-let mut i: i32 = 0;
-let mut active: bool = false;
-if test_bit!(18i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-break;
-}
-loop {
-i = find_next_bit((unsafe { (*dev).sndbit.as_mut_ptr() as *mut u64 }) as *const u64, 8u64, i as u64) as i32;
-if i >= 8i32 {
-break;
-}
-active = test_bit__3!(i, unsafe { (*dev).snd.as_mut_ptr() as *mut u64 }) != 0;
-if !(!active && !activate) {
-unsafe { unsafe { (*dev).event }.unwrap()(dev, 18u32, i as u32, if activate { active as i32 } else { 0i32 }) };
-}
-i = i.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-let __v12: bool = activate && test_bit!(20i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0;
-if __v12 {
-unsafe { unsafe { (*dev).event }.unwrap()(dev, 20u32, 1u32, *((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize)) };
-unsafe { unsafe { (*dev).event }.unwrap()(dev, 20u32, 0u32, *((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(0 as isize)) };
-}
+    if (unsafe { (*dev).event }) == None || !unsafe { (*dev).ready } {
+        return;
+    }
+    INPUT_DO_TOGGLE!(dev, led, activate);
+    INPUT_DO_TOGGLE__2!(dev, snd, activate);
+    if activate && (unsafe { test_bit!(0x14i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        unsafe {
+            (*dev).event
+                .unwrap()(
+                dev,
+                EV_REP as u32,
+                REP_PERIOD as u32,
+                *(*dev).rep.as_mut_ptr().wrapping_offset(REP_PERIOD as isize),
+            )
+        };
+        unsafe {
+            (*dev).event
+                .unwrap()(
+                dev,
+                EV_REP as u32,
+                REP_DELAY as u32,
+                *(*dev).rep.as_mut_ptr().wrapping_offset(REP_DELAY as isize),
+            )
+        };
+    }
 }
 
 fn input_start_device(dev: *mut input_dev) -> i32 {
-let mut __UNIQUE_ID_unlock_498: core::mem::MaybeUninit<*mut __SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_498) as *mut *mut __SlateRecord_spinlock_h_620;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_spinlock_h_620;
-let mut error: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(error) as *mut i32;
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-lockdep_assert_held!(core::ptr::addr_of_mut!((*dev).mutex));
-let __v6: u32 = (*dev).users;
-(*dev).users = __v6.wrapping_add(1);
-if __v6 == 0 && !(*dev).inhibited {
-if (*dev).open != None {
-*__slate_slot_8 = unsafe { (*dev).open }.unwrap()(dev);
-if *__slate_slot_8 != 0 {
-let __v3: u32 = (*dev).users;
-(*dev).users = __v3.wrapping_sub(1);
-return *__slate_slot_8;
-}
-}
-core::ptr::write(__slate_slot_1, class_spinlock_irq_constructor(core::ptr::addr_of_mut!((*dev).event_lock)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut __SlateRecord_spinlock_h_620);
-__slate_cleanup_armed_0.set(true);
-if !class_spinlock_irq_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_1))).is_null() || !class_spinlock_irq_is_conditional {
-if true {
-(*dev).ready = true;
-input_dev_toggle(dev, true);
-}
-}
-__slate_cleanup_armed_0.set(false);
-__class_spinlock_irq_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_spinlock_irq_destructor(__slate_slot_1 as *mut _);
-if !unsafe { (*dev).poller }.is_null() {
-input_dev_poller_start((*dev).poller);
-}
-}
-return 0;
-}
+    let mut error: i32 = 0;
+    unsafe {
+        lockdep_assert_held!(core::ptr::addr_of_mut!((*dev).mutex));
+    }
+    let __v0: u32 = unsafe { (*dev).users };
+    unsafe {
+        (*dev).users = __v0.wrapping_add(1);
+    }
+    if __v0 == 0 && !unsafe { (*dev).inhibited } {
+        if (unsafe { (*dev).open }) != None {
+            error = unsafe { (*dev).open.unwrap()(dev) };
+            if error != 0 {
+                unsafe {
+                    (*dev).users = (*dev).users.wrapping_sub(1);
+                }
+                return error;
+            }
+        }
+        {
+            let mut scope: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+                unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+            );
+            let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(scope) as *mut _;
+            let __slate_cleanup_1 = ::slate_support::Guard(
+                &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _),
+            );
+            let mut __UNIQUE_ID_unlock_498: *mut __SlateRecord_spinlock_h_620 = unsafe {
+                ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+                    as *mut __SlateRecord_spinlock_h_620
+            };
+            let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_498)
+                as *mut _;
+            let __slate_cleanup_2 = ::slate_support::Guard(
+                &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _),
+            );
+            while !::slate_support::opaque_is_null(class_spinlock_irq_lock_ptr(&scope))
+                || !__is_cond_ptr__2!() {
+                if false {
+                    break;
+                } else {
+                    unsafe {
+                        (*dev).ready = true;
+                    }
+                    input_dev_toggle(dev, true);
+                }
+                break;
+            }
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*dev).poller }) {
+            unsafe { input_dev_poller_start((*dev).poller) };
+        }
+    }
+    0
 }
 
 // input_open_device - open input device
@@ -13083,11 +13863,19 @@ return 0;
 // want to start receive events from given input device.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_open_device_502: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle) -> i32>, *mut ()>(Some(input_open_device)) };
+static mut __UNIQUE_ID_addressable_input_open_device_502: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle) -> i32>, *mut ()>(
+        Some(input_open_device),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_flush_device_506: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle, *mut file) -> i32>, *mut ()>(Some(input_flush_device)) };
+static mut __UNIQUE_ID_addressable_input_flush_device_506: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle, *mut file) -> i32>, *mut ()>(
+        Some(input_flush_device),
+    )
+};
 
 /// input_close_device - close input device
 /// @handle: handle through which device is being accessed
@@ -13097,198 +13885,191 @@ static mut __UNIQUE_ID_addressable_input_flush_device_506: *mut () = unsafe { co
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_close_device")]
 extern "C" fn input_close_device(handle: *mut input_handle) {
-let mut __UNIQUE_ID_unlock_510: core::mem::MaybeUninit<*mut __SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_510) as *mut *mut __SlateRecord_spinlock_h_620;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_spinlock_h_620;
-let mut __UNIQUE_ID_unlock_508: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_508) as *mut *mut __SlateRecord_mutex_h_253;
-let mut __UNIQUE_ID_guard_507: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_507) as *mut __SlateRecord_mutex_h_253;
-let mut dev: *mut input_dev = unsafe { core::mem::zeroed() };
-let __slate_cleanup_ptr_9 = __slate_slot_9;
-let __slate_cleanup_armed_9 = core::cell::Cell::new(false);
-let __slate_cleanup_9 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_9.get() {
-unsafe { class_mutex_destructor(__slate_cleanup_ptr_9 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_8 = __slate_slot_8;
-let __slate_cleanup_armed_8 = core::cell::Cell::new(false);
-let __slate_cleanup_8 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_8.get() {
-unsafe { __class_mutex_cleanup_ctx(__slate_cleanup_ptr_8 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_4 = __slate_slot_4;
-let __slate_cleanup_armed_4 = core::cell::Cell::new(false);
-let __slate_cleanup_4 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_4.get() {
-unsafe { class_spinlock_irq_destructor(__slate_cleanup_ptr_4 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_3 = __slate_slot_3;
-let __slate_cleanup_armed_3 = core::cell::Cell::new(false);
-let __slate_cleanup_3 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_3.get() {
-unsafe { __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_3 as *mut _) };
-}
-});
-unsafe {
-dev = (*handle).dev;
-core::ptr::write(__slate_slot_9, class_mutex_constructor(core::ptr::addr_of_mut!((*dev).mutex)));
-__slate_cleanup_armed_9.set(true);
-core::ptr::write(__slate_slot_8, (core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_8.set(true);
-__input_release_device(handle);
-if !(*(*handle).handler).passive_observer {
-let __v6: u32 = (*dev).users;
-let __v5: u32 = __v6.wrapping_sub(1);
-(*dev).users = __v5;
-if __v5 == 0 && !(*dev).inhibited {
-if !unsafe { (*dev).poller }.is_null() {
-input_dev_poller_stop((*dev).poller);
-}
-core::ptr::write(__slate_slot_4, class_spinlock_irq_constructor(core::ptr::addr_of_mut!((*dev).event_lock)));
-__slate_cleanup_armed_4.set(true);
-core::ptr::write(__slate_slot_3, (core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut __SlateRecord_spinlock_h_620);
-__slate_cleanup_armed_3.set(true);
-if !class_spinlock_irq_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_4))).is_null() || !class_spinlock_irq_is_conditional {
-if true {
-input_dev_toggle(dev, false);
-(*dev).ready = false;
-}
-}
-__slate_cleanup_armed_3.set(false);
-__class_spinlock_irq_cleanup_ctx(__slate_slot_3 as *mut _);
-__slate_cleanup_armed_4.set(false);
-class_spinlock_irq_destructor(__slate_slot_4 as *mut _);
-if (*dev).close != None {
-unsafe { (*dev).close }.unwrap()(dev);
-}
-}
-}
-let __v1: i32 = (*handle).open;
-let __v0: i32 = __v1.wrapping_sub(1);
-(*handle).open = __v0;
-if __v0 == 0 {
-// synchronize_rcu() makes sure that input_pass_values()
-// completed and that no more input events are delivered
-// through this handle
-synchronize_rcu();
-}
-__slate_cleanup_armed_8.set(false);
-__class_mutex_cleanup_ctx(__slate_slot_8 as *mut _);
-__slate_cleanup_armed_9.set(false);
-class_mutex_destructor(__slate_slot_9 as *mut _);
-}
+    let dev: *mut input_dev = unsafe { (*handle).dev };
+    let mut __UNIQUE_ID_guard_507: __SlateRecord_mutex_h_253 = class_mutex_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+    );
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_507) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_508: *mut __SlateRecord_mutex_h_253 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+            as *mut __SlateRecord_mutex_h_253
+    };
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_508)
+        as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+    );
+    __input_release_device(handle);
+    if !unsafe { (*(*handle).handler).passive_observer } {
+        let __v2: u32 = unsafe { (*dev).users.wrapping_sub(1) };
+        unsafe {
+            (*dev).users = __v2;
+        }
+        if __v2 == 0 && !unsafe { (*dev).inhibited } {
+            if !::slate_support::opaque_is_null(unsafe { (*dev).poller }) {
+                unsafe { input_dev_poller_stop((*dev).poller) };
+            }
+            {
+                let mut scope: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+                    unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+                );
+                let __slate_cleanup_ptr_3 = core::ptr::addr_of_mut!(scope) as *mut _;
+                let __slate_cleanup_3 = ::slate_support::Guard(
+                    &mut || class_spinlock_irq_destructor(
+                        __slate_cleanup_ptr_3 as *mut _,
+                    ),
+                );
+                let mut __UNIQUE_ID_unlock_510: *mut __SlateRecord_spinlock_h_620 = unsafe {
+                    ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+                        as *mut __SlateRecord_spinlock_h_620
+                };
+                let __slate_cleanup_ptr_4 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_510)
+                    as *mut _;
+                let __slate_cleanup_4 = ::slate_support::Guard(
+                    &mut || __class_spinlock_irq_cleanup_ctx(
+                        __slate_cleanup_ptr_4 as *mut _,
+                    ),
+                );
+                while !::slate_support::opaque_is_null(
+                    class_spinlock_irq_lock_ptr(&scope),
+                ) || !__is_cond_ptr__2!() {
+                    if false {
+                        break;
+                    } else {
+                        input_dev_toggle(dev, false);
+                        unsafe {
+                            (*dev).ready = false;
+                        }
+                    }
+                    break;
+                }
+            }
+            if (unsafe { (*dev).close }) != None {
+                unsafe { (*dev).close.unwrap()(dev) };
+            }
+        }
+    }
+    let __v6: i32 = unsafe { (*handle).open.wrapping_sub(1) };
+    unsafe {
+        (*handle).open = __v6;
+    }
+    if __v6 == 0 {
+        // synchronize_rcu() makes sure that input_pass_values()
+        // completed and that no more input events are delivered
+        // through this handle
+        unsafe { synchronize_rcu() };
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_close_device_511: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle)>, *mut ()>(Some(input_close_device)) };
+static mut __UNIQUE_ID_addressable_input_close_device_511: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle)>, *mut ()>(
+        Some(input_close_device),
+    )
+};
 
 /// Simulate keyup events for all keys that are marked as pressed.
 /// The function must be called with dev->event_lock held.
 fn input_dev_release_keys(dev: *mut input_dev) -> bool {
-let mut need_sync: bool = false;
-let mut code: i32 = 0;
-lockdep_assert_held!(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-if is_event_supported(1u32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }, 31u32) != 0 {
-code = 0;
-loop {
-code = find_next_bit((unsafe { (*dev).key.as_mut_ptr() as *mut u64 }) as *const u64, 768u64, code as u64) as i32;
-if code >= 768i32 {
-break;
-}
-input_handle_event(dev, 1u32, code as u32, 0i32);
-need_sync = true;
-code = code.wrapping_add(1);
-}
-}
-need_sync
+    let mut need_sync: bool = false;
+    let mut code: i32 = 0;
+    unsafe {
+        lockdep_assert_held!(core::ptr::addr_of_mut!((*dev).event_lock));
+    }
+    if is_event_supported(
+        EV_KEY as u32,
+        unsafe { (*dev).evbit.as_mut_ptr() },
+        EV_MAX as u32,
+    ) != 0 {
+        code = 0;
+        loop {
+            code = find_next_bit(
+                unsafe { (*dev).key.as_mut_ptr() as *const u64 },
+                0x2ffi32.wrapping_add(1i32) as u64,
+                code as u64,
+            ) as i32;
+            if code >= 0x2ffi32.wrapping_add(1i32) {
+                break;
+            }
+            input_handle_event(dev, EV_KEY as u32, code as u32, 0i32);
+            need_sync = true;
+            code = code.wrapping_add(1);
+        }
+    }
+    need_sync
 }
 
 /// Prepare device for unregistering
 fn input_disconnect_device(dev: *mut input_dev) {
-let mut __UNIQUE_ID_unlock_515: core::mem::MaybeUninit<*mut __SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_515) as *mut *mut __SlateRecord_spinlock_h_620;
-let mut __UNIQUE_ID_guard_514: core::mem::MaybeUninit<__SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_514) as *mut __SlateRecord_spinlock_h_620;
-let mut __UNIQUE_ID_unlock_513: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_513) as *mut *mut __SlateRecord_mutex_h_253;
-// Mark device as going away. Note that we take dev->mutex here
-// not to protect access to dev->going_away but rather to ensure
-// that there are no threads in the middle of input_open_device()
-let mut scope: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_mutex_h_253;
-let mut handle: core::mem::MaybeUninit<*mut input_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut input_handle = core::ptr::addr_of_mut!(handle) as *mut *mut input_handle;
-let __slate_cleanup_ptr_3 = __slate_slot_3;
-let __slate_cleanup_armed_3 = core::cell::Cell::new(false);
-let __slate_cleanup_3 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_3.get() {
-unsafe { class_mutex_destructor(__slate_cleanup_ptr_3 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_2 = __slate_slot_2;
-let __slate_cleanup_armed_2 = core::cell::Cell::new(false);
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_2.get() {
-unsafe { __class_mutex_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::write(__slate_slot_3, class_mutex_constructor(core::ptr::addr_of_mut!((*dev).mutex)));
-__slate_cleanup_armed_3.set(true);
-core::ptr::write(__slate_slot_2, (core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_2.set(true);
-if !class_mutex_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_3))).is_null() || !class_mutex_is_conditional {
-if true {
-(*dev).going_away = true;
-}
-}
-__slate_cleanup_armed_2.set(false);
-__class_mutex_cleanup_ctx(__slate_slot_2 as *mut _);
-__slate_cleanup_armed_3.set(false);
-class_mutex_destructor(__slate_slot_3 as *mut _);
-core::ptr::write(__slate_slot_1, class_spinlock_irq_constructor(core::ptr::addr_of_mut!((*dev).event_lock)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut __SlateRecord_spinlock_h_620);
-__slate_cleanup_armed_0.set(true);
-// Simulate keyup events for all pressed keys so that handlers
-// are not left with "stuck" keys. The driver may continue
-// generate events even after we done here but they will not
-// reach any handlers.
-if input_dev_release_keys(dev) {
-input_handle_event(dev, 0u32, 0u32, 1i32);
-}
-*__slate_slot_4 = list_first_entry__13!(core::ptr::addr_of_mut!((*dev).h_list));
-while list_entry_is_head!(*__slate_slot_4, core::ptr::addr_of_mut!((*dev).h_list), d_node) == 0 {
-(*(*__slate_slot_4)).open = 0;
-*__slate_slot_4 = list_next_entry__12!(*__slate_slot_4, d_node);
-}
-__slate_cleanup_armed_0.set(false);
-__class_spinlock_irq_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_spinlock_irq_destructor(__slate_slot_1 as *mut _);
-}
+    let mut handle: *mut input_handle = core::ptr::null_mut();
+    // Mark device as going away. Note that we take dev->mutex here
+    // not to protect access to dev->going_away but rather to ensure
+    // that there are no threads in the middle of input_open_device()
+    {
+        let mut scope: __SlateRecord_mutex_h_253 = class_mutex_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_513: *mut __SlateRecord_mutex_h_253 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+                as *mut __SlateRecord_mutex_h_253
+        };
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_513)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_mutex_lock_ptr(&scope))
+            || !__is_cond_ptr!() {
+            if false {
+                break;
+            } else {
+                unsafe {
+                    (*dev).going_away = true;
+                }
+            }
+            break;
+        }
+    }
+    let mut __UNIQUE_ID_guard_514: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+    );
+    let __slate_cleanup_ptr_3 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_514) as *mut _;
+    let __slate_cleanup_3 = ::slate_support::Guard(
+        &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_3 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_515: *mut __SlateRecord_spinlock_h_620 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+            as *mut __SlateRecord_spinlock_h_620
+    };
+    let __slate_cleanup_ptr_4 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_515)
+        as *mut _;
+    let __slate_cleanup_4 = ::slate_support::Guard(
+        &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_4 as *mut _),
+    );
+    // Simulate keyup events for all pressed keys so that handlers
+    // are not left with "stuck" keys. The driver may continue
+    // generate events even after we done here but they will not
+    // reach any handlers.
+    if input_dev_release_keys(dev) {
+        input_handle_event(dev, EV_SYN as u32, SYN_REPORT as u32, 1i32);
+    }
+    handle = unsafe { list_first_entry__14!(core::ptr::addr_of_mut!((*dev).h_list)) };
+    while (unsafe {
+        list_entry_is_head!(handle, core::ptr::addr_of_mut!((*dev).h_list), d_node)
+    }) == 0 {
+        unsafe {
+            (*handle).open = 0;
+        }
+        handle = list_next_entry__13!(handle, d_node);
+    }
 }
 
 /// input_scancode_to_scalar() - converts scancode in &struct input_keymap_entry
@@ -13301,80 +14082,101 @@ class_spinlock_irq_destructor(__slate_slot_1 as *mut _);
 /// methods expect scancodes to be represented as 'unsigned int'.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_scancode_to_scalar")]
-extern "C" fn input_scancode_to_scalar(ke: *const input_keymap_entry, scancode: *mut u32) -> i32 {
-match (unsafe { (*ke).len }) as i32 {
-1 => {
-unsafe {
-*scancode = *(((*ke).scancode.as_ptr() as *const u8) as *mut u8) as u32;
-}
-}
-2 => {
-unsafe {
-*scancode = *(((*ke).scancode.as_ptr() as *const u8) as *mut u16) as u32;
-}
-}
-4 => {
-unsafe {
-*scancode = *(((*ke).scancode.as_ptr() as *const u8) as *mut u32);
-}
-}
-_ => {
-return 22i32.wrapping_neg();
-}
-}
-0
+extern "C" fn input_scancode_to_scalar(
+    ke: *const input_keymap_entry,
+    scancode: *mut u32,
+) -> i32 {
+    match unsafe { (*ke).len as i32 } {
+        1 => {
+            unsafe {
+                *scancode = *((*ke).scancode.as_ptr() as *mut u8) as u32;
+            }
+        }
+        2 => {
+            unsafe {
+                *scancode = *((*ke).scancode.as_ptr() as *mut u16) as u32;
+            }
+        }
+        4 => {
+            unsafe {
+                *scancode = *((*ke).scancode.as_ptr() as *mut u32);
+            }
+        }
+        _ => {
+            return EINVAL.wrapping_neg();
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_scancode_to_scalar_516: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const input_keymap_entry, *mut u32) -> i32>, *mut ()>(Some(input_scancode_to_scalar)) };
+static mut __UNIQUE_ID_addressable_input_scancode_to_scalar_516: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const input_keymap_entry, *mut u32) -> i32>, *mut ()>(
+        Some(input_scancode_to_scalar),
+    )
+};
 
 // Those routines handle the default case where no [gs]etkeycode() is
 // defined. In this case, an array indexed by the scancode is used.
 fn input_fetch_keycode(dev: *mut input_dev, index: u32) -> u32 {
-match unsafe { (*dev).keycodesize } {
-1 => {
-return (unsafe { *((*dev).keycode as *mut u8).wrapping_offset(index as isize) }) as u32;
-}
-2 => {
-return (unsafe { *((*dev).keycode as *mut u16).wrapping_offset(index as isize) }) as u32;
-}
-_ => {
-return unsafe { *((*dev).keycode as *mut u32).wrapping_offset(index as isize) };
-}
-}
-unsafe { core::mem::zeroed() }
+    match unsafe { (*dev).keycodesize } {
+        1 => {
+            return unsafe {
+                *((*dev).keycode as *mut u8).wrapping_offset(index as isize) as u32
+            };
+        }
+        2 => {
+            return unsafe {
+                *((*dev).keycode as *mut u16).wrapping_offset(index as isize) as u32
+            };
+        }
+        _ => {
+            return unsafe {
+                *((*dev).keycode as *mut u32).wrapping_offset(index as isize)
+            };
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_default_getkeycode")]
-extern "C" fn input_default_getkeycode(dev: *mut input_dev, ke: *mut input_keymap_entry) -> i32 {
-let mut index: u32 = 0;
-let mut error: i32 = 0;
-if (unsafe { (*dev).keycodesize }) == 0 {
-return 22i32.wrapping_neg();
-}
-if ((unsafe { (*ke).flags }) as i32) & 1i32 != 0 {
-index = (unsafe { (*ke).index }) as u32;
-} else {
-error = input_scancode_to_scalar(ke as *const input_keymap_entry, core::ptr::addr_of_mut!(index));
-if error != 0 {
-return error;
-}
-}
-if index >= unsafe { (*dev).keycodemax } {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*ke).keycode = input_fetch_keycode(dev, index);
-}
-unsafe {
-(*ke).index = index as u16;
-}
-unsafe {
-(*ke).len = core::mem::size_of::<u32>() as u8;
-}
-unsafe { memcpy(((*ke).scancode.as_mut_ptr() as *mut u8) as *mut (), core::ptr::addr_of_mut!(index) as *const (), core::mem::size_of::<u32>() as u64) };
-0
+extern "C" fn input_default_getkeycode(
+    dev: *mut input_dev,
+    ke: *mut input_keymap_entry,
+) -> i32 {
+    let mut index: u32 = 0;
+    let mut error: i32 = 0;
+    if (unsafe { (*dev).keycodesize }) == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { (*ke).flags as i32 }) & INPUT_KEYMAP_BY_INDEX != 0 {
+        index = unsafe { (*ke).index as u32 };
+    } else {
+        error = input_scancode_to_scalar(
+            ke as *const input_keymap_entry,
+            core::ptr::addr_of_mut!(index),
+        );
+        if error != 0 {
+            return error;
+        }
+    }
+    if index >= unsafe { (*dev).keycodemax } {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*ke).keycode = input_fetch_keycode(dev, index);
+        (*ke).index = index as u16;
+        (*ke).len = core::mem::size_of::<u32>() as u8;
+    }
+    unsafe {
+        memcpy(
+            (*ke).scancode.as_mut_ptr() as *mut (),
+            core::ptr::addr_of_mut!(index) as *const (),
+            core::mem::size_of::<u32>() as u64,
+        )
+    };
+    0
 }
 
 /// input_default_setkeycode - default setkeycode method
@@ -13391,76 +14193,87 @@ unsafe { memcpy(((*ke).scancode.as_mut_ptr() as *mut u8) as *mut (), core::ptr::
 /// Return: 0 on success, or a negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_default_setkeycode")]
-extern "C" fn input_default_setkeycode(dev: *mut input_dev, ke: *const input_keymap_entry, old_keycode: *mut u32) -> i32 {
-let mut index: u32 = 0;
-let mut error: i32 = 0;
-let mut i: i32 = 0;
-lockdep_assert_held!(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-if (unsafe { (*dev).keycodesize }) == 0 {
-return 22i32.wrapping_neg();
-}
-if ((unsafe { (*ke).flags }) as i32) & 1i32 != 0 {
-index = (unsafe { (*ke).index }) as u32;
-} else {
-error = input_scancode_to_scalar(ke, core::ptr::addr_of_mut!(index));
-if error != 0 {
-return error;
-}
-}
-if index >= unsafe { (*dev).keycodemax } {
-return 22i32.wrapping_neg();
-}
-if ((unsafe { (*dev).keycodesize }) as u64) < (core::mem::size_of::<u32>() as u64) && (unsafe { (*ke).keycode }) >> unsafe { (*dev).keycodesize }.wrapping_mul(8) != 0 {
-return 22i32.wrapping_neg();
-}
-match unsafe { (*dev).keycodesize } {
-1 => {
-let k: *mut u8 = (unsafe { (*dev).keycode }) as *mut u8;
-unsafe {
-*old_keycode = *k.wrapping_offset(index as isize) as u32;
-}
-unsafe {
-*k.wrapping_offset(index as isize) = (*ke).keycode as u8;
-}
-}
-2 => {
-let k: *mut u16 = (unsafe { (*dev).keycode }) as *mut u16;
-unsafe {
-*old_keycode = *k.wrapping_offset(index as isize) as u32;
-}
-unsafe {
-*k.wrapping_offset(index as isize) = (*ke).keycode as u16;
-}
-}
-_ => {
-let k: *mut u32 = (unsafe { (*dev).keycode }) as *mut u32;
-unsafe {
-*old_keycode = *k.wrapping_offset(index as isize);
-}
-unsafe {
-*k.wrapping_offset(index as isize) = (*ke).keycode;
-}
-}
-}
-if (unsafe { *old_keycode }) <= 767 {
-__clear_bit__2!(unsafe { *old_keycode }, unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 });
-i = 0;
-while (i as u32) < unsafe { (*dev).keycodemax } {
-if input_fetch_keycode(dev, i as u32) == unsafe { *old_keycode } {
-__set_bit__2!(unsafe { *old_keycode }, unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 });
-// Setting the bit twice is useless, so break
-break;
-}
-i = i.wrapping_add(1);
-}
-}
-__set_bit__2!(unsafe { (*ke).keycode }, unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 });
-0
+extern "C" fn input_default_setkeycode(
+    dev: *mut input_dev,
+    ke: *const input_keymap_entry,
+    old_keycode: *mut u32,
+) -> i32 {
+    let mut index: u32 = 0;
+    let mut error: i32 = 0;
+    let mut i: i32 = 0;
+    unsafe {
+        lockdep_assert_held!(core::ptr::addr_of_mut!((*dev).event_lock));
+    }
+    if (unsafe { (*dev).keycodesize }) == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { (*ke).flags as i32 }) & INPUT_KEYMAP_BY_INDEX != 0 {
+        index = unsafe { (*ke).index as u32 };
+    } else {
+        error = input_scancode_to_scalar(ke, core::ptr::addr_of_mut!(index));
+        if error != 0 {
+            return error;
+        }
+    }
+    if index >= unsafe { (*dev).keycodemax } {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { (*dev).keycodesize as u64 }) < (core::mem::size_of::<u32>() as u64)
+        && (unsafe { (*ke).keycode >> (*dev).keycodesize.wrapping_mul(8) }) != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    match unsafe { (*dev).keycodesize } {
+        1 => {
+            let k: *mut u8 = unsafe { (*dev).keycode as *mut u8 };
+            unsafe {
+                *old_keycode = *k.wrapping_offset(index as isize) as u32;
+                *k.wrapping_offset(index as isize) = (*ke).keycode as u8;
+            }
+        }
+        2 => {
+            let k: *mut u16 = unsafe { (*dev).keycode as *mut u16 };
+            unsafe {
+                *old_keycode = *k.wrapping_offset(index as isize) as u32;
+                *k.wrapping_offset(index as isize) = (*ke).keycode as u16;
+            }
+        }
+        _ => {
+            let k: *mut u32 = unsafe { (*dev).keycode as *mut u32 };
+            unsafe {
+                *old_keycode = *k.wrapping_offset(index as isize);
+                *k.wrapping_offset(index as isize) = (*ke).keycode;
+            }
+        }
+    }
+    if (unsafe { *old_keycode }) <= (KEY_MAX as u32) {
+        unsafe {
+            __clear_bit__2!(*old_keycode, (*dev).keybit.as_mut_ptr());
+        }
+        i = 0;
+        while (i as u32) < unsafe { (*dev).keycodemax } {
+            if input_fetch_keycode(dev, i as u32) == unsafe { *old_keycode } {
+                unsafe {
+                    __set_bit__2!(*old_keycode, (*dev).keybit.as_mut_ptr());
+                }
+                // Setting the bit twice is useless, so break
+                break;
+            }
+            i = i.wrapping_add(1);
+        }
+    }
+    unsafe {
+        __set_bit__2!((*ke).keycode, (*dev).keybit.as_mut_ptr());
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_default_setkeycode_517: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, *const input_keymap_entry, *mut u32) -> i32>, *mut ()>(Some(input_default_setkeycode)) };
+static mut __UNIQUE_ID_addressable_input_default_setkeycode_517: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, *const input_keymap_entry, *mut u32) -> i32>, *mut ()>(
+        Some(input_default_setkeycode),
+    )
+};
 
 /// input_get_keycode - retrieve keycode currently mapped to a given scancode
 /// @dev: input device which keymap is being queried
@@ -13470,19 +14283,36 @@ static mut __UNIQUE_ID_addressable_input_default_setkeycode_517: *mut () = unsaf
 /// keymap. Presently evdev handlers use it.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_get_keycode")]
-extern "C" fn input_get_keycode(dev: *mut input_dev, ke: *mut input_keymap_entry) -> i32 {
-let mut __UNIQUE_ID_guard_518: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_518) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_0 as *mut _));
-let mut __UNIQUE_ID_unlock_519: *mut __SlateRecord_spinlock_h_642 = ((unsafe { core::ptr::addr_of_mut!((*dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_642;
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_519) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _));
-unsafe { unsafe { (*dev).getkeycode }.unwrap()(dev, ke) }
+extern "C" fn input_get_keycode(
+    dev: *mut input_dev,
+    ke: *mut input_keymap_entry,
+) -> i32 {
+    let mut __UNIQUE_ID_guard_518: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+    );
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_518) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_519: *mut __SlateRecord_spinlock_h_642 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+            as *mut __SlateRecord_spinlock_h_642
+    };
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_519)
+        as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+    );
+    unsafe { (*dev).getkeycode.unwrap()(dev, ke) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_get_keycode_520: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, *mut input_keymap_entry) -> i32>, *mut ()>(Some(input_get_keycode)) };
+static mut __UNIQUE_ID_addressable_input_get_keycode_520: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, *mut input_keymap_entry) -> i32>, *mut ()>(
+        Some(input_get_keycode),
+    )
+};
 
 /// input_set_keycode - attribute a keycode to a given scancode
 /// @dev: input device which keymap is being updated
@@ -13492,147 +14322,276 @@ static mut __UNIQUE_ID_addressable_input_get_keycode_520: *mut () = unsafe { cor
 /// keymap. Presently keyboard and evdev handlers use it.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_set_keycode")]
-extern "C" fn input_set_keycode(dev: *mut input_dev, ke: *const input_keymap_entry) -> i32 {
-let mut old_keycode: u32 = 0;
-let mut error: i32 = 0;
-if (unsafe { (*ke).keycode }) > 767 {
-return 22i32.wrapping_neg();
-}
-let mut __UNIQUE_ID_guard_521: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_521) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_0 as *mut _));
-let mut __UNIQUE_ID_unlock_522: *mut __SlateRecord_spinlock_h_642 = ((unsafe { core::ptr::addr_of_mut!((*dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_642;
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_522) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _));
-error = unsafe { unsafe { (*dev).setkeycode }.unwrap()(dev, ke, core::ptr::addr_of_mut!(old_keycode)) };
-if error != 0 {
-return error;
-}
-// Make sure KEY_RESERVED did not get enabled.
-__clear_bit!(0i32, unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 });
-// Simulate keyup event if keycode is not present
-// in the keymap anymore
-if old_keycode > 767 {
-while false {
-}
-let __v3: *mut device = unsafe { (*dev).dev.parent };
-unsafe { _dev_warn((if !__v3.is_null() { __v3 } else { core::ptr::addr_of_mut!((*dev).dev) }) as *const device, c"%s: got too big old keycode %#x\n".as_ptr() as *const u8, c"input_set_keycode".as_ptr() as *mut u8, old_keycode) };
-} else {
-let __v4: bool = test_bit!(1i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 && is_event_supported(old_keycode, unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 }, 767u32) == 0;
-let __v6: bool = __v4 && __test_and_clear_bit__2!(old_keycode, unsafe { (*dev).key.as_mut_ptr() as *mut u64 }) != 0;
-if __v6 {
-// We have to use input_event_dispose() here directly instead
-// of input_handle_event() because the key we want to release
-// here is considered no longer supported by the device and
-// input_handle_event() will ignore it.
-input_event_dispose(dev, 1i32, 1u32, old_keycode, 0i32);
-input_event_dispose(dev, 9i32, 0u32, 0u32, 1i32);
-}
-}
-0
+extern "C" fn input_set_keycode(
+    dev: *mut input_dev,
+    ke: *const input_keymap_entry,
+) -> i32 {
+    let mut old_keycode: u32 = 0;
+    let mut error: i32 = 0;
+    if (unsafe { (*ke).keycode }) > (KEY_MAX as u32) {
+        return EINVAL.wrapping_neg();
+    }
+    let mut __UNIQUE_ID_guard_521: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+    );
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_521) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_522: *mut __SlateRecord_spinlock_h_642 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+            as *mut __SlateRecord_spinlock_h_642
+    };
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_522)
+        as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+    );
+    error = unsafe {
+        (*dev).setkeycode.unwrap()(dev, ke, core::ptr::addr_of_mut!(old_keycode))
+    };
+    if error != 0 {
+        return error;
+    }
+    // Make sure KEY_RESERVED did not get enabled.
+    unsafe {
+        __clear_bit!(0i32, (*dev).keybit.as_mut_ptr());
+    }
+    // Simulate keyup event if keycode is not present
+    // in the keymap anymore
+    if old_keycode > (KEY_MAX as u32) {
+        dev_warn__3!(
+            {
+                let __v2: *mut device = unsafe { (*dev).dev.parent };
+                if !::slate_support::opaque_is_null(__v2) {
+                    __v2
+                } else {
+                    unsafe { core::ptr::addr_of_mut!((*dev).dev) }
+                }
+            },
+            c"%s: got too big old keycode %#x\n".as_ptr() as *mut u8,
+            c"input_set_keycode".as_ptr() as *mut u8,
+            old_keycode
+        );
+    } else {
+        let __v3: i32 = if true
+            && unsafe {
+                __slate_intrinsic_1cfe0293d0a2af8d(
+                    ((*dev).evbit.as_mut_ptr() as u64) != 0,
+                )
+            } && (unsafe { (*dev).evbit.as_mut_ptr() as u64 }) != 0
+            && unsafe {
+                __slate_intrinsic_f217c4720f04f6db(
+                    *((*dev).evbit.as_mut_ptr() as *const u64),
+                )
+            } {
+            const_test_bit(0x01u64, unsafe { (*dev).evbit.as_mut_ptr() as *const u64 })
+                as i32
+        } else {
+            _test_bit(0x01u64, unsafe { (*dev).evbit.as_mut_ptr() as *const u64 }) as i32
+        };
+        let __v4: bool = __v3 != 0
+            && is_event_supported(
+                old_keycode,
+                unsafe { (*dev).keybit.as_mut_ptr() },
+                KEY_MAX as u32,
+            ) == 0;
+        if __v4
+            && (unsafe {
+                __test_and_clear_bit__2!(old_keycode, (*dev).key.as_mut_ptr())
+            }) != 0 {
+            // We have to use input_event_dispose() here directly instead
+            // of input_handle_event() because the key we want to release
+            // here is considered no longer supported by the device and
+            // input_handle_event() will ignore it.
+            input_event_dispose(
+                dev,
+                INPUT_PASS_TO_HANDLERS,
+                EV_KEY as u32,
+                old_keycode,
+                0i32,
+            );
+            input_event_dispose(
+                dev,
+                INPUT_PASS_TO_HANDLERS | INPUT_FLUSH,
+                EV_SYN as u32,
+                SYN_REPORT as u32,
+                1i32,
+            );
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_set_keycode_523: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, *const input_keymap_entry) -> i32>, *mut ()>(Some(input_set_keycode)) };
+static mut __UNIQUE_ID_addressable_input_set_keycode_523: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, *const input_keymap_entry) -> i32>, *mut ()>(
+        Some(input_set_keycode),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_match_device_id")]
-extern "C" fn input_match_device_id(dev: *const input_dev, id: *const input_device_id) -> bool {
-if (unsafe { (*id).flags }) & 1 != 0 {
-if ((unsafe { (*id).bustype }) as i32) != ((unsafe { (*dev).id.bustype }) as i32) {
-return false;
-}
-}
-if (unsafe { (*id).flags }) & 2 != 0 {
-if ((unsafe { (*id).vendor }) as i32) != ((unsafe { (*dev).id.vendor }) as i32) {
-return false;
-}
-}
-if (unsafe { (*id).flags }) & 4 != 0 {
-if ((unsafe { (*id).product }) as i32) != ((unsafe { (*dev).id.product }) as i32) {
-return false;
-}
-}
-if (unsafe { (*id).flags }) & 8 != 0 {
-if ((unsafe { (*id).version }) as i32) != ((unsafe { (*dev).id.version }) as i32) {
-return false;
-}
-}
-let __v0: bool = !bitmap_subset(unsafe { (*id).evbit.as_ptr() as *const u64 }, unsafe { (*dev).evbit.as_ptr() as *const u64 }, 31u32) || !bitmap_subset(unsafe { (*id).keybit.as_ptr() as *const u64 }, unsafe { (*dev).keybit.as_ptr() as *const u64 }, 767u32);
-let __v1: bool = __v0 || !bitmap_subset(unsafe { (*id).relbit.as_ptr() as *const u64 }, unsafe { (*dev).relbit.as_ptr() as *const u64 }, 15u32);
-let __v2: bool = __v1 || !bitmap_subset(unsafe { (*id).absbit.as_ptr() as *const u64 }, unsafe { (*dev).absbit.as_ptr() as *const u64 }, 63u32);
-let __v3: bool = __v2 || !bitmap_subset(unsafe { (*id).mscbit.as_ptr() as *const u64 }, unsafe { (*dev).mscbit.as_ptr() as *const u64 }, 7u32);
-let __v4: bool = __v3 || !bitmap_subset(unsafe { (*id).ledbit.as_ptr() as *const u64 }, unsafe { (*dev).ledbit.as_ptr() as *const u64 }, 15u32);
-let __v5: bool = __v4 || !bitmap_subset(unsafe { (*id).sndbit.as_ptr() as *const u64 }, unsafe { (*dev).sndbit.as_ptr() as *const u64 }, 7u32);
-let __v6: bool = __v5 || !bitmap_subset(unsafe { (*id).ffbit.as_ptr() as *const u64 }, unsafe { (*dev).ffbit.as_ptr() as *const u64 }, 127u32);
-let __v7: bool = __v6 || !bitmap_subset(unsafe { (*id).swbit.as_ptr() as *const u64 }, unsafe { (*dev).swbit.as_ptr() as *const u64 }, 17u32);
-let __v8: bool = __v7 || !bitmap_subset(unsafe { (*id).propbit.as_ptr() as *const u64 }, unsafe { (*dev).propbit.as_ptr() as *const u64 }, 31u32);
-if __v8 {
-return false;
-}
-true
+extern "C" fn input_match_device_id(
+    dev: *const input_dev,
+    id: *const input_device_id,
+) -> bool {
+    if (unsafe { (*id).flags }) & (INPUT_DEVICE_ID_MATCH_BUS as u64) != 0 {
+        if unsafe { ((*id).bustype as i32) != ((*dev).id.bustype as i32) } {
+            return false;
+        }
+    }
+    if (unsafe { (*id).flags }) & (INPUT_DEVICE_ID_MATCH_VENDOR as u64) != 0 {
+        if unsafe { ((*id).vendor as i32) != ((*dev).id.vendor as i32) } {
+            return false;
+        }
+    }
+    if (unsafe { (*id).flags }) & (INPUT_DEVICE_ID_MATCH_PRODUCT as u64) != 0 {
+        if unsafe { ((*id).product as i32) != ((*dev).id.product as i32) } {
+            return false;
+        }
+    }
+    if (unsafe { (*id).flags }) & (INPUT_DEVICE_ID_MATCH_VERSION as u64) != 0 {
+        if unsafe { ((*id).version as i32) != ((*dev).id.version as i32) } {
+            return false;
+        }
+    }
+    let __v0: bool = !unsafe {
+        bitmap_subset((*id).evbit.as_ptr(), (*dev).evbit.as_ptr(), EV_MAX as u32)
+    }
+        || !unsafe {
+            bitmap_subset((*id).keybit.as_ptr(), (*dev).keybit.as_ptr(), KEY_MAX as u32)
+        };
+    let __v1: bool = __v0
+        || !unsafe {
+            bitmap_subset((*id).relbit.as_ptr(), (*dev).relbit.as_ptr(), REL_MAX as u32)
+        };
+    let __v2: bool = __v1
+        || !unsafe {
+            bitmap_subset((*id).absbit.as_ptr(), (*dev).absbit.as_ptr(), ABS_MAX as u32)
+        };
+    let __v3: bool = __v2
+        || !unsafe {
+            bitmap_subset((*id).mscbit.as_ptr(), (*dev).mscbit.as_ptr(), MSC_MAX as u32)
+        };
+    let __v4: bool = __v3
+        || !unsafe {
+            bitmap_subset((*id).ledbit.as_ptr(), (*dev).ledbit.as_ptr(), LED_MAX as u32)
+        };
+    let __v5: bool = __v4
+        || !unsafe {
+            bitmap_subset((*id).sndbit.as_ptr(), (*dev).sndbit.as_ptr(), SND_MAX as u32)
+        };
+    let __v6: bool = __v5
+        || !unsafe {
+            bitmap_subset((*id).ffbit.as_ptr(), (*dev).ffbit.as_ptr(), FF_MAX as u32)
+        };
+    let __v7: bool = __v6
+        || !unsafe {
+            bitmap_subset((*id).swbit.as_ptr(), (*dev).swbit.as_ptr(), SW_MAX as u32)
+        };
+    if __v7
+        || !unsafe {
+            bitmap_subset(
+                (*id).propbit.as_ptr(),
+                (*dev).propbit.as_ptr(),
+                INPUT_PROP_MAX as u32,
+            )
+        } {
+        return false;
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_match_device_id_524: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const input_dev, *const input_device_id) -> bool>, *mut ()>(Some(input_match_device_id)) };
+static mut __UNIQUE_ID_addressable_input_match_device_id_524: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const input_dev, *const input_device_id) -> bool>, *mut ()>(
+        Some(input_match_device_id),
+    )
+};
 
-fn input_match_device(handler: *mut input_handler, dev: *mut input_dev) -> *const input_device_id {
-let mut id: *const input_device_id = unsafe { core::mem::zeroed() };
-id = unsafe { (*handler).id_table };
-while (unsafe { (*id).flags }) != 0 {
-let __v0: bool = input_match_device_id(dev as *const input_dev, id) && ((unsafe { (*handler).r#match }) == None || unsafe { unsafe { (*handler).r#match }.unwrap()(handler, dev) });
-if __v0 {
-return id;
-}
-let __v3: *const input_device_id = id;
-id = __v3.wrapping_offset(1 as isize);
-}
-core::ptr::null::<input_device_id>()
+fn input_match_device(
+    handler: *mut input_handler,
+    dev: *mut input_dev,
+) -> *const input_device_id {
+    let mut id: *const input_device_id = core::ptr::null();
+    id = unsafe { (*handler).id_table };
+    while (unsafe { (*id).flags }) != 0 {
+        if input_match_device_id(dev as *const input_dev, id)
+            && ((unsafe { (*handler).r#match }) == None
+                || unsafe { (*handler).r#match.unwrap()(handler, dev) }) {
+            return id;
+        }
+        id = id.wrapping_offset(1 as isize);
+    }
+    core::ptr::null::<input_device_id>()
 }
 
 fn input_attach_handler(dev: *mut input_dev, handler: *mut input_handler) -> i32 {
-let mut error: i32 = 0;
-let id: *const input_device_id = input_match_device(handler, dev);
-if id.is_null() {
-return 19i32.wrapping_neg();
-}
-error = unsafe { unsafe { (*handler).connect }.unwrap()(handler, dev, id) };
-if error != 0 && error != 19i32.wrapping_neg() {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013input: failed to attach handler %s to device %s, error: %d\n".as_ptr() as *const u8, (*handler).name, kobject_name(core::ptr::addr_of_mut!((*dev).dev.kobj) as *const kobject), error) };
-}
-error
+    let mut id: *const input_device_id = core::ptr::null();
+    let mut error: i32 = 0;
+    id = input_match_device(handler, dev);
+    if ::slate_support::opaque_is_null(id) {
+        return ENODEV.wrapping_neg();
+    }
+    error = unsafe { (*handler).connect.unwrap()(handler, dev, id) };
+    if error != 0 && error != ENODEV.wrapping_neg() {
+        unsafe {
+            printk__4!(
+                c"\x013input: failed to attach handler %s to device %s, error: %d\n"
+                    .as_ptr() as *mut u8,
+                (*handler).name,
+                kobject_name(core::ptr::addr_of_mut!((*dev).dev.kobj) as *const kobject),
+                error
+            );
+        }
+    }
+    error
 }
 
 static mut proc_bus_input_dir: *mut proc_dir_entry = unsafe { core::mem::zeroed() };
 
 static mut input_devices_poll_wait: wait_queue_head = {
-let mut __t0: wait_queue_head = unsafe { core::mem::zeroed() };
-__t0.lock = spinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_spinlock_types_h_18 = unsafe { core::mem::zeroed() };
-__t1.rlock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t2: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t2.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t2
-} } };
-__t1
-} };
-__t0.head = list_head { next: unsafe { core::ptr::addr_of_mut!(input_devices_poll_wait.head) }, prev: unsafe { core::ptr::addr_of_mut!(input_devices_poll_wait.head) } };
-__t0
+    let mut __t0: wait_queue_head = unsafe { core::mem::zeroed() };
+    __t0.lock = spinlock {
+        __slate_anon_0: {
+            let mut __t1: __SlateRecord_spinlock_types_h_18 = unsafe {
+                core::mem::zeroed()
+            };
+            __t1.rlock = raw_spinlock {
+                raw_lock: qspinlock {
+                    __slate_anon_0: {
+                        let mut __t2: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                            core::mem::zeroed()
+                        };
+                        __t2.val = __SlateRecord_types_h_188 {
+                            counter: 0i32,
+                        };
+                        __t2
+                    },
+                },
+            };
+            __t1
+        },
+    };
+    __t0.head = unsafe {
+        list_head {
+            next: core::ptr::addr_of_mut!(input_devices_poll_wait.head),
+            prev: core::ptr::addr_of_mut!(input_devices_poll_wait.head),
+        }
+    };
+    __t0
 };
 
 static mut input_devices_state: i32 = unsafe { core::mem::zeroed() };
 
 fn input_wakeup_procfs_readers() {
-let __v0: i32 = unsafe { input_devices_state };
-unsafe {
-input_devices_state = __v0.wrapping_add(1);
-}
-wake_up!(unsafe { core::ptr::addr_of_mut!(input_devices_poll_wait) });
+    unsafe {
+        input_devices_state = input_devices_state.wrapping_add(1);
+    }
+    wake_up!(core::ptr::addr_of_mut!(input_devices_poll_wait));
 }
 
 #[repr(C)]
@@ -13643,870 +14602,1846 @@ struct input_seq_state {
     input_devices_state: i32,
 }
 
-
 #[unsafe(link_section = ".text.slate_distinct.input.input_proc_devices_poll")]
-extern "C" fn input_proc_devices_poll(file: *mut file, wait: *mut poll_table_struct) -> u32 {
-let seq: *mut seq_file = (unsafe { (*file).private_data }) as *mut seq_file;
-let state: *mut input_seq_state = (unsafe { (*seq).private }) as *mut input_seq_state;
-poll_wait(file, unsafe { core::ptr::addr_of_mut!(input_devices_poll_wait) }, wait);
-if (unsafe { (*state).input_devices_state }) != unsafe { input_devices_state } {
-unsafe {
-(*state).input_devices_state = input_devices_state;
-}
-return 1 | 64;
-}
-0
+extern "C" fn input_proc_devices_poll(
+    file: *mut file,
+    wait: *mut poll_table_struct,
+) -> u32 {
+    let seq: *mut seq_file = unsafe { (*file).private_data as *mut seq_file };
+    let state: *mut input_seq_state = unsafe { (*seq).private as *mut input_seq_state };
+    poll_wait(file, core::ptr::addr_of_mut!(input_devices_poll_wait), wait);
+    if unsafe { (*state).input_devices_state != input_devices_state } {
+        unsafe {
+            (*state).input_devices_state = input_devices_state;
+        }
+        return EPOLLIN | EPOLLRDNORM;
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_devices_seq_start")]
 extern "C" fn input_devices_seq_start(seq: *mut seq_file, pos: *mut i64) -> *mut () {
-let state: *mut input_seq_state = (unsafe { (*seq).private }) as *mut input_seq_state;
-let error: i32 = unsafe { mutex_lock_interruptible(core::ptr::addr_of_mut!(input_mutex)) };
-if error != 0 {
-unsafe {
-(*state).mutex_acquired = false;
-}
-return ERR_PTR(error as i64);
-}
-unsafe {
-(*state).mutex_acquired = true;
-}
-(unsafe { seq_list_start(core::ptr::addr_of_mut!(input_dev_list), *pos) }) as *mut ()
+    let state: *mut input_seq_state = unsafe { (*seq).private as *mut input_seq_state };
+    let mut error: i32 = 0;
+    error = unsafe { mutex_lock_interruptible(core::ptr::addr_of_mut!(input_mutex)) };
+    if error != 0 {
+        unsafe {
+            (*state).mutex_acquired = false;
+        }
+        return ERR_PTR(error as i64);
+    }
+    unsafe {
+        (*state).mutex_acquired = true;
+    }
+    unsafe { seq_list_start(core::ptr::addr_of_mut!(input_dev_list), *pos) as *mut () }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_devices_seq_next")]
-extern "C" fn input_devices_seq_next(seq: *mut seq_file, v: *mut (), pos: *mut i64) -> *mut () {
-(unsafe { seq_list_next(v, core::ptr::addr_of_mut!(input_dev_list), pos) }) as *mut ()
+extern "C" fn input_devices_seq_next(
+    seq: *mut seq_file,
+    v: *mut (),
+    pos: *mut i64,
+) -> *mut () {
+    unsafe { seq_list_next(v, core::ptr::addr_of_mut!(input_dev_list), pos) as *mut () }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_seq_stop")]
 extern "C" fn input_seq_stop(seq: *mut seq_file, v: *mut ()) {
-let state: *mut input_seq_state = (unsafe { (*seq).private }) as *mut input_seq_state;
-if unsafe { (*state).mutex_acquired } {
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(input_mutex)) };
-}
+    let state: *mut input_seq_state = unsafe { (*seq).private as *mut input_seq_state };
+    if unsafe { (*state).mutex_acquired } {
+        unsafe { mutex_unlock(core::ptr::addr_of_mut!(input_mutex)) };
+    }
 }
 
-fn input_seq_print_bitmap(seq: *mut seq_file, name: *const u8, bitmap: *mut u64, max: i32) {
-let mut i: i32 = 0;
-let mut skip_empty: bool = true;
-let mut buf: __SlateAlign16<[u8; 18]> = __SlateAlign16([0u8; 18]);
-unsafe { seq_printf(seq, c"B: %s=".as_ptr() as *const u8, name) };
-i = BITS_TO_LONGS!(max).wrapping_sub(1) as i32;
-while i >= 0 {
-if (unsafe { input_bits_to_string(buf.0.as_mut_ptr() as *mut u8, core::mem::size_of::<[u8; 18]>() as i32, *bitmap.wrapping_offset(i as isize), skip_empty) }) != 0 {
-skip_empty = false;
-unsafe { seq_printf(seq, c"%s%s".as_ptr() as *const u8, buf.0.as_mut_ptr() as *mut u8, if i > 0 { c" ".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
-}
-i = i.wrapping_sub(1);
-}
-// If no output was produced print a single 0.
-if skip_empty {
-unsafe { seq_putc(seq, 48u8) };
-}
-unsafe { seq_putc(seq, 10u8) };
+fn input_seq_print_bitmap(
+    seq: *mut seq_file,
+    name: *const u8,
+    bitmap: *mut u64,
+    max: i32,
+) {
+    let mut i: i32 = 0;
+    let mut skip_empty: bool = true;
+    let mut buf: __SlateAlign16<[u8; 18]> = __SlateAlign16([0u8; 18]);
+    unsafe { seq_printf(seq, c"B: %s=".as_ptr() as *const u8, name) };
+    i = BITS_TO_LONGS!(max).wrapping_sub(1) as i32;
+    while i >= 0 {
+        if (unsafe {
+            input_bits_to_string(
+                buf.0.as_mut_ptr(),
+                core::mem::size_of::<[u8; 18]>() as i32,
+                *bitmap.wrapping_offset(i as isize),
+                skip_empty,
+            )
+        }) != 0 {
+            skip_empty = false;
+            unsafe {
+                seq_printf(
+                    seq,
+                    c"%s%s".as_ptr() as *const u8,
+                    buf.0.as_mut_ptr(),
+                    if i > 0 {
+                        c" ".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                )
+            };
+        }
+        i = i.wrapping_sub(1);
+    }
+    // If no output was produced print a single 0.
+    if skip_empty {
+        unsafe { seq_putc(seq, b'0') };
+    }
+    unsafe { seq_putc(seq, b'\n') };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_devices_seq_show")]
 extern "C" fn input_devices_seq_show(seq: *mut seq_file, v: *mut ()) -> i32 {
-let dev: *mut input_dev = container_of__20!(v, input_dev);
-let path: *const u8 = (unsafe { kobject_get_path(core::ptr::addr_of_mut!((*dev).dev.kobj) as *const kobject, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32)) }) as *const u8;
-let mut handle: *mut input_handle = unsafe { core::mem::zeroed() };
-unsafe { seq_printf(seq, c"I: Bus=%04x Vendor=%04x Product=%04x Version=%04x\n".as_ptr() as *const u8, (*dev).id.bustype as i32, (*dev).id.vendor as i32, (*dev).id.product as i32, (*dev).id.version as i32) };
-unsafe { seq_printf(seq, c"N: Name=\"%s\"\n".as_ptr() as *const u8, if !unsafe { (*dev).name }.is_null() { (*dev).name } else { c"".as_ptr() as *const u8 }) };
-unsafe { seq_printf(seq, c"P: Phys=%s\n".as_ptr() as *const u8, if !unsafe { (*dev).phys }.is_null() { (*dev).phys } else { c"".as_ptr() as *const u8 }) };
-unsafe { seq_printf(seq, c"S: Sysfs=%s\n".as_ptr() as *const u8, if !path.is_null() { path } else { c"".as_ptr() as *const u8 }) };
-unsafe { seq_printf(seq, c"U: Uniq=%s\n".as_ptr() as *const u8, if !unsafe { (*dev).uniq }.is_null() { (*dev).uniq } else { c"".as_ptr() as *const u8 }) };
-seq_puts(seq, c"H: Handlers=".as_ptr() as *const u8);
-handle = list_first_entry__13!(unsafe { core::ptr::addr_of_mut!((*dev).h_list) });
-while list_entry_is_head!(handle, unsafe { core::ptr::addr_of_mut!((*dev).h_list) }, d_node) == 0 {
-unsafe { seq_printf(seq, c"%s ".as_ptr() as *const u8, (*handle).name) };
-handle = list_next_entry__12!(handle, d_node);
-}
-unsafe { seq_putc(seq, 10u8) };
-input_seq_print_bitmap(seq, c"PROP".as_ptr() as *const u8, unsafe { (*dev).propbit.as_mut_ptr() as *mut u64 }, 31i32);
-input_seq_print_bitmap(seq, c"EV".as_ptr() as *const u8, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }, 31i32);
-if test_bit!(1i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-input_seq_print_bitmap(seq, c"KEY".as_ptr() as *const u8, unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 }, 767i32);
-}
-if test_bit!(2i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-input_seq_print_bitmap(seq, c"REL".as_ptr() as *const u8, unsafe { (*dev).relbit.as_mut_ptr() as *mut u64 }, 15i32);
-}
-if test_bit!(3i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-input_seq_print_bitmap(seq, c"ABS".as_ptr() as *const u8, unsafe { (*dev).absbit.as_mut_ptr() as *mut u64 }, 63i32);
-}
-if test_bit!(4i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-input_seq_print_bitmap(seq, c"MSC".as_ptr() as *const u8, unsafe { (*dev).mscbit.as_mut_ptr() as *mut u64 }, 7i32);
-}
-if test_bit!(17i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-input_seq_print_bitmap(seq, c"LED".as_ptr() as *const u8, unsafe { (*dev).ledbit.as_mut_ptr() as *mut u64 }, 15i32);
-}
-if test_bit!(18i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-input_seq_print_bitmap(seq, c"SND".as_ptr() as *const u8, unsafe { (*dev).sndbit.as_mut_ptr() as *mut u64 }, 7i32);
-}
-if test_bit!(21i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-input_seq_print_bitmap(seq, c"FF".as_ptr() as *const u8, unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }, 127i32);
-}
-if test_bit!(5i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-input_seq_print_bitmap(seq, c"SW".as_ptr() as *const u8, unsafe { (*dev).swbit.as_mut_ptr() as *mut u64 }, 17i32);
-}
-unsafe { seq_putc(seq, 10u8) };
-unsafe { kfree(path as *const ()) };
-0
+    let dev: *mut input_dev = container_of__20!(v, input_dev);
+    let path: *const u8 = unsafe {
+        kobject_get_path(
+            core::ptr::addr_of_mut!((*dev).dev.kobj) as *const kobject,
+            GFP_KERNEL!(),
+        ) as *const u8
+    };
+    let mut handle: *mut input_handle = core::ptr::null_mut();
+    unsafe {
+        seq_printf(
+            seq,
+            c"I: Bus=%04x Vendor=%04x Product=%04x Version=%04x\n".as_ptr() as *const u8,
+            (*dev).id.bustype as i32,
+            (*dev).id.vendor as i32,
+            (*dev).id.product as i32,
+            (*dev).id.version as i32,
+        )
+    };
+    unsafe {
+        seq_printf(
+            seq,
+            c"N: Name=\"%s\"\n".as_ptr() as *const u8,
+            if !::slate_support::opaque_is_null((*dev).name) {
+                (*dev).name
+            } else {
+                c"".as_ptr() as *const u8
+            },
+        )
+    };
+    unsafe {
+        seq_printf(
+            seq,
+            c"P: Phys=%s\n".as_ptr() as *const u8,
+            if !::slate_support::opaque_is_null((*dev).phys) {
+                (*dev).phys
+            } else {
+                c"".as_ptr() as *const u8
+            },
+        )
+    };
+    unsafe {
+        seq_printf(
+            seq,
+            c"S: Sysfs=%s\n".as_ptr() as *const u8,
+            if !::slate_support::opaque_is_null(path) {
+                path
+            } else {
+                c"".as_ptr() as *const u8
+            },
+        )
+    };
+    unsafe {
+        seq_printf(
+            seq,
+            c"U: Uniq=%s\n".as_ptr() as *const u8,
+            if !::slate_support::opaque_is_null((*dev).uniq) {
+                (*dev).uniq
+            } else {
+                c"".as_ptr() as *const u8
+            },
+        )
+    };
+    seq_puts(seq, c"H: Handlers=".as_ptr() as *const u8);
+    handle = unsafe { list_first_entry__14!(core::ptr::addr_of_mut!((*dev).h_list)) };
+    while (unsafe {
+        list_entry_is_head!(handle, core::ptr::addr_of_mut!((*dev).h_list), d_node)
+    }) == 0 {
+        unsafe { seq_printf(seq, c"%s ".as_ptr() as *const u8, (*handle).name) };
+        handle = list_next_entry__13!(handle, d_node);
+    }
+    unsafe { seq_putc(seq, b'\n') };
+    input_seq_print_bitmap(
+        seq,
+        c"PROP".as_ptr() as *const u8,
+        unsafe { (*dev).propbit.as_mut_ptr() },
+        INPUT_PROP_MAX,
+    );
+    input_seq_print_bitmap(
+        seq,
+        c"EV".as_ptr() as *const u8,
+        unsafe { (*dev).evbit.as_mut_ptr() },
+        EV_MAX,
+    );
+    if (unsafe { test_bit!(0x01i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        input_seq_print_bitmap(
+            seq,
+            c"KEY".as_ptr() as *const u8,
+            unsafe { (*dev).keybit.as_mut_ptr() },
+            KEY_MAX,
+        );
+    }
+    if (unsafe { test_bit!(0x02i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        input_seq_print_bitmap(
+            seq,
+            c"REL".as_ptr() as *const u8,
+            unsafe { (*dev).relbit.as_mut_ptr() },
+            REL_MAX,
+        );
+    }
+    if (unsafe { test_bit!(0x03i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        input_seq_print_bitmap(
+            seq,
+            c"ABS".as_ptr() as *const u8,
+            unsafe { (*dev).absbit.as_mut_ptr() },
+            ABS_MAX,
+        );
+    }
+    if (unsafe { test_bit!(0x04i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        input_seq_print_bitmap(
+            seq,
+            c"MSC".as_ptr() as *const u8,
+            unsafe { (*dev).mscbit.as_mut_ptr() },
+            MSC_MAX,
+        );
+    }
+    if (unsafe { test_bit!(0x11i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        input_seq_print_bitmap(
+            seq,
+            c"LED".as_ptr() as *const u8,
+            unsafe { (*dev).ledbit.as_mut_ptr() },
+            LED_MAX,
+        );
+    }
+    if (unsafe { test_bit!(0x12i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        input_seq_print_bitmap(
+            seq,
+            c"SND".as_ptr() as *const u8,
+            unsafe { (*dev).sndbit.as_mut_ptr() },
+            SND_MAX,
+        );
+    }
+    if (unsafe { test_bit!(0x15i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        input_seq_print_bitmap(
+            seq,
+            c"FF".as_ptr() as *const u8,
+            unsafe { (*dev).ffbit.as_mut_ptr() },
+            FF_MAX,
+        );
+    }
+    if (unsafe { test_bit!(0x05i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        input_seq_print_bitmap(
+            seq,
+            c"SW".as_ptr() as *const u8,
+            unsafe { (*dev).swbit.as_mut_ptr() },
+            SW_MAX,
+        );
+    }
+    unsafe { seq_putc(seq, b'\n') };
+    unsafe { kfree(path as *const ()) };
+    0
 }
 
-static input_devices_seq_ops: __SlateConst<seq_operations> = __SlateConst(seq_operations { start: Some(input_devices_seq_start), stop: Some(input_seq_stop), next: Some(input_devices_seq_next), show: Some(input_devices_seq_show) });
+static input_devices_seq_ops: __SlateConst<seq_operations> = __SlateConst(
+    seq_operations {
+        start: Some(input_devices_seq_start),
+        stop: Some(input_seq_stop),
+        next: Some(input_devices_seq_next),
+        show: Some(input_devices_seq_show),
+    },
+);
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_proc_devices_open")]
 extern "C" fn input_proc_devices_open(inode: *mut inode, file: *mut file) -> i32 {
-unsafe { seq_open_private(file, core::ptr::addr_of!(input_devices_seq_ops.0), core::mem::size_of::<input_seq_state>() as i32) }
+    unsafe {
+        seq_open_private(
+            file,
+            core::ptr::addr_of!(input_devices_seq_ops.0),
+            core::mem::size_of::<input_seq_state>() as i32,
+        )
+    }
 }
 
-static input_devices_proc_ops: __SlateConst<proc_ops> = __SlateConst({
-let mut __t0: proc_ops = unsafe { core::mem::zeroed() };
-__t0.proc_open = Some(input_proc_devices_open);
-__t0.proc_read = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, *mut u8, u64, *mut i64) -> i64>>(seq_read as *const ()) };
-__t0.proc_lseek = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(seq_lseek as *const ()) };
-__t0.proc_release = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, *mut file) -> i32>>(seq_release_private as *const ()) };
-__t0.proc_poll = Some(input_proc_devices_poll);
-__t0
-});
+static input_devices_proc_ops: __SlateConst<proc_ops> = __SlateConst(
+    {
+        let mut __t0: proc_ops = unsafe { core::mem::zeroed() };
+        __t0.proc_open = Some(input_proc_devices_open);
+        __t0.proc_read = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, *mut u8, u64, *mut i64) -> i64>>(
+                seq_read as *const (),
+            )
+        };
+        __t0.proc_lseek = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(
+                seq_lseek as *const (),
+            )
+        };
+        __t0.proc_release = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, *mut file) -> i32>>(
+                seq_release_private as *const (),
+            )
+        };
+        __t0.proc_poll = Some(input_proc_devices_poll);
+        __t0
+    },
+);
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_handlers_seq_start")]
 extern "C" fn input_handlers_seq_start(seq: *mut seq_file, pos: *mut i64) -> *mut () {
-let state: *mut input_seq_state = (unsafe { (*seq).private }) as *mut input_seq_state;
-let error: i32 = unsafe { mutex_lock_interruptible(core::ptr::addr_of_mut!(input_mutex)) };
-if error != 0 {
-unsafe {
-(*state).mutex_acquired = false;
-}
-return ERR_PTR(error as i64);
-}
-unsafe {
-(*state).mutex_acquired = true;
-}
-unsafe {
-(*state).pos = *pos as u16;
-}
-(unsafe { seq_list_start(core::ptr::addr_of_mut!(input_handler_list), *pos) }) as *mut ()
+    let state: *mut input_seq_state = unsafe { (*seq).private as *mut input_seq_state };
+    let mut error: i32 = 0;
+    error = unsafe { mutex_lock_interruptible(core::ptr::addr_of_mut!(input_mutex)) };
+    if error != 0 {
+        unsafe {
+            (*state).mutex_acquired = false;
+        }
+        return ERR_PTR(error as i64);
+    }
+    unsafe {
+        (*state).mutex_acquired = true;
+        (*state).pos = *pos as u16;
+    }
+    unsafe {
+        seq_list_start(core::ptr::addr_of_mut!(input_handler_list), *pos) as *mut ()
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_handlers_seq_next")]
-extern "C" fn input_handlers_seq_next(seq: *mut seq_file, v: *mut (), pos: *mut i64) -> *mut () {
-let state: *mut input_seq_state = (unsafe { (*seq).private }) as *mut input_seq_state;
-unsafe {
-(*state).pos = unsafe { *pos }.wrapping_add(1) as u16;
-}
-(unsafe { seq_list_next(v, core::ptr::addr_of_mut!(input_handler_list), pos) }) as *mut ()
+extern "C" fn input_handlers_seq_next(
+    seq: *mut seq_file,
+    v: *mut (),
+    pos: *mut i64,
+) -> *mut () {
+    let state: *mut input_seq_state = unsafe { (*seq).private as *mut input_seq_state };
+    unsafe {
+        (*state).pos = (*pos).wrapping_add(1) as u16;
+    }
+    unsafe {
+        seq_list_next(v, core::ptr::addr_of_mut!(input_handler_list), pos) as *mut ()
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_handlers_seq_show")]
 extern "C" fn input_handlers_seq_show(seq: *mut seq_file, v: *mut ()) -> i32 {
-let handler: *mut input_handler = container_of__20!(v, input_handler);
-let state: *mut input_seq_state = (unsafe { (*seq).private }) as *mut input_seq_state;
-unsafe { seq_printf(seq, c"N: Number=%u Name=%s".as_ptr() as *const u8, (*state).pos as i32, (*handler).name) };
-if (unsafe { (*handler).filter }) != None {
-seq_puts(seq, c" (filter)".as_ptr() as *const u8);
-}
-if unsafe { (*handler).legacy_minors } {
-unsafe { seq_printf(seq, c" Minor=%d".as_ptr() as *const u8, (*handler).minor) };
-}
-unsafe { seq_putc(seq, 10u8) };
-0
+    let handler: *mut input_handler = container_of__20!(v, input_handler);
+    let state: *mut input_seq_state = unsafe { (*seq).private as *mut input_seq_state };
+    unsafe {
+        seq_printf(
+            seq,
+            c"N: Number=%u Name=%s".as_ptr() as *const u8,
+            (*state).pos as i32,
+            (*handler).name,
+        )
+    };
+    if (unsafe { (*handler).filter }) != None {
+        seq_puts(seq, c" (filter)".as_ptr() as *const u8);
+    }
+    if unsafe { (*handler).legacy_minors } {
+        unsafe { seq_printf(seq, c" Minor=%d".as_ptr() as *const u8, (*handler).minor) };
+    }
+    unsafe { seq_putc(seq, b'\n') };
+    0
 }
 
-static input_handlers_seq_ops: __SlateConst<seq_operations> = __SlateConst(seq_operations { start: Some(input_handlers_seq_start), stop: Some(input_seq_stop), next: Some(input_handlers_seq_next), show: Some(input_handlers_seq_show) });
+static input_handlers_seq_ops: __SlateConst<seq_operations> = __SlateConst(
+    seq_operations {
+        start: Some(input_handlers_seq_start),
+        stop: Some(input_seq_stop),
+        next: Some(input_handlers_seq_next),
+        show: Some(input_handlers_seq_show),
+    },
+);
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_proc_handlers_open")]
 extern "C" fn input_proc_handlers_open(inode: *mut inode, file: *mut file) -> i32 {
-unsafe { seq_open_private(file, core::ptr::addr_of!(input_handlers_seq_ops.0), core::mem::size_of::<input_seq_state>() as i32) }
+    unsafe {
+        seq_open_private(
+            file,
+            core::ptr::addr_of!(input_handlers_seq_ops.0),
+            core::mem::size_of::<input_seq_state>() as i32,
+        )
+    }
 }
 
-static input_handlers_proc_ops: __SlateConst<proc_ops> = __SlateConst({
-let mut __t0: proc_ops = unsafe { core::mem::zeroed() };
-__t0.proc_open = Some(input_proc_handlers_open);
-__t0.proc_read = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, *mut u8, u64, *mut i64) -> i64>>(seq_read as *const ()) };
-__t0.proc_lseek = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(seq_lseek as *const ()) };
-__t0.proc_release = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, *mut file) -> i32>>(seq_release_private as *const ()) };
-__t0
-});
+static input_handlers_proc_ops: __SlateConst<proc_ops> = __SlateConst(
+    {
+        let mut __t0: proc_ops = unsafe { core::mem::zeroed() };
+        __t0.proc_open = Some(input_proc_handlers_open);
+        __t0.proc_read = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, *mut u8, u64, *mut i64) -> i64>>(
+                seq_read as *const (),
+            )
+        };
+        __t0.proc_lseek = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(
+                seq_lseek as *const (),
+            )
+        };
+        __t0.proc_release = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, *mut file) -> i32>>(
+                seq_release_private as *const (),
+            )
+        };
+        __t0
+    },
+);
 
 #[unsafe(link_section = ".init.text")]
 fn input_proc_init() -> i32 {
-let mut entry: core::mem::MaybeUninit<*mut proc_dir_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut proc_dir_entry = core::ptr::addr_of_mut!(entry) as *mut *mut proc_dir_entry;
-unsafe {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-proc_bus_input_dir = proc_mkdir(c"bus/input".as_ptr() as *const u8, core::ptr::null_mut::<proc_dir_entry>());
-if unsafe { proc_bus_input_dir }.is_null() {
-return 12i32.wrapping_neg();
-} else {
-*__slate_slot_0 = proc_create(c"devices".as_ptr() as *const u8, 0u16, proc_bus_input_dir, core::ptr::addr_of!(input_devices_proc_ops.0));
-if !(*__slate_slot_0).is_null() {
-*__slate_slot_0 = proc_create(c"handlers".as_ptr() as *const u8, 0u16, proc_bus_input_dir, core::ptr::addr_of!(input_handlers_proc_ops.0));
-if (*__slate_slot_0).is_null() {
-remove_proc_entry(c"devices".as_ptr() as *const u8, proc_bus_input_dir);
-} else {
-return 0;
-}
-}
-remove_proc_entry(c"bus/input".as_ptr() as *const u8, core::ptr::null_mut::<proc_dir_entry>());
-return 12i32.wrapping_neg();
-}
-}
+    let mut entry: *mut proc_dir_entry = core::ptr::null_mut();
+    unsafe {
+        proc_bus_input_dir = proc_mkdir(
+            c"bus/input".as_ptr() as *const u8,
+            core::ptr::null_mut::<proc_dir_entry>(),
+        );
+    }
+    if ::slate_support::opaque_is_null(unsafe { proc_bus_input_dir }) {
+        return ENOMEM.wrapping_neg();
+    }
+    entry = unsafe {
+        proc_create(
+            c"devices".as_ptr() as *const u8,
+            0u16,
+            proc_bus_input_dir,
+            core::ptr::addr_of!(input_devices_proc_ops.0),
+        )
+    };
+    if !::slate_support::opaque_is_null(entry) {
+        entry = unsafe {
+            proc_create(
+                c"handlers".as_ptr() as *const u8,
+                0u16,
+                proc_bus_input_dir,
+                core::ptr::addr_of!(input_handlers_proc_ops.0),
+            )
+        };
+        if !::slate_support::opaque_is_null(entry) {
+            return 0;
+        }
+        unsafe {
+            remove_proc_entry(c"devices".as_ptr() as *const u8, proc_bus_input_dir)
+        };
+    }
+    unsafe {
+        remove_proc_entry(
+            c"bus/input".as_ptr() as *const u8,
+            core::ptr::null_mut::<proc_dir_entry>(),
+        )
+    };
+    ENOMEM.wrapping_neg()
 }
 
 fn input_proc_exit() {
-unsafe { remove_proc_entry(c"devices".as_ptr() as *const u8, proc_bus_input_dir) };
-unsafe { remove_proc_entry(c"handlers".as_ptr() as *const u8, proc_bus_input_dir) };
-unsafe { remove_proc_entry(c"bus/input".as_ptr() as *const u8, core::ptr::null_mut::<proc_dir_entry>()) };
+    unsafe { remove_proc_entry(c"devices".as_ptr() as *const u8, proc_bus_input_dir) };
+    unsafe { remove_proc_entry(c"handlers".as_ptr() as *const u8, proc_bus_input_dir) };
+    unsafe {
+        remove_proc_entry(
+            c"bus/input".as_ptr() as *const u8,
+            core::ptr::null_mut::<proc_dir_entry>(),
+        )
+    };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_name")]
-extern "C" fn input_dev_show_name(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, if !unsafe { (*input_dev).name }.is_null() { (*input_dev).name } else { c"".as_ptr() as *const u8 }) }) as i64
+extern "C" fn input_dev_show_name(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            if !::slate_support::opaque_is_null((*input_dev).name) {
+                (*input_dev).name
+            } else {
+                c"".as_ptr() as *const u8
+            },
+        ) as i64
+    }
 }
 
-static mut dev_attr_name: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"name\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1345>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1345_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1345_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1345_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1345_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1345_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_name) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_name: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"name".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1345>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1345_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1345_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1345_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1345_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1345_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_name),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_phys")]
-extern "C" fn input_dev_show_phys(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, if !unsafe { (*input_dev).phys }.is_null() { (*input_dev).phys } else { c"".as_ptr() as *const u8 }) }) as i64
+extern "C" fn input_dev_show_phys(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            if !::slate_support::opaque_is_null((*input_dev).phys) {
+                (*input_dev).phys
+            } else {
+                c"".as_ptr() as *const u8
+            },
+        ) as i64
+    }
 }
 
-static mut dev_attr_phys: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"phys\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1346>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1346_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1346_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1346_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1346_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1346_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_phys) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_phys: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"phys".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1346>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1346_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1346_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1346_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1346_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1346_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_phys),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_uniq")]
-extern "C" fn input_dev_show_uniq(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, if !unsafe { (*input_dev).uniq }.is_null() { (*input_dev).uniq } else { c"".as_ptr() as *const u8 }) }) as i64
+extern "C" fn input_dev_show_uniq(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            if !::slate_support::opaque_is_null((*input_dev).uniq) {
+                (*input_dev).uniq
+            } else {
+                c"".as_ptr() as *const u8
+            },
+        ) as i64
+    }
 }
 
-static mut dev_attr_uniq: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"uniq\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1347>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1347_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1347_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1347_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1347_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1347_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_uniq) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_uniq: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"uniq".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1347>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1347_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1347_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1347_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1347_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1347_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_uniq),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
-fn input_print_modalias_bits(buf: *mut u8, size: i32, name: u8, bm: *const u64, min_bit: u32, max_bit: u32) -> i32 {
-let mut bit: i32 = min_bit as i32;
-let mut len: i32 = 0;
-let mut __v0: i32;
-let __UNIQUE_ID_x__525: i32 = size;
-let __UNIQUE_ID_y__526: i32 = 0;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__525, __UNIQUE_ID_y__526) == 0 {
-unsafe { __compiletime_assert_527() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__525 > __UNIQUE_ID_y__526 { __UNIQUE_ID_x__525 } else { __UNIQUE_ID_y__526 };
-let __v2: i32 = unsafe { snprintf(buf, __v0 as u64, c"%c".as_ptr() as *const u8, name as i32) };
-len = len.wrapping_add(__v2);
-loop {
-bit = find_next_bit(bm, max_bit as u64, bit as u64) as i32;
-if (bit as u32) >= max_bit {
-break;
-}
-let mut __v5: i32;
-let __UNIQUE_ID_x__528: i32 = size.wrapping_sub(len);
-let __UNIQUE_ID_y__529: i32 = 0;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__528, __UNIQUE_ID_y__529) == 0 {
-unsafe { __compiletime_assert_530() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = if __UNIQUE_ID_x__528 > __UNIQUE_ID_y__529 { __UNIQUE_ID_x__528 } else { __UNIQUE_ID_y__529 };
-let __v7: i32 = unsafe { snprintf(buf.wrapping_offset(len as isize), __v5 as u64, c"%X,".as_ptr() as *const u8, bit) };
-len = len.wrapping_add(__v7);
-bit = bit.wrapping_add(1);
-}
-len
+fn input_print_modalias_bits(
+    buf: *mut u8,
+    size: i32,
+    name: u8,
+    bm: *const u64,
+    min_bit: u32,
+    max_bit: u32,
+) -> i32 {
+    let mut bit: i32 = min_bit as i32;
+    let mut len: i32 = 0;
+    let mut __v0: i32;
+    let __UNIQUE_ID_x__525: i32 = size;
+    let __UNIQUE_ID_y__526: i32 = 0;
+    if __types_ok__2!(__UNIQUE_ID_x__525, __UNIQUE_ID_y__526) == 0 {
+        unsafe { __compiletime_assert_527() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__525 > __UNIQUE_ID_y__526 {
+        __UNIQUE_ID_x__525
+    } else {
+        __UNIQUE_ID_y__526
+    };
+    len = len
+        .wrapping_add(
+            unsafe {
+                snprintf(buf, __v0 as u64, c"%c".as_ptr() as *const u8, name as i32)
+            },
+        );
+    loop {
+        bit = find_next_bit(bm, max_bit as u64, bit as u64) as i32;
+        if (bit as u32) >= max_bit {
+            break;
+        }
+        let mut __v1: i32;
+        let __UNIQUE_ID_x__528: i32 = size.wrapping_sub(len);
+        let __UNIQUE_ID_y__529: i32 = 0;
+        if __types_ok__2!(__UNIQUE_ID_x__528, __UNIQUE_ID_y__529) == 0 {
+            unsafe { __compiletime_assert_530() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = if __UNIQUE_ID_x__528 > __UNIQUE_ID_y__529 {
+            __UNIQUE_ID_x__528
+        } else {
+            __UNIQUE_ID_y__529
+        };
+        len = len
+            .wrapping_add(
+                unsafe {
+                    snprintf(
+                        buf.wrapping_offset(len as isize),
+                        __v1 as u64,
+                        c"%X,".as_ptr() as *const u8,
+                        bit,
+                    )
+                },
+            );
+        bit = bit.wrapping_add(1);
+    }
+    len
 }
 
-fn input_print_modalias_parts(buf: *mut u8, size: i32, full_len: i32, id: *const input_dev) -> i32 {
-let mut len: i32 = 0;
-let mut klen: i32 = 0;
-let mut remainder: i32 = 0;
-let mut space: i32 = 0;
-let mut __v0: i32;
-let __UNIQUE_ID_x__531: i32 = size;
-let __UNIQUE_ID_y__532: i32 = 0;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__531, __UNIQUE_ID_y__532) == 0 {
-unsafe { __compiletime_assert_533() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__531 > __UNIQUE_ID_y__532 { __UNIQUE_ID_x__531 } else { __UNIQUE_ID_y__532 };
-len = unsafe { snprintf(buf, __v0 as u64, c"input:b%04Xv%04Xp%04Xe%04X-".as_ptr() as *const u8, (*id).id.bustype as i32, (*id).id.vendor as i32, (*id).id.product as i32, (*id).id.version as i32) };
-let __v2: i32 = input_print_modalias_bits(buf.wrapping_offset(len as isize), size.wrapping_sub(len), 101u8, unsafe { (*id).evbit.as_ptr() as *const u64 }, 0u32, 31u32);
-len = len.wrapping_add(__v2);
-// Calculate the remaining space in the buffer making sure we
-// have place for the terminating 0.
-let mut __v5: i32;
-let __UNIQUE_ID_x__534: i32 = size.wrapping_sub(len.wrapping_add(1));
-let __UNIQUE_ID_y__535: i32 = 0;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__534, __UNIQUE_ID_y__535) == 0 {
-unsafe { __compiletime_assert_536() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = if __UNIQUE_ID_x__534 > __UNIQUE_ID_y__535 { __UNIQUE_ID_x__534 } else { __UNIQUE_ID_y__535 };
-space = __v5;
-klen = input_print_modalias_bits(buf.wrapping_offset(len as isize), size.wrapping_sub(len), 107u8, unsafe { (*id).keybit.as_ptr() as *const u64 }, 113u32, 767u32);
-len = len.wrapping_add(klen);
-// If we have more data than we can fit in the buffer, check
-// if we can trim key data to fit in the rest. We will indicate
-// that key data is incomplete by adding "+" sign at the end, like
-// this: * "k1,2,3,45,+,".
-//
-// Note that we shortest key info (if present) is "k+," so we
-// can only try to trim if key data is longer than that.
-if full_len != 0 && size < full_len.wrapping_add(1) && klen > 3 {
-remainder = full_len.wrapping_sub(len);
-// We can only trim if we have space for the remainder
-// and also for at least "k+," which is 3 more characters.
-if remainder <= space.wrapping_sub(3) {
-// We are guaranteed to have 'k' in the buffer, so
-// we need at least 3 additional bytes for storing
-// "+," in addition to the remainder.
-let mut i: i32 = size.wrapping_sub(1).wrapping_sub(remainder).wrapping_sub(3);
-while i >= 0 {
-if ((unsafe { *buf.wrapping_offset(i as isize) }) as i32) == 107 || ((unsafe { *buf.wrapping_offset(i as isize) }) as i32) == 44 {
-unsafe { strcpy(buf.wrapping_offset(i as isize).wrapping_offset(1 as isize), c"+,".as_ptr() as *const u8) };
-len = i.wrapping_add(3); // Not counting '\0'
-break;
-}
-i = i.wrapping_sub(1);
-}
-}
-}
-let __v12: i32 = input_print_modalias_bits(buf.wrapping_offset(len as isize), size.wrapping_sub(len), 114u8, unsafe { (*id).relbit.as_ptr() as *const u64 }, 0u32, 15u32);
-len = len.wrapping_add(__v12);
-let __v15: i32 = input_print_modalias_bits(buf.wrapping_offset(len as isize), size.wrapping_sub(len), 97u8, unsafe { (*id).absbit.as_ptr() as *const u64 }, 0u32, 63u32);
-len = len.wrapping_add(__v15);
-let __v18: i32 = input_print_modalias_bits(buf.wrapping_offset(len as isize), size.wrapping_sub(len), 109u8, unsafe { (*id).mscbit.as_ptr() as *const u64 }, 0u32, 7u32);
-len = len.wrapping_add(__v18);
-let __v21: i32 = input_print_modalias_bits(buf.wrapping_offset(len as isize), size.wrapping_sub(len), 108u8, unsafe { (*id).ledbit.as_ptr() as *const u64 }, 0u32, 15u32);
-len = len.wrapping_add(__v21);
-let __v24: i32 = input_print_modalias_bits(buf.wrapping_offset(len as isize), size.wrapping_sub(len), 115u8, unsafe { (*id).sndbit.as_ptr() as *const u64 }, 0u32, 7u32);
-len = len.wrapping_add(__v24);
-let __v27: i32 = input_print_modalias_bits(buf.wrapping_offset(len as isize), size.wrapping_sub(len), 102u8, unsafe { (*id).ffbit.as_ptr() as *const u64 }, 0u32, 127u32);
-len = len.wrapping_add(__v27);
-let __v30: i32 = input_print_modalias_bits(buf.wrapping_offset(len as isize), size.wrapping_sub(len), 119u8, unsafe { (*id).swbit.as_ptr() as *const u64 }, 0u32, 17u32);
-len = len.wrapping_add(__v30);
-len
+fn input_print_modalias_parts(
+    buf: *mut u8,
+    size: i32,
+    full_len: i32,
+    id: *const input_dev,
+) -> i32 {
+    let mut len: i32 = 0;
+    let mut klen: i32 = 0;
+    let mut remainder: i32 = 0;
+    let mut space: i32 = 0;
+    let mut __v0: i32;
+    let __UNIQUE_ID_x__531: i32 = size;
+    let __UNIQUE_ID_y__532: i32 = 0;
+    if __types_ok__2!(__UNIQUE_ID_x__531, __UNIQUE_ID_y__532) == 0 {
+        unsafe { __compiletime_assert_533() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__531 > __UNIQUE_ID_y__532 {
+        __UNIQUE_ID_x__531
+    } else {
+        __UNIQUE_ID_y__532
+    };
+    len = unsafe {
+        snprintf(
+            buf,
+            __v0 as u64,
+            c"input:b%04Xv%04Xp%04Xe%04X-".as_ptr() as *const u8,
+            (*id).id.bustype as i32,
+            (*id).id.vendor as i32,
+            (*id).id.product as i32,
+            (*id).id.version as i32,
+        )
+    };
+    len = len
+        .wrapping_add(
+            input_print_modalias_bits(
+                buf.wrapping_offset(len as isize),
+                size.wrapping_sub(len),
+                b'e',
+                unsafe { (*id).evbit.as_ptr() },
+                0u32,
+                EV_MAX as u32,
+            ),
+        );
+    // Calculate the remaining space in the buffer making sure we
+    // have place for the terminating 0.
+    let mut __v1: i32;
+    let __UNIQUE_ID_x__534: i32 = size.wrapping_sub(len.wrapping_add(1));
+    let __UNIQUE_ID_y__535: i32 = 0;
+    if __types_ok__2!(__UNIQUE_ID_x__534, __UNIQUE_ID_y__535) == 0 {
+        unsafe { __compiletime_assert_536() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = if __UNIQUE_ID_x__534 > __UNIQUE_ID_y__535 {
+        __UNIQUE_ID_x__534
+    } else {
+        __UNIQUE_ID_y__535
+    };
+    space = __v1;
+    klen = input_print_modalias_bits(
+        buf.wrapping_offset(len as isize),
+        size.wrapping_sub(len),
+        b'k',
+        unsafe { (*id).keybit.as_ptr() },
+        KEY_MIN_INTERESTING as u32,
+        KEY_MAX as u32,
+    );
+    len = len.wrapping_add(klen);
+    // If we have more data than we can fit in the buffer, check
+    // if we can trim key data to fit in the rest. We will indicate
+    // that key data is incomplete by adding "+" sign at the end, like
+    // this: * "k1,2,3,45,+,".
+    //
+    // Note that we shortest key info (if present) is "k+," so we
+    // can only try to trim if key data is longer than that.
+    if full_len != 0 && size < full_len.wrapping_add(1) && klen > 3 {
+        remainder = full_len.wrapping_sub(len);
+        // We can only trim if we have space for the remainder
+        // and also for at least "k+," which is 3 more characters.
+        if remainder <= space.wrapping_sub(3) {
+            // We are guaranteed to have 'k' in the buffer, so
+            // we need at least 3 additional bytes for storing
+            // "+," in addition to the remainder.
+            let mut i: i32 = size
+                .wrapping_sub(1)
+                .wrapping_sub(remainder)
+                .wrapping_sub(3);
+            while i >= 0 {
+                if (unsafe { *buf.wrapping_offset(i as isize) as i32 }) == (b'k' as i32)
+                    || (unsafe { *buf.wrapping_offset(i as isize) as i32 })
+                        == (b',' as i32) {
+                    unsafe {
+                        strcpy(
+                            buf.wrapping_offset(i as isize).wrapping_offset(1 as isize),
+                            c"+,".as_ptr() as *const u8,
+                        )
+                    };
+                    len = i.wrapping_add(3); // Not counting '\0'
+                    break;
+                }
+                i = i.wrapping_sub(1);
+            }
+        }
+    }
+    len = len
+        .wrapping_add(
+            input_print_modalias_bits(
+                buf.wrapping_offset(len as isize),
+                size.wrapping_sub(len),
+                b'r',
+                unsafe { (*id).relbit.as_ptr() },
+                0u32,
+                REL_MAX as u32,
+            ),
+        );
+    len = len
+        .wrapping_add(
+            input_print_modalias_bits(
+                buf.wrapping_offset(len as isize),
+                size.wrapping_sub(len),
+                b'a',
+                unsafe { (*id).absbit.as_ptr() },
+                0u32,
+                ABS_MAX as u32,
+            ),
+        );
+    len = len
+        .wrapping_add(
+            input_print_modalias_bits(
+                buf.wrapping_offset(len as isize),
+                size.wrapping_sub(len),
+                b'm',
+                unsafe { (*id).mscbit.as_ptr() },
+                0u32,
+                MSC_MAX as u32,
+            ),
+        );
+    len = len
+        .wrapping_add(
+            input_print_modalias_bits(
+                buf.wrapping_offset(len as isize),
+                size.wrapping_sub(len),
+                b'l',
+                unsafe { (*id).ledbit.as_ptr() },
+                0u32,
+                LED_MAX as u32,
+            ),
+        );
+    len = len
+        .wrapping_add(
+            input_print_modalias_bits(
+                buf.wrapping_offset(len as isize),
+                size.wrapping_sub(len),
+                b's',
+                unsafe { (*id).sndbit.as_ptr() },
+                0u32,
+                SND_MAX as u32,
+            ),
+        );
+    len = len
+        .wrapping_add(
+            input_print_modalias_bits(
+                buf.wrapping_offset(len as isize),
+                size.wrapping_sub(len),
+                b'f',
+                unsafe { (*id).ffbit.as_ptr() },
+                0u32,
+                FF_MAX as u32,
+            ),
+        );
+    len = len
+        .wrapping_add(
+            input_print_modalias_bits(
+                buf.wrapping_offset(len as isize),
+                size.wrapping_sub(len),
+                b'w',
+                unsafe { (*id).swbit.as_ptr() },
+                0u32,
+                SW_MAX as u32,
+            ),
+        );
+    len
 }
 
 fn input_print_modalias(buf: *mut u8, size: i32, id: *const input_dev) -> i32 {
-let mut full_len: i32 = 0;
-// Printing is done in 2 passes: first one figures out total length
-// needed for the modalias string, second one will try to trim key
-// data in case when buffer is too small for the entire modalias.
-// If the buffer is too small regardless, it will fill as much as it
-// can (without trimming key data) into the buffer and leave it to
-// the caller to figure out what to do with the result.
-full_len = input_print_modalias_parts(core::ptr::null_mut::<u8>(), 0i32, 0i32, id);
-input_print_modalias_parts(buf, size, full_len, id)
+    let mut full_len: i32 = 0;
+    // Printing is done in 2 passes: first one figures out total length
+    // needed for the modalias string, second one will try to trim key
+    // data in case when buffer is too small for the entire modalias.
+    // If the buffer is too small regardless, it will fill as much as it
+    // can (without trimming key data) into the buffer and leave it to
+    // the caller to figure out what to do with the result.
+    full_len = input_print_modalias_parts(core::ptr::null_mut::<u8>(), 0i32, 0i32, id);
+    input_print_modalias_parts(buf, size, full_len, id)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_modalias")]
-extern "C" fn input_dev_show_modalias(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let id: *mut input_dev = to_input_dev!(dev);
-let mut len: i64 = input_print_modalias(buf, (_AC!() << 12i32) as i32, id as *const input_dev) as i64;
-if (len as u64) < (_AC!() << 12i32).wrapping_sub(2) {
-let __v1: i32 = unsafe { snprintf(buf.wrapping_offset(len as isize), (_AC!() << 12i32).wrapping_sub(len as u64), c"\n".as_ptr() as *const u8) };
-len = len.wrapping_add(__v1 as i64);
-}
-min_t__4!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_modalias(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let id: *mut input_dev = to_input_dev!(dev);
+    let mut len: i64 = 0;
+    len = input_print_modalias(buf, PAGE_SIZE!() as i32, id as *const input_dev) as i64;
+    if (len as u64) < PAGE_SIZE!().wrapping_sub(2) {
+        len = len
+            .wrapping_add(
+                unsafe {
+                    snprintf(
+                        buf.wrapping_offset(len as isize),
+                        PAGE_SIZE!().wrapping_sub(len as u64),
+                        c"\n".as_ptr() as *const u8,
+                    ) as i64
+                },
+            );
+    }
+    min_t__4!(i32, len, PAGE_SIZE!()) as i64
 }
 
-static mut dev_attr_modalias: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"modalias\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1463>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1463_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1463_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1463_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1463_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1463_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_modalias) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_modalias: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"modalias".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1463>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1463_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1463_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1463_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1463_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1463_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_modalias),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
-fn input_print_bitmap(buf: *mut u8, buf_size: i32, bitmap: *const u64, max: i32, add_cr: i32) -> i32 {
-let mut i: i32 = BITS_TO_LONGS!(max).wrapping_sub(1) as i32;
-let mut len: i32 = 0;
-let mut skip_empty: bool = true;
-while i >= 0 {
-let mut __v0: i32;
-let __UNIQUE_ID_x__541: i32 = buf_size.wrapping_sub(len);
-let __UNIQUE_ID_y__542: i32 = 0;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__541, __UNIQUE_ID_y__542) == 0 {
-unsafe { __compiletime_assert_543() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__541 > __UNIQUE_ID_y__542 { __UNIQUE_ID_x__541 } else { __UNIQUE_ID_y__542 };
-let __v2: i32 = unsafe { input_bits_to_string(buf.wrapping_offset(len as isize), __v0, *bitmap.wrapping_offset(i as isize), skip_empty) };
-len = len.wrapping_add(__v2);
-if len != 0 {
-skip_empty = false;
-if i > 0 {
-let mut __v5: i32;
-let __UNIQUE_ID_x__544: i32 = buf_size.wrapping_sub(len);
-let __UNIQUE_ID_y__545: i32 = 0;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__544, __UNIQUE_ID_y__545) == 0 {
-unsafe { __compiletime_assert_546() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = if __UNIQUE_ID_x__544 > __UNIQUE_ID_y__545 { __UNIQUE_ID_x__544 } else { __UNIQUE_ID_y__545 };
-let __v7: i32 = unsafe { snprintf(buf.wrapping_offset(len as isize), __v5 as u64, c" ".as_ptr() as *const u8) };
-len = len.wrapping_add(__v7);
-}
-}
-i = i.wrapping_sub(1);
-}
-// If no output was produced print a single 0.
-if len == 0 {
-len = unsafe { snprintf(buf, buf_size as u64, c"%d".as_ptr() as *const u8, 0i32) };
-}
-if add_cr != 0 {
-let mut __v13: i32;
-let __UNIQUE_ID_x__547: i32 = buf_size.wrapping_sub(len);
-let __UNIQUE_ID_y__548: i32 = 0;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__547, __UNIQUE_ID_y__548) == 0 {
-unsafe { __compiletime_assert_549() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v13 = if __UNIQUE_ID_x__547 > __UNIQUE_ID_y__548 { __UNIQUE_ID_x__547 } else { __UNIQUE_ID_y__548 };
-let __v15: i32 = unsafe { snprintf(buf.wrapping_offset(len as isize), __v13 as u64, c"\n".as_ptr() as *const u8) };
-len = len.wrapping_add(__v15);
-}
-len
+fn input_print_bitmap(
+    buf: *mut u8,
+    buf_size: i32,
+    bitmap: *const u64,
+    max: i32,
+    add_cr: i32,
+) -> i32 {
+    let mut i: i32 = 0;
+    let mut len: i32 = 0;
+    let mut skip_empty: bool = true;
+    i = BITS_TO_LONGS!(max).wrapping_sub(1) as i32;
+    while i >= 0 {
+        let mut __v0: i32;
+        let __UNIQUE_ID_x__541: i32 = buf_size.wrapping_sub(len);
+        let __UNIQUE_ID_y__542: i32 = 0;
+        if __types_ok__2!(__UNIQUE_ID_x__541, __UNIQUE_ID_y__542) == 0 {
+            unsafe { __compiletime_assert_543() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = if __UNIQUE_ID_x__541 > __UNIQUE_ID_y__542 {
+            __UNIQUE_ID_x__541
+        } else {
+            __UNIQUE_ID_y__542
+        };
+        len = len
+            .wrapping_add(
+                unsafe {
+                    input_bits_to_string(
+                        buf.wrapping_offset(len as isize),
+                        __v0,
+                        *bitmap.wrapping_offset(i as isize),
+                        skip_empty,
+                    )
+                },
+            );
+        if len != 0 {
+            skip_empty = false;
+            if i > 0 {
+                let mut __v1: i32;
+                let __UNIQUE_ID_x__544: i32 = buf_size.wrapping_sub(len);
+                let __UNIQUE_ID_y__545: i32 = 0;
+                if __types_ok__2!(__UNIQUE_ID_x__544, __UNIQUE_ID_y__545) == 0 {
+                    unsafe { __compiletime_assert_546() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v1 = if __UNIQUE_ID_x__544 > __UNIQUE_ID_y__545 {
+                    __UNIQUE_ID_x__544
+                } else {
+                    __UNIQUE_ID_y__545
+                };
+                len = len
+                    .wrapping_add(
+                        unsafe {
+                            snprintf(
+                                buf.wrapping_offset(len as isize),
+                                __v1 as u64,
+                                c" ".as_ptr() as *const u8,
+                            )
+                        },
+                    );
+            }
+        }
+        i = i.wrapping_sub(1);
+    }
+    // If no output was produced print a single 0.
+    if len == 0 {
+        len = unsafe {
+            snprintf(buf, buf_size as u64, c"%d".as_ptr() as *const u8, 0i32)
+        };
+    }
+    if add_cr != 0 {
+        let mut __v3: i32;
+        let __UNIQUE_ID_x__547: i32 = buf_size.wrapping_sub(len);
+        let __UNIQUE_ID_y__548: i32 = 0;
+        if __types_ok__2!(__UNIQUE_ID_x__547, __UNIQUE_ID_y__548) == 0 {
+            unsafe { __compiletime_assert_549() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = if __UNIQUE_ID_x__547 > __UNIQUE_ID_y__548 {
+            __UNIQUE_ID_x__547
+        } else {
+            __UNIQUE_ID_y__548
+        };
+        len = len
+            .wrapping_add(
+                unsafe {
+                    snprintf(
+                        buf.wrapping_offset(len as isize),
+                        __v3 as u64,
+                        c"\n".as_ptr() as *const u8,
+                    )
+                },
+            );
+    }
+    len
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_properties")]
-extern "C" fn input_dev_show_properties(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).propbit.as_mut_ptr() as *mut u64 }) as *const u64, 31i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_properties(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        PAGE_SIZE!() as i32,
+        unsafe { (*input_dev).propbit.as_mut_ptr() as *const u64 },
+        INPUT_PROP_MAX,
+        1i32,
+    );
+    min_t!(i32, len, PAGE_SIZE!()) as i64
 }
 
-static mut dev_attr_properties: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"properties\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1477>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1477_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1477_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1477_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1477_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1477_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_properties) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_properties: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"properties".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1477>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1477_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1477_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1477_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1477_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1477_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_properties),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.inhibited_show")]
-extern "C" fn inhibited_show(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-(unsafe { sysfs_emit(buf, c"%d\n".as_ptr() as *const u8, (*input_dev).inhibited as i32) }) as i64
+extern "C" fn inhibited_show(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    unsafe {
+        sysfs_emit(buf, c"%d\n".as_ptr() as *const u8, (*input_dev).inhibited as i32)
+            as i64
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.inhibited_store")]
-extern "C" fn inhibited_store(dev: *mut device, attr: *mut device_attribute, buf: *const u8, len: u64) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let mut rv: i64 = 0;
-let mut inhibited: bool = false;
-if (unsafe { kstrtobool(buf, core::ptr::addr_of_mut!(inhibited)) }) != 0 {
-return 22i32.wrapping_neg() as i64;
-}
-if inhibited {
-rv = input_inhibit_device(input_dev) as i64;
-} else {
-rv = input_uninhibit_device(input_dev) as i64;
-}
-if rv != 0 {
-return rv;
-}
-len as i64
+extern "C" fn inhibited_store(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *const u8,
+    len: u64,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let mut rv: i64 = 0;
+    let mut inhibited: bool = false;
+    if (unsafe { kstrtobool(buf, core::ptr::addr_of_mut!(inhibited)) }) != 0 {
+        return EINVAL.wrapping_neg() as i64;
+    }
+    if inhibited {
+        rv = input_inhibit_device(input_dev) as i64;
+    } else {
+        rv = input_uninhibit_device(input_dev) as i64;
+    }
+    if rv != 0 {
+        return rv;
+    }
+    len as i64
 }
 
-static mut dev_attr_inhibited: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"inhibited\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1513>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1513_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1513_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1513_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1513_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1513_6>() as u64) as i32).wrapping_add(420i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(inhibited_show) }, __slate_anon_2: __SlateRecord_device_h_114 { store: Some(inhibited_store) } };
+static mut dev_attr_inhibited: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"inhibited".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1513>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1513_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1513_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1513_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1513_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1513_6>() as i32)
+            .wrapping_add(0o644i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(inhibited_show),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: Some(inhibited_store),
+    },
+};
 
-static mut input_dev_attrs: __SlateAlign16<[*mut attribute; 7]> = __SlateAlign16([unsafe { core::ptr::addr_of_mut!(dev_attr_name.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_phys.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_uniq.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_modalias.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_properties.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_inhibited.attr) }, core::ptr::null_mut::<attribute>()]);
+static mut input_dev_attrs: __SlateAlign16<[*mut attribute; 7]> = __SlateAlign16(
+    unsafe {
+        [
+            core::ptr::addr_of_mut!(dev_attr_name.attr),
+            core::ptr::addr_of_mut!(dev_attr_phys.attr),
+            core::ptr::addr_of_mut!(dev_attr_uniq.attr),
+            core::ptr::addr_of_mut!(dev_attr_modalias.attr),
+            core::ptr::addr_of_mut!(dev_attr_properties.attr),
+            core::ptr::addr_of_mut!(dev_attr_inhibited.attr),
+            core::ptr::null_mut::<attribute>(),
+        ]
+    },
+);
 
-static input_dev_attr_group: __SlateConst<attribute_group> = __SlateConst({
-let mut __t0: attribute_group = unsafe { core::mem::zeroed() };
-__t0.__slate_anon_4 = __SlateRecord_sysfs_h_118 { attrs: unsafe { core::ptr::addr_of_mut!(input_dev_attrs.0) as *mut *mut attribute } };
-__t0
-});
+static input_dev_attr_group: __SlateConst<attribute_group> = __SlateConst(
+    {
+        let mut __t0: attribute_group = unsafe { core::mem::zeroed() };
+        __t0.__slate_anon_4 = __SlateRecord_sysfs_h_118 {
+            attrs: unsafe {
+                core::ptr::addr_of_mut!(input_dev_attrs.0) as *mut *mut attribute
+            },
+        };
+        __t0
+    },
+);
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_id_bustype")]
-extern "C" fn input_dev_show_id_bustype(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-(unsafe { sysfs_emit(buf, c"%04x\n".as_ptr() as *const u8, (*input_dev).id.bustype as i32) }) as i64
+extern "C" fn input_dev_show_id_bustype(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    unsafe {
+        sysfs_emit(buf, c"%04x\n".as_ptr() as *const u8, (*input_dev).id.bustype as i32)
+            as i64
+    }
 }
 
-static mut dev_attr_bustype: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"bustype\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1539>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1539_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1539_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1539_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1539_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1539_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_id_bustype) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_bustype: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"bustype".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1539>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1539_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1539_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1539_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1539_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1539_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_id_bustype),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_id_vendor")]
-extern "C" fn input_dev_show_id_vendor(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-(unsafe { sysfs_emit(buf, c"%04x\n".as_ptr() as *const u8, (*input_dev).id.vendor as i32) }) as i64
+extern "C" fn input_dev_show_id_vendor(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    unsafe {
+        sysfs_emit(buf, c"%04x\n".as_ptr() as *const u8, (*input_dev).id.vendor as i32)
+            as i64
+    }
 }
 
-static mut dev_attr_vendor: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"vendor\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1540>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1540_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1540_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1540_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1540_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1540_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_id_vendor) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_vendor: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"vendor".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1540>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1540_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1540_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1540_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1540_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1540_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_id_vendor),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_id_product")]
-extern "C" fn input_dev_show_id_product(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-(unsafe { sysfs_emit(buf, c"%04x\n".as_ptr() as *const u8, (*input_dev).id.product as i32) }) as i64
+extern "C" fn input_dev_show_id_product(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    unsafe {
+        sysfs_emit(buf, c"%04x\n".as_ptr() as *const u8, (*input_dev).id.product as i32)
+            as i64
+    }
 }
 
-static mut dev_attr_product: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"product\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1541>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1541_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1541_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1541_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1541_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1541_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_id_product) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_product: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"product".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1541>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1541_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1541_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1541_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1541_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1541_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_id_product),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_id_version")]
-extern "C" fn input_dev_show_id_version(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-(unsafe { sysfs_emit(buf, c"%04x\n".as_ptr() as *const u8, (*input_dev).id.version as i32) }) as i64
+extern "C" fn input_dev_show_id_version(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    unsafe {
+        sysfs_emit(buf, c"%04x\n".as_ptr() as *const u8, (*input_dev).id.version as i32)
+            as i64
+    }
 }
 
-static mut dev_attr_version: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"version\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1542>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1542_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1542_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1542_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1542_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1542_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_id_version) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_version: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"version".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1542>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1542_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1542_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1542_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1542_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1542_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_id_version),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
-static mut input_dev_id_attrs: __SlateAlign16<[*mut attribute; 5]> = __SlateAlign16([unsafe { core::ptr::addr_of_mut!(dev_attr_bustype.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_vendor.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_product.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_version.attr) }, core::ptr::null_mut::<attribute>()]);
+static mut input_dev_id_attrs: __SlateAlign16<[*mut attribute; 5]> = __SlateAlign16(
+    unsafe {
+        [
+            core::ptr::addr_of_mut!(dev_attr_bustype.attr),
+            core::ptr::addr_of_mut!(dev_attr_vendor.attr),
+            core::ptr::addr_of_mut!(dev_attr_product.attr),
+            core::ptr::addr_of_mut!(dev_attr_version.attr),
+            core::ptr::null_mut::<attribute>(),
+        ]
+    },
+);
 
-static input_dev_id_attr_group: __SlateConst<attribute_group> = __SlateConst({
-let mut __t0: attribute_group = unsafe { core::mem::zeroed() };
-__t0.name = (b"id\0".as_ptr() as *mut u8) as *const u8;
-__t0.__slate_anon_4 = __SlateRecord_sysfs_h_118 { attrs: unsafe { core::ptr::addr_of_mut!(input_dev_id_attrs.0) as *mut *mut attribute } };
-__t0
-});
+static input_dev_id_attr_group: __SlateConst<attribute_group> = __SlateConst(
+    {
+        let mut __t0: attribute_group = unsafe { core::mem::zeroed() };
+        __t0.name = c"id".as_ptr() as *const u8;
+        __t0.__slate_anon_4 = __SlateRecord_sysfs_h_118 {
+            attrs: unsafe {
+                core::ptr::addr_of_mut!(input_dev_id_attrs.0) as *mut *mut attribute
+            },
+        };
+        __t0
+    },
+);
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_cap_ev")]
-extern "C" fn input_dev_show_cap_ev(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).evbit.as_mut_ptr() as *mut u64 }) as *const u64, 31i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_cap_ev(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        (_AC!() << 12i32) as i32,
+        unsafe { (*input_dev).evbit.as_mut_ptr() as *const u64 },
+        EV_MAX,
+        1i32,
+    );
+    min_t!(i32, len, _AC!() << 12i32) as i64
 }
 
-static mut dev_attr_ev: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"ev\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1599>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1599_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1599_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1599_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1599_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1599_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_cap_ev) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_ev: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"ev".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1599>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1599_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1599_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1599_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1599_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1599_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_cap_ev),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_cap_key")]
-extern "C" fn input_dev_show_cap_key(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).keybit.as_mut_ptr() as *mut u64 }) as *const u64, 767i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_cap_key(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        (_AC!() << 12i32) as i32,
+        unsafe { (*input_dev).keybit.as_mut_ptr() as *const u64 },
+        KEY_MAX,
+        1i32,
+    );
+    min_t!(i32, len, _AC!() << 12i32) as i64
 }
 
-static mut dev_attr_key: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"key\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1600>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1600_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1600_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1600_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1600_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1600_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_cap_key) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_key: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"key".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1600>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1600_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1600_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1600_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1600_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1600_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_cap_key),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_cap_rel")]
-extern "C" fn input_dev_show_cap_rel(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).relbit.as_mut_ptr() as *mut u64 }) as *const u64, 15i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_cap_rel(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        (_AC!() << 12i32) as i32,
+        unsafe { (*input_dev).relbit.as_mut_ptr() as *const u64 },
+        REL_MAX,
+        1i32,
+    );
+    min_t!(i32, len, _AC!() << 12i32) as i64
 }
 
-static mut dev_attr_rel: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"rel\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1601>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1601_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1601_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1601_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1601_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1601_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_cap_rel) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_rel: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"rel".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1601>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1601_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1601_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1601_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1601_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1601_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_cap_rel),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_cap_abs")]
-extern "C" fn input_dev_show_cap_abs(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).absbit.as_mut_ptr() as *mut u64 }) as *const u64, 63i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_cap_abs(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        (_AC!() << 12i32) as i32,
+        unsafe { (*input_dev).absbit.as_mut_ptr() as *const u64 },
+        ABS_MAX,
+        1i32,
+    );
+    min_t!(i32, len, _AC!() << 12i32) as i64
 }
 
-static mut dev_attr_abs: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"abs\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1602>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1602_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1602_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1602_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1602_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1602_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_cap_abs) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_abs: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"abs".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1602>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1602_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1602_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1602_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1602_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1602_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_cap_abs),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_cap_msc")]
-extern "C" fn input_dev_show_cap_msc(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).mscbit.as_mut_ptr() as *mut u64 }) as *const u64, 7i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_cap_msc(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        (_AC!() << 12i32) as i32,
+        unsafe { (*input_dev).mscbit.as_mut_ptr() as *const u64 },
+        MSC_MAX,
+        1i32,
+    );
+    min_t!(i32, len, _AC!() << 12i32) as i64
 }
 
-static mut dev_attr_msc: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"msc\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1603>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1603_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1603_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1603_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1603_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1603_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_cap_msc) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_msc: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"msc".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1603>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1603_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1603_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1603_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1603_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1603_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_cap_msc),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_cap_led")]
-extern "C" fn input_dev_show_cap_led(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).ledbit.as_mut_ptr() as *mut u64 }) as *const u64, 15i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_cap_led(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        (_AC!() << 12i32) as i32,
+        unsafe { (*input_dev).ledbit.as_mut_ptr() as *const u64 },
+        LED_MAX,
+        1i32,
+    );
+    min_t!(i32, len, _AC!() << 12i32) as i64
 }
 
-static mut dev_attr_led: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"led\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1604>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1604_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1604_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1604_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1604_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1604_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_cap_led) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_led: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"led".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1604>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1604_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1604_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1604_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1604_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1604_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_cap_led),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_cap_snd")]
-extern "C" fn input_dev_show_cap_snd(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).sndbit.as_mut_ptr() as *mut u64 }) as *const u64, 7i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_cap_snd(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        (_AC!() << 12i32) as i32,
+        unsafe { (*input_dev).sndbit.as_mut_ptr() as *const u64 },
+        SND_MAX,
+        1i32,
+    );
+    min_t!(i32, len, _AC!() << 12i32) as i64
 }
 
-static mut dev_attr_snd: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"snd\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1605>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1605_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1605_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1605_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1605_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1605_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_cap_snd) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_snd: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"snd".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1605>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1605_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1605_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1605_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1605_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1605_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_cap_snd),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_cap_ff")]
-extern "C" fn input_dev_show_cap_ff(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).ffbit.as_mut_ptr() as *mut u64 }) as *const u64, 127i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_cap_ff(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        (_AC!() << 12i32) as i32,
+        unsafe { (*input_dev).ffbit.as_mut_ptr() as *const u64 },
+        FF_MAX,
+        1i32,
+    );
+    min_t!(i32, len, _AC!() << 12i32) as i64
 }
 
-static mut dev_attr_ff: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"ff\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1606>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1606_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1606_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1606_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1606_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1606_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_cap_ff) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_ff: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"ff".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1606>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1606_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1606_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1606_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1606_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1606_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_cap_ff),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_show_cap_sw")]
-extern "C" fn input_dev_show_cap_sw(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let len: i32 = input_print_bitmap(buf, (_AC!() << 12i32) as i32, (unsafe { (*input_dev).swbit.as_mut_ptr() as *mut u64 }) as *const u64, 17i32, 1i32);
-min_t!(i32, len, _AC!() << 12i32) as i64
+extern "C" fn input_dev_show_cap_sw(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let len: i32 = input_print_bitmap(
+        buf,
+        (_AC!() << 12i32) as i32,
+        unsafe { (*input_dev).swbit.as_mut_ptr() as *const u64 },
+        SW_MAX,
+        1i32,
+    );
+    min_t!(i32, len, _AC!() << 12i32) as i64
 }
 
-static mut dev_attr_sw: device_attribute = device_attribute { attr: {
-let mut __t0: attribute = unsafe { core::mem::zeroed() };
-__t0.name = (b"sw\0".as_ptr() as *mut u8) as *const u8;
-__t0.mode = ((core::mem::size_of::<__SlateRecord_input_c_1607>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1607_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1607_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1607_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1607_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_input_c_1607_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: Some(input_dev_show_cap_sw) }, __slate_anon_2: __SlateRecord_device_h_114 { store: None } };
+static mut dev_attr_sw: device_attribute = device_attribute {
+    attr: {
+        let mut __t0: attribute = unsafe { core::mem::zeroed() };
+        __t0.name = c"sw".as_ptr() as *const u8;
+        __t0.mode = (core::mem::size_of::<__SlateRecord_input_c_1607>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1607_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1607_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1607_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1607_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_input_c_1607_6>() as i32)
+            .wrapping_add(0o0400i32 | 0o0040i32 | 0o0004i32) as u16;
+        __t0
+    },
+    __slate_anon_1: __SlateRecord_device_h_108 {
+        show: Some(input_dev_show_cap_sw),
+    },
+    __slate_anon_2: __SlateRecord_device_h_114 {
+        store: None,
+    },
+};
 
-static mut input_dev_caps_attrs: __SlateAlign16<[*mut attribute; 10]> = __SlateAlign16([unsafe { core::ptr::addr_of_mut!(dev_attr_ev.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_key.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_rel.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_abs.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_msc.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_led.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_snd.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_ff.attr) }, unsafe { core::ptr::addr_of_mut!(dev_attr_sw.attr) }, core::ptr::null_mut::<attribute>()]);
+static mut input_dev_caps_attrs: __SlateAlign16<[*mut attribute; 10]> = __SlateAlign16(
+    unsafe {
+        [
+            core::ptr::addr_of_mut!(dev_attr_ev.attr),
+            core::ptr::addr_of_mut!(dev_attr_key.attr),
+            core::ptr::addr_of_mut!(dev_attr_rel.attr),
+            core::ptr::addr_of_mut!(dev_attr_abs.attr),
+            core::ptr::addr_of_mut!(dev_attr_msc.attr),
+            core::ptr::addr_of_mut!(dev_attr_led.attr),
+            core::ptr::addr_of_mut!(dev_attr_snd.attr),
+            core::ptr::addr_of_mut!(dev_attr_ff.attr),
+            core::ptr::addr_of_mut!(dev_attr_sw.attr),
+            core::ptr::null_mut::<attribute>(),
+        ]
+    },
+);
 
-static input_dev_caps_attr_group: __SlateConst<attribute_group> = __SlateConst({
-let mut __t0: attribute_group = unsafe { core::mem::zeroed() };
-__t0.name = (b"capabilities\0".as_ptr() as *mut u8) as *const u8;
-__t0.__slate_anon_4 = __SlateRecord_sysfs_h_118 { attrs: unsafe { core::ptr::addr_of_mut!(input_dev_caps_attrs.0) as *mut *mut attribute } };
-__t0
-});
+static input_dev_caps_attr_group: __SlateConst<attribute_group> = __SlateConst(
+    {
+        let mut __t0: attribute_group = unsafe { core::mem::zeroed() };
+        __t0.name = c"capabilities".as_ptr() as *const u8;
+        __t0.__slate_anon_4 = __SlateRecord_sysfs_h_118 {
+            attrs: unsafe {
+                core::ptr::addr_of_mut!(input_dev_caps_attrs.0) as *mut *mut attribute
+            },
+        };
+        __t0
+    },
+);
 
-static mut input_dev_attr_groups: __SlateAlign16<[*const attribute_group; 5]> = __SlateAlign16([unsafe { core::ptr::addr_of!(input_dev_attr_group.0) }, unsafe { core::ptr::addr_of!(input_dev_id_attr_group.0) }, unsafe { core::ptr::addr_of!(input_dev_caps_attr_group.0) }, (unsafe { core::ptr::addr_of_mut!(input_poller_attribute_group) }) as *const attribute_group, core::ptr::null::<attribute_group>()]);
+static mut input_dev_attr_groups: __SlateAlign16<[*const attribute_group; 5]> = __SlateAlign16(
+    [
+        core::ptr::addr_of!(input_dev_attr_group.0),
+        core::ptr::addr_of!(input_dev_id_attr_group.0),
+        core::ptr::addr_of!(input_dev_caps_attr_group.0),
+        core::ptr::addr_of_mut!(input_poller_attribute_group) as *const attribute_group,
+        core::ptr::null::<attribute_group>(),
+    ],
+);
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_release")]
 extern "C" fn input_dev_release(device: *mut device) {
-let dev: *mut input_dev = to_input_dev!(device);
-unsafe { input_ff_destroy(dev) };
-unsafe { input_mt_destroy_slots(dev) };
-unsafe { kfree((*dev).poller as *const ()) };
-unsafe { kfree((*dev).absinfo as *const ()) };
-unsafe { kfree((*dev).vals as *const ()) };
-unsafe { kfree(dev as *const ()) };
-unsafe { module_put(core::ptr::null_mut::<module>()) };
+    let dev: *mut input_dev = to_input_dev!(device);
+    unsafe { input_ff_destroy(dev) };
+    unsafe { input_mt_destroy_slots(dev) };
+    unsafe { kfree((*dev).poller as *const ()) };
+    unsafe { kfree((*dev).absinfo as *const ()) };
+    unsafe { kfree((*dev).vals as *const ()) };
+    unsafe { kfree(dev as *const ()) };
+    unsafe { module_put(core::ptr::null_mut::<module>()) };
 }
 
 /// Input uevent interface - loading event handlers based on
 /// device bitfields.
-fn input_add_uevent_bm_var(env: *mut kobj_uevent_env, name: *const u8, bitmap: *const u64, max: i32) -> i32 {
-let mut len: i32 = 0;
-if (unsafe { add_uevent_var(env, c"%s".as_ptr() as *const u8, name) }) != 0 {
-return 12i32.wrapping_neg();
-}
-len = input_print_bitmap(unsafe { (*env).buf.as_mut_ptr() as *mut u8 }.wrapping_offset(unsafe { (*env).buflen }.wrapping_sub(1) as isize), (core::mem::size_of::<[u8; 2048]>() as u64).wrapping_sub((unsafe { (*env).buflen }) as u64) as i32, bitmap, max, 0i32);
-if (len as u64) >= (core::mem::size_of::<[u8; 2048]>() as u64).wrapping_sub((unsafe { (*env).buflen }) as u64) {
-return 12i32.wrapping_neg();
-}
-let __v1: i32 = unsafe { (*env).buflen };
-unsafe {
-(*env).buflen = __v1.wrapping_add(len);
-}
-0
+fn input_add_uevent_bm_var(
+    env: *mut kobj_uevent_env,
+    name: *const u8,
+    bitmap: *const u64,
+    max: i32,
+) -> i32 {
+    let mut len: i32 = 0;
+    if (unsafe { add_uevent_var(env, c"%s".as_ptr() as *const u8, name) }) != 0 {
+        return ENOMEM.wrapping_neg();
+    }
+    len = input_print_bitmap(
+        unsafe {
+            (*env).buf
+                .as_mut_ptr()
+                .wrapping_offset((*env).buflen.wrapping_sub(1) as isize)
+        },
+        (core::mem::size_of::<[u8; 2048]>() as u64)
+            .wrapping_sub(unsafe { (*env).buflen as u64 }) as i32,
+        bitmap,
+        max,
+        0i32,
+    );
+    if (len as u64)
+        >= (core::mem::size_of::<[u8; 2048]>() as u64)
+            .wrapping_sub(unsafe { (*env).buflen as u64 }) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*env).buflen = (*env).buflen.wrapping_add(len);
+    }
+    0
 }
 
-// This is a pretty gross hack. When building uevent data the driver core
-// may try adding more environment variables to kobj_uevent_env without
-// telling us, so we have no idea how much of the buffer we can use to
-// avoid overflows/-ENOMEM elsewhere. To work around this let's artificially
-// reduce amount of memory we will use for the modalias environment variable.
-//
-// The potential additions are:
-//
-// SEQNUM=18446744073709551615 - (%llu - 28 bytes)
-// HOME=/ (6 bytes)
-// PATH=/sbin:/bin:/usr/sbin:/usr/bin (34 bytes)
-//
-// 68 bytes total. Allow extra buffer - 96 bytes
-fn input_add_uevent_modalias_var(env: *mut kobj_uevent_env, dev: *const input_dev) -> i32 {
-let mut len: i32 = 0;
-if (unsafe { add_uevent_var(env, c"MODALIAS=".as_ptr() as *const u8) }) != 0 {
-return 12i32.wrapping_neg();
-}
-len = input_print_modalias(unsafe { (*env).buf.as_mut_ptr() as *mut u8 }.wrapping_offset(unsafe { (*env).buflen }.wrapping_sub(1) as isize), (core::mem::size_of::<[u8; 2048]>() as i32).wrapping_sub(unsafe { (*env).buflen }).wrapping_sub(96), dev);
-if len >= (core::mem::size_of::<[u8; 2048]>() as i32).wrapping_sub(unsafe { (*env).buflen }).wrapping_sub(96) {
-return 12i32.wrapping_neg();
-}
-let __v1: i32 = unsafe { (*env).buflen };
-unsafe {
-(*env).buflen = __v1.wrapping_add(len);
-}
-0
+fn input_add_uevent_modalias_var(
+    env: *mut kobj_uevent_env,
+    dev: *const input_dev,
+) -> i32 {
+    let mut len: i32 = 0;
+    if (unsafe { add_uevent_var(env, c"MODALIAS=".as_ptr() as *const u8) }) != 0 {
+        return ENOMEM.wrapping_neg();
+    }
+    len = input_print_modalias(
+        unsafe {
+            (*env).buf
+                .as_mut_ptr()
+                .wrapping_offset((*env).buflen.wrapping_sub(1) as isize)
+        },
+        (core::mem::size_of::<[u8; 2048]>() as i32)
+            .wrapping_sub(unsafe { (*env).buflen })
+            .wrapping_sub(UEVENT_ENV_EXTRA_LEN),
+        dev,
+    );
+    if len
+        >= (core::mem::size_of::<[u8; 2048]>() as i32)
+            .wrapping_sub(unsafe { (*env).buflen })
+            .wrapping_sub(UEVENT_ENV_EXTRA_LEN) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*env).buflen = (*env).buflen.wrapping_add(len);
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_uevent")]
-extern "C" fn input_dev_uevent(device: *const device, env: *mut kobj_uevent_env) -> i32 {
-let dev: *const input_dev = to_input_dev!(device) as *const input_dev;
-loop {
-let err: i32 = unsafe { add_uevent_var(env, c"PRODUCT=%x/%x/%x/%x".as_ptr() as *const u8, (*dev).id.bustype as i32, (*dev).id.vendor as i32, (*dev).id.product as i32, (*dev).id.version as i32) };
-if err != 0 {
-return err;
-}
-if true {
-break;
-}
-}
-if !unsafe { (*dev).name }.is_null() {
-loop {
-let err: i32 = unsafe { add_uevent_var(env, c"NAME=\"%s\"".as_ptr() as *const u8, (*dev).name) };
-if err != 0 {
-return err;
-}
-if true {
-break;
-}
-}
-}
-if !unsafe { (*dev).phys }.is_null() {
-loop {
-let err: i32 = unsafe { add_uevent_var(env, c"PHYS=\"%s\"".as_ptr() as *const u8, (*dev).phys) };
-if err != 0 {
-return err;
-}
-if true {
-break;
-}
-}
-}
-if !unsafe { (*dev).uniq }.is_null() {
-loop {
-let err: i32 = unsafe { add_uevent_var(env, c"UNIQ=\"%s\"".as_ptr() as *const u8, (*dev).uniq) };
-if err != 0 {
-return err;
-}
-if true {
-break;
-}
-}
-}
-INPUT_ADD_HOTPLUG_BM_VAR!(c"PROP=".as_ptr() as *mut u8, unsafe { (*dev).propbit.as_ptr() as *const u64 }, 31i32, env);
-INPUT_ADD_HOTPLUG_BM_VAR!(c"EV=".as_ptr() as *mut u8, unsafe { (*dev).evbit.as_ptr() as *const u64 }, 31i32, env);
-if test_bit__5!(1i32, unsafe { (*dev).evbit.as_ptr() as *const u64 }) != 0 {
-INPUT_ADD_HOTPLUG_BM_VAR!(c"KEY=".as_ptr() as *mut u8, unsafe { (*dev).keybit.as_ptr() as *const u64 }, 767i32, env);
-}
-if test_bit__5!(2i32, unsafe { (*dev).evbit.as_ptr() as *const u64 }) != 0 {
-INPUT_ADD_HOTPLUG_BM_VAR!(c"REL=".as_ptr() as *mut u8, unsafe { (*dev).relbit.as_ptr() as *const u64 }, 15i32, env);
-}
-if test_bit__5!(3i32, unsafe { (*dev).evbit.as_ptr() as *const u64 }) != 0 {
-INPUT_ADD_HOTPLUG_BM_VAR!(c"ABS=".as_ptr() as *mut u8, unsafe { (*dev).absbit.as_ptr() as *const u64 }, 63i32, env);
-}
-if test_bit__5!(4i32, unsafe { (*dev).evbit.as_ptr() as *const u64 }) != 0 {
-INPUT_ADD_HOTPLUG_BM_VAR!(c"MSC=".as_ptr() as *mut u8, unsafe { (*dev).mscbit.as_ptr() as *const u64 }, 7i32, env);
-}
-if test_bit__5!(17i32, unsafe { (*dev).evbit.as_ptr() as *const u64 }) != 0 {
-INPUT_ADD_HOTPLUG_BM_VAR!(c"LED=".as_ptr() as *mut u8, unsafe { (*dev).ledbit.as_ptr() as *const u64 }, 15i32, env);
-}
-if test_bit__5!(18i32, unsafe { (*dev).evbit.as_ptr() as *const u64 }) != 0 {
-INPUT_ADD_HOTPLUG_BM_VAR!(c"SND=".as_ptr() as *mut u8, unsafe { (*dev).sndbit.as_ptr() as *const u64 }, 7i32, env);
-}
-if test_bit__5!(21i32, unsafe { (*dev).evbit.as_ptr() as *const u64 }) != 0 {
-INPUT_ADD_HOTPLUG_BM_VAR!(c"FF=".as_ptr() as *mut u8, unsafe { (*dev).ffbit.as_ptr() as *const u64 }, 127i32, env);
-}
-if test_bit__5!(5i32, unsafe { (*dev).evbit.as_ptr() as *const u64 }) != 0 {
-INPUT_ADD_HOTPLUG_BM_VAR!(c"SW=".as_ptr() as *mut u8, unsafe { (*dev).swbit.as_ptr() as *const u64 }, 17i32, env);
-}
-INPUT_ADD_HOTPLUG_MODALIAS_VAR!(dev, env);
-0
+extern "C" fn input_dev_uevent(
+    device: *const device,
+    mut env: *mut kobj_uevent_env,
+) -> i32 {
+    let dev: *const input_dev = to_input_dev!(device) as *const input_dev;
+    unsafe {
+        INPUT_ADD_HOTPLUG_VAR!(
+            c"PRODUCT=%x/%x/%x/%x".as_ptr() as *mut u8,
+            env,
+            (*dev).id.bustype as i32,
+            (*dev).id.vendor as i32,
+            (*dev).id.product as i32,
+            (*dev).id.version as i32
+        );
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*dev).name }) {
+        unsafe {
+            INPUT_ADD_HOTPLUG_VAR!(c"NAME=\"%s\"".as_ptr() as *mut u8, env, (*dev).name);
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*dev).phys }) {
+        unsafe {
+            INPUT_ADD_HOTPLUG_VAR!(c"PHYS=\"%s\"".as_ptr() as *mut u8, env, (*dev).phys);
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*dev).uniq }) {
+        unsafe {
+            INPUT_ADD_HOTPLUG_VAR!(c"UNIQ=\"%s\"".as_ptr() as *mut u8, env, (*dev).uniq);
+        }
+    }
+    unsafe {
+        INPUT_ADD_HOTPLUG_BM_VAR!(
+            c"PROP=".as_ptr() as *mut u8,
+            (*dev).propbit.as_ptr(),
+            INPUT_PROP_MAX,
+            env
+        );
+        INPUT_ADD_HOTPLUG_BM_VAR!(
+            c"EV=".as_ptr() as *mut u8,
+            (*dev).evbit.as_ptr(),
+            EV_MAX,
+            env
+        );
+    }
+    if (unsafe { test_bit__5!(0x01i32, (*dev).evbit.as_ptr()) }) != 0 {
+        unsafe {
+            INPUT_ADD_HOTPLUG_BM_VAR!(
+                c"KEY=".as_ptr() as *mut u8,
+                (*dev).keybit.as_ptr(),
+                KEY_MAX,
+                env
+            );
+        }
+    }
+    if (unsafe { test_bit__5!(0x02i32, (*dev).evbit.as_ptr()) }) != 0 {
+        unsafe {
+            INPUT_ADD_HOTPLUG_BM_VAR!(
+                c"REL=".as_ptr() as *mut u8,
+                (*dev).relbit.as_ptr(),
+                REL_MAX,
+                env
+            );
+        }
+    }
+    if (unsafe { test_bit__5!(0x03i32, (*dev).evbit.as_ptr()) }) != 0 {
+        unsafe {
+            INPUT_ADD_HOTPLUG_BM_VAR!(
+                c"ABS=".as_ptr() as *mut u8,
+                (*dev).absbit.as_ptr(),
+                ABS_MAX,
+                env
+            );
+        }
+    }
+    if (unsafe { test_bit__5!(0x04i32, (*dev).evbit.as_ptr()) }) != 0 {
+        unsafe {
+            INPUT_ADD_HOTPLUG_BM_VAR!(
+                c"MSC=".as_ptr() as *mut u8,
+                (*dev).mscbit.as_ptr(),
+                MSC_MAX,
+                env
+            );
+        }
+    }
+    if (unsafe { test_bit__5!(0x11i32, (*dev).evbit.as_ptr()) }) != 0 {
+        unsafe {
+            INPUT_ADD_HOTPLUG_BM_VAR!(
+                c"LED=".as_ptr() as *mut u8,
+                (*dev).ledbit.as_ptr(),
+                LED_MAX,
+                env
+            );
+        }
+    }
+    if (unsafe { test_bit__5!(0x12i32, (*dev).evbit.as_ptr()) }) != 0 {
+        unsafe {
+            INPUT_ADD_HOTPLUG_BM_VAR!(
+                c"SND=".as_ptr() as *mut u8,
+                (*dev).sndbit.as_ptr(),
+                SND_MAX,
+                env
+            );
+        }
+    }
+    if (unsafe { test_bit__5!(0x15i32, (*dev).evbit.as_ptr()) }) != 0 {
+        unsafe {
+            INPUT_ADD_HOTPLUG_BM_VAR!(
+                c"FF=".as_ptr() as *mut u8,
+                (*dev).ffbit.as_ptr(),
+                FF_MAX,
+                env
+            );
+        }
+    }
+    if (unsafe { test_bit__5!(0x05i32, (*dev).evbit.as_ptr()) }) != 0 {
+        unsafe {
+            INPUT_ADD_HOTPLUG_BM_VAR!(
+                c"SW=".as_ptr() as *mut u8,
+                (*dev).swbit.as_ptr(),
+                SW_MAX,
+                env
+            );
+        }
+    }
+    INPUT_ADD_HOTPLUG_MODALIAS_VAR!(dev, env);
+    0
 }
 
 /// input_reset_device() - reset/restore the state of input device
@@ -14518,355 +16453,395 @@ INPUT_ADD_HOTPLUG_MODALIAS_VAR!(dev, env);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_reset_device")]
 extern "C" fn input_reset_device(dev: *mut input_dev) {
-let mut __UNIQUE_ID_guard_568: __SlateRecord_mutex_h_253 = class_mutex_constructor(unsafe { core::ptr::addr_of_mut!((*dev).mutex) });
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_568) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _));
-let mut __UNIQUE_ID_unlock_569: *mut __SlateRecord_mutex_h_253 = ((unsafe { core::ptr::addr_of_mut!((*dev).mutex) }) as u64) as *mut __SlateRecord_mutex_h_253;
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_569) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _));
-let mut __UNIQUE_ID_guard_570: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_570) as *mut _;
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_2 as *mut _));
-let mut __UNIQUE_ID_unlock_571: *mut __SlateRecord_spinlock_h_642 = ((unsafe { core::ptr::addr_of_mut!((*dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_642;
-let __slate_cleanup_ptr_3 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_571) as *mut _;
-let __slate_cleanup_3 = ::slate_support::Guard(&mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_3 as *mut _));
-input_dev_toggle(dev, true);
-if input_dev_release_keys(dev) {
-input_handle_event(dev, 0u32, 0u32, 1i32);
-}
+    let mut __UNIQUE_ID_guard_568: __SlateRecord_mutex_h_253 = class_mutex_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+    );
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_568) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_569: *mut __SlateRecord_mutex_h_253 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+            as *mut __SlateRecord_mutex_h_253
+    };
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_569)
+        as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+    );
+    let mut __UNIQUE_ID_guard_570: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+    );
+    let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_570) as *mut _;
+    let __slate_cleanup_2 = ::slate_support::Guard(
+        &mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_2 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_571: *mut __SlateRecord_spinlock_h_642 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+            as *mut __SlateRecord_spinlock_h_642
+    };
+    let __slate_cleanup_ptr_3 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_571)
+        as *mut _;
+    let __slate_cleanup_3 = ::slate_support::Guard(
+        &mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_3 as *mut _),
+    );
+    input_dev_toggle(dev, true);
+    if input_dev_release_keys(dev) {
+        input_handle_event(dev, EV_SYN as u32, SYN_REPORT as u32, 1i32);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_reset_device_572: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev)>, *mut ()>(Some(input_reset_device)) };
+static mut __UNIQUE_ID_addressable_input_reset_device_572: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev)>, *mut ()>(
+        Some(input_reset_device),
+    )
+};
 
 fn input_inhibit_device(dev: *mut input_dev) -> i32 {
-let mut __UNIQUE_ID_unlock_578: core::mem::MaybeUninit<*mut __SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_578) as *mut *mut __SlateRecord_spinlock_h_620;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_spinlock_h_620;
-let mut __UNIQUE_ID_unlock_576: core::mem::MaybeUninit<*mut __SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_576) as *mut *mut __SlateRecord_spinlock_h_620;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_spinlock_h_620;
-let mut __UNIQUE_ID_unlock_574: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_574) as *mut *mut __SlateRecord_mutex_h_253;
-let mut __UNIQUE_ID_guard_573: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_573) as *mut __SlateRecord_mutex_h_253;
-let __slate_cleanup_ptr_5 = __slate_slot_5;
-let __slate_cleanup_armed_5 = core::cell::Cell::new(false);
-let __slate_cleanup_5 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_5.get() {
-unsafe { class_mutex_destructor(__slate_cleanup_ptr_5 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_4 = __slate_slot_4;
-let __slate_cleanup_armed_4 = core::cell::Cell::new(false);
-let __slate_cleanup_4 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_4.get() {
-unsafe { __class_mutex_cleanup_ctx(__slate_cleanup_ptr_4 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_3 = __slate_slot_3;
-let __slate_cleanup_armed_3 = core::cell::Cell::new(false);
-let __slate_cleanup_3 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_3.get() {
-unsafe { class_spinlock_irq_destructor(__slate_cleanup_ptr_3 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_2 = __slate_slot_2;
-let __slate_cleanup_armed_2 = core::cell::Cell::new(false);
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_2.get() {
-unsafe { __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-core::ptr::write(__slate_slot_5, class_mutex_constructor(core::ptr::addr_of_mut!((*dev).mutex)));
-__slate_cleanup_armed_5.set(true);
-core::ptr::write(__slate_slot_4, (core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_4.set(true);
-if (*dev).going_away {
-return 19i32.wrapping_neg();
-} else {
-if (*dev).inhibited {
-return 0;
-} else {
-if (*dev).users != 0 {
-if !unsafe { (*dev).poller }.is_null() {
-input_dev_poller_stop((*dev).poller);
-}
-core::ptr::write(__slate_slot_3, class_spinlock_irq_constructor(core::ptr::addr_of_mut!((*dev).event_lock)));
-__slate_cleanup_armed_3.set(true);
-core::ptr::write(__slate_slot_2, (core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut __SlateRecord_spinlock_h_620);
-__slate_cleanup_armed_2.set(true);
-if !class_spinlock_irq_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_3))).is_null() || !class_spinlock_irq_is_conditional {
-if true {
-input_dev_toggle(dev, false);
-(*dev).ready = false;
-}
-}
-__slate_cleanup_armed_2.set(false);
-__class_spinlock_irq_cleanup_ctx(__slate_slot_2 as *mut _);
-__slate_cleanup_armed_3.set(false);
-class_spinlock_irq_destructor(__slate_slot_3 as *mut _);
-if (*dev).close != None {
-unsafe { (*dev).close }.unwrap()(dev);
-}
-}
-core::ptr::write(__slate_slot_1, class_spinlock_irq_constructor(core::ptr::addr_of_mut!((*dev).event_lock)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut __SlateRecord_spinlock_h_620);
-__slate_cleanup_armed_0.set(true);
-if !class_spinlock_irq_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_1))).is_null() || !class_spinlock_irq_is_conditional {
-if true {
-input_mt_release_slots(dev);
-input_dev_release_keys(dev);
-input_handle_event(dev, 0u32, 0u32, 1i32);
-(*dev).inhibited = true;
-}
-}
-__slate_cleanup_armed_0.set(false);
-__class_spinlock_irq_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_spinlock_irq_destructor(__slate_slot_1 as *mut _);
-return 0;
-}
-}
-}
+    let mut __UNIQUE_ID_guard_573: __SlateRecord_mutex_h_253 = class_mutex_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+    );
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_573) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_574: *mut __SlateRecord_mutex_h_253 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+            as *mut __SlateRecord_mutex_h_253
+    };
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_574)
+        as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+    );
+    if unsafe { (*dev).going_away } {
+        return ENODEV.wrapping_neg();
+    }
+    if unsafe { (*dev).inhibited } {
+        return 0;
+    }
+    if (unsafe { (*dev).users }) != 0 {
+        if !::slate_support::opaque_is_null(unsafe { (*dev).poller }) {
+            unsafe { input_dev_poller_stop((*dev).poller) };
+        }
+        {
+            let mut scope: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+                unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+            );
+            let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(scope) as *mut _;
+            let __slate_cleanup_2 = ::slate_support::Guard(
+                &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_2 as *mut _),
+            );
+            let mut __UNIQUE_ID_unlock_576: *mut __SlateRecord_spinlock_h_620 = unsafe {
+                ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+                    as *mut __SlateRecord_spinlock_h_620
+            };
+            let __slate_cleanup_ptr_3 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_576)
+                as *mut _;
+            let __slate_cleanup_3 = ::slate_support::Guard(
+                &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_3 as *mut _),
+            );
+            while !::slate_support::opaque_is_null(class_spinlock_irq_lock_ptr(&scope))
+                || !__is_cond_ptr__2!() {
+                if false {
+                    break;
+                } else {
+                    input_dev_toggle(dev, false);
+                    unsafe {
+                        (*dev).ready = false;
+                    }
+                }
+                break;
+            }
+        }
+        if (unsafe { (*dev).close }) != None {
+            unsafe { (*dev).close.unwrap()(dev) };
+        }
+    }
+    {
+        let mut scope: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+        );
+        let __slate_cleanup_ptr_5 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_5 = ::slate_support::Guard(
+            &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_5 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_578: *mut __SlateRecord_spinlock_h_620 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+                as *mut __SlateRecord_spinlock_h_620
+        };
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_578)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_6 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_spinlock_irq_lock_ptr(&scope))
+            || !__is_cond_ptr__2!() {
+            if false {
+                break;
+            } else {
+                unsafe { input_mt_release_slots(dev) };
+                input_dev_release_keys(dev);
+                input_handle_event(dev, EV_SYN as u32, SYN_REPORT as u32, 1i32);
+                unsafe {
+                    (*dev).inhibited = true;
+                }
+            }
+            break;
+        }
+    }
+    0
 }
 
 fn input_uninhibit_device(dev: *mut input_dev) -> i32 {
-let mut __UNIQUE_ID_unlock_584: core::mem::MaybeUninit<*mut __SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_584) as *mut *mut __SlateRecord_spinlock_h_620;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_spinlock_h_620;
-let mut __UNIQUE_ID_unlock_582: core::mem::MaybeUninit<*mut __SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_582) as *mut *mut __SlateRecord_spinlock_h_620;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_spinlock_h_620;
-let mut __UNIQUE_ID_unlock_580: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_580) as *mut *mut __SlateRecord_mutex_h_253;
-let mut __UNIQUE_ID_guard_579: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_579) as *mut __SlateRecord_mutex_h_253;
-let mut error: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut i32 = core::ptr::addr_of_mut!(error) as *mut i32;
-let mut handle: core::mem::MaybeUninit<*mut input_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut input_handle = core::ptr::addr_of_mut!(handle) as *mut *mut input_handle;
-let __slate_cleanup_ptr_5 = __slate_slot_5;
-let __slate_cleanup_armed_5 = core::cell::Cell::new(false);
-let __slate_cleanup_5 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_5.get() {
-unsafe { class_mutex_destructor(__slate_cleanup_ptr_5 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_4 = __slate_slot_4;
-let __slate_cleanup_armed_4 = core::cell::Cell::new(false);
-let __slate_cleanup_4 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_4.get() {
-unsafe { __class_mutex_cleanup_ctx(__slate_cleanup_ptr_4 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_3 = __slate_slot_3;
-let __slate_cleanup_armed_3 = core::cell::Cell::new(false);
-let __slate_cleanup_3 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_3.get() {
-unsafe { class_spinlock_irq_destructor(__slate_cleanup_ptr_3 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_2 = __slate_slot_2;
-let __slate_cleanup_armed_2 = core::cell::Cell::new(false);
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_2.get() {
-unsafe { __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-core::ptr::write(__slate_slot_5, class_mutex_constructor(core::ptr::addr_of_mut!((*dev).mutex)));
-__slate_cleanup_armed_5.set(true);
-core::ptr::write(__slate_slot_4, (core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_4.set(true);
-if (*dev).going_away {
-return 19i32.wrapping_neg();
-} else {
-if !(*dev).inhibited {
-return 0;
-} else {
-(*dev).inhibited = false;
-if (*dev).users != 0 {
-if (*dev).open != None {
-*__slate_slot_6 = unsafe { (*dev).open }.unwrap()(dev);
-if *__slate_slot_6 != 0 {
-(*dev).inhibited = true;
-return *__slate_slot_6;
-}
-}
-core::ptr::write(__slate_slot_3, class_spinlock_irq_constructor(core::ptr::addr_of_mut!((*dev).event_lock)));
-__slate_cleanup_armed_3.set(true);
-core::ptr::write(__slate_slot_2, (core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut __SlateRecord_spinlock_h_620);
-__slate_cleanup_armed_2.set(true);
-if !class_spinlock_irq_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_3))).is_null() || !class_spinlock_irq_is_conditional {
-if true {
-(*dev).ready = true;
-}
-}
-__slate_cleanup_armed_2.set(false);
-__class_spinlock_irq_cleanup_ctx(__slate_slot_2 as *mut _);
-__slate_cleanup_armed_3.set(false);
-class_spinlock_irq_destructor(__slate_slot_3 as *mut _);
-}
-core::ptr::write(__slate_slot_1, class_spinlock_irq_constructor(core::ptr::addr_of_mut!((*dev).event_lock)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut __SlateRecord_spinlock_h_620);
-__slate_cleanup_armed_0.set(true);
-if !class_spinlock_irq_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_1))).is_null() || !class_spinlock_irq_is_conditional {
-if true {
-input_dev_toggle(dev, true);
-}
-}
-__slate_cleanup_armed_0.set(false);
-__class_spinlock_irq_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_spinlock_irq_destructor(__slate_slot_1 as *mut _);
-if (*dev).users != 0 && !unsafe { (*dev).poller }.is_null() {
-input_dev_poller_start((*dev).poller);
-}
-*__slate_slot_7 = list_first_entry__13!(core::ptr::addr_of_mut!((*dev).h_list));
-while list_entry_is_head!(*__slate_slot_7, core::ptr::addr_of_mut!((*dev).h_list), d_node) == 0 {
-if (*(*__slate_slot_7)).open != 0 && (*(*(*__slate_slot_7)).handler).start != None {
-unsafe { (*(*(*__slate_slot_7)).handler).start }.unwrap()(*__slate_slot_7);
-}
-*__slate_slot_7 = list_next_entry__12!(*__slate_slot_7, d_node);
-}
-return 0;
-}
-}
-}
+    let mut handle: *mut input_handle = core::ptr::null_mut();
+    let mut error: i32 = 0;
+    let mut __UNIQUE_ID_guard_579: __SlateRecord_mutex_h_253 = class_mutex_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+    );
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_579) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_580: *mut __SlateRecord_mutex_h_253 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+            as *mut __SlateRecord_mutex_h_253
+    };
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_580)
+        as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+    );
+    if unsafe { (*dev).going_away } {
+        return ENODEV.wrapping_neg();
+    }
+    if !unsafe { (*dev).inhibited } {
+        return 0;
+    }
+    unsafe {
+        (*dev).inhibited = false;
+    }
+    if (unsafe { (*dev).users }) != 0 {
+        if (unsafe { (*dev).open }) != None {
+            error = unsafe { (*dev).open.unwrap()(dev) };
+            if error != 0 {
+                unsafe {
+                    (*dev).inhibited = true;
+                }
+                return error;
+            }
+        }
+        let mut scope: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+        );
+        let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_2 = ::slate_support::Guard(
+            &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_2 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_582: *mut __SlateRecord_spinlock_h_620 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+                as *mut __SlateRecord_spinlock_h_620
+        };
+        let __slate_cleanup_ptr_3 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_582)
+            as *mut _;
+        let __slate_cleanup_3 = ::slate_support::Guard(
+            &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_3 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_spinlock_irq_lock_ptr(&scope))
+            || !__is_cond_ptr__2!() {
+            if false {
+                break;
+            } else {
+                unsafe {
+                    (*dev).ready = true;
+                }
+            }
+            break;
+        }
+    }
+    {
+        let mut scope: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+        );
+        let __slate_cleanup_ptr_5 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_5 = ::slate_support::Guard(
+            &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_5 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_584: *mut __SlateRecord_spinlock_h_620 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+                as *mut __SlateRecord_spinlock_h_620
+        };
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_584)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_6 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_spinlock_irq_lock_ptr(&scope))
+            || !__is_cond_ptr__2!() {
+            if false {
+                break;
+            } else {
+                input_dev_toggle(dev, true);
+            }
+            break;
+        }
+    }
+    if (unsafe { (*dev).users }) != 0
+        && !::slate_support::opaque_is_null(unsafe { (*dev).poller }) {
+        unsafe { input_dev_poller_start((*dev).poller) };
+    }
+    handle = unsafe { list_first_entry__14!(core::ptr::addr_of_mut!((*dev).h_list)) };
+    while (unsafe {
+        list_entry_is_head!(handle, core::ptr::addr_of_mut!((*dev).h_list), d_node)
+    }) == 0 {
+        if (unsafe { (*handle).open }) != 0
+            && (unsafe { (*(*handle).handler).start }) != None {
+            unsafe { (*(*handle).handler).start.unwrap()(handle) };
+        }
+        handle = list_next_entry__13!(handle, d_node);
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_suspend")]
 extern "C" fn input_dev_suspend(dev: *mut device) -> i32 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let mut __UNIQUE_ID_guard_585: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) });
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_585) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _));
-let mut __UNIQUE_ID_unlock_586: *mut __SlateRecord_spinlock_h_620 = ((unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_620;
-let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_586) as *mut _;
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _));
-// Keys that are pressed now are unlikely to be
-// still pressed when we resume.
-if input_dev_release_keys(input_dev) {
-input_handle_event(input_dev, 0u32, 0u32, 1i32);
-}
-// Turn off LEDs and sounds, if any are active.
-input_dev_toggle(input_dev, false);
-0
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let mut __UNIQUE_ID_guard_585: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+        unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) },
+    );
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_585) as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_586: *mut __SlateRecord_spinlock_h_620 = unsafe {
+        ((core::ptr::addr_of_mut!((*input_dev).event_lock) as u64) as *mut ())
+            as *mut __SlateRecord_spinlock_h_620
+    };
+    let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_586)
+        as *mut _;
+    let __slate_cleanup_2 = ::slate_support::Guard(
+        &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _),
+    );
+    // Keys that are pressed now are unlikely to be
+    // still pressed when we resume.
+    if input_dev_release_keys(input_dev) {
+        input_handle_event(input_dev, EV_SYN as u32, SYN_REPORT as u32, 1i32);
+    }
+    // Turn off LEDs and sounds, if any are active.
+    input_dev_toggle(input_dev, false);
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_resume")]
 extern "C" fn input_dev_resume(dev: *mut device) -> i32 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let mut __UNIQUE_ID_guard_587: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) });
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_587) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _));
-let mut __UNIQUE_ID_unlock_588: *mut __SlateRecord_spinlock_h_620 = ((unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_620;
-let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_588) as *mut _;
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _));
-// Restore state of LEDs and sounds, if any were active.
-input_dev_toggle(input_dev, true);
-0
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let mut __UNIQUE_ID_guard_587: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+        unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) },
+    );
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_587) as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_588: *mut __SlateRecord_spinlock_h_620 = unsafe {
+        ((core::ptr::addr_of_mut!((*input_dev).event_lock) as u64) as *mut ())
+            as *mut __SlateRecord_spinlock_h_620
+    };
+    let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_588)
+        as *mut _;
+    let __slate_cleanup_2 = ::slate_support::Guard(
+        &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _),
+    );
+    // Restore state of LEDs and sounds, if any were active.
+    input_dev_toggle(input_dev, true);
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_freeze")]
 extern "C" fn input_dev_freeze(dev: *mut device) -> i32 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let mut __UNIQUE_ID_guard_589: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) });
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_589) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _));
-let mut __UNIQUE_ID_unlock_590: *mut __SlateRecord_spinlock_h_620 = ((unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_620;
-let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_590) as *mut _;
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _));
-// Keys that are pressed now are unlikely to be
-// still pressed when we resume.
-if input_dev_release_keys(input_dev) {
-input_handle_event(input_dev, 0u32, 0u32, 1i32);
-}
-0
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let mut __UNIQUE_ID_guard_589: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+        unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) },
+    );
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_589) as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_590: *mut __SlateRecord_spinlock_h_620 = unsafe {
+        ((core::ptr::addr_of_mut!((*input_dev).event_lock) as u64) as *mut ())
+            as *mut __SlateRecord_spinlock_h_620
+    };
+    let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_590)
+        as *mut _;
+    let __slate_cleanup_2 = ::slate_support::Guard(
+        &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _),
+    );
+    // Keys that are pressed now are unlikely to be
+    // still pressed when we resume.
+    if input_dev_release_keys(input_dev) {
+        input_handle_event(input_dev, EV_SYN as u32, SYN_REPORT as u32, 1i32);
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_dev_poweroff")]
 extern "C" fn input_dev_poweroff(dev: *mut device) -> i32 {
-let input_dev: *mut input_dev = to_input_dev!(dev);
-let mut __UNIQUE_ID_guard_591: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) });
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_591) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _));
-let mut __UNIQUE_ID_unlock_592: *mut __SlateRecord_spinlock_h_620 = ((unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_620;
-let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_592) as *mut _;
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _));
-// Turn off LEDs and sounds, if any are active.
-input_dev_toggle(input_dev, false);
-0
+    let input_dev: *mut input_dev = to_input_dev!(dev);
+    let mut __UNIQUE_ID_guard_591: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+        unsafe { core::ptr::addr_of_mut!((*input_dev).event_lock) },
+    );
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_591) as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_592: *mut __SlateRecord_spinlock_h_620 = unsafe {
+        ((core::ptr::addr_of_mut!((*input_dev).event_lock) as u64) as *mut ())
+            as *mut __SlateRecord_spinlock_h_620
+    };
+    let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_592)
+        as *mut _;
+    let __slate_cleanup_2 = ::slate_support::Guard(
+        &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _),
+    );
+    // Turn off LEDs and sounds, if any are active.
+    input_dev_toggle(input_dev, false);
+    0
 }
 
-static input_dev_pm_ops: __SlateConst<dev_pm_ops> = __SlateConst({
-let mut __t0: dev_pm_ops = unsafe { core::mem::zeroed() };
-__t0.suspend = Some(input_dev_suspend);
-__t0.resume = Some(input_dev_resume);
-__t0.freeze = Some(input_dev_freeze);
-__t0.poweroff = Some(input_dev_poweroff);
-__t0.restore = Some(input_dev_resume);
-__t0
-});
+static input_dev_pm_ops: __SlateConst<dev_pm_ops> = __SlateConst(
+    dev_pm_ops {
+        suspend: Some(input_dev_suspend),
+        resume: Some(input_dev_resume),
+        freeze: Some(input_dev_freeze),
+        poweroff: Some(input_dev_poweroff),
+        restore: Some(input_dev_resume),
+        ..dev_pm_ops::ZERO
+    },
+);
 
-static input_dev_type: __SlateConst<device_type> = __SlateConst({
-let mut __t0: device_type = unsafe { core::mem::zeroed() };
-__t0.groups = unsafe { core::ptr::addr_of_mut!(input_dev_attr_groups.0) as *mut *const attribute_group };
-__t0.uevent = Some(input_dev_uevent);
-__t0.release = Some(input_dev_release);
-__t0.pm = unsafe { core::ptr::addr_of!(input_dev_pm_ops.0) };
-__t0
-});
+static input_dev_type: __SlateConst<device_type> = __SlateConst(
+    device_type {
+        groups: unsafe {
+            core::ptr::addr_of_mut!(input_dev_attr_groups.0)
+                as *mut *const attribute_group
+        },
+        uevent: Some(input_dev_uevent),
+        release: Some(input_dev_release),
+        pm: core::ptr::addr_of!(input_dev_pm_ops.0),
+        ..device_type::ZERO
+    },
+);
 
 #[unsafe(link_section = ".text.slate_distinct.input.input_devnode")]
 extern "C" fn input_devnode(dev: *const device, mode: *mut u16) -> *mut u8 {
-unsafe { kasprintf(((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32), c"input/%s".as_ptr() as *const u8, dev_name(dev)) }
+    unsafe { kasprintf(GFP_KERNEL!(), c"input/%s".as_ptr() as *const u8, dev_name(dev)) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_class_593: *mut () = (unsafe { core::ptr::addr_of!(input_class.0) }) as *mut ();
+static mut __UNIQUE_ID_addressable_input_class_593: *mut () = core::ptr::addr_of!(input_class.0)
+    as *mut ();
 
 /// input_allocate_device - allocate memory for new input device
 ///
@@ -14878,124 +16853,183 @@ static mut __UNIQUE_ID_addressable_input_class_593: *mut () = (unsafe { core::pt
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_allocate_device")]
 extern "C" fn input_allocate_device() -> *mut input_dev {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_13: spinlock = unsafe { core::mem::zeroed() };
-let mut dev: *mut input_dev = unsafe { core::mem::zeroed() };
-let mut __v0: *mut input_dev;
-{
-let __obj_size: u64 = size_mul(core::mem::size_of::<input_dev>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_10: spinlock = unsafe { core::mem::zeroed() };
+    let mut dev: *mut input_dev = core::ptr::null_mut();
+    let mut __v0: *mut input_dev;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<input_dev>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut input_dev;
+    dev = __v0;
+    if ::slate_support::opaque_is_null(dev) {
+        return core::ptr::null_mut::<input_dev>();
+    }
+    // Start with space for SYN_REPORT + 7 EV_KEY/EV_MSC events + 2 spare,
+    // see input_estimate_events_per_packet(). We will tune the number
+    // when we register the device.
+    unsafe {
+        (*dev).max_vals = 10;
+    }
+    let mut __v5: *mut input_value;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<input_value>() as u64,
+        unsafe { (*dev).max_vals as u64 },
+    );
+    let mut __v6: *mut ();
+    let mut __v7: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_8 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_8)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_9 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_9)
+                }
+            },
+        );
+    }
+    __v7 = _res;
+    __v6 = __v7;
+    __v5 = __v6 as *mut input_value;
+    unsafe {
+        (*dev).vals = __v5;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*dev).vals }) {
+        unsafe { kfree(dev as *const ()) };
+        return core::ptr::null_mut::<input_dev>();
+    }
+    __mutex_init(
+        unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+        c"&dev->mutex".as_ptr() as *const u8,
+        core::ptr::addr_of_mut!(__key),
+    );
+    spinlock_check(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
+    unsafe {
+        *core::ptr::addr_of_mut!((*dev).event_lock) = *{
+            __slate_compound_10 = spinlock {
+                __slate_anon_0: {
+                    let mut __t0: __SlateRecord_spinlock_types_h_18 = core::mem::zeroed();
+                    __t0.rlock = raw_spinlock {
+                        raw_lock: qspinlock {
+                            __slate_anon_0: {
+                                let mut __t1: __SlateRecord_qspinlock_types_h_15 = core::mem::zeroed();
+                                __t1.val = __SlateRecord_types_h_188 {
+                                    counter: 0,
+                                };
+                                __t1
+                            },
+                        },
+                    };
+                    __t0
+                },
+            };
+            core::ptr::addr_of_mut!(__slate_compound_10)
+        };
+        timer_setup__2!(core::ptr::addr_of_mut!((*dev).timer), 0i32);
+    }
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*dev).h_list) });
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*dev).node) });
+    unsafe {
+        (*dev).dev.r#type = core::ptr::addr_of!(input_dev_type.0);
+        (*dev).dev.class = core::ptr::addr_of!(input_class.0);
+    }
+    unsafe { device_initialize(core::ptr::addr_of_mut!((*dev).dev)) };
+    // From this point on we can no longer simply "kfree(dev)", we need
+    // to use input_free_device() so that device core properly frees its
+    // resources associated with the input device.
+    unsafe {
+        dev_set_name(
+            core::ptr::addr_of_mut!((*dev).dev),
+            c"input%lu".as_ptr() as *const u8,
+            atomic_inc_return(core::ptr::addr_of_mut!(input_no)) as u64,
+        )
+    };
+    unsafe { __module_get(core::ptr::null_mut::<module>()) };
+    dev
 }
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut input_dev;
-}
-dev = __v0;
-if dev.is_null() {
-return core::ptr::null_mut::<input_dev>();
-}
-// Start with space for SYN_REPORT + 7 EV_KEY/EV_MSC events + 2 spare,
-// see input_estimate_events_per_packet(). We will tune the number
-// when we register the device.
-unsafe {
-(*dev).max_vals = 10;
-}
-let mut __v6: *mut input_value;
-let __obj_size: u64 = size_mul(core::mem::size_of::<input_value>() as u64, (unsafe { (*dev).max_vals }) as u64);
-let mut __v7: *mut ();
-let mut __v8: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_9 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_9)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_11 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_11)
-} });
-}
-__v8 = _res;
-__v7 = __v8;
-__v6 = __v7 as *mut input_value;
-unsafe {
-(*dev).vals = __v6;
-}
-if unsafe { (*dev).vals }.is_null() {
-unsafe { kfree(dev as *const ()) };
-return core::ptr::null_mut::<input_dev>();
-}
-loop {
-__mutex_init(unsafe { core::ptr::addr_of_mut!((*dev).mutex) }, c"&dev->mutex".as_ptr() as *const u8, unsafe { core::ptr::addr_of_mut!(__key) });
-if true {
-break;
-}
-}
-'__slate_break_14: loop {
-spinlock_check(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-unsafe {
-*core::ptr::addr_of_mut!((*dev).event_lock) = *{
-__slate_compound_13 = spinlock { __slate_anon_0: {
-let mut __t0: __SlateRecord_spinlock_types_h_18 = core::mem::zeroed();
-__t0.rlock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = core::mem::zeroed();
-__t1.val = __SlateRecord_types_h_190 { counter: 0 };
-__t1
-} } };
-__t0
-} };
-core::ptr::addr_of_mut!(__slate_compound_13)
+
+static mut input_no: __SlateRecord_types_h_188 = __SlateRecord_types_h_188 {
+    counter: -1i32,
 };
-}
-if true {
-break;
-}
-}
-timer_setup__2!(unsafe { core::ptr::addr_of_mut!((*dev).timer) }, 0i32);
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*dev).h_list) });
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*dev).node) });
-unsafe {
-(*dev).dev.r#type = core::ptr::addr_of!(input_dev_type.0);
-}
-unsafe {
-(*dev).dev.class = core::ptr::addr_of!(input_class.0);
-}
-unsafe { device_initialize(core::ptr::addr_of_mut!((*dev).dev)) };
-// From this point on we can no longer simply "kfree(dev)", we need
-// to use input_free_device() so that device core properly frees its
-// resources associated with the input device.
-unsafe { dev_set_name(core::ptr::addr_of_mut!((*dev).dev), c"input%lu".as_ptr() as *const u8, atomic_inc_return(core::ptr::addr_of_mut!(input_no)) as u64) };
-unsafe { __module_get(core::ptr::null_mut::<module>()) };
-dev
-}
 
-static mut input_no: __SlateRecord_types_h_190 = __SlateRecord_types_h_190 { counter: 1i32.wrapping_neg() };
-
-static mut __key: lock_class_key = unsafe { core::mem::zeroed() };
+static mut __key: lock_class_key = lock_class_key::ZERO;
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_allocate_device_594: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> *mut input_dev>, *mut ()>(Some(input_allocate_device)) };
+static mut __UNIQUE_ID_addressable_input_allocate_device_594: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> *mut input_dev>, *mut ()>(
+        Some(input_allocate_device),
+    )
+};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15003,19 +17037,27 @@ struct input_devres {
     input: *mut input_dev,
 }
 
-
 #[unsafe(link_section = ".text.slate_distinct.input.devm_input_device_match")]
-extern "C" fn devm_input_device_match(dev: *mut device, res: *mut (), data: *mut ()) -> i32 {
-((unsafe { (*(res as *mut input_devres)).input }) == (data as *mut input_dev)) as i32
+extern "C" fn devm_input_device_match(
+    dev: *mut device,
+    res: *mut (),
+    data: *mut (),
+) -> i32 {
+    let devres: *mut input_devres = res as *mut input_devres;
+    ((unsafe { (*devres).input }) == (data as *mut input_dev)) as i32
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.devm_input_device_release")]
 extern "C" fn devm_input_device_release(dev: *mut device, res: *mut ()) {
-let input: *mut input_dev = unsafe { (*(res as *mut input_devres)).input };
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, dev as *const device, c"%s: dropping reference to %s\n".as_ptr() as *const u8, c"devm_input_device_release".as_ptr() as *mut u8, dev_name(core::ptr::addr_of_mut!((*input).dev) as *const device)) };
-}
-input_put_device(input);
+    let devres: *mut input_devres = res as *mut input_devres;
+    let input: *mut input_dev = unsafe { (*devres).input };
+    dev_dbg!(
+        dev,
+        c"%s: dropping reference to %s\n".as_ptr() as *mut u8,
+        c"devm_input_device_release".as_ptr() as *mut u8,
+        dev_name(unsafe { core::ptr::addr_of_mut!((*input).dev) as *const device })
+    );
+    input_put_device(input);
 }
 
 /// devm_input_allocate_device - allocate managed input device
@@ -15037,31 +17079,37 @@ input_put_device(input);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.devm_input_allocate_device")]
 extern "C" fn devm_input_allocate_device(dev: *mut device) -> *mut input_dev {
-let devres: *mut input_devres = (unsafe { __devres_alloc_node(Some(devm_input_device_release), core::mem::size_of::<input_devres>() as u64, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32), 1i32.wrapping_neg(), c"devm_input_device_release".as_ptr() as *const u8) }) as *mut input_devres;
-if devres.is_null() {
-return core::ptr::null_mut::<input_dev>();
-}
-let input: *mut input_dev = input_allocate_device();
-if input.is_null() {
-unsafe { devres_free(devres as *mut ()) };
-return core::ptr::null_mut::<input_dev>();
-}
-unsafe {
-(*input).dev.parent = dev;
-}
-unsafe {
-(*input).devres_managed = true;
-}
-unsafe {
-(*devres).input = input;
-}
-unsafe { devres_add(dev, devres as *mut ()) };
-input
+    let mut input: *mut input_dev = core::ptr::null_mut();
+    let mut devres: *mut input_devres = core::ptr::null_mut();
+    devres = devres_alloc__6!(
+        Some(devm_input_device_release),
+        core::mem::size_of::<input_devres>() as u64,
+        GFP_KERNEL!()
+    ) as *mut input_devres;
+    if ::slate_support::opaque_is_null(devres) {
+        return core::ptr::null_mut::<input_dev>();
+    }
+    input = input_allocate_device();
+    if ::slate_support::opaque_is_null(input) {
+        unsafe { devres_free(devres as *mut ()) };
+        return core::ptr::null_mut::<input_dev>();
+    }
+    unsafe {
+        (*input).dev.parent = dev;
+        (*input).devres_managed = true;
+        (*devres).input = input;
+    }
+    unsafe { devres_add(dev, devres as *mut ()) };
+    input
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_devm_input_allocate_device_595: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> *mut input_dev>, *mut ()>(Some(devm_input_allocate_device)) };
+static mut __UNIQUE_ID_addressable_devm_input_allocate_device_595: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> *mut input_dev>, *mut ()>(
+        Some(devm_input_allocate_device),
+    )
+};
 
 /// input_free_device - free memory occupied by input_dev structure
 /// @dev: input device to free
@@ -15078,41 +17126,53 @@ static mut __UNIQUE_ID_addressable_devm_input_allocate_device_595: *mut () = uns
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_free_device")]
 extern "C" fn input_free_device(dev: *mut input_dev) {
-if !dev.is_null() {
-if unsafe { (*dev).devres_managed } {
-let mut __v0: i64;
-let __ret_warn_on: i32 = ((unsafe { devres_destroy((*dev).dev.parent, Some(devm_input_device_release), Some(devm_input_device_match), dev as *mut ()) }) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("596: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 596b - ., 3; .popsection\n# {0}", const 596 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_input_free_device_1, sym __slate_asm_string_input_free_device_2, const 2086 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("597: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 597b - ., 4; .popsection\n# {0}", const 597 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-input_put_device(dev);
-}
+    if !::slate_support::opaque_is_null(dev) {
+        if unsafe { (*dev).devres_managed } {
+            let __ret_warn_on: i32 = ((unsafe {
+                devres_destroy(
+                    (*dev).dev.parent,
+                    Some(devm_input_device_release),
+                    Some(devm_input_device_match),
+                    dev as *mut (),
+                )
+            }) != 0) as i32;
+            if unlikely__2!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "596: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 596b - ., 3; .popsection\n# {0}",
+                        const 596i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_input_free_device_0,
+                        sym __slate_asm_string_input_free_device_1,
+                        const 2086i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "597: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 597b - ., 4; .popsection\n# {0}",
+                        const 597i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        input_put_device(dev);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_free_device_598: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev)>, *mut ()>(Some(input_free_device)) };
+static mut __UNIQUE_ID_addressable_input_free_device_598: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev)>, *mut ()>(
+        Some(input_free_device),
+    )
+};
 
 /// input_set_timestamp - set timestamp for input events
 /// @dev: input device to set timestamp for
@@ -15129,20 +17189,31 @@ static mut __UNIQUE_ID_addressable_input_free_device_598: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_set_timestamp")]
 extern "C" fn input_set_timestamp(dev: *mut input_dev, timestamp: i64) {
-unsafe {
-*((*dev).timestamp.as_mut_ptr() as *mut i64).wrapping_offset(1 as isize) = timestamp;
-}
-unsafe {
-*((*dev).timestamp.as_mut_ptr() as *mut i64).wrapping_offset(0 as isize) = ktime_mono_to_real(timestamp);
-}
-unsafe {
-*((*dev).timestamp.as_mut_ptr() as *mut i64).wrapping_offset(2 as isize) = ktime_mono_to_any(timestamp, 1u32);
-}
+    unsafe {
+        *(*dev).timestamp
+            .as_mut_ptr()
+            .wrapping_offset((INPUT_CLK_MONO as i32) as isize) = timestamp;
+        *(*dev).timestamp
+            .as_mut_ptr()
+            .wrapping_offset((INPUT_CLK_REAL as i32) as isize) = ktime_mono_to_real(
+            timestamp,
+        );
+        *(*dev).timestamp
+            .as_mut_ptr()
+            .wrapping_offset((INPUT_CLK_BOOT as i32) as isize) = ktime_mono_to_any(
+            timestamp,
+            TK_OFFS_BOOT,
+        );
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_set_timestamp_599: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, i64)>, *mut ()>(Some(input_set_timestamp)) };
+static mut __UNIQUE_ID_addressable_input_set_timestamp_599: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, i64)>, *mut ()>(
+        Some(input_set_timestamp),
+    )
+};
 
 /// input_get_timestamp - get timestamp for input events
 /// @dev: input device to get timestamp from
@@ -15151,16 +17222,27 @@ static mut __UNIQUE_ID_addressable_input_set_timestamp_599: *mut () = unsafe { c
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_get_timestamp")]
 extern "C" fn input_get_timestamp(dev: *mut input_dev) -> *mut i64 {
-let invalid_timestamp: i64 = ktime_set(0i64, 0u64);
-if ktime_compare(unsafe { *((*dev).timestamp.as_mut_ptr() as *mut i64).wrapping_offset(1 as isize) }, invalid_timestamp) == 0 {
-input_set_timestamp(dev, unsafe { ktime_get() });
-}
-unsafe { (*dev).timestamp.as_mut_ptr() as *mut i64 }
+    let invalid_timestamp: i64 = ktime_set(0i64, 0u64);
+    if ktime_compare(
+        unsafe {
+            *(*dev).timestamp
+                .as_mut_ptr()
+                .wrapping_offset((INPUT_CLK_MONO as i32) as isize)
+        },
+        invalid_timestamp,
+    ) == 0 {
+        input_set_timestamp(dev, unsafe { ktime_get() });
+    }
+    unsafe { (*dev).timestamp.as_mut_ptr() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_get_timestamp_600: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev) -> *mut i64>, *mut ()>(Some(input_get_timestamp)) };
+static mut __UNIQUE_ID_addressable_input_get_timestamp_600: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev) -> *mut i64>, *mut ()>(
+        Some(input_get_timestamp),
+    )
+};
 
 /// input_set_capability - mark device as capable of a certain event
 /// @dev: device that is capable of emitting or accepting event
@@ -15172,275 +17254,269 @@ static mut __UNIQUE_ID_addressable_input_get_timestamp_600: *mut () = unsafe { c
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_set_capability")]
 extern "C" fn input_set_capability(dev: *mut input_dev, r#type: u32, code: u32) {
-if r#type < 32u32 && (unsafe { input_max_code.0[r#type as usize] }) != 0 && code > unsafe { input_max_code.0[r#type as usize] } {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013input: %s: invalid code %u for type %u\n".as_ptr() as *const u8, c"input_set_capability".as_ptr() as *mut u8, code, r#type) };
-unsafe { dump_stack() };
-return;
-}
-'__slate_break_2: {
-match r#type {
-1 => {
-__set_bit__2!(code, unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 });
-}
-2 => {
-__set_bit__2!(code, unsafe { (*dev).relbit.as_mut_ptr() as *mut u64 });
-}
-3 => {
-input_alloc_absinfo(dev);
-__set_bit__2!(code, unsafe { (*dev).absbit.as_mut_ptr() as *mut u64 });
-}
-4 => {
-__set_bit__2!(code, unsafe { (*dev).mscbit.as_mut_ptr() as *mut u64 });
-}
-5 => {
-__set_bit__2!(code, unsafe { (*dev).swbit.as_mut_ptr() as *mut u64 });
-}
-17 => {
-__set_bit__2!(code, unsafe { (*dev).ledbit.as_mut_ptr() as *mut u64 });
-}
-18 => {
-__set_bit__2!(code, unsafe { (*dev).sndbit.as_mut_ptr() as *mut u64 });
-}
-21 => {
-__set_bit__2!(code, unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 });
-}
-22 => {
-break '__slate_break_2; // do nothing
-}
-_ => {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x013input: %s: unknown type %u (code %u)\n".as_ptr() as *const u8, c"input_set_capability".as_ptr() as *mut u8, r#type, code) };
-unsafe { dump_stack() };
-return;
-}
-}
-}
-__set_bit__2!(r#type, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 });
+    if r#type < (EV_CNT!() as u32) && input_max_code.0[r#type as usize] != 0
+        && code > input_max_code.0[r#type as usize] {
+        printk__4!(
+            c"\x013input: %s: invalid code %u for type %u\n".as_ptr() as *mut u8,
+            c"input_set_capability".as_ptr() as *mut u8,
+            code,
+            r#type
+        );
+        unsafe { dump_stack() };
+        return;
+    }
+    '__slate_break_1: {
+        match r#type {
+            0x01 => {
+                unsafe {
+                    __set_bit__2!(code, (*dev).keybit.as_mut_ptr());
+                }
+            }
+            0x02 => {
+                unsafe {
+                    __set_bit__2!(code, (*dev).relbit.as_mut_ptr());
+                }
+            }
+            0x03 => {
+                input_alloc_absinfo(dev);
+                unsafe {
+                    __set_bit__2!(code, (*dev).absbit.as_mut_ptr());
+                }
+            }
+            0x04 => {
+                unsafe {
+                    __set_bit__2!(code, (*dev).mscbit.as_mut_ptr());
+                }
+            }
+            0x05 => {
+                unsafe {
+                    __set_bit__2!(code, (*dev).swbit.as_mut_ptr());
+                }
+            }
+            0x11 => {
+                unsafe {
+                    __set_bit__2!(code, (*dev).ledbit.as_mut_ptr());
+                }
+            }
+            0x12 => {
+                unsafe {
+                    __set_bit__2!(code, (*dev).sndbit.as_mut_ptr());
+                }
+            }
+            0x15 => {
+                unsafe {
+                    __set_bit__2!(code, (*dev).ffbit.as_mut_ptr());
+                }
+            }
+            0x16 => {
+                break '__slate_break_1; // do nothing
+            }
+            _ => {
+                printk__4!(
+                    c"\x013input: %s: unknown type %u (code %u)\n".as_ptr() as *mut u8,
+                    c"input_set_capability".as_ptr() as *mut u8,
+                    r#type,
+                    code
+                );
+                unsafe { dump_stack() };
+                return;
+            }
+        }
+    }
+    unsafe {
+        __set_bit__2!(r#type, (*dev).evbit.as_mut_ptr());
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_set_capability_601: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, u32, u32)>, *mut ()>(Some(input_set_capability)) };
+static mut __UNIQUE_ID_addressable_input_set_capability_601: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, u32, u32)>, *mut ()>(
+        Some(input_set_capability),
+    )
+};
 
 fn input_estimate_events_per_packet(dev: *mut input_dev) -> u32 {
-let mut mt_slots: i32 = 0;
-let mut i: i32 = 0;
-let mut events: u32 = 0;
-if !unsafe { (*dev).mt }.is_null() {
-mt_slots = unsafe { (*(*dev).mt).num_slots };
-} else {
-if test_bit!(57i32, unsafe { (*dev).absbit.as_mut_ptr() as *mut u64 }) != 0 {
-mt_slots = unsafe { (*unsafe { (*dev).absinfo }.wrapping_offset(57 as isize)).maximum }.wrapping_sub(unsafe { (*unsafe { (*dev).absinfo }.wrapping_offset(57 as isize)).minimum }).wrapping_add(1);
-let mut __v1: i32;
-let __UNIQUE_ID_v__602: i32 = mt_slots;
-let __UNIQUE_ID_l__603: i32 = 2;
-let __UNIQUE_ID_h__604: i32 = 32;
-loop {
-if !(!statically_true!(__UNIQUE_ID_l__603 > __UNIQUE_ID_h__604)) {
-unsafe { __compiletime_assert_605() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if __types_ok3!(__UNIQUE_ID_v__602, __UNIQUE_ID_l__603, __UNIQUE_ID_h__604) == 0 {
-unsafe { __compiletime_assert_606() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_v__602 >= __UNIQUE_ID_h__604 { __UNIQUE_ID_h__604 } else { if __UNIQUE_ID_v__602 <= __UNIQUE_ID_l__603 { __UNIQUE_ID_l__603 } else { __UNIQUE_ID_v__602 } };
-mt_slots = __v1;
-} else {
-if test_bit!(53i32, unsafe { (*dev).absbit.as_mut_ptr() as *mut u64 }) != 0 {
-mt_slots = 2;
-} else {
-mt_slots = 0;
-}
-}
-}
-events = mt_slots.wrapping_add(1) as u32; // count SYN_MT_REPORT and SYN_REPORT
-if test_bit!(3i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-i = 0;
-loop {
-i = find_next_bit((unsafe { (*dev).absbit.as_mut_ptr() as *mut u64 }) as *const u64, 64u64, i as u64) as i32;
-if i >= 64i32 {
-break;
-}
-let __v6: i32 = if input_is_mt_axis(i) { mt_slots } else { 1 };
-events = events.wrapping_add(__v6 as u32);
-i = i.wrapping_add(1);
-}
-}
-if test_bit!(2i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-let __v13: u32 = bitmap_weight((unsafe { (*dev).relbit.as_mut_ptr() as *mut u64 }) as *const u64, 16u32);
-events = events.wrapping_add(__v13);
-}
-// Make room for KEY and MSC events
-events = events.wrapping_add(7);
-events
+    let mut mt_slots: i32 = 0;
+    let mut i: i32 = 0;
+    let mut events: u32 = 0;
+    if !::slate_support::opaque_is_null(unsafe { (*dev).mt }) {
+        mt_slots = unsafe { (*(*dev).mt).num_slots };
+    } else {
+        if (unsafe { test_bit!(0x39i32, (*dev).absbit.as_mut_ptr()) }) != 0 {
+            mt_slots = unsafe {
+                (*(*dev).absinfo.wrapping_offset(ABS_MT_TRACKING_ID as isize)).maximum
+                    .wrapping_sub(
+                        (*(*dev).absinfo
+                            .wrapping_offset(ABS_MT_TRACKING_ID as isize)).minimum,
+                    )
+                    .wrapping_add(1)
+            };
+            let mut __v1: i32;
+            let __UNIQUE_ID_v__602: i32 = mt_slots;
+            let __UNIQUE_ID_l__603: i32 = 2;
+            let __UNIQUE_ID_h__604: i32 = 32;
+            if statically_true!(__UNIQUE_ID_l__603 > __UNIQUE_ID_h__604) {
+                unsafe { __compiletime_assert_605() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if __types_ok3!(__UNIQUE_ID_v__602, __UNIQUE_ID_l__603, __UNIQUE_ID_h__604)
+                == 0 {
+                unsafe { __compiletime_assert_606() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = if __UNIQUE_ID_v__602 >= __UNIQUE_ID_h__604 {
+                __UNIQUE_ID_h__604
+            } else if __UNIQUE_ID_v__602 <= __UNIQUE_ID_l__603 {
+                __UNIQUE_ID_l__603
+            } else {
+                __UNIQUE_ID_v__602
+            };
+            mt_slots = __v1;
+        } else {
+            if (unsafe { test_bit!(0x35i32, (*dev).absbit.as_mut_ptr()) }) != 0 {
+                mt_slots = 2;
+            } else {
+                mt_slots = 0;
+            }
+        }
+    }
+    events = mt_slots.wrapping_add(1) as u32; // count SYN_MT_REPORT and SYN_REPORT
+    if (unsafe { test_bit!(0x03i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        i = 0;
+        loop {
+            i = find_next_bit(
+                unsafe { (*dev).absbit.as_mut_ptr() as *const u64 },
+                0x3fi32.wrapping_add(1i32) as u64,
+                i as u64,
+            ) as i32;
+            if i >= 0x3fi32.wrapping_add(1i32) {
+                break;
+            }
+            events = events
+                .wrapping_add(
+                    (if input_is_mt_axis(i) { mt_slots } else { 1i32 }) as u32,
+                );
+            i = i.wrapping_add(1);
+        }
+    }
+    if (unsafe { test_bit!(0x02i32, (*dev).evbit.as_mut_ptr()) }) != 0 {
+        events = events
+            .wrapping_add(
+                bitmap_weight(
+                    unsafe { (*dev).relbit.as_mut_ptr() as *const u64 },
+                    REL_CNT!() as u32,
+                ),
+            );
+    }
+    // Make room for KEY and MSC events
+    events = events.wrapping_add(7);
+    events
 }
 
 fn input_cleanse_bitmasks(dev: *mut input_dev) {
-loop {
-if test_bit!(1i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-unsafe { memset(((*dev).keybit.as_mut_ptr() as *mut u64) as *mut (), 0i32, core::mem::size_of::<[u64; 12]>() as u64) };
-}
-if true {
-break;
-}
-}
-loop {
-if test_bit!(2i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-unsafe { memset(((*dev).relbit.as_mut_ptr() as *mut u64) as *mut (), 0i32, core::mem::size_of::<[u64; 1]>() as u64) };
-}
-if true {
-break;
-}
-}
-loop {
-if test_bit!(3i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-unsafe { memset(((*dev).absbit.as_mut_ptr() as *mut u64) as *mut (), 0i32, core::mem::size_of::<[u64; 1]>() as u64) };
-}
-if true {
-break;
-}
-}
-loop {
-if test_bit!(4i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-unsafe { memset(((*dev).mscbit.as_mut_ptr() as *mut u64) as *mut (), 0i32, core::mem::size_of::<[u64; 1]>() as u64) };
-}
-if true {
-break;
-}
-}
-loop {
-if test_bit!(17i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-unsafe { memset(((*dev).ledbit.as_mut_ptr() as *mut u64) as *mut (), 0i32, core::mem::size_of::<[u64; 1]>() as u64) };
-}
-if true {
-break;
-}
-}
-loop {
-if test_bit!(18i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-unsafe { memset(((*dev).sndbit.as_mut_ptr() as *mut u64) as *mut (), 0i32, core::mem::size_of::<[u64; 1]>() as u64) };
-}
-if true {
-break;
-}
-}
-loop {
-if test_bit!(21i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-unsafe { memset(((*dev).ffbit.as_mut_ptr() as *mut u64) as *mut (), 0i32, core::mem::size_of::<[u64; 2]>() as u64) };
-}
-if true {
-break;
-}
-}
-loop {
-if test_bit!(5i32, unsafe { (*dev).evbit.as_mut_ptr() as *mut u64 }) == 0 {
-unsafe { memset(((*dev).swbit.as_mut_ptr() as *mut u64) as *mut (), 0i32, core::mem::size_of::<[u64; 1]>() as u64) };
-}
-if true {
-break;
-}
-}
+    INPUT_CLEANSE_BITMASK__8!(dev);
+    INPUT_CLEANSE_BITMASK__7!(dev);
+    INPUT_CLEANSE_BITMASK__4!(dev);
+    INPUT_CLEANSE_BITMASK__2!(dev);
+    INPUT_CLEANSE_BITMASK__6!(dev);
+    INPUT_CLEANSE_BITMASK!(dev);
+    INPUT_CLEANSE_BITMASK__3!(dev);
+    INPUT_CLEANSE_BITMASK__5!(dev);
 }
 
 fn __input_unregister_device(dev: *mut input_dev) {
-let mut __UNIQUE_ID_unlock_608: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_608) as *mut *mut __SlateRecord_mutex_h_253;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_mutex_h_253;
-let mut next: core::mem::MaybeUninit<*mut input_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut input_handle = core::ptr::addr_of_mut!(next) as *mut *mut input_handle;
-let mut handle: core::mem::MaybeUninit<*mut input_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut input_handle = core::ptr::addr_of_mut!(handle) as *mut *mut input_handle;
-let __slate_cleanup_ptr_6 = __slate_slot_6;
-let __slate_cleanup_armed_6 = core::cell::Cell::new(false);
-let __slate_cleanup_6 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_6.get() {
-unsafe { class_mutex_destructor(__slate_cleanup_ptr_6 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_5 = __slate_slot_5;
-let __slate_cleanup_armed_5 = core::cell::Cell::new(false);
-let __slate_cleanup_5 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_5.get() {
-unsafe { __class_mutex_cleanup_ctx(__slate_cleanup_ptr_5 as *mut _) };
-}
-});
-unsafe {
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-input_disconnect_device(dev);
-core::ptr::write(__slate_slot_6, class_mutex_constructor(core::ptr::addr_of_mut!(input_mutex)));
-__slate_cleanup_armed_6.set(true);
-core::ptr::write(__slate_slot_5, (core::ptr::addr_of_mut!(input_mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_5.set(true);
-if !class_mutex_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_6))).is_null() || !class_mutex_is_conditional {
-if true {
-*__slate_slot_8 = list_first_entry__13!(core::ptr::addr_of_mut!((*dev).h_list));
-let __v4: *mut input_handle = list_next_entry__12!(*__slate_slot_8, d_node);
-*__slate_slot_7 = __v4;
-while list_entry_is_head!(*__slate_slot_8, core::ptr::addr_of_mut!((*dev).h_list), d_node) == 0 {
-unsafe { (*(*(*__slate_slot_8)).handler).disconnect }.unwrap()(*__slate_slot_8);
-*__slate_slot_8 = *__slate_slot_7;
-let __v3: *mut input_handle = list_next_entry__12!(*__slate_slot_7, d_node);
-*__slate_slot_7 = __v3;
-}
-let __ret_warn_on: i32 = (list_empty(core::ptr::addr_of_mut!((*dev).h_list) as *const list_head) == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-core::arch::asm!("609: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 609b - ., 3; .popsection\n# {0}", const 609 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___input_unregister_device_9, sym __slate_asm_string___input_unregister_device_10, const 2260 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("610: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 610b - ., 4; .popsection\n# {0}", const 610 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-timer_delete_sync(core::ptr::addr_of_mut!((*dev).timer));
-list_del_init(core::ptr::addr_of_mut!((*dev).node));
-input_wakeup_procfs_readers();
-}
-}
-__slate_cleanup_armed_5.set(false);
-__class_mutex_cleanup_ctx(__slate_slot_5 as *mut _);
-__slate_cleanup_armed_6.set(false);
-class_mutex_destructor(__slate_slot_6 as *mut _);
-if !unsafe { (*dev).ff }.is_null() && (*(*dev).ff).stop != None {
-unsafe { (*(*dev).ff).stop }.unwrap()((*dev).ff);
-}
-device_del(core::ptr::addr_of_mut!((*dev).dev));
-}
+    let mut handle: *mut input_handle = core::ptr::null_mut();
+    let mut next: *mut input_handle = core::ptr::null_mut();
+    input_disconnect_device(dev);
+    {
+        let mut scope: __SlateRecord_mutex_h_253 = class_mutex_constructor(
+            core::ptr::addr_of_mut!(input_mutex),
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_608: *mut __SlateRecord_mutex_h_253 = ((core::ptr::addr_of_mut!(input_mutex)
+            as u64) as *mut ()) as *mut __SlateRecord_mutex_h_253;
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_608)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_mutex_lock_ptr(&scope))
+            || !__is_cond_ptr!() {
+            if false {
+                break;
+            } else {
+                handle = unsafe {
+                    list_first_entry__14!(core::ptr::addr_of_mut!((*dev).h_list))
+                };
+                next = list_next_entry__13!(handle, d_node);
+                while (unsafe {
+                    list_entry_is_head!(
+                        handle,
+                        core::ptr::addr_of_mut!((*dev).h_list),
+                        d_node
+                    )
+                }) == 0 {
+                    unsafe { (*(*handle).handler).disconnect.unwrap()(handle) };
+                    handle = next;
+                    next = list_next_entry__13!(next, d_node);
+                }
+                let __ret_warn_on: i32 = (list_empty(
+                    unsafe { core::ptr::addr_of_mut!((*dev).h_list) as *const list_head },
+                ) == 0) as i32;
+                if unlikely__2!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "609: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 609b - ., 3; .popsection\n# {0}",
+                            const 609i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string___input_unregister_device_7,
+                            sym __slate_asm_string___input_unregister_device_8,
+                            const 2260i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "610: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 610b - ., 4; .popsection\n# {0}",
+                            const 610i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                unsafe { timer_delete_sync(core::ptr::addr_of_mut!((*dev).timer)) };
+                list_del_init(unsafe { core::ptr::addr_of_mut!((*dev).node) });
+                input_wakeup_procfs_readers();
+            }
+            break;
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*dev).ff })
+        && (unsafe { (*(*dev).ff).stop }) != None {
+        unsafe { (*(*dev).ff).stop.unwrap()((*dev).ff) };
+    }
+    unsafe { device_del(core::ptr::addr_of_mut!((*dev).dev)) };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.input.devm_input_device_unregister")]
 extern "C" fn devm_input_device_unregister(dev: *mut device, res: *mut ()) {
-let input: *mut input_dev = unsafe { (*(res as *mut input_devres)).input };
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, dev as *const device, c"%s: unregistering device %s\n".as_ptr() as *const u8, c"devm_input_device_unregister".as_ptr() as *mut u8, dev_name(core::ptr::addr_of_mut!((*input).dev) as *const device)) };
-}
-__input_unregister_device(input);
+    let devres: *mut input_devres = res as *mut input_devres;
+    let input: *mut input_dev = unsafe { (*devres).input };
+    dev_dbg!(
+        dev,
+        c"%s: unregistering device %s\n".as_ptr() as *mut u8,
+        c"devm_input_device_unregister".as_ptr() as *mut u8,
+        dev_name(unsafe { core::ptr::addr_of_mut!((*input).dev) as *const device })
+    );
+    __input_unregister_device(input);
 }
 
 /// Generate software autorepeat event. Note that we take
@@ -15448,23 +17524,53 @@ __input_unregister_device(input);
 /// which may cause keys get "stuck".
 #[unsafe(link_section = ".text.slate_distinct.input.input_repeat_key")]
 extern "C" fn input_repeat_key(t: *mut timer_list) {
-let dev: *mut input_dev = timer_container_of__5!(t);
-let mut __UNIQUE_ID_guard_611: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(unsafe { core::ptr::addr_of_mut!((*dev).event_lock) });
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_611) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_1 as *mut _));
-let mut __UNIQUE_ID_unlock_612: *mut __SlateRecord_spinlock_h_642 = ((unsafe { core::ptr::addr_of_mut!((*dev).event_lock) }) as u64) as *mut __SlateRecord_spinlock_h_642;
-let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_612) as *mut _;
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _));
-let __v3: bool = !unsafe { (*dev).inhibited } && test_bit__2!(unsafe { (*dev).repeat_key }, unsafe { (*dev).key.as_mut_ptr() as *mut u64 }) != 0;
-let __v5: bool = __v3 && is_event_supported(unsafe { (*dev).repeat_key }, unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 }, 767u32) != 0;
-if __v5 {
-input_set_timestamp(dev, unsafe { ktime_get() });
-input_handle_event(dev, 1u32, unsafe { (*dev).repeat_key }, 2i32);
-input_handle_event(dev, 0u32, 0u32, 1i32);
-if (unsafe { *((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) }) != 0 {
-unsafe { mod_timer(core::ptr::addr_of_mut!((*dev).timer), core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(msecs_to_jiffies(*((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) as u32))) };
-}
-}
+    let dev: *mut input_dev = timer_container_of__6!(t);
+    let mut __UNIQUE_ID_guard_611: __SlateRecord_spinlock_h_642 = class_spinlock_irqsave_constructor(
+        unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+    );
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_611) as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || class_spinlock_irqsave_destructor(__slate_cleanup_ptr_1 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_612: *mut __SlateRecord_spinlock_h_642 = unsafe {
+        ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+            as *mut __SlateRecord_spinlock_h_642
+    };
+    let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_612)
+        as *mut _;
+    let __slate_cleanup_2 = ::slate_support::Guard(
+        &mut || __class_spinlock_irqsave_cleanup_ctx(__slate_cleanup_ptr_2 as *mut _),
+    );
+    let __v3: bool = !unsafe { (*dev).inhibited }
+        && (unsafe { test_bit__3!((*dev).repeat_key, (*dev).key.as_mut_ptr()) }) != 0;
+    if __v3
+        && (unsafe {
+            is_event_supported(
+                (*dev).repeat_key,
+                (*dev).keybit.as_mut_ptr(),
+                KEY_MAX as u32,
+            )
+        }) != 0 {
+        input_set_timestamp(dev, unsafe { ktime_get() });
+        input_handle_event(dev, EV_KEY as u32, unsafe { (*dev).repeat_key }, 2i32);
+        input_handle_event(dev, EV_SYN as u32, SYN_REPORT as u32, 1i32);
+        if (unsafe { *(*dev).rep.as_mut_ptr().wrapping_offset(REP_PERIOD as isize) })
+            != 0 {
+            unsafe {
+                mod_timer(
+                    core::ptr::addr_of_mut!((*dev).timer),
+                    core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+                        .wrapping_add(
+                            msecs_to_jiffies(
+                                *(*dev).rep
+                                    .as_mut_ptr()
+                                    .wrapping_offset(REP_PERIOD as isize) as u32,
+                            ),
+                        ),
+                )
+            };
+        }
+    }
 }
 
 /// input_enable_softrepeat - enable software autorepeat
@@ -15476,123 +17582,138 @@ unsafe { mod_timer(core::ptr::addr_of_mut!((*dev).timer), core::ptr::read_volati
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_enable_softrepeat")]
 extern "C" fn input_enable_softrepeat(dev: *mut input_dev, delay: i32, period: i32) {
-unsafe {
-(*dev).timer.function = Some(input_repeat_key);
-}
-unsafe {
-*((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(0 as isize) = delay;
-}
-unsafe {
-*((*dev).rep.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) = period;
-}
+    unsafe {
+        (*dev).timer.function = Some(input_repeat_key);
+        *(*dev).rep.as_mut_ptr().wrapping_offset(REP_DELAY as isize) = delay;
+        *(*dev).rep.as_mut_ptr().wrapping_offset(REP_PERIOD as isize) = period;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_enable_softrepeat_613: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, i32, i32)>, *mut ()>(Some(input_enable_softrepeat)) };
+static mut __UNIQUE_ID_addressable_input_enable_softrepeat_613: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev, i32, i32)>, *mut ()>(
+        Some(input_enable_softrepeat),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_device_enabled")]
 extern "C" fn input_device_enabled(dev: *mut input_dev) -> bool {
-lockdep_assert_held!(unsafe { core::ptr::addr_of_mut!((*dev).mutex) });
-!unsafe { (*dev).inhibited } && (unsafe { (*dev).users }) > 0
+    unsafe {
+        lockdep_assert_held!(core::ptr::addr_of_mut!((*dev).mutex));
+    }
+    !unsafe { (*dev).inhibited } && (unsafe { (*dev).users }) > 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_device_enabled_614: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev) -> bool>, *mut ()>(Some(input_device_enabled)) };
+static mut __UNIQUE_ID_addressable_input_device_enabled_614: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev) -> bool>, *mut ()>(
+        Some(input_device_enabled),
+    )
+};
 
 fn input_device_tune_vals(dev: *mut input_dev) -> i32 {
-let mut __slate_compound_12: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_14: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_unlock_616: core::mem::MaybeUninit<*mut __SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_616) as *mut *mut __SlateRecord_spinlock_h_620;
-let mut scope: core::mem::MaybeUninit<__SlateRecord_spinlock_h_620> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_spinlock_h_620 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_spinlock_h_620;
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut max_vals: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u32 = core::ptr::addr_of_mut!(max_vals) as *mut u32;
-let mut packet_size: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u32 = core::ptr::addr_of_mut!(packet_size) as *mut u32;
-let mut vals: core::mem::MaybeUninit<*mut input_value> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut input_value = core::ptr::addr_of_mut!(vals) as *mut *mut input_value;
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_spinlock_irq_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-{
-let __slate_auto_bytes_2 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_9 = input_estimate_events_per_packet(dev);
-if (*dev).hint_events_per_packet < *__slate_slot_9 {
-(*dev).hint_events_per_packet = *__slate_slot_9;
-}
-}
-*__slate_slot_8 = unsafe { (*dev).hint_events_per_packet }.wrapping_add(2);
-if (*dev).max_vals >= *__slate_slot_8 {
-return 0;
-} else {
-__obj_size = size_mul(core::mem::size_of::<input_value>() as u64, *__slate_slot_8 as u64);
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_2 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_3 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_12 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_12)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_3 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_14 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_14)
-});
-}
-*__slate_slot_10 = *__slate_slot_3 as *mut input_value;
-if (*__slate_slot_10).is_null() {
-return 12i32.wrapping_neg();
-} else {
-core::ptr::write(__slate_slot_1, class_spinlock_irq_constructor(core::ptr::addr_of_mut!((*dev).event_lock)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut __SlateRecord_spinlock_h_620);
-__slate_cleanup_armed_0.set(true);
-if !class_spinlock_irq_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_1))).is_null() || !class_spinlock_irq_is_conditional {
-if true {
-(*dev).max_vals = *__slate_slot_8;
-swap__2!((*dev).vals, *__slate_slot_10);
-}
-}
-__slate_cleanup_armed_0.set(false);
-__class_spinlock_irq_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_spinlock_irq_destructor(__slate_slot_1 as *mut _);
-// Because of swap() above, this frees the old vals memory
-kfree(*__slate_slot_10 as *const ());
-return 0;
-}
-}
-}
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut vals: *mut input_value = core::ptr::null_mut();
+    let mut packet_size: u32 = 0;
+    let mut max_vals: u32 = 0;
+    packet_size = input_estimate_events_per_packet(dev);
+    if (unsafe { (*dev).hint_events_per_packet }) < packet_size {
+        unsafe {
+            (*dev).hint_events_per_packet = packet_size;
+        }
+    }
+    max_vals = unsafe { (*dev).hint_events_per_packet.wrapping_add(2) };
+    if (unsafe { (*dev).max_vals }) >= max_vals {
+        return 0;
+    }
+    let mut __v0: *mut input_value;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<input_value>() as u64,
+        max_vals as u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut input_value;
+    vals = __v0;
+    if ::slate_support::opaque_is_null(vals) {
+        return ENOMEM.wrapping_neg();
+    }
+    {
+        let mut scope: __SlateRecord_spinlock_h_620 = class_spinlock_irq_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).event_lock) },
+        );
+        let __slate_cleanup_ptr_5 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_5 = ::slate_support::Guard(
+            &mut || class_spinlock_irq_destructor(__slate_cleanup_ptr_5 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_616: *mut __SlateRecord_spinlock_h_620 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).event_lock) as u64) as *mut ())
+                as *mut __SlateRecord_spinlock_h_620
+        };
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_616)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || __class_spinlock_irq_cleanup_ctx(__slate_cleanup_ptr_6 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_spinlock_irq_lock_ptr(&scope))
+            || !__is_cond_ptr__2!() {
+            if false {
+                break;
+            } else {
+                unsafe {
+                    (*dev).max_vals = max_vals;
+                    swap__4!((*dev).vals, vals);
+                }
+            }
+            break;
+        }
+    }
+    // Because of swap() above, this frees the old vals memory
+    unsafe { kfree(vals as *const ()) };
+    0
 }
 
 // input_register_device - register device with input core
@@ -15618,7 +17739,11 @@ return 0;
 // allocation was made.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_register_device_620: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev) -> i32>, *mut ()>(Some(input_register_device)) };
+static mut __UNIQUE_ID_addressable_input_register_device_620: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev) -> i32>, *mut ()>(
+        Some(input_register_device),
+    )
+};
 
 /// input_unregister_device - unregister previously registered device
 /// @dev: device to be unregistered
@@ -15628,64 +17753,80 @@ static mut __UNIQUE_ID_addressable_input_register_device_620: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_unregister_device")]
 extern "C" fn input_unregister_device(dev: *mut input_dev) {
-if unsafe { (*dev).devres_managed } {
-let mut __v0: i64;
-let __ret_warn_on: i32 = ((unsafe { devres_destroy((*dev).dev.parent, Some(devm_input_device_unregister), Some(devm_input_device_match), dev as *mut ()) }) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("621: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 621b - ., 3; .popsection\n# {0}", const 621 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_input_unregister_device_1, sym __slate_asm_string_input_unregister_device_2, const 2484 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("622: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 622b - ., 4; .popsection\n# {0}", const 622 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-__input_unregister_device(dev);
-// We do not do input_put_device() here because it will be done
-// when 2nd devres fires up.
-} else {
-__input_unregister_device(dev);
-input_put_device(dev);
-}
+    if unsafe { (*dev).devres_managed } {
+        let __ret_warn_on: i32 = ((unsafe {
+            devres_destroy(
+                (*dev).dev.parent,
+                Some(devm_input_device_unregister),
+                Some(devm_input_device_match),
+                dev as *mut (),
+            )
+        }) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "621: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 621b - ., 3; .popsection\n# {0}",
+                    const 621i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_input_unregister_device_0,
+                    sym __slate_asm_string_input_unregister_device_1,
+                    const 2484i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "622: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 622b - ., 4; .popsection\n# {0}",
+                    const 622i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        __input_unregister_device(dev);
+        // We do not do input_put_device() here because it will be done
+        // when 2nd devres fires up.
+    } else {
+        __input_unregister_device(dev);
+        input_put_device(dev);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_unregister_device_623: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev)>, *mut ()>(Some(input_unregister_device)) };
+static mut __UNIQUE_ID_addressable_input_unregister_device_623: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_dev)>, *mut ()>(
+        Some(input_unregister_device),
+    )
+};
 
 fn input_handler_check_methods(handler: *const input_handler) -> i32 {
-let mut count: i32 = 0;
-if (unsafe { (*handler).filter }) != None {
-count = count.wrapping_add(1);
-}
-if (unsafe { (*handler).events }) != None {
-count = count.wrapping_add(1);
-}
-if (unsafe { (*handler).event }) != None {
-count = count.wrapping_add(1);
-}
-if count > 1 {
-let mut __v6: i32;
-while false {
-}
-__v6 = unsafe { _printk(c"\x013input: %s: only one event processing method can be defined (%s)\n".as_ptr() as *const u8, c"input_handler_check_methods".as_ptr() as *mut u8, (*handler).name) };
-return 22i32.wrapping_neg();
-}
-0
+    let mut count: i32 = 0;
+    if (unsafe { (*handler).filter }) != None {
+        count = count.wrapping_add(1);
+    }
+    if (unsafe { (*handler).events }) != None {
+        count = count.wrapping_add(1);
+    }
+    if (unsafe { (*handler).event }) != None {
+        count = count.wrapping_add(1);
+    }
+    if count > 1 {
+        unsafe {
+            printk__3!(
+                c"\x013input: %s: only one event processing method can be defined (%s)\n"
+                    .as_ptr() as *mut u8,
+                c"input_handler_check_methods".as_ptr() as *mut u8,
+                (*handler).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    0
 }
 
 // input_register_handler - register a new input handler
@@ -15696,7 +17837,11 @@ return 22i32.wrapping_neg();
 // are compatible with the handler.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_register_handler_627: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handler) -> i32>, *mut ()>(Some(input_register_handler)) };
+static mut __UNIQUE_ID_addressable_input_register_handler_627: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handler) -> i32>, *mut ()>(
+        Some(input_register_handler),
+    )
+};
 
 /// input_unregister_handler - unregisters an input handler
 /// @handler: handler to be unregistered
@@ -15706,53 +17851,72 @@ static mut __UNIQUE_ID_addressable_input_register_handler_627: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_unregister_handler")]
 extern "C" fn input_unregister_handler(handler: *mut input_handler) {
-let mut handle: *mut input_handle = unsafe { core::mem::zeroed() };
-let mut next: *mut input_handle = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_guard_628: __SlateRecord_mutex_h_253 = class_mutex_constructor(unsafe { core::ptr::addr_of_mut!(input_mutex) });
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_628) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _));
-let mut __UNIQUE_ID_unlock_629: *mut __SlateRecord_mutex_h_253 = ((unsafe { core::ptr::addr_of_mut!(input_mutex) }) as u64) as *mut __SlateRecord_mutex_h_253;
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_629) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _));
-handle = list_first_entry__52!(unsafe { core::ptr::addr_of_mut!((*handler).h_list) });
-next = list_next_entry__46!(handle, h_node);
-while list_entry_is_head!(handle, unsafe { core::ptr::addr_of_mut!((*handler).h_list) }, h_node) == 0 {
-unsafe { unsafe { (*handler).disconnect }.unwrap()(handle) };
-handle = next;
-next = list_next_entry__46!(next, h_node);
-}
-let mut __v8: i64;
-let __ret_warn_on: i32 = (list_empty((unsafe { core::ptr::addr_of_mut!((*handler).h_list) }) as *const list_head) == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("630: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 630b - ., 3; .popsection\n# {0}", const 630 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_input_unregister_handler_9, sym __slate_asm_string_input_unregister_handler_10, const 2564 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("631: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 631b - ., 4; .popsection\n# {0}", const 631 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-list_del_init(unsafe { core::ptr::addr_of_mut!((*handler).node) });
-input_wakeup_procfs_readers();
+    let mut handle: *mut input_handle = core::ptr::null_mut();
+    let mut next: *mut input_handle = core::ptr::null_mut();
+    let mut __UNIQUE_ID_guard_628: __SlateRecord_mutex_h_253 = class_mutex_constructor(
+        core::ptr::addr_of_mut!(input_mutex),
+    );
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_628) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __UNIQUE_ID_unlock_629: *mut __SlateRecord_mutex_h_253 = ((core::ptr::addr_of_mut!(input_mutex)
+        as u64) as *mut ()) as *mut __SlateRecord_mutex_h_253;
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_629)
+        as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+    );
+    handle = unsafe {
+        list_first_entry__62!(core::ptr::addr_of_mut!((*handler).h_list))
+    };
+    next = list_next_entry__42!(handle, h_node);
+    while (unsafe {
+        list_entry_is_head!(handle, core::ptr::addr_of_mut!((*handler).h_list), h_node)
+    }) == 0 {
+        unsafe { (*handler).disconnect.unwrap()(handle) };
+        handle = next;
+        next = list_next_entry__42!(next, h_node);
+    }
+    let __ret_warn_on: i32 = (list_empty(
+        unsafe { core::ptr::addr_of_mut!((*handler).h_list) as *const list_head },
+    ) == 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "630: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 630b - ., 3; .popsection\n# {0}",
+                const 630i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_input_unregister_handler_6,
+                sym __slate_asm_string_input_unregister_handler_7,
+                const 2564i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "631: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 631b - ., 4; .popsection\n# {0}",
+                const 631i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    list_del_init(unsafe { core::ptr::addr_of_mut!((*handler).node) });
+    input_wakeup_procfs_readers();
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_unregister_handler_632: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handler)>, *mut ()>(Some(input_unregister_handler)) };
+static mut __UNIQUE_ID_addressable_input_unregister_handler_632: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handler)>, *mut ()>(
+        Some(input_unregister_handler),
+    )
+};
 
 // input_handler_for_each_handle - handle iterator
 // @handler: input handler to iterate
@@ -15766,79 +17930,98 @@ static mut __UNIQUE_ID_addressable_input_unregister_handler_632: *mut () = unsaf
 // thus must not sleep.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_handler_for_each_handle_636: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handler, *mut (), Option<unsafe extern "C" fn(*mut input_handle, *mut ()) -> i32>) -> i32>, *mut ()>(Some(input_handler_for_each_handle)) };
+static mut __UNIQUE_ID_addressable_input_handler_for_each_handle_636: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handler, *mut (), Option<unsafe extern "C" fn(*mut input_handle, *mut ()) -> i32>) -> i32>, *mut ()>(
+        Some(input_handler_for_each_handle),
+    )
+};
 
 /// An implementation of input_handle's handle_events() method that simply
 /// invokes handler->event() method for each event one by one.
 #[unsafe(link_section = ".text.slate_distinct.input.input_handle_events_default")]
-extern "C" fn input_handle_events_default(handle: *mut input_handle, vals: *mut input_value, count: u32) -> u32 {
-let handler: *mut input_handler = unsafe { (*handle).handler };
-let mut v: *mut input_value = unsafe { core::mem::zeroed() };
-v = vals;
-while v != vals.wrapping_offset(count as isize) {
-unsafe { unsafe { (*handler).event }.unwrap()(handle, (*v).r#type as u32, (*v).code as u32, (*v).value) };
-let __v1: *mut input_value = v;
-v = __v1.wrapping_offset(1 as isize);
-}
-count
+extern "C" fn input_handle_events_default(
+    handle: *mut input_handle,
+    vals: *mut input_value,
+    count: u32,
+) -> u32 {
+    let handler: *mut input_handler = unsafe { (*handle).handler };
+    let mut v: *mut input_value = core::ptr::null_mut();
+    v = vals;
+    while v != vals.wrapping_offset(count as isize) {
+        unsafe {
+            (*handler).event
+                .unwrap()(handle, (*v).r#type as u32, (*v).code as u32, (*v).value)
+        };
+        v = v.wrapping_offset(1 as isize);
+    }
+    count
 }
 
 /// An implementation of input_handle's handle_events() method that invokes
 /// handler->filter() method for each event one by one and removes events
 /// that were filtered out from the "vals" array.
 #[unsafe(link_section = ".text.slate_distinct.input.input_handle_events_filter")]
-extern "C" fn input_handle_events_filter(handle: *mut input_handle, vals: *mut input_value, count: u32) -> u32 {
-let handler: *mut input_handler = unsafe { (*handle).handler };
-let mut end: *mut input_value = vals;
-let mut v: *mut input_value = unsafe { core::mem::zeroed() };
-v = vals;
-while v != vals.wrapping_offset(count as isize) {
-if !unsafe { unsafe { (*handler).filter }.unwrap()(handle, (*v).r#type as u32, (*v).code as u32, (*v).value) } {
-if end != v {
-unsafe {
-*end = *v;
-}
-}
-let __v1: *mut input_value = end;
-end = __v1.wrapping_offset(1 as isize);
-}
-let __v3: *mut input_value = v;
-v = __v3.wrapping_offset(1 as isize);
-}
-((unsafe { end.offset_from(vals as *mut input_value) }) as i64) as u32
+extern "C" fn input_handle_events_filter(
+    handle: *mut input_handle,
+    vals: *mut input_value,
+    count: u32,
+) -> u32 {
+    let handler: *mut input_handler = unsafe { (*handle).handler };
+    let mut end: *mut input_value = vals;
+    let mut v: *mut input_value = core::ptr::null_mut();
+    v = vals;
+    while v != vals.wrapping_offset(count as isize) {
+        if !unsafe {
+            (*handler).filter
+                .unwrap()(handle, (*v).r#type as u32, (*v).code as u32, (*v).value)
+        } {
+            if end != v {
+                unsafe {
+                    *end = *v;
+                }
+            }
+            end = end.wrapping_offset(1 as isize);
+        }
+        v = v.wrapping_offset(1 as isize);
+    }
+    unsafe { (end.offset_from(vals as *mut input_value) as i64) as u32 }
 }
 
 /// An implementation of input_handle's handle_events() method that does nothing.
 #[unsafe(link_section = ".text.slate_distinct.input.input_handle_events_null")]
-extern "C" fn input_handle_events_null(handle: *mut input_handle, vals: *mut input_value, count: u32) -> u32 {
-count
+extern "C" fn input_handle_events_null(
+    handle: *mut input_handle,
+    vals: *mut input_value,
+    count: u32,
+) -> u32 {
+    count
 }
 
 /// Sets up appropriate handle->event_handler based on the input_handler
 /// associated with the handle.
 fn input_handle_setup_event_handler(handle: *mut input_handle) {
-let handler: *mut input_handler = unsafe { (*handle).handler };
-if (unsafe { (*handler).filter }) != None {
-unsafe {
-(*handle).handle_events = Some(input_handle_events_filter);
-}
-} else {
-if (unsafe { (*handler).event }) != None {
-unsafe {
-(*handle).handle_events = Some(input_handle_events_default);
-}
-} else {
-if (unsafe { (*handler).events }) != None {
-unsafe {
-(*handle).handle_events = (*handler).events;
-}
-} else {
-unsafe {
-(*handle).handle_events = Some(input_handle_events_null);
-}
-}
-}
-}
+    let handler: *mut input_handler = unsafe { (*handle).handler };
+    if (unsafe { (*handler).filter }) != None {
+        unsafe {
+            (*handle).handle_events = Some(input_handle_events_filter);
+        }
+    } else {
+        if (unsafe { (*handler).event }) != None {
+            unsafe {
+                (*handle).handle_events = Some(input_handle_events_default);
+            }
+        } else {
+            if (unsafe { (*handler).events }) != None {
+                unsafe {
+                    (*handle).handle_events = (*handler).events;
+                }
+            } else {
+                unsafe {
+                    (*handle).handle_events = Some(input_handle_events_null);
+                }
+            }
+        }
+    }
 }
 
 // input_register_handle - register a new input handle
@@ -15852,7 +18035,11 @@ unsafe {
 // connect() method.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_register_handle_640: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle) -> i32>, *mut ()>(Some(input_register_handle)) };
+static mut __UNIQUE_ID_addressable_input_register_handle_640: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle) -> i32>, *mut ()>(
+        Some(input_register_handle),
+    )
+};
 
 /// input_unregister_handle - unregister an input handle
 /// @handle: handle to unregister
@@ -15865,49 +18052,46 @@ static mut __UNIQUE_ID_addressable_input_register_handle_640: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_unregister_handle")]
 extern "C" fn input_unregister_handle(handle: *mut input_handle) {
-let mut __UNIQUE_ID_unlock_642: core::mem::MaybeUninit<*mut __SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_642) as *mut *mut __SlateRecord_mutex_h_253;
-// Take dev->mutex to prevent race with input_release_device().
-let mut scope: core::mem::MaybeUninit<__SlateRecord_mutex_h_253> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut __SlateRecord_mutex_h_253 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_mutex_h_253;
-let mut dev: *mut input_dev = unsafe { core::mem::zeroed() };
-let __slate_cleanup_ptr_1 = __slate_slot_1;
-let __slate_cleanup_armed_1 = core::cell::Cell::new(false);
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_1.get() {
-unsafe { class_mutex_destructor(__slate_cleanup_ptr_1 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { __class_mutex_cleanup_ctx(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-dev = (*handle).dev;
-list_del_rcu(core::ptr::addr_of_mut!((*handle).h_node));
-core::ptr::write(__slate_slot_1, class_mutex_constructor(core::ptr::addr_of_mut!((*dev).mutex)));
-__slate_cleanup_armed_1.set(true);
-core::ptr::write(__slate_slot_0, (core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut __SlateRecord_mutex_h_253);
-__slate_cleanup_armed_0.set(true);
-if !class_mutex_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_1))).is_null() || !class_mutex_is_conditional {
-if true {
-list_del_rcu(core::ptr::addr_of_mut!((*handle).d_node));
-}
-}
-__slate_cleanup_armed_0.set(false);
-__class_mutex_cleanup_ctx(__slate_slot_0 as *mut _);
-__slate_cleanup_armed_1.set(false);
-class_mutex_destructor(__slate_slot_1 as *mut _);
-synchronize_rcu();
-}
+    let dev: *mut input_dev = unsafe { (*handle).dev };
+    list_del_rcu(unsafe { core::ptr::addr_of_mut!((*handle).h_node) });
+    // Take dev->mutex to prevent race with input_release_device().
+    {
+        let mut scope: __SlateRecord_mutex_h_253 = class_mutex_constructor(
+            unsafe { core::ptr::addr_of_mut!((*dev).mutex) },
+        );
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_mutex_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_642: *mut __SlateRecord_mutex_h_253 = unsafe {
+            ((core::ptr::addr_of_mut!((*dev).mutex) as u64) as *mut ())
+                as *mut __SlateRecord_mutex_h_253
+        };
+        let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_642)
+            as *mut _;
+        let __slate_cleanup_1 = ::slate_support::Guard(
+            &mut || __class_mutex_cleanup_ctx(__slate_cleanup_ptr_1 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_mutex_lock_ptr(&scope))
+            || !__is_cond_ptr!() {
+            if false {
+                break;
+            } else {
+                list_del_rcu(unsafe { core::ptr::addr_of_mut!((*handle).d_node) });
+            }
+            break;
+        }
+    }
+    unsafe { synchronize_rcu() };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_unregister_handle_643: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle)>, *mut ()>(Some(input_unregister_handle)) };
+static mut __UNIQUE_ID_addressable_input_unregister_handle_643: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut input_handle)>, *mut ()>(
+        Some(input_unregister_handle),
+    )
+};
 
 /// input_get_new_minor - allocates a new input minor number
 /// @legacy_base: beginning or the legacy range to be searched
@@ -15920,22 +18104,44 @@ static mut __UNIQUE_ID_addressable_input_unregister_handle_643: *mut () = unsafe
 /// no free IDs in legacy range.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_get_new_minor")]
-extern "C" fn input_get_new_minor(legacy_base: i32, legacy_num: u32, allow_dynamic: bool) -> i32 {
-// This function should be called from input handler's ->connect()
-// methods, which are serialized with input_mutex, so no additional
-// locking is needed here.
-if legacy_base >= 0 {
-let minor: i32 = unsafe { ida_alloc_range(core::ptr::addr_of_mut!(input_ida), legacy_base as u32, (legacy_base as u32).wrapping_add(legacy_num).wrapping_sub(1), ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32)) };
-if minor >= 0 || !allow_dynamic {
-return minor;
-}
-}
-unsafe { ida_alloc_range(core::ptr::addr_of_mut!(input_ida), 256u32, 1023u32, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32)) }
+extern "C" fn input_get_new_minor(
+    legacy_base: i32,
+    legacy_num: u32,
+    allow_dynamic: bool,
+) -> i32 {
+    // This function should be called from input handler's ->connect()
+    // methods, which are serialized with input_mutex, so no additional
+    // locking is needed here.
+    if legacy_base >= 0 {
+        let minor: i32 = unsafe {
+            ida_alloc_range(
+                core::ptr::addr_of_mut!(input_ida),
+                legacy_base as u32,
+                (legacy_base as u32).wrapping_add(legacy_num).wrapping_sub(1),
+                GFP_KERNEL!(),
+            )
+        };
+        if minor >= 0 || !allow_dynamic {
+            return minor;
+        }
+    }
+    unsafe {
+        ida_alloc_range(
+            core::ptr::addr_of_mut!(input_ida),
+            INPUT_FIRST_DYNAMIC_DEV as u32,
+            INPUT_MAX_CHAR_DEVICES.wrapping_sub(1) as u32,
+            GFP_KERNEL!(),
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_get_new_minor_644: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, u32, bool) -> i32>, *mut ()>(Some(input_get_new_minor)) };
+static mut __UNIQUE_ID_addressable_input_get_new_minor_644: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, u32, bool) -> i32>, *mut ()>(
+        Some(input_get_new_minor),
+    )
+};
 
 /// input_free_minor - release previously allocated minor
 /// @minor: minor to be released
@@ -15945,83 +18151,95 @@ static mut __UNIQUE_ID_addressable_input_get_new_minor_644: *mut () = unsafe { c
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.input.input_free_minor")]
 extern "C" fn input_free_minor(minor: u32) {
-unsafe { ida_free(core::ptr::addr_of_mut!(input_ida), minor) };
+    unsafe { ida_free(core::ptr::addr_of_mut!(input_ida), minor) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_free_minor_645: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32)>, *mut ()>(Some(input_free_minor)) };
+static mut __UNIQUE_ID_addressable_input_free_minor_645: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32)>, *mut ()>(
+        Some(input_free_minor),
+    )
+};
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn input_init() -> i32 {
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = class_register(core::ptr::addr_of!(input_class.0));
-if *__slate_slot_2 != 0 {
-while false {
-}
-_printk(c"\x013input: unable to register input_dev class\n".as_ptr() as *const u8);
-return *__slate_slot_2;
-} else {
-*__slate_slot_2 = input_proc_init();
-if *__slate_slot_2 == 0 {
-*__slate_slot_2 = register_chrdev_region(MKDEV!(13i32, 0i32) as u32, 1024u32, c"input".as_ptr() as *const u8);
-if *__slate_slot_2 != 0 {
-while false {
-}
-_printk(c"\x013input: unable to register char major %d".as_ptr() as *const u8, 13i32);
-input_proc_exit();
-} else {
-return 0;
-}
-}
-class_unregister(core::ptr::addr_of!(input_class.0));
-return *__slate_slot_2;
-}
-}
+    let mut err: i32 = 0;
+    err = unsafe { class_register(core::ptr::addr_of!(input_class.0)) };
+    if err != 0 {
+        printk!(c"\x013input: unable to register input_dev class\n".as_ptr() as *mut u8);
+        return err;
+    }
+    err = input_proc_init();
+    if err == 0 {
+        err = unsafe {
+            register_chrdev_region(
+                MKDEV!(INPUT_MAJOR, 0i32) as u32,
+                INPUT_MAX_CHAR_DEVICES as u32,
+                c"input".as_ptr() as *const u8,
+            )
+        };
+        if err != 0 {
+            printk__2!(
+                c"\x013input: unable to register char major %d".as_ptr() as *mut u8,
+                INPUT_MAJOR
+            );
+        } else {
+            return 0;
+        }
+        input_proc_exit();
+    }
+    unsafe { class_unregister(core::ptr::addr_of!(input_class.0)) };
+    err
 }
 
 #[unsafe(link_section = ".exit.text")]
 extern "C" fn input_exit() {
-input_proc_exit();
-unsafe { unregister_chrdev_region(MKDEV!(13i32, 0i32) as u32, 1024u32) };
-unsafe { class_unregister(core::ptr::addr_of!(input_class.0)) };
+    input_proc_exit();
+    unsafe {
+        unregister_chrdev_region(
+            MKDEV!(INPUT_MAJOR, 0i32) as u32,
+            INPUT_MAX_CHAR_DEVICES as u32,
+        )
+    };
+    unsafe { class_unregister(core::ptr::addr_of!(input_class.0)) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_input_init_647: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(input_init)) };
+static mut __UNIQUE_ID_addressable_input_init_647: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(input_init),
+    )
+};
 
 #[unsafe(link_section = ".exitcall.exit")]
 static mut __exitcall_input_exit: Option<unsafe extern "C" fn()> = Some(input_exit);
 
-static __slate_asm_string___input_unregister_device_10: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
+static __slate_asm_string___input_unregister_device_7: [u8; 1] = *b"\0";
 
-static __slate_asm_string___input_unregister_device_9: [u8; 1] = *b"\0";
+static __slate_asm_string___input_unregister_device_8: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_input_copy_abs_4: [u8; 1] = *b"\0";
+static __slate_asm_string_input_copy_abs_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_input_copy_abs_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
+static __slate_asm_string_input_copy_abs_4: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
 
-static __slate_asm_string_input_free_device_1: [u8; 1] = *b"\0";
+static __slate_asm_string_input_free_device_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_input_free_device_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
+static __slate_asm_string_input_free_device_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
 
-static __slate_asm_string_input_unregister_device_1: [u8; 1] = *b"\0";
+static __slate_asm_string_input_unregister_device_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_input_unregister_device_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
+static __slate_asm_string_input_unregister_device_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
 
-static __slate_asm_string_input_unregister_handler_10: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
+static __slate_asm_string_input_unregister_handler_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_input_unregister_handler_9: [u8; 1] = *b"\0";
+static __slate_asm_string_input_unregister_handler_7: [u8; 51] = *b"/home/takashi/c-corpus/linux/drivers/input/input.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

@@ -89,7 +89,6 @@
 //! .static_call_sites section.
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
-//! Internal kernel timer frequency
 //! Bitfields in the atomic value:
 //!
 //! When NR_CPUS < 16K
@@ -173,7 +172,6 @@
 //! and round up.
 //!
 //! Return: dividend / divisor rounded up
-//! Parameters used to convert the timespec values:
 //! The __sme_pa() and __sme_pa_nodebug() macros are meant for use when
 //! writing to or comparing values from the cr3 register.  Having the
 //! encryption mask set in cr3 enables the PGD entry to be encrypted and
@@ -351,16 +349,6 @@
 //! required.
 //! get_task_state():
 //! Instruction opcode for WRMSRNS supported in binutils >= 2.40
-//! Change timeval to jiffies, trying to avoid the
-//! most obvious overflows..
-//!
-//! And some not so obvious.
-//!
-//! Note that we don't want to return LONG_MAX, because
-//! for various timeout reasons we often end up having
-//! to wait "jiffies+1" in order to guarantee that we wait
-//! at _least_ "jiffies" - so "jiffies+1" had better still
-//! be positive.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -1143,16 +1131,42 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-macro_rules! __cmp_once__4 {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = ($x) as $type;
-let __v3: $type = $y;
-__v = if __v2 < __v3 { __v2 } else { __v3 };
-__v
+const CONFIG_DRM_I915_FENCE_TIMEOUT: i32 = 10000i32;
+
+const HZ: i32 = 1000i32;
+
+/// Change timeval to jiffies, trying to avoid the
+/// most obvious overflows..
+///
+/// And some not so obvious.
+///
+/// Note that we don't want to return LONG_MAX, because
+/// for various timeout reasons we often end up having
+/// to wait "jiffies+1" in order to guarantee that we wait
+/// at _least_ "jiffies" - so "jiffies+1" had better still
+/// be positive.
+macro_rules! MAX_JIFFY_OFFSET {
+    () => {
+        (((!0u64 >> 1i32) as i64) >> 1i32).wrapping_sub(1)
+    };
 }
-};
+
+const MSEC_PER_SEC: i64 = 1000i64;
+
+macro_rules! __cmp_once__2 {
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = ($x) as $type;
+            let __UNIQUE_ID_y__1: $type = $y;
+            __v = if __UNIQUE_ID_x__1 < __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
 
 /// min_t - return minimum of two values, using the specified type
@@ -1160,9 +1174,9 @@ __v
 /// @x: first value
 /// @y: second value
 macro_rules! min_t__3 {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once__4!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once__2!($type, $x, $y)
+    };
 }
 
 unsafe extern "C" {
@@ -1175,24 +1189,25 @@ unsafe extern "llvm-intrinsic" {
 }
 
 fn _msecs_to_jiffies(m: u32) -> u64 {
-((m as i64).wrapping_add(1000 / 1000).wrapping_sub(1) / (1000 / 1000)) as u64
+    ((m as i64).wrapping_add(MSEC_PER_SEC / (HZ as i64)).wrapping_sub(1)
+        / (MSEC_PER_SEC / (HZ as i64))) as u64
 }
 
 #[inline(always)]
 fn msecs_to_jiffies(m: u32) -> u64 {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
-if (m as i32) < 0 {
-return 4611686018427387902u64;
-}
-return _msecs_to_jiffies(m);
-} else {
-return unsafe { __msecs_to_jiffies(m) };
-}
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
+        if (m as i32) < 0 {
+            return MAX_JIFFY_OFFSET!() as u64;
+        }
+        return _msecs_to_jiffies(m);
+    } else {
+        return unsafe { __msecs_to_jiffies(m) };
+    }
 }
 
 fn msecs_to_jiffies_timeout(m: u32) -> u64 {
-let j: u64 = msecs_to_jiffies(m);
-min_t__3!(u64, 4611686018427387902i64, j.wrapping_add(1))
+    let j: u64 = msecs_to_jiffies(m);
+    min_t__3!(u64, MAX_JIFFY_OFFSET!(), j.wrapping_add(1))
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -1201,8 +1216,8 @@ min_t__3!(u64, 4611686018427387902i64, j.wrapping_add(1))
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
 extern "C" fn i915_fence_context_timeout(context: u64) -> u64 {
-if true && context != 0 {
-return msecs_to_jiffies_timeout(10000u32);
-}
-0
+    if CONFIG_DRM_I915_FENCE_TIMEOUT != 0 && context != 0 {
+        return msecs_to_jiffies_timeout(CONFIG_DRM_I915_FENCE_TIMEOUT as u32);
+    }
+    0
 }

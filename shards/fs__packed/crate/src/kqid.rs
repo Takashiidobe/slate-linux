@@ -2277,6 +2277,8 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const OVERFLOW_PROJID: i32 = 65534i32;
+
 unsafe extern "C" {
     static mut overflowuid: i32;
     static mut overflowgid: i32;
@@ -2285,128 +2287,166 @@ unsafe extern "C" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
+struct user_namespace {}
+
+fn __kuid_val(uid: __SlateRecord_uidgid_types_h_7) -> u32 {
+    uid.val
 }
 
-
-fn __kuid_val(uid: __SlateRecord_uidgid_types_h_9) -> u32 {
-uid.val
-}
-
-fn __kgid_val(gid: __SlateRecord_uidgid_types_h_13) -> u32 {
-gid.val
+fn __kgid_val(gid: __SlateRecord_uidgid_types_h_11) -> u32 {
+    gid.val
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
 
+const USRQUOTA: u32 = 0;
 
-fn uid_eq(left: __SlateRecord_uidgid_types_h_9, right: __SlateRecord_uidgid_types_h_9) -> bool {
-__kuid_val(left) == __kuid_val(right)
+const GRPQUOTA: u32 = 1;
+
+const PRJQUOTA: u32 = 2;
+
+fn uid_eq(
+    left: __SlateRecord_uidgid_types_h_7,
+    right: __SlateRecord_uidgid_types_h_7,
+) -> bool {
+    __kuid_val(left) == __kuid_val(right)
 }
 
-fn gid_eq(left: __SlateRecord_uidgid_types_h_13, right: __SlateRecord_uidgid_types_h_13) -> bool {
-__kgid_val(left) == __kgid_val(right)
+fn gid_eq(
+    left: __SlateRecord_uidgid_types_h_11,
+    right: __SlateRecord_uidgid_types_h_11,
+) -> bool {
+    __kgid_val(left) == __kgid_val(right)
 }
 
-fn uid_lt(left: __SlateRecord_uidgid_types_h_9, right: __SlateRecord_uidgid_types_h_9) -> bool {
-__kuid_val(left) < __kuid_val(right)
+fn uid_lt(
+    left: __SlateRecord_uidgid_types_h_7,
+    right: __SlateRecord_uidgid_types_h_7,
+) -> bool {
+    __kuid_val(left) < __kuid_val(right)
 }
 
-fn gid_lt(left: __SlateRecord_uidgid_types_h_13, right: __SlateRecord_uidgid_types_h_13) -> bool {
-__kgid_val(left) < __kgid_val(right)
+fn gid_lt(
+    left: __SlateRecord_uidgid_types_h_11,
+    right: __SlateRecord_uidgid_types_h_11,
+) -> bool {
+    __kgid_val(left) < __kgid_val(right)
 }
 
-fn uid_valid(uid: __SlateRecord_uidgid_types_h_9) -> bool {
-__kuid_val(uid) != (1i32.wrapping_neg() as u32)
+fn uid_valid(uid: __SlateRecord_uidgid_types_h_7) -> bool {
+    __kuid_val(uid) != (-1i32 as u32)
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_qid_eq: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_qid_lt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_from_kqid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_from_kqid_munged: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_qid_valid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous", sym qid_eq, sym qid_lt, sym from_kqid, sym from_kqid_munged, sym qid_valid, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_qid_eq: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_qid_lt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_from_kqid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_from_kqid_munged: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_qid_valid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous",
+    sym qid_eq,
+    sym qid_lt,
+    sym from_kqid,
+    sym from_kqid_munged,
+    sym qid_valid,
+    options(att_syntax),
+);
 
-fn gid_valid(gid: __SlateRecord_uidgid_types_h_13) -> bool {
-__kgid_val(gid) != (1i32.wrapping_neg() as u32)
-}
-
-fn from_kuid(to: *mut user_namespace, kuid: __SlateRecord_uidgid_types_h_9) -> u32 {
-__kuid_val(kuid)
-}
-
-fn from_kgid(to: *mut user_namespace, kgid: __SlateRecord_uidgid_types_h_13) -> u32 {
-__kgid_val(kgid)
-}
-
-fn from_kuid_munged(to: *mut user_namespace, kuid: __SlateRecord_uidgid_types_h_9) -> u32 {
-let mut uid: u32 = from_kuid(to, kuid);
-if uid == (1i32.wrapping_neg() as u32) {
-uid = (unsafe { overflowuid }) as u32;
-}
-uid
+fn gid_valid(gid: __SlateRecord_uidgid_types_h_11) -> bool {
+    __kgid_val(gid) != (-1i32 as u32)
 }
 
-fn from_kgid_munged(to: *mut user_namespace, kgid: __SlateRecord_uidgid_types_h_13) -> u32 {
-let mut gid: u32 = from_kgid(to, kgid);
-if gid == (1i32.wrapping_neg() as u32) {
-gid = (unsafe { overflowgid }) as u32;
+fn from_kuid(to: *mut user_namespace, kuid: __SlateRecord_uidgid_types_h_7) -> u32 {
+    __kuid_val(kuid)
 }
-gid
+
+fn from_kgid(to: *mut user_namespace, kgid: __SlateRecord_uidgid_types_h_11) -> u32 {
+    __kgid_val(kgid)
+}
+
+fn from_kuid_munged(
+    to: *mut user_namespace,
+    kuid: __SlateRecord_uidgid_types_h_7,
+) -> u32 {
+    let mut uid: u32 = from_kuid(to, kuid);
+    if uid == (-1i32 as u32) {
+        uid = unsafe { overflowuid as u32 };
+    }
+    uid
+}
+
+fn from_kgid_munged(
+    to: *mut user_namespace,
+    kgid: __SlateRecord_uidgid_types_h_11,
+) -> u32 {
+    let mut gid: u32 = from_kgid(to, kgid);
+    if gid == (-1i32 as u32) {
+        gid = unsafe { overflowgid as u32 };
+    }
+    gid
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
 
-
-fn __kprojid_val(projid: __SlateRecord_projid_h_24) -> u32 {
-projid.val
+fn __kprojid_val(projid: __SlateRecord_projid_h_22) -> u32 {
+    projid.val
 }
 
-fn projid_eq(left: __SlateRecord_projid_h_24, right: __SlateRecord_projid_h_24) -> bool {
-__kprojid_val(left) == __kprojid_val(right)
+fn projid_eq(left: __SlateRecord_projid_h_22, right: __SlateRecord_projid_h_22) -> bool {
+    __kprojid_val(left) == __kprojid_val(right)
 }
 
-fn projid_lt(left: __SlateRecord_projid_h_24, right: __SlateRecord_projid_h_24) -> bool {
-__kprojid_val(left) < __kprojid_val(right)
+fn projid_lt(left: __SlateRecord_projid_h_22, right: __SlateRecord_projid_h_22) -> bool {
+    __kprojid_val(left) < __kprojid_val(right)
 }
 
-fn projid_valid(projid: __SlateRecord_projid_h_24) -> bool {
-let mut __slate_compound_0: __SlateRecord_projid_h_24 = unsafe { core::mem::zeroed() };
-!projid_eq(projid, unsafe { *{
-__slate_compound_0 = __SlateRecord_projid_h_24 { val: 1i32.wrapping_neg() as u32 };
-core::ptr::addr_of_mut!(__slate_compound_0)
-} })
+fn projid_valid(projid: __SlateRecord_projid_h_22) -> bool {
+    let mut __slate_compound_0: __SlateRecord_projid_h_22 = unsafe {
+        core::mem::zeroed()
+    };
+    !projid_eq(
+        projid,
+        unsafe {
+            *{
+                __slate_compound_0 = __SlateRecord_projid_h_22 {
+                    val: 4294967295,
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            }
+        },
+    )
 }
 
-fn from_kprojid(to: *mut user_namespace, kprojid: __SlateRecord_projid_h_24) -> u32 {
-__kprojid_val(kprojid)
+fn from_kprojid(to: *mut user_namespace, kprojid: __SlateRecord_projid_h_22) -> u32 {
+    __kprojid_val(kprojid)
 }
 
-fn from_kprojid_munged(to: *mut user_namespace, kprojid: __SlateRecord_projid_h_24) -> u32 {
-let mut projid: u32 = from_kprojid(to, kprojid);
-if projid == (1i32.wrapping_neg() as u32) {
-projid = 65534;
-}
-projid
+fn from_kprojid_munged(
+    to: *mut user_namespace,
+    kprojid: __SlateRecord_projid_h_22,
+) -> u32 {
+    let mut projid: u32 = from_kprojid(to, kprojid);
+    if projid == (-1i32 as u32) {
+        projid = OVERFLOW_PROJID as u32;
+    }
+    projid
 }
 
 #[repr(C)]
@@ -2416,44 +2456,45 @@ struct kqid {
     r#type: u32,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kqid.qid_eq")]
 extern "C" fn qid_eq(left: kqid, right: kqid) -> bool {
-if (left.r#type as u32) != (right.r#type as u32) {
-return false;
-}
-match left.r#type as u32 {
-0 => {
-return uid_eq(unsafe { left.__slate_anon_0.uid }, unsafe { right.__slate_anon_0.uid });
-}
-1 => {
-return gid_eq(unsafe { left.__slate_anon_0.gid }, unsafe { right.__slate_anon_0.gid });
-}
-2 => {
-return projid_eq(unsafe { left.__slate_anon_0.projid }, unsafe { right.__slate_anon_0.projid });
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("424: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 424b - ., 3; .popsection\n# {0}", const 424 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_qid_eq_0, sym __slate_asm_string_qid_eq_1, const 25 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+    if left.r#type != right.r#type {
+        return false;
+    }
+    match left.r#type {
+        USRQUOTA => {
+            return unsafe { uid_eq(left.__slate_anon_0.uid, right.__slate_anon_0.uid) };
+        }
+        GRPQUOTA => {
+            return unsafe { gid_eq(left.__slate_anon_0.gid, right.__slate_anon_0.gid) };
+        }
+        PRJQUOTA => {
+            return unsafe {
+                projid_eq(left.__slate_anon_0.projid, right.__slate_anon_0.projid)
+            };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "424: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 424b - ., 3; .popsection\n# {0}",
+                    const 424i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_qid_eq_0,
+                    sym __slate_asm_string_qid_eq_1,
+                    const 25i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 // qid_eq - Test to see if to kquid values are the same
@@ -2463,7 +2504,11 @@ unsafe { core::mem::zeroed() }
 // Return true if the two qid values are equal and false otherwise.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_qid_eq_425: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(kqid, kqid) -> bool>, *mut ()>(Some(qid_eq)) };
+static mut __UNIQUE_ID_addressable_qid_eq_425: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(kqid, kqid) -> bool>, *mut ()>(
+        Some(qid_eq),
+    )
+};
 
 /// qid_lt - Test to see if one qid value is less than another
 /// @left: The possibly lesser qid value
@@ -2473,48 +2518,54 @@ static mut __UNIQUE_ID_addressable_qid_eq_425: *mut () = unsafe { core::mem::tra
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kqid.qid_lt")]
 extern "C" fn qid_lt(left: kqid, right: kqid) -> bool {
-if (left.r#type as u32) < (right.r#type as u32) {
-return true;
-}
-if (left.r#type as u32) > (right.r#type as u32) {
-return false;
-}
-match left.r#type as u32 {
-0 => {
-return uid_lt(unsafe { left.__slate_anon_0.uid }, unsafe { right.__slate_anon_0.uid });
-}
-1 => {
-return gid_lt(unsafe { left.__slate_anon_0.gid }, unsafe { right.__slate_anon_0.gid });
-}
-2 => {
-return projid_lt(unsafe { left.__slate_anon_0.projid }, unsafe { right.__slate_anon_0.projid });
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("426: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 426b - ., 3; .popsection\n# {0}", const 426 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_qid_lt_0, sym __slate_asm_string_qid_lt_1, const 51 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+    if left.r#type < right.r#type {
+        return true;
+    }
+    if left.r#type > right.r#type {
+        return false;
+    }
+    match left.r#type {
+        USRQUOTA => {
+            return unsafe { uid_lt(left.__slate_anon_0.uid, right.__slate_anon_0.uid) };
+        }
+        GRPQUOTA => {
+            return unsafe { gid_lt(left.__slate_anon_0.gid, right.__slate_anon_0.gid) };
+        }
+        PRJQUOTA => {
+            return unsafe {
+                projid_lt(left.__slate_anon_0.projid, right.__slate_anon_0.projid)
+            };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "426: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 426b - ., 3; .popsection\n# {0}",
+                    const 426i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_qid_lt_0,
+                    sym __slate_asm_string_qid_lt_1,
+                    const 51i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_qid_lt_427: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(kqid, kqid) -> bool>, *mut ()>(Some(qid_lt)) };
+static mut __UNIQUE_ID_addressable_qid_lt_427: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(kqid, kqid) -> bool>, *mut ()>(
+        Some(qid_lt),
+    )
+};
 
 /// from_kqid - Create a qid from a kqid user-namespace pair.
 /// @targ: The user namespace we want a qid in.
@@ -2529,42 +2580,46 @@ static mut __UNIQUE_ID_addressable_qid_lt_427: *mut () = unsafe { core::mem::tra
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kqid.from_kqid")]
 extern "C" fn from_kqid(targ: *mut user_namespace, kqid: kqid) -> u32 {
-match kqid.r#type as u32 {
-0 => {
-return from_kuid(targ, unsafe { kqid.__slate_anon_0.uid });
-}
-1 => {
-return from_kgid(targ, unsafe { kqid.__slate_anon_0.gid });
-}
-2 => {
-return from_kprojid(targ, unsafe { kqid.__slate_anon_0.projid });
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("428: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 428b - ., 3; .popsection\n# {0}", const 428 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_from_kqid_0, sym __slate_asm_string_from_kqid_1, const 78 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+    match kqid.r#type {
+        USRQUOTA => {
+            return from_kuid(targ, unsafe { kqid.__slate_anon_0.uid });
+        }
+        GRPQUOTA => {
+            return from_kgid(targ, unsafe { kqid.__slate_anon_0.gid });
+        }
+        PRJQUOTA => {
+            return from_kprojid(targ, unsafe { kqid.__slate_anon_0.projid });
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "428: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 428b - ., 3; .popsection\n# {0}",
+                    const 428i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_from_kqid_0,
+                    sym __slate_asm_string_from_kqid_1,
+                    const 78i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_from_kqid_429: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut user_namespace, kqid) -> u32>, *mut ()>(Some(from_kqid)) };
+static mut __UNIQUE_ID_addressable_from_kqid_429: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut user_namespace, kqid) -> u32>, *mut ()>(
+        Some(from_kqid),
+    )
+};
 
 /// from_kqid_munged - Create a qid from a kqid user-namespace pair.
 /// @targ: The user namespace we want a qid in.
@@ -2585,84 +2640,92 @@ static mut __UNIQUE_ID_addressable_from_kqid_429: *mut () = unsafe { core::mem::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kqid.from_kqid_munged")]
 extern "C" fn from_kqid_munged(targ: *mut user_namespace, kqid: kqid) -> u32 {
-match kqid.r#type as u32 {
-0 => {
-return from_kuid_munged(targ, unsafe { kqid.__slate_anon_0.uid });
-}
-1 => {
-return from_kgid_munged(targ, unsafe { kqid.__slate_anon_0.gid });
-}
-2 => {
-return from_kprojid_munged(targ, unsafe { kqid.__slate_anon_0.projid });
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("430: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 430b - ., 3; .popsection\n# {0}", const 430 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_from_kqid_munged_0, sym __slate_asm_string_from_kqid_munged_1, const 111 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+    match kqid.r#type {
+        USRQUOTA => {
+            return from_kuid_munged(targ, unsafe { kqid.__slate_anon_0.uid });
+        }
+        GRPQUOTA => {
+            return from_kgid_munged(targ, unsafe { kqid.__slate_anon_0.gid });
+        }
+        PRJQUOTA => {
+            return from_kprojid_munged(targ, unsafe { kqid.__slate_anon_0.projid });
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "430: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 430b - ., 3; .popsection\n# {0}",
+                    const 430i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_from_kqid_munged_0,
+                    sym __slate_asm_string_from_kqid_munged_1,
+                    const 111i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_from_kqid_munged_431: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut user_namespace, kqid) -> u32>, *mut ()>(Some(from_kqid_munged)) };
+static mut __UNIQUE_ID_addressable_from_kqid_munged_431: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut user_namespace, kqid) -> u32>, *mut ()>(
+        Some(from_kqid_munged),
+    )
+};
 
 /// qid_valid - Report if a valid value is stored in a kqid.
 /// @qid: The kernel internal quota identifier to test.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kqid.qid_valid")]
 extern "C" fn qid_valid(qid: kqid) -> bool {
-match qid.r#type as u32 {
-0 => {
-return uid_valid(unsafe { qid.__slate_anon_0.uid });
-}
-1 => {
-return gid_valid(unsafe { qid.__slate_anon_0.gid });
-}
-2 => {
-return projid_valid(unsafe { qid.__slate_anon_0.projid });
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("432: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 432b - ., 3; .popsection\n# {0}", const 432 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_qid_valid_0, sym __slate_asm_string_qid_valid_1, const 130 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+    match qid.r#type {
+        USRQUOTA => {
+            return uid_valid(unsafe { qid.__slate_anon_0.uid });
+        }
+        GRPQUOTA => {
+            return gid_valid(unsafe { qid.__slate_anon_0.gid });
+        }
+        PRJQUOTA => {
+            return projid_valid(unsafe { qid.__slate_anon_0.projid });
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "432: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 432b - ., 3; .popsection\n# {0}",
+                    const 432i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_qid_valid_0,
+                    sym __slate_asm_string_qid_valid_1,
+                    const 130i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_qid_valid_433: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(kqid) -> bool>, *mut ()>(Some(qid_valid)) };
+static mut __UNIQUE_ID_addressable_qid_valid_433: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(kqid) -> bool>, *mut ()>(
+        Some(qid_valid),
+    )
+};
 
 static __slate_asm_string_from_kqid_0: [u8; 1] = *b"\0";
 

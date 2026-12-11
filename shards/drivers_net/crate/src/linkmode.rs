@@ -132,16 +132,6 @@
 //! strlen("ratelimit") + 1
 //! label
 //! Prevent speculative execution past this barrier.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! This counts to 15. Any more, it will return 16th argument.
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
@@ -717,9 +707,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -6595,66 +6582,91 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BITMAP_LAST_WORD_MASK {
-($nbits:expr) => {
-18446744073709551615u64 >> ($nbits.wrapping_neg() & 63u32)
-};
+    ($nbits:expr) => {
+        !0u64 >> ($nbits.wrapping_neg() & (64i32.wrapping_sub(1i32) as u32))
+    };
 }
 
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -6664,21 +6676,49 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -6686,9 +6726,9 @@ kcsan_check_access($ptr, $size, 4i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -6699,20 +6739,26 @@ kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
-    fn __bitmap_and(arg0: *mut u64, arg1: *const u64, arg2: *const u64, arg3: u32) -> bool;
+    fn __bitmap_and(
+        arg0: *mut u64,
+        arg1: *const u64,
+        arg2: *const u64,
+        arg3: u32,
+    ) -> bool;
 }
 
 unsafe extern "llvm-intrinsic" {
@@ -6730,25 +6776,33 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
+const ETHTOOL_LINK_MODE_Pause_BIT: u32 = 13;
+
+const ETHTOOL_LINK_MODE_Asym_Pause_BIT: u32 = 14;
+
+const __ETHTOOL_LINK_MODE_MASK_NBITS: u32 = 125;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_linkmode_resolve_pause: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_linkmode_set_pause: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym linkmode_resolve_pause, sym linkmode_set_pause, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_linkmode_resolve_pause: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_linkmode_set_pause: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym linkmode_resolve_pause,
+    sym linkmode_set_pause,
+    options(att_syntax),
+);
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -6869,71 +6923,92 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
 fn generic___set_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p | mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p |= mask;
+    }
 }
 
 #[inline(always)]
 fn generic___clear_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let __v2: u64 = (unsafe { *p }) & !mask;
-unsafe {
-*p = __v2;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p &= !mask;
+    }
 }
 
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
-fn arch___set_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___set_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btsq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn arch___clear_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___clear_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btrq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -6946,50 +7021,53 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn instrument_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_write!(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}", const 2 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}",
+                    const 2i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -7000,36 +7078,45 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn ___set_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___set_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn ___clear_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___clear_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___clear_bit(nr, addr);
 }
 
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[inline(always)]
 fn bitmap_and(dst: *mut u64, src1: *const u64, src2: *const u64, nbits: u32) -> bool {
-if small_const_nbits!(nbits) {
-let __v0: u64 = (unsafe { *src1 }) & unsafe { *src2 } & BITMAP_LAST_WORD_MASK!(nbits);
-unsafe {
-*dst = __v0;
-}
-return __v0 != 0;
-}
-unsafe { __bitmap_and(dst, src1, src2, nbits) }
+    if small_const_nbits!(nbits) {
+        let __v0: u64 = (unsafe { *src1 & *src2 }) & BITMAP_LAST_WORD_MASK!(nbits);
+        unsafe {
+            *dst = __v0;
+        }
+        return __v0 != 0;
+    }
+    unsafe { __bitmap_and(dst, src1, src2, nbits) }
 }
 
 fn linkmode_and(dst: *mut u64, a: *const u64, b: *const u64) {
-bitmap_and(dst, a, b, 125u32);
+    bitmap_and(dst, a, b, __ETHTOOL_LINK_MODE_MASK_NBITS);
 }
 
 /// linkmode_resolve_pause - resolve the allowable pause modes
@@ -7052,58 +7139,56 @@ bitmap_and(dst, a, b, 125u32);
 ///    1     1       0     1     RX
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.linkmode.linkmode_resolve_pause")]
-extern "C" fn linkmode_resolve_pause(local_adv: *const u64, partner_adv: *const u64, tx_pause: *mut bool, rx_pause: *mut bool) {
-let mut m: __SlateAlign16<[u64; 2]> = __SlateAlign16([0u64; 2]);
-linkmode_and(m.0.as_mut_ptr() as *mut u64, local_adv, partner_adv);
-let __v0: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d(((m.0.as_mut_ptr() as *mut u64) as u64) != 0) } && ((m.0.as_mut_ptr() as *mut u64) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(m.0.as_mut_ptr() as *const u64)) } {
-const_test_bit(13u64, m.0.as_mut_ptr() as *const u64) as i32
-} else {
-_test_bit(13u64, m.0.as_mut_ptr() as *const u64) as i32
-};
-if __v0 != 0 {
-unsafe {
-*tx_pause = true;
-}
-unsafe {
-*rx_pause = true;
-}
-} else {
-let __v1: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d(((m.0.as_mut_ptr() as *mut u64) as u64) != 0) } && ((m.0.as_mut_ptr() as *mut u64) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(m.0.as_mut_ptr() as *const u64)) } {
-const_test_bit(14u64, m.0.as_mut_ptr() as *const u64) as i32
-} else {
-_test_bit(14u64, m.0.as_mut_ptr() as *const u64) as i32
-};
-if __v1 != 0 {
-let __v2: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((partner_adv as u64) != 0) } && (partner_adv as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*partner_adv) } {
-const_test_bit(13u64, partner_adv as *const u64) as i32
-} else {
-_test_bit(13u64, partner_adv as *const u64) as i32
-};
-unsafe {
-*tx_pause = __v2 != 0;
-}
-let __v3: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((local_adv as u64) != 0) } && (local_adv as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*local_adv) } {
-const_test_bit(13u64, local_adv as *const u64) as i32
-} else {
-_test_bit(13u64, local_adv as *const u64) as i32
-};
-unsafe {
-*rx_pause = __v3 != 0;
-}
-} else {
-unsafe {
-*tx_pause = false;
-}
-unsafe {
-*rx_pause = false;
-}
-}
-}
+extern "C" fn linkmode_resolve_pause(
+    local_adv: *const u64,
+    partner_adv: *const u64,
+    tx_pause: *mut bool,
+    rx_pause: *mut bool,
+) {
+    let mut m: __SlateAlign16<[u64; 2]> = __SlateAlign16([0u64; 2]);
+    linkmode_and(m.0.as_mut_ptr(), local_adv, partner_adv);
+    if bitop!(ETHTOOL_LINK_MODE_Pause_BIT as i32, m.0.as_mut_ptr()) != 0 {
+        unsafe {
+            *tx_pause = true;
+            *rx_pause = true;
+        }
+    } else {
+        if bitop!(ETHTOOL_LINK_MODE_Asym_Pause_BIT as i32, m.0.as_mut_ptr()) != 0 {
+            unsafe {
+                *tx_pause = (if true
+                    && __slate_intrinsic_1cfe0293d0a2af8d((partner_adv as u64) != 0)
+                    && (partner_adv as u64) != 0
+                    && __slate_intrinsic_f217c4720f04f6db(*partner_adv) {
+                    const_test_bit(ETHTOOL_LINK_MODE_Pause_BIT as u64, partner_adv)
+                        as i32
+                } else {
+                    _test_bit(ETHTOOL_LINK_MODE_Pause_BIT as u64, partner_adv) as i32
+                }) != 0;
+                *rx_pause = (if true
+                    && __slate_intrinsic_1cfe0293d0a2af8d((local_adv as u64) != 0)
+                    && (local_adv as u64) != 0
+                    && __slate_intrinsic_f217c4720f04f6db(*local_adv) {
+                    const_test_bit(ETHTOOL_LINK_MODE_Pause_BIT as u64, local_adv) as i32
+                } else {
+                    _test_bit(ETHTOOL_LINK_MODE_Pause_BIT as u64, local_adv) as i32
+                }) != 0;
+            }
+        } else {
+            unsafe {
+                *tx_pause = false;
+                *rx_pause = false;
+            }
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_linkmode_resolve_pause_693: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, *mut bool, *mut bool)>, *mut ()>(Some(linkmode_resolve_pause)) };
+static mut __UNIQUE_ID_addressable_linkmode_resolve_pause_693: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, *mut bool, *mut bool)>, *mut ()>(
+        Some(linkmode_resolve_pause),
+    )
+};
 
 /// linkmode_set_pause - set the pause mode advertisement
 /// @advertisement: advertisement in ethtool format
@@ -7149,38 +7234,62 @@ static mut __UNIQUE_ID_addressable_linkmode_resolve_pause_693: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.linkmode.linkmode_set_pause")]
 extern "C" fn linkmode_set_pause(advertisement: *mut u64, tx: bool, rx: bool) {
-if rx {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((advertisement as u64) != 0) } && (advertisement as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(advertisement as *const u64)) } {
-generic___set_bit(13u64, advertisement as *mut u64);
-} else {
-___set_bit(13u64, advertisement as *mut u64);
-}
-} else {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((advertisement as u64) != 0) } && (advertisement as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(advertisement as *const u64)) } {
-generic___clear_bit(13u64, advertisement as *mut u64);
-} else {
-___clear_bit(13u64, advertisement as *mut u64);
-}
-}
-if (rx as i32) ^ (tx as i32) != 0 {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((advertisement as u64) != 0) } && (advertisement as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(advertisement as *const u64)) } {
-generic___set_bit(14u64, advertisement as *mut u64);
-} else {
-___set_bit(14u64, advertisement as *mut u64);
-}
-} else {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((advertisement as u64) != 0) } && (advertisement as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(advertisement as *const u64)) } {
-generic___clear_bit(14u64, advertisement as *mut u64);
-} else {
-___clear_bit(14u64, advertisement as *mut u64);
-}
-}
+    if rx {
+        if true
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((advertisement as u64) != 0) }
+            && (advertisement as u64) != 0
+            && unsafe {
+                __slate_intrinsic_f217c4720f04f6db(*(advertisement as *const u64))
+            } {
+            generic___set_bit(ETHTOOL_LINK_MODE_Pause_BIT as u64, advertisement);
+        } else {
+            ___set_bit(ETHTOOL_LINK_MODE_Pause_BIT as u64, advertisement);
+        }
+    } else {
+        if true
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((advertisement as u64) != 0) }
+            && (advertisement as u64) != 0
+            && unsafe {
+                __slate_intrinsic_f217c4720f04f6db(*(advertisement as *const u64))
+            } {
+            generic___clear_bit(ETHTOOL_LINK_MODE_Pause_BIT as u64, advertisement);
+        } else {
+            ___clear_bit(ETHTOOL_LINK_MODE_Pause_BIT as u64, advertisement);
+        }
+    }
+    if (rx as i32) ^ (tx as i32) != 0 {
+        if true
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((advertisement as u64) != 0) }
+            && (advertisement as u64) != 0
+            && unsafe {
+                __slate_intrinsic_f217c4720f04f6db(*(advertisement as *const u64))
+            } {
+            generic___set_bit(ETHTOOL_LINK_MODE_Asym_Pause_BIT as u64, advertisement);
+        } else {
+            ___set_bit(ETHTOOL_LINK_MODE_Asym_Pause_BIT as u64, advertisement);
+        }
+    } else {
+        if true
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((advertisement as u64) != 0) }
+            && (advertisement as u64) != 0
+            && unsafe {
+                __slate_intrinsic_f217c4720f04f6db(*(advertisement as *const u64))
+            } {
+            generic___clear_bit(ETHTOOL_LINK_MODE_Asym_Pause_BIT as u64, advertisement);
+        } else {
+            ___clear_bit(ETHTOOL_LINK_MODE_Asym_Pause_BIT as u64, advertisement);
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_linkmode_set_pause_694: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64, bool, bool)>, *mut ()>(Some(linkmode_set_pause)) };
+static mut __UNIQUE_ID_addressable_linkmode_set_pause_694: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64, bool, bool)>, *mut ()>(
+        Some(linkmode_set_pause),
+    )
+};
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

@@ -504,7 +504,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_edd_h_87 {
@@ -516,7 +515,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -524,7 +522,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -536,13 +533,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -550,20 +545,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -580,7 +572,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -590,7 +581,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -603,7 +593,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -613,14 +602,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -629,14 +616,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -645,7 +630,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -653,7 +637,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -665,14 +648,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -686,7 +667,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -694,7 +674,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -737,7 +716,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -767,7 +745,6 @@ struct apm_bios_info {
     dseg_len: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -777,13 +754,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -829,14 +804,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -846,7 +819,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -860,7 +832,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -904,7 +875,6 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct port_io_ops {
@@ -913,59 +883,71 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 fn io_delay() {
-let DELAY_PORT: u16 = 128;
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(0u8, DELAY_PORT) };
+    let DELAY_PORT: u16 = 0x80;
+    unsafe { pio_ops.f_outb.unwrap()(0u8, DELAY_PORT) };
 }
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn ds() -> u16 {
-let mut seg: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw %ds,{0:x}", lateout(reg) __t0, options(pure, nomem, nostack, att_syntax));
-seg = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-seg
+    let mut seg: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw %ds,{0:x}",
+            lateout(reg) seg,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    seg
 }
 
 // Prepare the machine for transition to protected mode.
 /// Invoke the realmode switch hook if present; otherwise
 /// disable all interrupts.
 fn realmode_switch_hook() {
-if (unsafe { boot_params.hdr.realmode_swtch }) != 0 {
-unsafe {
-core::arch::asm!("lcallw *({0:e})", in(reg) core::ptr::addr_of!(boot_params.hdr.realmode_swtch), out("ax") _, out("bx") _, out("cx") _, out("dx") _, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("cli", options(att_syntax));
-}
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(128u8, 112u16) }; // Disable NMI
-io_delay();
-}
+    if (unsafe { boot_params.hdr.realmode_swtch }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "lcallw *({0:e})",
+                in(reg) core::ptr::addr_of!(boot_params.hdr.realmode_swtch),
+                out("ax") _,
+                out("bx") _,
+                out("cx") _,
+                out("dx") _,
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!("cli", options(att_syntax));
+        }
+        unsafe { pio_ops.f_outb.unwrap()(128u8, 0x70u16) }; // Disable NMI
+        io_delay();
+    }
 }
 
 /// Disable all interrupts at the legacy PIC.
 fn mask_all_interrupts() {
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(255u8, 161u16) }; // Mask all interrupts on the secondary PIC
-io_delay();
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(251u8, 33u16) }; // Mask all but cascade on the primary PIC
-io_delay();
+    unsafe {
+        pio_ops.f_outb.unwrap()(255u8, 0xa1u16)
+    }; // Mask all interrupts on the secondary PIC
+    io_delay();
+    unsafe {
+        pio_ops.f_outb.unwrap()(251u8, 0x21u16)
+    }; // Mask all but cascade on the primary PIC
+    io_delay();
 }
 
 /// Reset IGNNE# if asserted in the FPU.
 fn reset_coprocessor() {
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(0u8, 240u16) };
-io_delay();
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(0u8, 241u16) };
-io_delay();
+    unsafe { pio_ops.f_outb.unwrap()(0u8, 0xf0u16) };
+    io_delay();
+    unsafe { pio_ops.f_outb.unwrap()(0u8, 0xf1u16) };
+    io_delay();
 }
 
 // Set up the GDT
@@ -976,46 +958,63 @@ struct gdt_ptr {
     ptr: u32,
 }
 
-
 fn setup_gdt() {
-// There are machines which are known to not boot with the GDT
-// being 8-byte unaligned.  Intel recommends 16 byte alignment.
-// CS: code, read/execute, 4 GB, base 0
-// DS: data, read/write, 4 GB, base 0
-// TSS: 32-bit tss, 104 bytes, base 4096
-//
-// We only have a TSS here to keep Intel VT happy;
-// we don't actually use it for anything.
-// Xen HVM incorrectly stores a pointer to the gdt_ptr, instead
-// of the gdt_ptr contents.  Thus, make it static so it will
-// stay in memory, at least long enough that we switch to the
-// proper kernel GDT.
-unsafe {
-gdt.len = (core::mem::size_of::<[u64; 5]>() as u32).wrapping_sub(1) as u16;
-}
-unsafe {
-gdt.ptr = (core::ptr::addr_of!(boot_gdt.0) as u32).wrapping_add(((ds() as i32) << 4i32) as u32);
-}
-unsafe {
-core::arch::asm!("lgdtl ({0:e})", in(reg) core::ptr::addr_of!(gdt), options(nostack, att_syntax));
-}
+    // There are machines which are known to not boot with the GDT
+    // being 8-byte unaligned.  Intel recommends 16 byte alignment.
+    // CS: code, read/execute, 4 GB, base 0
+    // DS: data, read/write, 4 GB, base 0
+    // TSS: 32-bit tss, 104 bytes, base 4096
+    //
+    // We only have a TSS here to keep Intel VT happy;
+    // we don't actually use it for anything.
+    // Xen HVM incorrectly stores a pointer to the gdt_ptr, instead
+    // of the gdt_ptr contents.  Thus, make it static so it will
+    // stay in memory, at least long enough that we switch to the
+    // proper kernel GDT.
+    unsafe {
+        gdt.len = (core::mem::size_of::<[u64; 5]>() as u32).wrapping_sub(1) as u16;
+        gdt.ptr = (core::ptr::addr_of!(boot_gdt.0) as u32)
+            .wrapping_add(((ds() as i32) << 4i32) as u32);
+        core::arch::asm!(
+            "lgdtl ({0:e})",
+            in(reg) core::ptr::addr_of!(gdt),
+            options(nostack, att_syntax),
+        );
+    }
 }
 
-static boot_gdt: __SlateAlign16<[u64; 5]> = __SlateAlign16({
-let mut __t0: [u64; 5] = unsafe { core::mem::zeroed() };
-__t0[2] = 58435744481476607u64;
-__t0[3] = 58426948388454399u64;
-__t0[4] = 150633361440871u64;
-__t0
-});
+static boot_gdt: __SlateAlign16<[u64; 5]> = __SlateAlign16(
+    [
+        0u64,
+        0u64,
+        (0u64 & 0xff000000u64) << 56i32 - 24i32
+            | (((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32 | 0x8000i32
+                | 0x4000i32) as u64) & 0x0000f0ffu64) << 40i32
+            | (0xfffffu64 & 0x000f0000u64) << 48i32 - 16i32
+            | (0u64 & 0x00ffffffu64) << 16i32 | 0xfffffu64 & 0x0000ffffu64,
+        (0u64 & 0xff000000u64) << 56i32 - 24i32
+            | (((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x8000i32 | 0x4000i32)
+                as u64) & 0x0000f0ffu64) << 40i32
+            | (0xfffffu64 & 0x000f0000u64) << 48i32 - 16i32
+            | (0u64 & 0x00ffffffu64) << 16i32 | 0xfffffu64 & 0x0000ffffu64,
+        (4096u64 & 0xff000000u64) << 56i32 - 24i32
+            | (((9i32 | 0x0080i32) as u64) & 0x0000f0ffu64) << 40i32
+            | (103u64 & 0x000f0000u64) << 48i32 - 16i32
+            | (4096u64 & 0x00ffffffu64) << 16i32 | 103u64 & 0x0000ffffu64,
+    ],
+);
 
 static mut gdt: gdt_ptr = unsafe { core::mem::zeroed() };
 
 /// Set up the IDT
 fn setup_idt() {
-unsafe {
-core::arch::asm!("lidtl ({0:e})", in(reg) core::ptr::addr_of!(null_idt), options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!(
+            "lidtl ({0:e})",
+            in(reg) core::ptr::addr_of!(null_idt),
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 static null_idt: gdt_ptr = gdt_ptr { len: 0u16, ptr: 0u32 };
@@ -1023,21 +1022,27 @@ static null_idt: gdt_ptr = gdt_ptr { len: 0u16, ptr: 0u32 };
 /// Actual invocation sequence
 #[unsafe(no_mangle)]
 extern "C" fn go_to_protected_mode() {
-// Hook before leaving real mode, also disables interrupts
-realmode_switch_hook();
-// Enable the A20 gate
-if (unsafe { enable_a20() }) != 0 {
-unsafe { puts(c"A20 gate not responding, unable to boot...\n".as_ptr()) };
-unsafe { die() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-// Reset coprocessor (IGNNE#)
-reset_coprocessor();
-// Mask all interrupts in the PIC
-mask_all_interrupts();
-// Actual transition to protected mode...
-setup_idt();
-setup_gdt();
-unsafe { protected_mode_jump(boot_params.hdr.code32_start, (core::ptr::addr_of_mut!(boot_params) as u32).wrapping_add(((ds() as i32) << 4i32) as u32)) };
-unsafe { core::hint::unreachable_unchecked() };
+    // Hook before leaving real mode, also disables interrupts
+    realmode_switch_hook();
+    // Enable the A20 gate
+    if (unsafe { enable_a20() }) != 0 {
+        unsafe { puts(c"A20 gate not responding, unable to boot...\n".as_ptr()) };
+        unsafe { die() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Reset coprocessor (IGNNE#)
+    reset_coprocessor();
+    // Mask all interrupts in the PIC
+    mask_all_interrupts();
+    // Actual transition to protected mode...
+    setup_idt();
+    setup_gdt();
+    unsafe {
+        protected_mode_jump(
+            boot_params.hdr.code32_start,
+            (core::ptr::addr_of_mut!(boot_params) as u32)
+                .wrapping_add(((ds() as i32) << 4i32) as u32),
+        )
+    };
+    unsafe { core::hint::unreachable_unchecked() };
 }

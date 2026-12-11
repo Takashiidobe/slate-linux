@@ -1369,28 +1369,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1433,11 +1411,9 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Not a typewriter
 // Text file busy
 // No space left on device
@@ -2406,27 +2382,35 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-macro_rules! PCI_MMCFG_BUS_OFFSET__2 {
-($bus:expr) => {
-(($bus) as i32) << 20i32
-};
-}
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
 
 macro_rules! PCI_MMCFG_BUS_OFFSET {
-($bus:expr) => {
-($bus) << 20i32
-};
+    ($bus:expr) => {
+        ($bus) << 20i32
+    };
+}
+
+macro_rules! PCI_MMCFG_BUS_OFFSET__2 {
+    ($bus:expr) => {
+        (($bus) as i32) << 20i32
+    };
 }
 
 macro_rules! RCU_LOCKDEP_WARN {
-($c:expr) => {
-loop {
-let __v: bool = false && $c;
-if !__v {
-break;
-}
-}
-};
+    ($c:expr) => {
+        loop {
+            let __v: bool = if 0i32 != 0i32 {
+                $c
+            } else {
+                false
+            };
+            if !__v {
+                break;
+            }
+        }
+    };
 }
 
 /// __acquire_shared() - function to acquire context lock shared
@@ -2435,16 +2419,17 @@ break;
 /// No-op function that acquires the given context lock instance @x with shared
 /// access.
 macro_rules! __acquire_shared {
-() => {
-__acquire_shared_ctx_lock!();
-};
+    () => {
+        __acquire_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_shared_ctx_lock {
-() => {
-while false {
+    () => {};
 }
-};
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __release_shared() - function to release context lock shared
@@ -2453,16 +2438,13 @@ while false {
 /// No-op function that releases the given context lock instance @x with shared
 /// access.
 macro_rules! __release_shared {
-() => {
-__release_shared_ctx_lock!();
-};
+    () => {
+        __release_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __release_shared_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2473,13 +2455,17 @@ while false {
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__15 {
-($ptr:expr) => {
-{
-let mut __v: *mut pci_mmcfg_region;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut pci_mmcfg_region;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut pci_mmcfg_region;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__2!() as isize)) as *mut ())
+                    as *mut pci_mmcfg_region
+            };
+            __v
+        }
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2487,9 +2473,9 @@ __v
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__3 {
-($ptr:expr) => {
-container_of__15!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__15!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -2497,9 +2483,12 @@ container_of__15!($ptr)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2509,44 +2498,74 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_first_entry__3 {
-($ptr:expr) => {
-list_entry__3!(unsafe { (*$ptr).next })
-};
+    ($ptr:expr) => {
+        unsafe { list_entry__3!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry__3 {
-($pos:expr, $member:ident) => {
-list_entry__3!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__3!((*$pos).$member.next) }
+    };
 }
 
 macro_rules! offsetof__2 {
-() => {
-core::mem::offset_of!(pci_mmcfg_region, list) as u64
-};
+    () => {
+        core::mem::offset_of!(pci_mmcfg_region, list) as u64
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! rcu_lock_acquire {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! rcu_lock_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2575,7 +2594,6 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct resource {
@@ -2589,14 +2607,13 @@ struct resource {
     child: *mut resource,
 }
 
-
 // Resource type
 // PCI/ISA I/O ports
 // Resource extended types
 // Userland may not map this resource
 // No address assigned yet
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -2726,23 +2743,22 @@ fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
 // This is a simple wrapper around rcu_dereference_check().
 #[inline(always)]
 fn rcu_read_lock() {
-unsafe { __rcu_read_lock() };
-__acquire_shared!();
-rcu_lock_acquire!();
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    unsafe { __rcu_read_lock() };
+    __acquire_shared!();
+    rcu_lock_acquire!();
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
 }
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 fn rcu_read_unlock() {
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
-rcu_lock_release!(); // Keep acq info for rls diags.
-__release_shared!();
-unsafe { __rcu_read_unlock() };
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    rcu_lock_release!(); // Keep acq info for rls diags.
+    __release_shared!();
+    unsafe { __rcu_read_unlock() };
 }
 
 #[repr(C)]
@@ -2751,7 +2767,6 @@ struct pci_raw_ops {
     read: Option<unsafe extern "C" fn(u32, u32, u32, i32, i32, *mut u32) -> i32>,
     write: Option<unsafe extern "C" fn(u32, u32, u32, i32, i32, u32) -> i32>,
 }
-
 
 // "PCI MMCONFIG %04x [bus %02x-%02x]"
 #[repr(C)]
@@ -2767,194 +2782,280 @@ struct pci_mmcfg_region {
     name: [u8; 30],
 }
 
-
-fn mmio_config_readb(mut pos: *mut ()) -> u8 {
-let mut val: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb ({0:r}),%al", in(reg) pos as u64, lateout("ax") __t0, options(nostack, att_syntax));
-val = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-val
-}
-
-fn mmio_config_readw(mut pos: *mut ()) -> u16 {
-let mut val: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw ({0:r}),%ax", in(reg) pos as u64, lateout("ax") __t0, options(nostack, att_syntax));
-val = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-val
+fn mmio_config_readb(pos: *mut ()) -> u8 {
+    let mut val: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "movb ({0:r}),%al",
+                in(reg) pos,
+                lateout("ax") __t0,
+                options(nostack, att_syntax),
+            );
+        }
+        val = __t0 as u8;
+    }
+    val
 }
 
-fn mmio_config_readl(mut pos: *mut ()) -> u32 {
-let mut val: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movl ({0:r}),%eax", in(reg) pos as u64, lateout("ax") __t0, options(nostack, att_syntax));
-val = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-val
-}
-
-fn mmio_config_writeb(mut pos: *mut (), mut val: u8) {
-unsafe {
-core::arch::asm!("movb %al,({0:r})", in(reg) pos as u64, in("ax") (val as u8) as u32, options(nostack, att_syntax));
-}
+fn mmio_config_readw(pos: *mut ()) -> u16 {
+    let mut val: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw ({0:r}),%ax",
+            in(reg) pos,
+            lateout("ax") val,
+            options(nostack, att_syntax),
+        );
+    }
+    val
 }
 
-fn mmio_config_writew(mut pos: *mut (), mut val: u16) {
-unsafe {
-core::arch::asm!("movw %ax,({0:r})", in(reg) pos as u64, in("ax") val as u16, options(nostack, att_syntax));
-}
+fn mmio_config_readl(pos: *mut ()) -> u32 {
+    let mut val: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movl ({0:r}),%eax",
+            in(reg) pos,
+            lateout("ax") val,
+            options(nostack, att_syntax),
+        );
+    }
+    val
 }
 
-fn mmio_config_writel(mut pos: *mut (), mut val: u32) {
-unsafe {
-core::arch::asm!("movl %eax,({0:r})", in(reg) pos as u64, in("ax") val as u32, options(nostack, att_syntax));
+fn mmio_config_writeb(pos: *mut (), val: u8) {
+    unsafe {
+        core::arch::asm!(
+            "movb %al,({0:r})",
+            in(reg) pos,
+            in("ax") (val as u8) as u32,
+            options(nostack, att_syntax),
+        );
+    }
 }
+
+fn mmio_config_writew(pos: *mut (), val: u16) {
+    unsafe {
+        core::arch::asm!(
+            "movw %ax,({0:r})",
+            in(reg) pos,
+            in("ax") val,
+            options(nostack, att_syntax),
+        );
+    }
+}
+
+fn mmio_config_writel(pos: *mut (), val: u32) {
+    unsafe {
+        core::arch::asm!(
+            "movl %eax,({0:r})",
+            in(reg) pos,
+            in("ax") val,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 fn pci_dev_base(seg: u32, bus: u32, devfn: u32) -> *mut u8 {
-let cfg: *mut pci_mmcfg_region = unsafe { pci_mmconfig_lookup(seg as i32, bus as i32) };
-if !cfg.is_null() && !unsafe { (*cfg).virt }.is_null() {
-return unsafe { (*cfg).virt }.wrapping_offset((PCI_MMCFG_BUS_OFFSET!(bus) | devfn << 12i32) as isize);
-}
-core::ptr::null_mut::<u8>()
+    let cfg: *mut pci_mmcfg_region = unsafe {
+        pci_mmconfig_lookup(seg as i32, bus as i32)
+    };
+    if !::slate_support::opaque_is_null(cfg)
+        && !::slate_support::opaque_is_null(unsafe { (*cfg).virt }) {
+        return unsafe {
+            (*cfg).virt
+                .wrapping_offset((PCI_MMCFG_BUS_OFFSET!(bus) | devfn << 12i32) as isize)
+        };
+    }
+    core::ptr::null_mut::<u8>()
 }
 
 #[unsafe(link_section = ".text.slate_distinct.mmconfig_64.pci_mmcfg_read")]
-extern "C" fn pci_mmcfg_read(seg: u32, bus: u32, devfn: u32, reg: i32, len: i32, value: *mut u32) -> i32 {
-let mut addr: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut u8 = core::ptr::addr_of_mut!(addr) as *mut *mut u8;
-unsafe {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-// Why do we have this when nobody checks it. How about a BUG()!? -AK
-if unlikely__2!(bus > 255 || devfn > 255 || reg > 4095) == 0 {
-rcu_read_lock();
-*__slate_slot_0 = pci_dev_base(seg, bus, devfn);
-if (*__slate_slot_0).is_null() {
-rcu_read_unlock();
-} else {
-let __t0: i32 = len;
-if __t0 == 1 {
-*value = mmio_config_readb((*__slate_slot_0).wrapping_offset(reg as isize) as *mut ()) as u32;
-} else {
-if __t0 == 2 {
-*value = mmio_config_readw((*__slate_slot_0).wrapping_offset(reg as isize) as *mut ()) as u32;
-} else {
-if __t0 == 4 {
-*value = mmio_config_readl((*__slate_slot_0).wrapping_offset(reg as isize) as *mut ());
-}
-}
-}
-rcu_read_unlock();
-return 0;
-}
-}
-*value = 1i32.wrapping_neg() as u32;
-return 22i32.wrapping_neg();
-}
+extern "C" fn pci_mmcfg_read(
+    seg: u32,
+    bus: u32,
+    devfn: u32,
+    reg: i32,
+    len: i32,
+    value: *mut u32,
+) -> i32 {
+    let mut addr: *mut u8 = core::ptr::null_mut();
+    // Why do we have this when nobody checks it. How about a BUG()!? -AK
+    '__slate_dispatch: {
+        if unlikely__2!(bus > 255 || devfn > 255 || reg > 4095) == 0 {
+            rcu_read_lock();
+            addr = pci_dev_base(seg, bus, devfn);
+            if ::slate_support::opaque_is_null(addr) {
+                rcu_read_unlock();
+            } else {
+                break '__slate_dispatch;
+            }
+        }
+        unsafe {
+            *value = 4294967295;
+        }
+        return EINVAL.wrapping_neg();
+    }
+    match len {
+        1 => {
+            unsafe {
+                *value = mmio_config_readb(addr.wrapping_offset(reg as isize) as *mut ())
+                    as u32;
+            }
+        }
+        2 => {
+            unsafe {
+                *value = mmio_config_readw(addr.wrapping_offset(reg as isize) as *mut ())
+                    as u32;
+            }
+        }
+        4 => {
+            unsafe {
+                *value = mmio_config_readl(
+                    addr.wrapping_offset(reg as isize) as *mut (),
+                );
+            }
+        }
+        _ => {}
+    }
+    rcu_read_unlock();
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.mmconfig_64.pci_mmcfg_write")]
-extern "C" fn pci_mmcfg_write(seg: u32, bus: u32, devfn: u32, reg: i32, len: i32, value: u32) -> i32 {
-// Why do we have this when nobody checks it. How about a BUG()!? -AK
-if unlikely__2!(bus > 255 || devfn > 255 || reg > 4095) != 0 {
-return 22i32.wrapping_neg();
-}
-rcu_read_lock();
-let addr: *mut u8 = pci_dev_base(seg, bus, devfn);
-if addr.is_null() {
-rcu_read_unlock();
-return 22i32.wrapping_neg();
-}
-match len {
-1 => {
-mmio_config_writeb(addr.wrapping_offset(reg as isize) as *mut (), value as u8);
-}
-2 => {
-mmio_config_writew(addr.wrapping_offset(reg as isize) as *mut (), value as u16);
-}
-4 => {
-mmio_config_writel(addr.wrapping_offset(reg as isize) as *mut (), value);
-}
-_ => {
-}
-}
-rcu_read_unlock();
-0
+extern "C" fn pci_mmcfg_write(
+    seg: u32,
+    bus: u32,
+    devfn: u32,
+    reg: i32,
+    len: i32,
+    value: u32,
+) -> i32 {
+    let mut addr: *mut u8 = core::ptr::null_mut();
+    // Why do we have this when nobody checks it. How about a BUG()!? -AK
+    if unlikely__2!(bus > 255 || devfn > 255 || reg > 4095) != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    rcu_read_lock();
+    addr = pci_dev_base(seg, bus, devfn);
+    if ::slate_support::opaque_is_null(addr) {
+        rcu_read_unlock();
+        return EINVAL.wrapping_neg();
+    }
+    match len {
+        1 => {
+            mmio_config_writeb(
+                addr.wrapping_offset(reg as isize) as *mut (),
+                value as u8,
+            );
+        }
+        2 => {
+            mmio_config_writew(
+                addr.wrapping_offset(reg as isize) as *mut (),
+                value as u16,
+            );
+        }
+        4 => {
+            mmio_config_writel(addr.wrapping_offset(reg as isize) as *mut (), value);
+        }
+        _ => {}
+    }
+    rcu_read_unlock();
+    0
 }
 
 #[unsafe(no_mangle)]
-static pci_mmcfg: __SlateConst<pci_raw_ops> = __SlateConst(pci_raw_ops { read: Some(pci_mmcfg_read), write: Some(pci_mmcfg_write) });
+static pci_mmcfg: __SlateConst<pci_raw_ops> = __SlateConst(
+    pci_raw_ops {
+        read: Some(pci_mmcfg_read),
+        write: Some(pci_mmcfg_write),
+    },
+);
 
 fn mcfg_ioremap(cfg: *mut pci_mmcfg_region) -> *mut () {
-let mut addr: *mut () = unsafe { core::mem::zeroed() };
-let start: u64 = unsafe { (*cfg).address }.wrapping_add(PCI_MMCFG_BUS_OFFSET__2!(unsafe { (*cfg).start_bus }) as u64);
-let mut size: u64 = 0;
-let num_buses: i32 = ((unsafe { (*cfg).end_bus }) as i32).wrapping_sub((unsafe { (*cfg).start_bus }) as i32).wrapping_add(1);
-size = PCI_MMCFG_BUS_OFFSET!(num_buses) as u64;
-addr = unsafe { ioremap(start, size) };
-if !addr.is_null() {
-let __v0: *mut () = addr;
-addr = (unsafe { (__v0 as *const u8).wrapping_offset(-(PCI_MMCFG_BUS_OFFSET__2!(unsafe { (*cfg).start_bus }) as isize)) }) as *mut ();
-}
-addr
+    let mut addr: *mut () = core::ptr::null_mut();
+    let mut start: u64 = 0;
+    let mut size: u64 = 0;
+    let mut num_buses: i32 = 0;
+    start = unsafe {
+        (*cfg).address.wrapping_add(PCI_MMCFG_BUS_OFFSET__2!((*cfg).start_bus) as u64)
+    };
+    num_buses = unsafe {
+        ((*cfg).end_bus as i32).wrapping_sub((*cfg).start_bus as i32).wrapping_add(1)
+    };
+    size = PCI_MMCFG_BUS_OFFSET!(num_buses) as u64;
+    addr = unsafe { ioremap(start, size) };
+    if !::slate_support::opaque_is_null(addr) {
+        addr = unsafe {
+            (addr as *const u8)
+                .wrapping_offset(-(PCI_MMCFG_BUS_OFFSET__2!((*cfg).start_bus) as isize))
+                as *mut ()
+        };
+    }
+    addr
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn pci_mmcfg_arch_map(cfg: *mut pci_mmcfg_region) -> i32 {
-unsafe {
-(*cfg).virt = mcfg_ioremap(cfg) as *mut u8;
-}
-if unsafe { (*cfg).virt }.is_null() {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013PCI: can't map ECAM at %pR\n".as_ptr() as *const u8, core::ptr::addr_of_mut!((*cfg).res)) };
-return 12i32.wrapping_neg();
-}
-0
+    unsafe {
+        (*cfg).virt = mcfg_ioremap(cfg) as *mut u8;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*cfg).virt }) {
+        unsafe {
+            printk__2!(
+                c"\x013PCI: can't map ECAM at %pR\n".as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!((*cfg).res)
+            );
+        }
+        return ENOMEM.wrapping_neg();
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn pci_mmcfg_arch_unmap(cfg: *mut pci_mmcfg_region) {
-if !cfg.is_null() && !unsafe { (*cfg).virt }.is_null() {
-unsafe { iounmap(unsafe { (*cfg).virt }.wrapping_offset(PCI_MMCFG_BUS_OFFSET__2!(unsafe { (*cfg).start_bus }) as isize) as *mut ()) };
-unsafe {
-(*cfg).virt = core::ptr::null_mut::<u8>();
-}
-}
+    if !::slate_support::opaque_is_null(cfg)
+        && !::slate_support::opaque_is_null(unsafe { (*cfg).virt }) {
+        unsafe {
+            iounmap(
+                (*cfg).virt
+                    .wrapping_offset(PCI_MMCFG_BUS_OFFSET__2!((*cfg).start_bus) as isize)
+                    as *mut (),
+            )
+        };
+        unsafe {
+            (*cfg).virt = core::ptr::null_mut::<u8>();
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn pci_mmcfg_arch_init() -> i32 {
-let mut cfg: *mut pci_mmcfg_region = unsafe { core::mem::zeroed() };
-cfg = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!(pci_mmcfg_list) });
-while list_entry_is_head!(cfg, unsafe { core::ptr::addr_of_mut!(pci_mmcfg_list) }, list) == 0 {
-if pci_mmcfg_arch_map(cfg) != 0 {
-pci_mmcfg_arch_free();
-return 0;
-}
-cfg = list_next_entry__3!(cfg, list);
-}
-unsafe {
-raw_pci_ext_ops = core::ptr::addr_of!(pci_mmcfg.0);
-}
-1
+    let mut cfg: *mut pci_mmcfg_region = core::ptr::null_mut();
+    cfg = list_first_entry__3!(core::ptr::addr_of_mut!(pci_mmcfg_list));
+    while list_entry_is_head!(cfg, core::ptr::addr_of_mut!(pci_mmcfg_list), list) == 0 {
+        if pci_mmcfg_arch_map(cfg) != 0 {
+            pci_mmcfg_arch_free();
+            return 0;
+        }
+        cfg = list_next_entry__3!(cfg, list);
+    }
+    unsafe {
+        raw_pci_ext_ops = core::ptr::addr_of!(pci_mmcfg.0);
+    }
+    1
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn pci_mmcfg_arch_free() {
-let mut cfg: *mut pci_mmcfg_region = unsafe { core::mem::zeroed() };
-cfg = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!(pci_mmcfg_list) });
-while list_entry_is_head!(cfg, unsafe { core::ptr::addr_of_mut!(pci_mmcfg_list) }, list) == 0 {
-pci_mmcfg_arch_unmap(cfg);
-cfg = list_next_entry__3!(cfg, list);
-}
+    let mut cfg: *mut pci_mmcfg_region = core::ptr::null_mut();
+    cfg = list_first_entry__3!(core::ptr::addr_of_mut!(pci_mmcfg_list));
+    while list_entry_is_head!(cfg, core::ptr::addr_of_mut!(pci_mmcfg_list), list) == 0 {
+        pci_mmcfg_arch_unmap(cfg);
+        cfg = list_next_entry__3!(cfg, list);
+    }
 }

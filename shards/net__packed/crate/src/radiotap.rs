@@ -1698,7 +1698,6 @@
 // @b: second value
 // Use these carefully: no type checking, and uses the arguments
 // multiple times. Use for obvious constants only.
-// No such file or directory
 // No such device or address
 // Argument list too long
 // Try again
@@ -1707,7 +1706,6 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
 // Math result not representable
@@ -6896,27 +6894,37 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
+const EINVAL: i32 = 22i32;
+
+const ENOENT: i32 = 2i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -6931,16 +6939,22 @@ _AC!()
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t__3 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u32>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: $type = 0u32;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -6955,16 +6969,22 @@ __v
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u16>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u16> = None;
+            let mut __get_unaligned_val: $type = 0u16;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -6977,11 +6997,11 @@ unsafe extern "C" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn get_unaligned_le16(p: *const ()) -> u16 {
-__get_unaligned_t!(u16, p)
+    (__get_unaligned_t!(u16, p) as u16) as u16
 }
 
 fn get_unaligned_le32(p: *const ()) -> u32 {
-__get_unaligned_t__3!(u32, p)
+    (__get_unaligned_t__3!(u32, p) as u32) as u32
 }
 
 // QoS Map Set element length defined in IEEE Std 802.11-2012, 8.4.2.97
@@ -6990,7 +7010,6 @@ __get_unaligned_t__3!(u32, p)
 struct radiotap_align_size {
     __slate_bits_0: __slate_bits::__SlateBits16U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7001,7 +7020,6 @@ struct ieee80211_radiotap_namespace {
     subns: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ieee80211_radiotap_vendor_namespaces {
@@ -7009,14 +7027,12 @@ struct ieee80211_radiotap_vendor_namespaces {
     n_ns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ieee80211_radiotap_h_27 {
     __slate_anon_0: __SlateRecord_ieee80211_radiotap_h_27_2,
     hdr: ieee80211_radiotap_header_fixed,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7027,7 +7043,6 @@ struct __SlateRecord_ieee80211_radiotap_h_27_2 {
     it_present: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct ieee80211_radiotap_header_fixed {
@@ -7037,24 +7052,25 @@ struct ieee80211_radiotap_header_fixed {
     it_present: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_radiotap_c_45 {
-}
+struct __SlateRecord_radiotap_c_45 {}
 
+const IEEE80211_RADIOTAP_RADIOTAP_NAMESPACE: u32 = 29;
+
+const IEEE80211_RADIOTAP_VENDOR_NAMESPACE: u32 = 30;
+
+const IEEE80211_RADIOTAP_EXT: u32 = 31;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -7085,7 +7101,6 @@ struct ieee80211_radiotap_iterator {
     _reset_on_ext: i32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct ieee80211_radiotap_header {
@@ -7093,148 +7108,161 @@ struct ieee80211_radiotap_header {
     it_optional: [u32; 0],
 }
 
-
 // function prototypes and related defs are in include/net/cfg80211.h
 /// add more here as they are defined in radiotap.h
-static rtap_namespace_sizes: __SlateAlign16<[radiotap_align_size; 22]> = __SlateAlign16({
-let mut __t0: [radiotap_align_size; 22] = unsafe { core::mem::zeroed() };
-__t0[0] = {
-let mut __t1: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t1.__slate_bits_0.__set_align(8u8);
-__t1.__slate_bits_0.__set_size(8u8);
-__t1
-};
-__t0[1] = {
-let mut __t2: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t2.__slate_bits_0.__set_align(1u8);
-__t2.__slate_bits_0.__set_size(1u8);
-__t2
-};
-__t0[2] = {
-let mut __t3: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t3.__slate_bits_0.__set_align(1u8);
-__t3.__slate_bits_0.__set_size(1u8);
-__t3
-};
-__t0[3] = {
-let mut __t4: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t4.__slate_bits_0.__set_align(2u8);
-__t4.__slate_bits_0.__set_size(4u8);
-__t4
-};
-__t0[4] = {
-let mut __t5: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t5.__slate_bits_0.__set_align(2u8);
-__t5.__slate_bits_0.__set_size(2u8);
-__t5
-};
-__t0[5] = {
-let mut __t6: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t6.__slate_bits_0.__set_align(1u8);
-__t6.__slate_bits_0.__set_size(1u8);
-__t6
-};
-__t0[6] = {
-let mut __t7: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t7.__slate_bits_0.__set_align(1u8);
-__t7.__slate_bits_0.__set_size(1u8);
-__t7
-};
-__t0[7] = {
-let mut __t8: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t8.__slate_bits_0.__set_align(2u8);
-__t8.__slate_bits_0.__set_size(2u8);
-__t8
-};
-__t0[8] = {
-let mut __t9: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t9.__slate_bits_0.__set_align(2u8);
-__t9.__slate_bits_0.__set_size(2u8);
-__t9
-};
-__t0[9] = {
-let mut __t10: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t10.__slate_bits_0.__set_align(2u8);
-__t10.__slate_bits_0.__set_size(2u8);
-__t10
-};
-__t0[10] = {
-let mut __t11: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t11.__slate_bits_0.__set_align(1u8);
-__t11.__slate_bits_0.__set_size(1u8);
-__t11
-};
-__t0[11] = {
-let mut __t12: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t12.__slate_bits_0.__set_align(1u8);
-__t12.__slate_bits_0.__set_size(1u8);
-__t12
-};
-__t0[12] = {
-let mut __t13: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t13.__slate_bits_0.__set_align(1u8);
-__t13.__slate_bits_0.__set_size(1u8);
-__t13
-};
-__t0[13] = {
-let mut __t14: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t14.__slate_bits_0.__set_align(1u8);
-__t14.__slate_bits_0.__set_size(1u8);
-__t14
-};
-__t0[14] = {
-let mut __t15: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t15.__slate_bits_0.__set_align(2u8);
-__t15.__slate_bits_0.__set_size(2u8);
-__t15
-};
-__t0[15] = {
-let mut __t16: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t16.__slate_bits_0.__set_align(2u8);
-__t16.__slate_bits_0.__set_size(2u8);
-__t16
-};
-__t0[16] = {
-let mut __t17: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t17.__slate_bits_0.__set_align(1u8);
-__t17.__slate_bits_0.__set_size(1u8);
-__t17
-};
-__t0[17] = {
-let mut __t18: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t18.__slate_bits_0.__set_align(1u8);
-__t18.__slate_bits_0.__set_size(1u8);
-__t18
-};
-__t0[19] = {
-let mut __t19: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t19.__slate_bits_0.__set_align(1u8);
-__t19.__slate_bits_0.__set_size(3u8);
-__t19
-};
-__t0[20] = {
-let mut __t20: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t20.__slate_bits_0.__set_align(4u8);
-__t20.__slate_bits_0.__set_size(8u8);
-__t20
-};
-__t0[21] = {
-let mut __t21: radiotap_align_size = unsafe { core::mem::zeroed() };
-__t21.__slate_bits_0.__set_align(2u8);
-__t21.__slate_bits_0.__set_size(12u8);
-__t21
-};
-__t0
-});
+static rtap_namespace_sizes: __SlateAlign16<[radiotap_align_size; 22]> = __SlateAlign16(
+    {
+        let mut __t0: [radiotap_align_size; 22] = unsafe { core::mem::zeroed() };
+        __t0[0] = {
+            let mut __t1: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t1.__slate_bits_0.__set_align(8u8);
+            __t1.__slate_bits_0.__set_size(8u8);
+            __t1
+        };
+        __t0[1] = {
+            let mut __t2: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t2.__slate_bits_0.__set_align(1u8);
+            __t2.__slate_bits_0.__set_size(1u8);
+            __t2
+        };
+        __t0[2] = {
+            let mut __t3: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t3.__slate_bits_0.__set_align(1u8);
+            __t3.__slate_bits_0.__set_size(1u8);
+            __t3
+        };
+        __t0[3] = {
+            let mut __t4: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t4.__slate_bits_0.__set_align(2u8);
+            __t4.__slate_bits_0.__set_size(4u8);
+            __t4
+        };
+        __t0[4] = {
+            let mut __t5: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t5.__slate_bits_0.__set_align(2u8);
+            __t5.__slate_bits_0.__set_size(2u8);
+            __t5
+        };
+        __t0[5] = {
+            let mut __t6: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t6.__slate_bits_0.__set_align(1u8);
+            __t6.__slate_bits_0.__set_size(1u8);
+            __t6
+        };
+        __t0[6] = {
+            let mut __t7: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t7.__slate_bits_0.__set_align(1u8);
+            __t7.__slate_bits_0.__set_size(1u8);
+            __t7
+        };
+        __t0[7] = {
+            let mut __t8: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t8.__slate_bits_0.__set_align(2u8);
+            __t8.__slate_bits_0.__set_size(2u8);
+            __t8
+        };
+        __t0[8] = {
+            let mut __t9: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t9.__slate_bits_0.__set_align(2u8);
+            __t9.__slate_bits_0.__set_size(2u8);
+            __t9
+        };
+        __t0[9] = {
+            let mut __t10: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t10.__slate_bits_0.__set_align(2u8);
+            __t10.__slate_bits_0.__set_size(2u8);
+            __t10
+        };
+        __t0[10] = {
+            let mut __t11: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t11.__slate_bits_0.__set_align(1u8);
+            __t11.__slate_bits_0.__set_size(1u8);
+            __t11
+        };
+        __t0[11] = {
+            let mut __t12: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t12.__slate_bits_0.__set_align(1u8);
+            __t12.__slate_bits_0.__set_size(1u8);
+            __t12
+        };
+        __t0[12] = {
+            let mut __t13: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t13.__slate_bits_0.__set_align(1u8);
+            __t13.__slate_bits_0.__set_size(1u8);
+            __t13
+        };
+        __t0[13] = {
+            let mut __t14: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t14.__slate_bits_0.__set_align(1u8);
+            __t14.__slate_bits_0.__set_size(1u8);
+            __t14
+        };
+        __t0[14] = {
+            let mut __t15: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t15.__slate_bits_0.__set_align(2u8);
+            __t15.__slate_bits_0.__set_size(2u8);
+            __t15
+        };
+        __t0[15] = {
+            let mut __t16: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t16.__slate_bits_0.__set_align(2u8);
+            __t16.__slate_bits_0.__set_size(2u8);
+            __t16
+        };
+        __t0[16] = {
+            let mut __t17: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t17.__slate_bits_0.__set_align(1u8);
+            __t17.__slate_bits_0.__set_size(1u8);
+            __t17
+        };
+        __t0[17] = {
+            let mut __t18: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t18.__slate_bits_0.__set_align(1u8);
+            __t18.__slate_bits_0.__set_size(1u8);
+            __t18
+        };
+        __t0[19] = {
+            let mut __t19: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t19.__slate_bits_0.__set_align(1u8);
+            __t19.__slate_bits_0.__set_size(3u8);
+            __t19
+        };
+        __t0[20] = {
+            let mut __t20: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t20.__slate_bits_0.__set_align(4u8);
+            __t20.__slate_bits_0.__set_size(8u8);
+            __t20
+        };
+        __t0[21] = {
+            let mut __t21: radiotap_align_size = unsafe { core::mem::zeroed() };
+            __t21.__slate_bits_0.__set_align(2u8);
+            __t21.__slate_bits_0.__set_size(12u8);
+            __t21
+        };
+        __t0
+    },
+);
 
-static radiotap_ns: __SlateConst<ieee80211_radiotap_namespace> = __SlateConst({
-let mut __t0: ieee80211_radiotap_namespace = unsafe { core::mem::zeroed() };
-__t0.align_size = unsafe { core::ptr::addr_of!(rtap_namespace_sizes.0) as *const radiotap_align_size };
-__t0.n_bits = ((core::mem::size_of::<[radiotap_align_size; 22]>() as u64) / (core::mem::size_of::<radiotap_align_size>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_radiotap_c_45>() as u64) as i32) as u64) as i32;
-__t0
-});
+static radiotap_ns: __SlateConst<ieee80211_radiotap_namespace> = __SlateConst(
+    {
+        let mut __t0: ieee80211_radiotap_namespace = unsafe { core::mem::zeroed() };
+        __t0.align_size = core::ptr::addr_of!(rtap_namespace_sizes.0)
+            as *const radiotap_align_size;
+        __t0.n_bits = ((core::mem::size_of::<[radiotap_align_size; 22]>() as u64)
+                / (core::mem::size_of::<radiotap_align_size>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_radiotap_c_45>() as i32) as u64,
+            ) as i32;
+        __t0
+    },
+);
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_ieee80211_radiotap_iterator_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ieee80211_radiotap_iterator_next: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym ieee80211_radiotap_iterator_init, sym ieee80211_radiotap_iterator_next, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_ieee80211_radiotap_iterator_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ieee80211_radiotap_iterator_next: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym ieee80211_radiotap_iterator_init,
+    sym ieee80211_radiotap_iterator_next,
+    options(att_syntax),
+);
 
 // ieee80211_radiotap_iterator_init - radiotap parser iterator initialization
 // @iterator: radiotap_iterator to initialize
@@ -7275,104 +7303,126 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_iee
 // See Documentation/networking/radiotap-headers.rst
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.radiotap.ieee80211_radiotap_iterator_init")]
-extern "C" fn ieee80211_radiotap_iterator_init(iterator: *mut ieee80211_radiotap_iterator, radiotap_header: *mut ieee80211_radiotap_header, max_length: i32, vns: *const ieee80211_radiotap_vendor_namespaces) -> i32 {
-// check the radiotap header can actually be present
-if (max_length as u64) < 8 {
-return 22i32.wrapping_neg();
-}
-// Linux only supports version 0 radiotap format
-if (unsafe { (*radiotap_header).__slate_anon_0.__slate_anon_0.it_version }) != 0 {
-return 22i32.wrapping_neg();
-}
-// sanity check for allowed length and radiotap length field
-if max_length < (get_unaligned_le16((unsafe { core::ptr::addr_of_mut!((*radiotap_header).__slate_anon_0.__slate_anon_0.it_len) }) as *const ()) as i32) {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*iterator)._rtheader = radiotap_header;
-}
-unsafe {
-(*iterator)._max_length = get_unaligned_le16(core::ptr::addr_of_mut!((*radiotap_header).__slate_anon_0.__slate_anon_0.it_len) as *const ()) as i32;
-}
-unsafe {
-(*iterator)._arg_index = 0;
-}
-unsafe {
-(*iterator)._bitmap_shifter = get_unaligned_le32(core::ptr::addr_of_mut!((*radiotap_header).__slate_anon_0.__slate_anon_0.it_present) as *const ());
-}
-unsafe {
-(*iterator)._arg = (core::ptr::addr_of_mut!((*radiotap_header).it_optional) as *mut u32) as *mut u8;
-}
-unsafe {
-(*iterator)._reset_on_ext = 0;
-}
-unsafe {
-(*iterator)._next_bitmap = core::ptr::addr_of_mut!((*radiotap_header).it_optional) as *mut u32;
-}
-unsafe {
-(*iterator)._vns = vns;
-}
-unsafe {
-(*iterator).current_namespace = core::ptr::addr_of!(radiotap_ns.0);
-}
-unsafe {
-(*iterator).is_radiotap_ns = 1;
-}
-// find payload start allowing for extended bitmap(s)
-if ((unsafe { (*iterator)._bitmap_shifter }) as u64) & BIT!(31i32) != 0 {
-if ((unsafe { (*iterator)._arg }) as u64).wrapping_sub((unsafe { (*iterator)._rtheader }) as u64).wrapping_add(core::mem::size_of::<u32>() as u64) > ((unsafe { (*iterator)._max_length }) as u64) {
-return 22i32.wrapping_neg();
-}
-while (get_unaligned_le32((unsafe { (*iterator)._arg }) as *const ()) as u64) & BIT!(31i32) != 0 {
-let __v1: *mut u8 = unsafe { (*iterator)._arg };
-unsafe {
-(*iterator)._arg = __v1.wrapping_offset(core::mem::size_of::<u32>() as isize);
-}
-// check for insanity where the present bitmaps
-// keep claiming to extend up to or even beyond the
-// stated radiotap header length
-if ((unsafe { (*iterator)._arg }) as u64).wrapping_sub((unsafe { (*iterator)._rtheader }) as u64).wrapping_add(core::mem::size_of::<u32>() as u64) > ((unsafe { (*iterator)._max_length }) as u64) {
-return 22i32.wrapping_neg();
-}
-}
-let __v5: *mut u8 = unsafe { (*iterator)._arg };
-unsafe {
-(*iterator)._arg = __v5.wrapping_offset(core::mem::size_of::<u32>() as isize);
-}
-// no need to check again for blowing past stated radiotap
-// header length, because ieee80211_radiotap_iterator_next
-// checks it before it is dereferenced
-}
-unsafe {
-(*iterator).this_arg = (*iterator)._arg;
-}
-// we are all initialized happily
-0
+extern "C" fn ieee80211_radiotap_iterator_init(
+    iterator: *mut ieee80211_radiotap_iterator,
+    radiotap_header: *mut ieee80211_radiotap_header,
+    max_length: i32,
+    vns: *const ieee80211_radiotap_vendor_namespaces,
+) -> i32 {
+    // check the radiotap header can actually be present
+    if (max_length as u64) < 8 {
+        return EINVAL.wrapping_neg();
+    }
+    // Linux only supports version 0 radiotap format
+    if (unsafe { (*radiotap_header).__slate_anon_0.__slate_anon_0.it_version }) != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    // sanity check for allowed length and radiotap length field
+    if max_length
+        < (get_unaligned_le16(
+            unsafe {
+                core::ptr::addr_of_mut!((*radiotap_header).__slate_anon_0.__slate_anon_0.it_len)
+                    as *const ()
+            },
+        ) as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*iterator)._rtheader = radiotap_header;
+        (*iterator)._max_length = get_unaligned_le16(
+            core::ptr::addr_of_mut!((*radiotap_header).__slate_anon_0.__slate_anon_0.it_len)
+                as *const (),
+        ) as i32;
+        (*iterator)._arg_index = 0;
+        (*iterator)._bitmap_shifter = get_unaligned_le32(
+            core::ptr::addr_of_mut!((*radiotap_header).__slate_anon_0.__slate_anon_0.it_present)
+                as *const (),
+        );
+        (*iterator)._arg = core::ptr::addr_of_mut!((*radiotap_header).it_optional)
+            as *mut u8;
+        (*iterator)._reset_on_ext = 0;
+        (*iterator)._next_bitmap = core::ptr::addr_of_mut!((*radiotap_header).it_optional)
+            as *mut u32;
+        (*iterator)._vns = vns;
+        (*iterator).current_namespace = core::ptr::addr_of!(radiotap_ns.0);
+        (*iterator).is_radiotap_ns = 1;
+    }
+    // find payload start allowing for extended bitmap(s)
+    if (unsafe { (*iterator)._bitmap_shifter as u64 })
+        & BIT!(IEEE80211_RADIOTAP_EXT as i32) != 0 {
+        if unsafe {
+            ((*iterator)._arg as u64)
+                .wrapping_sub((*iterator)._rtheader as u64)
+                .wrapping_add(core::mem::size_of::<u32>() as u64)
+                > ((*iterator)._max_length as u64)
+        } {
+            return EINVAL.wrapping_neg();
+        }
+        while (get_unaligned_le32(unsafe { (*iterator)._arg as *const () }) as u64)
+            & BIT!(IEEE80211_RADIOTAP_EXT as i32) != 0 {
+            unsafe {
+                (*iterator)._arg = (*iterator)._arg
+                    .wrapping_offset((core::mem::size_of::<u32>() as u64) as isize);
+            }
+            // check for insanity where the present bitmaps
+            // keep claiming to extend up to or even beyond the
+            // stated radiotap header length
+            if unsafe {
+                ((*iterator)._arg as u64)
+                    .wrapping_sub((*iterator)._rtheader as u64)
+                    .wrapping_add(core::mem::size_of::<u32>() as u64)
+                    > ((*iterator)._max_length as u64)
+            } {
+                return EINVAL.wrapping_neg();
+            }
+        }
+        unsafe {
+            (*iterator)._arg = (*iterator)._arg
+                .wrapping_offset((core::mem::size_of::<u32>() as u64) as isize);
+        }
+        // no need to check again for blowing past stated radiotap
+        // header length, because ieee80211_radiotap_iterator_next
+        // checks it before it is dereferenced
+    }
+    unsafe {
+        (*iterator).this_arg = (*iterator)._arg;
+    }
+    // we are all initialized happily
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ieee80211_radiotap_iterator_init_786: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ieee80211_radiotap_iterator, *mut ieee80211_radiotap_header, i32, *const ieee80211_radiotap_vendor_namespaces) -> i32>, *mut ()>(Some(ieee80211_radiotap_iterator_init)) };
+static mut __UNIQUE_ID_addressable_ieee80211_radiotap_iterator_init_786: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ieee80211_radiotap_iterator, *mut ieee80211_radiotap_header, i32, *const ieee80211_radiotap_vendor_namespaces) -> i32>, *mut ()>(
+        Some(ieee80211_radiotap_iterator_init),
+    )
+};
 
 fn find_ns(iterator: *mut ieee80211_radiotap_iterator, oui: u32, subns: u8) {
-let mut i: i32 = 0;
-unsafe {
-(*iterator).current_namespace = core::ptr::null::<ieee80211_radiotap_namespace>();
-}
-if unsafe { (*iterator)._vns }.is_null() {
-return;
-}
-while i < unsafe { (*(*iterator)._vns).n_ns } {
-if (unsafe { (*unsafe { (*(*iterator)._vns).ns }.wrapping_offset(i as isize)).oui }) == oui {
-if ((unsafe { (*unsafe { (*(*iterator)._vns).ns }.wrapping_offset(i as isize)).subns }) as i32) == (subns as i32) {
-unsafe {
-(*iterator).current_namespace = unsafe { (*(*iterator)._vns).ns }.wrapping_offset(i as isize);
-}
-break;
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut i: i32 = 0;
+    unsafe {
+        (*iterator).current_namespace = core::ptr::null::<ieee80211_radiotap_namespace>();
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*iterator)._vns }) {
+        return;
+    }
+    i = 0;
+    while i < unsafe { (*(*iterator)._vns).n_ns } {
+        if (unsafe { (*(*(*iterator)._vns).ns.wrapping_offset(i as isize)).oui })
+            == oui {
+            if (unsafe {
+                (*(*(*iterator)._vns).ns.wrapping_offset(i as isize)).subns as i32
+            }) == (subns as i32) {
+                unsafe {
+                    (*iterator).current_namespace = (*(*iterator)._vns).ns
+                        .wrapping_offset(i as isize);
+                }
+                break;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 // ieee80211_radiotap_iterator_next - return next radiotap parser iterator arg
@@ -7397,177 +7447,252 @@ i = i.wrapping_add(1);
 // iterator.this_arg for type "type" safely on all arches.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.radiotap.ieee80211_radiotap_iterator_next")]
-extern "C" fn ieee80211_radiotap_iterator_next(iterator: *mut ieee80211_radiotap_iterator) -> i32 {
-let mut vnslen: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut i32 = core::ptr::addr_of_mut!(vnslen) as *mut i32;
-let mut oui: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u32 = core::ptr::addr_of_mut!(oui) as *mut u32;
-let mut subns: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut i32 = core::ptr::addr_of_mut!(subns) as *mut i32;
-let mut size: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut i32 = core::ptr::addr_of_mut!(size) as *mut i32;
-let mut align: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut i32 = core::ptr::addr_of_mut!(align) as *mut i32;
-let mut pad: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut i32 = core::ptr::addr_of_mut!(pad) as *mut i32;
-let mut hit: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-while true {
-hit = 0;
-let __slate_auto_bytes_1 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-// if no more EXT bits, that's it
-if (*iterator)._arg_index % 32 == 31 && (*iterator)._bitmap_shifter & 1 == 0 {
-return 2i32.wrapping_neg();
-} else {
-'__join_3: {
-'__join_4: {
-if (*iterator)._bitmap_shifter & 1 != 0 {
-'__join_22: {
-// arg not present
-// get alignment/size of data
-let __t1: i32 = (*iterator)._arg_index % 32;
-if __t1 != 29 {
-if __t1 != 31 {
-if __t1 == 30 {
-*__slate_slot_24 = 2;
-*__slate_slot_23 = 6;
-break '__join_22;
-} else {
-if unsafe { (*iterator).current_namespace }.is_null() || (*iterator)._arg_index >= (*(*iterator).current_namespace).n_bits {
-*__slate_slot_24 = 0;
-} else {
-*__slate_slot_24 = (*unsafe { (*(*iterator).current_namespace).align_size }.wrapping_offset((*iterator)._arg_index as isize)).__slate_bits_0.__get_align() as i32;
-*__slate_slot_23 = (*unsafe { (*(*iterator).current_namespace).align_size }.wrapping_offset((*iterator)._arg_index as isize)).__slate_bits_0.__get_size() as i32;
-}
-if *__slate_slot_24 == 0 {
-if (*iterator).current_namespace == core::ptr::addr_of!(radiotap_ns.0) {
-return 2i32.wrapping_neg();
-} else {
-// skip all subsequent data
-(*iterator)._arg = (*iterator)._next_ns_data;
-// give up on this namespace
-(*iterator).current_namespace = core::ptr::null::<ieee80211_radiotap_namespace>();
-break '__join_4;
-}
-} else {
-break '__join_22;
-}
-}
-}
-}
-*__slate_slot_24 = 1;
-*__slate_slot_23 = 0;
-}
-// arg is present, account for alignment padding
-//
-// Note that these alignments are relative to the start
-// of the radiotap header.  There is no guarantee
-// that the radiotap header itself is aligned on any
-// kind of boundary.
-//
-// The above is why get_unaligned() is used to dereference
-// multibyte elements from the radiotap area.
-*__slate_slot_25 = (((*iterator)._arg as u64).wrapping_sub((*iterator)._rtheader as u64) & ((*__slate_slot_24).wrapping_sub(1) as u64)) as i32;
-if *__slate_slot_25 != 0 {
-let __v19: *mut u8 = (*iterator)._arg;
-(*iterator)._arg = __v19.wrapping_offset((*__slate_slot_24).wrapping_sub(*__slate_slot_25) as isize);
-}
-if (*iterator)._arg_index % 32 == 30 {
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if ((*iterator)._arg as u64).wrapping_add(*__slate_slot_23 as u64).wrapping_sub((*iterator)._rtheader as u64) > ((*iterator)._max_length as u64) {
-return 22i32.wrapping_neg();
-} else {
-*__slate_slot_21 = ((*(*iterator)._arg as i32) << 16i32 | (*unsafe { (*iterator)._arg }.wrapping_offset(1 as isize) as i32) << 8i32 | (*unsafe { (*iterator)._arg }.wrapping_offset(2 as isize) as i32)) as u32;
-*__slate_slot_22 = *unsafe { (*iterator)._arg }.wrapping_offset(3 as isize) as i32;
-find_ns(iterator, *__slate_slot_21, *__slate_slot_22 as u8);
-*__slate_slot_17 = get_unaligned_le16(unsafe { (*iterator)._arg }.wrapping_offset(4 as isize) as *const ()) as i32;
-(*iterator)._next_ns_data = unsafe { (*iterator)._arg }.wrapping_offset(*__slate_slot_23 as isize).wrapping_offset(*__slate_slot_17 as isize);
-if unsafe { (*iterator).current_namespace }.is_null() {
-let __v16: i32 = *__slate_slot_23;
-*__slate_slot_23 = __v16.wrapping_add(*__slate_slot_17);
-}
-}
-}
-// this is what we will return to user, but we need to
-// move on first so next call has something fresh to test
-(*iterator).this_arg_index = (*iterator)._arg_index;
-(*iterator).this_arg = (*iterator)._arg;
-(*iterator).this_arg_size = *__slate_slot_23;
-// internally move on the size of this arg
-let __v13: *mut u8 = (*iterator)._arg;
-(*iterator)._arg = __v13.wrapping_offset(*__slate_slot_23 as isize);
-// check for insanity where we are given a bitmap that
-// claims to have more arg content than the length of the
-// radiotap section.  We will normally end up equalling this
-// max_length on the last arg, never exceeding it.
-if ((*iterator)._arg as u64).wrapping_sub((*iterator)._rtheader as u64) > ((*iterator)._max_length as u64) {
-return 22i32.wrapping_neg();
-} else {
-// these special ones are valid in each bitmap word
-let __t0: i32 = (*iterator)._arg_index % 32;
-if __t0 == 30 {
-(*iterator)._reset_on_ext = 1;
-(*iterator).is_radiotap_ns = 0;
-// If parser didn't register this vendor
-// namespace with us, allow it to show it
-// as 'raw. Do do that, set argument index
-// to vendor namespace.
-(*iterator).this_arg_index = 30;
-if unsafe { (*iterator).current_namespace }.is_null() {
-hit = 1;
-}
-} else {
-if __t0 == 29 {
-(*iterator)._reset_on_ext = 1;
-(*iterator).current_namespace = core::ptr::addr_of!(radiotap_ns.0);
-(*iterator).is_radiotap_ns = 1;
-} else {
-if __t0 == 31 {
-(*iterator)._bitmap_shifter = get_unaligned_le32((*iterator)._next_bitmap as *const ());
-// bit 31 was set, there is more
-// -- move to next u32 bitmap
-let __v10: *mut u32 = (*iterator)._next_bitmap;
-(*iterator)._next_bitmap = __v10.wrapping_offset(1 as isize);
-if (*iterator)._reset_on_ext != 0 {
-(*iterator)._arg_index = 0;
-} else {
-let __v7: i32 = (*iterator)._arg_index;
-(*iterator)._arg_index = __v7.wrapping_add(1);
-}
-(*iterator)._reset_on_ext = 0;
-break '__join_3;
-} else {
-hit = 1; // we've got a hit!
-}
-}
-}
-}
-}
-}
-(*iterator)._bitmap_shifter = (*iterator)._bitmap_shifter >> 1i32;
-let __v1: i32 = (*iterator)._arg_index;
-(*iterator)._arg_index = __v1.wrapping_add(1);
-}
-// if we found a valid arg earlier, return it now
-if hit != 0 {
-return 0;
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn ieee80211_radiotap_iterator_next(
+    iterator: *mut ieee80211_radiotap_iterator,
+) -> i32 {
+    loop {
+        let mut hit: bool = false;
+        let mut pad: i32 = 0;
+        let mut align: i32 = 0;
+        let mut size: i32 = 0;
+        let mut subns: i32 = 0;
+        let mut oui: u32 = 0;
+        // if no more EXT bits, that's it
+        if (unsafe { (*iterator)._arg_index }) % 32 == (IEEE80211_RADIOTAP_EXT as i32)
+            && (unsafe { (*iterator)._bitmap_shifter }) & 1 == 0 {
+            return ENOENT.wrapping_neg();
+        }
+        let mut vnslen: i32 = 0;
+        '__join_0: {
+            '__join_1: {
+                if (unsafe { (*iterator)._bitmap_shifter }) & 1 != 0 {
+                    '__join_19: {
+                        // arg not present
+                        // get alignment/size of data
+                        let __t1: i32 = (unsafe { (*iterator)._arg_index }) % 32;
+                        if __t1 != (IEEE80211_RADIOTAP_RADIOTAP_NAMESPACE as i32) {
+                            if __t1 != (IEEE80211_RADIOTAP_EXT as i32) {
+                                if __t1 == (IEEE80211_RADIOTAP_VENDOR_NAMESPACE as i32) {
+                                    align = 2;
+                                    size = 6;
+                                    break '__join_19;
+                                } else {
+                                    if ::slate_support::opaque_is_null(
+                                        unsafe { (*iterator).current_namespace },
+                                    )
+                                        || unsafe {
+                                            (*iterator)._arg_index
+                                                >= (*(*iterator).current_namespace).n_bits
+                                        } {
+                                        align = 0;
+                                    } else {
+                                        align = unsafe {
+                                            (*(*(*iterator).current_namespace).align_size
+                                                    .wrapping_offset(
+                                                        (*iterator)._arg_index as isize,
+                                                    )).__slate_bits_0
+                                                .__get_align() as i32
+                                        };
+                                        size = unsafe {
+                                            (*(*(*iterator).current_namespace).align_size
+                                                    .wrapping_offset(
+                                                        (*iterator)._arg_index as isize,
+                                                    )).__slate_bits_0
+                                                .__get_size() as i32
+                                        };
+                                    }
+                                    if align == 0 {
+                                        if (unsafe { (*iterator).current_namespace })
+                                            == core::ptr::addr_of!(radiotap_ns.0) {
+                                            return ENOENT.wrapping_neg();
+                                        } else {
+                                            // skip all subsequent data
+                                            unsafe {
+                                                (*iterator)._arg = (*iterator)._next_ns_data;
+                                            }
+                                            // give up on this namespace
+                                            unsafe {
+                                                (*iterator).current_namespace = core::ptr::null::<ieee80211_radiotap_namespace>();
+                                            }
+                                            break '__join_1;
+                                        }
+                                    } else {
+                                        break '__join_19;
+                                    }
+                                }
+                            }
+                        }
+                        align = 1;
+                        size = 0;
+                    }
+                    // arg is present, account for alignment padding
+                    //
+                    // Note that these alignments are relative to the start
+                    // of the radiotap header.  There is no guarantee
+                    // that the radiotap header itself is aligned on any
+                    // kind of boundary.
+                    //
+                    // The above is why get_unaligned() is used to dereference
+                    // multibyte elements from the radiotap area.
+                    pad = ((unsafe {
+                        ((*iterator)._arg as u64)
+                            .wrapping_sub((*iterator)._rtheader as u64)
+                    }) & (align.wrapping_sub(1) as u64)) as i32;
+                    if pad != 0 {
+                        unsafe {
+                            (*iterator)._arg = (*iterator)._arg
+                                .wrapping_offset(align.wrapping_sub(pad) as isize);
+                        }
+                    }
+                    if (unsafe { (*iterator)._arg_index }) % 32
+                        == (IEEE80211_RADIOTAP_VENDOR_NAMESPACE as i32) {
+                        let __slate_auto_bytes = (core::ptr::addr_of_mut!(vnslen)
+                            as *mut i32) as *mut u8;
+                        unsafe {
+                            core::ptr::write_bytes(
+                                __slate_auto_bytes.add(0usize),
+                                0u8,
+                                4usize,
+                            )
+                        };
+                        if unsafe {
+                            ((*iterator)._arg as u64)
+                                .wrapping_add(size as u64)
+                                .wrapping_sub((*iterator)._rtheader as u64)
+                                > ((*iterator)._max_length as u64)
+                        } {
+                            return EINVAL.wrapping_neg();
+                        } else {
+                            oui = ((unsafe { *(*iterator)._arg as i32 }) << 16i32
+                                | (unsafe {
+                                    *(*iterator)._arg.wrapping_offset(1 as isize) as i32
+                                }) << 8i32
+                                | unsafe {
+                                    *(*iterator)._arg.wrapping_offset(2 as isize) as i32
+                                }) as u32;
+                            subns = unsafe {
+                                *(*iterator)._arg.wrapping_offset(3 as isize) as i32
+                            };
+                            find_ns(iterator, oui, subns as u8);
+                            vnslen = get_unaligned_le16(
+                                unsafe {
+                                    (*iterator)._arg.wrapping_offset(4 as isize) as *const ()
+                                },
+                            ) as i32;
+                            unsafe {
+                                (*iterator)._next_ns_data = (*iterator)._arg
+                                    .wrapping_offset(size as isize)
+                                    .wrapping_offset(vnslen as isize);
+                            }
+                            if ::slate_support::opaque_is_null(
+                                unsafe { (*iterator).current_namespace },
+                            ) {
+                                size = size.wrapping_add(vnslen);
+                            }
+                        }
+                    }
+                    // this is what we will return to user, but we need to
+                    // move on first so next call has something fresh to test
+                    unsafe {
+                        (*iterator).this_arg_index = (*iterator)._arg_index;
+                        (*iterator).this_arg = (*iterator)._arg;
+                        (*iterator).this_arg_size = size;
+                    }
+                    // internally move on the size of this arg
+                    unsafe {
+                        (*iterator)._arg = (*iterator)._arg
+                            .wrapping_offset(size as isize);
+                    }
+                    // check for insanity where we are given a bitmap that
+                    // claims to have more arg content than the length of the
+                    // radiotap section.  We will normally end up equalling this
+                    // max_length on the last arg, never exceeding it.
+                    if unsafe {
+                        ((*iterator)._arg as u64)
+                            .wrapping_sub((*iterator)._rtheader as u64)
+                            > ((*iterator)._max_length as u64)
+                    } {
+                        return EINVAL.wrapping_neg();
+                    } else {
+                        // these special ones are valid in each bitmap word
+                        let __t0: i32 = (unsafe { (*iterator)._arg_index }) % 32;
+                        if __t0 == (IEEE80211_RADIOTAP_VENDOR_NAMESPACE as i32) {
+                            unsafe {
+                                (*iterator)._reset_on_ext = 1;
+                                (*iterator).is_radiotap_ns = 0;
+                            }
+                            // If parser didn't register this vendor
+                            // namespace with us, allow it to show it
+                            // as 'raw. Do do that, set argument index
+                            // to vendor namespace.
+                            unsafe {
+                                (*iterator).this_arg_index = IEEE80211_RADIOTAP_VENDOR_NAMESPACE
+                                    as i32;
+                            }
+                            if ::slate_support::opaque_is_null(
+                                unsafe { (*iterator).current_namespace },
+                            ) {
+                                hit = true;
+                            }
+                        } else {
+                            if __t0 == (IEEE80211_RADIOTAP_RADIOTAP_NAMESPACE as i32) {
+                                unsafe {
+                                    (*iterator)._reset_on_ext = 1;
+                                    (*iterator).current_namespace = core::ptr::addr_of!(radiotap_ns.0);
+                                    (*iterator).is_radiotap_ns = 1;
+                                }
+                            } else {
+                                if __t0 == (IEEE80211_RADIOTAP_EXT as i32) {
+                                    unsafe {
+                                        (*iterator)._bitmap_shifter = get_unaligned_le32(
+                                            (*iterator)._next_bitmap as *const (),
+                                        );
+                                    }
+                                    // bit 31 was set, there is more
+                                    // -- move to next u32 bitmap
+                                    unsafe {
+                                        (*iterator)._next_bitmap = (*iterator)._next_bitmap
+                                            .wrapping_offset(1 as isize);
+                                    }
+                                    if (unsafe { (*iterator)._reset_on_ext }) != 0 {
+                                        unsafe {
+                                            (*iterator)._arg_index = 0;
+                                        }
+                                    } else {
+                                        unsafe {
+                                            (*iterator)._arg_index = (*iterator)._arg_index
+                                                .wrapping_add(1);
+                                        }
+                                    }
+                                    unsafe {
+                                        (*iterator)._reset_on_ext = 0;
+                                    }
+                                    break '__join_0;
+                                } else {
+                                    hit = true; // we've got a hit!
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            unsafe {
+                (*iterator)._bitmap_shifter >>= 1i32;
+                (*iterator)._arg_index = (*iterator)._arg_index.wrapping_add(1);
+            }
+        }
+        // if we found a valid arg earlier, return it now
+        if hit {
+            return 0;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ieee80211_radiotap_iterator_next_787: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ieee80211_radiotap_iterator) -> i32>, *mut ()>(Some(ieee80211_radiotap_iterator_next)) };
+static mut __UNIQUE_ID_addressable_ieee80211_radiotap_iterator_next_787: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ieee80211_radiotap_iterator) -> i32>, *mut ()>(
+        Some(ieee80211_radiotap_iterator_next),
+    )
+};

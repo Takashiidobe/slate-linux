@@ -1784,164 +1784,238 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__78 {
-() => {
-unsafe { acpi_ut_trace(351u32, c"acpi_ex_concat_template".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__77 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                351u32,
+                c"acpi_ex_concat_template".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__193 {
-() => {
-unsafe { acpi_ut_trace(61u32, c"acpi_ex_do_concatenate".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__290 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                61u32,
+                c"acpi_ex_do_concatenate".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
+
+const ACPI_IMPLICIT_CONVERT_HEX: i32 = 0x00000002i32;
 
 macro_rules! ACPI_MUL_2 {
-($a:expr) => {
-_ACPI_MUL!($a, 1i32)
-};
+    ($a:expr) => {
+        _ACPI_MUL!($a, 1i32)
+    };
 }
 
 macro_rules! ACPI_PTR_DIFF {
-($a:expr, $b:expr) => {
-((unsafe { ACPI_CAST_PTR!(u8, $a).offset_from(ACPI_CAST_PTR!(u8, $b) as *mut u8) }) as i64) as u64
-};
+    ($a:expr, $b:expr) => {
+        unsafe {
+            (ACPI_CAST_PTR!(u8, $a).offset_from(ACPI_CAST_PTR!(u8, $b) as *mut u8)
+                as i64) as u64
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__6 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(372i32 as $type, c"acpi_ex_concat_template".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_RESOURCE_NAME_END_TAG: i32 = 0x78i32;
+
+macro_rules! ACPI_TRACE_EXIT__114 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    363u32,
+                    c"acpi_ex_concat_template".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__324 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(404i32 as $type, c"acpi_ex_concat_template".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__614 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(363i32 as $type, c"acpi_ex_concat_template".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__664 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    372u32,
+                    c"acpi_ex_concat_template".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__697 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(385i32 as $type, c"acpi_ex_concat_template".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__678 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    282u32,
+                    c"acpi_ex_do_concatenate".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1006 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(282i32 as $type, c"acpi_ex_do_concatenate".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__935 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    385u32,
+                    c"acpi_ex_concat_template".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__988 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    404u32,
+                    c"acpi_ex_concat_template".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+const ACPI_TYPE_STRING: i32 = 0x02i32;
+
+macro_rules! AE_AML_INTERNAL {
+    () => {
+        EXCEP_AML!(0x000fi32)
+    };
 }
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! _ACPI_MUL {
-($value:expr, $power_of2:expr) => {
-((($value) as i32) << $power_of2) as u32
-};
+    ($value:expr, $power_of2:expr) => {
+        ((($value) as i32) << $power_of2) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__130 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__6!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__220 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__697!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__158 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__114!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__388 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__324!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__503 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1006!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__756 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__988!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__647 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__614!(u32, $status);
+macro_rules! return_ACPI_STATUS__836 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__935!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__883 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__678!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1097 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__664!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -1953,14 +2027,34 @@ unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_ut_get_type_name(arg0: u32) -> *const u8;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
     fn acpi_ut_create_buffer_object(arg0: u64) -> *mut acpi_operand_object;
     fn acpi_ut_create_string_object(arg0: u64) -> *mut acpi_operand_object;
-    fn acpi_ut_get_resource_end_tag(arg0: *mut acpi_operand_object, arg1: *mut *mut u8) -> u32;
-    fn acpi_ex_convert_to_integer(arg0: *mut acpi_operand_object, arg1: *mut *mut acpi_operand_object, arg2: u32) -> u32;
-    fn acpi_ex_convert_to_buffer(arg0: *mut acpi_operand_object, arg1: *mut *mut acpi_operand_object) -> u32;
-    fn acpi_ex_convert_to_string(arg0: *mut acpi_operand_object, arg1: *mut *mut acpi_operand_object, arg2: u32) -> u32;
+    fn acpi_ut_get_resource_end_tag(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut *mut u8,
+    ) -> u32;
+    fn acpi_ex_convert_to_integer(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut *mut acpi_operand_object,
+        arg2: u32,
+    ) -> u32;
+    fn acpi_ex_convert_to_buffer(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut *mut acpi_operand_object,
+    ) -> u32;
+    fn acpi_ex_convert_to_string(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut *mut acpi_operand_object,
+        arg2: u32,
+    ) -> u32;
 }
 
 #[repr(C)]
@@ -1969,7 +2063,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1985,7 +2078,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1996,14 +2088,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2012,7 +2102,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2025,14 +2114,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2045,7 +2132,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2064,7 +2150,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2073,7 +2158,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2086,7 +2170,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2097,7 +2180,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2115,7 +2197,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2131,7 +2212,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2142,7 +2222,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2159,7 +2238,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2174,7 +2252,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2186,14 +2263,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2209,7 +2284,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2224,7 +2298,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2237,7 +2310,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2248,7 +2320,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2289,7 +2360,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2311,7 +2381,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2357,7 +2426,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2365,7 +2433,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2382,7 +2449,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2397,7 +2463,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2409,7 +2474,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2427,7 +2491,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2442,7 +2505,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2459,7 +2521,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2470,7 +2531,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2491,7 +2551,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2508,7 +2567,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2530,7 +2588,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2546,7 +2603,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2560,14 +2616,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2582,7 +2636,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2599,7 +2652,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2611,7 +2663,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2645,7 +2696,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2670,7 +2720,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2691,7 +2740,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2714,7 +2762,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2736,7 +2783,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2751,7 +2797,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2772,7 +2817,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2792,7 +2836,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2808,7 +2851,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2821,7 +2863,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2832,7 +2873,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2864,7 +2904,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2923,7 +2962,6 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_end_tag {
@@ -2931,9 +2969,8 @@ struct aml_resource_end_tag {
     checksum: u8,
 }
 
-
 // LARGE descriptors
-static _acpi_module_name: [u8; 9] = [101, 120, 99, 111, 110, 99, 97, 116, 0];
+static _acpi_module_name: [u8; 9] = *b"exconcat\0";
 
 // FUNCTION:    acpi_ex_do_concatenate
 //
@@ -2954,177 +2991,229 @@ static _acpi_module_name: [u8; 9] = [101, 120, 99, 111, 110, 99, 97, 116, 0];
 // describing the object type for the other objects.
 // 02/2016.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_do_concatenate(operand0: *mut acpi_operand_object, operand1: *mut acpi_operand_object, actual_return_desc: *mut *mut acpi_operand_object, walk_state: *mut acpi_walk_state) -> u32 {
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut operand1_type: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(operand1_type) as *mut u32;
-let mut operand0_type: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u32 = core::ptr::addr_of_mut!(operand0_type) as *mut u32;
-let mut buffer: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut u8 = core::ptr::addr_of_mut!(buffer) as *mut *mut u8;
-let mut return_desc: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(return_desc) as *mut *mut acpi_operand_object;
-let mut temp_operand1: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut local_operand1: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut local_operand0: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_4: {
-'__join_30: {
-local_operand0 = operand0;
-local_operand1 = operand1;
-temp_operand1 = core::ptr::null_mut::<acpi_operand_object>();
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE__193!();
-// Operand 0 preprocessing
-let __t4: i32 = (*operand0).common.r#type as i32;
-if __t4 != 1 {
-if __t4 != 2 {
-if __t4 != 3 {
-*__slate_slot_0 = acpi_ex_convert_to_object_type_string(operand0, &mut (*core::ptr::addr_of_mut!(local_operand0))); // For all other types, get the "object type" string
-if ACPI_FAILURE!(*__slate_slot_0) != 0 {
-break '__join_4;
-} else {
-*__slate_slot_2 = 2;
-break '__join_30;
-}
-}
-}
-}
-*__slate_slot_2 = (*operand0).common.r#type as u32;
-}
-'__join_26: {
-// Operand 1 preprocessing
-let __t3: i32 = (*operand1).common.r#type as i32;
-if __t3 != 1 {
-if __t3 != 2 {
-if __t3 != 3 {
-*__slate_slot_0 = acpi_ex_convert_to_object_type_string(operand1, &mut (*core::ptr::addr_of_mut!(local_operand1))); // For all other types, get the "object type" string
-if ACPI_FAILURE!(*__slate_slot_0) != 0 {
-break '__join_4;
-} else {
-*__slate_slot_1 = 2;
-break '__join_26;
-}
-}
-}
-}
-*__slate_slot_1 = (*operand1).common.r#type as u32;
-}
-'__join_19: {
-// Convert the second operand if necessary. The first operand (0)
-// determines the type of the second operand (1) (See the Data Types
-// section of the ACPI specification). Both object types are
-// guaranteed to be either Integer/String/Buffer by the operand
-// resolution mechanism.
-let __t2: u32 = *__slate_slot_2;
-if __t2 == 1 {
-*__slate_slot_0 = acpi_ex_convert_to_integer(local_operand1, core::ptr::addr_of_mut!(temp_operand1), true as u32);
-} else {
-if __t2 == 3 {
-*__slate_slot_0 = acpi_ex_convert_to_buffer(local_operand1, core::ptr::addr_of_mut!(temp_operand1));
-} else {
-if __t2 == 2 {
-let __t1: u32 = *__slate_slot_1;
-if __t1 != 1 {
-if __t1 != 2 {
-if __t1 != 3 {
-*__slate_slot_0 = 0;
-break '__join_19;
-}
-}
-}
-*__slate_slot_0 = acpi_ex_convert_to_string(local_operand1, core::ptr::addr_of_mut!(temp_operand1), 2u32); // Other types have already been converted to string
-} else {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 158i32, c"Invalid object type: 0x%X".as_ptr() as *mut u8, (*operand0).common.r#type as i32);
-*__slate_slot_0 = EXCEP_AML!(15i32);
-}
-}
-}
-}
-if ACPI_FAILURE!(*__slate_slot_0) == 0 {
-// Take care with any newly created operand objects
-if local_operand1 != operand1 && local_operand1 != temp_operand1 {
-acpi_ut_remove_reference(local_operand1);
-}
-local_operand1 = temp_operand1;
-// Both operands are now known to be the same object type
-// (Both are Integer, String, or Buffer), and we can now perform
-// the concatenation.
-//
-// There are three cases to handle, as per the ACPI spec:
-//
-// 1) Two Integers concatenated to produce a new Buffer
-// 2) Two Strings concatenated to produce a new String
-// 3) Two Buffers concatenated to produce a new Buffer
-let __t0: u32 = *__slate_slot_2;
-if __t0 == 1 {
-*__slate_slot_4 = acpi_ut_create_buffer_object(ACPI_MUL_2!(unsafe { acpi_gbl_integer_byte_width }) as u64);
-// Result of two Integers is a Buffer
-//
-// Need enough buffer space for two integers
-if (*__slate_slot_4).is_null() {
-*__slate_slot_0 = EXCEP_ENV!(4i32);
-break '__join_4;
-} else {
-*__slate_slot_3 = (*(*__slate_slot_4)).buffer.pointer as *mut u8;
-// Copy the first integer, LSB first
-memcpy(*__slate_slot_3 as *mut (), core::ptr::addr_of_mut!((*operand0).integer.value) as *const (), acpi_gbl_integer_byte_width as u64);
-// Copy the second integer (LSB first) after the first
-memcpy((*__slate_slot_3).wrapping_offset((acpi_gbl_integer_byte_width as i32) as isize) as *mut (), core::ptr::addr_of_mut!((*local_operand1).integer.value) as *const (), acpi_gbl_integer_byte_width as u64);
-}
-} else {
-if __t0 == 2 {
-*__slate_slot_4 = acpi_ut_create_string_object(((*local_operand0).string.length as u64).wrapping_add((*local_operand1).string.length as u64)); // Result of two Strings is a String
-if (*__slate_slot_4).is_null() {
-*__slate_slot_0 = EXCEP_ENV!(4i32);
-break '__join_4;
-} else {
-*__slate_slot_3 = (*(*__slate_slot_4)).string.pointer;
-// Concatenate the strings
-strcpy(*__slate_slot_3, (*local_operand0).string.pointer as *const u8);
-strcat(*__slate_slot_3, (*local_operand1).string.pointer as *const u8);
-}
-} else {
-if __t0 == 3 {
-*__slate_slot_4 = acpi_ut_create_buffer_object(((*operand0).buffer.length as u64).wrapping_add((*local_operand1).buffer.length as u64)); // Result of two Buffers is a Buffer
-if (*__slate_slot_4).is_null() {
-*__slate_slot_0 = EXCEP_ENV!(4i32);
-break '__join_4;
-} else {
-*__slate_slot_3 = (*(*__slate_slot_4)).buffer.pointer as *mut u8;
-// Concatenate the buffers
-memcpy(*__slate_slot_3 as *mut (), (*operand0).buffer.pointer as *const (), (*operand0).buffer.length as u64);
-memcpy((*__slate_slot_3).wrapping_offset((*operand0).buffer.length as isize) as *mut (), (*local_operand1).buffer.pointer as *const (), (*local_operand1).buffer.length as u64);
-}
-} else {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 265i32, c"Invalid object type: 0x%X".as_ptr() as *mut u8, (*operand0).common.r#type as i32); // Invalid object type, should not happen here
-*__slate_slot_0 = EXCEP_AML!(15i32);
-break '__join_4;
-}
-}
-}
-*actual_return_desc = *__slate_slot_4;
-}
-}
-if local_operand0 != operand0 {
-acpi_ut_remove_reference(local_operand0);
-}
-if local_operand1 != operand1 {
-acpi_ut_remove_reference(local_operand1);
-}
-return_ACPI_STATUS__503!(*__slate_slot_0);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_do_concatenate(
+    operand0: *mut acpi_operand_object,
+    operand1: *mut acpi_operand_object,
+    actual_return_desc: *mut *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) -> u32 {
+    let mut local_operand0: *mut acpi_operand_object = operand0;
+    let mut local_operand1: *mut acpi_operand_object = operand1;
+    let mut temp_operand1: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
+    let mut return_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut buffer: *mut u8 = core::ptr::null_mut();
+    let mut operand0_type: u32 = 0;
+    let mut operand1_type: u32 = 0;
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__290!();
+    // Operand 0 preprocessing
+    '__slate_break_0: {
+        match unsafe { (*operand0).common.r#type as i32 } {
+            0x01..=0x03 => {
+                operand0_type = unsafe { (*operand0).common.r#type as u32 };
+            }
+            _ => {
+                status = acpi_ex_convert_to_object_type_string(
+                    operand0,
+                    &mut local_operand0,
+                ); // For all other types, get the "object type" string
+                if ACPI_FAILURE!(status) != 0 {
+                    break '__slate_break_0;
+                }
+                operand0_type = ACPI_TYPE_STRING as u32;
+            }
+        }
+        // Operand 1 preprocessing
+        match unsafe { (*operand1).common.r#type as i32 } {
+            0x01..=0x03 => {
+                operand1_type = unsafe { (*operand1).common.r#type as u32 };
+            }
+            _ => {
+                status = acpi_ex_convert_to_object_type_string(
+                    operand1,
+                    &mut local_operand1,
+                ); // For all other types, get the "object type" string
+                if ACPI_FAILURE!(status) != 0 {
+                    break '__slate_break_0;
+                }
+                operand1_type = ACPI_TYPE_STRING as u32;
+            }
+        }
+        // Convert the second operand if necessary. The first operand (0)
+        // determines the type of the second operand (1) (See the Data Types
+        // section of the ACPI specification). Both object types are
+        // guaranteed to be either Integer/String/Buffer by the operand
+        // resolution mechanism.
+        match operand0_type {
+            0x01 => {
+                status = unsafe {
+                    acpi_ex_convert_to_integer(
+                        local_operand1,
+                        core::ptr::addr_of_mut!(temp_operand1),
+                        true as u32,
+                    )
+                };
+            }
+            0x03 => {
+                status = unsafe {
+                    acpi_ex_convert_to_buffer(
+                        local_operand1,
+                        core::ptr::addr_of_mut!(temp_operand1),
+                    )
+                };
+            }
+            0x02 => {
+                match operand1_type {
+                    0x01..=0x03 => {
+                        status = unsafe {
+                            acpi_ex_convert_to_string(
+                                local_operand1,
+                                core::ptr::addr_of_mut!(temp_operand1),
+                                ACPI_IMPLICIT_CONVERT_HEX as u32,
+                            )
+                        }; // Other types have already been converted to string
+                    }
+                    _ => {
+                        status = AE_OK;
+                    }
+                }
+            }
+            _ => {
+                unsafe {
+                    ACPI_ERROR!(
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        158i32,
+                        c"Invalid object type: 0x%X".as_ptr() as *mut u8,
+                        (*operand0).common.r#type as i32
+                    );
+                }
+                status = AE_AML_INTERNAL!();
+            }
+        }
+        if ACPI_FAILURE!(status) == 0 {
+            // Take care with any newly created operand objects
+            if local_operand1 != operand1 && local_operand1 != temp_operand1 {
+                unsafe { acpi_ut_remove_reference(local_operand1) };
+            }
+            local_operand1 = temp_operand1;
+            // Both operands are now known to be the same object type
+            // (Both are Integer, String, or Buffer), and we can now perform
+            // the concatenation.
+            //
+            // There are three cases to handle, as per the ACPI spec:
+            //
+            // 1) Two Integers concatenated to produce a new Buffer
+            // 2) Two Strings concatenated to produce a new String
+            // 3) Two Buffers concatenated to produce a new Buffer
+            match operand0_type {
+                0x01 => {
+                    return_desc = unsafe {
+                        acpi_ut_create_buffer_object(
+                            ACPI_MUL_2!(acpi_gbl_integer_byte_width) as u64,
+                        )
+                    };
+                    // Result of two Integers is a Buffer
+                    //
+                    // Need enough buffer space for two integers
+                    if ::slate_support::opaque_is_null(return_desc) {
+                        status = AE_NO_MEMORY!();
+                        break '__slate_break_0;
+                    }
+                    buffer = unsafe { (*return_desc).buffer.pointer as *mut u8 };
+                    // Copy the first integer, LSB first
+                    unsafe {
+                        memcpy(
+                            buffer as *mut (),
+                            core::ptr::addr_of_mut!((*operand0).integer.value)
+                                as *const (),
+                            acpi_gbl_integer_byte_width as u64,
+                        )
+                    };
+                    // Copy the second integer (LSB first) after the first
+                    unsafe {
+                        memcpy(
+                            buffer.wrapping_offset(acpi_gbl_integer_byte_width as isize)
+                                as *mut (),
+                            core::ptr::addr_of_mut!((*local_operand1).integer.value)
+                                as *const (),
+                            acpi_gbl_integer_byte_width as u64,
+                        )
+                    };
+                }
+                0x02 => {
+                    return_desc = unsafe {
+                        acpi_ut_create_string_object(
+                            ((*local_operand0).string.length as u64)
+                                .wrapping_add((*local_operand1).string.length as u64),
+                        )
+                    }; // Result of two Strings is a String
+                    if ::slate_support::opaque_is_null(return_desc) {
+                        status = AE_NO_MEMORY!();
+                        break '__slate_break_0;
+                    }
+                    buffer = unsafe { (*return_desc).string.pointer };
+                    // Concatenate the strings
+                    unsafe {
+                        strcpy(buffer, (*local_operand0).string.pointer as *const u8)
+                    };
+                    unsafe {
+                        strcat(buffer, (*local_operand1).string.pointer as *const u8)
+                    };
+                }
+                0x03 => {
+                    return_desc = unsafe {
+                        acpi_ut_create_buffer_object(
+                            ((*operand0).buffer.length as u64)
+                                .wrapping_add((*local_operand1).buffer.length as u64),
+                        )
+                    }; // Result of two Buffers is a Buffer
+                    if ::slate_support::opaque_is_null(return_desc) {
+                        status = AE_NO_MEMORY!();
+                        break '__slate_break_0;
+                    }
+                    buffer = unsafe { (*return_desc).buffer.pointer as *mut u8 };
+                    // Concatenate the buffers
+                    unsafe {
+                        memcpy(
+                            buffer as *mut (),
+                            (*operand0).buffer.pointer as *const (),
+                            (*operand0).buffer.length as u64,
+                        )
+                    };
+                    unsafe {
+                        memcpy(
+                            buffer.wrapping_offset((*operand0).buffer.length as isize)
+                                as *mut (),
+                            (*local_operand1).buffer.pointer as *const (),
+                            (*local_operand1).buffer.length as u64,
+                        )
+                    };
+                }
+                _ => {
+                    unsafe {
+                        ACPI_ERROR!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            265i32,
+                            c"Invalid object type: 0x%X".as_ptr() as *mut u8,
+                            (*operand0).common.r#type as i32
+                        );
+                    } // Invalid object type, should not happen here
+                    status = AE_AML_INTERNAL!();
+                    break '__slate_break_0;
+                }
+            }
+            unsafe {
+                *actual_return_desc = return_desc;
+            }
+        }
+    }
+    if local_operand0 != operand0 {
+        unsafe { acpi_ut_remove_reference(local_operand0) };
+    }
+    if local_operand1 != operand1 {
+        unsafe { acpi_ut_remove_reference(local_operand1) };
+    }
+    return_ACPI_STATUS__883!(status);
 }
 
 // FUNCTION:    acpi_ex_convert_to_object_type_string
@@ -3138,19 +3227,24 @@ unsafe { core::mem::zeroed() }
 //              contains the namestring for the object. Used for the
 //              concatenate operator.
 /// Local Prototypes
-fn acpi_ex_convert_to_object_type_string(obj_desc: *mut acpi_operand_object, result_desc: &mut *mut acpi_operand_object) -> u32 {
-let type_string: *const u8 = unsafe { acpi_ut_get_type_name((*obj_desc).common.r#type as u32) };
-let return_desc: *mut acpi_operand_object = unsafe { acpi_ut_create_string_object(strlen(type_string).wrapping_add(9)) }; // 9 For "[ Object]"
-if return_desc.is_null() {
-return EXCEP_ENV!(4i32);
-}
-unsafe { strcpy((*return_desc).string.pointer, c"[".as_ptr() as *const u8) };
-unsafe { strcat((*return_desc).string.pointer, type_string) };
-unsafe { strcat((*return_desc).string.pointer, c" Object]".as_ptr() as *const u8) };
-unsafe {
-*(result_desc as *mut *mut acpi_operand_object) = return_desc;
-}
-0
+fn acpi_ex_convert_to_object_type_string(
+    obj_desc: *mut acpi_operand_object,
+    result_desc: &mut *mut acpi_operand_object,
+) -> u32 {
+    let mut return_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut type_string: *const u8 = core::ptr::null();
+    type_string = unsafe { acpi_ut_get_type_name((*obj_desc).common.r#type as u32) };
+    return_desc = unsafe {
+        acpi_ut_create_string_object((strlen(type_string) as u64).wrapping_add(9))
+    }; // 9 For "[ Object]"
+    if ::slate_support::opaque_is_null(return_desc) {
+        return AE_NO_MEMORY!();
+    }
+    unsafe { strcpy((*return_desc).string.pointer, c"[".as_ptr() as *const u8) };
+    unsafe { strcat((*return_desc).string.pointer, type_string) };
+    unsafe { strcat((*return_desc).string.pointer, c" Object]".as_ptr() as *const u8) };
+    *result_desc = return_desc;
+    AE_OK
 }
 
 // FUNCTION:    acpi_ex_concat_template
@@ -3164,51 +3258,70 @@ unsafe {
 //
 // DESCRIPTION: Concatenate two resource templates
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_concat_template(operand0: *mut acpi_operand_object, operand1: *mut acpi_operand_object, actual_return_desc: *mut *mut acpi_operand_object, walk_state: *mut acpi_walk_state) -> u32 {
-let mut status: u32 = 0;
-let mut end_tag: *mut u8 = unsafe { core::mem::zeroed() };
-let mut length0: u64 = 0;
-let mut length1: u64 = 0;
-let mut new_length: u64 = 0;
-ACPI_FUNCTION_TRACE__78!();
-// Find the end_tag descriptor in each resource template.
-// Note1: returned pointers point TO the end_tag, not past it.
-// Note2: zero-length buffers are allowed; treated like one end_tag
-// Get the length of the first resource template
-status = unsafe { acpi_ut_get_resource_end_tag(operand0, core::ptr::addr_of_mut!(end_tag)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__647!(status);
-}
-length0 = ACPI_PTR_DIFF!(end_tag, unsafe { (*operand0).buffer.pointer });
-// Get the length of the second resource template
-status = unsafe { acpi_ut_get_resource_end_tag(operand1, core::ptr::addr_of_mut!(end_tag)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__130!(status);
-}
-length1 = ACPI_PTR_DIFF!(end_tag, unsafe { (*operand1).buffer.pointer });
-// Combine both lengths, minimum size will be 2 for end_tag
-new_length = length0.wrapping_add(length1).wrapping_add(core::mem::size_of::<aml_resource_end_tag>() as u64);
-// Create a new buffer object for the result (with one end_tag)
-let return_desc: *mut acpi_operand_object = unsafe { acpi_ut_create_buffer_object(new_length) };
-if return_desc.is_null() {
-return_ACPI_STATUS__220!(EXCEP_ENV!(4i32));
-}
-// Copy the templates to the new buffer, 0 first, then 1 follows. One
-// end_tag descriptor is copied from Operand1.
-let new_buf: *mut u8 = unsafe { (*return_desc).buffer.pointer };
-unsafe { memcpy(new_buf as *mut (), (*operand0).buffer.pointer as *const (), length0) };
-unsafe { memcpy(new_buf.wrapping_offset(length0 as isize) as *mut (), (*operand1).buffer.pointer as *const (), length1) };
-// Insert end_tag and set the checksum to zero, means "ignore checksum"
-unsafe {
-*new_buf.wrapping_offset(new_length.wrapping_sub(1) as isize) = 0;
-}
-unsafe {
-*new_buf.wrapping_offset(new_length.wrapping_sub(2) as isize) = 121u8;
-}
-// Return the completed resource template
-unsafe {
-*actual_return_desc = return_desc;
-}
-return_ACPI_STATUS__388!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_concat_template(
+    operand0: *mut acpi_operand_object,
+    operand1: *mut acpi_operand_object,
+    actual_return_desc: *mut *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut return_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut new_buf: *mut u8 = core::ptr::null_mut();
+    let mut end_tag: *mut u8 = core::ptr::null_mut();
+    let mut length0: u64 = 0;
+    let mut length1: u64 = 0;
+    let mut new_length: u64 = 0;
+    ACPI_FUNCTION_TRACE__77!();
+    // Find the end_tag descriptor in each resource template.
+    // Note1: returned pointers point TO the end_tag, not past it.
+    // Note2: zero-length buffers are allowed; treated like one end_tag
+    // Get the length of the first resource template
+    status = unsafe {
+        acpi_ut_get_resource_end_tag(operand0, core::ptr::addr_of_mut!(end_tag))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__158!(status);
+    }
+    length0 = unsafe { ACPI_PTR_DIFF!(end_tag, (*operand0).buffer.pointer) };
+    // Get the length of the second resource template
+    status = unsafe {
+        acpi_ut_get_resource_end_tag(operand1, core::ptr::addr_of_mut!(end_tag))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__1097!(status);
+    }
+    length1 = unsafe { ACPI_PTR_DIFF!(end_tag, (*operand1).buffer.pointer) };
+    // Combine both lengths, minimum size will be 2 for end_tag
+    new_length = length0
+        .wrapping_add(length1)
+        .wrapping_add(core::mem::size_of::<aml_resource_end_tag>() as u64);
+    // Create a new buffer object for the result (with one end_tag)
+    return_desc = unsafe { acpi_ut_create_buffer_object(new_length) };
+    if ::slate_support::opaque_is_null(return_desc) {
+        return_ACPI_STATUS__836!(AE_NO_MEMORY!());
+    }
+    // Copy the templates to the new buffer, 0 first, then 1 follows. One
+    // end_tag descriptor is copied from Operand1.
+    new_buf = unsafe { (*return_desc).buffer.pointer };
+    unsafe {
+        memcpy(new_buf as *mut (), (*operand0).buffer.pointer as *const (), length0)
+    };
+    unsafe {
+        memcpy(
+            new_buf.wrapping_offset(length0 as isize) as *mut (),
+            (*operand1).buffer.pointer as *const (),
+            length1,
+        )
+    };
+    // Insert end_tag and set the checksum to zero, means "ignore checksum"
+    unsafe {
+        *new_buf.wrapping_offset(new_length.wrapping_sub(1) as isize) = 0;
+        *new_buf.wrapping_offset(new_length.wrapping_sub(2) as isize) = (ACPI_RESOURCE_NAME_END_TAG
+            | 1) as u8;
+    }
+    // Return the completed resource template
+    unsafe {
+        *actual_return_desc = return_desc;
+    }
+    return_ACPI_STATUS__756!(AE_OK);
 }

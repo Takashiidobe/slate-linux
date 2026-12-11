@@ -1875,116 +1875,1857 @@ struct acpi_rsdump_info {
     pointer: *mut *const u8,
 }
 
+const ACPI_RSD_TITLE: u32 = 0;
+
+const ACPI_RSD_1BITFLAG: u32 = 1;
+
+const ACPI_RSD_2BITFLAG: u32 = 2;
+
+const ACPI_RSD_3BITFLAG: u32 = 3;
+
+const ACPI_RSD_6BITFLAG: u32 = 4;
+
+const ACPI_RSD_ADDRESS: u32 = 5;
+
+const ACPI_RSD_DWORDLIST: u32 = 6;
+
+const ACPI_RSD_LITERAL: u32 = 7;
+
+const ACPI_RSD_LONGLIST: u32 = 8;
+
+const ACPI_RSD_SHORTLIST: u32 = 9;
+
+const ACPI_RSD_SHORTLISTX: u32 = 10;
+
+const ACPI_RSD_SOURCE: u32 = 11;
+
+const ACPI_RSD_STRING: u32 = 12;
+
+const ACPI_RSD_UINT8: u32 = 13;
+
+const ACPI_RSD_UINT16: u32 = 14;
+
+const ACPI_RSD_UINT32: u32 = 15;
+
+const ACPI_RSD_UINT64: u32 = 16;
+
+const ACPI_RSD_WORDLIST: u32 = 17;
+
+const ACPI_RSD_LABEL: u32 = 18;
+
+const ACPI_RSD_SOURCE_LABEL: u32 = 19;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_irq: __SlateAlign16<[acpi_rsdump_info; 7]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 7]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"IRQ\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"Descriptor Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 1u8, name: (b"Triggering\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_he_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"Polarity\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ll_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 3u8, name: (b"Sharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 5u8, name: (b"Interrupt Count\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 9u8, offset: 6u8, name: (b"Interrupt List\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_irq: __SlateAlign16<[acpi_rsdump_info; 7]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 7]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"IRQ".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"Descriptor Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"Triggering".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_he_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Polarity".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ll_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 3u64 as u8,
+            name: c"Sharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 5u64 as u8,
+            name: c"Interrupt Count".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLIST as u8,
+            offset: 6u64 as u8,
+            name: c"Interrupt List".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_prt: __SlateAlign16<[acpi_rsdump_info; 5]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 5]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 8u8, name: (b"Address\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 4u8, name: (b"Pin\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 12u8, offset: 20u8, name: (b"Source\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 16u8, name: (b"Source Index\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_prt: __SlateAlign16<[acpi_rsdump_info; 5]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 8u64 as u8,
+            name: c"Address".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 4u64 as u8,
+            name: c"Pin".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_STRING as u8,
+            offset: 20u64 as u8,
+            name: c"Source".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 16u64 as u8,
+            name: c"Source Index".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_dma: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"DMA\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 2u8, offset: 0u8, name: (b"Speed\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_typ_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 1u8, name: (b"Mastering\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_bm_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 2u8, name: (b"Transfer Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_siz_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 3u8, name: (b"Channel Count\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 9u8, offset: 4u8, name: (b"Channel List\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_dma: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"DMA".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 0u64 as u8,
+            name: c"Speed".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_typ_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"Mastering".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_bm_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Transfer Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_siz_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 3u64 as u8,
+            name: c"Channel Count".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLIST as u8,
+            offset: 4u64 as u8,
+            name: c"Channel List".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_start_dpf: __SlateAlign16<[acpi_rsdump_info; 4]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 4]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Start-Dependent-Functions\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"Descriptor Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 2u8, offset: 1u8, name: (b"Compatibility Priority\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_config_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 2u8, name: (b"Performance/Robustness\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_config_decode) as *mut *const u8 } }]);
+static mut acpi_rs_dump_start_dpf: __SlateAlign16<[acpi_rsdump_info; 4]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Start-Dependent-Functions".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"Descriptor Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"Compatibility Priority".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_config_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Performance/Robustness".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_config_decode) as *mut *const u8,
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_end_dpf: __SlateAlign16<[acpi_rsdump_info; 1]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 1]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"End-Dependent-Functions\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_end_dpf: __SlateAlign16<[acpi_rsdump_info; 1]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 1]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"End-Dependent-Functions".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_io: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"I/O\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 0u8, name: (b"Address Decoding\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_io_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 14u8, offset: 3u8, name: (b"Address Minimum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 5u8, name: (b"Address Maximum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 1u8, name: (b"Alignment\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 2u8, name: (b"Address Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_io: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"I/O".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 0u64 as u8,
+            name: c"Address Decoding".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_io_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 3u64 as u8,
+            name: c"Address Minimum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 5u64 as u8,
+            name: c"Address Maximum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 1u64 as u8,
+            name: c"Alignment".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 2u64 as u8,
+            name: c"Address Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_io_flags: __SlateAlign16<[acpi_rsdump_info; 4]> = __SlateAlign16([acpi_rsdump_info { opcode: 7u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 4]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Resource Type\0".as_ptr() as *mut u8) as *const u8, pointer: ((b"I/O Range\0".as_ptr() as *mut u8) as *mut ()) as *mut *const u8 }, acpi_rsdump_info { opcode: 2u8, offset: 5u8, name: (b"Range Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_rng_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 6u8, name: (b"Translation\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ttp_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 7u8, name: (b"Translation Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_trs_decode) as *mut *const u8 } }]);
+static mut acpi_rs_dump_io_flags: __SlateAlign16<[acpi_rsdump_info; 4]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_LITERAL as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Resource Type".as_ptr() as *const u8,
+            pointer: (b"I/O Range\0".as_ptr() as *mut ()) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 5u64 as u8,
+            name: c"Range Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_rng_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 6u64 as u8,
+            name: c"Translation".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ttp_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 7u64 as u8,
+            name: c"Translation Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_trs_decode) as *mut *const u8,
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_fixed_io: __SlateAlign16<[acpi_rsdump_info; 3]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 3]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Fixed I/O\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 0u8, name: (b"Address\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 2u8, name: (b"Address Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_fixed_io: __SlateAlign16<[acpi_rsdump_info; 3]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 3]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Fixed I/O".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 0u64 as u8,
+            name: c"Address".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 2u64 as u8,
+            name: c"Address Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_vendor: __SlateAlign16<[acpi_rsdump_info; 3]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 3]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Vendor Specific\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 0u8, name: (b"Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 8u8, offset: 2u8, name: (b"Vendor Data\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_vendor: __SlateAlign16<[acpi_rsdump_info; 3]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 3]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Vendor Specific".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 0u64 as u8,
+            name: c"Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_LONGLIST as u8,
+            offset: 2u64 as u8,
+            name: c"Vendor Data".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_end_tag: __SlateAlign16<[acpi_rsdump_info; 1]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 1]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"EndTag\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_end_tag: __SlateAlign16<[acpi_rsdump_info; 1]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 1]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"EndTag".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_memory24: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"24-Bit Memory Range\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 0u8, name: (b"Write Protect\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_rw_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 14u8, offset: 1u8, name: (b"Address Minimum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 3u8, name: (b"Address Maximum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 5u8, name: (b"Alignment\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 7u8, name: (b"Address Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_memory24: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"24-Bit Memory Range".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 0u64 as u8,
+            name: c"Write Protect".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_rw_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 1u64 as u8,
+            name: c"Address Minimum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 3u64 as u8,
+            name: c"Address Maximum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 5u64 as u8,
+            name: c"Alignment".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 7u64 as u8,
+            name: c"Address Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_memory32: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"32-Bit Memory Range\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 0u8, name: (b"Write Protect\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_rw_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 15u8, offset: 1u8, name: (b"Address Minimum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 5u8, name: (b"Address Maximum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 9u8, name: (b"Alignment\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 13u8, name: (b"Address Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_memory32: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"32-Bit Memory Range".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 0u64 as u8,
+            name: c"Write Protect".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_rw_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 1u64 as u8,
+            name: c"Address Minimum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 5u64 as u8,
+            name: c"Address Maximum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 9u64 as u8,
+            name: c"Alignment".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 13u64 as u8,
+            name: c"Address Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_memory_flags: __SlateAlign16<[acpi_rsdump_info; 5]> = __SlateAlign16([acpi_rsdump_info { opcode: 7u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 5]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Resource Type\0".as_ptr() as *mut u8) as *const u8, pointer: ((b"Memory Range\0".as_ptr() as *mut u8) as *mut ()) as *mut *const u8 }, acpi_rsdump_info { opcode: 1u8, offset: 5u8, name: (b"Write Protect\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_rw_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 6u8, name: (b"Caching\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_mem_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 7u8, name: (b"Range Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_mtp_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 8u8, name: (b"Translation\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ttp_decode) as *mut *const u8 } }]);
+static mut acpi_rs_dump_memory_flags: __SlateAlign16<[acpi_rsdump_info; 5]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_LITERAL as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Resource Type".as_ptr() as *const u8,
+            pointer: (b"Memory Range\0".as_ptr() as *mut ()) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 5u64 as u8,
+            name: c"Write Protect".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_rw_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 6u64 as u8,
+            name: c"Caching".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_mem_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 7u64 as u8,
+            name: c"Range Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_mtp_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 8u64 as u8,
+            name: c"Translation".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ttp_decode) as *mut *const u8,
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_fixed_memory32: __SlateAlign16<[acpi_rsdump_info; 4]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 4]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"32-Bit Fixed Memory Range\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 0u8, name: (b"Write Protect\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_rw_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 15u8, offset: 1u8, name: (b"Address\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 5u8, name: (b"Address Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_fixed_memory32: __SlateAlign16<[acpi_rsdump_info; 4]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"32-Bit Fixed Memory Range".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 0u64 as u8,
+            name: c"Write Protect".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_rw_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 1u64 as u8,
+            name: c"Address".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 5u64 as u8,
+            name: c"Address Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_address16: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"16-Bit WORD Address Space\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 5u8, offset: 0u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 9u8, name: (b"Granularity\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 11u8, name: (b"Address Minimum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 13u8, name: (b"Address Maximum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 15u8, name: (b"Translation Offset\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 17u8, name: (b"Address Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 19u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_address16: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"16-Bit WORD Address Space".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_ADDRESS as u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 9u64 as u8,
+            name: c"Granularity".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 11u64 as u8,
+            name: c"Address Minimum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 13u64 as u8,
+            name: c"Address Maximum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 15u64 as u8,
+            name: c"Translation Offset".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 17u64 as u8,
+            name: c"Address Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 19u64 as u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_address32: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"32-Bit DWORD Address Space\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 5u8, offset: 0u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 9u8, name: (b"Granularity\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 13u8, name: (b"Address Minimum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 17u8, name: (b"Address Maximum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 21u8, name: (b"Translation Offset\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 25u8, name: (b"Address Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 29u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_address32: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"32-Bit DWORD Address Space".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_ADDRESS as u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 9u64 as u8,
+            name: c"Granularity".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 13u64 as u8,
+            name: c"Address Minimum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 17u64 as u8,
+            name: c"Address Maximum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 21u64 as u8,
+            name: c"Translation Offset".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 25u64 as u8,
+            name: c"Address Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 29u64 as u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_address64: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"64-Bit QWORD Address Space\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 5u8, offset: 0u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 9u8, name: (b"Granularity\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 17u8, name: (b"Address Minimum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 25u8, name: (b"Address Maximum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 33u8, name: (b"Translation Offset\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 41u8, name: (b"Address Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 49u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_address64: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"64-Bit QWORD Address Space".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_ADDRESS as u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 9u64 as u8,
+            name: c"Granularity".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 17u64 as u8,
+            name: c"Address Minimum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 25u64 as u8,
+            name: c"Address Maximum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 33u64 as u8,
+            name: c"Translation Offset".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 41u64 as u8,
+            name: c"Address Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 49u64 as u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_ext_address64: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"64-Bit Extended Address Space\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 5u8, offset: 0u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 10u8, name: (b"Granularity\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 18u8, name: (b"Address Minimum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 26u8, name: (b"Address Maximum\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 34u8, name: (b"Translation Offset\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 42u8, name: (b"Address Length\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 50u8, name: (b"Type-Specific Attribute\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_ext_address64: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"64-Bit Extended Address Space".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_ADDRESS as u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 10u64 as u8,
+            name: c"Granularity".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 18u64 as u8,
+            name: c"Address Minimum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 26u64 as u8,
+            name: c"Address Maximum".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 34u64 as u8,
+            name: c"Translation Offset".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 42u64 as u8,
+            name: c"Address Length".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 50u64 as u8,
+            name: c"Type-Specific Attribute".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_ext_irq: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Extended IRQ\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 0u8, name: (b"Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 1u8, name: (b"Triggering\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_he_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"Polarity\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ll_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 3u8, name: (b"Sharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 11u8, offset: 6u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 5u8, name: (b"Interrupt Count\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 6u8, offset: 17u8, name: (b"Interrupt List\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_ext_irq: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Extended IRQ".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 0u64 as u8,
+            name: c"Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"Triggering".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_he_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Polarity".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ll_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 3u64 as u8,
+            name: c"Sharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 6u64 as u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 5u64 as u8,
+            name: c"Interrupt Count".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_DWORDLIST as u8,
+            offset: 17u64 as u8,
+            name: c"Interrupt List".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_generic_reg: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Generic Register\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"Space ID\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 1u8, name: (b"Bit Width\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 2u8, name: (b"Bit Offset\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 3u8, name: (b"Access Size\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 16u8, offset: 4u8, name: (b"Address\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_generic_reg: __SlateAlign16<[acpi_rsdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Generic Register".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"Space ID".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 1u64 as u8,
+            name: c"Bit Width".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 2u64 as u8,
+            name: c"Bit Offset".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 3u64 as u8,
+            name: c"Access Size".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT64 as u8,
+            offset: 4u64 as u8,
+            name: c"Address".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_gpio: __SlateAlign16<[acpi_rsdump_info; 16]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 16]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"GPIO\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 1u8, name: (b"ConnectionType\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ct_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 3u8, name: (b"PinConfig\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ppc_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 4u8, name: (b"Sharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 6u8, name: (b"IoRestriction\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ior_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 7u8, name: (b"Triggering\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_he_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 8u8, name: (b"Polarity\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ll_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 14u8, offset: 9u8, name: (b"DriveStrength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 11u8, name: (b"DebounceTimeout\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 17u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 13u8, name: (b"PinTableLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 17u8, offset: 28u8, name: (b"PinTable\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 15u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 36u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_gpio: __SlateAlign16<[acpi_rsdump_info; 16]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 16]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"GPIO".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 1u64 as u8,
+            name: c"ConnectionType".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ct_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 3u64 as u8,
+            name: c"PinConfig".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ppc_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 4u64 as u8,
+            name: c"Sharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 6u64 as u8,
+            name: c"IoRestriction".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ior_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 7u64 as u8,
+            name: c"Triggering".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_he_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 8u64 as u8,
+            name: c"Polarity".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ll_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 9u64 as u8,
+            name: c"DriveStrength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 11u64 as u8,
+            name: c"DebounceTimeout".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 17u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 13u64 as u8,
+            name: c"PinTableLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_WORDLIST as u8,
+            offset: 28u64 as u8,
+            name: c"PinTable".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 15u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 36u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_pin_function: __SlateAlign16<[acpi_rsdump_info; 10]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 10]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"PinFunction\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 1u8, name: (b"PinConfig\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ppc_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"Sharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 14u8, offset: 3u8, name: (b"FunctionNumber\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 9u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 5u8, name: (b"PinTableLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 17u8, offset: 20u8, name: (b"PinTable\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 7u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 28u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_pin_function: __SlateAlign16<[acpi_rsdump_info; 10]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 10]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"PinFunction".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 1u64 as u8,
+            name: c"PinConfig".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ppc_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Sharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 3u64 as u8,
+            name: c"FunctionNumber".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 9u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 5u64 as u8,
+            name: c"PinTableLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_WORDLIST as u8,
+            offset: 20u64 as u8,
+            name: c"PinTable".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 7u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 28u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_fixed_dma: __SlateAlign16<[acpi_rsdump_info; 4]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 4]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"FixedDma\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 0u8, name: (b"RequestLines\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 2u8, name: (b"Channels\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 4u8, name: (b"TransferWidth\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_dts_decode) as *mut *const u8 } }]);
+static mut acpi_rs_dump_fixed_dma: __SlateAlign16<[acpi_rsdump_info; 4]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"FixedDma".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 0u64 as u8,
+            name: c"RequestLines".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 2u64 as u8,
+            name: c"Channels".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 4u64 as u8,
+            name: c"TransferWidth".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_dts_decode) as *mut *const u8,
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_common_serial_bus: __SlateAlign16<[acpi_rsdump_info; 11]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 11]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Common Serial Bus\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 1u8, name: (b"Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 3u8, name: (b"SlaveMode\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 4u8, name: (b"ConnectionSharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 5u8, name: (b"TypeRevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 6u8, name: (b"TypeDataLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 10u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 8u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 21u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_common_serial_bus: __SlateAlign16<[acpi_rsdump_info; 11]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 11]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Common Serial Bus".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 1u64 as u8,
+            name: c"Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 3u64 as u8,
+            name: c"SlaveMode".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 4u64 as u8,
+            name: c"ConnectionSharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 5u64 as u8,
+            name: c"TypeRevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 6u64 as u8,
+            name: c"TypeDataLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 10u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 8u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 21u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_csi2_serial_bus: __SlateAlign16<[acpi_rsdump_info; 11]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 11]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Camera Serial Bus\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 1u8, name: (b"Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 3u8, name: (b"SlaveMode\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 30u8, name: (b"PhyType\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_phy_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 4u8, offset: 29u8, name: (b"LocalPortInstance\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 5u8, name: (b"TypeRevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 8u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 21u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 10u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_csi2_serial_bus: __SlateAlign16<[acpi_rsdump_info; 11]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 11]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Camera Serial Bus".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 1u64 as u8,
+            name: c"Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 3u64 as u8,
+            name: c"SlaveMode".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 30u64 as u8,
+            name: c"PhyType".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_phy_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_6BITFLAG as u8,
+            offset: 29u64 as u8,
+            name: c"LocalPortInstance".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 5u64 as u8,
+            name: c"TypeRevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 8u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 21u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 10u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_i2c_serial_bus: __SlateAlign16<[acpi_rsdump_info; 14]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 14]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"I2C Serial Bus\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 1u8, name: (b"Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 3u8, name: (b"SlaveMode\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 4u8, name: (b"ConnectionSharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 5u8, name: (b"TypeRevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 6u8, name: (b"TypeDataLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 10u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 8u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 21u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 29u8, name: (b"AccessMode\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_am_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 15u8, offset: 32u8, name: (b"ConnectionSpeed\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 30u8, name: (b"SlaveAddress\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_i2c_serial_bus: __SlateAlign16<[acpi_rsdump_info; 14]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 14]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"I2C Serial Bus".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 1u64 as u8,
+            name: c"Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 3u64 as u8,
+            name: c"SlaveMode".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 4u64 as u8,
+            name: c"ConnectionSharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 5u64 as u8,
+            name: c"TypeRevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 6u64 as u8,
+            name: c"TypeDataLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 10u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 8u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 21u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 29u64 as u8,
+            name: c"AccessMode".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_am_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 32u64 as u8,
+            name: c"ConnectionSpeed".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 30u64 as u8,
+            name: c"SlaveAddress".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_spi_serial_bus: __SlateAlign16<[acpi_rsdump_info; 18]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 18]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Spi Serial Bus\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 1u8, name: (b"Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 3u8, name: (b"SlaveMode\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 4u8, name: (b"ConnectionSharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 5u8, name: (b"TypeRevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 6u8, name: (b"TypeDataLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 10u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 8u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 21u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 29u8, name: (b"WireMode\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_wm_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 30u8, name: (b"DevicePolarity\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_dp_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 31u8, name: (b"DataBitLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 32u8, name: (b"ClockPhase\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_cph_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 33u8, name: (b"ClockPolarity\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_cpo_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 14u8, offset: 34u8, name: (b"DeviceSelection\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 36u8, name: (b"ConnectionSpeed\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_spi_serial_bus: __SlateAlign16<[acpi_rsdump_info; 18]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 18]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Spi Serial Bus".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 1u64 as u8,
+            name: c"Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 3u64 as u8,
+            name: c"SlaveMode".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 4u64 as u8,
+            name: c"ConnectionSharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 5u64 as u8,
+            name: c"TypeRevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 6u64 as u8,
+            name: c"TypeDataLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 10u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 8u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 21u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 29u64 as u8,
+            name: c"WireMode".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_wm_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 30u64 as u8,
+            name: c"DevicePolarity".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_dp_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 31u64 as u8,
+            name: c"DataBitLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 32u64 as u8,
+            name: c"ClockPhase".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_cph_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 33u64 as u8,
+            name: c"ClockPolarity".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_cpo_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 34u64 as u8,
+            name: c"DeviceSelection".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 36u64 as u8,
+            name: c"ConnectionSpeed".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_uart_serial_bus: __SlateAlign16<[acpi_rsdump_info; 20]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 20]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"Uart Serial Bus\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 1u8, name: (b"Type\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 3u8, name: (b"SlaveMode\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 4u8, name: (b"ConnectionSharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 5u8, name: (b"TypeRevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 6u8, name: (b"TypeDataLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 10u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 8u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 21u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 2u8, offset: 32u8, name: (b"FlowControl\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_fc_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 2u8, offset: 31u8, name: (b"StopBits\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_sb_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 3u8, offset: 30u8, name: (b"DataBits\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_bpb_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 29u8, name: (b"Endian\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_ed_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 33u8, name: (b"Parity\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_pt_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 34u8, name: (b"LinesEnabled\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 35u8, name: (b"RxFifoSize\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 37u8, name: (b"TxFifoSize\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 39u8, name: (b"ConnectionSpeed\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_uart_serial_bus: __SlateAlign16<[acpi_rsdump_info; 20]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 20]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"Uart Serial Bus".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 1u64 as u8,
+            name: c"Type".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sbt_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 3u64 as u8,
+            name: c"SlaveMode".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sm_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 4u64 as u8,
+            name: c"ConnectionSharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 5u64 as u8,
+            name: c"TypeRevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 6u64 as u8,
+            name: c"TypeDataLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 10u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 8u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 21u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 32u64 as u8,
+            name: c"FlowControl".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_fc_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_2BITFLAG as u8,
+            offset: 31u64 as u8,
+            name: c"StopBits".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_sb_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_3BITFLAG as u8,
+            offset: 30u64 as u8,
+            name: c"DataBits".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_bpb_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 29u64 as u8,
+            name: c"Endian".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_ed_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 33u64 as u8,
+            name: c"Parity".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_pt_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 34u64 as u8,
+            name: c"LinesEnabled".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 35u64 as u8,
+            name: c"RxFifoSize".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 37u64 as u8,
+            name: c"TxFifoSize".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 39u64 as u8,
+            name: c"ConnectionSpeed".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_general_flags: __SlateAlign16<[acpi_rsdump_info; 5]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 5]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: core::ptr::null::<u8>(), pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 1u8, name: (b"Consumer/Producer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"Address Decode\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_dec_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 3u8, name: (b"Min Relocatability\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_min_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 4u8, name: (b"Max Relocatability\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_max_decode) as *mut *const u8 } }]);
+static mut acpi_rs_dump_general_flags: __SlateAlign16<[acpi_rsdump_info; 5]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"Consumer/Producer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Address Decode".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_dec_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 3u64 as u8,
+            name: c"Min Relocatability".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_min_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 4u64 as u8,
+            name: c"Max Relocatability".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_max_decode) as *mut *const u8,
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_pin_config: __SlateAlign16<[acpi_rsdump_info; 11]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 11]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"PinConfig\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 1u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"Sharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 3u8, name: (b"PinConfigType\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 4u8, name: (b"PinConfigValue\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 12u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 8u8, name: (b"PinTableLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 17u8, offset: 23u8, name: (b"PinTable\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 10u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 31u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_pin_config: __SlateAlign16<[acpi_rsdump_info; 11]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 11]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"PinConfig".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Sharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 3u64 as u8,
+            name: c"PinConfigType".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 4u64 as u8,
+            name: c"PinConfigValue".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 12u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 8u64 as u8,
+            name: c"PinTableLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_WORDLIST as u8,
+            offset: 23u64 as u8,
+            name: c"PinTable".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 10u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 31u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_pin_group: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"PinGroup\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 1u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 14u8, offset: 2u8, name: (b"PinTableLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 17u8, offset: 6u8, name: (b"PinTable\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 18u8, offset: 14u8, name: (b"ResourceLabel\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 4u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 24u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_pin_group: __SlateAlign16<[acpi_rsdump_info; 8]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 8]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"PinGroup".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 2u64 as u8,
+            name: c"PinTableLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_WORDLIST as u8,
+            offset: 6u64 as u8,
+            name: c"PinTable".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_LABEL as u8,
+            offset: 14u64 as u8,
+            name: c"ResourceLabel".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 4u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 24u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_pin_group_function: __SlateAlign16<[acpi_rsdump_info; 9]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 9]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"PinGroupFunction\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 1u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"Sharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 14u8, offset: 3u8, name: (b"FunctionNumber\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 19u8, offset: 18u8, name: (b"ResourceSourceLabel\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 7u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 5u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 28u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_pin_group_function: __SlateAlign16<[acpi_rsdump_info; 9]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 9]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"PinGroupFunction".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Sharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 3u64 as u8,
+            name: c"FunctionNumber".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE_LABEL as u8,
+            offset: 18u64 as u8,
+            name: c"ResourceSourceLabel".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 7u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 5u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 28u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_pin_group_config: __SlateAlign16<[acpi_rsdump_info; 10]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 10]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"PinGroupConfig\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 1u8, name: (b"ProducerConsumer\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"Sharing\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 13u8, offset: 3u8, name: (b"PinConfigType\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 4u8, name: (b"PinConfigValue\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 19u8, offset: 21u8, name: (b"ResourceSourceLabel\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 11u8, offset: 10u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 14u8, offset: 8u8, name: (b"VendorLength\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 10u8, offset: 31u8, name: (b"VendorData\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_pin_group_config: __SlateAlign16<[acpi_rsdump_info; 10]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 10]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"PinGroupConfig".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"ProducerConsumer".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_consume_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Sharing".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_shr_decode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 3u64 as u8,
+            name: c"PinConfigType".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 4u64 as u8,
+            name: c"PinConfigValue".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE_LABEL as u8,
+            offset: 21u64 as u8,
+            name: c"ResourceSourceLabel".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 10u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT16 as u8,
+            offset: 8u64 as u8,
+            name: c"VendorLength".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SHORTLISTX as u8,
+            offset: 31u64 as u8,
+            name: c"VendorData".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_rs_dump_clock_input: __SlateAlign16<[acpi_rsdump_info; 7]> = __SlateAlign16([acpi_rsdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_rsdump_info; 7]>() as u64) / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8, name: (b"ClockInput\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 13u8, offset: 0u8, name: (b"RevisionId\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 5u8, name: (b"FrequencyNumerator\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 15u8, offset: 3u8, name: (b"FrequencyDivisor\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }, acpi_rsdump_info { opcode: 1u8, offset: 2u8, name: (b"Scale\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_clock_input_scale) as *mut *const u8 } }, acpi_rsdump_info { opcode: 1u8, offset: 1u8, name: (b"Mode\0".as_ptr() as *mut u8) as *const u8, pointer: unsafe { core::ptr::addr_of_mut!(acpi_gbl_clock_input_mode) as *mut *const u8 } }, acpi_rsdump_info { opcode: 11u8, offset: 9u8, name: (b"ResourceSource\0".as_ptr() as *mut u8) as *const u8, pointer: core::ptr::null_mut::<*const u8>() }]);
+static mut acpi_rs_dump_clock_input: __SlateAlign16<[acpi_rsdump_info; 7]> = __SlateAlign16(
+    [
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_TITLE as u8,
+            offset: ((core::mem::size_of::<[acpi_rsdump_info; 7]>() as u64)
+                / (core::mem::size_of::<acpi_rsdump_info>() as u64)) as u8,
+            name: c"ClockInput".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT8 as u8,
+            offset: 0u64 as u8,
+            name: c"RevisionId".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 5u64 as u8,
+            name: c"FrequencyNumerator".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_UINT32 as u8,
+            offset: 3u64 as u8,
+            name: c"FrequencyDivisor".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 2u64 as u8,
+            name: c"Scale".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_clock_input_scale)
+                as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_1BITFLAG as u8,
+            offset: 1u64 as u8,
+            name: c"Mode".as_ptr() as *const u8,
+            pointer: core::ptr::addr_of_mut!(acpi_gbl_clock_input_mode) as *mut *const u8,
+        },
+        acpi_rsdump_info {
+            opcode: ACPI_RSD_SOURCE as u8,
+            offset: 9u64 as u8,
+            name: c"ResourceSource".as_ptr() as *const u8,
+            pointer: core::ptr::null_mut::<*const u8>(),
+        },
+    ],
+);
 
-static _acpi_module_name: [u8; 11] = [114, 115, 100, 117, 109, 112, 105, 110, 102, 111, 0];
+static _acpi_module_name: [u8; 11] = *b"rsdumpinfo\0";
 
 // Resource Descriptor info tables
 //

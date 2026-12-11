@@ -1504,28 +1504,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -6964,10 +6942,50 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
 macro_rules! dereference_function_descriptor {
-($p:expr) => {
-$p
-};
+    ($p:expr) => {
+        $p
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
 }
 
 unsafe extern "C" {
@@ -6987,7 +7005,11 @@ unsafe extern "C" {
     fn rcu_is_watching() -> bool;
     fn in_gate_area_no_mm(arg0: u64) -> i32;
     fn is_module_text_address(arg0: u64) -> bool;
-    fn search_extable(arg0: *const exception_table_entry, arg1: u64, arg2: u64) -> *const exception_table_entry;
+    fn search_extable(
+        arg0: *const exception_table_entry,
+        arg1: u64,
+        arg2: u64,
+    ) -> *const exception_table_entry;
     fn sort_extable(arg0: *mut exception_table_entry, arg1: *mut exception_table_entry);
     fn search_module_extables(arg0: u64) -> *const exception_table_entry;
     fn __is_insn_slot_addr(arg0: *mut kprobe_insn_cache, arg1: u64) -> bool;
@@ -6997,17 +7019,27 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
+impl __SlateRecord_types_h_195 {
+    const ZERO: Self = Self {
+        counter: 0i64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7016,13 +7048,17 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -7039,28 +7075,31 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7068,29 +7107,45 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
 
+impl optimistic_spin_queue {
+    const ZERO: Self = Self {
+        tail: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+impl mutex {
+    const ZERO: Self = Self {
+        owner: __SlateRecord_types_h_195::ZERO,
+        wait_lock: raw_spinlock::ZERO,
+        osq: optimistic_spin_queue::ZERO,
+        first_waiter: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7100,28 +7155,31 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 fn is_kernel_inittext(addr: u64) -> bool {
-addr >= ((unsafe { core::ptr::addr_of_mut!(_sinittext) as *mut u8 }) as u64) && addr < ((unsafe { core::ptr::addr_of_mut!(_einittext) as *mut u8 }) as u64)
+    addr >= ((core::ptr::addr_of_mut!(_sinittext) as *mut u8) as u64)
+        && addr < ((core::ptr::addr_of_mut!(_einittext) as *mut u8) as u64)
 }
 
+const SYSTEM_FREEING_INITMEM: u32 = 2;
+
 fn __is_kernel_text(addr: u64) -> bool {
-addr >= ((unsafe { core::ptr::addr_of_mut!(_stext) as *mut u8 }) as u64) && addr < ((unsafe { core::ptr::addr_of_mut!(_etext) as *mut u8 }) as u64)
+    addr >= ((core::ptr::addr_of_mut!(_stext) as *mut u8) as u64)
+        && addr < ((core::ptr::addr_of_mut!(_etext) as *mut u8) as u64)
 }
 
 fn is_kernel_text(addr: u64) -> i32 {
-if __is_kernel_text(addr) {
-return 1;
-}
-unsafe { in_gate_area_no_mm(addr) }
+    if __is_kernel_text(addr) {
+        return 1;
+    }
+    unsafe { in_gate_area_no_mm(addr) }
 }
 
 fn is_ftrace_trampoline(addr: u64) -> bool {
-false
+    false
 }
 
 fn search_bpf_extables(addr: u64) -> *const exception_table_entry {
-core::ptr::null::<exception_table_entry>()
+    core::ptr::null::<exception_table_entry>()
 }
 
 // breakpoint has already gone
@@ -7142,13 +7200,12 @@ struct kprobe_insn_cache {
     nr_garbage: i32,
 }
 
-
 fn is_kprobe_insn_slot(addr: u64) -> bool {
-unsafe { __is_insn_slot_addr(core::ptr::addr_of_mut!(kprobe_insn_slots), addr) }
+    unsafe { __is_insn_slot_addr(core::ptr::addr_of_mut!(kprobe_insn_slots), addr) }
 }
 
 fn is_kprobe_optinsn_slot(addr: u64) -> bool {
-unsafe { __is_insn_slot_addr(core::ptr::addr_of_mut!(kprobe_optinsn_slots), addr) }
+    unsafe { __is_insn_slot_addr(core::ptr::addr_of_mut!(kprobe_optinsn_slots), addr) }
 }
 
 // unused opcode to mark special atomic instruction
@@ -7159,7 +7216,7 @@ unsafe { __is_insn_slot_addr(core::ptr::addr_of_mut!(kprobe_optinsn_slots), addr
 // flags for bpf_redirect_info kern_flags
 // no napi_direct on return_frame
 fn is_bpf_text_address(addr: u64) -> bool {
-false
+    false
 }
 
 // Runners for BPF_SK_LOOKUP programs to invoke on socket lookup.
@@ -7191,16 +7248,25 @@ false
 ///
 /// NOT exported to modules - patching kernel text is a really delicate matter.
 #[unsafe(no_mangle)]
-static mut text_mutex: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut text_mutex: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
 /// Cleared by build time tools if the table is already sorted.
@@ -7212,111 +7278,112 @@ static mut main_extable_sort_needed: u32 = 1;
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn sort_main_extable() {
-if (unsafe { main_extable_sort_needed }) != 0 && (unsafe { core::ptr::addr_of_mut!(__stop___ex_table) }) > unsafe { core::ptr::addr_of_mut!(__start___ex_table) } {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015Sorting __ex_table...\n".as_ptr() as *const u8) };
-unsafe { sort_extable(core::ptr::addr_of_mut!(__start___ex_table) as *mut exception_table_entry, core::ptr::addr_of_mut!(__stop___ex_table) as *mut exception_table_entry) };
-}
+    if (unsafe { main_extable_sort_needed }) != 0
+        && core::ptr::addr_of_mut!(__stop___ex_table)
+            > core::ptr::addr_of_mut!(__start___ex_table) {
+        printk!(c"\x015Sorting __ex_table...\n".as_ptr() as *mut u8);
+        unsafe {
+            sort_extable(
+                core::ptr::addr_of_mut!(__start___ex_table)
+                    as *mut exception_table_entry,
+                core::ptr::addr_of_mut!(__stop___ex_table) as *mut exception_table_entry,
+            )
+        };
+    }
 }
 
 /// Given an address, look for it in the kernel exception table
 #[unsafe(no_mangle)]
 extern "C" fn search_kernel_exception_table(addr: u64) -> *const exception_table_entry {
-unsafe { search_extable((core::ptr::addr_of_mut!(__start___ex_table) as *mut exception_table_entry) as *const exception_table_entry, ((core::ptr::addr_of_mut!(__stop___ex_table) as *mut exception_table_entry).offset_from((core::ptr::addr_of_mut!(__start___ex_table) as *mut exception_table_entry) as *mut exception_table_entry) as i64) as u64, addr) }
+    unsafe {
+        search_extable(
+            core::ptr::addr_of_mut!(__start___ex_table) as *const exception_table_entry,
+            ((core::ptr::addr_of_mut!(__stop___ex_table) as *mut exception_table_entry)
+                .offset_from(
+                    (core::ptr::addr_of_mut!(__start___ex_table)
+                        as *mut exception_table_entry) as *mut exception_table_entry,
+                ) as i64) as u64,
+            addr,
+        )
+    }
 }
 
 /// Given an address, look for it in the exception tables.
 #[unsafe(no_mangle)]
 extern "C" fn search_exception_tables(addr: u64) -> *const exception_table_entry {
-let mut e: *const exception_table_entry = unsafe { core::mem::zeroed() };
-e = search_kernel_exception_table(addr);
-if e.is_null() {
-e = unsafe { search_module_extables(addr) };
-}
-if e.is_null() {
-e = search_bpf_extables(addr);
-}
-e
+    let mut e: *const exception_table_entry = core::ptr::null();
+    e = search_kernel_exception_table(addr);
+    if ::slate_support::opaque_is_null(e) {
+        e = unsafe { search_module_extables(addr) };
+    }
+    if ::slate_support::opaque_is_null(e) {
+        e = search_bpf_extables(addr);
+    }
+    e
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn core_kernel_text(addr: u64) -> i32 {
-if is_kernel_text(addr) != 0 {
-return 1;
-}
-let __v0: bool = ((unsafe { system_state }) as u32) < 2 && is_kernel_inittext(addr);
-if __v0 {
-return 1;
-}
-0
+    if is_kernel_text(addr) != 0 {
+        return 1;
+    }
+    if (unsafe { system_state }) < SYSTEM_FREEING_INITMEM && is_kernel_inittext(addr) {
+        return 1;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn __kernel_text_address(addr: u64) -> i32 {
-if kernel_text_address(addr) != 0 {
-return 1;
-}
-// There might be init symbols in saved stacktraces.
-// Give those symbols a chance to be printed in
-// backtraces (such as lockdep traces).
-//
-// Since we are after the module-symbols check, there's
-// no danger of address overlap:
-if is_kernel_inittext(addr) {
-return 1;
-}
-0
+    if kernel_text_address(addr) != 0 {
+        return 1;
+    }
+    // There might be init symbols in saved stacktraces.
+    // Give those symbols a chance to be printed in
+    // backtraces (such as lockdep traces).
+    //
+    // Since we are after the module-symbols check, there's
+    // no danger of address overlap:
+    if is_kernel_inittext(addr) {
+        return 1;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn kernel_text_address(addr: u64) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut no_rcu: core::mem::MaybeUninit<bool> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut bool = core::ptr::addr_of_mut!(no_rcu) as *mut bool;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-ret = 1;
-if core_kernel_text(addr) != 0 {
-return 1;
-} else {
-// If a stack dump happens while RCU is not watching, then
-// RCU needs to be notified that it requires to start
-// watching again. This can happen either by tracing that
-// triggers a stack trace, or a WARN() that happens during
-// coming back from idle, or cpu on or offlining.
-//
-// is_module_text_address() as well as the kprobe slots,
-// is_bpf_text_address() and is_bpf_image_address require
-// RCU to be watching.
-*__slate_slot_2 = !rcu_is_watching();
-// Treat this like an NMI as it can happen anywhere
-if *__slate_slot_2 {
-ct_nmi_enter();
-}
-if !is_module_text_address(addr) {
-if !is_ftrace_trampoline(addr) {
-if is_kprobe_optinsn_slot(addr) {
-__v0 = true;
-} else {
-__v0 = is_kprobe_insn_slot(addr);
-}
-if !__v0 {
-if !is_bpf_text_address(addr) {
-ret = 0;
-}
-}
-}
-}
-if *__slate_slot_2 {
-ct_nmi_exit();
-}
-return ret;
-}
-}
+    let mut no_rcu: bool = false;
+    let mut ret: i32 = 1;
+    if core_kernel_text(addr) != 0 {
+        return 1;
+    }
+    // If a stack dump happens while RCU is not watching, then
+    // RCU needs to be notified that it requires to start
+    // watching again. This can happen either by tracing that
+    // triggers a stack trace, or a WARN() that happens during
+    // coming back from idle, or cpu on or offlining.
+    //
+    // is_module_text_address() as well as the kprobe slots,
+    // is_bpf_text_address() and is_bpf_image_address require
+    // RCU to be watching.
+    no_rcu = !unsafe { rcu_is_watching() };
+    // Treat this like an NMI as it can happen anywhere
+    if no_rcu {
+        unsafe { ct_nmi_enter() };
+    }
+    if !unsafe { is_module_text_address(addr) } {
+        if !is_ftrace_trampoline(addr) {
+            if !(is_kprobe_optinsn_slot(addr) || is_kprobe_insn_slot(addr)) {
+                if !is_bpf_text_address(addr) {
+                    ret = 0;
+                }
+            }
+        }
+    }
+    if no_rcu {
+        unsafe { ct_nmi_exit() };
+    }
+    ret
 }
 
 /// On some architectures (PPC64, IA64, PARISC) function pointers
@@ -7326,9 +7393,10 @@ return ret;
 /// special dereferencing first.
 #[unsafe(no_mangle)]
 extern "C" fn func_ptr_is_kernel_text(ptr: *mut ()) -> i32 {
-let addr: u64 = dereference_function_descriptor!(ptr) as u64;
-if core_kernel_text(addr) != 0 {
-return 1;
-}
-(unsafe { is_module_text_address(addr) }) as i32
+    let mut addr: u64 = 0;
+    addr = dereference_function_descriptor!(ptr) as u64;
+    if core_kernel_text(addr) != 0 {
+        return 1;
+    }
+    unsafe { is_module_text_address(addr) as i32 }
 }

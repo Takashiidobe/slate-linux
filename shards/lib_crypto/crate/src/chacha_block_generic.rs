@@ -503,22 +503,24 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__9 {
-() => {
-((core::mem::size_of::<[u32; 16]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(__must_be_array__2!() as u64)
-};
+macro_rules! ARRAY_SIZE__2 {
+    () => {
+        ((core::mem::size_of::<[u32; 16]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(__must_be_array__14!() as u64)
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
-macro_rules! __must_be_array__2 {
-() => {
-core::mem::size_of::<__SlateRecord_chacha_block_generic_c_85>() as i32
-};
+macro_rules! __must_be_array__14 {
+    () => {
+        core::mem::size_of::<__SlateRecord_chacha_block_generic_c_85>() as i32
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -530,21 +532,22 @@ core::mem::size_of::<__SlateRecord_chacha_block_generic_c_85>() as i32
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t {
-($type:ty, $val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: $type = $val;
-unsafe { __builtin_memcpy($ptr, core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<$type>() as u64) };
-if true {
-break;
-}
-}
-};
+    ($type:ty, $val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: $type = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                ($ptr) as *mut u8,
+                (core::mem::size_of::<$type>() as u64) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -560,20 +563,18 @@ unsafe extern "C" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn put_unaligned_le32(val: u32, p: *mut ()) {
-__put_unaligned_t!(u32, val, p);
+    __put_unaligned_t!(u32, (val as u32) as u32, p);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_chacha_block_generic_c_85 {
-}
+struct __SlateRecord_chacha_block_generic_c_85 {}
 
-
-fn memzero_explicit(mut s: *mut (), count: u64) {
-unsafe { memset(s, 0i32, count) };
-unsafe {
-core::arch::asm!("\n# {0:r}", in(reg) s as u64, options(nostack, att_syntax));
-}
+fn memzero_explicit(s: *mut (), count: u64) {
+    unsafe { memset(s, 0i32, count) };
+    unsafe {
+        core::arch::asm!("\n# {0:r}", in(reg) s, options(nostack, att_syntax));
+    }
 }
 
 #[repr(C)]
@@ -582,308 +583,252 @@ struct chacha_state {
     x: [u32; 16],
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_chacha_block_generic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hchacha_block_generic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym chacha_block_generic, sym hchacha_block_generic, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_chacha_block_generic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hchacha_block_generic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym chacha_block_generic,
+    sym hchacha_block_generic,
+    options(att_syntax),
+);
 
 fn chacha_zeroize_state(state: *mut chacha_state) {
-memzero_explicit(state as *mut (), core::mem::size_of::<chacha_state>() as u64);
+    memzero_explicit(state as *mut (), core::mem::size_of::<chacha_state>() as u64);
 }
 
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
 // Check that the bitops prototypes are sane
 fn rol32(word: u32, shift: u32) -> u32 {
-word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
+    word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 }
 
-fn chacha_permute(state: &mut chacha_state, nrounds: i32) {
-let x: *mut u32 = unsafe { (*(state as *mut chacha_state)).x.as_mut_ptr() as *mut u32 };
-let mut i: i32 = 0;
-// whitelist the allowed round counts
-let mut __v0: i64;
-let __ret_warn_on: i32 = (nrounds != 20 && nrounds != 12) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("5: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 5b - ., 3; .popsection\n# {0}", const 5 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_chacha_permute_1, sym __slate_asm_string_chacha_permute_2, const 22 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("6: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 6b - ., 4; .popsection\n# {0}", const 6 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-while i < nrounds {
-let __v5: *mut u32 = x.wrapping_offset(0 as isize);
-let __v6: u32 = unsafe { *__v5 };
-unsafe {
-*__v5 = __v6.wrapping_add(*x.wrapping_offset(4 as isize));
-}
-unsafe {
-*x.wrapping_offset(12 as isize) = rol32(*x.wrapping_offset(12 as isize) ^ *x.wrapping_offset(0 as isize), 16u32);
-}
-let __v8: *mut u32 = x.wrapping_offset(1 as isize);
-let __v9: u32 = unsafe { *__v8 };
-unsafe {
-*__v8 = __v9.wrapping_add(*x.wrapping_offset(5 as isize));
-}
-unsafe {
-*x.wrapping_offset(13 as isize) = rol32(*x.wrapping_offset(13 as isize) ^ *x.wrapping_offset(1 as isize), 16u32);
-}
-let __v11: *mut u32 = x.wrapping_offset(2 as isize);
-let __v12: u32 = unsafe { *__v11 };
-unsafe {
-*__v11 = __v12.wrapping_add(*x.wrapping_offset(6 as isize));
-}
-unsafe {
-*x.wrapping_offset(14 as isize) = rol32(*x.wrapping_offset(14 as isize) ^ *x.wrapping_offset(2 as isize), 16u32);
-}
-let __v14: *mut u32 = x.wrapping_offset(3 as isize);
-let __v15: u32 = unsafe { *__v14 };
-unsafe {
-*__v14 = __v15.wrapping_add(*x.wrapping_offset(7 as isize));
-}
-unsafe {
-*x.wrapping_offset(15 as isize) = rol32(*x.wrapping_offset(15 as isize) ^ *x.wrapping_offset(3 as isize), 16u32);
-}
-let __v17: *mut u32 = x.wrapping_offset(8 as isize);
-let __v18: u32 = unsafe { *__v17 };
-unsafe {
-*__v17 = __v18.wrapping_add(*x.wrapping_offset(12 as isize));
-}
-unsafe {
-*x.wrapping_offset(4 as isize) = rol32(*x.wrapping_offset(4 as isize) ^ *x.wrapping_offset(8 as isize), 12u32);
-}
-let __v20: *mut u32 = x.wrapping_offset(9 as isize);
-let __v21: u32 = unsafe { *__v20 };
-unsafe {
-*__v20 = __v21.wrapping_add(*x.wrapping_offset(13 as isize));
-}
-unsafe {
-*x.wrapping_offset(5 as isize) = rol32(*x.wrapping_offset(5 as isize) ^ *x.wrapping_offset(9 as isize), 12u32);
-}
-let __v23: *mut u32 = x.wrapping_offset(10 as isize);
-let __v24: u32 = unsafe { *__v23 };
-unsafe {
-*__v23 = __v24.wrapping_add(*x.wrapping_offset(14 as isize));
-}
-unsafe {
-*x.wrapping_offset(6 as isize) = rol32(*x.wrapping_offset(6 as isize) ^ *x.wrapping_offset(10 as isize), 12u32);
-}
-let __v26: *mut u32 = x.wrapping_offset(11 as isize);
-let __v27: u32 = unsafe { *__v26 };
-unsafe {
-*__v26 = __v27.wrapping_add(*x.wrapping_offset(15 as isize));
-}
-unsafe {
-*x.wrapping_offset(7 as isize) = rol32(*x.wrapping_offset(7 as isize) ^ *x.wrapping_offset(11 as isize), 12u32);
-}
-let __v29: *mut u32 = x.wrapping_offset(0 as isize);
-let __v30: u32 = unsafe { *__v29 };
-unsafe {
-*__v29 = __v30.wrapping_add(*x.wrapping_offset(4 as isize));
-}
-unsafe {
-*x.wrapping_offset(12 as isize) = rol32(*x.wrapping_offset(12 as isize) ^ *x.wrapping_offset(0 as isize), 8u32);
-}
-let __v32: *mut u32 = x.wrapping_offset(1 as isize);
-let __v33: u32 = unsafe { *__v32 };
-unsafe {
-*__v32 = __v33.wrapping_add(*x.wrapping_offset(5 as isize));
-}
-unsafe {
-*x.wrapping_offset(13 as isize) = rol32(*x.wrapping_offset(13 as isize) ^ *x.wrapping_offset(1 as isize), 8u32);
-}
-let __v35: *mut u32 = x.wrapping_offset(2 as isize);
-let __v36: u32 = unsafe { *__v35 };
-unsafe {
-*__v35 = __v36.wrapping_add(*x.wrapping_offset(6 as isize));
-}
-unsafe {
-*x.wrapping_offset(14 as isize) = rol32(*x.wrapping_offset(14 as isize) ^ *x.wrapping_offset(2 as isize), 8u32);
-}
-let __v38: *mut u32 = x.wrapping_offset(3 as isize);
-let __v39: u32 = unsafe { *__v38 };
-unsafe {
-*__v38 = __v39.wrapping_add(*x.wrapping_offset(7 as isize));
-}
-unsafe {
-*x.wrapping_offset(15 as isize) = rol32(*x.wrapping_offset(15 as isize) ^ *x.wrapping_offset(3 as isize), 8u32);
-}
-let __v41: *mut u32 = x.wrapping_offset(8 as isize);
-let __v42: u32 = unsafe { *__v41 };
-unsafe {
-*__v41 = __v42.wrapping_add(*x.wrapping_offset(12 as isize));
-}
-unsafe {
-*x.wrapping_offset(4 as isize) = rol32(*x.wrapping_offset(4 as isize) ^ *x.wrapping_offset(8 as isize), 7u32);
-}
-let __v44: *mut u32 = x.wrapping_offset(9 as isize);
-let __v45: u32 = unsafe { *__v44 };
-unsafe {
-*__v44 = __v45.wrapping_add(*x.wrapping_offset(13 as isize));
-}
-unsafe {
-*x.wrapping_offset(5 as isize) = rol32(*x.wrapping_offset(5 as isize) ^ *x.wrapping_offset(9 as isize), 7u32);
-}
-let __v47: *mut u32 = x.wrapping_offset(10 as isize);
-let __v48: u32 = unsafe { *__v47 };
-unsafe {
-*__v47 = __v48.wrapping_add(*x.wrapping_offset(14 as isize));
-}
-unsafe {
-*x.wrapping_offset(6 as isize) = rol32(*x.wrapping_offset(6 as isize) ^ *x.wrapping_offset(10 as isize), 7u32);
-}
-let __v50: *mut u32 = x.wrapping_offset(11 as isize);
-let __v51: u32 = unsafe { *__v50 };
-unsafe {
-*__v50 = __v51.wrapping_add(*x.wrapping_offset(15 as isize));
-}
-unsafe {
-*x.wrapping_offset(7 as isize) = rol32(*x.wrapping_offset(7 as isize) ^ *x.wrapping_offset(11 as isize), 7u32);
-}
-let __v53: *mut u32 = x.wrapping_offset(0 as isize);
-let __v54: u32 = unsafe { *__v53 };
-unsafe {
-*__v53 = __v54.wrapping_add(*x.wrapping_offset(5 as isize));
-}
-unsafe {
-*x.wrapping_offset(15 as isize) = rol32(*x.wrapping_offset(15 as isize) ^ *x.wrapping_offset(0 as isize), 16u32);
-}
-let __v56: *mut u32 = x.wrapping_offset(1 as isize);
-let __v57: u32 = unsafe { *__v56 };
-unsafe {
-*__v56 = __v57.wrapping_add(*x.wrapping_offset(6 as isize));
-}
-unsafe {
-*x.wrapping_offset(12 as isize) = rol32(*x.wrapping_offset(12 as isize) ^ *x.wrapping_offset(1 as isize), 16u32);
-}
-let __v59: *mut u32 = x.wrapping_offset(2 as isize);
-let __v60: u32 = unsafe { *__v59 };
-unsafe {
-*__v59 = __v60.wrapping_add(*x.wrapping_offset(7 as isize));
-}
-unsafe {
-*x.wrapping_offset(13 as isize) = rol32(*x.wrapping_offset(13 as isize) ^ *x.wrapping_offset(2 as isize), 16u32);
-}
-let __v62: *mut u32 = x.wrapping_offset(3 as isize);
-let __v63: u32 = unsafe { *__v62 };
-unsafe {
-*__v62 = __v63.wrapping_add(*x.wrapping_offset(4 as isize));
-}
-unsafe {
-*x.wrapping_offset(14 as isize) = rol32(*x.wrapping_offset(14 as isize) ^ *x.wrapping_offset(3 as isize), 16u32);
-}
-let __v65: *mut u32 = x.wrapping_offset(10 as isize);
-let __v66: u32 = unsafe { *__v65 };
-unsafe {
-*__v65 = __v66.wrapping_add(*x.wrapping_offset(15 as isize));
-}
-unsafe {
-*x.wrapping_offset(5 as isize) = rol32(*x.wrapping_offset(5 as isize) ^ *x.wrapping_offset(10 as isize), 12u32);
-}
-let __v68: *mut u32 = x.wrapping_offset(11 as isize);
-let __v69: u32 = unsafe { *__v68 };
-unsafe {
-*__v68 = __v69.wrapping_add(*x.wrapping_offset(12 as isize));
-}
-unsafe {
-*x.wrapping_offset(6 as isize) = rol32(*x.wrapping_offset(6 as isize) ^ *x.wrapping_offset(11 as isize), 12u32);
-}
-let __v71: *mut u32 = x.wrapping_offset(8 as isize);
-let __v72: u32 = unsafe { *__v71 };
-unsafe {
-*__v71 = __v72.wrapping_add(*x.wrapping_offset(13 as isize));
-}
-unsafe {
-*x.wrapping_offset(7 as isize) = rol32(*x.wrapping_offset(7 as isize) ^ *x.wrapping_offset(8 as isize), 12u32);
-}
-let __v74: *mut u32 = x.wrapping_offset(9 as isize);
-let __v75: u32 = unsafe { *__v74 };
-unsafe {
-*__v74 = __v75.wrapping_add(*x.wrapping_offset(14 as isize));
-}
-unsafe {
-*x.wrapping_offset(4 as isize) = rol32(*x.wrapping_offset(4 as isize) ^ *x.wrapping_offset(9 as isize), 12u32);
-}
-let __v77: *mut u32 = x.wrapping_offset(0 as isize);
-let __v78: u32 = unsafe { *__v77 };
-unsafe {
-*__v77 = __v78.wrapping_add(*x.wrapping_offset(5 as isize));
-}
-unsafe {
-*x.wrapping_offset(15 as isize) = rol32(*x.wrapping_offset(15 as isize) ^ *x.wrapping_offset(0 as isize), 8u32);
-}
-let __v80: *mut u32 = x.wrapping_offset(1 as isize);
-let __v81: u32 = unsafe { *__v80 };
-unsafe {
-*__v80 = __v81.wrapping_add(*x.wrapping_offset(6 as isize));
-}
-unsafe {
-*x.wrapping_offset(12 as isize) = rol32(*x.wrapping_offset(12 as isize) ^ *x.wrapping_offset(1 as isize), 8u32);
-}
-let __v83: *mut u32 = x.wrapping_offset(2 as isize);
-let __v84: u32 = unsafe { *__v83 };
-unsafe {
-*__v83 = __v84.wrapping_add(*x.wrapping_offset(7 as isize));
-}
-unsafe {
-*x.wrapping_offset(13 as isize) = rol32(*x.wrapping_offset(13 as isize) ^ *x.wrapping_offset(2 as isize), 8u32);
-}
-let __v86: *mut u32 = x.wrapping_offset(3 as isize);
-let __v87: u32 = unsafe { *__v86 };
-unsafe {
-*__v86 = __v87.wrapping_add(*x.wrapping_offset(4 as isize));
-}
-unsafe {
-*x.wrapping_offset(14 as isize) = rol32(*x.wrapping_offset(14 as isize) ^ *x.wrapping_offset(3 as isize), 8u32);
-}
-let __v89: *mut u32 = x.wrapping_offset(10 as isize);
-let __v90: u32 = unsafe { *__v89 };
-unsafe {
-*__v89 = __v90.wrapping_add(*x.wrapping_offset(15 as isize));
-}
-unsafe {
-*x.wrapping_offset(5 as isize) = rol32(*x.wrapping_offset(5 as isize) ^ *x.wrapping_offset(10 as isize), 7u32);
-}
-let __v92: *mut u32 = x.wrapping_offset(11 as isize);
-let __v93: u32 = unsafe { *__v92 };
-unsafe {
-*__v92 = __v93.wrapping_add(*x.wrapping_offset(12 as isize));
-}
-unsafe {
-*x.wrapping_offset(6 as isize) = rol32(*x.wrapping_offset(6 as isize) ^ *x.wrapping_offset(11 as isize), 7u32);
-}
-let __v95: *mut u32 = x.wrapping_offset(8 as isize);
-let __v96: u32 = unsafe { *__v95 };
-unsafe {
-*__v95 = __v96.wrapping_add(*x.wrapping_offset(13 as isize));
-}
-unsafe {
-*x.wrapping_offset(7 as isize) = rol32(*x.wrapping_offset(7 as isize) ^ *x.wrapping_offset(8 as isize), 7u32);
-}
-let __v98: *mut u32 = x.wrapping_offset(9 as isize);
-let __v99: u32 = unsafe { *__v98 };
-unsafe {
-*__v98 = __v99.wrapping_add(*x.wrapping_offset(14 as isize));
-}
-unsafe {
-*x.wrapping_offset(4 as isize) = rol32(*x.wrapping_offset(4 as isize) ^ *x.wrapping_offset(9 as isize), 7u32);
-}
-i = i.wrapping_add(2);
-}
+fn chacha_permute(state: *mut chacha_state, nrounds: i32) {
+    let x: *mut u32 = unsafe { (*state).x.as_mut_ptr() };
+    let mut i: i32 = 0;
+    // whitelist the allowed round counts
+    let __ret_warn_on: i32 = (nrounds != 20 && nrounds != 12) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "5: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 5b - ., 3; .popsection\n# {0}",
+                const 5i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_chacha_permute_0,
+                sym __slate_asm_string_chacha_permute_1,
+                const 22i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "6: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 6b - ., 4; .popsection\n# {0}",
+                const 6i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    i = 0;
+    while i < nrounds {
+        unsafe {
+            *x.wrapping_offset(0 as isize) = (*x.wrapping_offset(0 as isize))
+                .wrapping_add(*x.wrapping_offset(4 as isize));
+            *x.wrapping_offset(12 as isize) = rol32(
+                *x.wrapping_offset(12 as isize) ^ *x.wrapping_offset(0 as isize),
+                16u32,
+            );
+            *x.wrapping_offset(1 as isize) = (*x.wrapping_offset(1 as isize))
+                .wrapping_add(*x.wrapping_offset(5 as isize));
+            *x.wrapping_offset(13 as isize) = rol32(
+                *x.wrapping_offset(13 as isize) ^ *x.wrapping_offset(1 as isize),
+                16u32,
+            );
+            *x.wrapping_offset(2 as isize) = (*x.wrapping_offset(2 as isize))
+                .wrapping_add(*x.wrapping_offset(6 as isize));
+            *x.wrapping_offset(14 as isize) = rol32(
+                *x.wrapping_offset(14 as isize) ^ *x.wrapping_offset(2 as isize),
+                16u32,
+            );
+            *x.wrapping_offset(3 as isize) = (*x.wrapping_offset(3 as isize))
+                .wrapping_add(*x.wrapping_offset(7 as isize));
+            *x.wrapping_offset(15 as isize) = rol32(
+                *x.wrapping_offset(15 as isize) ^ *x.wrapping_offset(3 as isize),
+                16u32,
+            );
+            *x.wrapping_offset(8 as isize) = (*x.wrapping_offset(8 as isize))
+                .wrapping_add(*x.wrapping_offset(12 as isize));
+            *x.wrapping_offset(4 as isize) = rol32(
+                *x.wrapping_offset(4 as isize) ^ *x.wrapping_offset(8 as isize),
+                12u32,
+            );
+            *x.wrapping_offset(9 as isize) = (*x.wrapping_offset(9 as isize))
+                .wrapping_add(*x.wrapping_offset(13 as isize));
+            *x.wrapping_offset(5 as isize) = rol32(
+                *x.wrapping_offset(5 as isize) ^ *x.wrapping_offset(9 as isize),
+                12u32,
+            );
+            *x.wrapping_offset(10 as isize) = (*x.wrapping_offset(10 as isize))
+                .wrapping_add(*x.wrapping_offset(14 as isize));
+            *x.wrapping_offset(6 as isize) = rol32(
+                *x.wrapping_offset(6 as isize) ^ *x.wrapping_offset(10 as isize),
+                12u32,
+            );
+            *x.wrapping_offset(11 as isize) = (*x.wrapping_offset(11 as isize))
+                .wrapping_add(*x.wrapping_offset(15 as isize));
+            *x.wrapping_offset(7 as isize) = rol32(
+                *x.wrapping_offset(7 as isize) ^ *x.wrapping_offset(11 as isize),
+                12u32,
+            );
+            *x.wrapping_offset(0 as isize) = (*x.wrapping_offset(0 as isize))
+                .wrapping_add(*x.wrapping_offset(4 as isize));
+            *x.wrapping_offset(12 as isize) = rol32(
+                *x.wrapping_offset(12 as isize) ^ *x.wrapping_offset(0 as isize),
+                8u32,
+            );
+            *x.wrapping_offset(1 as isize) = (*x.wrapping_offset(1 as isize))
+                .wrapping_add(*x.wrapping_offset(5 as isize));
+            *x.wrapping_offset(13 as isize) = rol32(
+                *x.wrapping_offset(13 as isize) ^ *x.wrapping_offset(1 as isize),
+                8u32,
+            );
+            *x.wrapping_offset(2 as isize) = (*x.wrapping_offset(2 as isize))
+                .wrapping_add(*x.wrapping_offset(6 as isize));
+            *x.wrapping_offset(14 as isize) = rol32(
+                *x.wrapping_offset(14 as isize) ^ *x.wrapping_offset(2 as isize),
+                8u32,
+            );
+            *x.wrapping_offset(3 as isize) = (*x.wrapping_offset(3 as isize))
+                .wrapping_add(*x.wrapping_offset(7 as isize));
+            *x.wrapping_offset(15 as isize) = rol32(
+                *x.wrapping_offset(15 as isize) ^ *x.wrapping_offset(3 as isize),
+                8u32,
+            );
+            *x.wrapping_offset(8 as isize) = (*x.wrapping_offset(8 as isize))
+                .wrapping_add(*x.wrapping_offset(12 as isize));
+            *x.wrapping_offset(4 as isize) = rol32(
+                *x.wrapping_offset(4 as isize) ^ *x.wrapping_offset(8 as isize),
+                7u32,
+            );
+            *x.wrapping_offset(9 as isize) = (*x.wrapping_offset(9 as isize))
+                .wrapping_add(*x.wrapping_offset(13 as isize));
+            *x.wrapping_offset(5 as isize) = rol32(
+                *x.wrapping_offset(5 as isize) ^ *x.wrapping_offset(9 as isize),
+                7u32,
+            );
+            *x.wrapping_offset(10 as isize) = (*x.wrapping_offset(10 as isize))
+                .wrapping_add(*x.wrapping_offset(14 as isize));
+            *x.wrapping_offset(6 as isize) = rol32(
+                *x.wrapping_offset(6 as isize) ^ *x.wrapping_offset(10 as isize),
+                7u32,
+            );
+            *x.wrapping_offset(11 as isize) = (*x.wrapping_offset(11 as isize))
+                .wrapping_add(*x.wrapping_offset(15 as isize));
+            *x.wrapping_offset(7 as isize) = rol32(
+                *x.wrapping_offset(7 as isize) ^ *x.wrapping_offset(11 as isize),
+                7u32,
+            );
+            *x.wrapping_offset(0 as isize) = (*x.wrapping_offset(0 as isize))
+                .wrapping_add(*x.wrapping_offset(5 as isize));
+            *x.wrapping_offset(15 as isize) = rol32(
+                *x.wrapping_offset(15 as isize) ^ *x.wrapping_offset(0 as isize),
+                16u32,
+            );
+            *x.wrapping_offset(1 as isize) = (*x.wrapping_offset(1 as isize))
+                .wrapping_add(*x.wrapping_offset(6 as isize));
+            *x.wrapping_offset(12 as isize) = rol32(
+                *x.wrapping_offset(12 as isize) ^ *x.wrapping_offset(1 as isize),
+                16u32,
+            );
+            *x.wrapping_offset(2 as isize) = (*x.wrapping_offset(2 as isize))
+                .wrapping_add(*x.wrapping_offset(7 as isize));
+            *x.wrapping_offset(13 as isize) = rol32(
+                *x.wrapping_offset(13 as isize) ^ *x.wrapping_offset(2 as isize),
+                16u32,
+            );
+            *x.wrapping_offset(3 as isize) = (*x.wrapping_offset(3 as isize))
+                .wrapping_add(*x.wrapping_offset(4 as isize));
+            *x.wrapping_offset(14 as isize) = rol32(
+                *x.wrapping_offset(14 as isize) ^ *x.wrapping_offset(3 as isize),
+                16u32,
+            );
+            *x.wrapping_offset(10 as isize) = (*x.wrapping_offset(10 as isize))
+                .wrapping_add(*x.wrapping_offset(15 as isize));
+            *x.wrapping_offset(5 as isize) = rol32(
+                *x.wrapping_offset(5 as isize) ^ *x.wrapping_offset(10 as isize),
+                12u32,
+            );
+            *x.wrapping_offset(11 as isize) = (*x.wrapping_offset(11 as isize))
+                .wrapping_add(*x.wrapping_offset(12 as isize));
+            *x.wrapping_offset(6 as isize) = rol32(
+                *x.wrapping_offset(6 as isize) ^ *x.wrapping_offset(11 as isize),
+                12u32,
+            );
+            *x.wrapping_offset(8 as isize) = (*x.wrapping_offset(8 as isize))
+                .wrapping_add(*x.wrapping_offset(13 as isize));
+            *x.wrapping_offset(7 as isize) = rol32(
+                *x.wrapping_offset(7 as isize) ^ *x.wrapping_offset(8 as isize),
+                12u32,
+            );
+            *x.wrapping_offset(9 as isize) = (*x.wrapping_offset(9 as isize))
+                .wrapping_add(*x.wrapping_offset(14 as isize));
+            *x.wrapping_offset(4 as isize) = rol32(
+                *x.wrapping_offset(4 as isize) ^ *x.wrapping_offset(9 as isize),
+                12u32,
+            );
+            *x.wrapping_offset(0 as isize) = (*x.wrapping_offset(0 as isize))
+                .wrapping_add(*x.wrapping_offset(5 as isize));
+            *x.wrapping_offset(15 as isize) = rol32(
+                *x.wrapping_offset(15 as isize) ^ *x.wrapping_offset(0 as isize),
+                8u32,
+            );
+            *x.wrapping_offset(1 as isize) = (*x.wrapping_offset(1 as isize))
+                .wrapping_add(*x.wrapping_offset(6 as isize));
+            *x.wrapping_offset(12 as isize) = rol32(
+                *x.wrapping_offset(12 as isize) ^ *x.wrapping_offset(1 as isize),
+                8u32,
+            );
+            *x.wrapping_offset(2 as isize) = (*x.wrapping_offset(2 as isize))
+                .wrapping_add(*x.wrapping_offset(7 as isize));
+            *x.wrapping_offset(13 as isize) = rol32(
+                *x.wrapping_offset(13 as isize) ^ *x.wrapping_offset(2 as isize),
+                8u32,
+            );
+            *x.wrapping_offset(3 as isize) = (*x.wrapping_offset(3 as isize))
+                .wrapping_add(*x.wrapping_offset(4 as isize));
+            *x.wrapping_offset(14 as isize) = rol32(
+                *x.wrapping_offset(14 as isize) ^ *x.wrapping_offset(3 as isize),
+                8u32,
+            );
+            *x.wrapping_offset(10 as isize) = (*x.wrapping_offset(10 as isize))
+                .wrapping_add(*x.wrapping_offset(15 as isize));
+            *x.wrapping_offset(5 as isize) = rol32(
+                *x.wrapping_offset(5 as isize) ^ *x.wrapping_offset(10 as isize),
+                7u32,
+            );
+            *x.wrapping_offset(11 as isize) = (*x.wrapping_offset(11 as isize))
+                .wrapping_add(*x.wrapping_offset(12 as isize));
+            *x.wrapping_offset(6 as isize) = rol32(
+                *x.wrapping_offset(6 as isize) ^ *x.wrapping_offset(11 as isize),
+                7u32,
+            );
+            *x.wrapping_offset(8 as isize) = (*x.wrapping_offset(8 as isize))
+                .wrapping_add(*x.wrapping_offset(13 as isize));
+            *x.wrapping_offset(7 as isize) = rol32(
+                *x.wrapping_offset(7 as isize) ^ *x.wrapping_offset(8 as isize),
+                7u32,
+            );
+            *x.wrapping_offset(9 as isize) = (*x.wrapping_offset(9 as isize))
+                .wrapping_add(*x.wrapping_offset(14 as isize));
+            *x.wrapping_offset(4 as isize) = rol32(
+                *x.wrapping_offset(4 as isize) ^ *x.wrapping_offset(9 as isize),
+                7u32,
+            );
+        }
+        i = i.wrapping_add(2);
+    }
 }
 
 /// chacha_block_generic - generate one keystream block and increment block counter
@@ -896,25 +841,44 @@ i = i.wrapping_add(2);
 /// also handles incrementing the block counter in the input matrix.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.chacha_block_generic.chacha_block_generic")]
-extern "C" fn chacha_block_generic(state: *mut chacha_state, out: *mut u8, nrounds: i32) {
-let mut permuted_state: chacha_state = unsafe { *state };
-let mut i: i32 = 0;
-chacha_permute(unsafe { &mut (*core::ptr::addr_of_mut!(permuted_state)) }, nrounds);
-while (i as u64) < ARRAY_SIZE__9!() {
-put_unaligned_le32(permuted_state.x[i as usize].wrapping_add(unsafe { *((*state).x.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) }), out.wrapping_offset((i as u64).wrapping_mul(core::mem::size_of::<u32>() as u64) as isize) as *mut ());
-i = i.wrapping_add(1);
-}
-let __v3: *mut u32 = unsafe { (*state).x.as_mut_ptr() as *mut u32 }.wrapping_offset(12 as isize);
-let __v4: u32 = unsafe { *__v3 };
-unsafe {
-*__v3 = __v4.wrapping_add(1);
-}
-chacha_zeroize_state(core::ptr::addr_of_mut!(permuted_state));
+extern "C" fn chacha_block_generic(
+    state: *mut chacha_state,
+    out: *mut u8,
+    nrounds: i32,
+) {
+    let mut permuted_state: chacha_state = unsafe { *state };
+    let mut i: i32 = 0;
+    chacha_permute(core::ptr::addr_of_mut!(permuted_state), nrounds);
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__2!() {
+        put_unaligned_le32(
+            permuted_state.x[i as usize]
+                .wrapping_add(
+                    unsafe { *(*state).x.as_mut_ptr().wrapping_offset(i as isize) },
+                ),
+            out
+                .wrapping_offset(
+                    (i as u64).wrapping_mul(core::mem::size_of::<u32>() as u64) as isize,
+                ) as *mut (),
+        );
+        i = i.wrapping_add(1);
+    }
+    unsafe {
+        *(*state).x.as_mut_ptr().wrapping_offset(12 as isize) = (*(*state).x
+                .as_mut_ptr()
+                .wrapping_offset(12 as isize))
+            .wrapping_add(1);
+    }
+    chacha_zeroize_state(core::ptr::addr_of_mut!(permuted_state));
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_chacha_block_generic_7: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut chacha_state, *mut u8, i32)>, *mut ()>(Some(chacha_block_generic)) };
+static mut __UNIQUE_ID_addressable_chacha_block_generic_7: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut chacha_state, *mut u8, i32)>, *mut ()>(
+        Some(chacha_block_generic),
+    )
+};
 
 /// hchacha_block_generic - abbreviated ChaCha core, for XChaCha
 /// @state: input state matrix
@@ -927,18 +891,38 @@ static mut __UNIQUE_ID_addressable_chacha_block_generic_7: *mut () = unsafe { co
 /// of the state.  It should not be used for streaming directly.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.chacha_block_generic.hchacha_block_generic")]
-extern "C" fn hchacha_block_generic(state: *const chacha_state, out: *mut u32, nrounds: i32) {
-let mut permuted_state: chacha_state = unsafe { *state };
-chacha_permute(unsafe { &mut (*core::ptr::addr_of_mut!(permuted_state)) }, nrounds);
-unsafe { memcpy(out.wrapping_offset(0 as isize) as *mut (), (permuted_state.x.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize) as *const (), 16u64) };
-unsafe { memcpy(out.wrapping_offset(4 as isize) as *mut (), (permuted_state.x.as_mut_ptr() as *mut u32).wrapping_offset(12 as isize) as *const (), 16u64) };
-chacha_zeroize_state(core::ptr::addr_of_mut!(permuted_state));
+extern "C" fn hchacha_block_generic(
+    state: *const chacha_state,
+    out: *mut u32,
+    nrounds: i32,
+) {
+    let mut permuted_state: chacha_state = unsafe { *state };
+    chacha_permute(core::ptr::addr_of_mut!(permuted_state), nrounds);
+    unsafe {
+        memcpy(
+            out.wrapping_offset(0 as isize) as *mut (),
+            permuted_state.x.as_mut_ptr().wrapping_offset(0 as isize) as *const (),
+            16u64,
+        )
+    };
+    unsafe {
+        memcpy(
+            out.wrapping_offset(4 as isize) as *mut (),
+            permuted_state.x.as_mut_ptr().wrapping_offset(12 as isize) as *const (),
+            16u64,
+        )
+    };
+    chacha_zeroize_state(core::ptr::addr_of_mut!(permuted_state));
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hchacha_block_generic_8: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const chacha_state, *mut u32, i32)>, *mut ()>(Some(hchacha_block_generic)) };
+static mut __UNIQUE_ID_addressable_hchacha_block_generic_8: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const chacha_state, *mut u32, i32)>, *mut ()>(
+        Some(hchacha_block_generic),
+    )
+};
 
-static __slate_asm_string_chacha_permute_1: [u8; 1] = *b"\0";
+static __slate_asm_string_chacha_permute_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_chacha_permute_2: [u8; 63] = *b"/home/takashi/c-corpus/linux/lib/crypto/chacha-block-generic.c\0";
+static __slate_asm_string_chacha_permute_1: [u8; 63] = *b"/home/takashi/c-corpus/linux/lib/crypto/chacha-block-generic.c\0";

@@ -649,7 +649,6 @@
 //! DMA_ATTR_WRITE_COMBINE: Specifies that writes to the mapping may be
 //! buffered to improve performance.
 //! copy'n'paste compression ;)
-//! Octets in one ethernet addr
 //! MQPRIO
 //! These macros are put here for binary compatibility with userspace apps that
 //! make use of them. For kernel code and new userspace apps, use the TCA_ID_*
@@ -664,7 +663,6 @@
 //!  We overload the LSB of the struct page pointer to indicate whether it's
 //! a page or net_iov.
 //! Don't change this without changing skb_csum_unnecessary!
-//! XX:XX:XX:XX:XX:XX
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -2578,20 +2576,32 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ETH_ALEN: i32 = 6i32;
+
+/// XX:XX:XX:XX:XX:XX
+macro_rules! MAC_ADDR_STR_LEN {
+    () => {
+        3i32.wrapping_mul(6i32).wrapping_sub(1)
+    };
+}
+
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! isxdigit {
-($c:expr) => {
-(__ismask!($c) as i32) & (4 | 64) != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x04 | 0x40) != 0
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     fn strnlen(arg0: *const u8, arg1: u64) -> u64;
     fn hex_to_bin(arg0: u8) -> i32;
 }
@@ -2599,32 +2609,48 @@ unsafe extern "C" {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.net_utils.mac_pton")]
 extern "C" fn mac_pton(s: *const u8, mac: *mut u8) -> bool {
-// Don't dirty result unless string is valid MAC.
-let mut i: i32 = 0;
-if (unsafe { strnlen(s, 17u64) }) < 17u64 {
-return false;
-}
-while i < 6 {
-if !isxdigit!(unsafe { *s.wrapping_offset(i.wrapping_mul(3) as isize) }) || !isxdigit!(unsafe { *s.wrapping_offset(i.wrapping_mul(3).wrapping_add(1) as isize) }) {
-return false;
-}
-if i != 5i32 && ((unsafe { *s.wrapping_offset(i.wrapping_mul(3).wrapping_add(2) as isize) }) as i32) != 58 {
-return false;
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < 6 {
-unsafe {
-*mac.wrapping_offset(i as isize) = (hex_to_bin(*s.wrapping_offset(i.wrapping_mul(3) as isize)) << 4i32 | hex_to_bin(*s.wrapping_offset(i.wrapping_mul(3).wrapping_add(1) as isize))) as u8;
-}
-i = i.wrapping_add(1);
-}
-true
+    if (unsafe { strnlen(s, MAC_ADDR_STR_LEN!() as u64) })
+        < (MAC_ADDR_STR_LEN!() as u64) {
+        return false;
+    }
+    // Don't dirty result unless string is valid MAC.
+    for i in 0..ETH_ALEN {
+        if !unsafe { isxdigit!(*s.wrapping_offset(i.wrapping_mul(3) as isize)) }
+            || !unsafe {
+                isxdigit!(*s.wrapping_offset(i.wrapping_mul(3).wrapping_add(1) as isize))
+            } {
+            return false;
+        }
+        if i != ETH_ALEN.wrapping_sub(1)
+            && (unsafe {
+                *s.wrapping_offset(i.wrapping_mul(3).wrapping_add(2) as isize) as i32
+            }) != (b':' as i32) {
+            return false;
+        }
+    }
+    for i in 0..ETH_ALEN {
+        unsafe {
+            *mac.wrapping_offset(i as isize) = (hex_to_bin(
+                *s.wrapping_offset(i.wrapping_mul(3) as isize),
+            ) << 4i32
+                | hex_to_bin(
+                    *s.wrapping_offset(i.wrapping_mul(3).wrapping_add(1) as isize),
+                )) as u8;
+        }
+    }
+    true
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_mac_pton: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym mac_pton, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_mac_pton: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym mac_pton,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mac_pton_606: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8) -> bool>, *mut ()>(Some(mac_pton)) };
+static mut __UNIQUE_ID_addressable_mac_pton_606: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8) -> bool>, *mut ()>(
+        Some(mac_pton),
+    )
+};

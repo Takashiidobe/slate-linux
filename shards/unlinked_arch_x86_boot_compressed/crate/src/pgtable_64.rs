@@ -213,30 +213,6 @@
 //! the massive ternary operator construction
 //!
 //! selects the appropriately-sized optimised version depending on sizeof(n)
-//! CR3's layout varies depending on several things.
-//!
-//! If CR4.PCIDE is set (64-bit only), then CR3[11:0] is the address space ID.
-//! If PAE is enabled, then CR3[11:5] is part of the PDPT address
-//! (i.e. it's 32-byte aligned, not page-aligned) and CR3[4:0] is ignored.
-//! Otherwise (non-PAE, non-PCID), CR3[3] is PWT, CR3[4] is PCD, and
-//! CR3[2:0] and CR3[11:5] are ignored.
-//!
-//! In all cases, Linux puts zeros in the low ignored bits and in PWT and PCD.
-//!
-//! CR3[63] is always read as zero.  If CR4.PCIDE is set, then CR3[63] may be
-//! written as 1 to prevent the write to CR3 from flushing the TLB.
-//!
-//! On systems with SME, one bit (in a variable position!) is stolen to indicate
-//! that the top-level paging structure is encrypted.
-//!
-//! On systemms with LAM, bits 61 and 62 are used to indicate LAM mode.
-//!
-//! All of the remaining bits indicate the physical address of the top-level
-//! paging structure.
-//!
-//! CR3_ADDR_MASK is the mask used by read_cr3_pa().
-//!
-//! Mask off the address space ID and SME encryption bits.
 //! Bit size and mask of CPU number stored in the per CPU data (and TSC_AUX)
 //! Ensure that leaf 0x2 cache and TLB type values do not intersect,
 //! since they share the same type field at struct cpuid_0x2_table.
@@ -2366,51 +2342,139 @@
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE {
-() => {
-((core::mem::size_of::<[boot_params_to_save; 20]>() as u64) / (core::mem::size_of::<boot_params_to_save>() as u64)).wrapping_add(__must_be_array!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[boot_params_to_save; 20]>() as u64)
+                / (core::mem::size_of::<boot_params_to_save>() as u64))
+            .wrapping_add(__must_be_array!() as u64)
+    };
 }
 
+const BIOS_START_MAX: u32 = 0x9f000u32;
+
+const BIOS_START_MIN: u32 = 0x20000u32;
+
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
+}
+
+/// CR3's layout varies depending on several things.
+///
+/// If CR4.PCIDE is set (64-bit only), then CR3[11:0] is the address space ID.
+/// If PAE is enabled, then CR3[11:5] is part of the PDPT address
+/// (i.e. it's 32-byte aligned, not page-aligned) and CR3[4:0] is ignored.
+/// Otherwise (non-PAE, non-PCID), CR3[3] is PWT, CR3[4] is PCD, and
+/// CR3[2:0] and CR3[11:5] are ignored.
+///
+/// In all cases, Linux puts zeros in the low ignored bits and in PWT and PCD.
+///
+/// CR3[63] is always read as zero.  If CR4.PCIDE is set, then CR3[63] may be
+/// written as 1 to prevent the write to CR3 from flushing the TLB.
+///
+/// On systems with SME, one bit (in a variable position!) is stolen to indicate
+/// that the top-level paging structure is encrypted.
+///
+/// On systemms with LAM, bits 61 and 62 are used to indicate LAM mode.
+///
+/// All of the remaining bits indicate the physical address of the top-level
+/// paging structure.
+///
+/// CR3_ADDR_MASK is the mask used by read_cr3_pa().
+///
+/// Mask off the address space ID and SME encryption bits.
+macro_rules! CR3_ADDR_MASK {
+    () => {
+        __sme_clr!(
+            ((!(_AC!() << 12i32).wrapping_sub(1) as i64) as u64)
+                & ((1u64 << 52i32).wrapping_sub(1) as u64)
+        )
+    };
+}
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
+}
+
+const PGD_ALLOWED_BITS: u64 = !0u64;
+
+/// Extracts the PFN from a (pte|pmd|pud|pgd)val_t of a 4KB page
+macro_rules! PTE_PFN_MASK {
+    () => {
+        (((!(_AC!() << 12i32).wrapping_sub(1) as i64) as u64)
+            & ((1u64 << 52i32).wrapping_sub(1) as u64)) as u64
+    };
+}
+
+macro_rules! TRAMPOLINE_32BIT_CODE_OFFSET {
+    () => {
+        _AC!() << 12i32
+    };
+}
+
+const TRAMPOLINE_32BIT_CODE_SIZE: i32 = 0xa0i32;
+
+macro_rules! TRAMPOLINE_32BIT_SIZE {
+    () => {
+        2u64.wrapping_mul(_AC!() << 12i32)
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
+}
+
+macro_rules! X86_CR4_LA57 {
+    () => {
+        _BITUL!(12i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AT {
-($T:ty, $X:expr) => {
-($X) as $T
-};
+    ($T:ty, $X:expr) => {
+        ($X) as $T
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
+}
+
+macro_rules! _PAGE_TABLE_NOENC {
+    () => {
+        _AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | _AT!(u64, 1i32) << 2i32
+            | _AT!(u64, 1i32) << 5i32 | 0 | _AT!(u64, 1i32) << 6i32 | 0 | 0
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __must_be_array {
-() => {
-core::mem::size_of::<__SlateRecord_bootparam_utils_h_82>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_bootparam_utils_h_82>() as i32
+    };
 }
 
 /// This looks more complex than it should be. But we need to
@@ -2418,162 +2482,194 @@ core::mem::size_of::<__SlateRecord_bootparam_utils_h_82>() as i32
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
 macro_rules! __round_mask {
-($y:expr) => {
-$y.wrapping_sub(1)
-};
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u64
+    };
 }
 
 macro_rules! __sme_clr {
-($x:expr) => {
-$x
-};
+    ($x:expr) => {
+        $x
+    };
 }
 
 /// Access builtin version by default.
 macro_rules! memcpy {
-($d:expr, $s:expr, $l:expr) => {
-unsafe { __builtin_memcpy(($d) as *mut (), ($s) as *const (), $l) };
-};
+    ($d:expr, $s:expr, $l:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (($s) as *const ()) as *const u8,
+                (($d) as *mut ()) as *mut u8,
+                ($l) as usize,
+            )
+        };
+    };
 }
 
 /// Access builtin version by default.
 macro_rules! memcpy__3 {
-($d:expr, $s:expr, $l:expr) => {
-unsafe { __builtin_memcpy($d, ($s) as *const (), $l) };
-};
+    ($d:expr, $s:expr, $l:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (($s) as *const ()) as *const u8,
+                ($d) as *mut u8,
+                ($l) as usize,
+            )
+        };
+    };
 }
 
 /// Access builtin version by default.
 macro_rules! memcpy__4 {
-($d:expr, $s:expr, $l:expr) => {
-unsafe { __builtin_memcpy(($d) as *mut (), unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), bool)>, *const ()>($s) }, ($l) as u64) }
-};
+    ($d:expr, $s:expr, $l:expr) => {
+        {
+            let __t = ($d) as *mut ();
+            {
+                unsafe {
+                    core::ptr::copy_nonoverlapping(
+                        core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), bool)>, *const ()>(
+                            $s,
+                        ) as *const u8,
+                        __t as *mut u8,
+                        (($l) as u64) as usize,
+                    )
+                };
+                __t as *mut ()
+            }
+        }
+    };
 }
 
 macro_rules! memset {
-($d:expr, $c:expr, $l:expr) => {
-unsafe { __builtin_memset(($d) as *mut (), $c, $l) };
-};
+    ($d:expr, $c:expr, $l:expr) => {
+        unsafe {
+            core::ptr::write_bytes(
+                (($d) as *mut ()) as *mut u8,
+                ($c) as u8,
+                ($l) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! offsetof {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, eddbuf) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, eddbuf) as u64
+    };
 }
 
 macro_rules! offsetof__2 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, edd_mbr_sig_buf_entries) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, edd_mbr_sig_buf_entries) as u64
+    };
 }
 
 macro_rules! offsetof__3 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, olpc_ofw_header) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, olpc_ofw_header) as u64
+    };
 }
 
 macro_rules! offsetof__4 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, tboot_addr) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, tboot_addr) as u64
+    };
 }
 
 macro_rules! offsetof__5 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, sys_desc_table) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, sys_desc_table) as u64
+    };
 }
 
 macro_rules! offsetof__6 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, e820_entries) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, e820_entries) as u64
+    };
 }
 
 macro_rules! offsetof__7 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, scratch) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, scratch) as u64
+    };
 }
 
 macro_rules! offsetof__8 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, cc_blob_address) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, cc_blob_address) as u64
+    };
 }
 
 macro_rules! offsetof__9 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, alt_mem_k) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, alt_mem_k) as u64
+    };
 }
 
 macro_rules! offsetof__10 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, secure_boot) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, secure_boot) as u64
+    };
 }
 
 macro_rules! offsetof__11 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, ist_info) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, ist_info) as u64
+    };
 }
 
 macro_rules! offsetof__12 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, hdr) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, hdr) as u64
+    };
 }
 
 macro_rules! offsetof__13 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, eddbuf_entries) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, eddbuf_entries) as u64
+    };
 }
 
 macro_rules! offsetof__14 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, efi_info) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, efi_info) as u64
+    };
 }
 
 macro_rules! offsetof__15 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, screen_info) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, screen_info) as u64
+    };
 }
 
 macro_rules! offsetof__16 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, hd0_info) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, hd0_info) as u64
+    };
 }
 
 macro_rules! offsetof__17 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, e820_table) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, e820_table) as u64
+    };
 }
 
 macro_rules! offsetof__18 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, apm_bios_info) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, apm_bios_info) as u64
+    };
 }
 
 macro_rules! offsetof__19 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, edd_mbr_sig_buffer) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, edd_mbr_sig_buffer) as u64
+    };
 }
 
 macro_rules! offsetof__20 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, hd1_info) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, hd1_info) as u64
+    };
 }
 
 /// round_down - round down to next specified power of 2
@@ -2583,154 +2679,24 @@ core::mem::offset_of!($TYPE, hd1_info) as u64
 /// Rounds @x down to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding down, use rounddown() below.
 macro_rules! round_down {
-($x:expr, $y:expr) => {
-($x) & !__round_mask!($y)
-};
-}
-
-macro_rules! sizeof_mbr__4 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<screen_info>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__5 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<u64>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__6 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<olpc_ofw_header>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__7 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<sys_desc_table>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__8 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<[boot_e820_entry; 128]>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__3 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<[u8; 16]>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__9 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<[edd_info; 6]>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__10 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<efi_info>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__2 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<u32>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__11 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<apm_bios_info>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__12 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<ist_info>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__13 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<[u32; 16]>() as u64;
-__v
-}
-};
-}
-
-macro_rules! sizeof_mbr__14 {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<setup_header>() as u64;
-__v
-}
-};
+    ($x:expr, $y:expr) => {
+        ($x) & !__round_mask!($y)
+    };
 }
 
 macro_rules! sizeof_mbr {
-() => {
-{
-let mut __v: u64;
-__v = core::mem::size_of::<u8>() as u64;
-__v
-}
-};
+    () => {
+        {
+            let mut __v: u64;
+            __v = core::mem::size_of::<u32>() as u64;
+            __v
+        }
+    };
 }
 
 unsafe extern "C" {
     static mut boot_params_ptr: *mut boot_params;
-    static mut trampoline_ljmp_imm_offset: u16;
+    static trampoline_ljmp_imm_offset: u16;
     static mut ist_info: ist_info;
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
@@ -2784,7 +2750,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -2818,7 +2783,6 @@ static mut __pgtable_l5_enabled: u32 = unsafe { core::mem::zeroed() };
 // 4th level page in 5-level paging case
 // entries per page directory level
 // We borrow bit 3 to remember PG_anon_exclusive.
-// Extracts the PFN from a (pte|pmd|pud|pgd)val_t of a 4KB page
 // Extracts the flags from a (pte|pmd|pud|pgd)val_t
 // This includes the protection key value.
 #[repr(C)]
@@ -2827,28 +2791,28 @@ struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
 
-
-// No need to mask any bits for !PAE
 fn native_pgd_val(pgd: __SlateRecord_pgtable_types_h_295) -> u64 {
-pgd.pgd & !0
+    pgd.pgd & PGD_ALLOWED_BITS
 }
 
 #[inline(always)]
 fn __native_read_cr3() -> u64 {
-let mut val: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("mov %cr3,{0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-val = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-val
+    let mut val: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "mov %cr3,{0:r}",
+            lateout(reg) val,
+            options(nostack, att_syntax),
+        );
+    }
+    val
 }
 
 #[inline(always)]
-fn native_write_cr3(mut val: u64) {
-unsafe {
-core::arch::asm!("mov {0:r},%cr3", in(reg) val as u64, options(nostack, att_syntax));
-}
+fn native_write_cr3(val: u64) {
+    unsafe {
+        core::arch::asm!("mov {0:r},%cr3", in(reg) val, options(nostack, att_syntax));
+    }
 }
 
 #[repr(C)]
@@ -2862,7 +2826,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -2870,7 +2833,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2882,13 +2844,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2896,20 +2856,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2926,7 +2883,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -2936,7 +2892,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2949,7 +2904,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -2959,14 +2913,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2975,14 +2927,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2991,7 +2941,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -2999,7 +2948,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3011,7 +2959,6 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
@@ -3019,21 +2966,22 @@ struct __SlateRecord_edd_h_164 {
     reserved2: u64,
 }
 
-
 fn native_read_cr4() -> u64 {
-let mut val: u64 = 0;
-// CR4 always exists on x86_64.
-unsafe {
-let __t0: u64;
-core::arch::asm!("mov %cr4,{0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-val = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-val
+    let mut val: u64 = 0;
+    // CR4 always exists on x86_64.
+    unsafe {
+        core::arch::asm!(
+            "mov %cr4,{0:r}",
+            lateout(reg) val,
+            options(nostack, att_syntax),
+        );
+    }
+    val
 }
 
 // Instruction encoding provided for binutils backwards compatibility.
 fn native_read_cr3_pa() -> u64 {
-__native_read_cr3() & __sme_clr!(((!(_AC!() << 12i32).wrapping_sub(1) as i64) as u64) & 4503599627370495u64)
+    __native_read_cr3() & CR3_ADDR_MASK!()
 }
 
 #[unsafe(no_mangle)]
@@ -3048,7 +2996,6 @@ struct boot_e820_entry {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct apm_bios_info {
@@ -3062,7 +3009,6 @@ struct apm_bios_info {
     cseg_16_len: u16,
     dseg_len: u16,
 }
-
 
 // max number of signatures to store
 #[repr(C, packed)]
@@ -3088,7 +3034,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct edd_info {
@@ -3101,7 +3046,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -3111,25 +3055,22 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_bootparam_utils_h_82 {
-}
+struct __SlateRecord_bootparam_utils_h_82 {}
 
+const E820_TYPE_RAM: u32 = 1;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3175,14 +3116,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3192,7 +3131,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3206,7 +3144,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -3250,36 +3187,44 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
-fn native_cpuid(mut eax: &mut u32, ebx: &mut u32, mut ecx: &mut u32, edx: &mut u32) {
-// ecx is often an input as well as an output.
-unsafe {
-let __t0: u32;
-let __t1: u32;
-let __t2: u32;
-let __t3: u32;
-core::arch::asm!("xchg {0:r}, %rbx\ncpuid\nxchg {0:r}, %rbx", out(reg) __t1, inlateout("ax") *(eax as *mut u32) as u32 => __t0, inlateout("cx") *(ecx as *mut u32) as u32 => __t2, lateout("dx") __t3, options(nostack, att_syntax));
-*(eax as *mut u32) = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-*(ebx as *mut u32) = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-*(ecx as *mut u32) = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-*(edx as *mut u32) = unsafe { core::mem::transmute::<u32, u32>(__t3 as u32) };
-}
-}
-
-fn native_cpuid_eax(mut eax: u32) -> u32 {
-let mut ebx: u32 = 0;
-let mut ecx: u32 = 0;
-let mut edx: u32 = 0;
-native_cpuid(unsafe { &mut (*core::ptr::addr_of_mut!(eax)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ebx)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ecx)) }, unsafe { &mut (*core::ptr::addr_of_mut!(edx)) });
-eax
+fn native_cpuid(eax: &mut u32, ebx: &mut u32, ecx: &mut u32, edx: &mut u32) {
+    // ecx is often an input as well as an output.
+    let __t0: u32;
+    let __t1: u32;
+    let __t2: u32;
+    let __t3: u32;
+    unsafe {
+        core::arch::asm!(
+            "xchg %rbx, {0:r}\ncpuid\nxchg %rbx, {0:r}",
+            out(reg) __t1,
+            inlateout("ax") *eax as u32 => __t0,
+            inlateout("cx") *ecx as u32 => __t2,
+            lateout("dx") __t3,
+            options(nostack, att_syntax),
+        );
+    }
+    *eax = __t0;
+    *ebx = __t1;
+    *ecx = __t2;
+    *edx = __t3;
 }
 
-fn native_cpuid_ecx(mut eax: u32) -> u32 {
-let mut ebx: u32 = 0;
-let mut ecx: u32 = 0;
-let mut edx: u32 = 0;
-native_cpuid(unsafe { &mut (*core::ptr::addr_of_mut!(eax)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ebx)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ecx)) }, unsafe { &mut (*core::ptr::addr_of_mut!(edx)) });
-ecx
+fn native_cpuid_eax(op: u32) -> u32 {
+    let mut eax: u32 = op;
+    let mut ebx: u32 = 0;
+    let mut ecx: u32 = 0;
+    let mut edx: u32 = 0;
+    native_cpuid(&mut eax, &mut ebx, &mut ecx, &mut edx);
+    eax
+}
+
+fn native_cpuid_ecx(op: u32) -> u32 {
+    let mut eax: u32 = op;
+    let mut ebx: u32 = 0;
+    let mut ecx: u32 = 0;
+    let mut edx: u32 = 0;
+    native_cpuid(&mut eax, &mut ebx, &mut ecx, &mut edx);
+    ecx
 }
 
 #[repr(C)]
@@ -3289,38 +3234,182 @@ struct boot_params_to_save {
     len: u32,
 }
 
+impl boot_params_to_save {
+    const ZERO: Self = Self {
+        start: 0u32,
+        len: 0u32,
+    };
+}
 
 fn sanitize_boot_params(boot_params: *mut boot_params) {
-// IMPORTANT NOTE TO BOOTLOADER AUTHORS: do not simply clear
-// this field.  The purpose of this field is to guarantee
-// compliance with the x86 boot spec located in
-// Documentation/arch/x86/boot.rst .  That spec says that the
-// *whole* structure should be cleared, after which only the
-// portion defined by struct setup_header (boot_params->hdr)
-// should be copied in.
-//
-// If you're having an issue because the sentinel is set, you
-// need to change the whole structure to be cleared, not this
-// (or any other) individual field, or you will soon have
-// problems again.
-if (unsafe { (*boot_params).sentinel }) != 0 {
-let bp_base: *mut i8 = boot_params as *mut i8;
-let save_base: *mut i8 = (unsafe { core::ptr::addr_of_mut!(scratch) }) as *mut i8;
-let mut i: i32 = 0;
-let to_save: __SlateAlign16<[boot_params_to_save; 20]> = __SlateAlign16([boot_params_to_save { start: offsetof__15!(boot_params) as u32, len: sizeof_mbr__4!() as u32 }, boot_params_to_save { start: offsetof__18!(boot_params) as u32, len: sizeof_mbr__11!() as u32 }, boot_params_to_save { start: offsetof__4!(boot_params) as u32, len: sizeof_mbr__5!() as u32 }, boot_params_to_save { start: offsetof__11!(boot_params) as u32, len: sizeof_mbr__12!() as u32 }, boot_params_to_save { start: offsetof__16!(boot_params) as u32, len: sizeof_mbr__3!() as u32 }, boot_params_to_save { start: offsetof__20!(boot_params) as u32, len: sizeof_mbr__3!() as u32 }, boot_params_to_save { start: offsetof__5!(boot_params) as u32, len: sizeof_mbr__7!() as u32 }, boot_params_to_save { start: offsetof__3!(boot_params) as u32, len: sizeof_mbr__6!() as u32 }, boot_params_to_save { start: offsetof__14!(boot_params) as u32, len: sizeof_mbr__10!() as u32 }, boot_params_to_save { start: offsetof__9!(boot_params) as u32, len: sizeof_mbr__2!() as u32 }, boot_params_to_save { start: offsetof__7!(boot_params) as u32, len: sizeof_mbr__2!() as u32 }, boot_params_to_save { start: offsetof__6!(boot_params) as u32, len: sizeof_mbr!() as u32 }, boot_params_to_save { start: offsetof__13!(boot_params) as u32, len: sizeof_mbr!() as u32 }, boot_params_to_save { start: offsetof__2!(boot_params) as u32, len: sizeof_mbr!() as u32 }, boot_params_to_save { start: offsetof__19!(boot_params) as u32, len: sizeof_mbr__13!() as u32 }, boot_params_to_save { start: offsetof__10!(boot_params) as u32, len: sizeof_mbr!() as u32 }, boot_params_to_save { start: offsetof__12!(boot_params) as u32, len: sizeof_mbr__14!() as u32 }, boot_params_to_save { start: offsetof__17!(boot_params) as u32, len: sizeof_mbr__8!() as u32 }, boot_params_to_save { start: offsetof!(boot_params) as u32, len: sizeof_mbr__9!() as u32 }, boot_params_to_save { start: offsetof__8!(boot_params) as u32, len: sizeof_mbr__2!() as u32 }]);
-unsafe { memset(core::ptr::addr_of_mut!(scratch) as *mut (), 0i32, core::mem::size_of::<boot_params>() as u64) };
-while (i as u64) < ARRAY_SIZE!() {
-unsafe { memcpy(save_base.offset(to_save.0[i as usize].start as isize) as *mut (), bp_base.offset(to_save.0[i as usize].start as isize) as *const (), to_save.0[i as usize].len as u64) };
-i += 1;
-}
-unsafe { memcpy(boot_params as *mut (), save_base as *const (), core::mem::size_of::<boot_params>() as u64) };
-}
+    // IMPORTANT NOTE TO BOOTLOADER AUTHORS: do not simply clear
+    // this field.  The purpose of this field is to guarantee
+    // compliance with the x86 boot spec located in
+    // Documentation/arch/x86/boot.rst .  That spec says that the
+    // *whole* structure should be cleared, after which only the
+    // portion defined by struct setup_header (boot_params->hdr)
+    // should be copied in.
+    //
+    // If you're having an issue because the sentinel is set, you
+    // need to change the whole structure to be cleared, not this
+    // (or any other) individual field, or you will soon have
+    // problems again.
+    if (unsafe { (*boot_params).sentinel }) != 0 {
+        let bp_base: *mut i8 = boot_params as *mut i8;
+        let save_base: *mut i8 = core::ptr::addr_of_mut!(scratch) as *mut i8;
+        let mut to_save: __SlateAlign16<[boot_params_to_save; 20]> = __SlateAlign16(
+            [boot_params_to_save::ZERO; 20],
+        );
+        let mut __v0: u64;
+        __v0 = core::mem::size_of::<screen_info>() as u64;
+        let mut __v1: u64;
+        __v1 = core::mem::size_of::<apm_bios_info>() as u64;
+        let mut __v2: u64;
+        __v2 = core::mem::size_of::<u64>() as u64;
+        let mut __v3: u64;
+        __v3 = core::mem::size_of::<ist_info>() as u64;
+        let mut __v4: u64;
+        __v4 = core::mem::size_of::<[u8; 16]>() as u64;
+        let mut __v5: u64;
+        __v5 = core::mem::size_of::<[u8; 16]>() as u64;
+        let mut __v6: u64;
+        __v6 = core::mem::size_of::<sys_desc_table>() as u64;
+        let mut __v7: u64;
+        __v7 = core::mem::size_of::<olpc_ofw_header>() as u64;
+        let mut __v8: u64;
+        __v8 = core::mem::size_of::<efi_info>() as u64;
+        let mut __v9: u64;
+        __v9 = core::mem::size_of::<u32>() as u64;
+        let mut __v10: u64;
+        __v10 = core::mem::size_of::<u32>() as u64;
+        let mut __v11: u64;
+        __v11 = core::mem::size_of::<u8>() as u64;
+        let mut __v12: u64;
+        __v12 = core::mem::size_of::<u8>() as u64;
+        let mut __v13: u64;
+        __v13 = core::mem::size_of::<u8>() as u64;
+        let mut __v14: u64;
+        __v14 = core::mem::size_of::<[u32; 16]>() as u64;
+        let mut __v15: u64;
+        __v15 = core::mem::size_of::<u8>() as u64;
+        let mut __v16: u64;
+        __v16 = core::mem::size_of::<setup_header>() as u64;
+        let mut __v17: u64;
+        __v17 = core::mem::size_of::<[boot_e820_entry; 128]>() as u64;
+        let mut __v18: u64;
+        __v18 = core::mem::size_of::<[edd_info; 6]>() as u64;
+        to_save.0 = [
+            boot_params_to_save {
+                start: offsetof__15!(boot_params) as u32,
+                len: __v0 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__18!(boot_params) as u32,
+                len: __v1 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__4!(boot_params) as u32,
+                len: __v2 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__11!(boot_params) as u32,
+                len: __v3 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__16!(boot_params) as u32,
+                len: __v4 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__20!(boot_params) as u32,
+                len: __v5 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__5!(boot_params) as u32,
+                len: __v6 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__3!(boot_params) as u32,
+                len: __v7 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__14!(boot_params) as u32,
+                len: __v8 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__9!(boot_params) as u32,
+                len: __v9 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__7!(boot_params) as u32,
+                len: __v10 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__6!(boot_params) as u32,
+                len: __v11 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__13!(boot_params) as u32,
+                len: __v12 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__2!(boot_params) as u32,
+                len: __v13 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__19!(boot_params) as u32,
+                len: __v14 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__10!(boot_params) as u32,
+                len: __v15 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__12!(boot_params) as u32,
+                len: __v16 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__17!(boot_params) as u32,
+                len: __v17 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof!(boot_params) as u32,
+                len: __v18 as u32,
+            },
+            boot_params_to_save {
+                start: offsetof__8!(boot_params) as u32,
+                len: sizeof_mbr!() as u32,
+            },
+        ];
+        unsafe {
+            memset(
+                core::ptr::addr_of_mut!(scratch) as *mut (),
+                0i32,
+                core::mem::size_of::<boot_params>() as u64,
+            )
+        };
+        let mut i: i32 = 0;
+        while (i as u64) < ARRAY_SIZE!() {
+            unsafe {
+                memcpy(
+                    save_base.add(to_save.0[i as usize].start as usize) as *mut (),
+                    bp_base.add(to_save.0[i as usize].start as usize) as *const (),
+                    to_save.0[i as usize].len as u64,
+                )
+            };
+            i += 1;
+        }
+        unsafe {
+            memcpy(
+                boot_params as *mut (),
+                save_base as *const (),
+                core::mem::size_of::<boot_params>() as u64,
+            )
+        };
+    }
 }
 
 static mut scratch: boot_params = unsafe { core::mem::zeroed() };
 
-// 128K, less than this is insane
-// 640K, absolute maximum
 /// __pgtable_l5_enabled needs to be in .data to avoid being cleared along with .bss
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data")]
@@ -3331,7 +3420,9 @@ static mut pgdir_shift: u32 = 39;
 static mut ptrs_per_p4d: u32 = 1;
 
 /// Buffer to preserve trampoline memory
-static mut trampoline_save: __SlateAlign16<[i8; 8192]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut trampoline_save: __SlateAlign16<[i8; 8192]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 /// Trampoline address will be printed by extract_kernel() for debugging
 /// purposes.
@@ -3339,138 +3430,183 @@ static mut trampoline_save: __SlateAlign16<[i8; 8192]> = __SlateAlign16(unsafe {
 /// Avoid putting the pointer into .bss as it will be cleared between
 /// configure_5level_paging() and extract_kernel().
 fn find_trampoline_placement() -> u64 {
-let mut bios_start: u64 = 0;
-let mut ebda_start: u64 = 0;
-let mut i: i32 = 0;
-// Find a suitable spot for the trampoline.
-// This code is based on reserve_bios_regions().
-// EFI systems may not provide legacy ROM. The memory may not be mapped
-// at all.
-//
-// Only look for values in the legacy ROM for non-EFI system.
-let signature: *mut i8 = (unsafe { core::ptr::addr_of_mut!((*boot_params_ptr).efi_info.efi_loader_signature) }) as *mut i8;
-let __v0: bool = (unsafe { strncmp(signature as *const i8, c"EL32".as_ptr(), 4u64) }) != 0 && (unsafe { strncmp(signature as *const i8, c"EL64".as_ptr(), 4u64) }) != 0;
-if __v0 {
-ebda_start = (((unsafe { *(1038i32 as *mut u16) }) as i32) << 4i32) as u64;
-bios_start = (((unsafe { *(1043i32 as *mut u16) }) as i32) << 10i32) as u64;
-}
-if bios_start < 131072 || bios_start > 651264 {
-bios_start = 651264;
-}
-if ebda_start > 131072 && ebda_start < bios_start {
-bios_start = ebda_start;
-}
-bios_start = round_down!(bios_start, _AC!() << 12i32);
-// Find the first usable memory region under bios_start.
-i = ((unsafe { (*boot_params_ptr).e820_entries }) as i32) - 1;
-while i >= 0 {
-let mut new: u64 = bios_start;
-let entry: *mut boot_e820_entry = unsafe { (core::ptr::addr_of_mut!((*boot_params_ptr).e820_table) as *mut boot_e820_entry).offset(i as isize) };
-// Skip all entries above bios_start.
-if bios_start > unsafe { (*entry).addr } {
-// Skip non-RAM entries.
-if (unsafe { (*entry).r#type }) == 1 {
-// Adjust bios_start to the end of the entry if needed.
-if bios_start > unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size }) {
-new = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-}
-// Keep bios_start page-aligned.
-new = round_down!(new, _AC!() << 12i32);
-// Skip the entry if it's too small.
-if !(new.wrapping_sub(2u64.wrapping_mul(_AC!() << 12i32)) < unsafe { (*entry).addr }) {
-// Protect against underflow.
-if new.wrapping_sub(2u64.wrapping_mul(_AC!() << 12i32)) > bios_start {
-break;
-}
-bios_start = new;
-break;
-}
-}
-}
-i -= 1;
-}
-// Place the trampoline just below the end of low memory
-bios_start.wrapping_sub(2u64.wrapping_mul(_AC!() << 12i32))
+    let mut bios_start: u64 = 0;
+    let mut ebda_start: u64 = 0;
+    // Find a suitable spot for the trampoline.
+    // This code is based on reserve_bios_regions().
+    // EFI systems may not provide legacy ROM. The memory may not be mapped
+    // at all.
+    //
+    // Only look for values in the legacy ROM for non-EFI system.
+    let signature: *mut i8 = unsafe {
+        core::ptr::addr_of_mut!((*boot_params_ptr).efi_info.efi_loader_signature)
+            as *mut i8
+    };
+    if (unsafe { strncmp(signature as *const i8, c"EL32".as_ptr(), 4u64) }) != 0
+        && (unsafe { strncmp(signature as *const i8, c"EL64".as_ptr(), 4u64) }) != 0 {
+        ebda_start = ((unsafe { *(0x40ei32 as *mut u16) as i32 }) << 4i32) as u64;
+        bios_start = ((unsafe { *(0x413i32 as *mut u16) as i32 }) << 10i32) as u64;
+    }
+    if bios_start < (BIOS_START_MIN as u64) || bios_start > (BIOS_START_MAX as u64) {
+        bios_start = BIOS_START_MAX as u64;
+    }
+    if ebda_start > (BIOS_START_MIN as u64) && ebda_start < bios_start {
+        bios_start = ebda_start;
+    }
+    bios_start = round_down!(bios_start, PAGE_SIZE!());
+    // Find the first usable memory region under bios_start.
+    let mut i: i32 = (unsafe { (*boot_params_ptr).e820_entries as i32 }) - 1;
+    while i >= 0 {
+        let mut new: u64 = bios_start;
+        let entry: *mut boot_e820_entry = unsafe {
+            (core::ptr::addr_of_mut!((*boot_params_ptr).e820_table)
+                    as *mut boot_e820_entry)
+                .offset(i as isize)
+        };
+        // Skip all entries above bios_start.
+        if !(bios_start <= unsafe { (*entry).addr }) {
+            // Skip non-RAM entries.
+            if (unsafe { (*entry).r#type }) == E820_TYPE_RAM {
+                // Adjust bios_start to the end of the entry if needed.
+                if bios_start > unsafe { (*entry).addr.wrapping_add((*entry).size) } {
+                    new = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+                }
+                // Keep bios_start page-aligned.
+                new = round_down!(new, PAGE_SIZE!());
+                // Skip the entry if it's too small.
+                if !(new.wrapping_sub(TRAMPOLINE_32BIT_SIZE!())
+                    < unsafe { (*entry).addr }) {
+                    // Protect against underflow.
+                    if new.wrapping_sub(TRAMPOLINE_32BIT_SIZE!()) <= bios_start {
+                        bios_start = new;
+                    }
+                    break;
+                }
+            }
+        }
+        i -= 1;
+    }
+    // Place the trampoline just below the end of low memory
+    bios_start.wrapping_sub(TRAMPOLINE_32BIT_SIZE!())
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn configure_5level_paging(bp: *mut boot_params, pgtable: *mut ()) {
-let mut l5_required: bool = false;
-// Initialize boot_params. Required for cmdline_find_option_bool().
-sanitize_boot_params(bp);
-unsafe {
-boot_params_ptr = bp;
-}
-// Check if LA57 is desired and supported.
-//
-// There are several parts to the check:
-//   - if user asked to disable 5-level paging: no5lvl in cmdline
-//   - if the machine supports 5-level paging:
-//     + CPUID leaf 7 is supported
-//     + the leaf has the feature bit set
-let __v0: bool = (unsafe { cmdline_find_option_bool(c"no5lvl".as_ptr()) }) == 0 && native_cpuid_eax(0u32) >= 7;
-let __v1: bool = __v0 && (native_cpuid_ecx(7u32) as u64) & BIT!(16i32) != 0;
-if __v1 {
-l5_required = true;
-// Initialize variables for 5-level paging
-unsafe {
-__pgtable_l5_enabled = 1;
-}
-unsafe {
-pgdir_shift = 48;
-}
-unsafe {
-ptrs_per_p4d = 512;
-}
-}
-// The trampoline will not be used if the paging mode is already set to
-// the desired one.
-if (l5_required as i32) == ((native_read_cr4() & _BITUL!(12i32) != 0) as i32) {
-return;
-}
-unsafe {
-trampoline_32bit = find_trampoline_placement() as *mut u64;
-}
-// Preserve trampoline memory
-memcpy!(unsafe { core::ptr::addr_of_mut!(trampoline_save.0) as *mut i8 }, unsafe { trampoline_32bit }, 2u64.wrapping_mul(_AC!() << 12i32));
-// Clear trampoline memory first
-memset!(unsafe { trampoline_32bit }, 0i32, 2u64.wrapping_mul(_AC!() << 12i32));
-// Copy trampoline code in place
-let toggle_la57: Option<unsafe extern "C" fn(*mut ())> = unsafe { core::mem::transmute::<*mut (), Option<unsafe extern "C" fn(*mut ())>>(memcpy__4!(unsafe { unsafe { trampoline_32bit }.offset(((_AC!() << 12i32) / (core::mem::size_of::<u64>() as u64)) as isize) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), bool)>>(trampoline_32bit_src as *const ()) }, 160i32)) };
-// Avoid the need for a stack in the 32-bit trampoline code, by using
-// LJMP rather than LRET to return back to long mode. LJMP takes an
-// immediate absolute address, which needs to be adjusted based on the
-// placement of the trampoline.
-let __v2: *mut u32 = (unsafe { unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ())>, *mut u8>(toggle_la57) }.offset((trampoline_ljmp_imm_offset as i32) as isize) }) as *mut u32;
-let __v4: u32 = ((unsafe { *__v2 }) as u64).wrapping_add((unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ())>, usize>(toggle_la57) }) as u64) as u32;
-unsafe {
-*__v2 = __v4;
-}
-// The code below prepares page table in trampoline memory.
-//
-// The new page table will be used by trampoline code for switching
-// from 4- to 5-level paging or vice versa.
-if l5_required {
-// For 4- to 5-level paging transition, set up current CR3 as
-// the first and the only entry in a new top-level page table.
-unsafe {
-*trampoline_32bit = native_read_cr3_pa() | (_AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | _AT!(u64, 1i32) << 2i32 | _AT!(u64, 1i32) << 5i32 | 0 | _AT!(u64, 1i32) << 6i32 | 0 | 0);
-}
-} else {
-// For 5- to 4-level paging transition, copy page table pointed
-// by first entry in the current top-level page table as our
-// new top-level page table.
-//
-// We cannot just point to the page table from trampoline as it
-// may be above 4G.
-let pgdp: *mut __SlateRecord_pgtable_types_h_295 = native_read_cr3_pa() as *mut __SlateRecord_pgtable_types_h_295;
-let new_cr3: *mut u64 = (native_pgd_val(unsafe { *pgdp.add(0) }) & (((!(_AC!() << 12i32).wrapping_sub(1) as i64) as u64) & 4503599627370495u64)) as *mut u64;
-memcpy!(unsafe { trampoline_32bit }, new_cr3, _AC!() << 12i32);
-}
-unsafe { toggle_la57.unwrap()(trampoline_32bit as *mut ()) };
-// Move the top level page table out of trampoline memory.
-memcpy__3!(pgtable, unsafe { trampoline_32bit }, _AC!() << 12i32);
-native_write_cr3(pgtable as u64);
-// Restore trampoline memory
-memcpy!(unsafe { trampoline_32bit }, unsafe { core::ptr::addr_of_mut!(trampoline_save.0) as *mut i8 }, 2u64.wrapping_mul(_AC!() << 12i32));
+    let mut l5_required: bool = false;
+    // Initialize boot_params. Required for cmdline_find_option_bool().
+    sanitize_boot_params(bp);
+    unsafe {
+        boot_params_ptr = bp;
+    }
+    // Check if LA57 is desired and supported.
+    //
+    // There are several parts to the check:
+    //   - if user asked to disable 5-level paging: no5lvl in cmdline
+    //   - if the machine supports 5-level paging:
+    //     + CPUID leaf 7 is supported
+    //     + the leaf has the feature bit set
+    if (unsafe { cmdline_find_option_bool(c"no5lvl".as_ptr()) }) == 0
+        && native_cpuid_eax(0u32) >= 7
+        && (native_cpuid_ecx(7u32) as u64) & BIT!(16i32) != 0 {
+        l5_required = true;
+        // Initialize variables for 5-level paging
+        unsafe {
+            __pgtable_l5_enabled = 1;
+            pgdir_shift = 48;
+            ptrs_per_p4d = 512;
+        }
+    }
+    // The trampoline will not be used if the paging mode is already set to
+    // the desired one.
+    if (l5_required as i32) == ((native_read_cr4() & X86_CR4_LA57!() != 0) as i32) {
+        return;
+    }
+    unsafe {
+        trampoline_32bit = find_trampoline_placement() as *mut u64;
+    }
+    // Preserve trampoline memory
+    unsafe {
+        memcpy!(
+            core::ptr::addr_of_mut!(trampoline_save.0) as *mut i8,
+            trampoline_32bit,
+            TRAMPOLINE_32BIT_SIZE!()
+        );
+    }
+    // Clear trampoline memory first
+    unsafe {
+        memset!(trampoline_32bit, 0i32, TRAMPOLINE_32BIT_SIZE!());
+    }
+    // Copy trampoline code in place
+    let toggle_la57: Option<unsafe extern "C" fn(*mut ())> = unsafe {
+        core::mem::transmute::<*mut (), Option<unsafe extern "C" fn(*mut ())>>(
+            memcpy__4!(
+                trampoline_32bit
+                    .add(
+                        (TRAMPOLINE_32BIT_CODE_OFFSET!()
+                            / (core::mem::size_of::<u64>() as u64)) as usize,
+                    ),
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), bool)>>(
+                    trampoline_32bit_src as *const (),
+                ),
+                TRAMPOLINE_32BIT_CODE_SIZE
+            ),
+        )
+    };
+    // Avoid the need for a stack in the 32-bit trampoline code, by using
+    // LJMP rather than LRET to return back to long mode. LJMP takes an
+    // immediate absolute address, which needs to be adjusted based on the
+    // placement of the trampoline.
+    unsafe {
+        *(core::mem::transmute::<Option<unsafe extern "C" fn(*mut ())>, *mut u8>(
+                toggle_la57,
+            )
+            .offset(trampoline_ljmp_imm_offset as isize) as *mut u32) = (*(core::mem::transmute::<Option<unsafe extern "C" fn(*mut ())>, *mut u8>(
+                    toggle_la57,
+                )
+                .offset(trampoline_ljmp_imm_offset as isize) as *mut u32) as u64)
+            .wrapping_add(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut ())>, usize>(
+                    toggle_la57,
+                ) as u64,
+            ) as u32;
+    }
+    // The code below prepares page table in trampoline memory.
+    //
+    // The new page table will be used by trampoline code for switching
+    // from 4- to 5-level paging or vice versa.
+    if l5_required {
+        // For 4- to 5-level paging transition, set up current CR3 as
+        // the first and the only entry in a new top-level page table.
+        unsafe {
+            *trampoline_32bit = native_read_cr3_pa() | _PAGE_TABLE_NOENC!();
+        }
+    } else {
+        // For 5- to 4-level paging transition, copy page table pointed
+        // by first entry in the current top-level page table as our
+        // new top-level page table.
+        //
+        // We cannot just point to the page table from trampoline as it
+        // may be above 4G.
+        let pgdp: *mut __SlateRecord_pgtable_types_h_295 = native_read_cr3_pa()
+            as *mut __SlateRecord_pgtable_types_h_295;
+        let new_cr3: *mut u64 = (native_pgd_val(unsafe { *pgdp.add(0) })
+            & PTE_PFN_MASK!()) as *mut u64;
+        unsafe {
+            memcpy!(trampoline_32bit, new_cr3, PAGE_SIZE!());
+        }
+    }
+    unsafe { toggle_la57.unwrap()(trampoline_32bit as *mut ()) };
+    // Move the top level page table out of trampoline memory.
+    unsafe {
+        memcpy__3!(pgtable, trampoline_32bit, PAGE_SIZE!());
+    }
+    native_write_cr3(pgtable as u64);
+    // Restore trampoline memory
+    unsafe {
+        memcpy!(
+            trampoline_32bit,
+            core::ptr::addr_of_mut!(trampoline_save.0) as *mut i8,
+            TRAMPOLINE_32BIT_SIZE!()
+        );
+    }
 }

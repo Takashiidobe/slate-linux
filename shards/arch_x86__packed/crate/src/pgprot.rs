@@ -2225,7 +2225,6 @@
 //
 // Return: zero on success, or -EFAULT on error.
 // On error, the variable @x is set to zero.
-// Despite the naming, these are FLAGS not bits.
 // Bits set in the VMA until the stack is in its final location
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -2368,58 +2367,193 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__2 {
-() => {
-((core::mem::size_of::<[pgprot; 16]>() as u64) / (core::mem::size_of::<pgprot>() as u64)).wrapping_add(__must_be_array__34!() as u64)
-};
+macro_rules! ARRAY_SIZE__32 {
+    () => {
+        ((core::mem::size_of::<[pgprot; 16]>() as u64)
+                / (core::mem::size_of::<pgprot>() as u64))
+            .wrapping_add(__must_be_array__20!() as u64)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
+}
+
+macro_rules! INIT_VM_FLAG__8 {
+    () => {
+        BIT!(VMA_SHARED_BIT as i32)
+    };
+}
+
+macro_rules! INIT_VM_FLAG {
+    () => {
+        BIT!(VMA_EXEC_BIT as i32)
+    };
+}
+
+macro_rules! INIT_VM_FLAG__4 {
+    () => {
+        BIT!(VMA_PKEY_BIT3_BIT as i32)
+    };
+}
+
+macro_rules! INIT_VM_FLAG__5 {
+    () => {
+        BIT!(VMA_PKEY_BIT2_BIT as i32)
+    };
+}
+
+macro_rules! INIT_VM_FLAG__6 {
+    () => {
+        BIT!(VMA_PKEY_BIT1_BIT as i32)
+    };
+}
+
+macro_rules! INIT_VM_FLAG__2 {
+    () => {
+        BIT!(VMA_WRITE_BIT as i32)
+    };
+}
+
+macro_rules! INIT_VM_FLAG__7 {
+    () => {
+        BIT!(VMA_PKEY_BIT0_BIT as i32)
+    };
+}
+
+macro_rules! INIT_VM_FLAG__3 {
+    () => {
+        BIT!(VMA_READ_BIT as i32)
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
+}
+
+macro_rules! VM_EXEC {
+    () => {
+        INIT_VM_FLAG!()
+    };
+}
+
+/// Despite the naming, these are FLAGS not bits.
+macro_rules! VM_PKEY_BIT0 {
+    () => {
+        INIT_VM_FLAG__7!()
+    };
+}
+
+macro_rules! VM_PKEY_BIT1 {
+    () => {
+        INIT_VM_FLAG__6!()
+    };
+}
+
+macro_rules! VM_PKEY_BIT2 {
+    () => {
+        INIT_VM_FLAG__5!()
+    };
+}
+
+macro_rules! VM_PKEY_BIT3 {
+    () => {
+        INIT_VM_FLAG__4!()
+    };
+}
+
+macro_rules! VM_READ {
+    () => {
+        INIT_VM_FLAG__3!()
+    };
+}
+
+macro_rules! VM_SHARED {
+    () => {
+        INIT_VM_FLAG__8!()
+    };
+}
+
+macro_rules! VM_WRITE {
+    () => {
+        INIT_VM_FLAG__2!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AT {
-($T:ty, $X:expr) => {
-($X) as $T
-};
+    ($T:ty, $X:expr) => {
+        ($X) as $T
+    };
+}
+
+macro_rules! _PAGE_PKEY_BIT0 {
+    () => {
+        _AT!(u64, 1i32) << 59i32
+    };
+}
+
+macro_rules! _PAGE_PKEY_BIT1 {
+    () => {
+        _AT!(u64, 1i32) << 60i32
+    };
+}
+
+macro_rules! _PAGE_PKEY_BIT2 {
+    () => {
+        _AT!(u64, 1i32) << 61i32
+    };
+}
+
+macro_rules! _PAGE_PKEY_BIT3 {
+    () => {
+        _AT!(u64, 1i32) << 62i32
+    };
+}
+
+macro_rules! _PAGE_PRESENT {
+    () => {
+        _AT!(u64, 1i32) << 0i32
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! __must_be_array__34 {
-() => {
-core::mem::size_of::<__SlateRecord_pgprot_c_31>() as i32
-};
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+macro_rules! __must_be_array__20 {
+    () => {
+        core::mem::size_of::<__SlateRecord_pgprot_c_31>() as i32
+    };
 }
 
 macro_rules! __sme_set {
-($x:expr) => {
-$x
-};
+    ($x:expr) => {
+        $x
+    };
 }
 
-macro_rules! pgprot_val__2 {
-($x:expr) => {
-unsafe { $x.pgprot }
-};
+macro_rules! pgprot_val {
+    ($x:expr) => {
+        $x.pgprot
+    };
 }
 
 unsafe extern "C" {
@@ -2446,28 +2580,111 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 // No need to mask any bits for !PAE
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_pgprot_c_31 {
-}
+struct __SlateRecord_pgprot_c_31 {}
 
+const VMA_READ_BIT: u32 = 0;
+
+const VMA_WRITE_BIT: u32 = 1;
+
+const VMA_EXEC_BIT: u32 = 2;
+
+const VMA_SHARED_BIT: u32 = 3;
+
+const VMA_PKEY_BIT0_BIT: u32 = 32;
+
+const VMA_PKEY_BIT1_BIT: u32 = 33;
+
+const VMA_PKEY_BIT2_BIT: u32 = 34;
+
+const VMA_PKEY_BIT3_BIT: u32 = 35;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn cc_mkenc(val: u64) -> u64 {
-val
+    val
 }
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut protection_map: __SlateAlign16<[pgprot; 16]> = __SlateAlign16([pgprot { pgprot: 288u64 }, pgprot { pgprot: 9223372036854775845u64 }, pgprot { pgprot: 9223372036854775845u64 }, pgprot { pgprot: 9223372036854775845u64 }, pgprot { pgprot: 37u64 }, pgprot { pgprot: 37u64 }, pgprot { pgprot: 37u64 }, pgprot { pgprot: 37u64 }, pgprot { pgprot: 288u64 }, pgprot { pgprot: 9223372036854775845u64 }, pgprot { pgprot: 9223372036854775847u64 }, pgprot { pgprot: 9223372036854775847u64 }, pgprot { pgprot: 37u64 }, pgprot { pgprot: 37u64 }, pgprot { pgprot: 39u64 }, pgprot { pgprot: 39u64 }]);
+static mut protection_map: __SlateAlign16<[pgprot; 16]> = __SlateAlign16(
+    [
+        pgprot {
+            pgprot: ((0i32 | 0i32 | 0i32) as u64) | (1i32 as u64) << 5i32 | 0u64 | 0u64
+                | 0u64 | (1i32 as u64) << 8i32,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | (1i32 as u64) << 63i32 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | (1i32 as u64) << 63i32 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | (1i32 as u64) << 63i32 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | 0u64 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | 0u64 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | 0u64 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | 0u64 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: ((0i32 | 0i32 | 0i32) as u64) | (1i32 as u64) << 5i32 | 0u64 | 0u64
+                | 0u64 | (1i32 as u64) << 8i32,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | (1i32 as u64) << 63i32 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | (1i32 as u64) << 1i32 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | (1i32 as u64) << 63i32 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | (1i32 as u64) << 1i32 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | (1i32 as u64) << 63i32 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | 0u64 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | 0u64 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | 0u64 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | (1i32 as u64) << 1i32 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | 0u64 | 0u64 | 0u64 | 0u64,
+        },
+        pgprot {
+            pgprot: (1i32 as u64) << 0i32 | (1i32 as u64) << 1i32 | (1i32 as u64) << 2i32
+                | (1i32 as u64) << 5i32 | 0u64 | 0u64 | 0u64 | 0u64,
+        },
+    ],
+);
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_vm_get_page_prot: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym vm_get_page_prot, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_vm_get_page_prot: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym vm_get_page_prot,
+    options(att_syntax),
+);
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
@@ -2475,55 +2692,65 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_vm_
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
 extern "C" fn add_encrypt_protection_map() {
-let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
-let mut i: u32 = 0;
-'__slate_break_1: while (i as u64) < ARRAY_SIZE__2!() {
-unsafe {
-protection_map.0[i as usize] = *{
-__slate_compound_0 = pgprot { pgprot: cc_mkenc(pgprot_val__2!(protection_map.0[i as usize])) };
-core::ptr::addr_of_mut!(__slate_compound_0)
-};
-}
-i = i.wrapping_add(1);
-}
+    let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
+    let mut i: u32 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__32!() {
+        unsafe {
+            protection_map.0[i as usize] = *{
+                __slate_compound_0 = pgprot {
+                    pgprot: cc_mkenc(pgprot_val!(protection_map.0[i as usize])),
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            };
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.pgprot.vm_get_page_prot")]
 extern "C" fn vm_get_page_prot(vm_flags: u64) -> pgprot {
-let mut __slate_compound_10: pgprot = unsafe { core::mem::zeroed() };
-let mut val: u64 = pgprot_val__2!(protection_map.0[(vm_flags & (BIT!(0i32) | BIT!(1i32) | BIT!(2i32) | BIT!(3i32))) as usize]);
-// Take the 4 protection key bits out of the vma->vm_flags value and
-// turn them in to the bits that we can put in to a pte.
-//
-// Only override these if Protection Keys are available (which is only
-// on 64-bit).
-if vm_flags & BIT!(32i32) != 0 {
-let __v0: u64 = val;
-val = __v0 | _AT!(u64, 1i32) << 59i32;
-}
-if vm_flags & BIT!(33i32) != 0 {
-let __v2: u64 = val;
-val = __v2 | _AT!(u64, 1i32) << 60i32;
-}
-if vm_flags & BIT!(34i32) != 0 {
-let __v4: u64 = val;
-val = __v4 | _AT!(u64, 1i32) << 61i32;
-}
-if vm_flags & BIT!(35i32) != 0 {
-let __v6: u64 = val;
-val = __v6 | _AT!(u64, 1i32) << 62i32;
-}
-val = __sme_set!(val);
-if val & _AT!(u64, 1i32) << 0i32 != 0 {
-val &= unsafe { __supported_pte_mask };
-}
-return unsafe { *{
-__slate_compound_10 = pgprot { pgprot: val };
-core::ptr::addr_of_mut!(__slate_compound_10)
-} };
+    let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
+    let mut val: u64 = unsafe {
+        pgprot_val!(
+            protection_map.0[(vm_flags
+                & (VM_READ!() | VM_WRITE!() | VM_EXEC!() | VM_SHARED!())) as usize]
+        )
+    };
+    // Take the 4 protection key bits out of the vma->vm_flags value and
+    // turn them in to the bits that we can put in to a pte.
+    //
+    // Only override these if Protection Keys are available (which is only
+    // on 64-bit).
+    if vm_flags & VM_PKEY_BIT0!() != 0 {
+        val |= _PAGE_PKEY_BIT0!();
+    }
+    if vm_flags & VM_PKEY_BIT1!() != 0 {
+        val |= _PAGE_PKEY_BIT1!();
+    }
+    if vm_flags & VM_PKEY_BIT2!() != 0 {
+        val |= _PAGE_PKEY_BIT2!();
+    }
+    if vm_flags & VM_PKEY_BIT3!() != 0 {
+        val |= _PAGE_PKEY_BIT3!();
+    }
+    val = __sme_set!(val);
+    if val & _PAGE_PRESENT!() != 0 {
+        val &= unsafe { __supported_pte_mask };
+    }
+    return unsafe {
+        *{
+            __slate_compound_0 = pgprot { pgprot: val };
+            core::ptr::addr_of_mut!(__slate_compound_0)
+        }
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vm_get_page_prot_485: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> pgprot>, *mut ()>(Some(vm_get_page_prot)) };
+static mut __UNIQUE_ID_addressable_vm_get_page_prot_485: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> pgprot>, *mut ()>(
+        Some(vm_get_page_prot),
+    )
+};

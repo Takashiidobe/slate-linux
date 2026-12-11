@@ -628,9 +628,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -2225,37 +2222,52 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+macro_rules! BIT_WORD {
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2265,33 +2277,40 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! set_cpu_cap {
-($c:expr, $bit:expr) => {
-set_bit(($bit) as i64, (unsafe { (*$c).__slate_anon_9.x86_capability.as_mut_ptr() as *mut u32 }) as *mut u64);
-};
+    ($c:expr, $bit:expr) => {
+        set_bit(
+            ($bit) as i64,
+            unsafe { (*$c).__slate_anon_9.x86_capability.as_mut_ptr() as *mut u64 },
+        );
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2304,11 +2323,10 @@ unsafe extern "llvm-intrinsic" {
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2437,13 +2455,11 @@ struct leaf_0x0_0 {
     __slate_bits_0: __slate_bits::__SlateBits20U0,
 }
 
-
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
 struct leaf_0x1_0 {
     __slate_bits_0: __slate_bits::__SlateBits21U0,
 }
-
 
 // Ensure that leaf 0x2 cache and TLB type values do not intersect,
 // since they share the same type field at struct cpuid_0x2_table.
@@ -2452,7 +2468,6 @@ struct leaf_0x1_0 {
 struct leaf_parse_info {
     nr_entries: u32,
 }
-
 
 // __CPUID_LEAF() - Define a CPUID output and parse info entry
 // @_name:	Struct type name of the CPUID leaf/subleaf (e.g. 'leaf_0x7_0'). Such
@@ -2480,20 +2495,17 @@ struct cpuid_leaves {
     leaf_0x1_0_info: leaf_parse_info,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpuid_table {
     leaves: cpuid_leaves,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2503,13 +2515,11 @@ union __SlateRecord_processor_h_111 {
     __slate_anon_2: __SlateRecord_processor_h_119,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_processor_h_113 {
     __slate_bits_0: __slate_bits::__SlateBits30U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2517,14 +2527,12 @@ struct __SlateRecord_processor_h_119 {
     __slate_bits_0: __slate_bits::__SlateBits31U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_136 {
     __slate_anon_0: __SlateRecord_processor_h_142,
     x86_vfm: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2535,14 +2543,12 @@ struct __SlateRecord_processor_h_142 {
     x86_reserved: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_154 {
     intel_platform_id: u8,
     amd_unused: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2551,18 +2557,28 @@ union __SlateRecord_processor_h_177 {
     x86_capability_alignment: u64,
 }
 
-
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 // __ffs - find first set bit in word
@@ -2573,11 +2589,18 @@ core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) 
 // @word: The word to search
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
+const CPUID_EAX: u32 = 0;
+
+const CPUID_EBX: u32 = 1;
+
+const CPUID_ECX: u32 = 2;
+
+const CPUID_EDX: u32 = 3;
+
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u32, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2598,171 +2621,13 @@ mod __slate_bits {
         #[bits(4)]
         pub amd_type: u32,
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits20U0 {
-        #[bits(32)]
-        pub max_std_leaf: u32,
-        #[bits(32)]
-        pub cpu_vendorid_0: u32,
-        #[bits(32)]
-        pub cpu_vendorid_2: u32,
-        #[bits(32)]
-        pub cpu_vendorid_1: u32,
+        pub bytes: [u8; 16],
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits21U0 {
-        #[bits(4)]
-        pub stepping: u32,
-        #[bits(4)]
-        pub base_model: u32,
-        #[bits(4)]
-        pub base_family_id: u32,
-        #[bits(2)]
-        pub cpu_type: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_4: u8,
-        #[bits(4)]
-        pub ext_model: u32,
-        #[bits(8)]
-        pub ext_family: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_7: u8,
-        #[bits(8)]
-        pub brand_id: u32,
-        #[bits(8)]
-        pub clflush_size: u32,
-        #[bits(8)]
-        pub n_logical_cpu: u32,
-        #[bits(8)]
-        pub local_apic_id: u32,
-        #[bits(1)]
-        pub sse3: u32,
-        #[bits(1)]
-        pub pclmulqdq: u32,
-        #[bits(1)]
-        pub dtes64: u32,
-        #[bits(1)]
-        pub monitor: u32,
-        #[bits(1)]
-        pub dscpl: u32,
-        #[bits(1)]
-        pub vmx: u32,
-        #[bits(1)]
-        pub smx: u32,
-        #[bits(1)]
-        pub est: u32,
-        #[bits(1)]
-        pub tm2: u32,
-        #[bits(1)]
-        pub ssse3: u32,
-        #[bits(1)]
-        pub cntxt_id: u32,
-        #[bits(1)]
-        pub sdbg: u32,
-        #[bits(1)]
-        pub fma: u32,
-        #[bits(1)]
-        pub cx16: u32,
-        #[bits(1)]
-        pub xtpr_update: u32,
-        #[bits(1)]
-        pub pdcm: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_28: u8,
-        #[bits(1)]
-        pub pcid: u32,
-        #[bits(1)]
-        pub dca: u32,
-        #[bits(1)]
-        pub sse4_1: u32,
-        #[bits(1)]
-        pub sse4_2: u32,
-        #[bits(1)]
-        pub x2apic: u32,
-        #[bits(1)]
-        pub movbe: u32,
-        #[bits(1)]
-        pub popcnt: u32,
-        #[bits(1)]
-        pub tsc_deadline_timer: u32,
-        #[bits(1)]
-        pub aes: u32,
-        #[bits(1)]
-        pub xsave: u32,
-        #[bits(1)]
-        pub osxsave: u32,
-        #[bits(1)]
-        pub avx: u32,
-        #[bits(1)]
-        pub f16c: u32,
-        #[bits(1)]
-        pub rdrand: u32,
-        #[bits(1)]
-        pub guest_status: u32,
-        #[bits(1)]
-        pub fpu: u32,
-        #[bits(1)]
-        pub vme: u32,
-        #[bits(1)]
-        pub de: u32,
-        #[bits(1)]
-        pub pse: u32,
-        #[bits(1)]
-        pub tsc: u32,
-        #[bits(1)]
-        pub msr: u32,
-        #[bits(1)]
-        pub pae: u32,
-        #[bits(1)]
-        pub mce: u32,
-        #[bits(1)]
-        pub cx8: u32,
-        #[bits(1)]
-        pub apic: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_54: u8,
-        #[bits(1)]
-        pub sep: u32,
-        #[bits(1)]
-        pub mtrr: u32,
-        #[bits(1)]
-        pub pge: u32,
-        #[bits(1)]
-        pub mca: u32,
-        #[bits(1)]
-        pub cmov: u32,
-        #[bits(1)]
-        pub pat: u32,
-        #[bits(1)]
-        pub pse36: u32,
-        #[bits(1)]
-        pub psn: u32,
-        #[bits(1)]
-        pub clflush: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_64: u8,
-        #[bits(1)]
-        pub ds: u32,
-        #[bits(1)]
-        pub acpi: u32,
-        #[bits(1)]
-        pub mmx: u32,
-        #[bits(1)]
-        pub fxsr: u32,
-        #[bits(1)]
-        pub sse: u32,
-        #[bits(1)]
-        pub sse2: u32,
-        #[bits(1)]
-        pub selfsnoop: u32,
-        #[bits(1)]
-        pub htt: u32,
-        #[bits(1)]
-        pub tm: u32,
-        #[bits(1)]
-        pub ia64: u32,
-        #[bits(1)]
-        pub pbe: u32,
+        pub bytes: [u8; 16],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits19U0 {
@@ -2773,46 +2638,505 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits20U0 {
+    const fn __get_max_std_leaf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 32) as u32
+    }
+    const fn __set_max_std_leaf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_0(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 32) as u32
+    }
+    const fn __set_cpu_vendorid_0(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 32) as u32
+    }
+    const fn __set_cpu_vendorid_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 32) as u32
+    }
+    const fn __set_cpu_vendorid_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 32, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits21U0 {
+    const fn __get_stepping(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_stepping(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_base_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_base_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_base_family_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 4) as u32
+    }
+    const fn __set_base_family_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_cpu_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 2) as u32
+    }
+    const fn __set_cpu_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 2, value as u128)
+    }
+    const fn __get_ext_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 4) as u32
+    }
+    const fn __set_ext_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_ext_family(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 8) as u32
+    }
+    const fn __set_ext_family(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 8, value as u128)
+    }
+    const fn __get_brand_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 8) as u32
+    }
+    const fn __set_brand_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 8, value as u128)
+    }
+    const fn __get_clflush_size(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 8) as u32
+    }
+    const fn __set_clflush_size(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 8, value as u128)
+    }
+    const fn __get_n_logical_cpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 48, 8) as u32
+    }
+    const fn __set_n_logical_cpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 48, 8, value as u128)
+    }
+    const fn __get_local_apic_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 56, 8) as u32
+    }
+    const fn __set_local_apic_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 56, 8, value as u128)
+    }
+    const fn __get_sse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 1) as u32
+    }
+    const fn __set_sse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 1, value as u128)
+    }
+    const fn __get_pclmulqdq(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 65, 1) as u32
+    }
+    const fn __set_pclmulqdq(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 65, 1, value as u128)
+    }
+    const fn __get_dtes64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 66, 1) as u32
+    }
+    const fn __set_dtes64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 66, 1, value as u128)
+    }
+    const fn __get_monitor(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 67, 1) as u32
+    }
+    const fn __set_monitor(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 67, 1, value as u128)
+    }
+    const fn __get_dscpl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 68, 1) as u32
+    }
+    const fn __set_dscpl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 68, 1, value as u128)
+    }
+    const fn __get_vmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 69, 1) as u32
+    }
+    const fn __set_vmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 69, 1, value as u128)
+    }
+    const fn __get_smx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 70, 1) as u32
+    }
+    const fn __set_smx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 70, 1, value as u128)
+    }
+    const fn __get_est(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 71, 1) as u32
+    }
+    const fn __set_est(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 71, 1, value as u128)
+    }
+    const fn __get_tm2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 72, 1) as u32
+    }
+    const fn __set_tm2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 72, 1, value as u128)
+    }
+    const fn __get_ssse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 73, 1) as u32
+    }
+    const fn __set_ssse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 73, 1, value as u128)
+    }
+    const fn __get_cntxt_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 74, 1) as u32
+    }
+    const fn __set_cntxt_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 74, 1, value as u128)
+    }
+    const fn __get_sdbg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 75, 1) as u32
+    }
+    const fn __set_sdbg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 75, 1, value as u128)
+    }
+    const fn __get_fma(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 76, 1) as u32
+    }
+    const fn __set_fma(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 76, 1, value as u128)
+    }
+    const fn __get_cx16(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 77, 1) as u32
+    }
+    const fn __set_cx16(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 77, 1, value as u128)
+    }
+    const fn __get_xtpr_update(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 78, 1) as u32
+    }
+    const fn __set_xtpr_update(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 78, 1, value as u128)
+    }
+    const fn __get_pdcm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 79, 1) as u32
+    }
+    const fn __set_pdcm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 79, 1, value as u128)
+    }
+    const fn __get_pcid(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 81, 1) as u32
+    }
+    const fn __set_pcid(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 81, 1, value as u128)
+    }
+    const fn __get_dca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 82, 1) as u32
+    }
+    const fn __set_dca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 82, 1, value as u128)
+    }
+    const fn __get_sse4_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 83, 1) as u32
+    }
+    const fn __set_sse4_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 83, 1, value as u128)
+    }
+    const fn __get_sse4_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 84, 1) as u32
+    }
+    const fn __set_sse4_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 84, 1, value as u128)
+    }
+    const fn __get_x2apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 85, 1) as u32
+    }
+    const fn __set_x2apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 85, 1, value as u128)
+    }
+    const fn __get_movbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 86, 1) as u32
+    }
+    const fn __set_movbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 86, 1, value as u128)
+    }
+    const fn __get_popcnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 87, 1) as u32
+    }
+    const fn __set_popcnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 87, 1, value as u128)
+    }
+    const fn __get_tsc_deadline_timer(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 88, 1) as u32
+    }
+    const fn __set_tsc_deadline_timer(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 88, 1, value as u128)
+    }
+    const fn __get_aes(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 89, 1) as u32
+    }
+    const fn __set_aes(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 89, 1, value as u128)
+    }
+    const fn __get_xsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 90, 1) as u32
+    }
+    const fn __set_xsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 90, 1, value as u128)
+    }
+    const fn __get_osxsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 91, 1) as u32
+    }
+    const fn __set_osxsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 91, 1, value as u128)
+    }
+    const fn __get_avx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 92, 1) as u32
+    }
+    const fn __set_avx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 92, 1, value as u128)
+    }
+    const fn __get_f16c(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 93, 1) as u32
+    }
+    const fn __set_f16c(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 93, 1, value as u128)
+    }
+    const fn __get_rdrand(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 94, 1) as u32
+    }
+    const fn __set_rdrand(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 94, 1, value as u128)
+    }
+    const fn __get_guest_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 95, 1) as u32
+    }
+    const fn __set_guest_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 95, 1, value as u128)
+    }
+    const fn __get_fpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 1) as u32
+    }
+    const fn __set_fpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 1, value as u128)
+    }
+    const fn __get_vme(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 97, 1) as u32
+    }
+    const fn __set_vme(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 97, 1, value as u128)
+    }
+    const fn __get_de(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 98, 1) as u32
+    }
+    const fn __set_de(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 98, 1, value as u128)
+    }
+    const fn __get_pse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 99, 1) as u32
+    }
+    const fn __set_pse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 99, 1, value as u128)
+    }
+    const fn __get_tsc(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 100, 1) as u32
+    }
+    const fn __set_tsc(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 100, 1, value as u128)
+    }
+    const fn __get_msr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 101, 1) as u32
+    }
+    const fn __set_msr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 101, 1, value as u128)
+    }
+    const fn __get_pae(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 102, 1) as u32
+    }
+    const fn __set_pae(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 102, 1, value as u128)
+    }
+    const fn __get_mce(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 103, 1) as u32
+    }
+    const fn __set_mce(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 103, 1, value as u128)
+    }
+    const fn __get_cx8(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 104, 1) as u32
+    }
+    const fn __set_cx8(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 104, 1, value as u128)
+    }
+    const fn __get_apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 105, 1) as u32
+    }
+    const fn __set_apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 105, 1, value as u128)
+    }
+    const fn __get_sep(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 107, 1) as u32
+    }
+    const fn __set_sep(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 107, 1, value as u128)
+    }
+    const fn __get_mtrr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 108, 1) as u32
+    }
+    const fn __set_mtrr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 108, 1, value as u128)
+    }
+    const fn __get_pge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 109, 1) as u32
+    }
+    const fn __set_pge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 109, 1, value as u128)
+    }
+    const fn __get_mca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 110, 1) as u32
+    }
+    const fn __set_mca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 110, 1, value as u128)
+    }
+    const fn __get_cmov(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 111, 1) as u32
+    }
+    const fn __set_cmov(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 111, 1, value as u128)
+    }
+    const fn __get_pat(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 112, 1) as u32
+    }
+    const fn __set_pat(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 112, 1, value as u128)
+    }
+    const fn __get_pse36(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 113, 1) as u32
+    }
+    const fn __set_pse36(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 113, 1, value as u128)
+    }
+    const fn __get_psn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 114, 1) as u32
+    }
+    const fn __set_psn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 114, 1, value as u128)
+    }
+    const fn __get_clflush(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 115, 1) as u32
+    }
+    const fn __set_clflush(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 115, 1, value as u128)
+    }
+    const fn __get_ds(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 117, 1) as u32
+    }
+    const fn __set_ds(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 117, 1, value as u128)
+    }
+    const fn __get_acpi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 118, 1) as u32
+    }
+    const fn __set_acpi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 118, 1, value as u128)
+    }
+    const fn __get_mmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 119, 1) as u32
+    }
+    const fn __set_mmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 119, 1, value as u128)
+    }
+    const fn __get_fxsr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 120, 1) as u32
+    }
+    const fn __set_fxsr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 120, 1, value as u128)
+    }
+    const fn __get_sse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 121, 1) as u32
+    }
+    const fn __set_sse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 121, 1, value as u128)
+    }
+    const fn __get_sse2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 122, 1) as u32
+    }
+    const fn __set_sse2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 122, 1, value as u128)
+    }
+    const fn __get_selfsnoop(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 123, 1) as u32
+    }
+    const fn __set_selfsnoop(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 123, 1, value as u128)
+    }
+    const fn __get_htt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 124, 1) as u32
+    }
+    const fn __set_htt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 124, 1, value as u128)
+    }
+    const fn __get_tm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 125, 1) as u32
+    }
+    const fn __set_tm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 125, 1, value as u128)
+    }
+    const fn __get_ia64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 126, 1) as u32
+    }
+    const fn __set_ia64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 126, 1, value as u128)
+    }
+    const fn __get_pbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 127, 1) as u32
+    }
+    const fn __set_pbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 127, 1, value as u128)
+    }
+}
+
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}", const 4 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}",
+                    const 4i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2823,8 +3147,11 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 #[repr(C)]
@@ -2845,7 +3172,6 @@ struct cpuinfo_topology {
     __slate_anon_12: __SlateRecord_processor_h_111,
     cpu_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2881,49 +3207,54 @@ struct cpuinfo_x86 {
     __slate_bits_0: __slate_bits::__SlateBits19U0,
 }
 
-
-fn native_cpuid(mut eax: *mut u32, ebx: *mut u32, mut ecx: *mut u32, edx: *mut u32) {
-// ecx is often an input as well as an output.
-unsafe {
-let __t0: u32;
-let __t1: u32;
-let __t2: u32;
-let __t3: u32;
-core::arch::asm!("xchg {0:r}, %rbx\ncpuid\nxchg {0:r}, %rbx", out(reg) __t1, inlateout("ax") *eax as u32 => __t0, inlateout("cx") *ecx as u32 => __t2, lateout("dx") __t3, options(nostack, att_syntax));
-*eax = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-*ebx = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-*ecx = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-*edx = unsafe { core::mem::transmute::<u32, u32>(__t3 as u32) };
-}
-}
-
-fn cpuid(op: u32, eax: *mut u32, ebx: *mut u32, ecx: *mut u32, edx: *mut u32) {
-unsafe {
-*eax = op;
-}
-unsafe {
-*ecx = 0;
-}
-native_cpuid(eax, ebx, ecx, edx);
+fn native_cpuid(eax: &mut u32, ebx: &mut u32, ecx: &mut u32, edx: &mut u32) {
+    // ecx is often an input as well as an output.
+    let __t0: u32;
+    let __t1: u32;
+    let __t2: u32;
+    let __t3: u32;
+    unsafe {
+        core::arch::asm!(
+            "xchg %rbx, {0:r}\ncpuid\nxchg %rbx, {0:r}",
+            out(reg) __t1,
+            inlateout("ax") *eax as u32 => __t0,
+            inlateout("cx") *ecx as u32 => __t2,
+            lateout("dx") __t3,
+            options(nostack, att_syntax),
+        );
+    }
+    *eax = __t0;
+    *ebx = __t1;
+    *ecx = __t2;
+    *edx = __t3;
 }
 
-fn cpuid_count(op: u32, count: i32, eax: *mut u32, ebx: *mut u32, ecx: *mut u32, edx: *mut u32) {
-unsafe {
-*eax = op;
+fn cpuid(op: u32, eax: &mut u32, ebx: &mut u32, ecx: &mut u32, edx: &mut u32) {
+    *eax = op;
+    *ecx = 0;
+    native_cpuid(eax, ebx, ecx, edx);
 }
-unsafe {
-*ecx = count as u32;
-}
-native_cpuid(eax, ebx, ecx, edx);
+
+fn cpuid_count(
+    op: u32,
+    count: i32,
+    eax: &mut u32,
+    ebx: &mut u32,
+    ecx: &mut u32,
+    edx: &mut u32,
+) {
+    *eax = op;
+    *ecx = count as u32;
+    native_cpuid(eax, ebx, ecx, edx);
 }
 
 fn cpuid_eax(op: u32) -> u32 {
-let mut eax: u32 = 0;
-let mut ebx: u32 = 0;
-let mut ecx: u32 = 0;
-let mut edx: u32 = 0;
-cpuid(op, core::ptr::addr_of_mut!(eax), core::ptr::addr_of_mut!(ebx), core::ptr::addr_of_mut!(ecx), core::ptr::addr_of_mut!(edx));
-eax
+    let mut eax: u32 = 0;
+    let mut ebx: u32 = 0;
+    let mut ecx: u32 = 0;
+    let mut edx: u32 = 0;
+    cpuid(op, &mut eax, &mut ebx, &mut ecx, &mut edx);
+    eax
 }
 
 #[repr(C)]
@@ -2936,32 +3267,354 @@ struct cpuid_bit {
     sub_leaf: u32,
 }
 
-
 /// Please keep the leaf sorted by cpuid_bit.level for faster search.
 /// X86_FEATURE_MBA is supported by both Intel and AMD. But the CPUID
 /// levels are different and there is a separate entry for each.
-static cpuid_bits: __SlateAlign16<[cpuid_bit; 44]> = __SlateAlign16([cpuid_bit { feature: 124u16, reg: 2u8, bit: 0u8, level: 6u32, sub_leaf: 0u32 }, cpuid_bit { feature: 227u16, reg: 2u8, bit: 3u8, level: 6u32, sub_leaf: 0u32 }, cpuid_bit { feature: 238u16, reg: 1u8, bit: 0u8, level: 7u32, sub_leaf: 1u32 }, cpuid_bit { feature: 688u16, reg: 2u8, bit: 5u8, level: 7u32, sub_leaf: 1u32 }, cpuid_bit { feature: 681u16, reg: 3u8, bit: 21u8, level: 7u32, sub_leaf: 1u32 }, cpuid_bit { feature: 363u16, reg: 3u8, bit: 2u8, level: 7u32, sub_leaf: 2u32 }, cpuid_bit { feature: 674u16, reg: 3u8, bit: 4u8, level: 7u32, sub_leaf: 2u32 }, cpuid_bit { feature: 352u16, reg: 3u8, bit: 1u8, level: 15u32, sub_leaf: 0u32 }, cpuid_bit { feature: 353u16, reg: 3u8, bit: 0u8, level: 15u32, sub_leaf: 1u32 }, cpuid_bit { feature: 354u16, reg: 3u8, bit: 1u8, level: 15u32, sub_leaf: 1u32 }, cpuid_bit { feature: 355u16, reg: 3u8, bit: 2u8, level: 15u32, sub_leaf: 1u32 }, cpuid_bit { feature: 228u16, reg: 1u8, bit: 1u8, level: 16u32, sub_leaf: 0u32 }, cpuid_bit { feature: 229u16, reg: 1u8, bit: 2u8, level: 16u32, sub_leaf: 0u32 }, cpuid_bit { feature: 242u16, reg: 1u8, bit: 3u8, level: 16u32, sub_leaf: 0u32 }, cpuid_bit { feature: 230u16, reg: 2u8, bit: 2u8, level: 16u32, sub_leaf: 1u32 }, cpuid_bit { feature: 239u16, reg: 2u8, bit: 2u8, level: 16u32, sub_leaf: 2u32 }, cpuid_bit { feature: 359u16, reg: 2u8, bit: 0u8, level: 16u32, sub_leaf: 3u32 }, cpuid_bit { feature: 360u16, reg: 0u8, bit: 0u8, level: 18u32, sub_leaf: 0u32 }, cpuid_bit { feature: 361u16, reg: 0u8, bit: 1u8, level: 18u32, sub_leaf: 0u32 }, cpuid_bit { feature: 689u16, reg: 0u8, bit: 10u8, level: 18u32, sub_leaf: 0u32 }, cpuid_bit { feature: 370u16, reg: 0u8, bit: 11u8, level: 18u32, sub_leaf: 0u32 }, cpuid_bit { feature: 544u16, reg: 1u8, bit: 0u8, level: 2147483655u32, sub_leaf: 0u32 }, cpuid_bit { feature: 545u16, reg: 1u8, bit: 1u8, level: 2147483655u32, sub_leaf: 0u32 }, cpuid_bit { feature: 547u16, reg: 1u8, bit: 3u8, level: 2147483655u32, sub_leaf: 0u32 }, cpuid_bit { feature: 232u16, reg: 3u8, bit: 7u8, level: 2147483655u32, sub_leaf: 0u32 }, cpuid_bit { feature: 226u16, reg: 3u8, bit: 9u8, level: 2147483655u32, sub_leaf: 0u32 }, cpuid_bit { feature: 233u16, reg: 3u8, bit: 11u8, level: 2147483655u32, sub_leaf: 0u32 }, cpuid_bit { feature: 677u16, reg: 3u8, bit: 15u8, level: 2147483655u32, sub_leaf: 0u32 }, cpuid_bit { feature: 546u16, reg: 3u8, bit: 16u8, level: 2147483655u32, sub_leaf: 0u32 }, cpuid_bit { feature: 242u16, reg: 1u8, bit: 6u8, level: 2147483656u32, sub_leaf: 0u32 }, cpuid_bit { feature: 692u16, reg: 2u8, bit: 6u8, level: 2147483658u32, sub_leaf: 0u32 }, cpuid_bit { feature: 260u16, reg: 1u8, bit: 31u8, level: 2147483679u32, sub_leaf: 0u32 }, cpuid_bit { feature: 373u16, reg: 1u8, bit: 2u8, level: 2147483680u32, sub_leaf: 0u32 }, cpuid_bit { feature: 374u16, reg: 1u8, bit: 3u8, level: 2147483680u32, sub_leaf: 0u32 }, cpuid_bit { feature: 687u16, reg: 1u8, bit: 5u8, level: 2147483680u32, sub_leaf: 0u32 }, cpuid_bit { feature: 690u16, reg: 1u8, bit: 6u8, level: 2147483680u32, sub_leaf: 0u32 }, cpuid_bit { feature: 679u16, reg: 0u8, bit: 22u8, level: 2147483681u32, sub_leaf: 0u32 }, cpuid_bit { feature: 683u16, reg: 2u8, bit: 1u8, level: 2147483681u32, sub_leaf: 0u32 }, cpuid_bit { feature: 684u16, reg: 2u8, bit: 2u8, level: 2147483681u32, sub_leaf: 0u32 }, cpuid_bit { feature: 244u16, reg: 0u8, bit: 0u8, level: 2147483682u32, sub_leaf: 0u32 }, cpuid_bit { feature: 113u16, reg: 0u8, bit: 1u8, level: 2147483682u32, sub_leaf: 0u32 }, cpuid_bit { feature: 672u16, reg: 0u8, bit: 2u8, level: 2147483682u32, sub_leaf: 0u32 }, cpuid_bit { feature: 678u16, reg: 0u8, bit: 30u8, level: 2147483686u32, sub_leaf: 0u32 }, cpuid_bit { feature: 0u16, reg: 0u8, bit: 0u8, level: 0u32, sub_leaf: 0u32 }]);
+static cpuid_bits: __SlateAlign16<[cpuid_bit; 44]> = __SlateAlign16(
+    [
+        cpuid_bit {
+            feature: 3i32.wrapping_mul(32i32).wrapping_add(28i32) as u16,
+            reg: CPUID_ECX as u8,
+            bit: 0u8,
+            level: 0x00000006u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(3i32) as u16,
+            reg: CPUID_ECX as u8,
+            bit: 3u8,
+            level: 0x00000006u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(14i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 0u8,
+            level: 0x00000007u32,
+            sub_leaf: 1u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(16i32) as u16,
+            reg: CPUID_ECX as u8,
+            bit: 5u8,
+            level: 0x00000007u32,
+            sub_leaf: 1u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(9i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 21u8,
+            level: 0x00000007u32,
+            sub_leaf: 1u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(11i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 2u8,
+            level: 0x00000007u32,
+            sub_leaf: 2u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(2i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 4u8,
+            level: 0x00000007u32,
+            sub_leaf: 2u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(0i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 1u8,
+            level: 0x0000000fu32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(1i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 0u8,
+            level: 0x0000000fu32,
+            sub_leaf: 1u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(2i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 1u8,
+            level: 0x0000000fu32,
+            sub_leaf: 1u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(3i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 2u8,
+            level: 0x0000000fu32,
+            sub_leaf: 1u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(4i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 1u8,
+            level: 0x00000010u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(5i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 2u8,
+            level: 0x00000010u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(18i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 3u8,
+            level: 0x00000010u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(6i32) as u16,
+            reg: CPUID_ECX as u8,
+            bit: 2u8,
+            level: 0x00000010u32,
+            sub_leaf: 1u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(15i32) as u16,
+            reg: CPUID_ECX as u8,
+            bit: 2u8,
+            level: 0x00000010u32,
+            sub_leaf: 2u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(7i32) as u16,
+            reg: CPUID_ECX as u8,
+            bit: 0u8,
+            level: 0x00000010u32,
+            sub_leaf: 3u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(8i32) as u16,
+            reg: CPUID_EAX as u8,
+            bit: 0u8,
+            level: 0x00000012u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(9i32) as u16,
+            reg: CPUID_EAX as u8,
+            bit: 1u8,
+            level: 0x00000012u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(17i32) as u16,
+            reg: CPUID_EAX as u8,
+            bit: 10u8,
+            level: 0x00000012u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(18i32) as u16,
+            reg: CPUID_EAX as u8,
+            bit: 11u8,
+            level: 0x00000012u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 17i32.wrapping_mul(32i32).wrapping_add(0i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 0u8,
+            level: 0x80000007u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 17i32.wrapping_mul(32i32).wrapping_add(1i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 1u8,
+            level: 0x80000007u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 17i32.wrapping_mul(32i32).wrapping_add(3i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 3u8,
+            level: 0x80000007u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(8i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 7u8,
+            level: 0x80000007u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(2i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 9u8,
+            level: 0x80000007u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(9i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 11u8,
+            level: 0x80000007u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(5i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 15u8,
+            level: 0x80000007u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 17i32.wrapping_mul(32i32).wrapping_add(2i32) as u16,
+            reg: CPUID_EDX as u8,
+            bit: 16u8,
+            level: 0x80000007u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(18i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 6u8,
+            level: 0x80000008u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(20i32) as u16,
+            reg: CPUID_ECX as u8,
+            bit: 6u8,
+            level: 0x8000000au32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 8i32.wrapping_mul(32i32).wrapping_add(4i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 31u8,
+            level: 0x8000001fu32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(21i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 2u8,
+            level: 0x80000020u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 11i32.wrapping_mul(32i32).wrapping_add(22i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 3u8,
+            level: 0x80000020u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(15i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 5u8,
+            level: 0x80000020u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(18i32) as u16,
+            reg: CPUID_EBX as u8,
+            bit: 6u8,
+            level: 0x80000020u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(7i32) as u16,
+            reg: CPUID_EAX as u8,
+            bit: 22u8,
+            level: 0x80000021u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(11i32) as u16,
+            reg: CPUID_ECX as u8,
+            bit: 1u8,
+            level: 0x80000021u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(12i32) as u16,
+            reg: CPUID_ECX as u8,
+            bit: 2u8,
+            level: 0x80000021u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 7i32.wrapping_mul(32i32).wrapping_add(20i32) as u16,
+            reg: CPUID_EAX as u8,
+            bit: 0u8,
+            level: 0x80000022u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 3i32.wrapping_mul(32i32).wrapping_add(17i32) as u16,
+            reg: CPUID_EAX as u8,
+            bit: 1u8,
+            level: 0x80000022u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(0i32) as u16,
+            reg: CPUID_EAX as u8,
+            bit: 2u8,
+            level: 0x80000022u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 21i32.wrapping_mul(32i32).wrapping_add(6i32) as u16,
+            reg: CPUID_EAX as u8,
+            bit: 30u8,
+            level: 0x80000026u32,
+            sub_leaf: 0u32,
+        },
+        cpuid_bit {
+            feature: 0u16,
+            reg: 0u8,
+            bit: 0u8,
+            level: 0u32,
+            sub_leaf: 0u32,
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn init_scattered_cpuid_features(c: *mut cpuinfo_x86) {
-let mut max_level: u32 = 0;
-let mut regs: __SlateAlign16<[u32; 4]> = __SlateAlign16([0u32; 4]);
-let mut cb: *const cpuid_bit = unsafe { core::mem::zeroed() };
-cb = unsafe { core::ptr::addr_of!(cpuid_bits.0) as *const cpuid_bit };
-while (unsafe { (*cb).feature }) != 0 {
-// Verify that the level is valid
-max_level = cpuid_eax((unsafe { (*cb).level }) & 4294901760);
-if !(max_level < unsafe { (*cb).level } || max_level > (unsafe { (*cb).level }) | 65535) {
-cpuid_count(unsafe { (*cb).level }, (unsafe { (*cb).sub_leaf }) as i32, (regs.0.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize), (regs.0.as_mut_ptr() as *mut u32).wrapping_offset(1 as isize), (regs.0.as_mut_ptr() as *mut u32).wrapping_offset(2 as isize), (regs.0.as_mut_ptr() as *mut u32).wrapping_offset(3 as isize));
-if regs.0[((unsafe { (*cb).reg }) as i32) as usize] & ((1i32 << ((unsafe { (*cb).bit }) as i32)) as u32) != 0 {
-set_cpu_cap!(c, unsafe { (*cb).feature });
-}
-}
-let __v1: *const cpuid_bit = cb;
-cb = __v1.wrapping_offset(1 as isize);
-}
+    let mut max_level: u32 = 0;
+    let mut regs: __SlateAlign16<[u32; 4]> = __SlateAlign16([0u32; 4]);
+    let mut cb: *const cpuid_bit = core::ptr::null();
+    cb = core::ptr::addr_of!(cpuid_bits.0) as *const cpuid_bit;
+    while (unsafe { (*cb).feature }) != 0 {
+        // Verify that the level is valid
+        max_level = cpuid_eax((unsafe { (*cb).level }) & 0xffff0000);
+        if !(max_level < unsafe { (*cb).level }
+            || max_level > (unsafe { (*cb).level }) | 0xffff) {
+            unsafe {
+                cpuid_count(
+                    (*cb).level,
+                    (*cb).sub_leaf as i32,
+                    &mut (*core::ptr::addr_of_mut!(regs.0[0usize])),
+                    &mut (*core::ptr::addr_of_mut!(regs.0[1usize])),
+                    &mut (*core::ptr::addr_of_mut!(regs.0[2usize])),
+                    &mut (*core::ptr::addr_of_mut!(regs.0[3usize])),
+                )
+            };
+            if regs.0[unsafe { (*cb).reg as usize }]
+                & ((1i32 << unsafe { (*cb).bit as i32 }) as u32) != 0 {
+                unsafe {
+                    set_cpu_cap!(c, (*cb).feature);
+                }
+            }
+        }
+        cb = cb.wrapping_offset(1 as isize);
+    }
 }
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

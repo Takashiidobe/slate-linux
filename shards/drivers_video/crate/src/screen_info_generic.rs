@@ -62,7 +62,6 @@
 //! - GENMASK(15, 20): wrong argument order
 //! - GENMASK(72, 15): doesn't fit unsigned long
 //! - GENMASK_U32(33, 15): doesn't fit in a u32
-//! Invalid argument
 //! Value too large for defined data type
 //! IS_ERR_VALUE - Detect an error pointer.
 //! @x: The pointer to check.
@@ -462,22 +461,48 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EINVAL: i32 = 22i32;
+
+const IORESOURCE_IO: i32 = 0x00000100i32;
+
+const IORESOURCE_MEM: i32 = 0x00000200i32;
+
+const U8_MAX: u8 = !0u32 as u8;
+
+const VIDEO_CAPABILITY_64BIT_BASE: i32 = 1i32 << 1i32;
+
+const VIDEO_TYPE_CGA: i32 = 0x11i32;
+
+const VIDEO_TYPE_EGAC: i32 = 0x21i32;
+
+const VIDEO_TYPE_EGAM: i32 = 0x20i32;
+
+const VIDEO_TYPE_MDA: i32 = 0x10i32;
+
+const VIDEO_TYPE_VGAC: i32 = 0x22i32;
+
+const VIDEO_TYPE_VLFB: i32 = 0x23i32;
+
 macro_rules! __cmp_once {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = $x;
-let __v3: $type = ($y) as $type;
-__v = if __v2 > __v3 { __v2 } else { __v3 };
-__v
-}
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = $x;
+            let __UNIQUE_ID_y__1: $type = ($y) as $type;
+            __v = if __UNIQUE_ID_x__1 > __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -502,29 +527,36 @@ statically_true!((($ux) as i64) >= 0)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok3 {
-($ux:expr, $uy:expr, $uz:expr) => {
-__sign_use!($ux) & __sign_use!($uy) & __sign_use!($uz)
-};
+    ($ux:expr, $uy:expr, $uz:expr) => {
+        __sign_use!($ux) & __sign_use!($uy) & __sign_use!($uz)
+    };
 }
 
 macro_rules! __types_ok__2 {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__2 {
-() => {
-1i32.wrapping_neg() < 1
-};
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 /// max_t - return maximum of two values, using the specified type
@@ -532,9 +564,9 @@ macro_rules! is_signed_type__2 {
 /// @x: first value
 /// @y: second value
 macro_rules! max_t {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once!($type, $x, $y)
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -543,9 +575,9 @@ __cmp_once!($type, $x, $y)
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 unsafe extern "C" {
@@ -572,9 +604,7 @@ struct resource {
     child: *mut resource,
 }
 
-
 // Resource type
-// PCI/ISA I/O ports
 // Resource extended types
 // No address assigned yet
 #[repr(C, packed)]
@@ -618,13 +648,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
-// Monochrome Text Display
-// CGA Display
-// EGA/VGA in Monochrome Mode
-// EGA in Color Mode
-// VGA+ in Color Mode
-// VESA VGA in graphic mode
 // ACER PICA-61 local S3 video
 // MIPS Magnum 4000 G364 video
 // Various SGI graphics hardware
@@ -633,13 +656,12 @@ struct screen_info {
 // Sun PCI based frame buffer.
 // PowerMacintosh frame buffer.
 // EFI graphic mode
-// Frame buffer base is 64-bit
 fn __screen_info_lfb_base(si: *const screen_info) -> u64 {
-let mut lfb_base: u64 = (unsafe { (*si).lfb_base }) as u64;
-if (unsafe { (*si).capabilities }) & 2u32 != 0 {
-lfb_base |= ((unsafe { (*si).ext_lfb_base }) as u64) << 32i32;
-}
-lfb_base
+    let mut lfb_base: u64 = unsafe { (*si).lfb_base as u64 };
+    if (unsafe { (*si).capabilities }) & (VIDEO_CAPABILITY_64BIT_BASE as u32) != 0 {
+        lfb_base |= (unsafe { (*si).ext_lfb_base as u64 }) << 32i32;
+    }
+    lfb_base
 }
 
 #[repr(C)]
@@ -648,7 +670,6 @@ union __SlateRecord_pixel_format_h_9 {
     __slate_anon_0: __SlateRecord_pixel_format_h_10,
     index: __SlateRecord_pixel_format_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -659,14 +680,12 @@ struct __SlateRecord_pixel_format_h_10 {
     blue: __SlateRecord_pixel_format_h_11,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pixel_format_h_11 {
     offset: u8,
     length: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -675,101 +694,120 @@ struct __SlateRecord_pixel_format_h_16 {
     length: u8,
 }
 
-
 fn __screen_info_lfb_size(si: *const screen_info, r#type: u32) -> u64 {
-let mut lfb_size: u64 = (unsafe { (*si).lfb_size }) as u64;
-if r#type == 35 {
-lfb_size <<= 16i32;
-}
-lfb_size
+    let mut lfb_size: u64 = unsafe { (*si).lfb_size as u64 };
+    if r#type == (VIDEO_TYPE_VLFB as u32) {
+        lfb_size <<= 16i32;
+    }
+    lfb_size
 }
 
 fn __screen_info_video_type(r#type: u32) -> u32 {
-match r#type {
-16 | 17 | 32..=35 | 48 | 49 | 51 | 64 | 80 | 81 | 96 | 112 => {
-return r#type;
-}
-_ => {
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
+    match r#type {
+        0x10 | 0x11 | 0x20..=0x23 | 0x30 | 0x31 | 0x33 | 0x40 | 0x50 | 0x51 | 0x60
+            | 0x70 => {
+            return r#type;
+        }
+        _ => {
+            return 0;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn screen_info_video_type(si: *const screen_info) -> u32 {
-let mut r#type: u32 = 0;
-// check if display output is on
-if (unsafe { (*si).orig_video_isVGA }) == 0 {
-return 0;
-}
-// check for a known VIDEO_TYPE_ constant
-r#type = __screen_info_video_type((unsafe { (*si).orig_video_isVGA }) as u32);
-if r#type != 0 {
-return (unsafe { (*si).orig_video_isVGA }) as u32;
-}
-// check if text mode has been initialized
-if (unsafe { (*si).orig_video_lines }) == 0 || (unsafe { (*si).orig_video_cols }) == 0 {
-return 0;
-}
-// 80x25 text, mono
-if ((unsafe { (*si).orig_video_mode }) as i32) == 7 {
-if ((unsafe { (*si).orig_video_ega_bx }) as i32) & 255 != 16 {
-return 32;
-} else {
-return 16;
-}
-}
-// EGA/VGA, 16 colors
-if ((unsafe { (*si).orig_video_ega_bx }) as i32) & 255 != 16 {
-if (unsafe { (*si).orig_video_isVGA }) != 0 {
-return 34;
-} else {
-return 33;
-}
-}
-// the rest...
-17
+    let mut r#type: u32 = 0;
+    // check if display output is on
+    if (unsafe { (*si).orig_video_isVGA }) == 0 {
+        return 0;
+    }
+    // check for a known VIDEO_TYPE_ constant
+    r#type = __screen_info_video_type(unsafe { (*si).orig_video_isVGA as u32 });
+    if r#type != 0 {
+        return unsafe { (*si).orig_video_isVGA as u32 };
+    }
+    // check if text mode has been initialized
+    if (unsafe { (*si).orig_video_lines }) == 0
+        || (unsafe { (*si).orig_video_cols }) == 0 {
+        return 0;
+    }
+    // 80x25 text, mono
+    if (unsafe { (*si).orig_video_mode as i32 }) == 0x07 {
+        if (unsafe { (*si).orig_video_ega_bx as i32 }) & 0xff != 0x10 {
+            return VIDEO_TYPE_EGAM as u32;
+        } else {
+            return VIDEO_TYPE_MDA as u32;
+        }
+    }
+    // EGA/VGA, 16 colors
+    if (unsafe { (*si).orig_video_ega_bx as i32 }) & 0xff != 0x10 {
+        if (unsafe { (*si).orig_video_isVGA }) != 0 {
+            return VIDEO_TYPE_VGAC as u32;
+        } else {
+            return VIDEO_TYPE_EGAC as u32;
+        }
+    }
+    // the rest...
+    VIDEO_TYPE_CGA as u32
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_screen_info_resources: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___screen_info_lfb_bits_per_pixel: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_screen_info_pixel_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym screen_info_resources, sym __screen_info_lfb_bits_per_pixel, sym screen_info_pixel_format, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_screen_info_resources: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___screen_info_lfb_bits_per_pixel: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_screen_info_pixel_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym screen_info_resources,
+    sym __screen_info_lfb_bits_per_pixel,
+    sym screen_info_pixel_format,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.screen_info_generic.__screen_info_lfb_bits_per_pixel")]
 extern "C" fn __screen_info_lfb_bits_per_pixel(si: *const screen_info) -> u32 {
-let mut bits_per_pixel: u32 = (unsafe { (*si).lfb_depth }) as u32;
-if bits_per_pixel > 8 {
-let mut __v0: i32;
-let mut __UNIQUE_ID_x__17: i32 = 0;
-let mut __v1: i32;
-let __UNIQUE_ID_x__13: i32 = ((unsafe { (*si).red_size }) as i32).wrapping_add((unsafe { (*si).red_pos }) as i32);
-let __UNIQUE_ID_y__14: i32 = ((unsafe { (*si).green_size }) as i32).wrapping_add((unsafe { (*si).green_pos }) as i32);
-let __UNIQUE_ID_z__15: i32 = ((unsafe { (*si).blue_size }) as i32).wrapping_add((unsafe { (*si).blue_pos }) as i32);
-loop {
-if __types_ok3!(__UNIQUE_ID_x__13, __UNIQUE_ID_y__14, __UNIQUE_ID_z__15) == 0 {
-unsafe { __compiletime_assert_16() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_x__13 > if __UNIQUE_ID_y__14 > __UNIQUE_ID_z__15 { __UNIQUE_ID_y__14 } else { __UNIQUE_ID_z__15 } { __UNIQUE_ID_x__13 } else { if __UNIQUE_ID_y__14 > __UNIQUE_ID_z__15 { __UNIQUE_ID_y__14 } else { __UNIQUE_ID_z__15 } };
-__UNIQUE_ID_x__17 = __v1;
-let __UNIQUE_ID_y__18: i32 = ((unsafe { (*si).rsvd_size }) as i32).wrapping_add((unsafe { (*si).rsvd_pos }) as i32);
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__17, __UNIQUE_ID_y__18) == 0 {
-unsafe { __compiletime_assert_19() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__17 > __UNIQUE_ID_y__18 { __UNIQUE_ID_x__17 } else { __UNIQUE_ID_y__18 };
-bits_per_pixel = __v0 as u32;
-bits_per_pixel = max_t!(u32, bits_per_pixel, unsafe { (*si).lfb_depth });
-}
-bits_per_pixel
+    let mut bits_per_pixel: u32 = unsafe { (*si).lfb_depth as u32 };
+    if bits_per_pixel > 8 {
+        let mut __v0: i32;
+        let mut __v1: i32;
+        let __UNIQUE_ID_x__13: i32 = unsafe {
+            ((*si).red_size as i32).wrapping_add((*si).red_pos as i32)
+        };
+        let __UNIQUE_ID_y__14: i32 = unsafe {
+            ((*si).green_size as i32).wrapping_add((*si).green_pos as i32)
+        };
+        let __UNIQUE_ID_z__15: i32 = unsafe {
+            ((*si).blue_size as i32).wrapping_add((*si).blue_pos as i32)
+        };
+        if __types_ok3!(__UNIQUE_ID_x__13, __UNIQUE_ID_y__14, __UNIQUE_ID_z__15) == 0 {
+            unsafe { __compiletime_assert_16() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = if __UNIQUE_ID_x__13
+            > if __UNIQUE_ID_y__14 > __UNIQUE_ID_z__15 {
+                __UNIQUE_ID_y__14
+            } else {
+                __UNIQUE_ID_z__15
+            } {
+            __UNIQUE_ID_x__13
+        } else if __UNIQUE_ID_y__14 > __UNIQUE_ID_z__15 {
+            __UNIQUE_ID_y__14
+        } else {
+            __UNIQUE_ID_z__15
+        };
+        let __UNIQUE_ID_x__17: i32 = __v1;
+        let __UNIQUE_ID_y__18: i32 = unsafe {
+            ((*si).rsvd_size as i32).wrapping_add((*si).rsvd_pos as i32)
+        };
+        if __types_ok__2!(__UNIQUE_ID_x__17, __UNIQUE_ID_y__18) == 0 {
+            unsafe { __compiletime_assert_19() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = if __UNIQUE_ID_x__17 > __UNIQUE_ID_y__18 {
+            __UNIQUE_ID_x__17
+        } else {
+            __UNIQUE_ID_y__18
+        };
+        bits_per_pixel = __v0 as u32;
+        bits_per_pixel = unsafe { max_t!(u32, bits_per_pixel, (*si).lfb_depth) };
+    }
+    bits_per_pixel
 }
 
 #[repr(C)]
@@ -780,59 +818,58 @@ struct pixel_format {
     __slate_anon_2: __SlateRecord_pixel_format_h_9,
 }
 
-
-fn resource_init_named(r: *mut resource, start: u64, size: u64, name: *const u8, flags: u32) {
-unsafe { memset(r as *mut (), 0i32, core::mem::size_of::<resource>() as u64) };
-unsafe {
-(*r).start = start;
-}
-unsafe {
-(*r).end = start.wrapping_add(size).wrapping_sub(1);
-}
-unsafe {
-(*r).name = name;
-}
-unsafe {
-(*r).flags = flags as u64;
-}
+fn resource_init_named(
+    r: *mut resource,
+    start: u64,
+    size: u64,
+    name: *const u8,
+    flags: u32,
+) {
+    unsafe { memset(r as *mut (), 0i32, core::mem::size_of::<resource>() as u64) };
+    unsafe {
+        (*r).start = start;
+        (*r).end = start.wrapping_add(size).wrapping_sub(1);
+        (*r).name = name;
+        (*r).flags = flags as u64;
+    }
 }
 
 fn resource_init_io_named(r: *mut resource, start: u64, size: u64, name: *const u8) {
-resource_init_named(r, start, size, name, 256u32);
+    resource_init_named(r, start, size, name, IORESOURCE_IO as u32);
 }
 
 fn resource_init_mem_named(r: *mut resource, start: u64, size: u64, name: *const u8) {
-resource_init_named(r, start, size, name, 512u32);
+    resource_init_named(r, start, size, name, IORESOURCE_MEM as u32);
 }
 
 fn __screen_info_has_ega_gfx(mode: u32) -> bool {
-match mode {
-13..=16 => {
-return true; // 320x200-4
-// 640x200-4
-// 640x350-1
-// 640x350-4
-}
-_ => {
-return false;
-}
-}
-unsafe { core::mem::zeroed() }
+    match mode {
+        0x0d..=0x10 => {
+            return true; // 320x200-4
+            // 640x200-4
+            // 640x350-1
+            // 640x350-4
+        }
+        _ => {
+            return false;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn __screen_info_has_vga_gfx(mode: u32) -> bool {
-match mode {
-16 | 18 | 19 | 106 => {
-return true; // 640x480-1
-// 640x480-4
-// 320-200-8
-// 800x600-4 (VESA)
-}
-_ => {
-return __screen_info_has_ega_gfx(mode);
-}
-}
-unsafe { core::mem::zeroed() }
+    match mode {
+        0x10 | 0x12 | 0x13 | 0x6a => {
+            return true; // 640x480-1
+            // 640x480-4
+            // 320-200-8
+            // 800x600-4 (VESA)
+        }
+        _ => {
+            return __screen_info_has_ega_gfx(mode);
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 /// screen_info_resources() - Get resources from screen_info structure
@@ -849,112 +886,190 @@ unsafe { core::mem::zeroed() }
 /// initialized elements.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.screen_info_generic.screen_info_resources")]
-extern "C" fn screen_info_resources(si: *const screen_info, r: *mut resource, num: u64) -> i64 {
-let mut pos: *mut resource = r;
-let r#type: u32 = screen_info_video_type(si);
-let mut base: u64 = 0;
-let mut size: u64 = 0;
-match r#type {
-16 => {
-if num > 0 {
-let __v0: *mut resource = pos;
-pos = __v0.wrapping_offset(1 as isize);
-resource_init_io_named(__v0, 944u64, 12u64, c"mda".as_ptr() as *const u8);
-}
-if num > 1 {
-let __v2: *mut resource = pos;
-pos = __v2.wrapping_offset(1 as isize);
-resource_init_io_named(__v2, 959u64, 1u64, c"mda".as_ptr() as *const u8);
-}
-if num > 2 {
-let __v4: *mut resource = pos;
-pos = __v4.wrapping_offset(1 as isize);
-resource_init_mem_named(__v4, 720896u64, 8192u64, c"mda".as_ptr() as *const u8);
-}
-}
-17 => {
-if num > 0 {
-let __v7: *mut resource = pos;
-pos = __v7.wrapping_offset(1 as isize);
-resource_init_io_named(__v7, 980u64, 2u64, c"cga".as_ptr() as *const u8);
-}
-if num > 1 {
-let __v9: *mut resource = pos;
-pos = __v9.wrapping_offset(1 as isize);
-resource_init_mem_named(__v9, 753664u64, 8192u64, c"cga".as_ptr() as *const u8);
-}
-}
-32 => {
-if num > 0 {
-let __v11: *mut resource = pos;
-pos = __v11.wrapping_offset(1 as isize);
-resource_init_io_named(__v11, 959u64, 16u64, c"ega".as_ptr() as *const u8);
-}
-if num > 1 {
-let __v13: *mut resource = pos;
-pos = __v13.wrapping_offset(1 as isize);
-resource_init_mem_named(__v13, 720896u64, 32768u64, c"ega".as_ptr() as *const u8);
-}
-}
-33 => {
-if num > 0 {
-let __v15: *mut resource = pos;
-pos = __v15.wrapping_offset(1 as isize);
-resource_init_io_named(__v15, 960u64, 32u64, c"ega".as_ptr() as *const u8);
-}
-if num > 1 {
-if __screen_info_has_ega_gfx((unsafe { (*si).orig_video_mode }) as u32) {
-let __v17: *mut resource = pos;
-pos = __v17.wrapping_offset(1 as isize);
-resource_init_mem_named(__v17, 655360u64, 65536u64, c"ega".as_ptr() as *const u8);
-} else {
-let __v19: *mut resource = pos;
-pos = __v19.wrapping_offset(1 as isize);
-resource_init_mem_named(__v19, 753664u64, 32768u64, c"ega".as_ptr() as *const u8);
-}
-}
-}
-34 => {
-if num > 0 {
-let __v21: *mut resource = pos;
-pos = __v21.wrapping_offset(1 as isize);
-resource_init_io_named(__v21, 960u64, 32u64, c"vga+".as_ptr() as *const u8);
-}
-if num > 1 {
-if __screen_info_has_vga_gfx((unsafe { (*si).orig_video_mode }) as u32) {
-let __v23: *mut resource = pos;
-pos = __v23.wrapping_offset(1 as isize);
-resource_init_mem_named(__v23, 655360u64, 65536u64, c"vga+".as_ptr() as *const u8);
-} else {
-let __v25: *mut resource = pos;
-pos = __v25.wrapping_offset(1 as isize);
-resource_init_mem_named(__v25, 753664u64, 32768u64, c"vga+".as_ptr() as *const u8);
-}
-}
-}
-35 | 112 => {
-base = __screen_info_lfb_base(si);
-if base != 0 {
-size = __screen_info_lfb_size(si, r#type);
-if size != 0 {
-if num > 0 {
-let __v27: *mut resource = pos;
-pos = __v27.wrapping_offset(1 as isize);
-resource_init_mem_named(__v27, base, size, c"lfb".as_ptr() as *const u8);
-}
-}
-}
-}
-_ => {
-return 22i32.wrapping_neg() as i64; // not supported
-}
-}
-(unsafe { pos.offset_from(r as *mut resource) }) as i64
+extern "C" fn screen_info_resources(
+    si: *const screen_info,
+    r: *mut resource,
+    num: u64,
+) -> i64 {
+    let mut pos: *mut resource = r;
+    let r#type: u32 = screen_info_video_type(si);
+    let mut base: u64 = 0;
+    let mut size: u64 = 0;
+    match r#type {
+        0x10 => {
+            if num > 0 {
+                let __v0: *mut resource = pos;
+                pos = __v0.wrapping_offset(1 as isize);
+                resource_init_io_named(
+                    __v0,
+                    0x3b0u64,
+                    12u64,
+                    c"mda".as_ptr() as *const u8,
+                );
+            }
+            if num > 1 {
+                let __v1: *mut resource = pos;
+                pos = __v1.wrapping_offset(1 as isize);
+                resource_init_io_named(
+                    __v1,
+                    0x3bfu64,
+                    0x01u64,
+                    c"mda".as_ptr() as *const u8,
+                );
+            }
+            if num > 2 {
+                let __v2: *mut resource = pos;
+                pos = __v2.wrapping_offset(1 as isize);
+                resource_init_mem_named(
+                    __v2,
+                    0xb0000u64,
+                    0x2000u64,
+                    c"mda".as_ptr() as *const u8,
+                );
+            }
+        }
+        0x11 => {
+            if num > 0 {
+                let __v4: *mut resource = pos;
+                pos = __v4.wrapping_offset(1 as isize);
+                resource_init_io_named(
+                    __v4,
+                    0x3d4u64,
+                    0x02u64,
+                    c"cga".as_ptr() as *const u8,
+                );
+            }
+            if num > 1 {
+                let __v5: *mut resource = pos;
+                pos = __v5.wrapping_offset(1 as isize);
+                resource_init_mem_named(
+                    __v5,
+                    0xb8000u64,
+                    0x2000u64,
+                    c"cga".as_ptr() as *const u8,
+                );
+            }
+        }
+        0x20 => {
+            if num > 0 {
+                let __v6: *mut resource = pos;
+                pos = __v6.wrapping_offset(1 as isize);
+                resource_init_io_named(
+                    __v6,
+                    0x3bfu64,
+                    0x10u64,
+                    c"ega".as_ptr() as *const u8,
+                );
+            }
+            if num > 1 {
+                let __v7: *mut resource = pos;
+                pos = __v7.wrapping_offset(1 as isize);
+                resource_init_mem_named(
+                    __v7,
+                    0xb0000u64,
+                    0x8000u64,
+                    c"ega".as_ptr() as *const u8,
+                );
+            }
+        }
+        0x21 => {
+            if num > 0 {
+                let __v8: *mut resource = pos;
+                pos = __v8.wrapping_offset(1 as isize);
+                resource_init_io_named(
+                    __v8,
+                    0x3c0u64,
+                    0x20u64,
+                    c"ega".as_ptr() as *const u8,
+                );
+            }
+            if num > 1 {
+                if __screen_info_has_ega_gfx(unsafe { (*si).orig_video_mode as u32 }) {
+                    let __v9: *mut resource = pos;
+                    pos = __v9.wrapping_offset(1 as isize);
+                    resource_init_mem_named(
+                        __v9,
+                        0xa0000u64,
+                        0x10000u64,
+                        c"ega".as_ptr() as *const u8,
+                    );
+                } else {
+                    let __v10: *mut resource = pos;
+                    pos = __v10.wrapping_offset(1 as isize);
+                    resource_init_mem_named(
+                        __v10,
+                        0xb8000u64,
+                        0x8000u64,
+                        c"ega".as_ptr() as *const u8,
+                    );
+                }
+            }
+        }
+        0x22 => {
+            if num > 0 {
+                let __v11: *mut resource = pos;
+                pos = __v11.wrapping_offset(1 as isize);
+                resource_init_io_named(
+                    __v11,
+                    0x3c0u64,
+                    0x20u64,
+                    c"vga+".as_ptr() as *const u8,
+                );
+            }
+            if num > 1 {
+                if __screen_info_has_vga_gfx(unsafe { (*si).orig_video_mode as u32 }) {
+                    let __v12: *mut resource = pos;
+                    pos = __v12.wrapping_offset(1 as isize);
+                    resource_init_mem_named(
+                        __v12,
+                        0xa0000u64,
+                        0x10000u64,
+                        c"vga+".as_ptr() as *const u8,
+                    );
+                } else {
+                    let __v13: *mut resource = pos;
+                    pos = __v13.wrapping_offset(1 as isize);
+                    resource_init_mem_named(
+                        __v13,
+                        0xb8000u64,
+                        0x8000u64,
+                        c"vga+".as_ptr() as *const u8,
+                    );
+                }
+            }
+        }
+        0x23 | 0x70 => {
+            base = __screen_info_lfb_base(si);
+            if base != 0 {
+                size = __screen_info_lfb_size(si, r#type);
+                if size != 0 {
+                    if num > 0 {
+                        let __v14: *mut resource = pos;
+                        pos = __v14.wrapping_offset(1 as isize);
+                        resource_init_mem_named(
+                            __v14,
+                            base,
+                            size,
+                            c"lfb".as_ptr() as *const u8,
+                        );
+                    }
+                }
+            }
+        }
+        _ => {
+            return EINVAL.wrapping_neg() as i64; // not supported
+        }
+    }
+    unsafe { pos.offset_from(r as *mut resource) as i64 }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_screen_info_resources_12: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const screen_info, *mut resource, u64) -> i64>, *mut ()>(Some(screen_info_resources)) };
+static mut __UNIQUE_ID_addressable_screen_info_resources_12: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const screen_info, *mut resource, u64) -> i64>, *mut ()>(
+        Some(screen_info_resources),
+    )
+};
 
 // The meaning of depth and bpp for direct-color formats is
 // inconsistent:
@@ -975,56 +1090,40 @@ static mut __UNIQUE_ID_addressable_screen_info_resources_12: *mut () = unsafe { 
 // reported lfb_depth, whichever is highest.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___screen_info_lfb_bits_per_pixel_22: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const screen_info) -> u32>, *mut ()>(Some(__screen_info_lfb_bits_per_pixel)) };
+static mut __UNIQUE_ID_addressable___screen_info_lfb_bits_per_pixel_22: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const screen_info) -> u32>, *mut ()>(
+        Some(__screen_info_lfb_bits_per_pixel),
+    )
+};
 
 fn __screen_info_lfb_pixel_format(si: *const screen_info, f: *mut pixel_format) -> i32 {
-let bits_per_pixel: u32 = __screen_info_lfb_bits_per_pixel(si);
-if bits_per_pixel > 255u32 {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*f).bits_per_pixel = bits_per_pixel as u8;
-}
-if ((unsafe { (*si).lfb_depth }) as i32) > 8 {
-unsafe {
-(*f).indexed = false;
-}
-unsafe {
-(*f).__slate_anon_2.__slate_anon_0.alpha.offset = 0;
-}
-unsafe {
-(*f).__slate_anon_2.__slate_anon_0.alpha.length = 0;
-}
-unsafe {
-(*f).__slate_anon_2.__slate_anon_0.red.offset = (*si).red_pos;
-}
-unsafe {
-(*f).__slate_anon_2.__slate_anon_0.red.length = (*si).red_size;
-}
-unsafe {
-(*f).__slate_anon_2.__slate_anon_0.green.offset = (*si).green_pos;
-}
-unsafe {
-(*f).__slate_anon_2.__slate_anon_0.green.length = (*si).green_size;
-}
-unsafe {
-(*f).__slate_anon_2.__slate_anon_0.blue.offset = (*si).blue_pos;
-}
-unsafe {
-(*f).__slate_anon_2.__slate_anon_0.blue.length = (*si).blue_size;
-}
-} else {
-unsafe {
-(*f).indexed = true;
-}
-unsafe {
-(*f).__slate_anon_2.index.offset = 0;
-}
-unsafe {
-(*f).__slate_anon_2.index.length = (*si).lfb_depth as u8;
-}
-}
-0
+    let bits_per_pixel: u32 = __screen_info_lfb_bits_per_pixel(si);
+    if bits_per_pixel > ((U8_MAX as i32) as u32) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*f).bits_per_pixel = bits_per_pixel as u8;
+    }
+    if (unsafe { (*si).lfb_depth as i32 }) > 8 {
+        unsafe {
+            (*f).indexed = false;
+            (*f).__slate_anon_2.__slate_anon_0.alpha.offset = 0;
+            (*f).__slate_anon_2.__slate_anon_0.alpha.length = 0;
+            (*f).__slate_anon_2.__slate_anon_0.red.offset = (*si).red_pos;
+            (*f).__slate_anon_2.__slate_anon_0.red.length = (*si).red_size;
+            (*f).__slate_anon_2.__slate_anon_0.green.offset = (*si).green_pos;
+            (*f).__slate_anon_2.__slate_anon_0.green.length = (*si).green_size;
+            (*f).__slate_anon_2.__slate_anon_0.blue.offset = (*si).blue_pos;
+            (*f).__slate_anon_2.__slate_anon_0.blue.length = (*si).blue_size;
+        }
+    } else {
+        unsafe {
+            (*f).indexed = true;
+            (*f).__slate_anon_2.index.offset = 0;
+            (*f).__slate_anon_2.index.length = (*si).lfb_depth as u8;
+        }
+    }
+    0
 }
 
 /// screen_info_pixel_format - Returns the screen-info format as pixel-format description
@@ -1036,20 +1135,26 @@ unsafe {
 /// 0 on success, or a negative errno code otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.screen_info_generic.screen_info_pixel_format")]
-extern "C" fn screen_info_pixel_format(si: *const screen_info, f: *mut pixel_format) -> i32 {
-let r#type: u32 = screen_info_video_type(si);
-// TODO: Add support for additional types as needed.
-match r#type {
-35 | 112 => {
-return __screen_info_lfb_pixel_format(si, f);
-}
-_ => {
-}
-}
-// not supported
-22i32.wrapping_neg()
+extern "C" fn screen_info_pixel_format(
+    si: *const screen_info,
+    f: *mut pixel_format,
+) -> i32 {
+    let r#type: u32 = screen_info_video_type(si);
+    // TODO: Add support for additional types as needed.
+    match r#type {
+        0x23 | 0x70 => {
+            return __screen_info_lfb_pixel_format(si, f);
+        }
+        _ => {}
+    }
+    // not supported
+    EINVAL.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_screen_info_pixel_format_23: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const screen_info, *mut pixel_format) -> i32>, *mut ()>(Some(screen_info_pixel_format)) };
+static mut __UNIQUE_ID_addressable_screen_info_pixel_format_23: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const screen_info, *mut pixel_format) -> i32>, *mut ()>(
+        Some(screen_info_pixel_format),
+    )
+};

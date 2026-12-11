@@ -15,5 +15,7 @@
   "relocation-model": "static",
   "position-independent-executables": false,
   "crt-objects-fallback": "false",
-  "stack-probes": { "kind": "inline" }
+  "stack-probes": {
+    "kind": "inline"
+  }
 }

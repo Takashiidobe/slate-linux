@@ -305,6 +305,11 @@
 //! get the type for the ~ right in round_down (it needs to be
 //! as wide as the result!), and we want to evaluate the macro
 //! arguments just once each.
+//! u64_to_user_ptr - cast a pointer passed as u64 from user space to void __user *
+//! @x: The u64 value from user space, usually via IOCTL
+//!
+//! u64_to_user_ptr() simply casts a pointer passed as u64 from user space to void
+//! __user * correctly. Using this lets us get rid of all the tiresome casts.
 //! The inline keyword gives the compiler room to decide to inline, or
 //! not inline a function as it sees best.  However, as these functions
 //! are called in both __init and non-__init functions, if they are not
@@ -1308,13 +1313,10 @@
 //
 // xadd() is locked when multiple CPUs are online
 // Concatenate two parameters, but allow them to be expanded beforehand.
-// Argument list too long
 // Try again
 // Out of memory
-// Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Generate a per-CPU add to memory instruction and optimize code
 // if one is added or subtracted.
 // Add return operation
@@ -2079,40 +2081,49 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__31 {
-() => {
-((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(__must_be_array__81!() as u64)
-};
+macro_rules! ARRAY_SIZE__25 {
+    () => {
+        ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(__must_be_array__73!() as u64)
+    };
 }
+
+const E2BIG: i32 = 7i32;
+
+const EFAULT: i32 = 14i32;
+
+const EINVAL: i32 = 22i32;
 
 macro_rules! __chk_user_ptr {
-() => {
-};
+    () => {
+        0i32;
+    };
 }
 
-macro_rules! __must_be_array__81 {
-() => {
-core::mem::size_of::<__SlateRecord_i915_user_extensions_c_35>() as i32
-};
+macro_rules! __must_be_array__73 {
+    () => {
+        core::mem::size_of::<__SlateRecord_i915_user_extensions_c_35>() as i32
+    };
 }
 
 macro_rules! __overflows_type {
-($x:expr, $T:ty) => {
-{
-let mut __v: bool;
-let mut __v2: $T = 0i32 as $T;
-__v = __must_check_overflow({
-let __t: i128 = ($x) as i128;
-let __t2: i128 = __v2 as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*core::ptr::addr_of_mut!(__v2) = __t3 as $T;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as $T) as i128) != __t3
-});
-__v
-}
-};
+    ($x:expr, $T:ty) => {
+        {
+            let mut __v: bool;
+            let mut v: $T = 0u64;
+            __v = __must_check_overflow(
+                {
+                    let __t: i128 = (($x) as i128) + (v as i128);
+                    unsafe {
+                        *core::ptr::addr_of_mut!(v) = __t as $T;
+                    }
+                    ((__t as $T) as i128) != __t
+                },
+            );
+            __v
+        }
+    };
 }
 
 /// instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2122,14 +2133,17 @@ __v
 /// whether the instrumentation happens before or after the data is copied from
 /// the userspace.
 macro_rules! instrument_get_user {
-($to:expr) => {
-let mut __v: u32;
-let mut __tmp: u64 = ($to) as u64;
-kmsan_unpoison_memory(core::ptr::addr_of_mut!(__tmp) as *const (), core::mem::size_of::<u64>() as u64);
-let __v2: u32 = __tmp as u32;
-$to = __v2;
-__v = __v2;
-};
+    ($to:expr) => {
+        let mut __v: u32;
+        let mut __tmp: u64 = ($to) as u64;
+        kmsan_unpoison_memory(
+            core::ptr::addr_of_mut!(__tmp) as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let __v2: u32 = __tmp as u32;
+        $to = __v2;
+        __v = __v2;
+    };
 }
 
 /// instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2139,14 +2153,17 @@ __v = __v2;
 /// whether the instrumentation happens before or after the data is copied from
 /// the userspace.
 macro_rules! instrument_get_user__2 {
-($to:expr) => {
-let mut __v: u64;
-let mut __tmp: u64 = ($to) as u64;
-kmsan_unpoison_memory(core::ptr::addr_of_mut!(__tmp) as *const (), core::mem::size_of::<u64>() as u64);
-let __v2: u64 = __tmp;
-$to = __v2;
-__v = __v2;
-};
+    ($to:expr) => {
+        let mut __v: u64;
+        let mut __tmp: u64 = ($to) as u64;
+        kmsan_unpoison_memory(
+            core::ptr::addr_of_mut!(__tmp) as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let __v2: u64 = __tmp;
+        $to = __v2;
+        __v = __v2;
+    };
 }
 
 /// overflows_type - helper for checking the overflows between value, variables,
@@ -2161,44 +2178,28 @@ __v = __v2;
 /// expression.
 ///
 /// Returns: true if overflow can occur, false otherwise.
-macro_rules! overflows_type {
-($n:expr, $T:ty) => {
-__overflows_type!($n, $T)
-};
+macro_rules! overflows_type__2 {
+    ($n:expr, $T:ty) => {
+        __overflows_type!($n, $T)
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
-macro_rules! typecheck__2 {
-($type:ty) => {
-let mut __v: i32;
-let mut __v2: $type = 0;
-let mut __v3: $type = 0;
-core::ptr::addr_of_mut!(__v2) == core::ptr::addr_of_mut!(__v3);
-__v = 1;
-};
-}
-
-/// u64_to_user_ptr - cast a pointer passed as u64 from user space to void __user *
-/// @x: The u64 value from user space, usually via IOCTL
-///
-/// u64_to_user_ptr() simply casts a pointer passed as u64 from user space to void
-/// __user * correctly. Using this lets us get rid of all the tiresome casts.
-macro_rules! u64_to_user_ptr {
-($x:expr) => {
-{
-let mut __v: *mut ();
-typecheck__2!(u64);
-__v = (($x) as u64) as *mut ();
-__v
-}
-};
+macro_rules! typecheck {
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2209,7 +2210,7 @@ unsafe extern "C" {
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -2241,15 +2242,11 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_i915_user_extensions_c_35 {
-}
+struct __SlateRecord_i915_user_extensions_c_35 {}
 
+fn kmsan_unpoison_memory(address: *const (), size: u64) {}
 
-fn kmsan_unpoison_memory(address: *const (), size: u64) {
-}
-
-fn might_fault() {
-}
+fn might_fault() {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2260,165 +2257,196 @@ struct i915_user_extension {
     rsvd: [u32; 4],
 }
 
-
 // Each region is a minimum of 16k, and there are at most 255 of them.
 // table size 2k - maximum due to use
 // of chars for next/prev indices
 #[unsafe(no_mangle)]
-extern "C" fn i915_user_extensions(mut ext: *mut i915_user_extension, tbl: *const Option<unsafe extern "C" fn(*mut i915_user_extension, *mut ()) -> i32>, count: u32, data: *mut ()) -> i32 {
-let mut stackdepth: u32 = 512;
-while !ext.is_null() {
-let mut i: i32 = 0;
-let mut err: i32 = 0;
-let mut name: u32 = 0;
-let mut next: u64 = 0;
-let __v0: u32 = stackdepth;
-stackdepth = __v0.wrapping_sub(1);
-if __v0 == 0 {
-return 7i32.wrapping_neg();
-}
-// recursion vs useful flexibility
-let mut __v2: i32;
-{
-let mut mbz__: u32 = 0;
-let mut __v3: i64;
-might_fault();
-let mut __v4: i64;
-let mut __ret_gu: i32 = 0;
-let mut __val_gu: u32 = 0;
-__chk_user_ptr!();
-unsafe {
-let __t0: u64;
-let __t1: u32;
-core::arch::asm!("call __get_user_{0}", const 4 as u64, inlateout("ax") core::ptr::addr_of_mut!((*ext).flags) as u64 => __t0, lateout("dx") __t1, options(att_syntax));
-__ret_gu = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-__val_gu = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-}
-instrument_get_user!(__val_gu);
-mbz__ = __val_gu;
-__v4 = __ret_gu as i64;
-__v3 = __v4;
-__v2 = if __v3 != 0 { 14i32.wrapping_neg() } else { if mbz__ != 0 { 22i32.wrapping_neg() } else { 0 } };
-}
-err = __v2;
-if err != 0 {
-return err;
-}
-while (i as u64) < ARRAY_SIZE__31!() {
-let mut __v7: i32;
-let mut mbz__: u32 = 0;
-let mut __v8: i64;
-might_fault();
-let mut __v9: i64;
-let mut __ret_gu: i32 = 0;
-let mut __val_gu: u32 = 0;
-__chk_user_ptr!();
-unsafe {
-let __t2: u64;
-let __t3: u32;
-core::arch::asm!("call __get_user_{0}", const 4 as u64, inlateout("ax") ((*ext).rsvd.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) as u64 => __t2, lateout("dx") __t3, options(att_syntax));
-__ret_gu = unsafe { core::mem::transmute::<u32, i32>(__t2 as u32) };
-__val_gu = unsafe { core::mem::transmute::<u32, u32>(__t3 as u32) };
-}
-instrument_get_user!(__val_gu);
-mbz__ = __val_gu;
-__v9 = __ret_gu as i64;
-__v8 = __v9;
-__v7 = if __v8 != 0 { 14i32.wrapping_neg() } else { if mbz__ != 0 { 22i32.wrapping_neg() } else { 0 } };
-err = __v7;
-if err != 0 {
-return err;
-}
-i = i.wrapping_add(1);
-}
-let mut __v15: i64;
-might_fault();
-let mut __v16: i64;
-{
-let mut __ret_gu: i32 = 0;
-let mut __val_gu: u32 = 0;
-__chk_user_ptr!();
-unsafe {
-let __t4: u64;
-let __t5: u32;
-core::arch::asm!("call __get_user_{0}", const 4 as u64, inlateout("ax") core::ptr::addr_of_mut!((*ext).name) as u64 => __t4, lateout("dx") __t5, options(att_syntax));
-__ret_gu = unsafe { core::mem::transmute::<u32, i32>(__t4 as u32) };
-__val_gu = unsafe { core::mem::transmute::<u32, u32>(__t5 as u32) };
-}
-instrument_get_user!(__val_gu);
-name = __val_gu;
-__v16 = __ret_gu as i64;
-}
-__v15 = __v16;
-if __v15 != 0 {
-return 14i32.wrapping_neg();
-}
-err = 22i32.wrapping_neg();
-if name < count {
-let mut __v19: u32;
-let _i: u32 = name;
-let _s: u32 = count;
-let mut _mask: u64 = 0;
-let mut __v20: u64;
-let mut __idx: u32 = _i;
-let mut __sz: u32 = _s;
-let mut __mask: u64 = 0;
-unsafe {
-let __t6: u64;
-core::arch::asm!("cmp {1:e},{2:e}; sbb {0:r},{0:r}", lateout(reg) __t6, in(reg) __sz as u32, in(reg) __idx as u32, options(nostack, att_syntax));
-__mask = unsafe { core::mem::transmute::<u64, u64>(__t6 as u64) };
-}
-__v20 = __mask;
-_mask = __v20;
-loop {
-if ((const { core::mem::size_of::<u32>() }) as u64) > ((const { core::mem::size_of::<i64>() }) as u64) {
-unsafe { __compiletime_assert_354() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((const { core::mem::size_of::<u32>() }) as u64) > ((const { core::mem::size_of::<i64>() }) as u64) {
-unsafe { __compiletime_assert_355() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v19 = ((_i as u64) & _mask) as u32;
-name = __v19;
-if (unsafe { *tbl.wrapping_offset(name as isize) }) != None {
-err = unsafe { unsafe { *tbl.wrapping_offset(name as isize) }.unwrap()(ext, data) };
-}
-}
-if err != 0 {
-return err;
-}
-let mut __v23: i64;
-might_fault();
-let mut __v24: i64;
-let mut __ret_gu: i32 = 0;
-let mut __val_gu: u64 = 0;
-__chk_user_ptr!();
-unsafe {
-let __t7: u64;
-let __t8: u64;
-core::arch::asm!("call __get_user_{0}", const 8 as u64, inlateout("ax") core::ptr::addr_of_mut!((*ext).next_extension) as u64 => __t7, lateout("dx") __t8, options(att_syntax));
-__ret_gu = unsafe { core::mem::transmute::<u32, i32>(__t7 as u32) };
-__val_gu = unsafe { core::mem::transmute::<u64, u64>(__t8 as u64) };
-}
-instrument_get_user__2!(__val_gu);
-next = __val_gu;
-__v24 = __ret_gu as i64;
-__v23 = __v24;
-let __v27: bool = __v23 != 0 || overflows_type!(next, u64);
-if __v27 {
-return 14i32.wrapping_neg();
-}
-ext = u64_to_user_ptr!(next) as *mut i915_user_extension;
-}
-0
+extern "C" fn i915_user_extensions(
+    mut ext: *mut i915_user_extension,
+    tbl: *const Option<unsafe extern "C" fn(*mut i915_user_extension, *mut ()) -> i32>,
+    count: u32,
+    data: *mut (),
+) -> i32 {
+    let mut stackdepth: u32 = 512;
+    while !::slate_support::opaque_is_null(ext) {
+        let mut i: i32 = 0;
+        let mut err: i32 = 0;
+        let mut name: u32 = 0;
+        let mut next: u64 = 0;
+        let __v0: u32 = stackdepth;
+        stackdepth = __v0.wrapping_sub(1);
+        if __v0 == 0 {
+            return E2BIG.wrapping_neg();
+        } // recursion vs useful flexibility
+        let mut __v1: i32;
+        let mut mbz__: u32 = 0;
+        let mut __v2: i64;
+        might_fault();
+        let mut __v3: i64;
+        let mut __ret_gu: i32 = 0;
+        let mut __val_gu: u32 = 0;
+        __chk_user_ptr!();
+        {
+            let __t0: u64;
+            unsafe {
+                core::arch::asm!(
+                    "call __get_user_{0}",
+                    const 4u64,
+                    inlateout("ax") core::ptr::addr_of_mut!((*ext).flags) as u64 => __t0,
+                    lateout("dx") __val_gu,
+                    options(att_syntax),
+                );
+            }
+            __ret_gu = __t0 as i32;
+        }
+        instrument_get_user!(__val_gu);
+        mbz__ = __val_gu as u32;
+        __v3 = __ret_gu as i64;
+        __v2 = __v3;
+        __v1 = if __v2 != 0 { -14 } else if mbz__ != 0 { -22 } else { 0 };
+        err = __v1;
+        if err != 0 {
+            return err;
+        }
+        i = 0;
+        while (i as u64) < ARRAY_SIZE__25!() {
+            let mut __v6: i32;
+            let mut mbz__: u32 = 0;
+            let mut __v7: i64;
+            might_fault();
+            let mut __v8: i64;
+            let mut __ret_gu: i32 = 0;
+            let mut __val_gu: u32 = 0;
+            __chk_user_ptr!();
+            {
+                let __t1: u64;
+                unsafe {
+                    core::arch::asm!(
+                        "call __get_user_{0}",
+                        const 4u64,
+                        inlateout("ax") (*ext).rsvd
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize) as u64 => __t1,
+                        lateout("dx") __val_gu,
+                        options(att_syntax),
+                    );
+                }
+                __ret_gu = __t1 as i32;
+            }
+            instrument_get_user!(__val_gu);
+            mbz__ = __val_gu as u32;
+            __v8 = __ret_gu as i64;
+            __v7 = __v8;
+            __v6 = if __v7 != 0 { -14 } else if mbz__ != 0 { -22 } else { 0 };
+            err = __v6;
+            if err != 0 {
+                return err;
+            }
+            i = i.wrapping_add(1);
+        }
+        let mut __v12: i64;
+        might_fault();
+        let mut __v13: i64;
+        let mut __ret_gu: i32 = 0;
+        let mut __val_gu: u32 = 0;
+        __chk_user_ptr!();
+        {
+            let __t2: u64;
+            unsafe {
+                core::arch::asm!(
+                    "call __get_user_{0}",
+                    const 4u64,
+                    inlateout("ax") core::ptr::addr_of_mut!((*ext).name) as u64 => __t2,
+                    lateout("dx") __val_gu,
+                    options(att_syntax),
+                );
+            }
+            __ret_gu = __t2 as i32;
+        }
+        instrument_get_user!(__val_gu);
+        name = __val_gu as u32;
+        __v13 = __ret_gu as i64;
+        __v12 = __v13;
+        if __v12 != 0 {
+            return EFAULT.wrapping_neg();
+        }
+        err = EINVAL.wrapping_neg();
+        if name < count {
+            let mut __v16: u32;
+            let _i: u32 = name;
+            let _s: u32 = count;
+            let mut __v17: u64;
+            let __idx: u32 = _i;
+            let __sz: u32 = _s;
+            let mut __mask: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "cmp {1:e},{2:e}; sbb {0:r},{0:r}",
+                    lateout(reg) __mask,
+                    in(reg) __sz,
+                    in(reg) __idx,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v17 = __mask;
+            let _mask: u64 = __v17;
+            if ((const { core::mem::size_of::<u32>() }) as u64)
+                > ((const { core::mem::size_of::<i64>() }) as u64) {
+                unsafe { __compiletime_assert_354() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if ((const { core::mem::size_of::<u32>() }) as u64)
+                > ((const { core::mem::size_of::<i64>() }) as u64) {
+                unsafe { __compiletime_assert_355() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v16 = ((_i as u64) & _mask) as u32;
+            name = __v16;
+            if (unsafe { *tbl.wrapping_offset(name as isize) }) != None {
+                err = unsafe {
+                    (*tbl.wrapping_offset(name as isize)).unwrap()(ext, data)
+                };
+            }
+        }
+        if err != 0 {
+            return err;
+        }
+        let mut __v18: i64;
+        might_fault();
+        let mut __v19: i64;
+        let mut __ret_gu: i32 = 0;
+        let mut __val_gu: u64 = 0;
+        __chk_user_ptr!();
+        {
+            let __t3: u64;
+            unsafe {
+                core::arch::asm!(
+                    "call __get_user_{0}",
+                    const 8u64,
+                    inlateout("ax") core::ptr::addr_of_mut!((*ext).next_extension)
+                        as u64 => __t3,
+                    lateout("dx") __val_gu,
+                    options(att_syntax),
+                );
+            }
+            __ret_gu = __t3 as i32;
+        }
+        instrument_get_user__2!(__val_gu);
+        next = __val_gu as u64;
+        __v19 = __ret_gu as i64;
+        __v18 = __v19;
+        let __v22: bool = if __v18 != 0 {
+            true
+        } else {
+            overflows_type__2!(next, u64)
+        };
+        if __v22 {
+            return EFAULT.wrapping_neg();
+        }
+        let mut __v24: *mut ();
+        typecheck!(u64);
+        __v24 = (next as u64) as *mut ();
+        ext = __v24 as *mut i915_user_extension;
+    }
+    0
 }

@@ -1707,7 +1707,6 @@ struct firmware {
     r#priv: *mut (),
 }
 
-
 // Only if FW_LOADER=y
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1717,19 +1716,22 @@ struct builtin_fw {
     size: u64,
 }
 
-
 fn fw_copy_to_prealloc_buf(fw: *mut firmware, buf: *mut (), size: u64) -> bool {
-if buf.is_null() {
-return true;
-}
-if size < unsafe { (*fw).size } {
-return false;
-}
-unsafe { memcpy(buf, (*fw).data as *const (), (*fw).size) };
-true
+    if ::slate_support::opaque_is_null(buf) {
+        return true;
+    }
+    if size < unsafe { (*fw).size } {
+        return false;
+    }
+    unsafe { memcpy(buf, (*fw).data as *const (), (*fw).size) };
+    true
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_firmware_request_builtin: ; .asciz \"GPL\" ; .ascii \"TEST_FIRMWARE\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym firmware_request_builtin, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_firmware_request_builtin: ; .asciz \"GPL\" ; .ascii \"TEST_FIRMWARE\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym firmware_request_builtin,
+    options(att_syntax),
+);
 
 /// firmware_request_builtin() - load builtin firmware
 /// @fw: pointer to firmware struct
@@ -1749,33 +1751,34 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_fir
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.builtin_main.firmware_request_builtin")]
 extern "C" fn firmware_request_builtin(fw: *mut firmware, name: *const u8) -> bool {
-let mut b_fw: *mut builtin_fw = unsafe { core::mem::zeroed() };
-if fw.is_null() {
-return false;
-}
-b_fw = unsafe { core::ptr::addr_of_mut!(__start_builtin_fw) as *mut builtin_fw };
-while b_fw != unsafe { core::ptr::addr_of_mut!(__end_builtin_fw) as *mut builtin_fw } {
-if (unsafe { strcmp(name, (*b_fw).name as *const u8) }) == 0 {
-if (unsafe { (*b_fw).size }) == 0 {
-return false;
-}
-unsafe {
-(*fw).size = (*b_fw).size;
-}
-unsafe {
-(*fw).data = (*b_fw).data as *const u8;
-}
-return true;
-}
-let __v1: *mut builtin_fw = b_fw;
-b_fw = __v1.wrapping_offset(1 as isize);
-}
-false
+    let mut b_fw: *mut builtin_fw = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(fw) {
+        return false;
+    }
+    b_fw = core::ptr::addr_of_mut!(__start_builtin_fw) as *mut builtin_fw;
+    while b_fw != (core::ptr::addr_of_mut!(__end_builtin_fw) as *mut builtin_fw) {
+        if (unsafe { strcmp(name, (*b_fw).name as *const u8) }) == 0 {
+            if (unsafe { (*b_fw).size }) == 0 {
+                return false;
+            }
+            unsafe {
+                (*fw).size = (*b_fw).size;
+                (*fw).data = (*b_fw).data as *const u8;
+            }
+            return true;
+        }
+        b_fw = b_fw.wrapping_offset(1 as isize);
+    }
+    false
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_firmware_request_builtin_204: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut firmware, *const u8) -> bool>, *mut ()>(Some(firmware_request_builtin)) };
+static mut __UNIQUE_ID_addressable_firmware_request_builtin_204: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut firmware, *const u8) -> bool>, *mut ()>(
+        Some(firmware_request_builtin),
+    )
+};
 
 /// firmware_request_builtin_buf() - load builtin firmware into optional buffer
 /// @fw: pointer to firmware struct
@@ -1796,23 +1799,27 @@ static mut __UNIQUE_ID_addressable_firmware_request_builtin_204: *mut () = unsaf
 ///
 /// This caller is to be used internally by the firmware_loader only.
 #[unsafe(no_mangle)]
-extern "C" fn firmware_request_builtin_buf(fw: *mut firmware, name: *const u8, buf: *mut (), size: u64) -> bool {
-if !firmware_request_builtin(fw, name) {
-return false;
-}
-fw_copy_to_prealloc_buf(fw, buf, size)
+extern "C" fn firmware_request_builtin_buf(
+    fw: *mut firmware,
+    name: *const u8,
+    buf: *mut (),
+    size: u64,
+) -> bool {
+    if !firmware_request_builtin(fw, name) {
+        return false;
+    }
+    fw_copy_to_prealloc_buf(fw, buf, size)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn firmware_is_builtin(fw: *const firmware) -> bool {
-let mut b_fw: *mut builtin_fw = unsafe { core::mem::zeroed() };
-b_fw = unsafe { core::ptr::addr_of_mut!(__start_builtin_fw) as *mut builtin_fw };
-while b_fw != unsafe { core::ptr::addr_of_mut!(__end_builtin_fw) as *mut builtin_fw } {
-if (unsafe { (*fw).data }) == ((unsafe { (*b_fw).data }) as *const u8) {
-return true;
-}
-let __v1: *mut builtin_fw = b_fw;
-b_fw = __v1.wrapping_offset(1 as isize);
-}
-false
+    let mut b_fw: *mut builtin_fw = core::ptr::null_mut();
+    b_fw = core::ptr::addr_of_mut!(__start_builtin_fw) as *mut builtin_fw;
+    while b_fw != (core::ptr::addr_of_mut!(__end_builtin_fw) as *mut builtin_fw) {
+        if unsafe { (*fw).data == ((*b_fw).data as *const u8) } {
+            return true;
+        }
+        b_fw = b_fw.wrapping_offset(1 as isize);
+    }
+    false
 }

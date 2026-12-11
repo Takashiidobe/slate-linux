@@ -433,6 +433,12 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const DASH_HZ: i32 = 587i32;
+
+const DOT_HZ: i32 = 880i32;
+
+const US_PER_DOT: i32 = 125000i32;
+
 unsafe extern "C" {
     static mut wakeup_header: wakeup_header;
     fn set_mode(arg0: u16) -> i32;
@@ -463,30 +469,46 @@ struct wakeup_header {
     signature: u32,
 }
 
-
 #[inline(always)]
-extern "C" fn __outb(mut value: u8, mut port: u16) {
-unsafe {
-core::arch::asm!("outb %al, %dx", in("ax") (value as u8) as u32, in("dx") port as u16, options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-extern "C" fn __inb(mut port: u16) -> u8 {
-let mut value: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("inb %dx, %al", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-value
+extern "C" fn __outb(value: u8, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outb %al, %dx",
+            in("ax") (value as u8) as u32,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-extern "C" fn __outw(mut value: u16, mut port: u16) {
-unsafe {
-core::arch::asm!("outw %ax, %dx", in("ax") value as u16, in("dx") port as u16, options(nostack, att_syntax));
+extern "C" fn __inb(port: u16) -> u8 {
+    let mut value: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "inb %dx, %al",
+                lateout("ax") __t0,
+                in("dx") port,
+                options(nostack, att_syntax),
+            );
+        }
+        value = __t0 as u8;
+    }
+    value
 }
+
+#[inline(always)]
+extern "C" fn __outw(value: u16, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outw %ax, %dx",
+            in("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[repr(C)]
@@ -497,111 +519,109 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 #[unsafe(no_mangle)]
 static mut pio_ops: port_io_ops = unsafe { core::mem::zeroed() };
 
 fn init_default_io_ops() {
-unsafe {
-pio_ops.f_inb = Some(__inb);
-}
-unsafe {
-pio_ops.f_outb = Some(__outb);
-}
-unsafe {
-pio_ops.f_outw = Some(__outw);
-}
+    unsafe {
+        pio_ops.f_inb = Some(__inb);
+        pio_ops.f_outb = Some(__outb);
+        pio_ops.f_outw = Some(__outw);
+    }
 }
 
 // Redirect port I/O operations via pio_ops callbacks.
 // TDX guests override these callbacks with TDX-specific helpers.
 fn io_delay() {
-let DELAY_PORT: u16 = 128;
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(0u8, DELAY_PORT) };
+    let DELAY_PORT: u16 = 0x80;
+    unsafe { pio_ops.f_outb.unwrap()(0u8, DELAY_PORT) };
 }
 
 fn udelay(mut loops: i32) {
-loop {
-let __v0: i32 = loops;
-loops = __v0 - 1;
-if __v0 == 0 {
-break;
-}
-io_delay();
-}
-// Approximately 1 us
+    loop {
+        let __v0: i32 = loops;
+        loops = __v0 - 1;
+        if __v0 == 0 {
+            break;
+        }
+        io_delay();
+    } // Approximately 1 us
 }
 
 fn beep(hz: u32) {
-let mut enable: u8 = 0;
-if hz == 0 {
-enable = 0; // Turn off speaker
-} else {
-let div: u16 = (1193181 / hz) as u16;
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(182u8, 67u16) }; // Ctr 2, squarewave, load, binary
-io_delay();
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(div as u8, 66u16) }; // LSB of counter
-io_delay();
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(((div as i32) >> 8i32) as u8, 66u16) }; // MSB of counter
-io_delay();
-enable = 3; // Turn on speaker
-}
-unsafe { unsafe { pio_ops.f_inb }.unwrap()(97u16) }; // Dummy read of System Control Port B
-io_delay();
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(enable, 97u16) }; // Enable timer 2 output to speaker
-io_delay();
+    let mut enable: u8 = 0;
+    if hz == 0 {
+        enable = 0x00; // Turn off speaker
+    } else {
+        let div: u16 = (1193181 / hz) as u16;
+        unsafe {
+            pio_ops.f_outb.unwrap()(182u8, 0x43u16)
+        }; // Ctr 2, squarewave, load, binary
+        io_delay();
+        unsafe { pio_ops.f_outb.unwrap()(div as u8, 0x42u16) }; // LSB of counter
+        io_delay();
+        unsafe {
+            pio_ops.f_outb.unwrap()(((div as i32) >> 8i32) as u8, 0x42u16)
+        }; // MSB of counter
+        io_delay();
+        enable = 0x03; // Turn on speaker
+    }
+    unsafe { pio_ops.f_inb.unwrap()(0x61u16) }; // Dummy read of System Control Port B
+    io_delay();
+    unsafe {
+        pio_ops.f_outb.unwrap()(enable, 0x61u16)
+    }; // Enable timer 2 output to speaker
+    io_delay();
 }
 
 /// Okay, this is totally silly, but it's kind of fun.
 fn send_morse(mut pattern: *const i8) {
-let mut s: i8 = 0;
-loop {
-let __v1: *const i8 = pattern;
-pattern = unsafe { __v1.add(1) };
-let __v3: i8 = unsafe { *__v1 };
-s = __v3;
-if __v3 == 0 {
-break;
-}
-match s as i32 {
-46 => {
-beep(880u32);
-udelay(125000i32);
-beep(0u32);
-udelay(125000i32);
-}
-45 => {
-beep(587u32);
-udelay(375000i32);
-beep(0u32);
-udelay(125000i32);
-}
-_ => {
-udelay(375000i32); // Assume it's a space
-}
-}
-}
+    loop {
+        let __v1: *const i8 = pattern;
+        pattern = unsafe { __v1.add(1) };
+        let __v2: i8 = unsafe { *__v1 };
+        let s: i8 = __v2;
+        if __v2 == 0 {
+            break;
+        }
+        match s as i32 {
+            46 => {
+                beep(DOT_HZ as u32);
+                udelay(US_PER_DOT);
+                beep(0u32);
+                udelay(US_PER_DOT);
+            }
+            45 => {
+                beep(DASH_HZ as u32);
+                udelay(US_PER_DOT * 3);
+                beep(0u32);
+                udelay(US_PER_DOT);
+            }
+            _ => {
+                udelay(US_PER_DOT * 3); // Assume it's a space
+            }
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn main() {
-init_default_io_ops();
-// Kill machine if structures are wrong
-if (unsafe { wakeup_header.real_magic }) != 305419896 {
-while true {
-}
-}
-if (unsafe { wakeup_header.realmode_flags }) & 4 != 0 {
-send_morse(c"...-".as_ptr());
-}
-if (unsafe { wakeup_header.realmode_flags }) & 1 != 0 {
-unsafe {
-core::arch::asm!("lcallw   $0xc000,$3", options(att_syntax));
-}
-}
-if (unsafe { wakeup_header.realmode_flags }) & 2 != 0 {
-// Need to call BIOS
-unsafe { probe_cards(0i32) };
-unsafe { set_mode(wakeup_header.video_mode) };
-}
+    init_default_io_ops();
+    // Kill machine if structures are wrong
+    if (unsafe { wakeup_header.real_magic }) != 0x12345678 {
+        loop {}
+    }
+    if (unsafe { wakeup_header.realmode_flags }) & 4 != 0 {
+        send_morse(c"...-".as_ptr());
+    }
+    if (unsafe { wakeup_header.realmode_flags }) & 1 != 0 {
+        unsafe {
+            core::arch::asm!("lcallw   $0xc000,$3", options(att_syntax));
+        }
+    }
+    if (unsafe { wakeup_header.realmode_flags }) & 2 != 0 {
+        // Need to call BIOS
+        unsafe { probe_cards(0i32) };
+        unsafe { set_mode(wakeup_header.video_mode) };
+    }
 }

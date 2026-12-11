@@ -263,10 +263,6 @@
 //! writing to or comparing values from the cr3 register.  Having the
 //! encryption mask set in cr3 enables the PGD entry to be encrypted and
 //! avoid special case handling of PGD allocations.
-//! PAGE_SHIFT determines the page size.
-//!
-//! Note: This definition is required because PAGE_SHIFT is used
-//! in several places throughout the codebase.
 //! virt_to_page(kaddr) returns a valid pointer if and only if
 //! virt_addr_valid(kaddr) returns true.
 //! writeable
@@ -1373,28 +1369,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1543,7 +1517,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // Invalid argument
@@ -2535,74 +2508,189 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// @a is a power of 2 value
 macro_rules! ALIGN {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x, $a)
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x, $a)
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const ENOMEM: i32 = 12i32;
+
+const FIX_BTMAPS_SLOTS: i32 = 8i32;
+
+const MAX_MAP_CHUNK: i32 = 64i32 << 12i32;
+
+const NR_FIX_BTMAPS: i32 = 64i32;
 
 /// to align the pointer to the (next) page boundary
 macro_rules! PAGE_ALIGN {
-($addr:expr) => {
-ALIGN!($addr, 4096u64)
-};
+    ($addr:expr) => {
+        ALIGN!($addr, 1u64 << 12i32)
+    };
+}
+
+macro_rules! PAGE_MASK {
+    () => {
+        !(_AC!() << 12i32).wrapping_sub(1)
+    };
+}
+
+const PAGE_SHIFT: i32 = 12i32;
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AT {
-($T:ty, $X:expr) => {
-($X) as $T
-};
+    ($T:ty, $X:expr) => {
+        ($X) as $T
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
+    };
 }
 
 macro_rules! __fix_to_virt {
-($x:expr) => {
-round_up__2!((10u64.wrapping_neg() << 20i32).wrapping_add(4096u64), 2097152i32).wrapping_sub(_AC!() << 12i32).wrapping_sub((($x) << 12i32) as u64)
-};
+    ($x:expr) => {
+        round_up!(
+                (10u64.wrapping_neg() << 20i32).wrapping_add(1u64 << 12i32),
+                1i32 << 21i32
+            )
+            .wrapping_sub(_AC!() << 12i32)
+            .wrapping_sub((($x) << 12i32) as u64)
+    };
 }
 
 macro_rules! __late_set_fixmap {
-($idx:expr, $phys:expr, $flags:expr) => {
-__set_fixmap($idx, $phys, $flags);
-};
+    ($idx:expr, $phys:expr, $flags:expr) => {
+        __set_fixmap($idx, $phys, $flags);
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// This looks more complex than it should be. But we need to
 /// get the type for the ~ right in round_down (it needs to be
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
-macro_rules! __round_mask__2 {
-($y:expr) => {
-$y.wrapping_sub(1) as u64
-};
+macro_rules! __round_mask {
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u64
+    };
 }
 
 macro_rules! offset_in_page {
-($p:expr) => {
-(($p) as u64) & !(!(_AC!() << 12i32).wrapping_sub(1))
-};
+    ($p:expr) => {
+        (($p) as u64) & !(!(_AC!() << 12i32).wrapping_sub(1))
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__6 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__7 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5
+        );
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -2611,16 +2699,16 @@ macro_rules! offset_in_page {
 ///
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
-macro_rules! round_up__2 {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask__2!($y)).wrapping_add(1)
-};
+macro_rules! round_up {
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2645,7 +2733,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
@@ -2656,10 +2743,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -2670,12 +2755,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 // Format: <modname>__<counter>_<line>_<fn>
 // Format: __<prefix>__<iid><id>
@@ -2686,7 +2768,6 @@ struct obs_kernel_param {
     setup_func: Option<unsafe extern "C" fn(*mut u8) -> i32>,
     early: i32,
 }
-
 
 // Only for really core code.  See moduleparam.h for the normal way.
 //
@@ -2710,46 +2791,58 @@ struct bug_entry {
     flags: u16,
 }
 
+const SYSTEM_RUNNING: u32 = 3;
+
+const FIX_BTMAP_BEGIN: u32 = 1535;
+
+const __end_of_fixed_addresses: u32 = 1536;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_ioremap_setup() {
-for i in 0i32..8i32 {
-let mut __v0: i64;
-let __ret_warn_on: i32 = !unsafe { prev_map.0[i as usize] }.is_null() as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("648: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 648b - ., 3; .popsection\n# {0}", const 648 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_early_ioremap_setup_1, sym __slate_asm_string_early_ioremap_setup_2, const 88 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("649: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 649b - ., 4; .popsection\n# {0}", const 649 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-unsafe {
-slot_virt.0[i as usize] = __fix_to_virt!(1535i32.wrapping_sub(64i32.wrapping_mul(i)));
-}
-}
+    let mut i: i32 = 0;
+    i = 0;
+    while i < FIX_BTMAPS_SLOTS {
+        let __ret_warn_on: i32 = !::slate_support::opaque_is_null(
+            unsafe { prev_map.0[i as usize] },
+        ) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "648: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 648b - ., 3; .popsection\n# {0}",
+                    const 648i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_early_ioremap_setup_0,
+                    sym __slate_asm_string_early_ioremap_setup_1,
+                    const 88i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "649: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 649b - ., 4; .popsection\n# {0}",
+                    const 649i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        unsafe {
+            slot_virt.0[i as usize] = __fix_to_virt!(
+                (FIX_BTMAP_BEGIN as i32).wrapping_sub(NR_FIX_BTMAPS.wrapping_mul(i))
+            );
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 // was written to (raised by CPU)
@@ -2772,24 +2865,18 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 // No need to mask any bits for !PAE
 fn __set_fixmap(idx: u32, phys: u64, flags: pgprot) {
-unsafe { native_set_fixmap(idx as u32, phys, flags) };
+    unsafe { native_set_fixmap(idx, phys, flags) };
 }
 
 #[inline(always)]
 fn fix_to_virt(idx: u32) -> u64 {
-loop {
-if idx >= 1536 {
-unsafe { __compiletime_assert_290() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__fix_to_virt!(idx)
+    if idx >= __end_of_fixed_addresses {
+        unsafe { __compiletime_assert_290() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __fix_to_virt!(idx)
 }
 
 #[unsafe(link_section = ".init.data")]
@@ -2797,23 +2884,23 @@ static mut early_ioremap_debug: i32 = unsafe { core::mem::zeroed() };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_ioremap_debug_setup(str: *mut u8) -> i32 {
-unsafe {
-early_ioremap_debug = 1;
-}
-0
+    unsafe {
+        early_ioremap_debug = 1;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_early_ioremap_debug_setup: [u8; 20] = [101, 97, 114, 108, 121, 95, 105, 111, 114, 101, 109, 97, 112, 95, 100, 101, 98, 117, 103, 0];
+static __setup_str_early_ioremap_debug_setup: [u8; 20] = *b"early_ioremap_debug\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_early_ioremap_debug_setup: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_early_ioremap_debug_setup) as *const u8 };
-__t0.setup_func = Some(early_ioremap_debug_setup);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_early_ioremap_debug_setup) as *const u8;
+    __t0.setup_func = Some(early_ioremap_debug_setup);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.data")]
@@ -2822,8 +2909,12 @@ static mut after_paging_init: i32 = unsafe { core::mem::zeroed() };
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn early_memremap_pgprot_adjust(phys_addr: u64, size: u64, prot: pgprot) -> pgprot {
-return prot;
+extern "C" fn early_memremap_pgprot_adjust(
+    phys_addr: u64,
+    size: u64,
+    prot: pgprot,
+) -> pgprot {
+    return prot;
 }
 
 /// Only architectures whose early_ioremap() must stop using __early_set_fixmap()
@@ -2831,507 +2922,648 @@ return prot;
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_ioremap_reset() {
-unsafe {
-after_paging_init = 1;
-}
+    unsafe {
+        after_paging_init = 1;
+    }
 }
 
 /// Only architectures that call early_ioremap_reset() need to define
 /// __late_set_fixmap() and __late_clear_fixmap(), which early_ioremap() uses
 /// instead of __early_set_fixmap() after the reset.
 #[unsafe(link_section = ".init.data")]
-static mut prev_map: __SlateAlign16<[*mut (); 8]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut prev_map: __SlateAlign16<[*mut (); 8]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
-core::arch::global_asm!(".section\t\".initcall7.init\", \"a\"\t\t\n__initcall__kmod_early_ioremap__651_109_check_early_ioremap_leak7:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym check_early_ioremap_leak, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall7.init\", \"a\"\t\t\n__initcall__kmod_early_ioremap__651_109_check_early_ioremap_leak7:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym check_early_ioremap_leak,
+    options(att_syntax),
+);
 
 #[unsafe(link_section = ".init.data")]
-static mut prev_size: __SlateAlign16<[u64; 8]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut prev_size: __SlateAlign16<[u64; 8]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(link_section = ".init.data")]
-static mut slot_virt: __SlateAlign16<[u64; 8]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut slot_virt: __SlateAlign16<[u64; 8]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn check_early_ioremap_leak() -> i32 {
-let mut count: i32 = 0;
-for i in 0i32..8i32 {
-if !unsafe { prev_map.0[i as usize] }.is_null() {
-count = count.wrapping_add(1);
-}
-}
-let mut __v5: i64;
-let __ret_warn_on: i32 = (count != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"\x014Debug warning: early ioremap leak of %d areas detected.\nplease boot with early_ioremap_debug and report the dmesg.\n".as_ptr() as *const u8, count) };
-let mut __v6: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v6 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v7: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_check_early_ioremap_leak_8, sym __slate_asm_string_check_early_ioremap_leak_9, const 105 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v7 = bug;
-unsafe { __v6.unwrap()(__v7, count) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-if __v5 != 0 {
-return 1;
-}
-0
+    let mut count: i32 = 0;
+    for i in 0..FIX_BTMAPS_SLOTS {
+        if !::slate_support::opaque_is_null(unsafe { prev_map.0[i as usize] }) {
+            count = count.wrapping_add(1);
+        }
+    }
+    let mut __v1: i64;
+    let __ret_warn_on: i32 = (count != 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"\x014Debug warning: early ioremap leak of %d areas detected.\nplease boot with early_ioremap_debug and report the dmesg.\n"
+                    .as_ptr() as *const u8,
+                count,
+            )
+        };
+        let mut __v2: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v2 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v3: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_check_early_ioremap_leak_4,
+                sym __slate_asm_string_check_early_ioremap_leak_5,
+                const 105i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v3 = bug;
+        unsafe { __v2.unwrap()(__v3, count) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v1 = (__ret_warn_on != 0) as i64;
+    if __v1 != 0 {
+        return 1;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_650: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_650: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_check_early_ioremap_leak_652: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(check_early_ioremap_leak)) };
+static mut __UNIQUE_ID_addressable_check_early_ioremap_leak_652: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(check_early_ioremap_leak),
+    )
+};
 
 #[unsafe(link_section = ".init.text")]
 fn __early_ioremap(mut phys_addr: u64, mut size: u64, prot: pgprot) -> *mut () {
-let mut offset: u64 = 0;
-let mut last_addr: u64 = 0;
-let mut nrpages: u32 = 0;
-let mut idx: u32 = 0;
-let mut slot: i32 = 0;
-let mut __v0: i64;
-{
-let __ret_warn_on: i32 = (((unsafe { system_state }) as u32) >= 3) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("653: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 653b - ., 3; .popsection\n# {0}", const 653 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___early_ioremap_1, sym __slate_asm_string___early_ioremap_2, const 120 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("654: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 654b - ., 4; .popsection\n# {0}", const 654 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-slot = 1i32.wrapping_neg();
-for i in 0i32..8i32 {
-if unsafe { prev_map.0[i as usize] }.is_null() {
-slot = i;
-break;
-}
-}
-let mut __v8: i64;
-{
-let __ret_warn_on: i32 = (slot < 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s(%pa, %08lx) not found slot\n".as_ptr() as *const u8, c"__early_ioremap".as_ptr() as *mut u8, core::ptr::addr_of_mut!(phys_addr), size) };
-let mut __v9: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v9 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v10: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string___early_ioremap_11, sym __slate_asm_string___early_ioremap_12, const 131 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v10 = bug;
-unsafe { __v9.unwrap()(__v10, c"__early_ioremap".as_ptr() as *mut u8, core::ptr::addr_of_mut!(phys_addr), size) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-}
-if __v8 != 0 {
-return core::ptr::null_mut::<()>();
-}
-// Don't allow wraparound or zero size
-last_addr = phys_addr.wrapping_add(size).wrapping_sub(1);
-let mut __v14: i64;
-{
-let __ret_warn_on: i32 = (size == 0 || last_addr < phys_addr) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("656: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 656b - ., 3; .popsection\n# {0}", const 656 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___early_ioremap_15, sym __slate_asm_string___early_ioremap_16, const 136 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("657: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 657b - ., 4; .popsection\n# {0}", const 657 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v14 = (__ret_warn_on != 0) as i64;
-}
-if __v14 != 0 {
-return core::ptr::null_mut::<()>();
-}
-unsafe {
-prev_size.0[slot as usize] = size;
-}
-// Mappings have to be page-aligned
-offset = offset_in_page!(phys_addr);
-let __v19: u64 = phys_addr;
-phys_addr = __v19 & !(_AC!() << 12i32).wrapping_sub(1);
-size = PAGE_ALIGN!(last_addr.wrapping_add(1)).wrapping_sub(phys_addr);
-// Mappings have to fit in the FIX_BTMAP area.
-nrpages = (size >> 12i32) as u32;
-let mut __v21: i64;
-let __ret_warn_on: i32 = (nrpages > 64) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("658: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 658b - ., 3; .popsection\n# {0}", const 658 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___early_ioremap_22, sym __slate_asm_string___early_ioremap_23, const 151 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("659: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 659b - ., 4; .popsection\n# {0}", const 659 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v21 = (__ret_warn_on != 0) as i64;
-if __v21 != 0 {
-return core::ptr::null_mut::<()>();
-}
-loop {
-if unlikely__2!(unsafe { early_ioremap_debug }) != 0 {
-let mut __v26: i32;
-while false {
-}
-__v26 = unsafe { _printk(c"\x014%s(%pa, %08lx) [%d] => %08lx + %08lx\n".as_ptr() as *const u8, c"__early_ioremap".as_ptr() as *mut u8, core::ptr::addr_of_mut!(phys_addr), size, slot, slot_virt.0[slot as usize], offset) };
-unsafe { dump_stack() };
-}
-if true {
-break;
-}
-}
-// Ok, go for it..
-idx = 1535i32.wrapping_sub(64i32.wrapping_mul(slot)) as u32;
-while nrpages > 0 {
-if (unsafe { after_paging_init }) != 0 {
-__late_set_fixmap!(idx, phys_addr, prot);
-} else {
-unsafe { __early_set_fixmap(idx, phys_addr, prot) };
-}
-let __v29: u64 = phys_addr;
-phys_addr = __v29.wrapping_add(_AC!() << 12i32);
-idx = (idx as u32).wrapping_sub(1) as u32;
-nrpages = nrpages.wrapping_sub(1);
-}
-unsafe {
-prev_map.0[slot as usize] = offset.wrapping_add(slot_virt.0[slot as usize]) as *mut ();
-}
-unsafe { prev_map.0[slot as usize] }
+    let mut offset: u64 = 0;
+    let mut last_addr: u64 = 0;
+    let mut nrpages: u32 = 0;
+    let mut idx: u32 = 0;
+    let mut slot: i32 = 0;
+    let __ret_warn_on: i32 = ((unsafe { system_state }) >= SYSTEM_RUNNING) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "653: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 653b - ., 3; .popsection\n# {0}",
+                const 653i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___early_ioremap_0,
+                sym __slate_asm_string___early_ioremap_1,
+                const 120i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "654: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 654b - ., 4; .popsection\n# {0}",
+                const 654i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    slot = -1;
+    for i in 0..FIX_BTMAPS_SLOTS {
+        if ::slate_support::opaque_is_null(unsafe { prev_map.0[i as usize] }) {
+            slot = i;
+            break;
+        }
+    }
+    let mut __v3: i64;
+    let __ret_warn_on: i32 = (slot < 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s(%pa, %08lx) not found slot\n".as_ptr() as *const u8,
+                c"__early_ioremap".as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!(phys_addr),
+                size,
+            )
+        };
+        let mut __v4: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v4 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v5: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string___early_ioremap_6,
+                sym __slate_asm_string___early_ioremap_7,
+                const 131i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v5 = bug;
+        unsafe {
+            __v4
+                .unwrap()(
+                __v5,
+                c"__early_ioremap".as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!(phys_addr),
+                size,
+            )
+        };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v3 = (__ret_warn_on != 0) as i64;
+    if __v3 != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    // Don't allow wraparound or zero size
+    last_addr = phys_addr.wrapping_add(size).wrapping_sub(1);
+    let mut __v8: i64;
+    let __ret_warn_on: i32 = (size == 0 || last_addr < phys_addr) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "656: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 656b - ., 3; .popsection\n# {0}",
+                const 656i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___early_ioremap_9,
+                sym __slate_asm_string___early_ioremap_10,
+                const 136i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "657: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 657b - ., 4; .popsection\n# {0}",
+                const 657i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v8 = (__ret_warn_on != 0) as i64;
+    if __v8 != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    unsafe {
+        prev_size.0[slot as usize] = size;
+    }
+    // Mappings have to be page-aligned
+    offset = offset_in_page!(phys_addr);
+    phys_addr &= PAGE_MASK!();
+    size = PAGE_ALIGN!(last_addr.wrapping_add(1)).wrapping_sub(phys_addr);
+    // Mappings have to fit in the FIX_BTMAP area.
+    nrpages = (size >> PAGE_SHIFT) as u32;
+    let mut __v11: i64;
+    let __ret_warn_on: i32 = (nrpages > (NR_FIX_BTMAPS as u32)) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "658: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 658b - ., 3; .popsection\n# {0}",
+                const 658i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___early_ioremap_12,
+                sym __slate_asm_string___early_ioremap_13,
+                const 151i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "659: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 659b - ., 4; .popsection\n# {0}",
+                const 659i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v11 = (__ret_warn_on != 0) as i64;
+    if __v11 != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    if (unsafe { unlikely__2!(early_ioremap_debug) }) != 0 {
+        unsafe {
+            printk__7!(
+                c"\x014%s(%pa, %08lx) [%d] => %08lx + %08lx\n".as_ptr() as *mut u8,
+                c"__early_ioremap".as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!(phys_addr),
+                size,
+                slot,
+                slot_virt.0[slot as usize],
+                offset
+            );
+        }
+        unsafe { dump_stack() };
+    }
+    // Ok, go for it..
+    idx = (FIX_BTMAP_BEGIN as i32).wrapping_sub(NR_FIX_BTMAPS.wrapping_mul(slot)) as u32;
+    while nrpages > 0 {
+        if (unsafe { after_paging_init }) != 0 {
+            __late_set_fixmap!(idx, phys_addr, prot);
+        } else {
+            unsafe { __early_set_fixmap(idx, phys_addr, prot) };
+        }
+        phys_addr = phys_addr.wrapping_add(PAGE_SIZE!());
+        idx = idx.wrapping_sub(1);
+        nrpages = nrpages.wrapping_sub(1);
+    }
+    unsafe {
+        prev_map.0[slot as usize] = offset.wrapping_add(slot_virt.0[slot as usize])
+            as *mut ();
+    }
+    unsafe { prev_map.0[slot as usize] }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_655: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_655: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_iounmap(addr: *mut (), size: u64) {
-let mut __slate_compound_23: pgprot = unsafe { core::mem::zeroed() };
-let mut __slate_compound_24: pgprot = unsafe { core::mem::zeroed() };
-let mut virt_addr: u64 = 0;
-let mut offset: u64 = 0;
-let mut nrpages: u32 = 0;
-let mut idx: u32 = 0;
-let mut slot: i32 = 1i32.wrapping_neg();
-for i in 0i32..8i32 {
-if (unsafe { prev_map.0[i as usize] }) == addr {
-slot = i;
-break;
-}
-}
-let mut __v3: i64;
-{
-let __ret_warn_on: i32 = (slot < 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s(%p, %08lx) not found slot\n".as_ptr() as *const u8, c"early_iounmap".as_ptr() as *mut u8, addr, size) };
-let mut __v4: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v4 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v5: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_early_iounmap_6, sym __slate_asm_string_early_iounmap_7, const 192 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v5 = bug;
-unsafe { __v4.unwrap()(__v5, c"early_iounmap".as_ptr() as *mut u8, addr, size) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-}
-if __v3 != 0 {
-return;
-}
-let mut __v9: i64;
-{
-let __ret_warn_on: i32 = ((unsafe { prev_size.0[slot as usize] }) != size) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s(%p, %08lx) [%d] size not consistent %08lx\n".as_ptr() as *const u8, c"early_iounmap".as_ptr() as *mut u8, addr, size, slot, prev_size.0[slot as usize]) };
-let mut __v10: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v10 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v11: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t1: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t1, sym __slate_asm_string_early_iounmap_12, sym __slate_asm_string_early_iounmap_13, const 197 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t1 as u64) };
-}
-__v11 = bug;
-unsafe { __v10.unwrap()(__v11, c"early_iounmap".as_ptr() as *mut u8, addr, size, slot, prev_size.0[slot as usize]) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v9 = (__ret_warn_on != 0) as i64;
-}
-if __v9 != 0 {
-return;
-}
-loop {
-if unlikely__2!(unsafe { early_ioremap_debug }) != 0 {
-let mut __v15: i32;
-while false {
-}
-__v15 = unsafe { _printk(c"\x014%s(%p, %08lx) [%d]\n".as_ptr() as *const u8, c"early_iounmap".as_ptr() as *mut u8, addr, size, slot) };
-unsafe { dump_stack() };
-}
-if true {
-break;
-}
-}
-virt_addr = addr as u64;
-let mut __v18: i64;
-let __ret_warn_on: i32 = (virt_addr < fix_to_virt(1535u32)) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("662: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 662b - ., 3; .popsection\n# {0}", const 662 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_early_iounmap_19, sym __slate_asm_string_early_iounmap_20, const 203 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("663: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 663b - ., 4; .popsection\n# {0}", const 663 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v18 = (__ret_warn_on != 0) as i64;
-if __v18 != 0 {
-return;
-}
-offset = offset_in_page!(virt_addr);
-nrpages = (PAGE_ALIGN!(offset.wrapping_add(size)) >> 12i32) as u32;
-idx = 1535i32.wrapping_sub(64i32.wrapping_mul(slot)) as u32;
-'__slate_break_29: while nrpages > 0 {
-if (unsafe { after_paging_init }) != 0 {
-__set_fixmap(idx, 0u64, unsafe { *{
-__slate_compound_23 = pgprot { pgprot: 0 };
-core::ptr::addr_of_mut!(__slate_compound_23)
-} });
-} else {
-unsafe { __early_set_fixmap(idx, 0u64, *{
-__slate_compound_24 = pgprot { pgprot: 0 };
-core::ptr::addr_of_mut!(__slate_compound_24)
-}) };
-}
-idx = (idx as u32).wrapping_sub(1) as u32;
-nrpages = nrpages.wrapping_sub(1);
-}
-unsafe {
-prev_map.0[slot as usize] = core::ptr::null_mut::<()>();
-}
+    let mut __slate_compound_15: pgprot = unsafe { core::mem::zeroed() };
+    let mut __slate_compound_16: pgprot = unsafe { core::mem::zeroed() };
+    let mut virt_addr: u64 = 0;
+    let mut offset: u64 = 0;
+    let mut nrpages: u32 = 0;
+    let mut idx: u32 = 0;
+    let mut slot: i32 = 0;
+    slot = -1;
+    for i in 0..FIX_BTMAPS_SLOTS {
+        if (unsafe { prev_map.0[i as usize] }) == addr {
+            slot = i;
+            break;
+        }
+    }
+    let mut __v1: i64;
+    let __ret_warn_on: i32 = (slot < 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s(%p, %08lx) not found slot\n".as_ptr() as *const u8,
+                c"early_iounmap".as_ptr() as *mut u8,
+                addr,
+                size,
+            )
+        };
+        let mut __v2: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v2 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v3: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_early_iounmap_4,
+                sym __slate_asm_string_early_iounmap_5,
+                const 192i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v3 = bug;
+        unsafe { __v2.unwrap()(__v3, c"early_iounmap".as_ptr() as *mut u8, addr, size) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v1 = (__ret_warn_on != 0) as i64;
+    if __v1 != 0 {
+        return;
+    }
+    let mut __v6: i64;
+    let __ret_warn_on: i32 = ((unsafe { prev_size.0[slot as usize] }) != size) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s(%p, %08lx) [%d] size not consistent %08lx\n".as_ptr() as *const u8,
+                c"early_iounmap".as_ptr() as *mut u8,
+                addr,
+                size,
+                slot,
+                prev_size.0[slot as usize],
+            )
+        };
+        let mut __v7: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v7 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v8: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_early_iounmap_9,
+                sym __slate_asm_string_early_iounmap_10,
+                const 197i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v8 = bug;
+        unsafe {
+            __v7
+                .unwrap()(
+                __v8,
+                c"early_iounmap".as_ptr() as *mut u8,
+                addr,
+                size,
+                slot,
+                prev_size.0[slot as usize],
+            )
+        };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v6 = (__ret_warn_on != 0) as i64;
+    if __v6 != 0 {
+        return;
+    }
+    if (unsafe { unlikely__2!(early_ioremap_debug) }) != 0 {
+        printk__6!(
+            c"\x014%s(%p, %08lx) [%d]\n".as_ptr() as *mut u8,
+            c"early_iounmap".as_ptr() as *mut u8,
+            addr,
+            size,
+            slot
+        );
+        unsafe { dump_stack() };
+    }
+    virt_addr = addr as u64;
+    let mut __v12: i64;
+    let __ret_warn_on: i32 = (virt_addr < fix_to_virt(FIX_BTMAP_BEGIN)) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "662: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 662b - ., 3; .popsection\n# {0}",
+                const 662i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_early_iounmap_13,
+                sym __slate_asm_string_early_iounmap_14,
+                const 203i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "663: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 663b - ., 4; .popsection\n# {0}",
+                const 663i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v12 = (__ret_warn_on != 0) as i64;
+    if __v12 != 0 {
+        return;
+    }
+    offset = offset_in_page!(virt_addr);
+    nrpages = (PAGE_ALIGN!(offset.wrapping_add(size)) >> PAGE_SHIFT) as u32;
+    idx = (FIX_BTMAP_BEGIN as i32).wrapping_sub(NR_FIX_BTMAPS.wrapping_mul(slot)) as u32;
+    while nrpages > 0 {
+        if (unsafe { after_paging_init }) != 0 {
+            __set_fixmap(
+                idx,
+                0u64,
+                unsafe {
+                    *{
+                        __slate_compound_15 = pgprot { pgprot: 0 };
+                        core::ptr::addr_of_mut!(__slate_compound_15)
+                    }
+                },
+            );
+        } else {
+            unsafe {
+                __early_set_fixmap(
+                    idx,
+                    0u64,
+                    *{
+                        __slate_compound_16 = pgprot { pgprot: 0 };
+                        core::ptr::addr_of_mut!(__slate_compound_16)
+                    },
+                )
+            };
+        }
+        idx = idx.wrapping_sub(1);
+        nrpages = nrpages.wrapping_sub(1);
+    }
+    unsafe {
+        prev_map.0[slot as usize] = core::ptr::null_mut::<()>();
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_660: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_660: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_661: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_661: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 /// Remap an IO device
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_ioremap(phys_addr: u64, size: u64) -> *mut () {
-let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
-__early_ioremap(phys_addr, size, unsafe { *{
-__slate_compound_0 = pgprot { pgprot: (_AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | 0 | _AT!(u64, 1i32) << 5i32 | _AT!(u64, 1i32) << 63i32 | _AT!(u64, 1i32) << 6i32 | 0 | _AT!(u64, 1i32) << 8i32) & __default_kernel_pte_mask };
-core::ptr::addr_of_mut!(__slate_compound_0)
-} })
+    let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
+    __early_ioremap(
+        phys_addr,
+        size,
+        unsafe {
+            *{
+                __slate_compound_0 = pgprot {
+                    pgprot: (_AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | 0
+                        | _AT!(u64, 1i32) << 5i32 | _AT!(u64, 1i32) << 63i32
+                        | _AT!(u64, 1i32) << 6i32 | 0 | _AT!(u64, 1i32) << 8i32)
+                        & __default_kernel_pte_mask,
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            }
+        },
+    )
 }
 
 /// Remap memory
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_memremap(phys_addr: u64, size: u64) -> *mut () {
-let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
-let prot: pgprot = early_memremap_pgprot_adjust(phys_addr, size, unsafe { *{
-__slate_compound_0 = pgprot { pgprot: (_AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | 0 | _AT!(u64, 1i32) << 5i32 | _AT!(u64, 1i32) << 63i32 | _AT!(u64, 1i32) << 6i32 | 0 | _AT!(u64, 1i32) << 8i32 | _AT!(u64, 0u64)) & __default_kernel_pte_mask };
-core::ptr::addr_of_mut!(__slate_compound_0)
-} });
-__early_ioremap(phys_addr, size, prot)
+    let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
+    let prot: pgprot = early_memremap_pgprot_adjust(
+        phys_addr,
+        size,
+        unsafe {
+            *{
+                __slate_compound_0 = pgprot {
+                    pgprot: (_AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | 0
+                        | _AT!(u64, 1i32) << 5i32 | _AT!(u64, 1i32) << 63i32
+                        | _AT!(u64, 1i32) << 6i32 | 0 | _AT!(u64, 1i32) << 8i32
+                        | _AT!(u64, 0u64)) & __default_kernel_pte_mask,
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            }
+        },
+    );
+    __early_ioremap(phys_addr, size, prot)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_memremap_ro(phys_addr: u64, size: u64) -> *mut () {
-let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
-let prot: pgprot = early_memremap_pgprot_adjust(phys_addr, size, unsafe { *{
-__slate_compound_0 = pgprot { pgprot: (_AT!(u64, 1i32) << 0i32 | 0 | 0 | _AT!(u64, 1i32) << 5i32 | _AT!(u64, 1i32) << 63i32 | 0 | 0 | _AT!(u64, 1i32) << 8i32 | _AT!(u64, 0u64)) & __default_kernel_pte_mask };
-core::ptr::addr_of_mut!(__slate_compound_0)
-} });
-__early_ioremap(phys_addr, size, prot)
+    let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
+    let prot: pgprot = early_memremap_pgprot_adjust(
+        phys_addr,
+        size,
+        unsafe {
+            *{
+                __slate_compound_0 = pgprot {
+                    pgprot: (_AT!(u64, 1i32) << 0i32 | 0 | 0 | _AT!(u64, 1i32) << 5i32
+                        | _AT!(u64, 1i32) << 63i32 | 0 | 0 | _AT!(u64, 1i32) << 8i32
+                        | _AT!(u64, 0u64)) & __default_kernel_pte_mask,
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            }
+        },
+    );
+    __early_ioremap(phys_addr, size, prot)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_memremap_prot(phys_addr: u64, size: u64, prot_val: u64) -> *mut () {
-let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
-__early_ioremap(phys_addr, size, unsafe { *{
-__slate_compound_0 = pgprot { pgprot: prot_val };
-core::ptr::addr_of_mut!(__slate_compound_0)
-} })
+    let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
+    __early_ioremap(
+        phys_addr,
+        size,
+        unsafe {
+            *{
+                __slate_compound_0 = pgprot { pgprot: prot_val };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            }
+        },
+    )
 }
 
 /// If no empty slot, handle that and return -ENOMEM.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn copy_from_early_mem(mut dest: *mut (), mut src: u64, mut size: u64) -> i32 {
-let mut slop: u64 = 0;
-let mut clen: u64 = 0;
-while size != 0 {
-slop = offset_in_page!(src);
-clen = size;
-if clen > 262144u64.wrapping_sub(slop) {
-clen = 262144u64.wrapping_sub(slop);
-}
-let p: *mut u8 = early_memremap(src & !(_AC!() << 12i32).wrapping_sub(1), clen.wrapping_add(slop)) as *mut u8;
-if p.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe { memcpy(dest, p.wrapping_offset(slop as isize) as *const (), clen) };
-early_memunmap(p as *mut (), clen.wrapping_add(slop));
-dest = (unsafe { (dest as *const u8).wrapping_offset(clen as isize) }) as *mut ();
-src = src.wrapping_add(clen);
-size = size.wrapping_sub(clen);
-}
-0
+extern "C" fn copy_from_early_mem(
+    mut dest: *mut (),
+    mut src: u64,
+    mut size: u64,
+) -> i32 {
+    let mut slop: u64 = 0;
+    let mut clen: u64 = 0;
+    let mut p: *mut u8 = core::ptr::null_mut();
+    while size != 0 {
+        slop = offset_in_page!(src);
+        clen = size;
+        if clen > (MAX_MAP_CHUNK as u64).wrapping_sub(slop) {
+            clen = (MAX_MAP_CHUNK as u64).wrapping_sub(slop);
+        }
+        p = early_memremap(src & PAGE_MASK!(), clen.wrapping_add(slop)) as *mut u8;
+        if ::slate_support::opaque_is_null(p) {
+            return ENOMEM.wrapping_neg();
+        }
+        unsafe { memcpy(dest, p.wrapping_offset(slop as isize) as *const (), clen) };
+        early_memunmap(p as *mut (), clen.wrapping_add(slop));
+        dest = unsafe { (dest as *const u8).wrapping_offset(clen as isize) as *mut () };
+        src = src.wrapping_add(clen);
+        size = size.wrapping_sub(clen);
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_memunmap(addr: *mut (), size: u64) {
-early_iounmap(addr, size);
+    early_iounmap(addr, size);
 }
 
-static __slate_asm_string___early_ioremap_1: [u8; 1] = *b"\0";
+static __slate_asm_string___early_ioremap_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___early_ioremap_11: [u8; 31] = *b"%s(%pa, %08lx) not found slot\n\0";
+static __slate_asm_string___early_ioremap_1: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
 
-static __slate_asm_string___early_ioremap_12: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
+static __slate_asm_string___early_ioremap_10: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
 
-static __slate_asm_string___early_ioremap_15: [u8; 1] = *b"\0";
+static __slate_asm_string___early_ioremap_12: [u8; 1] = *b"\0";
 
-static __slate_asm_string___early_ioremap_16: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
+static __slate_asm_string___early_ioremap_13: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
 
-static __slate_asm_string___early_ioremap_2: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
+static __slate_asm_string___early_ioremap_6: [u8; 31] = *b"%s(%pa, %08lx) not found slot\n\0";
 
-static __slate_asm_string___early_ioremap_22: [u8; 1] = *b"\0";
+static __slate_asm_string___early_ioremap_7: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
 
-static __slate_asm_string___early_ioremap_23: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
+static __slate_asm_string___early_ioremap_9: [u8; 1] = *b"\0";
 
-static __slate_asm_string_check_early_ioremap_leak_8: [u8; 118] = *b"\x014Debug warning: early ioremap leak of %d areas detected.\nplease boot with early_ioremap_debug and report the dmesg.\n\0";
+static __slate_asm_string_check_early_ioremap_leak_4: [u8; 118] = *b"\x014Debug warning: early ioremap leak of %d areas detected.\nplease boot with early_ioremap_debug and report the dmesg.\n\0";
 
-static __slate_asm_string_check_early_ioremap_leak_9: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
+static __slate_asm_string_check_early_ioremap_leak_5: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
 
-static __slate_asm_string_early_ioremap_setup_1: [u8; 1] = *b"\0";
+static __slate_asm_string_early_ioremap_setup_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_early_ioremap_setup_2: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
+static __slate_asm_string_early_ioremap_setup_1: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
 
-static __slate_asm_string_early_iounmap_12: [u8; 46] = *b"%s(%p, %08lx) [%d] size not consistent %08lx\n\0";
+static __slate_asm_string_early_iounmap_10: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
 
-static __slate_asm_string_early_iounmap_13: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
+static __slate_asm_string_early_iounmap_13: [u8; 1] = *b"\0";
 
-static __slate_asm_string_early_iounmap_19: [u8; 1] = *b"\0";
+static __slate_asm_string_early_iounmap_14: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
 
-static __slate_asm_string_early_iounmap_20: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
+static __slate_asm_string_early_iounmap_4: [u8; 30] = *b"%s(%p, %08lx) not found slot\n\0";
 
-static __slate_asm_string_early_iounmap_6: [u8; 30] = *b"%s(%p, %08lx) not found slot\n\0";
+static __slate_asm_string_early_iounmap_5: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
 
-static __slate_asm_string_early_iounmap_7: [u8; 48] = *b"/home/takashi/c-corpus/linux/mm/early_ioremap.c\0";
+static __slate_asm_string_early_iounmap_9: [u8; 46] = *b"%s(%p, %08lx) [%d] size not consistent %08lx\n\0";

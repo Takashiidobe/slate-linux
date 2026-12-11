@@ -264,48 +264,160 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const AUDITSC_COMPAT: u32 = 1;
+
+const AUDITSC_OPEN: u32 = 2;
+
+const AUDITSC_OPENAT: u32 = 3;
+
+const AUDITSC_SOCKETCALL: u32 = 4;
+
+const AUDITSC_EXECVE: u32 = 5;
+
+const AUDITSC_OPENAT2: u32 = 6;
+
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[unsafe(no_mangle)]
-static mut ia32_dir_class: __SlateAlign16<[u32; 16]> = __SlateAlign16([38u32, 39u32, 40u32, 8u32, 9u32, 10u32, 83u32, 14u32, 296u32, 297u32, 301u32, 302u32, 303u32, 304u32, 353u32, 4294967295u32]);
+static mut ia32_dir_class: __SlateAlign16<[u32; 16]> = __SlateAlign16(
+    [
+        38u32,
+        39u32,
+        40u32,
+        8u32,
+        9u32,
+        10u32,
+        83u32,
+        14u32,
+        296u32,
+        297u32,
+        301u32,
+        302u32,
+        303u32,
+        304u32,
+        353u32,
+        !0u32,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut ia32_chattr_class: __SlateAlign16<[u32; 23]> = __SlateAlign16([15u32, 94u32, 182u32, 16u32, 95u32, 226u32, 463u32, 227u32, 228u32, 235u32, 466u32, 236u32, 237u32, 298u32, 306u32, 452u32, 212u32, 207u32, 198u32, 9u32, 303u32, 469u32, 4294967295u32]);
+static mut ia32_chattr_class: __SlateAlign16<[u32; 23]> = __SlateAlign16(
+    [
+        15u32,
+        94u32,
+        182u32,
+        16u32,
+        95u32,
+        226u32,
+        463u32,
+        227u32,
+        228u32,
+        235u32,
+        466u32,
+        236u32,
+        237u32,
+        298u32,
+        306u32,
+        452u32,
+        212u32,
+        207u32,
+        198u32,
+        9u32,
+        303u32,
+        469u32,
+        !0u32,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut ia32_write_class: __SlateAlign16<[u32; 26]> = __SlateAlign16([38u32, 39u32, 40u32, 8u32, 9u32, 10u32, 83u32, 14u32, 296u32, 297u32, 301u32, 302u32, 303u32, 304u32, 353u32, 51u32, 87u32, 131u32, 443u32, 92u32, 193u32, 93u32, 194u32, 361u32, 324u32, 4294967295u32]);
+static mut ia32_write_class: __SlateAlign16<[u32; 26]> = __SlateAlign16(
+    [
+        38u32,
+        39u32,
+        40u32,
+        8u32,
+        9u32,
+        10u32,
+        83u32,
+        14u32,
+        296u32,
+        297u32,
+        301u32,
+        302u32,
+        303u32,
+        304u32,
+        353u32,
+        51u32,
+        87u32,
+        131u32,
+        443u32,
+        92u32,
+        193u32,
+        93u32,
+        194u32,
+        361u32,
+        324u32,
+        !0u32,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut ia32_read_class: __SlateAlign16<[u32; 22]> = __SlateAlign16([85u32, 131u32, 443u32, 232u32, 465u32, 233u32, 234u32, 229u32, 464u32, 230u32, 231u32, 305u32, 468u32, 106u32, 195u32, 107u32, 196u32, 108u32, 197u32, 300u32, 383u32, 4294967295u32]);
+static mut ia32_read_class: __SlateAlign16<[u32; 22]> = __SlateAlign16(
+    [
+        85u32,
+        131u32,
+        443u32,
+        232u32,
+        465u32,
+        233u32,
+        234u32,
+        229u32,
+        464u32,
+        230u32,
+        231u32,
+        305u32,
+        468u32,
+        106u32,
+        195u32,
+        107u32,
+        196u32,
+        108u32,
+        197u32,
+        300u32,
+        383u32,
+        !0u32,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut ia32_signal_class: __SlateAlign16<[u32; 4]> = __SlateAlign16([37u32, 270u32, 238u32, 4294967295u32]);
+static mut ia32_signal_class: __SlateAlign16<[u32; 4]> = __SlateAlign16(
+    [37u32, 270u32, 238u32, !0u32],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn ia32_classify_syscall(syscall: u32) -> i32 {
-match syscall {
-5 => {
-return 2;
-}
-295 => {
-return 3;
-}
-102 => {
-return 4;
-}
-11 | 358 => {
-return 5;
-}
-437 => {
-return 6;
-}
-_ => {
-return 1;
-}
-}
-unsafe { core::mem::zeroed() }
+    match syscall {
+        5 => {
+            return AUDITSC_OPEN as i32;
+        }
+        295 => {
+            return AUDITSC_OPENAT as i32;
+        }
+        102 => {
+            return AUDITSC_SOCKETCALL as i32;
+        }
+        11 | 358 => {
+            return AUDITSC_EXECVE as i32;
+        }
+        437 => {
+            return AUDITSC_OPENAT2 as i32;
+        }
+        _ => {
+            return AUDITSC_COMPAT as i32;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }

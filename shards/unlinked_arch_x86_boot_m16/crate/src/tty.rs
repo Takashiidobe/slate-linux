@@ -439,22 +439,40 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const LSR: i32 = 5i32;
+
+const TXR: i32 = 0i32;
+
+macro_rules! X86_EFLAGS_ZF {
+    () => {
+        _BITUL!(6i32)
+    };
+}
+
+const XMTRDY: i32 = 0x20i32;
+
 macro_rules! _AC {
-() => {
-1u32
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u32
+    };
 }
 
 unsafe extern "C" {
@@ -475,7 +493,6 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 // Redirect port I/O operations via pio_ops callbacks.
 // TDX guests override these callbacks with TDX-specific helpers.
 #[repr(C)]
@@ -484,6 +501,11 @@ struct biosregs {
     __slate_anon_0: __SlateRecord_boot_h_205,
 }
 
+impl biosregs {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_205::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -493,6 +515,11 @@ union __SlateRecord_boot_h_205 {
     __slate_anon_2: __SlateRecord_boot_h_232,
 }
 
+impl __SlateRecord_boot_h_205 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_206::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -510,6 +537,21 @@ struct __SlateRecord_boot_h_206 {
     eflags: u32,
 }
 
+impl __SlateRecord_boot_h_206 {
+    const ZERO: Self = Self {
+        edi: 0u32,
+        esi: 0u32,
+        ebp: 0u32,
+        _esp: 0u32,
+        ebx: 0u32,
+        edx: 0u32,
+        ecx: 0u32,
+        eax: 0u32,
+        _fsgs: 0u32,
+        _dses: 0u32,
+        eflags: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -537,7 +579,6 @@ struct __SlateRecord_boot_h_219 {
     flags: u16,
     hflags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -576,134 +617,144 @@ struct __SlateRecord_boot_h_232 {
     eax3: u8,
 }
 
-
 #[unsafe(no_mangle)]
 static mut early_serial_base: i32 = unsafe { core::mem::zeroed() };
 
 // Very simple screen and serial I/O
-//  Transmit register (WRITE)
-//  Line Status
 // These functions are in .inittext so they can be used to signal
 // error during initialization.
 #[unsafe(link_section = ".inittext")]
 fn serial_putchar(ch: i32) {
-let mut timeout: u32 = 65535;
-loop {
-let __v0: bool = if ((unsafe { unsafe { pio_ops.f_inb }.unwrap()((early_serial_base + 5) as u16) }) as i32) & 32 == 0 {
-let __v2: u32 = timeout.wrapping_sub(1);
-timeout = __v2;
-__v2 != 0
-} else {
-false
-};
-if !__v0 {
-break;
-}
-unsafe {
-core::arch::asm!("pause", options(att_syntax));
-}
-}
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(ch as u8, (early_serial_base + 0) as u16) };
+    let mut timeout: u32 = 0xffff;
+    loop {
+        let __v0: bool = if (unsafe {
+            pio_ops.f_inb.unwrap()((early_serial_base + LSR) as u16) as i32
+        }) & XMTRDY == 0 {
+            let __v1: u32 = timeout.wrapping_sub(1);
+            timeout = __v1;
+            __v1 != 0
+        } else {
+            false
+        };
+        if !__v0 {
+            break;
+        }
+        unsafe {
+            core::arch::asm!("pause", options(att_syntax));
+        }
+    }
+    unsafe { pio_ops.f_outb.unwrap()(ch as u8, (early_serial_base + TXR) as u16) };
 }
 
 #[unsafe(link_section = ".inittext")]
 fn bios_putchar(ch: i32) {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.bx = 7;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.cx = 1;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.ah = 14;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.al = ch as u8;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
+    let mut ireg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.bx = 0x0007;
+    ireg.__slate_anon_0.__slate_anon_1.cx = 0x0001;
+    ireg.__slate_anon_0.__slate_anon_2.ah = 0x0e;
+    ireg.__slate_anon_0.__slate_anon_2.al = ch as u8;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".inittext")]
 extern "C" fn putchar(ch: i32) {
-if ch == 10 {
-putchar(13i32);
-}
-// \n -> \r\n
-bios_putchar(ch);
-if (unsafe { early_serial_base }) != 0 {
-serial_putchar(ch);
-}
+    if ch == (b'\n' as i32) {
+        putchar(b'\r' as i32);
+    } // \n -> \r\n
+    bios_putchar(ch);
+    if (unsafe { early_serial_base }) != 0 {
+        serial_putchar(ch);
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".inittext")]
 extern "C" fn puts(mut str: *const i8) {
-while (unsafe { *str }) != 0 {
-let __v0: *const i8 = str;
-str = unsafe { __v0.add(1) };
-putchar((unsafe { *__v0 }) as i32);
-}
+    while (unsafe { *str }) != 0 {
+        let __v0: *const i8 = str;
+        str = unsafe { __v0.add(1) };
+        putchar(unsafe { *__v0 as i32 });
+    }
 }
 
 // Read the CMOS clock through the BIOS, and return the
 // seconds in BCD.
 fn gettime() -> u8 {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.ah = 2;
-}
-unsafe { intcall(26u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-unsafe { oreg.__slate_anon_0.__slate_anon_2.dh }
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_2.ah = 0x02;
+    unsafe {
+        intcall(
+            0x1au8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    unsafe { oreg.__slate_anon_0.__slate_anon_2.dh }
 }
 
 /// Read from the keyboard
 #[unsafe(no_mangle)]
 extern "C" fn getchar() -> i32 {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-// ireg.ah = 0x00;
-unsafe { intcall(22u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-(unsafe { oreg.__slate_anon_0.__slate_anon_2.al }) as i32
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    // ireg.ah = 0x00;
+    unsafe {
+        intcall(
+            0x16u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    unsafe { oreg.__slate_anon_0.__slate_anon_2.al as i32 }
 }
 
 fn kbd_pending() -> i32 {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.ah = 1;
-}
-unsafe { intcall(22u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-((unsafe { oreg.__slate_anon_0.__slate_anon_0.eflags }) & _BITUL!(6i32) == 0) as i32
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_2.ah = 0x01;
+    unsafe {
+        intcall(
+            0x16u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    ((unsafe { oreg.__slate_anon_0.__slate_anon_0.eflags }) & X86_EFLAGS_ZF!() == 0)
+        as i32
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn kbd_flush() {
-while kbd_pending() != 0 {
-getchar();
-}
+    while !(kbd_pending() == 0) {
+        getchar();
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn getchar_timeout() -> i32 {
-let mut cnt: i32 = 30;
-let mut t0: i32 = gettime() as i32;
-let mut t1: i32 = 0;
-while cnt != 0 {
-if kbd_pending() != 0 {
-return getchar();
-}
-t1 = gettime() as i32;
-if t0 != t1 {
-cnt -= 1;
-t0 = t1;
-}
-}
-return 0; // Timeout!
+    let mut cnt: i32 = 30;
+    let mut t0: i32 = gettime() as i32;
+    while cnt != 0 {
+        if kbd_pending() != 0 {
+            return getchar();
+        }
+        let t1: i32 = gettime() as i32;
+        if t0 != t1 {
+            cnt -= 1;
+            t0 = t1;
+        }
+    }
+    return 0; // Timeout!
 }

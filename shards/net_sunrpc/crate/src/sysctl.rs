@@ -7054,18 +7054,29 @@ static mut nlm_debug: u32 = unsafe { core::mem::zeroed() };
 /// Declare the debug flags here
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rpc_debug_996: *mut () = (unsafe { core::ptr::addr_of_mut!(rpc_debug) }) as *mut ();
+static mut __UNIQUE_ID_addressable_rpc_debug_996: *mut () = core::ptr::addr_of_mut!(rpc_debug)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_nfs_debug_997: *mut () = (unsafe { core::ptr::addr_of_mut!(nfs_debug) }) as *mut ();
+static mut __UNIQUE_ID_addressable_nfs_debug_997: *mut () = core::ptr::addr_of_mut!(nfs_debug)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_nfsd_debug_998: *mut () = (unsafe { core::ptr::addr_of_mut!(nfsd_debug) }) as *mut ();
+static mut __UNIQUE_ID_addressable_nfsd_debug_998: *mut () = core::ptr::addr_of_mut!(nfsd_debug)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_nlm_debug_999: *mut () = (unsafe { core::ptr::addr_of_mut!(nlm_debug) }) as *mut ();
+static mut __UNIQUE_ID_addressable_nlm_debug_999: *mut () = core::ptr::addr_of_mut!(nlm_debug)
+    as *mut ();
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_rpc_debug: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nfs_debug: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nfsd_debug: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nlm_debug: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym rpc_debug, sym nfs_debug, sym nfsd_debug, sym nlm_debug, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_rpc_debug: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nfs_debug: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nfsd_debug: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nlm_debug: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym rpc_debug,
+    sym nfs_debug,
+    sym nfsd_debug,
+    sym nlm_debug,
+    options(att_syntax),
+);

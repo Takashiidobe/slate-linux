@@ -1004,10 +1004,7 @@
 // Argument list too long
 // Try again
 // Out of memory
-// Bad address
 // Device or resource busy
-// Invalid argument
-// Math result not representable
 // Operation is not supported
 // round_up - round up to next specified power of 2
 // @x: the value to round
@@ -1861,42 +1858,63 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const EFAULT: i32 = 14i32;
+
+const EINVAL: i32 = 22i32;
+
+const ERANGE: i32 = 34i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
+const KSTRTOX_OVERFLOW: u32 = 1u32 << 31i32;
+
+const ULLONG_MAX: u64 = !0u64;
+
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -1921,15 +1939,55 @@ ____or!()
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__2 {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use__2!($ux) & __sign_use__2!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__2!($ux) & __sign_use__2!($uy)
+    };
+}
+
+macro_rules! _parse_integer {
+    ($s:expr, $base:expr, $res:expr) => {
+        _parse_integer_limit(
+            $s,
+            ($base) as u32,
+            $res,
+            ((!0u32 >> 1i32) as i32) as u64,
+            0u64,
+        )
+    };
+}
+
+macro_rules! _parse_integer__2 {
+    ($s:expr, $base:expr, $res:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        _parse_integer_limit(
+            $s,
+            ($base) as u32,
+            $res,
+            ($__VA_ARGS____0) as u64,
+            $($__VA_ARGS__,)*
+        )
+    };
+}
+
+macro_rules! _parse_integer__3 {
+    ($s:expr, $base:expr, $res:expr) => {
+        _parse_integer_limit($s, $base, $res, ((!0u32 >> 1i32) as i32) as u64, 0u64)
+    };
 }
 
 /// check_add_overflow() - Calculate addition with overflow checking
@@ -1942,17 +2000,17 @@ __sign_use__2!($ux) & __sign_use__2!($uy)
 /// *@d holds the results of the attempted addition, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_add_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) + (($b) as i128);
+                unsafe {
+                    *$d = __t as u64;
+                }
+                ((__t as u64) as i128) != __t
+            },
+        )
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -1965,31 +2023,56 @@ __t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+
+/// check_mul_overflow() - Calculate multiplication with overflow checking
+/// @a: first factor
+/// @b: second factor
+/// @d: pointer to store product
+///
+/// Returns true on wrap-around, false otherwise.
+///
+/// *@d holds the results of the attempted multiplication, regardless of whether
+/// wrap-around occurred.
+macro_rules! check_mul_overflow__2 {
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) * (($b) as i128);
+                unsafe {
+                    *$d = __t as u64;
+                }
+                ((__t as u64) as i128) != __t
+            },
+        )
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! isxdigit {
-($c:expr) => {
-(__ismask!($c) as i32) & (4 | 64) != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x04 | 0x40) != 0
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -1998,31 +2081,25 @@ macro_rules! isxdigit {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-macro_rules! unlikely__3 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     fn int_pow(arg0: u64, arg1: u32) -> u64;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn __bad_copy_from();
@@ -2046,7 +2123,12 @@ unsafe extern "llvm-intrinsic" {
     #[link_name = "llvm.is.constant.i1"]
     fn __slate_intrinsic_1cfe0293d0a2af8d(arg0: bool) -> bool;
     #[link_name = "llvm.objectsize.i64.p0"]
-    fn __slate_intrinsic_2913c0303de876b3(arg0: *const (), arg1: bool, arg2: bool, arg3: bool) -> u64;
+    fn __slate_intrinsic_2913c0303de876b3(
+        arg0: *const (),
+        arg1: bool,
+        arg2: bool,
+        arg3: bool,
+    ) -> u64;
     #[link_name = "llvm.is.constant.i64"]
     fn __slate_intrinsic_f217c4720f04f6db(arg0: u64) -> bool;
 }
@@ -2054,316 +2136,371 @@ unsafe extern "llvm-intrinsic" {
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn isdigit(c: i32) -> i32 {
-(48 <= c && c <= 57) as i32
+    ((b'0' as i32) <= c && c <= (b'9' as i32)) as i32
 }
 
 fn _tolower(c: u8) -> u8 {
-((c as i32) | 32) as u8
+    ((c as i32) | 0x20) as u8
 }
 
 fn kstrtoul(s: *const u8, base: u32, res: *mut u64) -> i32 {
-// We want to shortcut function call, but
-// __builtin_types_compatible_p(unsigned long, unsigned long long) = 0.
-if ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u64>() }) as u64) && ((const { core::mem::align_of::<u64>() }) as u64) == ((const { core::mem::align_of::<u64>() }) as u64) {
-return kstrtoull(s, base, res as *mut u64);
-} else {
-return _kstrtoul(s, base, res);
-}
+    // We want to shortcut function call, but
+    // __builtin_types_compatible_p(unsigned long, unsigned long long) = 0.
+    if ((const { core::mem::size_of::<u64>() }) as u64)
+        == ((const { core::mem::size_of::<u64>() }) as u64)
+        && ((const { core::mem::align_of::<u64>() }) as u64)
+            == ((const { core::mem::align_of::<u64>() }) as u64) {
+        return kstrtoull(s, base, res as *mut u64);
+    } else {
+        return _kstrtoul(s, base, res);
+    }
 }
 
 fn kstrtol(s: *const u8, base: u32, res: *mut i64) -> i32 {
-// We want to shortcut function call, but
-// __builtin_types_compatible_p(long, long long) = 0.
-if ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) && ((const { core::mem::align_of::<i64>() }) as u64) == ((const { core::mem::align_of::<i64>() }) as u64) {
-return kstrtoll(s, base, res as *mut i64);
-} else {
-return _kstrtol(s, base, res);
-}
+    // We want to shortcut function call, but
+    // __builtin_types_compatible_p(long, long long) = 0.
+    if ((const { core::mem::size_of::<i64>() }) as u64)
+        == ((const { core::mem::size_of::<i64>() }) as u64)
+        && ((const { core::mem::align_of::<i64>() }) as u64)
+            == ((const { core::mem::align_of::<i64>() }) as u64) {
+        return kstrtoll(s, base, res as *mut i64);
+    } else {
+        return _kstrtol(s, base, res);
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtoull_from_user")]
-extern "C" fn kstrtoull_from_user(s: *const u8, mut count: u64, base: u32, res: *mut u64) -> i32 {
-let mut buf: __SlateAlign16<[u8; 67]> = __SlateAlign16([0u8; 67]);
-let mut __v0: u64;
-let __UNIQUE_ID_x__284: u64 = count;
-let __UNIQUE_ID_y__285: u64 = (core::mem::size_of::<[u8; 67]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__284, __UNIQUE_ID_y__285) == 0 {
-unsafe { __compiletime_assert_286() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__284 < __UNIQUE_ID_y__285 { __UNIQUE_ID_x__284 } else { __UNIQUE_ID_y__285 };
-count = __v0;
-if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf.0[count as usize] = 0;
-kstrtoull(buf.0.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtoull_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut u64,
+) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 67]> = __SlateAlign16([0u8; 67]);
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__284: u64 = count;
+    let __UNIQUE_ID_y__285: u64 = (core::mem::size_of::<[u8; 67]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__284, __UNIQUE_ID_y__285) == 0 {
+        unsafe { __compiletime_assert_286() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__284 < __UNIQUE_ID_y__285 {
+        __UNIQUE_ID_x__284
+    } else {
+        __UNIQUE_ID_y__285
+    };
+    count = __v0;
+    if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf.0[count as usize] = b'\0';
+    kstrtoull(buf.0.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtoll_from_user")]
-extern "C" fn kstrtoll_from_user(s: *const u8, mut count: u64, base: u32, res: *mut i64) -> i32 {
-let mut buf: __SlateAlign16<[u8; 67]> = __SlateAlign16([0u8; 67]);
-let mut __v0: u64;
-let __UNIQUE_ID_x__288: u64 = count;
-let __UNIQUE_ID_y__289: u64 = (core::mem::size_of::<[u8; 67]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__288, __UNIQUE_ID_y__289) == 0 {
-unsafe { __compiletime_assert_290() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__288 < __UNIQUE_ID_y__289 { __UNIQUE_ID_x__288 } else { __UNIQUE_ID_y__289 };
-count = __v0;
-if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf.0[count as usize] = 0;
-kstrtoll(buf.0.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtoll_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut i64,
+) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 67]> = __SlateAlign16([0u8; 67]);
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__288: u64 = count;
+    let __UNIQUE_ID_y__289: u64 = (core::mem::size_of::<[u8; 67]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__288, __UNIQUE_ID_y__289) == 0 {
+        unsafe { __compiletime_assert_290() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__288 < __UNIQUE_ID_y__289 {
+        __UNIQUE_ID_x__288
+    } else {
+        __UNIQUE_ID_y__289
+    };
+    count = __v0;
+    if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf.0[count as usize] = b'\0';
+    kstrtoll(buf.0.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtoul_from_user")]
-extern "C" fn kstrtoul_from_user(s: *const u8, mut count: u64, base: u32, res: *mut u64) -> i32 {
-let mut buf: __SlateAlign16<[u8; 67]> = __SlateAlign16([0u8; 67]);
-let mut __v0: u64;
-let __UNIQUE_ID_x__292: u64 = count;
-let __UNIQUE_ID_y__293: u64 = (core::mem::size_of::<[u8; 67]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__292, __UNIQUE_ID_y__293) == 0 {
-unsafe { __compiletime_assert_294() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__292 < __UNIQUE_ID_y__293 { __UNIQUE_ID_x__292 } else { __UNIQUE_ID_y__293 };
-count = __v0;
-if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf.0[count as usize] = 0;
-kstrtoul(buf.0.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtoul_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut u64,
+) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 67]> = __SlateAlign16([0u8; 67]);
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__292: u64 = count;
+    let __UNIQUE_ID_y__293: u64 = (core::mem::size_of::<[u8; 67]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__292, __UNIQUE_ID_y__293) == 0 {
+        unsafe { __compiletime_assert_294() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__292 < __UNIQUE_ID_y__293 {
+        __UNIQUE_ID_x__292
+    } else {
+        __UNIQUE_ID_y__293
+    };
+    count = __v0;
+    if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf.0[count as usize] = b'\0';
+    kstrtoul(buf.0.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtol_from_user")]
-extern "C" fn kstrtol_from_user(s: *const u8, mut count: u64, base: u32, res: *mut i64) -> i32 {
-let mut buf: __SlateAlign16<[u8; 67]> = __SlateAlign16([0u8; 67]);
-let mut __v0: u64;
-let __UNIQUE_ID_x__296: u64 = count;
-let __UNIQUE_ID_y__297: u64 = (core::mem::size_of::<[u8; 67]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__296, __UNIQUE_ID_y__297) == 0 {
-unsafe { __compiletime_assert_298() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__296 < __UNIQUE_ID_y__297 { __UNIQUE_ID_x__296 } else { __UNIQUE_ID_y__297 };
-count = __v0;
-if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf.0[count as usize] = 0;
-kstrtol(buf.0.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtol_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut i64,
+) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 67]> = __SlateAlign16([0u8; 67]);
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__296: u64 = count;
+    let __UNIQUE_ID_y__297: u64 = (core::mem::size_of::<[u8; 67]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__296, __UNIQUE_ID_y__297) == 0 {
+        unsafe { __compiletime_assert_298() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__296 < __UNIQUE_ID_y__297 {
+        __UNIQUE_ID_x__296
+    } else {
+        __UNIQUE_ID_y__297
+    };
+    count = __v0;
+    if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf.0[count as usize] = b'\0';
+    kstrtol(buf.0.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtouint_from_user")]
-extern "C" fn kstrtouint_from_user(s: *const u8, mut count: u64, base: u32, res: *mut u32) -> i32 {
-let mut buf: __SlateAlign16<[u8; 35]> = __SlateAlign16([0u8; 35]);
-let mut __v0: u64;
-let __UNIQUE_ID_x__300: u64 = count;
-let __UNIQUE_ID_y__301: u64 = (core::mem::size_of::<[u8; 35]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__300, __UNIQUE_ID_y__301) == 0 {
-unsafe { __compiletime_assert_302() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__300 < __UNIQUE_ID_y__301 { __UNIQUE_ID_x__300 } else { __UNIQUE_ID_y__301 };
-count = __v0;
-if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf.0[count as usize] = 0;
-kstrtouint(buf.0.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtouint_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut u32,
+) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 35]> = __SlateAlign16([0u8; 35]);
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__300: u64 = count;
+    let __UNIQUE_ID_y__301: u64 = (core::mem::size_of::<[u8; 35]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__300, __UNIQUE_ID_y__301) == 0 {
+        unsafe { __compiletime_assert_302() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__300 < __UNIQUE_ID_y__301 {
+        __UNIQUE_ID_x__300
+    } else {
+        __UNIQUE_ID_y__301
+    };
+    count = __v0;
+    if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf.0[count as usize] = b'\0';
+    kstrtouint(buf.0.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtoint_from_user")]
-extern "C" fn kstrtoint_from_user(s: *const u8, mut count: u64, base: u32, res: *mut i32) -> i32 {
-let mut buf: __SlateAlign16<[u8; 35]> = __SlateAlign16([0u8; 35]);
-let mut __v0: u64;
-let __UNIQUE_ID_x__304: u64 = count;
-let __UNIQUE_ID_y__305: u64 = (core::mem::size_of::<[u8; 35]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__304, __UNIQUE_ID_y__305) == 0 {
-unsafe { __compiletime_assert_306() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__304 < __UNIQUE_ID_y__305 { __UNIQUE_ID_x__304 } else { __UNIQUE_ID_y__305 };
-count = __v0;
-if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf.0[count as usize] = 0;
-kstrtoint(buf.0.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtoint_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut i32,
+) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 35]> = __SlateAlign16([0u8; 35]);
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__304: u64 = count;
+    let __UNIQUE_ID_y__305: u64 = (core::mem::size_of::<[u8; 35]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__304, __UNIQUE_ID_y__305) == 0 {
+        unsafe { __compiletime_assert_306() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__304 < __UNIQUE_ID_y__305 {
+        __UNIQUE_ID_x__304
+    } else {
+        __UNIQUE_ID_y__305
+    };
+    count = __v0;
+    if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf.0[count as usize] = b'\0';
+    kstrtoint(buf.0.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtou16_from_user")]
-extern "C" fn kstrtou16_from_user(s: *const u8, mut count: u64, base: u32, res: *mut u16) -> i32 {
-let mut buf: __SlateAlign16<[u8; 19]> = __SlateAlign16([0u8; 19]);
-let mut __v0: u64;
-let __UNIQUE_ID_x__308: u64 = count;
-let __UNIQUE_ID_y__309: u64 = (core::mem::size_of::<[u8; 19]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__308, __UNIQUE_ID_y__309) == 0 {
-unsafe { __compiletime_assert_310() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__308 < __UNIQUE_ID_y__309 { __UNIQUE_ID_x__308 } else { __UNIQUE_ID_y__309 };
-count = __v0;
-if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf.0[count as usize] = 0;
-kstrtou16(buf.0.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtou16_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut u16,
+) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 19]> = __SlateAlign16([0u8; 19]);
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__308: u64 = count;
+    let __UNIQUE_ID_y__309: u64 = (core::mem::size_of::<[u8; 19]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__308, __UNIQUE_ID_y__309) == 0 {
+        unsafe { __compiletime_assert_310() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__308 < __UNIQUE_ID_y__309 {
+        __UNIQUE_ID_x__308
+    } else {
+        __UNIQUE_ID_y__309
+    };
+    count = __v0;
+    if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf.0[count as usize] = b'\0';
+    kstrtou16(buf.0.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtos16_from_user")]
-extern "C" fn kstrtos16_from_user(s: *const u8, mut count: u64, base: u32, res: *mut i16) -> i32 {
-let mut buf: __SlateAlign16<[u8; 19]> = __SlateAlign16([0u8; 19]);
-let mut __v0: u64;
-let __UNIQUE_ID_x__312: u64 = count;
-let __UNIQUE_ID_y__313: u64 = (core::mem::size_of::<[u8; 19]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__312, __UNIQUE_ID_y__313) == 0 {
-unsafe { __compiletime_assert_314() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__312 < __UNIQUE_ID_y__313 { __UNIQUE_ID_x__312 } else { __UNIQUE_ID_y__313 };
-count = __v0;
-if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf.0[count as usize] = 0;
-kstrtos16(buf.0.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtos16_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut i16,
+) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 19]> = __SlateAlign16([0u8; 19]);
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__312: u64 = count;
+    let __UNIQUE_ID_y__313: u64 = (core::mem::size_of::<[u8; 19]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__312, __UNIQUE_ID_y__313) == 0 {
+        unsafe { __compiletime_assert_314() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__312 < __UNIQUE_ID_y__313 {
+        __UNIQUE_ID_x__312
+    } else {
+        __UNIQUE_ID_y__313
+    };
+    count = __v0;
+    if copy_from_user(buf.0.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf.0[count as usize] = b'\0';
+    kstrtos16(buf.0.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtou8_from_user")]
-extern "C" fn kstrtou8_from_user(s: *const u8, mut count: u64, base: u32, res: *mut u8) -> i32 {
-let mut buf: [u8; 11] = [0u8; 11];
-let mut __v0: u64;
-let __UNIQUE_ID_x__316: u64 = count;
-let __UNIQUE_ID_y__317: u64 = (core::mem::size_of::<[u8; 11]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__316, __UNIQUE_ID_y__317) == 0 {
-unsafe { __compiletime_assert_318() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__316 < __UNIQUE_ID_y__317 { __UNIQUE_ID_x__316 } else { __UNIQUE_ID_y__317 };
-count = __v0;
-if copy_from_user(buf.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf[count as usize] = 0;
-kstrtou8(buf.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtou8_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut u8,
+) -> i32 {
+    let mut buf: [u8; 11] = [0u8; 11];
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__316: u64 = count;
+    let __UNIQUE_ID_y__317: u64 = (core::mem::size_of::<[u8; 11]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__316, __UNIQUE_ID_y__317) == 0 {
+        unsafe { __compiletime_assert_318() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__316 < __UNIQUE_ID_y__317 {
+        __UNIQUE_ID_x__316
+    } else {
+        __UNIQUE_ID_y__317
+    };
+    count = __v0;
+    if copy_from_user(buf.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf[count as usize] = b'\0';
+    kstrtou8(buf.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtos8_from_user")]
-extern "C" fn kstrtos8_from_user(s: *const u8, mut count: u64, base: u32, res: *mut i8) -> i32 {
-let mut buf: [u8; 11] = [0u8; 11];
-let mut __v0: u64;
-let __UNIQUE_ID_x__320: u64 = count;
-let __UNIQUE_ID_y__321: u64 = (core::mem::size_of::<[u8; 11]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__320, __UNIQUE_ID_y__321) == 0 {
-unsafe { __compiletime_assert_322() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__320 < __UNIQUE_ID_y__321 { __UNIQUE_ID_x__320 } else { __UNIQUE_ID_y__321 };
-count = __v0;
-if copy_from_user(buf.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf[count as usize] = 0;
-kstrtos8(buf.as_mut_ptr() as *const u8, base, res)
+extern "C" fn kstrtos8_from_user(
+    s: *const u8,
+    mut count: u64,
+    base: u32,
+    res: *mut i8,
+) -> i32 {
+    let mut buf: [u8; 11] = [0u8; 11];
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__320: u64 = count;
+    let __UNIQUE_ID_y__321: u64 = (core::mem::size_of::<[u8; 11]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__320, __UNIQUE_ID_y__321) == 0 {
+        unsafe { __compiletime_assert_322() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__320 < __UNIQUE_ID_y__321 {
+        __UNIQUE_ID_x__320
+    } else {
+        __UNIQUE_ID_y__321
+    };
+    count = __v0;
+    if copy_from_user(buf.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return -14;
+    }
+    buf[count as usize] = b'\0';
+    kstrtos8(buf.as_mut_ptr() as *const u8, base, res)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtobool_from_user")]
 extern "C" fn kstrtobool_from_user(s: *const u8, mut count: u64, res: *mut bool) -> i32 {
-// Longest string needed to differentiate, newline, terminator
-let mut buf: [u8; 4] = [0u8; 4];
-let mut __v0: u64;
-let __UNIQUE_ID_x__280: u64 = count;
-let __UNIQUE_ID_y__281: u64 = (core::mem::size_of::<[u8; 4]>() as u64).wrapping_sub(1);
-loop {
-if __types_ok!(__UNIQUE_ID_x__280, __UNIQUE_ID_y__281) == 0 {
-unsafe { __compiletime_assert_282() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__280 < __UNIQUE_ID_y__281 { __UNIQUE_ID_x__280 } else { __UNIQUE_ID_y__281 };
-count = __v0;
-if copy_from_user(buf.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
-return 14i32.wrapping_neg();
-}
-buf[count as usize] = 0;
-kstrtobool(buf.as_mut_ptr() as *const u8, res)
+    // Longest string needed to differentiate, newline, terminator
+    let mut buf: [u8; 4] = [0u8; 4];
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__280: u64 = count;
+    let __UNIQUE_ID_y__281: u64 = (core::mem::size_of::<[u8; 4]>() as u64)
+        .wrapping_sub(1);
+    if __types_ok!(__UNIQUE_ID_x__280, __UNIQUE_ID_y__281) == 0 {
+        unsafe { __compiletime_assert_282() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__280 < __UNIQUE_ID_y__281 {
+        __UNIQUE_ID_x__280
+    } else {
+        __UNIQUE_ID_y__281
+    };
+    count = __v0;
+    if copy_from_user(buf.as_mut_ptr() as *mut (), s as *const (), count) != 0 {
+        return EFAULT.wrapping_neg();
+    }
+    buf[count as usize] = b'\0';
+    kstrtobool(buf.as_mut_ptr() as *const u8, res)
 }
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_sub_overflow() - Calculate subtraction with overflow checking
@@ -2375,96 +2512,107 @@ unlikely!(overflow) != 0
 //
 // *@d holds the results of the attempted subtraction, regardless of whether
 // wrap-around occurred.
-fn check_object_size(ptr: *const (), n: u64, to_user: bool) {
-}
+fn check_object_size(ptr: *const (), n: u64, to_user: bool) {}
 
 fn copy_overflow(size: i32, count: u64) {
-if IS_ENABLED__2!() != 0 {
-unsafe { __copy_overflow(size, count) };
-}
+    if IS_ENABLED__2!() != 0 {
+        unsafe { __copy_overflow(size, count) };
+    }
 }
 
 #[inline(always)]
 fn check_copy_size(addr: *const (), bytes: u64, is_source: bool) -> bool {
-let sz: i32 = (unsafe { __slate_intrinsic_2913c0303de876b3(addr, const { false as bool }, const { false as bool }, const { false as bool }) }) as i32;
-if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
-if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
-copy_overflow(sz, bytes);
-} else {
-if is_source {
-unsafe { __bad_copy_from() };
-} else {
-unsafe { __bad_copy_to() };
-}
-}
-return false;
-}
-let mut __v0: i64;
-let __ret_warn_on: i32 = (bytes > 2147483647u64) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("103: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 103b - ., 3; .popsection\n# {0}", const 103 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_check_copy_size_1, sym __slate_asm_string_check_copy_size_2, const 57 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("104: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 104b - ., 4; .popsection\n# {0}", const 104 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return false;
-}
-check_object_size(addr, bytes, is_source);
-true
+    let sz: i32 = unsafe {
+        __slate_intrinsic_2913c0303de876b3(
+            addr,
+            const { false },
+            const { false },
+            const { false },
+        ) as i32
+    };
+    if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
+        if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
+            copy_overflow(sz, bytes);
+        } else {
+            if is_source {
+                unsafe { __bad_copy_from() };
+            } else {
+                unsafe { __bad_copy_to() };
+            }
+        }
+        return false;
+    }
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (bytes > (INT_MAX as u64)) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "103: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 103b - ., 3; .popsection\n# {0}",
+                const 103i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_check_copy_size_1,
+                sym __slate_asm_string_check_copy_size_2,
+                const 57i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "104: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 104b - ., 4; .popsection\n# {0}",
+                const 104i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return false;
+    }
+    check_object_size(addr, bytes, is_source);
+    true
 }
 
 #[inline(always)]
 fn copy_from_user(to: *mut (), from: *const (), n: u64) -> u64 {
-if !check_copy_size(to as *const (), n, false) {
-return n;
-}
-unsafe { _copy_from_user(to, from, n) }
+    if !check_copy_size(to as *const (), n, false) {
+        return n;
+    }
+    unsafe { _copy_from_user(to, from, n) }
 }
 
 #[inline(never)]
 #[unsafe(no_mangle)]
 extern "C" fn _parse_integer_fixup_radix(mut s: *const u8, base: *mut u32) -> *const u8 {
-if (unsafe { *base }) == 0 {
-if ((unsafe { *s.wrapping_offset(0 as isize) }) as i32) == 48 {
-if (_tolower(unsafe { *s.wrapping_offset(1 as isize) }) as i32) == 120 && isxdigit!(unsafe { *s.wrapping_offset(2 as isize) }) {
-unsafe {
-*base = 16;
-}
-} else {
-unsafe {
-*base = 8;
-}
-}
-} else {
-unsafe {
-*base = 10;
-}
-}
-}
-let __v0: bool = (unsafe { *base }) == 16 && ((unsafe { *s.wrapping_offset(0 as isize) }) as i32) == 48 && (_tolower(unsafe { *s.wrapping_offset(1 as isize) }) as i32) == 120;
-if __v0 {
-let __v1: *const u8 = s;
-s = __v1.wrapping_offset(2 as isize);
-}
-s
+    if (unsafe { *base }) == 0 {
+        if (unsafe { *s.wrapping_offset(0 as isize) as i32 }) == (b'0' as i32) {
+            if (_tolower(unsafe { *s.wrapping_offset(1 as isize) }) as i32)
+                == (b'x' as i32)
+                && unsafe { isxdigit!(*s.wrapping_offset(2 as isize)) } {
+                unsafe {
+                    *base = 16;
+                }
+            } else {
+                unsafe {
+                    *base = 8;
+                }
+            }
+        } else {
+            unsafe {
+                *base = 10;
+            }
+        }
+    }
+    if (unsafe { *base }) == 16
+        && (unsafe { *s.wrapping_offset(0 as isize) as i32 }) == (b'0' as i32)
+        && (_tolower(unsafe { *s.wrapping_offset(1 as isize) }) as i32)
+            == (b'x' as i32) {
+        s = s.wrapping_offset(2 as isize);
+    }
+    s
 }
 
 /// _parse_integer_limit - Convert integer string representation to an integer
@@ -2483,70 +2631,84 @@ s
 /// Return: Number of characters consumed, maybe ORed with overflow bit
 #[inline(never)]
 #[unsafe(no_mangle)]
-extern "C" fn _parse_integer_limit(mut s: *const u8, base: u32, p: *mut u64, max_chars: u64, mut res: u64) -> u32 {
-let mut rv: u32 = 0;
-let mut overflow: u32 = 0;
-while (rv as u64) < max_chars {
-let c: u32 = (unsafe { *s }) as u32;
-let lc: u32 = _tolower(c as u8) as u32;
-let mut val: u32 = 0;
-if 48 <= c && c <= 57 {
-val = c.wrapping_sub(48);
-} else {
-if 97 <= lc && lc <= 102 {
-val = lc.wrapping_sub(97).wrapping_add(10);
-} else {
-break;
-}
-}
-if val >= base {
-break;
-}
-// Check for overflow only if we are within range of
-// it in the max base we support (16)
-if unlikely__3!(res & 17293822569102704640u64) != 0 {
-let __v1: bool = check_mul_overflow!(res, base, core::ptr::addr_of_mut!(res)) || check_add_overflow!(res, val, core::ptr::addr_of_mut!(res));
-if __v1 {
-res = !0;
-overflow = 2147483648u32;
-}
-} else {
-res = res.wrapping_mul(base as u64).wrapping_add(val as u64);
-}
-rv = rv.wrapping_add(1);
-let __v4: *const u8 = s;
-s = __v4.wrapping_offset(1 as isize);
-}
-unsafe {
-*p = res;
-}
-rv | overflow
+extern "C" fn _parse_integer_limit(
+    mut s: *const u8,
+    base: u32,
+    p: *mut u64,
+    max_chars: u64,
+    init: u64,
+) -> u32 {
+    let mut rv: u32 = 0;
+    let mut overflow: u32 = 0;
+    let mut res: u64 = 0;
+    res = init;
+    rv = 0;
+    while (rv as u64) < max_chars {
+        let c: u32 = unsafe { *s as u32 };
+        let lc: u32 = _tolower(c as u8) as u32;
+        let mut val: u32 = 0;
+        if (b'0' as u32) <= c && c <= (b'9' as u32) {
+            val = c.wrapping_sub(b'0' as u32);
+        } else {
+            if (b'a' as u32) <= lc && lc <= (b'f' as u32) {
+                val = lc.wrapping_sub(b'a' as u32).wrapping_add(10);
+            } else {
+                break;
+            }
+        }
+        if val >= base {
+            break;
+        }
+        // Check for overflow only if we are within range of
+        // it in the max base we support (16)
+        if unlikely__2!(res & !0u64 << 60i32) != 0 {
+            let __v1: bool = if check_mul_overflow__2!(
+                res,
+                base,
+                core::ptr::addr_of_mut!(res)
+            ) {
+                true
+            } else {
+                check_add_overflow!(res, val, core::ptr::addr_of_mut!(res))
+            };
+            if __v1 {
+                res = ULLONG_MAX;
+                overflow = KSTRTOX_OVERFLOW;
+            }
+        } else {
+            res = res.wrapping_mul(base as u64).wrapping_add(val as u64);
+        }
+        rv = rv.wrapping_add(1);
+        s = s.wrapping_offset(1 as isize);
+    }
+    unsafe {
+        *p = res;
+    }
+    rv | overflow
 }
 
 fn _kstrtoull(mut s: *const u8, mut base: u32, res: *mut u64) -> i32 {
-let mut _res: u64 = 0;
-let mut rv: u32 = 0;
-s = _parse_integer_fixup_radix(s, core::ptr::addr_of_mut!(base));
-rv = _parse_integer_limit(s, base, core::ptr::addr_of_mut!(_res), 2147483647u64, 0u64);
-if rv & 2147483648u32 != 0 {
-return 34i32.wrapping_neg();
-}
-if rv == 0 {
-return 22i32.wrapping_neg();
-}
-let __v0: *const u8 = s;
-s = __v0.wrapping_offset(rv as isize);
-if ((unsafe { *s }) as i32) == 10 {
-let __v2: *const u8 = s;
-s = __v2.wrapping_offset(1 as isize);
-}
-if (unsafe { *s }) != 0 {
-return 22i32.wrapping_neg();
-}
-unsafe {
-*res = _res;
-}
-0
+    let mut _res: u64 = 0;
+    let mut rv: u32 = 0;
+    s = _parse_integer_fixup_radix(s, core::ptr::addr_of_mut!(base));
+    rv = _parse_integer__3!(s, base, core::ptr::addr_of_mut!(_res));
+    if rv & KSTRTOX_OVERFLOW != 0 {
+        return ERANGE.wrapping_neg();
+    }
+    if rv == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    s = s.wrapping_offset(rv as isize);
+    if (unsafe { *s as i32 }) == (b'\n' as i32) {
+        s = s.wrapping_offset(1 as isize);
+    }
+    if (unsafe { *s }) != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        *res = _res;
+    }
+    0
 }
 
 /// kstrtoull - convert a string to an unsigned long long
@@ -2566,18 +2728,48 @@ unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtoull")]
 extern "C" fn kstrtoull(mut s: *const u8, base: u32, res: *mut u64) -> i32 {
-if ((unsafe { *s.wrapping_offset(0 as isize) }) as i32) == 43 {
-let __v0: *const u8 = s;
-s = __v0.wrapping_offset(1 as isize);
-}
-_kstrtoull(s, base, res)
+    if (unsafe { *s.wrapping_offset(0 as isize) as i32 }) == (b'+' as i32) {
+        s = s.wrapping_offset(1 as isize);
+    }
+    _kstrtoull(s, base, res)
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_kstrtoull: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoll: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__kstrtoul: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__kstrtol: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtouint: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoint: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtou16: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtos16: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtou8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtos8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtobool: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoudec64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtodec64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtobool_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoull_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoll_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoul_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtol_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtouint_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoint_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtou16_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtos16_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtou8_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtos8_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous", sym kstrtoull, sym kstrtoll, sym _kstrtoul, sym _kstrtol, sym kstrtouint, sym kstrtoint, sym kstrtou16, sym kstrtos16, sym kstrtou8, sym kstrtos8, sym kstrtobool, sym kstrtoudec64, sym kstrtodec64, sym kstrtobool_from_user, sym kstrtoull_from_user, sym kstrtoll_from_user, sym kstrtoul_from_user, sym kstrtol_from_user, sym kstrtouint_from_user, sym kstrtoint_from_user, sym kstrtou16_from_user, sym kstrtos16_from_user, sym kstrtou8_from_user, sym kstrtos8_from_user, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_kstrtoull: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoll: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__kstrtoul: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__kstrtol: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtouint: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoint: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtou16: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtos16: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtou8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtos8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtobool: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoudec64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtodec64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtobool_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoull_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoll_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoul_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtol_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtouint_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtoint_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtou16_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtos16_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtou8_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kstrtos8_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous",
+    sym kstrtoull,
+    sym kstrtoll,
+    sym _kstrtoul,
+    sym _kstrtol,
+    sym kstrtouint,
+    sym kstrtoint,
+    sym kstrtou16,
+    sym kstrtos16,
+    sym kstrtou8,
+    sym kstrtos8,
+    sym kstrtobool,
+    sym kstrtoudec64,
+    sym kstrtodec64,
+    sym kstrtobool_from_user,
+    sym kstrtoull_from_user,
+    sym kstrtoll_from_user,
+    sym kstrtoul_from_user,
+    sym kstrtol_from_user,
+    sym kstrtouint_from_user,
+    sym kstrtoint_from_user,
+    sym kstrtou16_from_user,
+    sym kstrtos16_from_user,
+    sym kstrtou8_from_user,
+    sym kstrtos8_from_user,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtoull_267: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64) -> i32>, *mut ()>(Some(kstrtoull)) };
+static mut __UNIQUE_ID_addressable_kstrtoull_267: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64) -> i32>, *mut ()>(
+        Some(kstrtoull),
+    )
+};
 
 /// kstrtoll - convert a string to a long long
 /// @s: The start of the string. The string must be null-terminated, and may also
@@ -2596,81 +2788,99 @@ static mut __UNIQUE_ID_addressable_kstrtoull_267: *mut () = unsafe { core::mem::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtoll")]
 extern "C" fn kstrtoll(s: *const u8, base: u32, res: *mut i64) -> i32 {
-let mut tmp: u64 = 0;
-let mut rv: i32 = 0;
-if ((unsafe { *s.wrapping_offset(0 as isize) }) as i32) == 45 {
-rv = _kstrtoull(s.wrapping_offset(1 as isize), base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if (tmp.wrapping_neg() as i64) > 0 {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp.wrapping_neg() as i64;
-}
-} else {
-rv = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if (tmp as i64) < 0 {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp as i64;
-}
-}
-0
+    let mut tmp: u64 = 0;
+    let mut rv: i32 = 0;
+    if (unsafe { *s.wrapping_offset(0 as isize) as i32 }) == (b'-' as i32) {
+        rv = _kstrtoull(
+            s.wrapping_offset(1 as isize),
+            base,
+            core::ptr::addr_of_mut!(tmp),
+        );
+        if rv < 0 {
+            return rv;
+        }
+        if (tmp.wrapping_neg() as i64) > 0 {
+            return ERANGE.wrapping_neg();
+        }
+        unsafe {
+            *res = tmp.wrapping_neg() as i64;
+        }
+    } else {
+        rv = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
+        if rv < 0 {
+            return rv;
+        }
+        if (tmp as i64) < 0 {
+            return ERANGE.wrapping_neg();
+        }
+        unsafe {
+            *res = tmp as i64;
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtoll_268: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i64) -> i32>, *mut ()>(Some(kstrtoll)) };
+static mut __UNIQUE_ID_addressable_kstrtoll_268: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i64) -> i32>, *mut ()>(
+        Some(kstrtoll),
+    )
+};
 
 /// Internal, do not use.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox._kstrtoul")]
 extern "C" fn _kstrtoul(s: *const u8, base: u32, res: *mut u64) -> i32 {
-let mut tmp: u64 = 0;
-let rv: i32 = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if tmp != tmp {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp;
-}
-0
+    let mut tmp: u64 = 0;
+    let mut rv: i32 = 0;
+    rv = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
+    if rv < 0 {
+        return rv;
+    }
+    if tmp != (tmp as u64) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe {
+        *res = tmp;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__kstrtoul_269: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64) -> i32>, *mut ()>(Some(_kstrtoul)) };
+static mut __UNIQUE_ID_addressable__kstrtoul_269: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64) -> i32>, *mut ()>(
+        Some(_kstrtoul),
+    )
+};
 
 /// Internal, do not use.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox._kstrtol")]
 extern "C" fn _kstrtol(s: *const u8, base: u32, res: *mut i64) -> i32 {
-let mut tmp: i64 = 0;
-let rv: i32 = kstrtoll(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if tmp != tmp {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp;
-}
-0
+    let mut tmp: i64 = 0;
+    let mut rv: i32 = 0;
+    rv = kstrtoll(s, base, core::ptr::addr_of_mut!(tmp));
+    if rv < 0 {
+        return rv;
+    }
+    if tmp != (tmp as i64) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe {
+        *res = tmp;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__kstrtol_270: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i64) -> i32>, *mut ()>(Some(_kstrtol)) };
+static mut __UNIQUE_ID_addressable__kstrtol_270: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i64) -> i32>, *mut ()>(
+        Some(_kstrtol),
+    )
+};
 
 /// kstrtouint - convert a string to an unsigned int
 /// @s: The start of the string. The string must be null-terminated, and may also
@@ -2689,23 +2899,28 @@ static mut __UNIQUE_ID_addressable__kstrtol_270: *mut () = unsafe { core::mem::t
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtouint")]
 extern "C" fn kstrtouint(s: *const u8, base: u32, res: *mut u32) -> i32 {
-let mut tmp: u64 = 0;
-let rv: i32 = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if tmp != ((tmp as u32) as u64) {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp as u32;
-}
-0
+    let mut tmp: u64 = 0;
+    let mut rv: i32 = 0;
+    rv = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
+    if rv < 0 {
+        return rv;
+    }
+    if tmp != ((tmp as u32) as u64) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe {
+        *res = tmp as u32;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtouint_271: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u32) -> i32>, *mut ()>(Some(kstrtouint)) };
+static mut __UNIQUE_ID_addressable_kstrtouint_271: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u32) -> i32>, *mut ()>(
+        Some(kstrtouint),
+    )
+};
 
 /// kstrtoint - convert a string to an int
 /// @s: The start of the string. The string must be null-terminated, and may also
@@ -2724,111 +2939,136 @@ static mut __UNIQUE_ID_addressable_kstrtouint_271: *mut () = unsafe { core::mem:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtoint")]
 extern "C" fn kstrtoint(s: *const u8, base: u32, res: *mut i32) -> i32 {
-let mut tmp: i64 = 0;
-let rv: i32 = kstrtoll(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if tmp != ((tmp as i32) as i64) {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp as i32;
-}
-0
+    let mut tmp: i64 = 0;
+    let mut rv: i32 = 0;
+    rv = kstrtoll(s, base, core::ptr::addr_of_mut!(tmp));
+    if rv < 0 {
+        return rv;
+    }
+    if tmp != ((tmp as i32) as i64) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe {
+        *res = tmp as i32;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtoint_272: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i32) -> i32>, *mut ()>(Some(kstrtoint)) };
+static mut __UNIQUE_ID_addressable_kstrtoint_272: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i32) -> i32>, *mut ()>(
+        Some(kstrtoint),
+    )
+};
 
 #[inline(never)]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtou16")]
 extern "C" fn kstrtou16(s: *const u8, base: u32, res: *mut u16) -> i32 {
-let mut tmp: u64 = 0;
-let rv: i32 = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if tmp != (((tmp as u16) as i32) as u64) {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp as u16;
-}
-0
+    let mut tmp: u64 = 0;
+    let mut rv: i32 = 0;
+    rv = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
+    if rv < 0 {
+        return rv;
+    }
+    if tmp != ((tmp as u16) as u64) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe {
+        *res = tmp as u16;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtou16_273: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u16) -> i32>, *mut ()>(Some(kstrtou16)) };
+static mut __UNIQUE_ID_addressable_kstrtou16_273: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u16) -> i32>, *mut ()>(
+        Some(kstrtou16),
+    )
+};
 
 #[inline(never)]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtos16")]
 extern "C" fn kstrtos16(s: *const u8, base: u32, res: *mut i16) -> i32 {
-let mut tmp: i64 = 0;
-let rv: i32 = kstrtoll(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if tmp != (((tmp as i16) as i32) as i64) {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp as i16;
-}
-0
+    let mut tmp: i64 = 0;
+    let mut rv: i32 = 0;
+    rv = kstrtoll(s, base, core::ptr::addr_of_mut!(tmp));
+    if rv < 0 {
+        return rv;
+    }
+    if tmp != ((tmp as i16) as i64) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe {
+        *res = tmp as i16;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtos16_274: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i16) -> i32>, *mut ()>(Some(kstrtos16)) };
+static mut __UNIQUE_ID_addressable_kstrtos16_274: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i16) -> i32>, *mut ()>(
+        Some(kstrtos16),
+    )
+};
 
 #[inline(never)]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtou8")]
 extern "C" fn kstrtou8(s: *const u8, base: u32, res: *mut u8) -> i32 {
-let mut tmp: u64 = 0;
-let rv: i32 = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if tmp != (((tmp as u8) as i32) as u64) {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp as u8;
-}
-0
+    let mut tmp: u64 = 0;
+    let mut rv: i32 = 0;
+    rv = kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
+    if rv < 0 {
+        return rv;
+    }
+    if tmp != ((tmp as u8) as u64) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe {
+        *res = tmp as u8;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtou8_275: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u8) -> i32>, *mut ()>(Some(kstrtou8)) };
+static mut __UNIQUE_ID_addressable_kstrtou8_275: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u8) -> i32>, *mut ()>(
+        Some(kstrtou8),
+    )
+};
 
 #[inline(never)]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtos8")]
 extern "C" fn kstrtos8(s: *const u8, base: u32, res: *mut i8) -> i32 {
-let mut tmp: i64 = 0;
-let rv: i32 = kstrtoll(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if tmp != (((tmp as i8) as i32) as i64) {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp as i8;
-}
-0
+    let mut tmp: i64 = 0;
+    let mut rv: i32 = 0;
+    rv = kstrtoll(s, base, core::ptr::addr_of_mut!(tmp));
+    if rv < 0 {
+        return rv;
+    }
+    if tmp != ((tmp as i8) as i64) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe {
+        *res = tmp as i8;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtos8_276: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i8) -> i32>, *mut ()>(Some(kstrtos8)) };
+static mut __UNIQUE_ID_addressable_kstrtos8_276: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i8) -> i32>, *mut ()>(
+        Some(kstrtos8),
+    )
+};
 
 /// kstrtobool - convert common user inputs into boolean values
 /// @s: input string
@@ -2841,98 +3081,106 @@ static mut __UNIQUE_ID_addressable_kstrtos8_276: *mut () = unsafe { core::mem::t
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtobool")]
 extern "C" fn kstrtobool(s: *const u8, res: *mut bool) -> i32 {
-if s.is_null() {
-return 22i32.wrapping_neg();
-}
-match (unsafe { *s.wrapping_offset(0 as isize) }) as i32 {
-49 | 69 | 84 | 89 | 101 | 116 | 121 => {
-unsafe {
-*res = true;
-}
-return 0;
-}
-48 | 68 | 70 | 78 | 100 | 102 | 110 => {
-unsafe {
-*res = false;
-}
-return 0;
-}
-79 | 111 => {
-match (unsafe { *s.wrapping_offset(1 as isize) }) as i32 {
-78 | 110 => {
-unsafe {
-*res = true;
-}
-return 0;
-}
-70 | 102 => {
-unsafe {
-*res = false;
-}
-return 0;
-}
-_ => {
-}
-}
-}
-_ => {
-}
-}
-22i32.wrapping_neg()
+    if ::slate_support::opaque_is_null(s) {
+        return EINVAL.wrapping_neg();
+    }
+    match unsafe { *s.wrapping_offset(0 as isize) as i32 } {
+        49 | 69 | 84 | 89 | 101 | 116 | 121 => {
+            unsafe {
+                *res = true;
+            }
+            return 0;
+        }
+        48 | 68 | 70 | 78 | 100 | 102 | 110 => {
+            unsafe {
+                *res = false;
+            }
+            return 0;
+        }
+        79 | 111 => {
+            match unsafe { *s.wrapping_offset(1 as isize) as i32 } {
+                78 | 110 => {
+                    unsafe {
+                        *res = true;
+                    }
+                    return 0;
+                }
+                70 | 102 => {
+                    unsafe {
+                        *res = false;
+                    }
+                    return 0;
+                }
+                _ => {}
+            }
+        }
+        _ => {}
+    }
+    EINVAL.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtobool_277: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut bool) -> i32>, *mut ()>(Some(kstrtobool)) };
+static mut __UNIQUE_ID_addressable_kstrtobool_277: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut bool) -> i32>, *mut ()>(
+        Some(kstrtobool),
+    )
+};
 
 fn _kstrtoudec64(mut s: *const u8, scale: u32, res: *mut u64) -> i32 {
-let mut rv_int: u32 = 0;
-let mut rv_frac: u32 = 0;
-let mut _res: u64 = 0;
-rv_int = _parse_integer_limit(s, 10u32, core::ptr::addr_of_mut!(_res), 2147483647u64, 0u64);
-if rv_int & 2147483648u32 != 0 {
-return 34i32.wrapping_neg();
-}
-let __v0: *const u8 = s;
-s = __v0.wrapping_offset(rv_int as isize);
-if ((unsafe { *s }) as i32) == 46 {
-let __v2: *const u8 = s;
-s = __v2.wrapping_offset(1 as isize);
-}
-// skip decimal point
-rv_frac = _parse_integer_limit(s, 10u32, core::ptr::addr_of_mut!(_res), scale as u64, _res);
-if rv_frac & 2147483648u32 != 0 {
-return 34i32.wrapping_neg();
-}
-let __v4: *const u8 = s;
-s = __v4.wrapping_offset(rv_frac as isize);
-// Check input beyond rv_int and rv_frac to cover cases like ".5" with
-// scale 0, which is considered a valid input, being parsed as 0.
-let __v6: bool = rv_int == 0 && rv_frac == 0 && isdigit((unsafe { *s }) as i32) == 0;
-if __v6 {
-return 22i32.wrapping_neg();
-}
-while isdigit((unsafe { *s }) as i32) != 0 {
-let __v7: *const u8 = s;
-s = __v7.wrapping_offset(1 as isize);
-}
-// truncate digits
-if ((unsafe { *s }) as i32) == 10 {
-let __v10: *const u8 = s;
-s = __v10.wrapping_offset(1 as isize);
-}
-if (unsafe { *s }) != 0 {
-return 22i32.wrapping_neg();
-}
-let __v12: bool = _res != 0 && (scale.wrapping_sub(rv_frac) > 19 || check_mul_overflow!(_res, unsafe { int_pow(10u64, scale.wrapping_sub(rv_frac)) }, core::ptr::addr_of_mut!(_res)));
-if __v12 {
-return 34i32.wrapping_neg();
-}
-// log10(2^64) = 19.26
-unsafe {
-*res = _res;
-}
-0
+    let mut rv_int: u32 = 0;
+    let mut rv_frac: u32 = 0;
+    let mut _res: u64 = 0;
+    rv_int = _parse_integer!(s, 10i32, core::ptr::addr_of_mut!(_res));
+    if rv_int & KSTRTOX_OVERFLOW != 0 {
+        return ERANGE.wrapping_neg();
+    }
+    s = s.wrapping_offset(rv_int as isize);
+    if (unsafe { *s as i32 }) == (b'.' as i32) {
+        s = s.wrapping_offset(1 as isize);
+    } // skip decimal point
+    rv_frac = _parse_integer__2!(s, 10i32, core::ptr::addr_of_mut!(_res), scale, _res);
+    if rv_frac & KSTRTOX_OVERFLOW != 0 {
+        return ERANGE.wrapping_neg();
+    }
+    s = s.wrapping_offset(rv_frac as isize);
+    // Check input beyond rv_int and rv_frac to cover cases like ".5" with
+    // scale 0, which is considered a valid input, being parsed as 0.
+    if rv_int == 0 && rv_frac == 0 && isdigit(unsafe { *s as i32 }) == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    while isdigit(unsafe { *s as i32 }) != 0 {
+        s = s.wrapping_offset(1 as isize);
+    } // truncate digits
+    if (unsafe { *s as i32 }) == (b'\n' as i32) {
+        s = s.wrapping_offset(1 as isize);
+    }
+    if (unsafe { *s }) != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    let __v1: bool = if _res != 0 {
+        let __v2: bool = if scale.wrapping_sub(rv_frac) > 19 {
+            true
+        } else {
+            unsafe {
+                check_mul_overflow!(
+                    _res,
+                    int_pow(10u64, scale.wrapping_sub(rv_frac)),
+                    core::ptr::addr_of_mut!(_res)
+                )
+            }
+        };
+        __v2
+    } else {
+        false
+    };
+    if __v1 {
+        return ERANGE.wrapping_neg();
+    } // log10(2^64) = 19.26
+    unsafe {
+        *res = _res;
+    }
+    0
 }
 
 /// kstrtoudec64() - Convert a string to an unsigned 64-bit scaled decimal value.
@@ -2951,16 +3199,19 @@ unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtoudec64")]
 extern "C" fn kstrtoudec64(mut s: *const u8, scale: u32, res: *mut u64) -> i32 {
-if ((unsafe { *s.wrapping_offset(0 as isize) }) as i32) == 43 {
-let __v0: *const u8 = s;
-s = __v0.wrapping_offset(1 as isize);
-}
-_kstrtoudec64(s, scale, res)
+    if (unsafe { *s.wrapping_offset(0 as isize) as i32 }) == (b'+' as i32) {
+        s = s.wrapping_offset(1 as isize);
+    }
+    _kstrtoudec64(s, scale, res)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtoudec64_278: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64) -> i32>, *mut ()>(Some(kstrtoudec64)) };
+static mut __UNIQUE_ID_addressable_kstrtoudec64_278: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64) -> i32>, *mut ()>(
+        Some(kstrtoudec64),
+    )
+};
 
 /// kstrtodec64() - Convert a string to a signed 64-bit scaled decimal value.
 /// @s: The start of the string. The string must be null-terminated, and may also
@@ -2978,84 +3229,136 @@ static mut __UNIQUE_ID_addressable_kstrtoudec64_278: *mut () = unsafe { core::me
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kstrtox.kstrtodec64")]
 extern "C" fn kstrtodec64(s: *const u8, scale: u32, res: *mut i64) -> i32 {
-let mut tmp: u64 = 0;
-let mut rv: i32 = 0;
-if ((unsafe { *s.wrapping_offset(0 as isize) }) as i32) == 45 {
-rv = _kstrtoudec64(s.wrapping_offset(1 as isize), scale, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if (tmp.wrapping_neg() as i64) > 0 {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp.wrapping_neg() as i64;
-}
-} else {
-rv = kstrtoudec64(s, scale, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if (tmp as i64) < 0 {
-return 34i32.wrapping_neg();
-}
-unsafe {
-*res = tmp as i64;
-}
-}
-0
+    let mut tmp: u64 = 0;
+    let mut rv: i32 = 0;
+    if (unsafe { *s.wrapping_offset(0 as isize) as i32 }) == (b'-' as i32) {
+        rv = _kstrtoudec64(
+            s.wrapping_offset(1 as isize),
+            scale,
+            core::ptr::addr_of_mut!(tmp),
+        );
+        if rv < 0 {
+            return rv;
+        }
+        if (tmp.wrapping_neg() as i64) > 0 {
+            return ERANGE.wrapping_neg();
+        }
+        unsafe {
+            *res = tmp.wrapping_neg() as i64;
+        }
+    } else {
+        rv = kstrtoudec64(s, scale, core::ptr::addr_of_mut!(tmp));
+        if rv < 0 {
+            return rv;
+        }
+        if (tmp as i64) < 0 {
+            return ERANGE.wrapping_neg();
+        }
+        unsafe {
+            *res = tmp as i64;
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtodec64_279: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i64) -> i32>, *mut ()>(Some(kstrtodec64)) };
+static mut __UNIQUE_ID_addressable_kstrtodec64_279: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut i64) -> i32>, *mut ()>(
+        Some(kstrtodec64),
+    )
+};
 
 // Since "base" would be a nonsense argument, this open-codes the
 // _from_user helper instead of using the helper macro below.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtobool_from_user_283: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, *mut bool) -> i32>, *mut ()>(Some(kstrtobool_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtobool_from_user_283: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, *mut bool) -> i32>, *mut ()>(
+        Some(kstrtobool_from_user),
+    )
+};
 
 // sign, base 2 representation, newline, terminator
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtoull_from_user_287: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u64) -> i32>, *mut ()>(Some(kstrtoull_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtoull_from_user_287: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u64) -> i32>, *mut ()>(
+        Some(kstrtoull_from_user),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtoll_from_user_291: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i64) -> i32>, *mut ()>(Some(kstrtoll_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtoll_from_user_291: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i64) -> i32>, *mut ()>(
+        Some(kstrtoll_from_user),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtoul_from_user_295: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u64) -> i32>, *mut ()>(Some(kstrtoul_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtoul_from_user_295: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u64) -> i32>, *mut ()>(
+        Some(kstrtoul_from_user),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtol_from_user_299: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i64) -> i32>, *mut ()>(Some(kstrtol_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtol_from_user_299: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i64) -> i32>, *mut ()>(
+        Some(kstrtol_from_user),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtouint_from_user_303: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u32) -> i32>, *mut ()>(Some(kstrtouint_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtouint_from_user_303: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u32) -> i32>, *mut ()>(
+        Some(kstrtouint_from_user),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtoint_from_user_307: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i32) -> i32>, *mut ()>(Some(kstrtoint_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtoint_from_user_307: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i32) -> i32>, *mut ()>(
+        Some(kstrtoint_from_user),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtou16_from_user_311: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u16) -> i32>, *mut ()>(Some(kstrtou16_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtou16_from_user_311: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u16) -> i32>, *mut ()>(
+        Some(kstrtou16_from_user),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtos16_from_user_315: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i16) -> i32>, *mut ()>(Some(kstrtos16_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtos16_from_user_315: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i16) -> i32>, *mut ()>(
+        Some(kstrtos16_from_user),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtou8_from_user_319: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u8) -> i32>, *mut ()>(Some(kstrtou8_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtou8_from_user_319: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut u8) -> i32>, *mut ()>(
+        Some(kstrtou8_from_user),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kstrtos8_from_user_323: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i8) -> i32>, *mut ()>(Some(kstrtos8_from_user)) };
+static mut __UNIQUE_ID_addressable_kstrtos8_from_user_323: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, u32, *mut i8) -> i32>, *mut ()>(
+        Some(kstrtos8_from_user),
+    )
+};
 
 static __slate_asm_string_check_copy_size_1: [u8; 1] = *b"\0";
 

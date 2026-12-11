@@ -65,7 +65,6 @@
 //!
 //! Take an error message as an optional second argument. If omitted,
 //! default to the stringification of the tested expression.
-//! Minimum number of bytes for stack
 //! number of edd_info structs starting at EDDBUF
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
@@ -128,9 +127,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -426,25 +422,46 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const CAN_USE_HEAP: i32 = 1i32 << 7i32;
+
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const OLD_CL_MAGIC: i32 = 0xa33fi32;
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
+    };
 }
 
+const STACK_SIZE: i32 = 1024i32;
+
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -454,22 +471,28 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 /// Access builtin version by default.
 macro_rules! memcpy {
-($d:expr, $s:expr, $l:expr) => {
-unsafe { __builtin_memcpy(($d) as *mut (), ($s) as *const (), $l) };
-};
+    ($d:expr, $s:expr, $l:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (($s) as *const ()) as *const u8,
+                (($d) as *mut ()) as *mut u8,
+                ($l) as usize,
+            )
+        };
+    };
 }
 
 unsafe extern "C" {
@@ -522,7 +545,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_edd_h_87 {
@@ -534,7 +556,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -542,7 +563,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -554,13 +574,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -568,20 +586,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -598,7 +613,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -608,7 +622,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -621,7 +634,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -631,14 +643,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -647,14 +657,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -663,7 +671,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -671,7 +678,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -683,14 +689,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -704,7 +708,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -712,7 +715,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -755,7 +757,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -785,7 +786,6 @@ struct apm_bios_info {
     dseg_len: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -795,13 +795,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -847,14 +845,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -864,7 +860,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -878,7 +873,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -922,7 +916,6 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_features {
@@ -932,23 +925,34 @@ struct cpu_features {
     flags: [u32; 22],
 }
 
+#[inline(always)]
+extern "C" fn __outb(value: u8, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outb %al, %dx",
+            in("ax") (value as u8) as u32,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
+}
 
 #[inline(always)]
-extern "C" fn __outb(mut value: u8, mut port: u16) {
-unsafe {
-core::arch::asm!("outb %al, %dx", in("ax") (value as u8) as u32, in("dx") port as u16, options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-extern "C" fn __inb(mut port: u16) -> u8 {
-let mut value: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("inb %dx, %al", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-value
+extern "C" fn __inb(port: u16) -> u8 {
+    let mut value: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "inb %dx, %al",
+                lateout("ax") __t0,
+                in("dx") port,
+                options(nostack, att_syntax),
+            );
+        }
+        value = __t0 as u8;
+    }
+    value
 }
 
 #[repr(C)]
@@ -959,6 +963,11 @@ union __SlateRecord_boot_h_205 {
     __slate_anon_2: __SlateRecord_boot_h_232,
 }
 
+impl __SlateRecord_boot_h_205 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_206::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -976,6 +985,21 @@ struct __SlateRecord_boot_h_206 {
     eflags: u32,
 }
 
+impl __SlateRecord_boot_h_206 {
+    const ZERO: Self = Self {
+        edi: 0u32,
+        esi: 0u32,
+        ebp: 0u32,
+        _esp: 0u32,
+        ebx: 0u32,
+        edx: 0u32,
+        ecx: 0u32,
+        eax: 0u32,
+        _fsgs: 0u32,
+        _dses: 0u32,
+        eflags: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1003,7 +1027,6 @@ struct __SlateRecord_boot_h_219 {
     flags: u16,
     hflags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1042,7 +1065,6 @@ struct __SlateRecord_boot_h_232 {
     eax3: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct old_cmdline {
@@ -1050,18 +1072,21 @@ struct old_cmdline {
     cl_offset: u16,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[inline(always)]
-extern "C" fn __outw(mut value: u16, mut port: u16) {
-unsafe {
-core::arch::asm!("outw %ax, %dx", in("ax") value as u16, in("dx") port as u16, options(nostack, att_syntax));
-}
+extern "C" fn __outw(value: u16, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outw %ax, %dx",
+            in("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[repr(C)]
@@ -1072,33 +1097,32 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 #[unsafe(no_mangle)]
 static mut pio_ops: port_io_ops = unsafe { core::mem::zeroed() };
 
 fn init_default_io_ops() {
-unsafe {
-pio_ops.f_inb = Some(__inb);
-}
-unsafe {
-pio_ops.f_outb = Some(__outb);
-}
-unsafe {
-pio_ops.f_outw = Some(__outw);
-}
+    unsafe {
+        pio_ops.f_inb = Some(__inb);
+        pio_ops.f_outb = Some(__outb);
+        pio_ops.f_outw = Some(__outw);
+    }
 }
 
 #[unsafe(no_mangle)]
-static mut boot_params: __SlateAlign16<boot_params> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut boot_params: __SlateAlign16<boot_params> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 fn ds() -> u16 {
-let mut seg: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw %ds,{0:x}", lateout(reg) __t0, options(pure, nomem, nostack, att_syntax));
-seg = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-seg
+    let mut seg: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw %ds,{0:x}",
+            lateout(reg) seg,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    seg
 }
 
 #[repr(C)]
@@ -1107,182 +1131,207 @@ struct biosregs {
     __slate_anon_0: __SlateRecord_boot_h_205,
 }
 
+impl biosregs {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_205::ZERO,
+    };
+}
 
 fn cmdline_find_option_bool(option: *const i8) -> i32 {
-let cmd_line_ptr: u32 = unsafe { boot_params.0.hdr.cmd_line_ptr };
-if cmd_line_ptr >= 1048576 {
-return -1;
-}
-// inaccessible
-unsafe { __cmdline_find_option_bool(cmd_line_ptr, option) }
+    let cmd_line_ptr: u32 = unsafe { boot_params.0.hdr.cmd_line_ptr };
+    if cmd_line_ptr >= 0x100000 {
+        return -1;
+    } // inaccessible
+    unsafe { __cmdline_find_option_bool(cmd_line_ptr, option) }
 }
 
 // Main module for the real-mode kernel code
 #[unsafe(no_mangle)]
-static mut HEAP: *mut i8 = unsafe { core::ptr::addr_of_mut!(_end) as *mut i8 };
+static mut HEAP: *mut i8 = core::ptr::addr_of_mut!(_end) as *mut i8;
 
 /// Default end of heap = no heap
 #[unsafe(no_mangle)]
-static mut heap_end: *mut i8 = unsafe { core::ptr::addr_of_mut!(_end) as *mut i8 };
+static mut heap_end: *mut i8 = core::ptr::addr_of_mut!(_end) as *mut i8;
 
 // Copy the header into the boot parameter block.  Since this
 // screws up the old-style command line protocol, adjust by
 // filling in the new-style command line pointer instead.
 fn copy_boot_params() {
-let oldcmd: *const old_cmdline = absolute_pointer!(32i32) as *const old_cmdline;
-loop {
-if ((const { core::mem::size_of::<boot_params>() }) as u32) != 4096 {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-memcpy!(unsafe { core::ptr::addr_of_mut!(boot_params.0.hdr) }, unsafe { core::ptr::addr_of_mut!(hdr) }, core::mem::size_of::<setup_header>() as u32);
-if (unsafe { boot_params.0.hdr.cmd_line_ptr }) == 0 && ((unsafe { (*oldcmd).cl_magic }) as i32) == 41791 {
-// Old-style command line protocol
-let mut cmdline_seg: u16 = 0;
-// Figure out if the command line falls in the region
-// of memory that an old kernel would have copied up
-// to 0x90000...
-if ((unsafe { (*oldcmd).cl_offset }) as i32) < ((unsafe { boot_params.0.hdr.setup_move_size }) as i32) {
-cmdline_seg = ds();
-} else {
-cmdline_seg = 36864;
-}
-unsafe {
-boot_params.0.hdr.cmd_line_ptr = (((cmdline_seg as i32) << 4i32) + ((*oldcmd).cl_offset as i32)) as u32;
-}
-}
+    let oldcmd: *const old_cmdline = absolute_pointer!(0x020i32) as *const old_cmdline;
+    if ((const { core::mem::size_of::<boot_params>() }) as u32) != 4096 {
+        unsafe { __compiletime_assert_0() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        memcpy!(
+            core::ptr::addr_of_mut!(boot_params.0.hdr),
+            core::ptr::addr_of_mut!(hdr),
+            core::mem::size_of::<setup_header>() as u32
+        );
+    }
+    if (unsafe { boot_params.0.hdr.cmd_line_ptr }) == 0
+        && (unsafe { (*oldcmd).cl_magic as i32 }) == OLD_CL_MAGIC {
+        // Old-style command line protocol
+        let mut cmdline_seg: u16 = 0;
+        // Figure out if the command line falls in the region
+        // of memory that an old kernel would have copied up
+        // to 0x90000...
+        if unsafe {
+            ((*oldcmd).cl_offset as i32) < (boot_params.0.hdr.setup_move_size as i32)
+        } {
+            cmdline_seg = ds();
+        } else {
+            cmdline_seg = 36864;
+        }
+        unsafe {
+            boot_params.0.hdr.cmd_line_ptr = (((cmdline_seg as i32) << 4i32)
+                + ((*oldcmd).cl_offset as i32)) as u32;
+        }
+    }
 }
 
 /// Query the keyboard lock status as given by the BIOS, and
 /// set the keyboard repeat rate to maximum.  Unclear why the latter
 /// is done here; this might be possible to kill off as stale code.
 fn keyboard_init() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.ah = 2;
-}
-// Get keyboard status
-unsafe { intcall(22u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-unsafe {
-boot_params.0.kbd_status = oreg.__slate_anon_0.__slate_anon_2.al;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 773;
-}
-// Set keyboard repeat rate
-unsafe { intcall(22u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_2.ah = 0x02; // Get keyboard status
+    unsafe {
+        intcall(
+            0x16u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    unsafe {
+        boot_params.0.kbd_status = oreg.__slate_anon_0.__slate_anon_2.al;
+    }
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x0305; // Set keyboard repeat rate
+    unsafe {
+        intcall(
+            0x16u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
 }
 
 /// Get Intel SpeedStep (IST) information.
 fn query_ist() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-// Some older BIOSes apparently crash on this call, so filter
-// it from machines too old to have SpeedStep at all.
-if (unsafe { cpu.level }) < 6 {
-return;
-}
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 59776;
-}
-// IST Support
-unsafe {
-ireg.__slate_anon_0.__slate_anon_0.edx = 1196640579;
-}
-// Request value
-unsafe { intcall(21u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-unsafe {
-boot_params.0.ist_info.signature = oreg.__slate_anon_0.__slate_anon_0.eax;
-}
-unsafe {
-boot_params.0.ist_info.command = oreg.__slate_anon_0.__slate_anon_0.ebx;
-}
-unsafe {
-boot_params.0.ist_info.event = oreg.__slate_anon_0.__slate_anon_0.ecx;
-}
-unsafe {
-boot_params.0.ist_info.perf_level = oreg.__slate_anon_0.__slate_anon_0.edx;
-}
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    // Some older BIOSes apparently crash on this call, so filter
+    // it from machines too old to have SpeedStep at all.
+    if (unsafe { cpu.level }) < 6 {
+        return;
+    }
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 59776; // IST Support
+    ireg.__slate_anon_0.__slate_anon_0.edx = 0x47534943; // Request value
+    unsafe {
+        intcall(
+            0x15u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    unsafe {
+        boot_params.0.ist_info.signature = oreg.__slate_anon_0.__slate_anon_0.eax;
+        boot_params.0.ist_info.command = oreg.__slate_anon_0.__slate_anon_0.ebx;
+        boot_params.0.ist_info.event = oreg.__slate_anon_0.__slate_anon_0.ecx;
+        boot_params.0.ist_info.perf_level = oreg.__slate_anon_0.__slate_anon_0.edx;
+    }
 }
 
 /// Tell the BIOS what CPU mode we intend to run in.
 fn set_bios_mode() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 60416;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.bx = 2;
-}
-unsafe { intcall(21u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
+    let mut ireg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 60416;
+    ireg.__slate_anon_0.__slate_anon_1.bx = 2;
+    unsafe {
+        intcall(
+            0x15u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
 }
 
 fn init_heap() {
-if ((unsafe { boot_params.0.hdr.loadflags }) as i32) & 128i32 != 0 {
-let stack_end: *mut i8 = unsafe {
-let __t0: usize;
-core::arch::asm!("mov {}, esp", lateout(reg) __t0);
-__t0 as u32
-}.wrapping_sub(1024) as *mut i8;
-unsafe {
-heap_end = (boot_params.0.hdr.heap_end_ptr as u32).wrapping_add(512) as *mut i8;
-}
-if (unsafe { heap_end }) > stack_end {
-unsafe {
-heap_end = stack_end;
-}
-}
-} else {
-// Boot protocol 2.00 only, no heap available
-unsafe { puts(c"WARNING: Ancient bootloader, some functionality may be limited!\n".as_ptr()) };
-}
+    if (unsafe { boot_params.0.hdr.loadflags as i32 }) & CAN_USE_HEAP != 0 {
+        let stack_end: *mut i8 = {
+                let __t0: usize;
+                unsafe {
+                    core::arch::asm!("mov {0}, esp", lateout(reg) __t0);
+                }
+                __t0 as u32
+            }
+            .wrapping_sub(STACK_SIZE as u32) as *mut i8;
+        unsafe {
+            heap_end = (boot_params.0.hdr.heap_end_ptr as u32).wrapping_add(0x200)
+                as *mut i8;
+        }
+        if (unsafe { heap_end }) > stack_end {
+            unsafe {
+                heap_end = stack_end;
+            }
+        }
+    } else {
+        // Boot protocol 2.00 only, no heap available
+        unsafe {
+            puts(
+                c"WARNING: Ancient bootloader, some functionality may be limited!\n"
+                    .as_ptr(),
+            )
+        };
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn main() {
-init_default_io_ops();
-// First, copy the boot header into the "zeropage"
-copy_boot_params();
-// Initialize the early-boot console
-unsafe { console_init() };
-if cmdline_find_option_bool(c"debug".as_ptr()) != 0 {
-unsafe { puts(c"early console in setup code\n".as_ptr()) };
-}
-// End of heap check
-init_heap();
-// Make sure we have all the proper CPU support
-if (unsafe { validate_cpu() }) != 0 {
-unsafe { puts(c"Unable to boot - please use a kernel appropriate for your CPU.\n".as_ptr()) };
-unsafe { die() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-// Tell the BIOS what CPU mode we intend to run in
-set_bios_mode();
-// Detect memory layout
-unsafe { detect_memory() };
-// Set keyboard repeat rate (why?) and query the lock flags
-keyboard_init();
-// Query Intel SpeedStep (IST) information
-query_ist();
-// Query APM information
-if IS_ENABLED!() != 0 {
-unsafe { query_apm_bios() };
-}
-// Query EDD information
-if IS_ENABLED!() != 0 {
-unsafe { query_edd() };
-}
-// Set the video mode
-unsafe { set_video() };
-// Do the last things and invoke protected mode
-unsafe { go_to_protected_mode() };
-unsafe { core::hint::unreachable_unchecked() };
+    init_default_io_ops();
+    // First, copy the boot header into the "zeropage"
+    copy_boot_params();
+    // Initialize the early-boot console
+    unsafe { console_init() };
+    if cmdline_find_option_bool(c"debug".as_ptr()) != 0 {
+        unsafe { puts(c"early console in setup code\n".as_ptr()) };
+    }
+    // End of heap check
+    init_heap();
+    // Make sure we have all the proper CPU support
+    if (unsafe { validate_cpu() }) != 0 {
+        unsafe {
+            puts(
+                c"Unable to boot - please use a kernel appropriate for your CPU.\n"
+                    .as_ptr(),
+            )
+        };
+        unsafe { die() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Tell the BIOS what CPU mode we intend to run in
+    set_bios_mode();
+    // Detect memory layout
+    unsafe { detect_memory() };
+    // Set keyboard repeat rate (why?) and query the lock flags
+    keyboard_init();
+    // Query Intel SpeedStep (IST) information
+    query_ist();
+    // Query APM information
+    if IS_ENABLED!() != 0 {
+        unsafe { query_apm_bios() };
+    }
+    // Query EDD information
+    if IS_ENABLED!() != 0 {
+        unsafe { query_edd() };
+    }
+    // Set the video mode
+    unsafe { set_video() };
+    // Do the last things and invoke protected mode
+    unsafe { go_to_protected_mode() };
+    unsafe { core::hint::unreachable_unchecked() };
 }

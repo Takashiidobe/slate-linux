@@ -281,7 +281,6 @@
 // compiler has support to do so.
 // Helpers for emitting diagnostics in pragmas.
 // disable assert (default)
-// disabled
 // __swahw32 - return a word-swapped 32-bit value
 // @x: value to wordswap
 //
@@ -321,196 +320,288 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! CHECK_F {
-($f:expr) => {
-{
-loop {
-let _var_err__: u64 = $f;
-loop {
-if ERR_isError(_var_err__) != 0 {
-return _var_err__;
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-};
+    ($f:expr) => {
+        {
+            let _var_err__: u64 = $f;
+            if ERR_isError(_var_err__) != 0 {
+                return _var_err__;
+            }
+        }
+    };
 }
 
 /// static assert is triggered at compile time, leaving no runtime artefact.
 /// static assert only works with compile-time constants.
 /// Also, this variant can only be used inside a function.
 macro_rules! DEBUG_STATIC_ASSERT {
-() => {
-};
+    () => {
+        core::mem::size_of::<[u8; 1]>() as u64;
+    };
 }
 
-macro_rules! ERROR__15 {
-() => {
-ZSTD_ERROR__17!()
-};
-}
-
-macro_rules! ERROR__6 {
-() => {
-ZSTD_ERROR__7!()
-};
-}
-
-macro_rules! ERROR {
-() => {
-ZSTD_ERROR__2!()
-};
-}
-
-macro_rules! ERROR__2 {
-() => {
-ZSTD_ERROR__3!()
-};
-}
-
-macro_rules! ERROR__8 {
-() => {
-ZSTD_ERROR!()
-};
-}
-
-macro_rules! ERROR__3 {
-() => {
-ZSTD_ERROR__5!()
-};
+macro_rules! ERROR__4 {
+    () => {
+        ZSTD_ERROR__5!()
+    };
 }
 
 macro_rules! ERROR__5 {
-() => {
-ZSTD_ERROR__4!()
-};
+    () => {
+        ZSTD_ERROR__7!()
+    };
+}
+
+macro_rules! ERROR__3 {
+    () => {
+        ZSTD_ERROR__4!()
+    };
+}
+
+macro_rules! ERROR {
+    () => {
+        ZSTD_ERROR__3!()
+    };
+}
+
+macro_rules! ERROR__9 {
+    () => {
+        ZSTD_ERROR__12!()
+    };
+}
+
+macro_rules! ERROR__2 {
+    () => {
+        ZSTD_ERROR__2!()
+    };
+}
+
+macro_rules! ERROR__6 {
+    () => {
+        ZSTD_ERROR!()
+    };
 }
 
 macro_rules! FSE_BUILD_DTABLE_WKSP_SIZE_U32 {
-($maxTableLog:expr, $maxSymbolValue:expr) => {
-FSE_BUILD_DTABLE_WKSP_SIZE!($maxTableLog, $maxSymbolValue).wrapping_add(core::mem::size_of::<u32>() as u64).wrapping_sub(1) / (core::mem::size_of::<u32>() as u64)
-};
+    ($maxTableLog:expr, $maxSymbolValue:expr) => {
+        FSE_BUILD_DTABLE_WKSP_SIZE!($maxTableLog, $maxSymbolValue)
+            .wrapping_add(core::mem::size_of::<u32>() as u64)
+            .wrapping_sub(1) / (core::mem::size_of::<u32>() as u64)
+    };
 }
 
 macro_rules! FSE_BUILD_DTABLE_WKSP_SIZE {
-($maxTableLog:expr, $maxSymbolValue:expr) => {
-(core::mem::size_of::<i16>() as u64).wrapping_mul($maxSymbolValue.wrapping_add(1) as u64).wrapping_add(1u64 << $maxTableLog).wrapping_add(8)
-};
+    ($maxTableLog:expr, $maxSymbolValue:expr) => {
+        (core::mem::size_of::<i16>() as u64)
+            .wrapping_mul($maxSymbolValue.wrapping_add(1) as u64)
+            .wrapping_add(1u64 << $maxTableLog)
+            .wrapping_add(8)
+    };
 }
 
 macro_rules! FSE_DECOMPRESS_WKSP_SIZE_U32 {
-($maxTableLog:expr, $maxSymbolValue:expr) => {
-(FSE_DTABLE_SIZE_U32!($maxTableLog).wrapping_add(1) as u64).wrapping_add(FSE_BUILD_DTABLE_WKSP_SIZE_U32!($maxTableLog, $maxSymbolValue)).wrapping_add(128u64).wrapping_add(1)
-};
+    ($maxTableLog:expr, $maxSymbolValue:expr) => {
+        (FSE_DTABLE_SIZE_U32!($maxTableLog).wrapping_add(1) as u64)
+            .wrapping_add(FSE_BUILD_DTABLE_WKSP_SIZE_U32!($maxTableLog, $maxSymbolValue))
+            .wrapping_add((255i32.wrapping_add(1i32) / 2) as u64)
+            .wrapping_add(1)
+    };
 }
 
 macro_rules! FSE_DECOMPRESS_WKSP_SIZE {
-($maxTableLog:expr, $maxSymbolValue:expr) => {
-FSE_DECOMPRESS_WKSP_SIZE_U32!($maxTableLog, $maxSymbolValue).wrapping_mul(core::mem::size_of::<u32>() as u64)
-};
+    ($maxTableLog:expr, $maxSymbolValue:expr) => {
+        FSE_DECOMPRESS_WKSP_SIZE_U32!($maxTableLog, $maxSymbolValue)
+            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+    };
 }
 
 macro_rules! FSE_DTABLE_SIZE_U32 {
-($maxTableLog:expr) => {
-1i32.wrapping_add(1i32 << $maxTableLog)
-};
+    ($maxTableLog:expr) => {
+        1i32.wrapping_add(1i32 << $maxTableLog)
+    };
 }
 
 macro_rules! FSE_DTABLE_SIZE {
-($maxTableLog:expr) => {
-(FSE_DTABLE_SIZE_U32!($maxTableLog) as u64).wrapping_mul(core::mem::size_of::<u32>() as u64)
-};
+    ($maxTableLog:expr) => {
+        (FSE_DTABLE_SIZE_U32!($maxTableLog) as u64)
+            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+    };
 }
 
-macro_rules! FSE_GETSYMBOL {
-($statePtr:expr, $fast:expr, $bitD:expr) => {
-{
-let __v: i32 = if ($fast) != 0 {
-FSE_decodeSymbolFast($statePtr, core::ptr::addr_of_mut!($bitD)) as i32
-} else {
-FSE_decodeSymbol($statePtr, core::ptr::addr_of_mut!($bitD)) as i32
-};
-__v
-}
-};
+const FSE_MAX_SYMBOL_VALUE: i32 = 255i32;
+
+/// Constants
+macro_rules! FSE_MAX_TABLELOG {
+    () => {
+        14i32.wrapping_sub(2i32)
+    };
 }
 
 /// use only *after* variable declarations
 macro_rules! FSE_STATIC_ASSERT {
-() => {
-DEBUG_STATIC_ASSERT!();
-};
+    () => {
+        DEBUG_STATIC_ASSERT!();
+    };
 }
 
 macro_rules! FSE_TABLESTEP {
-($tableSize:expr) => {
-(($tableSize) >> 1i32).wrapping_add(($tableSize) >> 3i32).wrapping_add(3)
-};
+    ($tableSize:expr) => {
+        (($tableSize) >> 1i32).wrapping_add(($tableSize) >> 3i32).wrapping_add(3)
+    };
+}
+
+macro_rules! PREFIX {
+    () => {
+        ZSTD_error_maxCode as i32
+    };
+}
+
+macro_rules! PREFIX__6 {
+    () => {
+        ZSTD_error_tableLog_tooLarge as i32
+    };
+}
+
+macro_rules! PREFIX__15 {
+    () => {
+        ZSTD_error_maxSymbolValue_tooLarge as i32
+    };
+}
+
+macro_rules! PREFIX__4 {
+    () => {
+        ZSTD_error_dstSize_tooSmall as i32
+    };
+}
+
+macro_rules! PREFIX__5 {
+    () => {
+        ZSTD_error_GENERIC as i32
+    };
+}
+
+macro_rules! PREFIX__2 {
+    () => {
+        ZSTD_error_corruption_detected as i32
+    };
+}
+
+macro_rules! PREFIX__3 {
+    () => {
+        ZSTD_error_srcSize_wrong as i32
+    };
+}
+
+/// disabled
+macro_rules! RAWLOG {
+    () => {};
+}
+
+/// Return the specified error if the condition evaluates to true.
+///
+/// In debug modes, prints additional information.
+/// In order to do that (particularly, printing the conditional that failed),
+/// this can't just wrap RETURN_ERROR().
+macro_rules! RETURN_ERROR_IF {
+    ($cond:expr, $__VA_ARGS____0:expr) => {
+        {
+            if $cond {
+                RAWLOG!();
+                _FORCE_HAS_FORMAT_STRING!($__VA_ARGS____0);
+                RAWLOG!();
+                RAWLOG!();
+                return ERROR!();
+            }
+        }
+    };
 }
 
 macro_rules! UNLIKELY {
-($x:expr) => {
-($x) as i64
-};
-}
-
-macro_rules! ZSTD_ERROR__2 {
-() => {
-20i32.wrapping_neg() as u64
-};
-}
-
-macro_rules! ZSTD_ERROR__7 {
-() => {
-44i32.wrapping_neg() as u64
-};
+    ($x:expr) => {
+        ($x) as i64
+    };
 }
 
 macro_rules! ZSTD_ERROR__4 {
-() => {
-1i32.wrapping_neg() as u64
-};
-}
-
-macro_rules! ZSTD_ERROR__17 {
-() => {
-46i32.wrapping_neg() as u64
-};
-}
-
-macro_rules! ZSTD_ERROR__3 {
-() => {
-72i32.wrapping_neg() as u64
-};
-}
-
-macro_rules! ZSTD_ERROR__5 {
-() => {
-70i32.wrapping_neg() as u64
-};
+    () => {
+        PREFIX__5!().wrapping_neg() as u64
+    };
 }
 
 macro_rules! ZSTD_ERROR {
-() => {
-120i32.wrapping_neg() as u64
-};
+    () => {
+        PREFIX!().wrapping_neg() as u64
+    };
+}
+
+macro_rules! ZSTD_ERROR__12 {
+    () => {
+        PREFIX__15!().wrapping_neg() as u64
+    };
+}
+
+macro_rules! ZSTD_ERROR__2 {
+    () => {
+        PREFIX__3!().wrapping_neg() as u64
+    };
+}
+
+macro_rules! ZSTD_ERROR__7 {
+    () => {
+        PREFIX__6!().wrapping_neg() as u64
+    };
+}
+
+macro_rules! ZSTD_ERROR__3 {
+    () => {
+        PREFIX__2!().wrapping_neg() as u64
+    };
+}
+
+macro_rules! ZSTD_ERROR__5 {
+    () => {
+        PREFIX__4!().wrapping_neg() as u64
+    };
 }
 
 macro_rules! ZSTD_memcpy {
-($d:expr, $s:expr, $n:expr) => {
-unsafe { __builtin_memcpy(($d) as *mut (), ($s) as *const (), $n) };
-};
+    ($d:expr, $s:expr, $n:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (($s) as *const ()) as *const u8,
+                (($d) as *mut ()) as *mut u8,
+                ($n) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! ZSTD_memset {
-($d:expr, $s:expr, $n:expr) => {
-unsafe { __builtin_memset(($d) as *mut (), $s, $n) };
-};
+    ($d:expr, $s:expr, $n:expr) => {
+        unsafe {
+            core::ptr::write_bytes(
+                (($d) as *mut ()) as *mut u8,
+                ($s) as u8,
+                ($n) as usize,
+            )
+        };
+    };
+}
+
+/// Ignore: this is an internal helper.
+///
+/// We want to force this function invocation to be syntactically correct, but
+/// we don't want to force runtime evaluation of its arguments.
+macro_rules! _FORCE_HAS_FORMAT_STRING {
+    ($__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _force_has_format_string(
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -525,16 +616,22 @@ unsafe { __builtin_memset(($d) as *mut (), $s, $n) };
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u32>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: $type = 0u32;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -548,17 +645,23 @@ __v
 /// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__5 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u64>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+macro_rules! __get_unaligned_t__4 {
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u64> = None;
+            let mut __get_unaligned_val: $type = 0u64;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -569,22 +672,23 @@ __v
 /// Use memcpy to affect an unaligned type sized store avoiding undefined
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
-macro_rules! __put_unaligned_t {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u64 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u64>() as u64) };
-if true {
-break;
-}
-}
-};
+macro_rules! __put_unaligned_t__2 {
+    ($val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: u64 = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                (($ptr) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u64>() as u64) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! put_unaligned {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t!($val, $ptr);
-};
+    ($val:expr, $ptr:expr) => {
+        __put_unaligned_t__2!($val, $ptr);
+    };
 }
 
 unsafe extern "C" {
@@ -593,7 +697,14 @@ unsafe extern "C" {
     #[link_name = "memset"]
     fn __builtin_memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
-    fn FSE_readNCount_bmi2(arg0: *mut i16, arg1: *mut u32, arg2: *mut u32, arg3: *const (), arg4: u64, arg5: i32) -> u64;
+    fn FSE_readNCount_bmi2(
+        arg0: *mut i16,
+        arg1: *mut u32,
+        arg2: *mut u32,
+        arg3: *const (),
+        arg4: u64,
+        arg5: i32,
+    ) -> u64;
 }
 
 // Optional: only supported since gcc >= 15, clang >= 19
@@ -601,65 +712,81 @@ unsafe extern "C" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn get_unaligned_le32(p: *const ()) -> u32 {
-__get_unaligned_t!(u32, p)
+    (__get_unaligned_t!(u32, p) as u32) as u32
 }
 
 fn get_unaligned_le64(p: *const ()) -> u64 {
-__get_unaligned_t__5!(u64, p)
+    (__get_unaligned_t__4!(u64, p) as u64) as u64
 }
 
 fn MEM_32bits() -> u32 {
-((core::mem::size_of::<u64>() as u64) == 4) as u32
+    ((core::mem::size_of::<u64>() as u64) == 4) as u32
 }
 
 fn MEM_write64(memPtr: *mut (), value: u64) {
-put_unaligned!(value, memPtr as *mut u64);
+    put_unaligned!(value, memPtr as *mut u64);
 }
 
 fn MEM_readLE32(memPtr: *const ()) -> u32 {
-get_unaligned_le32(memPtr)
+    get_unaligned_le32(memPtr)
 }
 
+const ZSTD_error_GENERIC: u32 = 1;
+
+const ZSTD_error_corruption_detected: u32 = 20;
+
+const ZSTD_error_tableLog_tooLarge: u32 = 44;
+
+const ZSTD_error_maxSymbolValue_tooLarge: u32 = 46;
+
+const ZSTD_error_dstSize_tooSmall: u32 = 70;
+
+const ZSTD_error_srcSize_wrong: u32 = 72;
+
+const ZSTD_error_maxCode: u32 = 120;
+
+const BIT_DStream_unfinished: u32 = 0;
+
+const BIT_DStream_endOfBuffer: u32 = 1;
+
+const BIT_DStream_completed: u32 = 2;
+
+const BIT_DStream_overflow: u32 = 3;
+
 fn MEM_readLE64(memPtr: *const ()) -> u64 {
-get_unaligned_le64(memPtr)
+    get_unaligned_le64(memPtr)
 }
 
 fn MEM_readLEST(memPtr: *const ()) -> u64 {
-if MEM_32bits() != 0 {
-return MEM_readLE32(memPtr) as u64;
-} else {
-return MEM_readLE64(memPtr);
-}
+    if MEM_32bits() != 0 {
+        return MEM_readLE32(memPtr) as u64;
+    } else {
+        return MEM_readLE64(memPtr) as u64;
+    }
 }
 
 fn ERR_isError(code: u64) -> u32 {
-(code > ERROR__8!()) as u32
+    (code > ERROR__6!()) as u32
 }
 
 // check and forward error code
-unsafe extern "C" fn _force_has_format_string(format: *const u8, __va_args: ...) {
+unsafe extern "C" fn _force_has_format_string(format: *const u8, mut __va_args: ...) {
+    format;
 }
 
-// Ignore: this is an internal helper.
-//
-// We want to force this function invocation to be syntactically correct, but
-// we don't want to force runtime evaluation of its arguments.
-// Return the specified error if the condition evaluates to true.
-//
-// In debug modes, prints additional information.
-// In order to do that (particularly, printing the conditional that failed),
-// this can't just wrap RETURN_ERROR().
 fn ZSTD_countLeadingZeros32(val: u32) -> u32 {
-(val.leading_zeros() as i32) as u32
+    0i32;
+    (val.leading_zeros() as i32) as u32
 }
 
 fn ZSTD_highbit32(val: u32) -> u32 {
-31u32.wrapping_sub(ZSTD_countLeadingZeros32(val))
+    0i32;
+    31u32.wrapping_sub(ZSTD_countLeadingZeros32(val))
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_bitstream_h_90 {
+struct __SlateRecord_bitstream_h_84 {
     bitContainer: u64,
     bitsConsumed: u32,
     ptr: *const u8,
@@ -667,294 +794,426 @@ struct __SlateRecord_bitstream_h_90 {
     limitPtr: *const u8,
 }
 
+impl __SlateRecord_bitstream_h_84 {
+    const ZERO: Self = Self {
+        bitContainer: 0u64,
+        bitsConsumed: 0u32,
+        ptr: core::ptr::null(),
+        start: core::ptr::null(),
+        limitPtr: core::ptr::null(),
+    };
+}
 
-fn BIT_initDStream(bitD: *mut __SlateRecord_bitstream_h_90, srcBuffer: *const (), srcSize: u64) -> u64 {
-if srcSize < 1 {
-ZSTD_memset!(bitD, 0i32, core::mem::size_of::<__SlateRecord_bitstream_h_90>() as u64);
-return ERROR__2!();
-}
-unsafe {
-(*bitD).start = srcBuffer as *const u8;
-}
-unsafe {
-(*bitD).limitPtr = unsafe { (*bitD).start }.wrapping_offset(core::mem::size_of::<u64>() as isize);
-}
-if srcSize >= (core::mem::size_of::<u64>() as u64) {
-// normal case
-unsafe {
-(*bitD).ptr = (srcBuffer as *const u8).wrapping_offset(srcSize as isize).wrapping_offset(-(core::mem::size_of::<u64>() as isize));
-}
-unsafe {
-(*bitD).bitContainer = MEM_readLEST((*bitD).ptr as *const ());
-}
-let lastByte: u8 = unsafe { *(srcBuffer as *const u8).wrapping_offset(srcSize.wrapping_sub(1) as isize) };
-let __v0: u32 = if lastByte != 0 {
-8u32.wrapping_sub(ZSTD_highbit32(lastByte as u32))
-} else {
-0
-};
-unsafe {
-(*bitD).bitsConsumed = __v0;
-}
-// ensures bitsConsumed is always set
-if (lastByte as i32) == 0 {
-return ERROR__5!();
-}
-// endMark not present
-} else {
-unsafe {
-(*bitD).ptr = (*bitD).start;
-}
-unsafe {
-(*bitD).bitContainer = *((*bitD).start as *const u8) as u64;
-}
-let mut __t0: i64 = match srcSize { 7 => 0, 6 => 1, 5 => 2, 4 => 3, 3 => 4, 2 => 5, _ => 6 };
-loop {
-match __t0 {
-0 => {
-let __v3: u64 = unsafe { (*bitD).bitContainer };
-unsafe {
-(*bitD).bitContainer = __v3.wrapping_add((*(srcBuffer as *const u8).wrapping_offset(6 as isize) as u64) << (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(16));
-}
-__t0 = 1;
-continue;
-}
-1 => {
-let __v6: u64 = unsafe { (*bitD).bitContainer };
-unsafe {
-(*bitD).bitContainer = __v6.wrapping_add((*(srcBuffer as *const u8).wrapping_offset(5 as isize) as u64) << (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(24));
-}
-__t0 = 2;
-continue;
-}
-2 => {
-let __v9: u64 = unsafe { (*bitD).bitContainer };
-unsafe {
-(*bitD).bitContainer = __v9.wrapping_add((*(srcBuffer as *const u8).wrapping_offset(4 as isize) as u64) << (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(32));
-}
-__t0 = 3;
-continue;
-}
-3 => {
-let __v12: u64 = unsafe { (*bitD).bitContainer };
-unsafe {
-(*bitD).bitContainer = __v12.wrapping_add((*(srcBuffer as *const u8).wrapping_offset(3 as isize) as u64) << 24i32);
-}
-__t0 = 4;
-continue;
-}
-4 => {
-let __v15: u64 = unsafe { (*bitD).bitContainer };
-unsafe {
-(*bitD).bitContainer = __v15.wrapping_add((*(srcBuffer as *const u8).wrapping_offset(2 as isize) as u64) << 16i32);
-}
-__t0 = 5;
-continue;
-}
-5 => {
-let __v18: u64 = unsafe { (*bitD).bitContainer };
-unsafe {
-(*bitD).bitContainer = __v18.wrapping_add((*(srcBuffer as *const u8).wrapping_offset(1 as isize) as u64) << 8i32);
-}
-__t0 = 6;
-continue;
-}
-6 => {
-break;
-}
-_ => {
-break;
-}
-}
-}
-let lastByte: u8 = unsafe { *(srcBuffer as *const u8).wrapping_offset(srcSize.wrapping_sub(1) as isize) };
-let __v20: u32 = if lastByte != 0 {
-8u32.wrapping_sub(ZSTD_highbit32(lastByte as u32))
-} else {
-0
-};
-unsafe {
-(*bitD).bitsConsumed = __v20;
-}
-if (lastByte as i32) == 0 {
-return ERROR!();
-}
-// endMark not present
-let __v22: u32 = unsafe { (*bitD).bitsConsumed };
-unsafe {
-(*bitD).bitsConsumed = __v22.wrapping_add(((core::mem::size_of::<u64>() as u64).wrapping_sub(srcSize) as u32).wrapping_mul(8));
-}
-}
-srcSize
+fn BIT_initDStream(
+    bitD: &mut __SlateRecord_bitstream_h_84,
+    srcBuffer: *const (),
+    srcSize: u64,
+) -> u64 {
+    if srcSize < 1 {
+        ZSTD_memset!(
+            bitD as *mut __SlateRecord_bitstream_h_84,
+            0i32,
+            core::mem::size_of::<__SlateRecord_bitstream_h_84>() as u64
+        );
+        return ERROR__2!();
+    }
+    (*bitD).start = srcBuffer as *const u8;
+    (*bitD).limitPtr = (*bitD).start
+        .wrapping_offset((core::mem::size_of::<u64>() as u64) as isize);
+    if srcSize >= (core::mem::size_of::<u64>() as u64) {
+        // normal case
+        (*bitD).ptr = (srcBuffer as *const u8)
+            .wrapping_offset(srcSize as isize)
+            .wrapping_offset(-((core::mem::size_of::<u64>() as u64) as isize));
+        (*bitD).bitContainer = MEM_readLEST((*bitD).ptr as *const ());
+        let lastByte: u8 = unsafe {
+            *(srcBuffer as *const u8).wrapping_offset(srcSize.wrapping_sub(1) as isize)
+        };
+        (*bitD).bitsConsumed = if lastByte != 0 {
+            8u32.wrapping_sub(ZSTD_highbit32(lastByte as u32))
+        } else {
+            0
+        }; // ensures bitsConsumed is always set
+        if (lastByte as i32) == 0 {
+            return ERROR__3!();
+        } // endMark not present
+    } else {
+        (*bitD).ptr = (*bitD).start;
+        (*bitD).bitContainer = unsafe { *((*bitD).start as *const u8) as u64 };
+        match srcSize {
+            7 => {
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(6 as isize) as u64
+                        })
+                            << (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(16),
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(5 as isize) as u64
+                        })
+                            << (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(24),
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(4 as isize) as u64
+                        })
+                            << (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(32),
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(3 as isize) as u64
+                        }) << 24i32,
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(2 as isize) as u64
+                        }) << 16i32,
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(1 as isize) as u64
+                        }) << 8i32,
+                    );
+            }
+            6 => {
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(5 as isize) as u64
+                        })
+                            << (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(24),
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(4 as isize) as u64
+                        })
+                            << (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(32),
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(3 as isize) as u64
+                        }) << 24i32,
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(2 as isize) as u64
+                        }) << 16i32,
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(1 as isize) as u64
+                        }) << 8i32,
+                    );
+            }
+            5 => {
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(4 as isize) as u64
+                        })
+                            << (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(32),
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(3 as isize) as u64
+                        }) << 24i32,
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(2 as isize) as u64
+                        }) << 16i32,
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(1 as isize) as u64
+                        }) << 8i32,
+                    );
+            }
+            4 => {
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(3 as isize) as u64
+                        }) << 24i32,
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(2 as isize) as u64
+                        }) << 16i32,
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(1 as isize) as u64
+                        }) << 8i32,
+                    );
+            }
+            3 => {
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(2 as isize) as u64
+                        }) << 16i32,
+                    );
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(1 as isize) as u64
+                        }) << 8i32,
+                    );
+            }
+            2 => {
+                (*bitD).bitContainer = (*bitD).bitContainer
+                    .wrapping_add(
+                        (unsafe {
+                            *(srcBuffer as *const u8).wrapping_offset(1 as isize) as u64
+                        }) << 8i32,
+                    );
+            }
+            _ => {}
+        }
+        let lastByte: u8 = unsafe {
+            *(srcBuffer as *const u8).wrapping_offset(srcSize.wrapping_sub(1) as isize)
+        };
+        (*bitD).bitsConsumed = if lastByte != 0 {
+            8u32.wrapping_sub(ZSTD_highbit32(lastByte as u32))
+        } else {
+            0
+        };
+        if (lastByte as i32) == 0 {
+            return ERROR!();
+        } // endMark not present
+        (*bitD).bitsConsumed = (*bitD).bitsConsumed
+            .wrapping_add(
+                ((core::mem::size_of::<u64>() as u64).wrapping_sub(srcSize) as u32)
+                    .wrapping_mul(8),
+            );
+    }
+    srcSize
 }
 
 #[inline(always)]
-fn BIT_reloadDStream(bitD: *mut __SlateRecord_bitstream_h_90) -> u32 {
-// note : once in overflow mode, a bitstream remains in this mode until it's reset
-if UNLIKELY!(((unsafe { (*bitD).bitsConsumed }) as u64) > (core::mem::size_of::<u64>() as u64).wrapping_mul(8)) != 0 {
-unsafe {
-(*bitD).ptr = core::ptr::addr_of!(zeroFilled) as *const u8;
-}
-// aliasing is allowed for char
-// overflow detected, erroneous scenario or end of stream: no update
-return 3;
-}
-if (unsafe { (*bitD).ptr }) >= unsafe { (*bitD).limitPtr } {
-return BIT_reloadDStream_internal(bitD);
-}
-if (unsafe { (*bitD).ptr }) == unsafe { (*bitD).start } {
-// reached end of bitStream => no update
-if ((unsafe { (*bitD).bitsConsumed }) as u64) < (core::mem::size_of::<u64>() as u64).wrapping_mul(8) {
-return 1;
-}
-return 2;
-}
-// start < ptr < limitPtr => cautious update
-let mut nbBytes: u32 = (unsafe { (*bitD).bitsConsumed }) >> 3i32;
-let mut result: u32 = 0;
-if unsafe { (*bitD).ptr }.wrapping_offset(-(nbBytes as isize)) < unsafe { (*bitD).start } {
-nbBytes = ((unsafe { unsafe { (*bitD).ptr }.offset_from((*bitD).start as *const u8) }) as i64) as u32; // ptr > start
-result = 1;
-}
-let __v1: *const u8 = unsafe { (*bitD).ptr };
-unsafe {
-(*bitD).ptr = __v1.wrapping_offset(-(nbBytes as isize));
-}
-let __v4: u32 = unsafe { (*bitD).bitsConsumed };
-unsafe {
-(*bitD).bitsConsumed = __v4.wrapping_sub(nbBytes.wrapping_mul(8));
-}
-unsafe {
-(*bitD).bitContainer = MEM_readLEST((*bitD).ptr as *const ());
-}
-// reminder : srcSize > sizeof(bitD->bitContainer), otherwise bitD->ptr == bitD->start
-result
+fn BIT_reloadDStream(bitD: &mut __SlateRecord_bitstream_h_84) -> u32 {
+    // note : once in overflow mode, a bitstream remains in this mode until it's reset
+    if UNLIKELY!(
+        ((*bitD).bitsConsumed as u64)
+            > (core::mem::size_of::<u64>() as u64).wrapping_mul(8)
+    ) != 0 {
+        (*bitD).ptr = core::ptr::addr_of!(zeroFilled)
+            as *const u8; // aliasing is allowed for char
+        // overflow detected, erroneous scenario or end of stream: no update
+        return BIT_DStream_overflow;
+    }
+    0i32;
+    if (*bitD).ptr >= (*bitD).limitPtr {
+        return BIT_reloadDStream_internal(bitD);
+    }
+    if (*bitD).ptr == (*bitD).start {
+        // reached end of bitStream => no update
+        if ((*bitD).bitsConsumed as u64)
+            < (core::mem::size_of::<u64>() as u64).wrapping_mul(8) {
+            return BIT_DStream_endOfBuffer;
+        }
+        return BIT_DStream_completed;
+    }
+    // start < ptr < limitPtr => cautious update
+    let mut nbBytes: u32 = (*bitD).bitsConsumed >> 3i32;
+    let mut result: u32 = BIT_DStream_unfinished;
+    if (*bitD).ptr.wrapping_offset(-(nbBytes as isize)) < (*bitD).start {
+        nbBytes = unsafe {
+            ((*bitD).ptr.offset_from((*bitD).start as *const u8) as i64) as u32
+        }; // ptr > start
+        result = BIT_DStream_endOfBuffer;
+    }
+    (*bitD).ptr = (*bitD).ptr.wrapping_offset(-(nbBytes as isize));
+    (*bitD).bitsConsumed = (*bitD).bitsConsumed.wrapping_sub(nbBytes.wrapping_mul(8));
+    (*bitD).bitContainer = MEM_readLEST(
+        (*bitD).ptr as *const (),
+    ); // reminder : srcSize > sizeof(bitD->bitContainer), otherwise bitD->ptr == bitD->start
+    result
 }
 
 #[inline(always)]
 fn BIT_getMiddleBits(bitContainer: u64, start: u32, nbBits: u32) -> u64 {
-let regMask: u32 = (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1) as u32;
-// if start > regMask, bitstream is corrupted, and result is undefined
-// x86 transform & ((1 << nbBits) - 1) to bzhi instruction, it is better
-// than accessing memory. When bmi2 instruction is not present, we consider
-// such cpus old (pre-Haswell, 2013) and their performance is not of that
-// importance.
-bitContainer >> (start & regMask) & (1u64 << nbBits).wrapping_sub(1)
+    let regMask: u32 = (core::mem::size_of::<u64>() as u64)
+        .wrapping_mul(8)
+        .wrapping_sub(1) as u32;
+    // if start > regMask, bitstream is corrupted, and result is undefined
+    0i32;
+    // x86 transform & ((1 << nbBits) - 1) to bzhi instruction, it is better
+    // than accessing memory. When bmi2 instruction is not present, we consider
+    // such cpus old (pre-Haswell, 2013) and their performance is not of that
+    // importance.
+    bitContainer >> (start & regMask) & ((1i32 as u64) << nbBits).wrapping_sub(1)
 }
 
 #[inline(always)]
-fn BIT_lookBits(bitD: *const __SlateRecord_bitstream_h_90, nbBits: u32) -> u64 {
-// arbitrate between double-shift and shift+mask
-//
-// if bitD->bitsConsumed + nbBits > sizeof(bitD->bitContainer)*8,
-// bitstream is likely corrupted, and result is undefined
-BIT_getMiddleBits(unsafe { (*bitD).bitContainer }, (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub((unsafe { (*bitD).bitsConsumed }) as u64).wrapping_sub(nbBits as u64) as u32, nbBits)
+fn BIT_lookBits(bitD: &__SlateRecord_bitstream_h_84, nbBits: u32) -> u64 {
+    // arbitrate between double-shift and shift+mask
+    //
+    // if bitD->bitsConsumed + nbBits > sizeof(bitD->bitContainer)*8,
+    // bitstream is likely corrupted, and result is undefined
+    BIT_getMiddleBits(
+        (*bitD).bitContainer,
+        (core::mem::size_of::<u64>() as u64)
+            .wrapping_mul(8)
+            .wrapping_sub((*bitD).bitsConsumed as u64)
+            .wrapping_sub(nbBits as u64) as u32,
+        nbBits,
+    )
 }
 
-fn BIT_lookBitsFast(bitD: *const __SlateRecord_bitstream_h_90, nbBits: u32) -> u64 {
-let regMask: u32 = (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1) as u32;
-(unsafe { (*bitD).bitContainer }) << ((unsafe { (*bitD).bitsConsumed }) & regMask) >> (regMask.wrapping_add(1).wrapping_sub(nbBits) & regMask)
+fn BIT_lookBitsFast(bitD: &__SlateRecord_bitstream_h_84, nbBits: u32) -> u64 {
+    let regMask: u32 = (core::mem::size_of::<u64>() as u64)
+        .wrapping_mul(8)
+        .wrapping_sub(1) as u32;
+    0i32;
+    (*bitD).bitContainer << ((*bitD).bitsConsumed & regMask)
+        >> (regMask.wrapping_add(1).wrapping_sub(nbBits) & regMask)
 }
 
 #[inline(always)]
-fn BIT_skipBits(__v0: *mut __SlateRecord_bitstream_h_90, nbBits: u32) {
-let __v1: u32 = unsafe { (*__v0).bitsConsumed };
-unsafe {
-(*__v0).bitsConsumed = __v1.wrapping_add(nbBits);
-}
+fn BIT_skipBits(bitD: &mut __SlateRecord_bitstream_h_84, nbBits: u32) {
+    (*bitD).bitsConsumed = (*bitD).bitsConsumed.wrapping_add(nbBits);
 }
 
 #[inline(always)]
-fn BIT_readBits(bitD: *mut __SlateRecord_bitstream_h_90, nbBits: u32) -> u64 {
-let value: u64 = BIT_lookBits(bitD as *const __SlateRecord_bitstream_h_90, nbBits);
-BIT_skipBits(bitD, nbBits);
-value
+fn BIT_readBits(bitD: &mut __SlateRecord_bitstream_h_84, nbBits: u32) -> u64 {
+    let value: u64 = BIT_lookBits(bitD, nbBits);
+    BIT_skipBits(bitD, nbBits);
+    value
 }
 
-fn BIT_readBitsFast(bitD: *mut __SlateRecord_bitstream_h_90, nbBits: u32) -> u64 {
-let value: u64 = BIT_lookBitsFast(bitD as *const __SlateRecord_bitstream_h_90, nbBits);
-BIT_skipBits(bitD, nbBits);
-value
+fn BIT_readBitsFast(bitD: &mut __SlateRecord_bitstream_h_84, nbBits: u32) -> u64 {
+    let value: u64 = BIT_lookBitsFast(bitD, nbBits);
+    0i32;
+    BIT_skipBits(bitD, nbBits);
+    value
 }
 
-fn BIT_reloadDStream_internal(bitD: *mut __SlateRecord_bitstream_h_90) -> u32 {
-let __v1: *const u8 = unsafe { (*bitD).ptr };
-unsafe {
-(*bitD).ptr = __v1.wrapping_offset(-(((*bitD).bitsConsumed >> 3i32) as isize));
-}
-unsafe {
-(*bitD).bitsConsumed = (*bitD).bitsConsumed & 7;
-}
-unsafe {
-(*bitD).bitContainer = MEM_readLEST((*bitD).ptr as *const ());
-}
-0
+fn BIT_reloadDStream_internal(bitD: &mut __SlateRecord_bitstream_h_84) -> u32 {
+    0i32;
+    (*bitD).ptr = (*bitD).ptr
+        .wrapping_offset(-(((*bitD).bitsConsumed >> 3i32) as isize));
+    0i32;
+    (*bitD).bitsConsumed &= 7;
+    (*bitD).bitContainer = MEM_readLEST((*bitD).ptr as *const ());
+    BIT_DStream_unfinished
 }
 
 static zeroFilled: u64 = 0;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_fse_h_355 {
+struct __SlateRecord_fse_h_352 {
     state: u64,
     table: *const (),
 }
 
+impl __SlateRecord_fse_h_352 {
+    const ZERO: Self = Self {
+        state: 0u64,
+        table: core::ptr::null(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_fse_h_509 {
+struct __SlateRecord_fse_h_506 {
     tableLog: u16,
     fastMode: u16,
 }
 
+impl __SlateRecord_fse_h_506 {
+    const ZERO: Self = Self {
+        tableLog: 0u16,
+        fastMode: 0u16,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_fse_h_516 {
+struct __SlateRecord_fse_h_511 {
     newState: u16,
     symbol: u8,
     nbBits: u8,
 }
 
-
-fn FSE_initDState(DStatePtr: &mut __SlateRecord_fse_h_355, bitD: *mut __SlateRecord_bitstream_h_90, dt: *const u32) {
-let ptr: *const () = dt as *const ();
-unsafe {
-(*(DStatePtr as *mut __SlateRecord_fse_h_355)).state = BIT_readBits(bitD, (*(ptr as *const __SlateRecord_fse_h_509)).tableLog as u32);
-}
-BIT_reloadDStream(bitD);
-unsafe {
-(*(DStatePtr as *mut __SlateRecord_fse_h_355)).table = dt.wrapping_offset(1 as isize) as *const ();
-}
-}
-
-fn FSE_decodeSymbol(DStatePtr: *mut __SlateRecord_fse_h_355, bitD: *mut __SlateRecord_bitstream_h_90) -> u8 {
-let DInfo: __SlateRecord_fse_h_516 = unsafe { *((*DStatePtr).table as *const __SlateRecord_fse_h_516).wrapping_offset((*DStatePtr).state as isize) };
-let nbBits: u32 = DInfo.nbBits as u32;
-let symbol: u8 = DInfo.symbol;
-let lowBits: u64 = BIT_readBits(bitD, nbBits);
-unsafe {
-(*DStatePtr).state = ((DInfo.newState as i32) as u64).wrapping_add(lowBits);
-}
-symbol
+fn FSE_initDState(
+    DStatePtr: &mut __SlateRecord_fse_h_352,
+    bitD: &mut __SlateRecord_bitstream_h_84,
+    dt: *const u32,
+) {
+    let ptr: *const () = dt as *const ();
+    let DTableH: *const __SlateRecord_fse_h_506 = ptr as *const __SlateRecord_fse_h_506;
+    (*DStatePtr).state = {
+        let __t0 = unsafe { (*DTableH).tableLog as u32 };
+        BIT_readBits(bitD, __t0)
+    };
+    BIT_reloadDStream(bitD);
+    (*DStatePtr).table = dt.wrapping_offset(1 as isize) as *const ();
 }
 
-fn FSE_decodeSymbolFast(DStatePtr: *mut __SlateRecord_fse_h_355, bitD: *mut __SlateRecord_bitstream_h_90) -> u8 {
-let DInfo: __SlateRecord_fse_h_516 = unsafe { *((*DStatePtr).table as *const __SlateRecord_fse_h_516).wrapping_offset((*DStatePtr).state as isize) };
-let nbBits: u32 = DInfo.nbBits as u32;
-let symbol: u8 = DInfo.symbol;
-let lowBits: u64 = BIT_readBitsFast(bitD, nbBits);
-unsafe {
-(*DStatePtr).state = ((DInfo.newState as i32) as u64).wrapping_add(lowBits);
+fn FSE_decodeSymbol(
+    DStatePtr: &mut __SlateRecord_fse_h_352,
+    bitD: &mut __SlateRecord_bitstream_h_84,
+) -> u8 {
+    let DInfo: __SlateRecord_fse_h_511 = unsafe {
+        *((*DStatePtr).table as *const __SlateRecord_fse_h_511)
+            .wrapping_offset((*DStatePtr).state as isize)
+    };
+    let nbBits: u32 = DInfo.nbBits as u32;
+    let symbol: u8 = DInfo.symbol;
+    let lowBits: u64 = BIT_readBits(bitD, nbBits);
+    (*DStatePtr).state = (DInfo.newState as u64).wrapping_add(lowBits);
+    symbol
 }
-symbol
+
+fn FSE_decodeSymbolFast(
+    DStatePtr: &mut __SlateRecord_fse_h_352,
+    bitD: &mut __SlateRecord_bitstream_h_84,
+) -> u8 {
+    let DInfo: __SlateRecord_fse_h_511 = unsafe {
+        *((*DStatePtr).table as *const __SlateRecord_fse_h_511)
+            .wrapping_offset((*DStatePtr).state as isize)
+    };
+    let nbBits: u32 = DInfo.nbBits as u32;
+    let symbol: u8 = DInfo.symbol;
+    let lowBits: u64 = BIT_readBitsFast(bitD, nbBits);
+    (*DStatePtr).state = (DInfo.newState as u64).wrapping_add(lowBits);
+    symbol
 }
 
 // Includes
 // assert
 // template functions type & suffix
-// Constants
 // ZSTD_memcpy
 // ZSTD_highbit32
 // Error Management
@@ -965,331 +1224,509 @@ symbol
 // Objective is to write these functions only once, for improved maintenance
 // safety checks
 // Function names
-fn FSE_buildDTable_internal(dt: *mut u32, normalizedCounter: *const i16, maxSymbolValue: u32, tableLog: u32, workSpace: *mut (), wkspSize: u64) -> u64 {
-let tdPtr: *mut () = dt.wrapping_offset(1 as isize) as *mut (); // because *dt is unsigned, 32-bits aligned on 32-bits
-let tableDecode: *mut __SlateRecord_fse_h_516 = tdPtr as *mut __SlateRecord_fse_h_516;
-let symbolNext: *mut u16 = workSpace as *mut u16;
-let spread: *mut u8 = symbolNext.wrapping_offset(maxSymbolValue as isize).wrapping_offset(1 as isize) as *mut u8;
-let maxSV1: u32 = maxSymbolValue.wrapping_add(1);
-let tableSize: u32 = (1i32 << tableLog) as u32;
-let mut highThreshold: u32 = tableSize.wrapping_sub(1);
-// Sanity Checks
-if FSE_BUILD_DTABLE_WKSP_SIZE!(tableLog, maxSymbolValue) > wkspSize {
-return ERROR__15!();
-}
-if maxSymbolValue > 255 {
-return ERROR__15!();
-}
-if tableLog > 12u32 {
-return ERROR__6!();
-}
-// Init, lay down lowprob symbols
-let mut DTableH: __SlateRecord_fse_h_509 = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(DTableH) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-}
-DTableH.tableLog = tableLog as u16;
-DTableH.fastMode = 1;
-let largeLimit: i16 = (1i32 << tableLog.wrapping_sub(1)) as i16;
-for s in 0..maxSV1 {
-if ((unsafe { *normalizedCounter.wrapping_offset(s as isize) }) as i32) == 1i32.wrapping_neg() {
-let __v0: u32 = highThreshold;
-highThreshold = __v0.wrapping_sub(1);
-unsafe {
-(*tableDecode.wrapping_offset(__v0 as isize)).symbol = s as u8;
-}
-unsafe {
-*symbolNext.wrapping_offset(s as isize) = 1;
-}
-} else {
-if ((unsafe { *normalizedCounter.wrapping_offset(s as isize) }) as i32) >= (largeLimit as i32) {
-DTableH.fastMode = 0;
-}
-unsafe {
-*symbolNext.wrapping_offset(s as isize) = *normalizedCounter.wrapping_offset(s as isize) as u16;
-}
-}
-}
-ZSTD_memcpy!(dt, core::ptr::addr_of_mut!(DTableH), core::mem::size_of::<__SlateRecord_fse_h_509>() as u64);
-// Spread symbols
-if highThreshold == tableSize.wrapping_sub(1) {
-let tableMask: u64 = tableSize.wrapping_sub(1) as u64;
-let step: u64 = FSE_TABLESTEP!(tableSize) as u64;
-// First lay down the symbols in order.
-// We use a uint64_t to lay down 8 bytes at a time. This reduces branch
-// misses since small blocks generally have small table logs, so nearly
-// all symbols have counts <= 8. We ensure we have 8 bytes at the end of
-// our buffer to handle the over-write.
-{
-let add: u64 = 72340172838076673;
-let mut pos: u64 = 0;
-let mut sv: u64 = 0;
-let mut s: u32 = 0;
-while s < maxSV1 {
-let mut i: i32 = 8;
-let n: i32 = (unsafe { *normalizedCounter.wrapping_offset(s as isize) }) as i32;
-MEM_write64(spread.wrapping_offset(pos as isize) as *mut (), sv);
-while i < n {
-MEM_write64(spread.wrapping_offset(pos as isize).wrapping_offset(i as isize) as *mut (), sv);
-i = i.wrapping_add(8);
-}
-pos = pos.wrapping_add(n as u64);
-s = s.wrapping_add(1);
-sv = sv.wrapping_add(add);
-}
-}
-// Now we spread those positions across the table.
-// The benefit of doing it in two stages is that we avoid the
-// variable size inner loop, which caused lots of branch misses.
-// Now we can run through all the positions without any branch misses.
-// We unroll the loop twice, since that is what empirically worked best.
-let mut position: u64 = 0;
-// FSE_MIN_TABLELOG is 5
-let mut s: u64 = 0;
-let unroll: u64 = 2;
-while s < (tableSize as u64) {
-for u in 0..unroll {
-let uPosition: u64 = position.wrapping_add(u.wrapping_mul(step)) & tableMask;
-unsafe {
-(*tableDecode.wrapping_offset(uPosition as isize)).symbol = *spread.wrapping_offset(s.wrapping_add(u) as isize);
-}
-}
-position = position.wrapping_add(unroll.wrapping_mul(step)) & tableMask;
-s = s.wrapping_add(unroll);
-}
-} else {
-let tableMask: u32 = tableSize.wrapping_sub(1);
-let step: u32 = FSE_TABLESTEP!(tableSize);
-let mut position: u32 = 0;
-for s in 0..maxSV1 {
-let mut i: i32 = 0;
-while i < ((unsafe { *normalizedCounter.wrapping_offset(s as isize) }) as i32) {
-unsafe {
-(*tableDecode.wrapping_offset(position as isize)).symbol = s as u8;
-}
-position = position.wrapping_add(step) & tableMask;
-while position > highThreshold {
-position = position.wrapping_add(step) & tableMask;
-}
-// lowprob area
-i = i.wrapping_add(1);
-}
-}
-if position != 0 {
-return ERROR__5!();
-}
-// position must reach all cells once, otherwise normalizedCounter is incorrect
-}
-// Build Decoding table
-for u in 0..tableSize {
-let symbol: u8 = unsafe { (*tableDecode.wrapping_offset(u as isize)).symbol };
-let mut nextState: u32 = 0;
-let __v28: *mut u16 = symbolNext.wrapping_offset((symbol as i32) as isize);
-let __v29: u16 = unsafe { *__v28 };
-unsafe {
-*__v28 = (__v29 as i32).wrapping_add(1) as u16;
-}
-nextState = __v29 as u32;
-unsafe {
-(*tableDecode.wrapping_offset(u as isize)).nbBits = tableLog.wrapping_sub(ZSTD_highbit32(nextState)) as u8;
-}
-unsafe {
-(*tableDecode.wrapping_offset(u as isize)).newState = (nextState << ((*tableDecode.wrapping_offset(u as isize)).nbBits as i32)).wrapping_sub(tableSize) as u16;
-}
-}
-0
+fn FSE_buildDTable_internal(
+    dt: *mut u32,
+    normalizedCounter: *const i16,
+    maxSymbolValue: u32,
+    tableLog: u32,
+    workSpace: *mut (),
+    wkspSize: u64,
+) -> u64 {
+    let tdPtr: *mut () = dt.wrapping_offset(1 as isize)
+        as *mut (); // because *dt is unsigned, 32-bits aligned on 32-bits
+    let tableDecode: *mut __SlateRecord_fse_h_511 = tdPtr
+        as *mut __SlateRecord_fse_h_511;
+    let symbolNext: *mut u16 = workSpace as *mut u16;
+    let spread: *mut u8 = symbolNext
+        .wrapping_offset(maxSymbolValue as isize)
+        .wrapping_offset(1 as isize) as *mut u8;
+    let maxSV1: u32 = maxSymbolValue.wrapping_add(1);
+    let tableSize: u32 = (1i32 << tableLog) as u32;
+    let mut highThreshold: u32 = tableSize.wrapping_sub(1);
+    // Sanity Checks
+    if FSE_BUILD_DTABLE_WKSP_SIZE!(tableLog, maxSymbolValue) > wkspSize {
+        return ERROR__9!();
+    }
+    if maxSymbolValue > (FSE_MAX_SYMBOL_VALUE as u32) {
+        return ERROR__9!();
+    }
+    if tableLog > (FSE_MAX_TABLELOG!() as u32) {
+        return ERROR__5!();
+    }
+    // Init, lay down lowprob symbols
+    let mut DTableH: __SlateRecord_fse_h_506 = __SlateRecord_fse_h_506::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(DTableH) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize) };
+    }
+    DTableH.tableLog = tableLog as u16;
+    DTableH.fastMode = 1;
+    let largeLimit: i16 = (1i32 << tableLog.wrapping_sub(1)) as i16;
+    for s in 0..maxSV1 {
+        if (unsafe { *normalizedCounter.wrapping_offset(s as isize) as i32 }) == -1 {
+            let __v0: u32 = highThreshold;
+            highThreshold = __v0.wrapping_sub(1);
+            unsafe {
+                (*tableDecode.wrapping_offset(__v0 as isize)).symbol = s as u8;
+                *symbolNext.wrapping_offset(s as isize) = 1;
+            }
+        } else {
+            if (unsafe { *normalizedCounter.wrapping_offset(s as isize) as i32 })
+                >= (largeLimit as i32) {
+                DTableH.fastMode = 0;
+            }
+            unsafe {
+                *symbolNext.wrapping_offset(s as isize) = *normalizedCounter
+                    .wrapping_offset(s as isize) as u16;
+            }
+        }
+    }
+    ZSTD_memcpy!(
+        dt,
+        core::ptr::addr_of_mut!(DTableH),
+        core::mem::size_of::<__SlateRecord_fse_h_506>() as u64
+    );
+    // Spread symbols
+    if highThreshold == tableSize.wrapping_sub(1) {
+        let tableMask: u64 = tableSize.wrapping_sub(1) as u64;
+        let step: u64 = FSE_TABLESTEP!(tableSize) as u64;
+        // First lay down the symbols in order.
+        // We use a uint64_t to lay down 8 bytes at a time. This reduces branch
+        // misses since small blocks generally have small table logs, so nearly
+        // all symbols have counts <= 8. We ensure we have 8 bytes at the end of
+        // our buffer to handle the over-write.
+        let add: u64 = 0x0101010101010101;
+        let mut pos: u64 = 0;
+        let mut sv: u64 = 0;
+        let mut s: u32 = 0;
+        s = 0;
+        while s < maxSV1 {
+            let mut i: i32 = 0;
+            let n: i32 = unsafe {
+                *normalizedCounter.wrapping_offset(s as isize) as i32
+            };
+            MEM_write64(spread.wrapping_offset(pos as isize) as *mut (), sv);
+            i = 8;
+            while i < n {
+                MEM_write64(
+                    spread.wrapping_offset(pos as isize).wrapping_offset(i as isize)
+                        as *mut (),
+                    sv,
+                );
+                i = i.wrapping_add(8);
+            }
+            pos = pos.wrapping_add(n as u64);
+            s = s.wrapping_add(1);
+            sv = sv.wrapping_add(add);
+        }
+        // Now we spread those positions across the table.
+        // The benefit of doing it in two stages is that we avoid the
+        // variable size inner loop, which caused lots of branch misses.
+        // Now we can run through all the positions without any branch misses.
+        // We unroll the loop twice, since that is what empirically worked best.
+        let mut position: u64 = 0;
+        let mut s: u64 = 0;
+        let unroll: u64 = 2;
+        0i32; // FSE_MIN_TABLELOG is 5
+        s = 0;
+        while s < (tableSize as u64) {
+            for u in 0..unroll {
+                let uPosition: u64 = position.wrapping_add(u.wrapping_mul(step))
+                    & tableMask;
+                unsafe {
+                    (*tableDecode.wrapping_offset(uPosition as isize)).symbol = *spread
+                        .wrapping_offset(s.wrapping_add(u) as isize);
+                }
+            }
+            position = position.wrapping_add(unroll.wrapping_mul(step)) & tableMask;
+            s = s.wrapping_add(unroll);
+        }
+        0i32;
+    } else {
+        let tableMask: u32 = tableSize.wrapping_sub(1);
+        let step: u32 = FSE_TABLESTEP!(tableSize);
+        let mut position: u32 = 0;
+        for s in 0..maxSV1 {
+            let mut i: i32 = 0;
+            i = 0;
+            while i < unsafe { *normalizedCounter.wrapping_offset(s as isize) as i32 } {
+                unsafe {
+                    (*tableDecode.wrapping_offset(position as isize)).symbol = s as u8;
+                }
+                position = position.wrapping_add(step) & tableMask;
+                while position > highThreshold {
+                    position = position.wrapping_add(step) & tableMask;
+                } // lowprob area
+                i = i.wrapping_add(1);
+            }
+        }
+        if position != 0 {
+            return ERROR__3!();
+        } // position must reach all cells once, otherwise normalizedCounter is incorrect
+    }
+    // Build Decoding table
+    for u in 0..tableSize {
+        let symbol: u8 = unsafe {
+            (*tableDecode.wrapping_offset(u as isize)).symbol as u8
+        };
+        let __v9: *mut u16 = symbolNext.wrapping_offset(symbol as isize);
+        let __v10: u16 = unsafe { *__v9 };
+        unsafe {
+            *__v9 = (__v10 as i32).wrapping_add(1) as u16;
+        }
+        let nextState: u32 = __v10 as u32;
+        unsafe {
+            (*tableDecode.wrapping_offset(u as isize)).nbBits = tableLog
+                .wrapping_sub(ZSTD_highbit32(nextState)) as u8;
+            (*tableDecode.wrapping_offset(u as isize)).newState = (nextState
+                    << ((*tableDecode.wrapping_offset(u as isize)).nbBits as i32))
+                .wrapping_sub(tableSize) as u16;
+        }
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn FSE_buildDTable_wksp(dt: *mut u32, normalizedCounter: *const i16, maxSymbolValue: u32, tableLog: u32, workSpace: *mut (), wkspSize: u64) -> u64 {
-FSE_buildDTable_internal(dt, normalizedCounter, maxSymbolValue, tableLog, workSpace, wkspSize)
+extern "C" fn FSE_buildDTable_wksp(
+    dt: *mut u32,
+    normalizedCounter: *const i16,
+    maxSymbolValue: u32,
+    tableLog: u32,
+    workSpace: *mut (),
+    wkspSize: u64,
+) -> u64 {
+    FSE_buildDTable_internal(
+        dt,
+        normalizedCounter,
+        maxSymbolValue,
+        tableLog,
+        workSpace,
+        wkspSize,
+    )
 }
 
 // Decompression (Byte symbols)
 #[inline(always)]
-fn FSE_decompress_usingDTable_generic(dst: *mut (), maxDstSize: u64, cSrc: *const (), cSrcSize: u64, dt: *const u32, fast: u32) -> u64 {
-let ostart: *mut u8 = dst as *mut u8;
-let mut op: *mut u8 = ostart;
-let omax: *mut u8 = op.wrapping_offset(maxDstSize as isize);
-let olimit: *mut u8 = omax.wrapping_offset(-(3 as isize));
-let mut bitD: __SlateRecord_bitstream_h_90 = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(bitD) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize);
-}
-let mut state1: __SlateRecord_fse_h_355 = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(state1) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-let mut state2: __SlateRecord_fse_h_355 = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(state2) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-// Init
-CHECK_F!(BIT_initDStream(core::ptr::addr_of_mut!(bitD), cSrc, cSrcSize));
-FSE_initDState(unsafe { &mut (*core::ptr::addr_of_mut!(state1)) }, core::ptr::addr_of_mut!(bitD), dt);
-FSE_initDState(unsafe { &mut (*core::ptr::addr_of_mut!(state2)) }, core::ptr::addr_of_mut!(bitD), dt);
-loop {
-if (BIT_reloadDStream(core::ptr::addr_of_mut!(bitD)) as u32) == 3 {
-while false {
-}
-loop {
-if false {
-unsafe { _force_has_format_string(c"".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-while false {
-}
-while false {
-}
-return ERROR!();
-}
-if true {
-break;
-}
-}
-// 4 symbols per loop
-while (((BIT_reloadDStream(core::ptr::addr_of_mut!(bitD)) as u32) == 0) as i32) & ((op < olimit) as i32) != 0 {
-unsafe {
-*op.wrapping_offset(0 as isize) = FSE_GETSYMBOL!(core::ptr::addr_of_mut!(state1), fast, bitD) as u8;
-}
-if 31u64 > ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8) {
-BIT_reloadDStream(core::ptr::addr_of_mut!(bitD));
-}
-// This test must be static
-unsafe {
-*op.wrapping_offset(1 as isize) = FSE_GETSYMBOL!(core::ptr::addr_of_mut!(state2), fast, bitD) as u8;
-}
-if 55u64 > ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8) {
-if (BIT_reloadDStream(core::ptr::addr_of_mut!(bitD)) as u32) > 0 {
-let __v9: *mut u8 = op;
-op = __v9.wrapping_offset(2 as isize);
-break;
-}
-}
-// This test must be static
-unsafe {
-*op.wrapping_offset(2 as isize) = FSE_GETSYMBOL!(core::ptr::addr_of_mut!(state1), fast, bitD) as u8;
-}
-if 31u64 > ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8) {
-BIT_reloadDStream(core::ptr::addr_of_mut!(bitD));
-}
-// This test must be static
-unsafe {
-*op.wrapping_offset(3 as isize) = FSE_GETSYMBOL!(core::ptr::addr_of_mut!(state2), fast, bitD) as u8;
-}
-let __v14: *mut u8 = op;
-op = __v14.wrapping_offset(4 as isize);
-}
-// tail
-//
-// note : BIT_reloadDStream(&bitD) >= FSE_DStream_partiallyFilled; Ends at exactly BIT_DStream_completed
-while true {
-if op > omax.wrapping_offset(-(2 as isize)) {
-return ERROR__3!();
-}
-let __v16: *mut u8 = op;
-op = __v16.wrapping_offset(1 as isize);
-unsafe {
-*__v16 = FSE_GETSYMBOL!(core::ptr::addr_of_mut!(state1), fast, bitD) as u8;
-}
-if (BIT_reloadDStream(core::ptr::addr_of_mut!(bitD)) as u32) == 3 {
-let __v19: *mut u8 = op;
-op = __v19.wrapping_offset(1 as isize);
-unsafe {
-*__v19 = FSE_GETSYMBOL!(core::ptr::addr_of_mut!(state2), fast, bitD) as u8;
-}
-break;
-}
-if op > omax.wrapping_offset(-(2 as isize)) {
-return ERROR__3!();
-}
-let __v23: *mut u8 = op;
-op = __v23.wrapping_offset(1 as isize);
-unsafe {
-*__v23 = FSE_GETSYMBOL!(core::ptr::addr_of_mut!(state2), fast, bitD) as u8;
-}
-if (BIT_reloadDStream(core::ptr::addr_of_mut!(bitD)) as u32) == 3 {
-let __v26: *mut u8 = op;
-op = __v26.wrapping_offset(1 as isize);
-unsafe {
-*__v26 = FSE_GETSYMBOL!(core::ptr::addr_of_mut!(state1), fast, bitD) as u8;
-}
-break;
-}
-}
-((unsafe { op.offset_from(ostart as *mut u8) }) as i64) as u64
+fn FSE_decompress_usingDTable_generic(
+    dst: *mut (),
+    maxDstSize: u64,
+    cSrc: *const (),
+    cSrcSize: u64,
+    dt: *const u32,
+    fast: u32,
+) -> u64 {
+    let ostart: *mut u8 = dst as *mut u8;
+    let mut op: *mut u8 = ostart;
+    let omax: *mut u8 = op.wrapping_offset(maxDstSize as isize);
+    let olimit: *mut u8 = omax.wrapping_offset(-(3 as isize));
+    let mut bitD: __SlateRecord_bitstream_h_84 = __SlateRecord_bitstream_h_84::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(bitD) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize) };
+    }
+    let mut state1: __SlateRecord_fse_h_352 = __SlateRecord_fse_h_352::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(state1) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    let mut state2: __SlateRecord_fse_h_352 = __SlateRecord_fse_h_352::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(state2) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    // Init
+    CHECK_F!(BIT_initDStream(&mut bitD, cSrc, cSrcSize));
+    FSE_initDState(&mut state1, &mut bitD, dt);
+    FSE_initDState(&mut state2, &mut bitD, dt);
+    RETURN_ERROR_IF!(
+        BIT_reloadDStream(&mut bitD) == BIT_DStream_overflow,
+        c"".as_ptr() as *mut u8
+    );
+    // 4 symbols per loop
+    while ((BIT_reloadDStream(&mut bitD) == BIT_DStream_unfinished) as i32)
+        & ((op < olimit) as i32) != 0 {
+        unsafe {
+            *op.wrapping_offset(0 as isize) = (if fast != 0 {
+                FSE_decodeSymbolFast(&mut state1, &mut bitD) as i32
+            } else {
+                FSE_decodeSymbol(&mut state1, &mut bitD) as i32
+            }) as u8;
+        }
+        if (FSE_MAX_TABLELOG!().wrapping_mul(2).wrapping_add(7) as u64)
+            > ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8) {
+            BIT_reloadDStream(&mut bitD);
+        } // This test must be static
+        unsafe {
+            *op.wrapping_offset(1 as isize) = (if fast != 0 {
+                FSE_decodeSymbolFast(&mut state2, &mut bitD) as i32
+            } else {
+                FSE_decodeSymbol(&mut state2, &mut bitD) as i32
+            }) as u8;
+        }
+        if (FSE_MAX_TABLELOG!().wrapping_mul(4).wrapping_add(7) as u64)
+            > ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8) {
+            if BIT_reloadDStream(&mut bitD) > BIT_DStream_unfinished {
+                op = op.wrapping_offset(2 as isize);
+                break;
+            }
+        } // This test must be static
+        unsafe {
+            *op.wrapping_offset(2 as isize) = (if fast != 0 {
+                FSE_decodeSymbolFast(&mut state1, &mut bitD) as i32
+            } else {
+                FSE_decodeSymbol(&mut state1, &mut bitD) as i32
+            }) as u8;
+        }
+        if (FSE_MAX_TABLELOG!().wrapping_mul(2).wrapping_add(7) as u64)
+            > ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8) {
+            BIT_reloadDStream(&mut bitD);
+        } // This test must be static
+        unsafe {
+            *op.wrapping_offset(3 as isize) = (if fast != 0 {
+                FSE_decodeSymbolFast(&mut state2, &mut bitD) as i32
+            } else {
+                FSE_decodeSymbol(&mut state2, &mut bitD) as i32
+            }) as u8;
+        }
+        op = op.wrapping_offset(4 as isize);
+    }
+    // tail
+    //
+    // note : BIT_reloadDStream(&bitD) >= FSE_DStream_partiallyFilled; Ends at exactly BIT_DStream_completed
+    loop {
+        if op > omax.wrapping_offset(-(2 as isize)) {
+            return ERROR__4!();
+        }
+        let __v1: i32 = if fast != 0 {
+            FSE_decodeSymbolFast(&mut state1, &mut bitD) as i32
+        } else {
+            FSE_decodeSymbol(&mut state1, &mut bitD) as i32
+        };
+        let __v2: *mut u8 = op;
+        op = __v2.wrapping_offset(1 as isize);
+        unsafe {
+            *__v2 = __v1 as u8;
+        }
+        if BIT_reloadDStream(&mut bitD) == BIT_DStream_overflow {
+            let __v3: i32 = if fast != 0 {
+                FSE_decodeSymbolFast(&mut state2, &mut bitD) as i32
+            } else {
+                FSE_decodeSymbol(&mut state2, &mut bitD) as i32
+            };
+            let __v4: *mut u8 = op;
+            op = __v4.wrapping_offset(1 as isize);
+            unsafe {
+                *__v4 = __v3 as u8;
+            }
+            break;
+        }
+        if op > omax.wrapping_offset(-(2 as isize)) {
+            return ERROR__4!();
+        }
+        let __v6: i32 = if fast != 0 {
+            FSE_decodeSymbolFast(&mut state2, &mut bitD) as i32
+        } else {
+            FSE_decodeSymbol(&mut state2, &mut bitD) as i32
+        };
+        let __v7: *mut u8 = op;
+        op = __v7.wrapping_offset(1 as isize);
+        unsafe {
+            *__v7 = __v6 as u8;
+        }
+        if BIT_reloadDStream(&mut bitD) == BIT_DStream_overflow {
+            let __v8: i32 = if fast != 0 {
+                FSE_decodeSymbolFast(&mut state1, &mut bitD) as i32
+            } else {
+                FSE_decodeSymbol(&mut state1, &mut bitD) as i32
+            };
+            let __v9: *mut u8 = op;
+            op = __v9.wrapping_offset(1 as isize);
+            unsafe {
+                *__v9 = __v8 as u8;
+            }
+            break;
+        }
+    }
+    0i32;
+    unsafe { (op.offset_from(ostart as *mut u8) as i64) as u64 }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_fse_decompress_c_241 {
+struct __SlateRecord_fse_decompress_c_239 {
     ncount: [i16; 256],
 }
 
-
 #[inline(always)]
-fn FSE_decompress_wksp_body(dst: *mut (), dstCapacity: u64, cSrc: *const (), mut cSrcSize: u64, maxLog: u32, mut workSpace: *mut (), mut wkspSize: u64, bmi2: i32) -> u64 {
-let istart: *const u8 = cSrc as *const u8;
-let mut ip: *const u8 = istart;
-let mut tableLog: u32 = 0;
-let mut maxSymbolValue: u32 = 255;
-let wksp: *mut __SlateRecord_fse_decompress_c_241 = workSpace as *mut __SlateRecord_fse_decompress_c_241;
-let dtablePos: u64 = (core::mem::size_of::<__SlateRecord_fse_decompress_c_241>() as u64) / (core::mem::size_of::<u32>() as u64);
-let dtable: *mut u32 = (workSpace as *mut u32).wrapping_offset(dtablePos as isize);
-FSE_STATIC_ASSERT!();
-if wkspSize < (core::mem::size_of::<__SlateRecord_fse_decompress_c_241>() as u64) {
-return ERROR__5!();
-}
-// correct offset to dtable depends on this property
-FSE_STATIC_ASSERT!();
-// normal FSE decoding mode
-let NCountLength: u64 = unsafe { FSE_readNCount_bmi2((*wksp).ncount.as_mut_ptr() as *mut i16, core::ptr::addr_of_mut!(maxSymbolValue), core::ptr::addr_of_mut!(tableLog), istart as *const (), cSrcSize, bmi2) };
-if ERR_isError(NCountLength) != 0 {
-return NCountLength;
-}
-if tableLog > maxLog {
-return ERROR__6!();
-}
-let __v0: *const u8 = ip;
-ip = __v0.wrapping_offset(NCountLength as isize);
-cSrcSize = cSrcSize.wrapping_sub(NCountLength);
-if FSE_DECOMPRESS_WKSP_SIZE!(tableLog, maxSymbolValue) > wkspSize {
-return ERROR__6!();
-}
-workSpace = (workSpace as *mut u8).wrapping_offset(core::mem::size_of::<__SlateRecord_fse_decompress_c_241>() as isize).wrapping_offset(FSE_DTABLE_SIZE!(tableLog) as isize) as *mut ();
-let __v4: u64 = wkspSize;
-wkspSize = __v4.wrapping_sub((core::mem::size_of::<__SlateRecord_fse_decompress_c_241>() as u64).wrapping_add(FSE_DTABLE_SIZE!(tableLog)));
-CHECK_F!(FSE_buildDTable_internal(dtable, (unsafe { (*wksp).ncount.as_mut_ptr() as *mut i16 }) as *const i16, maxSymbolValue, tableLog, workSpace, wkspSize));
-let ptr: *const () = dtable as *const ();
-let fastMode: u32 = (unsafe { (*(ptr as *const __SlateRecord_fse_h_509)).fastMode }) as u32;
-// select fast mode (static)
-if fastMode != 0 {
-return FSE_decompress_usingDTable_generic(dst, dstCapacity, ip as *const (), cSrcSize, dtable as *const u32, 1u32);
-}
-FSE_decompress_usingDTable_generic(dst, dstCapacity, ip as *const (), cSrcSize, dtable as *const u32, 0u32)
+fn FSE_decompress_wksp_body(
+    dst: *mut (),
+    dstCapacity: u64,
+    cSrc: *const (),
+    mut cSrcSize: u64,
+    maxLog: u32,
+    mut workSpace: *mut (),
+    mut wkspSize: u64,
+    bmi2: i32,
+) -> u64 {
+    let istart: *const u8 = cSrc as *const u8;
+    let mut ip: *const u8 = istart;
+    let mut tableLog: u32 = 0;
+    let mut maxSymbolValue: u32 = FSE_MAX_SYMBOL_VALUE as u32;
+    let wksp: *mut __SlateRecord_fse_decompress_c_239 = workSpace
+        as *mut __SlateRecord_fse_decompress_c_239;
+    let dtablePos: u64 = (core::mem::size_of::<__SlateRecord_fse_decompress_c_239>()
+        as u64) / (core::mem::size_of::<u32>() as u64);
+    let dtable: *mut u32 = (workSpace as *mut u32).wrapping_offset(dtablePos as isize);
+    FSE_STATIC_ASSERT!();
+    if wkspSize < (core::mem::size_of::<__SlateRecord_fse_decompress_c_239>() as u64) {
+        return ERROR__3!();
+    }
+    // correct offset to dtable depends on this property
+    FSE_STATIC_ASSERT!();
+    // normal FSE decoding mode
+    let NCountLength: u64 = unsafe {
+        FSE_readNCount_bmi2(
+            (*wksp).ncount.as_mut_ptr(),
+            core::ptr::addr_of_mut!(maxSymbolValue),
+            core::ptr::addr_of_mut!(tableLog),
+            istart as *const (),
+            cSrcSize,
+            bmi2,
+        )
+    };
+    if ERR_isError(NCountLength) != 0 {
+        return NCountLength;
+    }
+    if tableLog > maxLog {
+        return ERROR__5!();
+    }
+    0i32;
+    ip = ip.wrapping_offset(NCountLength as isize);
+    cSrcSize = cSrcSize.wrapping_sub(NCountLength);
+    if FSE_DECOMPRESS_WKSP_SIZE!(tableLog, maxSymbolValue) > wkspSize {
+        return ERROR__5!();
+    }
+    0i32;
+    workSpace = (workSpace as *mut u8)
+        .wrapping_offset(
+            (core::mem::size_of::<__SlateRecord_fse_decompress_c_239>() as u64) as isize,
+        )
+        .wrapping_offset(FSE_DTABLE_SIZE!(tableLog) as isize) as *mut ();
+    wkspSize = wkspSize
+        .wrapping_sub(
+            (core::mem::size_of::<__SlateRecord_fse_decompress_c_239>() as u64)
+                .wrapping_add(FSE_DTABLE_SIZE!(tableLog)),
+        );
+    CHECK_F!(
+        FSE_buildDTable_internal(
+            dtable,
+            unsafe { (*wksp).ncount.as_mut_ptr() as *const i16 },
+            maxSymbolValue,
+            tableLog,
+            workSpace,
+            wkspSize,
+        )
+    );
+    let ptr: *const () = dtable as *const ();
+    let DTableH: *const __SlateRecord_fse_h_506 = ptr as *const __SlateRecord_fse_h_506;
+    let fastMode: u32 = unsafe { (*DTableH).fastMode as u32 };
+    // select fast mode (static)
+    if fastMode != 0 {
+        return FSE_decompress_usingDTable_generic(
+            dst,
+            dstCapacity,
+            ip as *const (),
+            cSrcSize,
+            dtable as *const u32,
+            1u32,
+        );
+    }
+    FSE_decompress_usingDTable_generic(
+        dst,
+        dstCapacity,
+        ip as *const (),
+        cSrcSize,
+        dtable as *const u32,
+        0u32,
+    )
 }
 
 /// Avoids the FORCE_INLINE of the _body() function.
-fn FSE_decompress_wksp_body_default(dst: *mut (), dstCapacity: u64, cSrc: *const (), cSrcSize: u64, maxLog: u32, workSpace: *mut (), wkspSize: u64) -> u64 {
-FSE_decompress_wksp_body(dst, dstCapacity, cSrc, cSrcSize, maxLog, workSpace, wkspSize, 0i32)
+fn FSE_decompress_wksp_body_default(
+    dst: *mut (),
+    dstCapacity: u64,
+    cSrc: *const (),
+    cSrcSize: u64,
+    maxLog: u32,
+    workSpace: *mut (),
+    wkspSize: u64,
+) -> u64 {
+    FSE_decompress_wksp_body(
+        dst,
+        dstCapacity,
+        cSrc,
+        cSrcSize,
+        maxLog,
+        workSpace,
+        wkspSize,
+        0i32,
+    )
 }
 
 #[target_feature(enable = "lzcnt,bmi1,bmi2")]
-unsafe fn FSE_decompress_wksp_body_bmi2(dst: *mut (), dstCapacity: u64, cSrc: *const (), cSrcSize: u64, maxLog: u32, workSpace: *mut (), wkspSize: u64) -> u64 {
-FSE_decompress_wksp_body(dst, dstCapacity, cSrc, cSrcSize, maxLog, workSpace, wkspSize, 1i32)
+unsafe fn FSE_decompress_wksp_body_bmi2(
+    dst: *mut (),
+    dstCapacity: u64,
+    cSrc: *const (),
+    cSrcSize: u64,
+    maxLog: u32,
+    workSpace: *mut (),
+    wkspSize: u64,
+) -> u64 {
+    FSE_decompress_wksp_body(
+        dst,
+        dstCapacity,
+        cSrc,
+        cSrcSize,
+        maxLog,
+        workSpace,
+        wkspSize,
+        1i32,
+    )
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn FSE_decompress_wksp_bmi2(dst: *mut (), dstCapacity: u64, cSrc: *const (), cSrcSize: u64, maxLog: u32, workSpace: *mut (), wkspSize: u64, bmi2: i32) -> u64 {
-if bmi2 != 0 {
-return unsafe { FSE_decompress_wksp_body_bmi2(dst, dstCapacity, cSrc, cSrcSize, maxLog, workSpace, wkspSize) };
-}
-FSE_decompress_wksp_body_default(dst, dstCapacity, cSrc, cSrcSize, maxLog, workSpace, wkspSize)
+extern "C" fn FSE_decompress_wksp_bmi2(
+    dst: *mut (),
+    dstCapacity: u64,
+    cSrc: *const (),
+    cSrcSize: u64,
+    maxLog: u32,
+    workSpace: *mut (),
+    wkspSize: u64,
+    bmi2: i32,
+) -> u64 {
+    if bmi2 != 0 {
+        return unsafe {
+            FSE_decompress_wksp_body_bmi2(
+                dst,
+                dstCapacity,
+                cSrc,
+                cSrcSize,
+                maxLog,
+                workSpace,
+                wkspSize,
+            )
+        };
+    }
+    bmi2;
+    FSE_decompress_wksp_body_default(
+        dst,
+        dstCapacity,
+        cSrc,
+        cSrcSize,
+        maxLog,
+        workSpace,
+        wkspSize,
+    )
 }

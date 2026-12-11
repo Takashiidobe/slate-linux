@@ -51,7 +51,6 @@ mod __slate_panic {
     extern "C" fn rust_eh_personality() {}
 }
 
-
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -352,667 +351,1111 @@ mod __slate_panic {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn __slate_main() -> i32 {
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_usb_device_id ${0} sizeof(struct usb_device_id)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_match_flags ${0} offsetof(struct usb_device_id, match_flags)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_idVendor ${0} offsetof(struct usb_device_id, idVendor)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_idProduct ${0} offsetof(struct usb_device_id, idProduct)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_bcdDevice_lo ${0} offsetof(struct usb_device_id, bcdDevice_lo)\"", const 6 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_bcdDevice_hi ${0} offsetof(struct usb_device_id, bcdDevice_hi)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_bDeviceClass ${0} offsetof(struct usb_device_id, bDeviceClass)\"", const 10 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_bDeviceSubClass ${0} offsetof(struct usb_device_id, bDeviceSubClass)\"", const 11 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_bDeviceProtocol ${0} offsetof(struct usb_device_id, bDeviceProtocol)\"", const 12 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_bInterfaceClass ${0} offsetof(struct usb_device_id, bInterfaceClass)\"", const 13 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_bInterfaceSubClass ${0} offsetof(struct usb_device_id, bInterfaceSubClass)\"", const 14 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_bInterfaceProtocol ${0} offsetof(struct usb_device_id, bInterfaceProtocol)\"", const 15 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_usb_device_id_bInterfaceNumber ${0} offsetof(struct usb_device_id, bInterfaceNumber)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_hid_device_id ${0} sizeof(struct hid_device_id)\"", const 24 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_hid_device_id_bus ${0} offsetof(struct hid_device_id, bus)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_hid_device_id_group ${0} offsetof(struct hid_device_id, group)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_hid_device_id_vendor ${0} offsetof(struct hid_device_id, vendor)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_hid_device_id_product ${0} offsetof(struct hid_device_id, product)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_ieee1394_device_id ${0} sizeof(struct ieee1394_device_id)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ieee1394_device_id_match_flags ${0} offsetof(struct ieee1394_device_id, match_flags)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ieee1394_device_id_vendor_id ${0} offsetof(struct ieee1394_device_id, vendor_id)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ieee1394_device_id_model_id ${0} offsetof(struct ieee1394_device_id, model_id)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ieee1394_device_id_specifier_id ${0} offsetof(struct ieee1394_device_id, specifier_id)\"", const 12 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ieee1394_device_id_version ${0} offsetof(struct ieee1394_device_id, version)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_pci_device_id ${0} sizeof(struct pci_device_id)\"", const 40 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pci_device_id_vendor ${0} offsetof(struct pci_device_id, vendor)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pci_device_id_device ${0} offsetof(struct pci_device_id, device)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pci_device_id_subvendor ${0} offsetof(struct pci_device_id, subvendor)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pci_device_id_subdevice ${0} offsetof(struct pci_device_id, subdevice)\"", const 12 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pci_device_id_class ${0} offsetof(struct pci_device_id, class)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pci_device_id_class_mask ${0} offsetof(struct pci_device_id, class_mask)\"", const 20 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pci_device_id_override_only ${0} offsetof(struct pci_device_id, override_only)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_ccw_device_id ${0} sizeof(struct ccw_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ccw_device_id_match_flags ${0} offsetof(struct ccw_device_id, match_flags)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ccw_device_id_cu_type ${0} offsetof(struct ccw_device_id, cu_type)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ccw_device_id_cu_model ${0} offsetof(struct ccw_device_id, cu_model)\"", const 6 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ccw_device_id_dev_type ${0} offsetof(struct ccw_device_id, dev_type)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ccw_device_id_dev_model ${0} offsetof(struct ccw_device_id, dev_model)\"", const 7 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_ap_device_id ${0} sizeof(struct ap_device_id)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ap_device_id_dev_type ${0} offsetof(struct ap_device_id, dev_type)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_css_device_id ${0} sizeof(struct css_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_css_device_id_type ${0} offsetof(struct css_device_id, type)\"", const 1 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_serio_device_id ${0} sizeof(struct serio_device_id)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_serio_device_id_type ${0} offsetof(struct serio_device_id, type)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_serio_device_id_proto ${0} offsetof(struct serio_device_id, proto)\"", const 3 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_serio_device_id_id ${0} offsetof(struct serio_device_id, id)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_serio_device_id_extra ${0} offsetof(struct serio_device_id, extra)\"", const 1 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_acpi_device_id ${0} sizeof(struct acpi_device_id)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_acpi_device_id_id ${0} offsetof(struct acpi_device_id, id)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_acpi_device_id_cls ${0} offsetof(struct acpi_device_id, cls)\"", const 24 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_acpi_device_id_cls_msk ${0} offsetof(struct acpi_device_id, cls_msk)\"", const 28 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_pnp_device_id ${0} sizeof(struct pnp_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pnp_device_id_id ${0} offsetof(struct pnp_device_id, id)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_pnp_card_device_id ${0} sizeof(struct pnp_card_device_id)\"", const 80 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pnp_card_device_id_devs ${0} offsetof(struct pnp_card_device_id, devs)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_pcmcia_device_id ${0} sizeof(struct pcmcia_device_id)\"", const 80 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pcmcia_device_id_match_flags ${0} offsetof(struct pcmcia_device_id, match_flags)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pcmcia_device_id_manf_id ${0} offsetof(struct pcmcia_device_id, manf_id)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pcmcia_device_id_card_id ${0} offsetof(struct pcmcia_device_id, card_id)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pcmcia_device_id_func_id ${0} offsetof(struct pcmcia_device_id, func_id)\"", const 6 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pcmcia_device_id_function ${0} offsetof(struct pcmcia_device_id, function)\"", const 7 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pcmcia_device_id_device_no ${0} offsetof(struct pcmcia_device_id, device_no)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_pcmcia_device_id_prod_id_hash ${0} offsetof(struct pcmcia_device_id, prod_id_hash)\"", const 12 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_of_device_id ${0} sizeof(struct of_device_id)\"", const 200 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_of_device_id_name ${0} offsetof(struct of_device_id, name)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_of_device_id_type ${0} offsetof(struct of_device_id, type)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_of_device_id_compatible ${0} offsetof(struct of_device_id, compatible)\"", const 64 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_vio_device_id ${0} sizeof(struct vio_device_id)\"", const 64 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_vio_device_id_type ${0} offsetof(struct vio_device_id, type)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_vio_device_id_compat ${0} offsetof(struct vio_device_id, compat)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_input_device_id ${0} sizeof(struct input_device_id)\"", const 200 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_flags ${0} offsetof(struct input_device_id, flags)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_bustype ${0} offsetof(struct input_device_id, bustype)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_vendor ${0} offsetof(struct input_device_id, vendor)\"", const 10 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_product ${0} offsetof(struct input_device_id, product)\"", const 12 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_version ${0} offsetof(struct input_device_id, version)\"", const 14 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_evbit ${0} offsetof(struct input_device_id, evbit)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_keybit ${0} offsetof(struct input_device_id, keybit)\"", const 24 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_relbit ${0} offsetof(struct input_device_id, relbit)\"", const 120 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_absbit ${0} offsetof(struct input_device_id, absbit)\"", const 128 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_mscbit ${0} offsetof(struct input_device_id, mscbit)\"", const 136 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_ledbit ${0} offsetof(struct input_device_id, ledbit)\"", const 144 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_sndbit ${0} offsetof(struct input_device_id, sndbit)\"", const 152 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_ffbit ${0} offsetof(struct input_device_id, ffbit)\"", const 160 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_input_device_id_swbit ${0} offsetof(struct input_device_id, swbit)\"", const 176 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_eisa_device_id ${0} sizeof(struct eisa_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_eisa_device_id_sig ${0} offsetof(struct eisa_device_id, sig)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_parisc_device_id ${0} sizeof(struct parisc_device_id)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_parisc_device_id_hw_type ${0} offsetof(struct parisc_device_id, hw_type)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_parisc_device_id_hversion ${0} offsetof(struct parisc_device_id, hversion)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_parisc_device_id_hversion_rev ${0} offsetof(struct parisc_device_id, hversion_rev)\"", const 1 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_parisc_device_id_sversion ${0} offsetof(struct parisc_device_id, sversion)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_sdio_device_id ${0} sizeof(struct sdio_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_sdio_device_id_class ${0} offsetof(struct sdio_device_id, class)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_sdio_device_id_vendor ${0} offsetof(struct sdio_device_id, vendor)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_sdio_device_id_device ${0} offsetof(struct sdio_device_id, device)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_ssb_device_id ${0} sizeof(struct ssb_device_id)\"", const 6 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ssb_device_id_vendor ${0} offsetof(struct ssb_device_id, vendor)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ssb_device_id_coreid ${0} offsetof(struct ssb_device_id, coreid)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ssb_device_id_revision ${0} offsetof(struct ssb_device_id, revision)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_bcma_device_id ${0} sizeof(struct bcma_device_id)\"", const 6 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_bcma_device_id_manuf ${0} offsetof(struct bcma_device_id, manuf)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_bcma_device_id_id ${0} offsetof(struct bcma_device_id, id)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_bcma_device_id_rev ${0} offsetof(struct bcma_device_id, rev)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_bcma_device_id_class ${0} offsetof(struct bcma_device_id, class)\"", const 5 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_virtio_device_id ${0} sizeof(struct virtio_device_id)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_virtio_device_id_device ${0} offsetof(struct virtio_device_id, device)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_virtio_device_id_vendor ${0} offsetof(struct virtio_device_id, vendor)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_hv_vmbus_device_id ${0} sizeof(struct hv_vmbus_device_id)\"", const 24 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_hv_vmbus_device_id_guid ${0} offsetof(struct hv_vmbus_device_id, guid)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_rpmsg_device_id ${0} sizeof(struct rpmsg_device_id)\"", const 40 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_rpmsg_device_id_name ${0} offsetof(struct rpmsg_device_id, name)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_i2c_device_id ${0} sizeof(struct i2c_device_id)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_i2c_device_id_name ${0} offsetof(struct i2c_device_id, name)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_i3c_device_id ${0} sizeof(struct i3c_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_i3c_device_id_match_flags ${0} offsetof(struct i3c_device_id, match_flags)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_i3c_device_id_dcr ${0} offsetof(struct i3c_device_id, dcr)\"", const 1 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_i3c_device_id_manuf_id ${0} offsetof(struct i3c_device_id, manuf_id)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_i3c_device_id_part_id ${0} offsetof(struct i3c_device_id, part_id)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_i3c_device_id_extra_info ${0} offsetof(struct i3c_device_id, extra_info)\"", const 6 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_slim_device_id ${0} sizeof(struct slim_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_slim_device_id_manf_id ${0} offsetof(struct slim_device_id, manf_id)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_slim_device_id_prod_code ${0} offsetof(struct slim_device_id, prod_code)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_spi_device_id ${0} sizeof(struct spi_device_id)\"", const 40 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_spi_device_id_name ${0} offsetof(struct spi_device_id, name)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_dmi_system_id ${0} sizeof(struct dmi_system_id)\"", const 344 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_dmi_system_id_matches ${0} offsetof(struct dmi_system_id, matches)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_platform_device_id ${0} sizeof(struct platform_device_id)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_platform_device_id_name ${0} offsetof(struct platform_device_id, name)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_mdio_device_id ${0} sizeof(struct mdio_device_id)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_mdio_device_id_phy_id ${0} offsetof(struct mdio_device_id, phy_id)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_mdio_device_id_phy_id_mask ${0} offsetof(struct mdio_device_id, phy_id_mask)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_zorro_device_id ${0} sizeof(struct zorro_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_zorro_device_id_id ${0} offsetof(struct zorro_device_id, id)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_isapnp_device_id ${0} sizeof(struct isapnp_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_isapnp_device_id_vendor ${0} offsetof(struct isapnp_device_id, vendor)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_isapnp_device_id_function ${0} offsetof(struct isapnp_device_id, function)\"", const 6 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_ipack_device_id ${0} sizeof(struct ipack_device_id)\"", const 12 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ipack_device_id_format ${0} offsetof(struct ipack_device_id, format)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ipack_device_id_vendor ${0} offsetof(struct ipack_device_id, vendor)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ipack_device_id_device ${0} offsetof(struct ipack_device_id, device)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_amba_id ${0} sizeof(struct amba_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_amba_id_id ${0} offsetof(struct amba_id, id)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_amba_id_mask ${0} offsetof(struct amba_id, mask)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_mips_cdmm_device_id ${0} sizeof(struct mips_cdmm_device_id)\"", const 1 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_mips_cdmm_device_id_type ${0} offsetof(struct mips_cdmm_device_id, type)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_x86_cpu_id ${0} sizeof(struct x86_cpu_id)\"", const 24 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_x86_cpu_id_feature ${0} offsetof(struct x86_cpu_id, feature)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_x86_cpu_id_family ${0} offsetof(struct x86_cpu_id, family)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_x86_cpu_id_model ${0} offsetof(struct x86_cpu_id, model)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_x86_cpu_id_vendor ${0} offsetof(struct x86_cpu_id, vendor)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_cpu_feature ${0} sizeof(struct cpu_feature)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_cpu_feature_feature ${0} offsetof(struct cpu_feature, feature)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_mcb_device_id ${0} sizeof(struct mcb_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_mcb_device_id_device ${0} offsetof(struct mcb_device_id, device)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_mei_cl_device_id ${0} sizeof(struct mei_cl_device_id)\"", const 64 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_mei_cl_device_id_name ${0} offsetof(struct mei_cl_device_id, name)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_mei_cl_device_id_uuid ${0} offsetof(struct mei_cl_device_id, uuid)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_mei_cl_device_id_version ${0} offsetof(struct mei_cl_device_id, version)\"", const 48 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_rio_device_id ${0} sizeof(struct rio_device_id)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_rio_device_id_did ${0} offsetof(struct rio_device_id, did)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_rio_device_id_vid ${0} offsetof(struct rio_device_id, vid)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_rio_device_id_asm_did ${0} offsetof(struct rio_device_id, asm_did)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_rio_device_id_asm_vid ${0} offsetof(struct rio_device_id, asm_vid)\"", const 6 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_ulpi_device_id ${0} sizeof(struct ulpi_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ulpi_device_id_vendor ${0} offsetof(struct ulpi_device_id, vendor)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ulpi_device_id_product ${0} offsetof(struct ulpi_device_id, product)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_hda_device_id ${0} sizeof(struct hda_device_id)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_hda_device_id_vendor_id ${0} offsetof(struct hda_device_id, vendor_id)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_hda_device_id_rev_id ${0} offsetof(struct hda_device_id, rev_id)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_hda_device_id_api_version ${0} offsetof(struct hda_device_id, api_version)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_sdw_device_id ${0} sizeof(struct sdw_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_sdw_device_id_mfg_id ${0} offsetof(struct sdw_device_id, mfg_id)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_sdw_device_id_part_id ${0} offsetof(struct sdw_device_id, part_id)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_sdw_device_id_sdw_version ${0} offsetof(struct sdw_device_id, sdw_version)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_sdw_device_id_class_id ${0} offsetof(struct sdw_device_id, class_id)\"", const 5 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_fsl_mc_device_id ${0} sizeof(struct fsl_mc_device_id)\"", const 18 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_fsl_mc_device_id_vendor ${0} offsetof(struct fsl_mc_device_id, vendor)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_fsl_mc_device_id_obj_type ${0} offsetof(struct fsl_mc_device_id, obj_type)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_tb_service_id ${0} sizeof(struct tb_service_id)\"", const 40 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_tb_service_id_match_flags ${0} offsetof(struct tb_service_id, match_flags)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_tb_service_id_protocol_key ${0} offsetof(struct tb_service_id, protocol_key)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_tb_service_id_protocol_id ${0} offsetof(struct tb_service_id, protocol_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_tb_service_id_protocol_version ${0} offsetof(struct tb_service_id, protocol_version)\"", const 20 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_tb_service_id_protocol_revision ${0} offsetof(struct tb_service_id, protocol_revision)\"", const 24 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_typec_device_id ${0} sizeof(struct typec_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_typec_device_id_svid ${0} offsetof(struct typec_device_id, svid)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_tee_client_device_id ${0} sizeof(struct tee_client_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_tee_client_device_id_uuid ${0} offsetof(struct tee_client_device_id, uuid)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_wmi_device_id ${0} sizeof(struct wmi_device_id)\"", const 48 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_wmi_device_id_guid_string ${0} offsetof(struct wmi_device_id, guid_string)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_mhi_device_id ${0} sizeof(struct mhi_device_id)\"", const 40 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_mhi_device_id_chan ${0} offsetof(struct mhi_device_id, chan)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_auxiliary_device_id ${0} sizeof(struct auxiliary_device_id)\"", const 48 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_auxiliary_device_id_name ${0} offsetof(struct auxiliary_device_id, name)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_ssam_device_id ${0} sizeof(struct ssam_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ssam_device_id_match_flags ${0} offsetof(struct ssam_device_id, match_flags)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ssam_device_id_domain ${0} offsetof(struct ssam_device_id, domain)\"", const 1 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ssam_device_id_category ${0} offsetof(struct ssam_device_id, category)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ssam_device_id_target ${0} offsetof(struct ssam_device_id, target)\"", const 3 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ssam_device_id_instance ${0} offsetof(struct ssam_device_id, instance)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ssam_device_id_function ${0} offsetof(struct ssam_device_id, function)\"", const 5 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_dfl_device_id ${0} sizeof(struct dfl_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_dfl_device_id_type ${0} offsetof(struct dfl_device_id, type)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_dfl_device_id_feature_id ${0} offsetof(struct dfl_device_id, feature_id)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_ishtp_device_id ${0} sizeof(struct ishtp_device_id)\"", const 24 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_ishtp_device_id_guid ${0} offsetof(struct ishtp_device_id, guid)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_cdx_device_id ${0} sizeof(struct cdx_device_id)\"", const 20 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_cdx_device_id_vendor ${0} offsetof(struct cdx_device_id, vendor)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_cdx_device_id_device ${0} offsetof(struct cdx_device_id, device)\"", const 2 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_cdx_device_id_subvendor ${0} offsetof(struct cdx_device_id, subvendor)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_cdx_device_id_subdevice ${0} offsetof(struct cdx_device_id, subdevice)\"", const 6 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_cdx_device_id_class ${0} offsetof(struct cdx_device_id, class)\"", const 8 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_cdx_device_id_class_mask ${0} offsetof(struct cdx_device_id, class_mask)\"", const 12 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_cdx_device_id_override_only ${0} offsetof(struct cdx_device_id, override_only)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_vchiq_device_id ${0} sizeof(struct vchiq_device_id)\"", const 32 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_vchiq_device_id_name ${0} offsetof(struct vchiq_device_id, name)\"", const 0 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SIZE_coreboot_device_id ${0} sizeof(struct coreboot_device_id)\"", const 16 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->OFF_coreboot_device_id_tag ${0} offsetof(struct coreboot_device_id, tag)\"", const 0 as u64, options(nostack, att_syntax));
-}
-0
+    unsafe {
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_usb_device_id ${0} sizeof(struct usb_device_id)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_match_flags ${0} offsetof(struct usb_device_id, match_flags)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_idVendor ${0} offsetof(struct usb_device_id, idVendor)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_idProduct ${0} offsetof(struct usb_device_id, idProduct)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_bcdDevice_lo ${0} offsetof(struct usb_device_id, bcdDevice_lo)\"",
+            const 6u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_bcdDevice_hi ${0} offsetof(struct usb_device_id, bcdDevice_hi)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_bDeviceClass ${0} offsetof(struct usb_device_id, bDeviceClass)\"",
+            const 10u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_bDeviceSubClass ${0} offsetof(struct usb_device_id, bDeviceSubClass)\"",
+            const 11u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_bDeviceProtocol ${0} offsetof(struct usb_device_id, bDeviceProtocol)\"",
+            const 12u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_bInterfaceClass ${0} offsetof(struct usb_device_id, bInterfaceClass)\"",
+            const 13u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_bInterfaceSubClass ${0} offsetof(struct usb_device_id, bInterfaceSubClass)\"",
+            const 14u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_bInterfaceProtocol ${0} offsetof(struct usb_device_id, bInterfaceProtocol)\"",
+            const 15u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_usb_device_id_bInterfaceNumber ${0} offsetof(struct usb_device_id, bInterfaceNumber)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_hid_device_id ${0} sizeof(struct hid_device_id)\"",
+            const 24u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_hid_device_id_bus ${0} offsetof(struct hid_device_id, bus)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_hid_device_id_group ${0} offsetof(struct hid_device_id, group)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_hid_device_id_vendor ${0} offsetof(struct hid_device_id, vendor)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_hid_device_id_product ${0} offsetof(struct hid_device_id, product)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_ieee1394_device_id ${0} sizeof(struct ieee1394_device_id)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ieee1394_device_id_match_flags ${0} offsetof(struct ieee1394_device_id, match_flags)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ieee1394_device_id_vendor_id ${0} offsetof(struct ieee1394_device_id, vendor_id)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ieee1394_device_id_model_id ${0} offsetof(struct ieee1394_device_id, model_id)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ieee1394_device_id_specifier_id ${0} offsetof(struct ieee1394_device_id, specifier_id)\"",
+            const 12u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ieee1394_device_id_version ${0} offsetof(struct ieee1394_device_id, version)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_pci_device_id ${0} sizeof(struct pci_device_id)\"",
+            const 40u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pci_device_id_vendor ${0} offsetof(struct pci_device_id, vendor)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pci_device_id_device ${0} offsetof(struct pci_device_id, device)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pci_device_id_subvendor ${0} offsetof(struct pci_device_id, subvendor)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pci_device_id_subdevice ${0} offsetof(struct pci_device_id, subdevice)\"",
+            const 12u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pci_device_id_class ${0} offsetof(struct pci_device_id, class)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pci_device_id_class_mask ${0} offsetof(struct pci_device_id, class_mask)\"",
+            const 20u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pci_device_id_override_only ${0} offsetof(struct pci_device_id, override_only)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_ccw_device_id ${0} sizeof(struct ccw_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ccw_device_id_match_flags ${0} offsetof(struct ccw_device_id, match_flags)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ccw_device_id_cu_type ${0} offsetof(struct ccw_device_id, cu_type)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ccw_device_id_cu_model ${0} offsetof(struct ccw_device_id, cu_model)\"",
+            const 6u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ccw_device_id_dev_type ${0} offsetof(struct ccw_device_id, dev_type)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ccw_device_id_dev_model ${0} offsetof(struct ccw_device_id, dev_model)\"",
+            const 7u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_ap_device_id ${0} sizeof(struct ap_device_id)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ap_device_id_dev_type ${0} offsetof(struct ap_device_id, dev_type)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_css_device_id ${0} sizeof(struct css_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_css_device_id_type ${0} offsetof(struct css_device_id, type)\"",
+            const 1u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_serio_device_id ${0} sizeof(struct serio_device_id)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_serio_device_id_type ${0} offsetof(struct serio_device_id, type)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_serio_device_id_proto ${0} offsetof(struct serio_device_id, proto)\"",
+            const 3u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_serio_device_id_id ${0} offsetof(struct serio_device_id, id)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_serio_device_id_extra ${0} offsetof(struct serio_device_id, extra)\"",
+            const 1u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_acpi_device_id ${0} sizeof(struct acpi_device_id)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_acpi_device_id_id ${0} offsetof(struct acpi_device_id, id)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_acpi_device_id_cls ${0} offsetof(struct acpi_device_id, cls)\"",
+            const 24u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_acpi_device_id_cls_msk ${0} offsetof(struct acpi_device_id, cls_msk)\"",
+            const 28u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_pnp_device_id ${0} sizeof(struct pnp_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pnp_device_id_id ${0} offsetof(struct pnp_device_id, id)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_pnp_card_device_id ${0} sizeof(struct pnp_card_device_id)\"",
+            const 80u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pnp_card_device_id_devs ${0} offsetof(struct pnp_card_device_id, devs)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_pcmcia_device_id ${0} sizeof(struct pcmcia_device_id)\"",
+            const 80u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pcmcia_device_id_match_flags ${0} offsetof(struct pcmcia_device_id, match_flags)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pcmcia_device_id_manf_id ${0} offsetof(struct pcmcia_device_id, manf_id)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pcmcia_device_id_card_id ${0} offsetof(struct pcmcia_device_id, card_id)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pcmcia_device_id_func_id ${0} offsetof(struct pcmcia_device_id, func_id)\"",
+            const 6u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pcmcia_device_id_function ${0} offsetof(struct pcmcia_device_id, function)\"",
+            const 7u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pcmcia_device_id_device_no ${0} offsetof(struct pcmcia_device_id, device_no)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_pcmcia_device_id_prod_id_hash ${0} offsetof(struct pcmcia_device_id, prod_id_hash)\"",
+            const 12u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_of_device_id ${0} sizeof(struct of_device_id)\"",
+            const 200u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_of_device_id_name ${0} offsetof(struct of_device_id, name)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_of_device_id_type ${0} offsetof(struct of_device_id, type)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_of_device_id_compatible ${0} offsetof(struct of_device_id, compatible)\"",
+            const 64u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_vio_device_id ${0} sizeof(struct vio_device_id)\"",
+            const 64u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_vio_device_id_type ${0} offsetof(struct vio_device_id, type)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_vio_device_id_compat ${0} offsetof(struct vio_device_id, compat)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_input_device_id ${0} sizeof(struct input_device_id)\"",
+            const 200u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_flags ${0} offsetof(struct input_device_id, flags)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_bustype ${0} offsetof(struct input_device_id, bustype)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_vendor ${0} offsetof(struct input_device_id, vendor)\"",
+            const 10u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_product ${0} offsetof(struct input_device_id, product)\"",
+            const 12u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_version ${0} offsetof(struct input_device_id, version)\"",
+            const 14u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_evbit ${0} offsetof(struct input_device_id, evbit)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_keybit ${0} offsetof(struct input_device_id, keybit)\"",
+            const 24u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_relbit ${0} offsetof(struct input_device_id, relbit)\"",
+            const 120u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_absbit ${0} offsetof(struct input_device_id, absbit)\"",
+            const 128u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_mscbit ${0} offsetof(struct input_device_id, mscbit)\"",
+            const 136u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_ledbit ${0} offsetof(struct input_device_id, ledbit)\"",
+            const 144u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_sndbit ${0} offsetof(struct input_device_id, sndbit)\"",
+            const 152u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_ffbit ${0} offsetof(struct input_device_id, ffbit)\"",
+            const 160u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_input_device_id_swbit ${0} offsetof(struct input_device_id, swbit)\"",
+            const 176u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_eisa_device_id ${0} sizeof(struct eisa_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_eisa_device_id_sig ${0} offsetof(struct eisa_device_id, sig)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_parisc_device_id ${0} sizeof(struct parisc_device_id)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_parisc_device_id_hw_type ${0} offsetof(struct parisc_device_id, hw_type)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_parisc_device_id_hversion ${0} offsetof(struct parisc_device_id, hversion)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_parisc_device_id_hversion_rev ${0} offsetof(struct parisc_device_id, hversion_rev)\"",
+            const 1u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_parisc_device_id_sversion ${0} offsetof(struct parisc_device_id, sversion)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_sdio_device_id ${0} sizeof(struct sdio_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_sdio_device_id_class ${0} offsetof(struct sdio_device_id, class)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_sdio_device_id_vendor ${0} offsetof(struct sdio_device_id, vendor)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_sdio_device_id_device ${0} offsetof(struct sdio_device_id, device)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_ssb_device_id ${0} sizeof(struct ssb_device_id)\"",
+            const 6u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ssb_device_id_vendor ${0} offsetof(struct ssb_device_id, vendor)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ssb_device_id_coreid ${0} offsetof(struct ssb_device_id, coreid)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ssb_device_id_revision ${0} offsetof(struct ssb_device_id, revision)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_bcma_device_id ${0} sizeof(struct bcma_device_id)\"",
+            const 6u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_bcma_device_id_manuf ${0} offsetof(struct bcma_device_id, manuf)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_bcma_device_id_id ${0} offsetof(struct bcma_device_id, id)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_bcma_device_id_rev ${0} offsetof(struct bcma_device_id, rev)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_bcma_device_id_class ${0} offsetof(struct bcma_device_id, class)\"",
+            const 5u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_virtio_device_id ${0} sizeof(struct virtio_device_id)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_virtio_device_id_device ${0} offsetof(struct virtio_device_id, device)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_virtio_device_id_vendor ${0} offsetof(struct virtio_device_id, vendor)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_hv_vmbus_device_id ${0} sizeof(struct hv_vmbus_device_id)\"",
+            const 24u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_hv_vmbus_device_id_guid ${0} offsetof(struct hv_vmbus_device_id, guid)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_rpmsg_device_id ${0} sizeof(struct rpmsg_device_id)\"",
+            const 40u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_rpmsg_device_id_name ${0} offsetof(struct rpmsg_device_id, name)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_i2c_device_id ${0} sizeof(struct i2c_device_id)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_i2c_device_id_name ${0} offsetof(struct i2c_device_id, name)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_i3c_device_id ${0} sizeof(struct i3c_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_i3c_device_id_match_flags ${0} offsetof(struct i3c_device_id, match_flags)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_i3c_device_id_dcr ${0} offsetof(struct i3c_device_id, dcr)\"",
+            const 1u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_i3c_device_id_manuf_id ${0} offsetof(struct i3c_device_id, manuf_id)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_i3c_device_id_part_id ${0} offsetof(struct i3c_device_id, part_id)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_i3c_device_id_extra_info ${0} offsetof(struct i3c_device_id, extra_info)\"",
+            const 6u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_slim_device_id ${0} sizeof(struct slim_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_slim_device_id_manf_id ${0} offsetof(struct slim_device_id, manf_id)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_slim_device_id_prod_code ${0} offsetof(struct slim_device_id, prod_code)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_spi_device_id ${0} sizeof(struct spi_device_id)\"",
+            const 40u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_spi_device_id_name ${0} offsetof(struct spi_device_id, name)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_dmi_system_id ${0} sizeof(struct dmi_system_id)\"",
+            const 344u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_dmi_system_id_matches ${0} offsetof(struct dmi_system_id, matches)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_platform_device_id ${0} sizeof(struct platform_device_id)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_platform_device_id_name ${0} offsetof(struct platform_device_id, name)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_mdio_device_id ${0} sizeof(struct mdio_device_id)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_mdio_device_id_phy_id ${0} offsetof(struct mdio_device_id, phy_id)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_mdio_device_id_phy_id_mask ${0} offsetof(struct mdio_device_id, phy_id_mask)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_zorro_device_id ${0} sizeof(struct zorro_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_zorro_device_id_id ${0} offsetof(struct zorro_device_id, id)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_isapnp_device_id ${0} sizeof(struct isapnp_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_isapnp_device_id_vendor ${0} offsetof(struct isapnp_device_id, vendor)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_isapnp_device_id_function ${0} offsetof(struct isapnp_device_id, function)\"",
+            const 6u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_ipack_device_id ${0} sizeof(struct ipack_device_id)\"",
+            const 12u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ipack_device_id_format ${0} offsetof(struct ipack_device_id, format)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ipack_device_id_vendor ${0} offsetof(struct ipack_device_id, vendor)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ipack_device_id_device ${0} offsetof(struct ipack_device_id, device)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_amba_id ${0} sizeof(struct amba_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_amba_id_id ${0} offsetof(struct amba_id, id)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_amba_id_mask ${0} offsetof(struct amba_id, mask)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_mips_cdmm_device_id ${0} sizeof(struct mips_cdmm_device_id)\"",
+            const 1u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_mips_cdmm_device_id_type ${0} offsetof(struct mips_cdmm_device_id, type)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_x86_cpu_id ${0} sizeof(struct x86_cpu_id)\"",
+            const 24u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_x86_cpu_id_feature ${0} offsetof(struct x86_cpu_id, feature)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_x86_cpu_id_family ${0} offsetof(struct x86_cpu_id, family)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_x86_cpu_id_model ${0} offsetof(struct x86_cpu_id, model)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_x86_cpu_id_vendor ${0} offsetof(struct x86_cpu_id, vendor)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_cpu_feature ${0} sizeof(struct cpu_feature)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_cpu_feature_feature ${0} offsetof(struct cpu_feature, feature)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_mcb_device_id ${0} sizeof(struct mcb_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_mcb_device_id_device ${0} offsetof(struct mcb_device_id, device)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_mei_cl_device_id ${0} sizeof(struct mei_cl_device_id)\"",
+            const 64u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_mei_cl_device_id_name ${0} offsetof(struct mei_cl_device_id, name)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_mei_cl_device_id_uuid ${0} offsetof(struct mei_cl_device_id, uuid)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_mei_cl_device_id_version ${0} offsetof(struct mei_cl_device_id, version)\"",
+            const 48u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_rio_device_id ${0} sizeof(struct rio_device_id)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_rio_device_id_did ${0} offsetof(struct rio_device_id, did)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_rio_device_id_vid ${0} offsetof(struct rio_device_id, vid)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_rio_device_id_asm_did ${0} offsetof(struct rio_device_id, asm_did)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_rio_device_id_asm_vid ${0} offsetof(struct rio_device_id, asm_vid)\"",
+            const 6u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_ulpi_device_id ${0} sizeof(struct ulpi_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ulpi_device_id_vendor ${0} offsetof(struct ulpi_device_id, vendor)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ulpi_device_id_product ${0} offsetof(struct ulpi_device_id, product)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_hda_device_id ${0} sizeof(struct hda_device_id)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_hda_device_id_vendor_id ${0} offsetof(struct hda_device_id, vendor_id)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_hda_device_id_rev_id ${0} offsetof(struct hda_device_id, rev_id)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_hda_device_id_api_version ${0} offsetof(struct hda_device_id, api_version)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_sdw_device_id ${0} sizeof(struct sdw_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_sdw_device_id_mfg_id ${0} offsetof(struct sdw_device_id, mfg_id)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_sdw_device_id_part_id ${0} offsetof(struct sdw_device_id, part_id)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_sdw_device_id_sdw_version ${0} offsetof(struct sdw_device_id, sdw_version)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_sdw_device_id_class_id ${0} offsetof(struct sdw_device_id, class_id)\"",
+            const 5u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_fsl_mc_device_id ${0} sizeof(struct fsl_mc_device_id)\"",
+            const 18u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_fsl_mc_device_id_vendor ${0} offsetof(struct fsl_mc_device_id, vendor)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_fsl_mc_device_id_obj_type ${0} offsetof(struct fsl_mc_device_id, obj_type)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_tb_service_id ${0} sizeof(struct tb_service_id)\"",
+            const 40u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_tb_service_id_match_flags ${0} offsetof(struct tb_service_id, match_flags)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_tb_service_id_protocol_key ${0} offsetof(struct tb_service_id, protocol_key)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_tb_service_id_protocol_id ${0} offsetof(struct tb_service_id, protocol_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_tb_service_id_protocol_version ${0} offsetof(struct tb_service_id, protocol_version)\"",
+            const 20u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_tb_service_id_protocol_revision ${0} offsetof(struct tb_service_id, protocol_revision)\"",
+            const 24u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_typec_device_id ${0} sizeof(struct typec_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_typec_device_id_svid ${0} offsetof(struct typec_device_id, svid)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_tee_client_device_id ${0} sizeof(struct tee_client_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_tee_client_device_id_uuid ${0} offsetof(struct tee_client_device_id, uuid)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_wmi_device_id ${0} sizeof(struct wmi_device_id)\"",
+            const 48u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_wmi_device_id_guid_string ${0} offsetof(struct wmi_device_id, guid_string)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_mhi_device_id ${0} sizeof(struct mhi_device_id)\"",
+            const 40u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_mhi_device_id_chan ${0} offsetof(struct mhi_device_id, chan)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_auxiliary_device_id ${0} sizeof(struct auxiliary_device_id)\"",
+            const 48u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_auxiliary_device_id_name ${0} offsetof(struct auxiliary_device_id, name)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_ssam_device_id ${0} sizeof(struct ssam_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ssam_device_id_match_flags ${0} offsetof(struct ssam_device_id, match_flags)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ssam_device_id_domain ${0} offsetof(struct ssam_device_id, domain)\"",
+            const 1u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ssam_device_id_category ${0} offsetof(struct ssam_device_id, category)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ssam_device_id_target ${0} offsetof(struct ssam_device_id, target)\"",
+            const 3u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ssam_device_id_instance ${0} offsetof(struct ssam_device_id, instance)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ssam_device_id_function ${0} offsetof(struct ssam_device_id, function)\"",
+            const 5u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_dfl_device_id ${0} sizeof(struct dfl_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_dfl_device_id_type ${0} offsetof(struct dfl_device_id, type)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_dfl_device_id_feature_id ${0} offsetof(struct dfl_device_id, feature_id)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_ishtp_device_id ${0} sizeof(struct ishtp_device_id)\"",
+            const 24u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_ishtp_device_id_guid ${0} offsetof(struct ishtp_device_id, guid)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_cdx_device_id ${0} sizeof(struct cdx_device_id)\"",
+            const 20u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_cdx_device_id_vendor ${0} offsetof(struct cdx_device_id, vendor)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_cdx_device_id_device ${0} offsetof(struct cdx_device_id, device)\"",
+            const 2u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_cdx_device_id_subvendor ${0} offsetof(struct cdx_device_id, subvendor)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_cdx_device_id_subdevice ${0} offsetof(struct cdx_device_id, subdevice)\"",
+            const 6u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_cdx_device_id_class ${0} offsetof(struct cdx_device_id, class)\"",
+            const 8u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_cdx_device_id_class_mask ${0} offsetof(struct cdx_device_id, class_mask)\"",
+            const 12u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_cdx_device_id_override_only ${0} offsetof(struct cdx_device_id, override_only)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_vchiq_device_id ${0} sizeof(struct vchiq_device_id)\"",
+            const 32u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_vchiq_device_id_name ${0} offsetof(struct vchiq_device_id, name)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SIZE_coreboot_device_id ${0} sizeof(struct coreboot_device_id)\"",
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->OFF_coreboot_device_id_tag ${0} offsetof(struct coreboot_device_id, tag)\"",
+            const 0u64,
+            options(nostack, att_syntax),
+        );
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn main(argc: i32, argv: *mut *mut core::ffi::c_char, envp: *mut *mut core::ffi::c_char) -> i32 {
-unsafe { __slate_main() }
+unsafe extern "C" fn main(
+    argc: i32,
+    argv: *mut *mut core::ffi::c_char,
+    envp: *mut *mut core::ffi::c_char,
+) -> i32 {
+    unsafe { __slate_main() }
 }

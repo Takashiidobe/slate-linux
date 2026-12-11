@@ -474,37 +474,39 @@
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
-macro_rules! static_branch_likely__5 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = !arch_static_branch__const1(unsafe { core::ptr::addr_of_mut!((*$x).key) }, true);
-__v = __v2 as i64;
-__v
-}
-};
+macro_rules! static_branch_likely__4 {
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = !arch_static_branch__const1(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                1i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
 /// swap - swap values of @a and @b
 /// @a: first value
 /// @b: second value
 macro_rules! swap {
-($a:expr, $b:expr) => {
-loop {
-let __tmp: u64 = $a;
-$a = $b;
-$b = __tmp;
-if true {
-break;
-}
-}
-};
+    ($a:expr, $b:expr) => {
+        let __tmp: u64 = $a;
+        $a = $b;
+        $b = __tmp;
+    };
 }
 
 unsafe extern "C" {
@@ -519,19 +521,21 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 #[repr(C)]
@@ -542,34 +546,36 @@ union __SlateRecord_jump_label_h_95 {
     next: *mut static_key_mod,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key {
-    enabled: __SlateRecord_types_h_190,
+    enabled: __SlateRecord_types_h_188,
     __slate_anon_1: __SlateRecord_jump_label_h_95,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_key_mod {
-}
-
+struct static_key_mod {}
 
 #[inline(always)]
 fn arch_static_branch__const1(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0} + {1} + 2 - . \n\t.popsection \n\t", sym efficient_ffs_key, const 1 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0} + {1} + 2 - . \n\t.popsection \n\t",
+            sym efficient_ffs_key,
+            const 1u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[repr(C)]
@@ -580,55 +586,56 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_true {
     key: static_key,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_gcd: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym gcd, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_gcd: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym gcd,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.gcd.gcd")]
 extern "C" fn gcd(mut a: u64, mut b: u64) -> u64 {
-let mut r: u64 = a | b;
-if a == 0 || b == 0 {
-return r;
-}
-if static_branch_likely__5!(unsafe { core::ptr::addr_of_mut!(efficient_ffs_key) }) != 0 {
-return binary_gcd(a, b);
-}
-// Isolate lsbit of r
-r &= r.wrapping_neg();
-while b & r == 0 {
-b >>= 1i32;
-}
-if b == r {
-return r;
-}
-loop {
-while a & r == 0 {
-a >>= 1i32;
-}
-if a == r {
-return r;
-}
-if a == b {
-return a;
-}
-if a < b {
-swap!(a, b);
-}
-a = a.wrapping_sub(b);
-a >>= 1i32;
-if a & r != 0 {
-a = a.wrapping_add(b);
-}
-a >>= 1i32;
-}
-unsafe { core::mem::zeroed() }
+    let mut r: u64 = a | b;
+    if a == 0 || b == 0 {
+        return r;
+    }
+    if static_branch_likely__4!(core::ptr::addr_of_mut!(efficient_ffs_key)) != 0 {
+        return binary_gcd(a, b);
+    }
+    // Isolate lsbit of r
+    r &= r.wrapping_neg();
+    while b & r == 0 {
+        b >>= 1i32;
+    }
+    if b == r {
+        return r;
+    }
+    loop {
+        while a & r == 0 {
+            a >>= 1i32;
+        }
+        if a == r {
+            return r;
+        }
+        if a == b {
+            return a;
+        }
+        if a < b {
+            swap!(a, b);
+        }
+        a = a.wrapping_sub(b);
+        a >>= 1i32;
+        if a & r != 0 {
+            a = a.wrapping_add(b);
+        }
+        a >>= 1i32;
+    }
 }
 
 // This implements the binary GCD algorithm. (Often attributed to Stein,
@@ -637,36 +644,39 @@ unsafe { core::mem::zeroed() }
 // This is faster than the division-based algorithm even on x86, which
 // has decent hardware division.
 #[unsafe(no_mangle)]
-static mut efficient_ffs_key: static_key_true = static_key_true { key: {
-let mut __t0: static_key = unsafe { core::mem::zeroed() };
-__t0.enabled = __SlateRecord_types_h_190 { counter: 1i32 };
-__t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 { r#type: 1u64 };
-__t0
-} };
+static mut efficient_ffs_key: static_key_true = static_key_true {
+    key: {
+        let mut __t0: static_key = unsafe { core::mem::zeroed() };
+        __t0.enabled = __SlateRecord_types_h_188 {
+            counter: 1i32,
+        };
+        __t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 {
+            r#type: 1u64,
+        };
+        __t0
+    },
+};
 
 // If __ffs is available, the even/odd algorithm benchmarks slower.
 fn binary_gcd(mut a: u64, mut b: u64) -> u64 {
-let r: u64 = a | b;
-let __v0: u64 = b;
-b = __v0 >> __ffs!(b);
-if b == 1 {
-return r & r.wrapping_neg();
-}
-loop {
-let __v2: u64 = a;
-a = __v2 >> __ffs!(a);
-if a == 1 {
-return r & r.wrapping_neg();
-}
-if a == b {
-return a << __ffs!(r);
-}
-if a < b {
-swap!(a, b);
-}
-a = a.wrapping_sub(b);
-}
-unsafe { core::mem::zeroed() }
+    let r: u64 = a | b;
+    b >>= __ffs!(b);
+    if b == 1 {
+        return r & r.wrapping_neg();
+    }
+    loop {
+        a >>= __ffs!(a);
+        if a == 1 {
+            return r & r.wrapping_neg();
+        }
+        if a == b {
+            return a << __ffs!(r);
+        }
+        if a < b {
+            swap!(a, b);
+        }
+        a = a.wrapping_sub(b);
+    }
 }
 
 // If normalization is done by loops, the even/odd algorithm is a win.
@@ -675,4 +685,8 @@ unsafe { core::mem::zeroed() }
 // @b: second value
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gcd_5: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64) -> u64>, *mut ()>(Some(gcd)) };
+static mut __UNIQUE_ID_addressable_gcd_5: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64) -> u64>, *mut ()>(
+        Some(gcd),
+    )
+};

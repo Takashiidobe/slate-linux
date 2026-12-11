@@ -553,7 +553,6 @@
 //! which is very slightly easier to multiply by and makes no
 //! difference to the hash distribution.
 //! no-op
-//! Algorithm masks and types.
 //! VMA locks do not behave like most ordinary locks found in the kernel, so we
 //! cannot quite have full lockdep tracking in the way we would ideally prefer.
 //!
@@ -7145,71 +7144,90 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE {
-() => {
-((core::mem::size_of::<[xfrm_algo_desc; 3]>() as u64) / (core::mem::size_of::<xfrm_algo_desc>() as u64)).wrapping_add(__must_be_array__4!() as u64)
-};
+macro_rules! ARRAY_SIZE__21 {
+    () => {
+        ((core::mem::size_of::<[xfrm_algo_desc; 11]>() as u64)
+                / (core::mem::size_of::<xfrm_algo_desc>() as u64))
+            .wrapping_add(__must_be_array__33!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__20 {
-() => {
-((core::mem::size_of::<[xfrm_algo_desc; 9]>() as u64) / (core::mem::size_of::<xfrm_algo_desc>() as u64)).wrapping_add(__must_be_array__71!() as u64)
-};
+macro_rules! ARRAY_SIZE__44 {
+    () => {
+        ((core::mem::size_of::<[xfrm_algo_desc; 9]>() as u64)
+                / (core::mem::size_of::<xfrm_algo_desc>() as u64))
+            .wrapping_add(__must_be_array__61!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__39 {
-() => {
-((core::mem::size_of::<[xfrm_algo_desc; 11]>() as u64) / (core::mem::size_of::<xfrm_algo_desc>() as u64)).wrapping_add(__must_be_array__27!() as u64)
-};
+macro_rules! ARRAY_SIZE__46 {
+    () => {
+        ((core::mem::size_of::<[xfrm_algo_desc; 3]>() as u64)
+                / (core::mem::size_of::<xfrm_algo_desc>() as u64))
+            .wrapping_add(__must_be_array__74!() as u64)
+    };
+}
+
+const CRYPTO_ALG_TYPE_ACOMPRESS_MASK: i32 = 0x0000000ei32;
+
+const CRYPTO_ALG_TYPE_ACOMPRESS: i32 = 0x0000000ai32;
+
+const CRYPTO_ALG_TYPE_MASK: i32 = 0x0000000fi32;
+
+/// We use the MSB for PREEMPT_NEED_RESCHED mostly because it is available.
+macro_rules! PREEMPT_NEED_RESCHED {
+    () => {
+        !((1i64.wrapping_neg() as u64) >> 1i32)
+    };
 }
 
 macro_rules! __IRQ_MASK {
-($x:expr) => {
-(1u64 << $x).wrapping_sub(1)
-};
+    ($x:expr) => {
+        (1u64 << $x).wrapping_sub(1)
+    };
 }
 
-macro_rules! __must_be_array__4 {
-() => {
-core::mem::size_of::<__SlateRecord_xfrm_algo_c_624>() as i32
-};
+macro_rules! __must_be_array__33 {
+    () => {
+        core::mem::size_of::<__SlateRecord_xfrm_algo_c_619>() as i32
+    };
 }
 
-macro_rules! __must_be_array__27 {
-() => {
-core::mem::size_of::<__SlateRecord_xfrm_algo_c_619>() as i32
-};
+macro_rules! __must_be_array__61 {
+    () => {
+        core::mem::size_of::<__SlateRecord_xfrm_algo_c_614>() as i32
+    };
 }
 
-macro_rules! __must_be_array__71 {
-() => {
-core::mem::size_of::<__SlateRecord_xfrm_algo_c_614>() as i32
-};
+macro_rules! __must_be_array__74 {
+    () => {
+        core::mem::size_of::<__SlateRecord_xfrm_algo_c_624>() as i32
+    };
 }
 
 /// The following macros are deprecated and should not be used in new code:
 /// in_softirq()   - We have BH disabled, or are processing softirqs
 /// in_interrupt() - We're in NMI,IRQ,SoftIRQ context or have BH disabled
 macro_rules! in_softirq {
-() => {
-softirq_count!()
-};
+    () => {
+        softirq_count!()
+    };
 }
 
 macro_rules! softirq_count {
-() => {
-(preempt_count() as u64) & __IRQ_MASK!(8i32) << 8i32
-};
+    () => {
+        (preempt_count() as u64) & __IRQ_MASK!(8i32) << 0i32.wrapping_add(8i32)
+    };
 }
 
-macro_rules! unlikely__4 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+macro_rules! unlikely {
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -7223,18 +7241,20 @@ unsafe extern "C" {
     fn __builtin_unreachable();
 }
 
-// We use the MSB for PREEMPT_NEED_RESCHED mostly because it is available.
 #[inline(always)]
 fn preempt_count() -> i32 {
-let mut __v0: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t0, sym __preempt_count, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v0 = pfo_val__;
-(__v0 & !(!((1i64.wrapping_neg() as u64) >> 1i32))) as i32
+    let mut __v0: u64;
+    let mut pfo_val__: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movq %gs:{1}(%rip), {0:r}",
+            lateout(reg) pfo_val__,
+            sym __preempt_count,
+            options(pure, readonly, nostack, att_syntax),
+        );
+    }
+    __v0 = (pfo_val__ as u64) as u64;
+    (__v0 & !PREEMPT_NEED_RESCHED!()) as i32
 }
 
 // Set this bit for if virtual address source cannot be used for DMA.
@@ -7242,12 +7262,15 @@ __v0 = pfo_val__;
 // Set this bit for if virtual address destination cannot be used for DMA.
 // Private flags that should not be touched by the user.
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.crypto_has_acomp")]
-extern "C" fn crypto_has_acomp(alg_name: *const u8, mut r#type: u32, mut mask: u32) -> i32 {
-let __v1: u32 = r#type & 4294967280u32;
-r#type = __v1;
-r#type |= 10;
-mask |= 14;
-unsafe { crypto_has_alg(alg_name, r#type, mask) }
+extern "C" fn crypto_has_acomp(
+    alg_name: *const u8,
+    mut r#type: u32,
+    mut mask: u32,
+) -> i32 {
+    r#type &= !CRYPTO_ALG_TYPE_MASK as u32;
+    r#type |= CRYPTO_ALG_TYPE_ACOMPRESS as u32;
+    mask |= CRYPTO_ALG_TYPE_ACOMPRESS_MASK as u32;
+    unsafe { crypto_has_alg(alg_name, r#type, mask) }
 }
 
 #[repr(C, packed)]
@@ -7260,6 +7283,15 @@ struct sadb_alg {
     sadb_alg_reserved: u16,
 }
 
+impl sadb_alg {
+    const ZERO: Self = Self {
+        sadb_alg_id: 0u8,
+        sadb_alg_ivlen: 0u8,
+        sadb_alg_minbits: 0u16,
+        sadb_alg_maxbits: 0u16,
+        sadb_alg_reserved: 0u16,
+    };
+}
 
 // kame
 // private allocations should use 249-255 (RFC2407)
@@ -7272,14 +7304,12 @@ struct xfrm_algo_aead_info {
     icv_truncbits: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xfrm_algo_auth_info {
     icv_truncbits: u16,
     icv_fullbits: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7288,7 +7318,6 @@ struct xfrm_algo_encr_info {
     blockbits: u16,
     defkeybits: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7299,24 +7328,17 @@ union __SlateRecord_xfrm_h_1610 {
     comp: xfrm_algo_comp_info,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_xfrm_algo_c_614 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_xfrm_algo_c_614 {
-}
-
+struct __SlateRecord_xfrm_algo_c_619 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_xfrm_algo_c_619 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_xfrm_algo_c_624 {
-}
-
+struct __SlateRecord_xfrm_algo_c_624 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7324,30 +7346,21 @@ struct xfrm_algo_comp_info {
     threshold: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_xfrm_algo_c_636 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_xfrm_algo_c_636 {
-}
-
+struct __SlateRecord_xfrm_algo_c_642 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_xfrm_algo_c_642 {
-}
-
+struct __SlateRecord_xfrm_algo_c_648 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_xfrm_algo_c_648 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_xfrm_algo_c_654 {
-}
-
+struct __SlateRecord_xfrm_algo_c_654 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7359,18 +7372,15 @@ struct xfrm_algo_desc {
     desc: sadb_alg,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -7387,739 +7397,836 @@ mod __slate_bits {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_probe_algs")]
 extern "C" fn xfrm_probe_algs() {
-let mut i: i32 = 0;
-let mut status: i32 = 0;
-loop {
-if unlikely__4!(in_softirq!()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("1041: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1041b - ., 3; .popsection\n# {0}", const 1041 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_xfrm_probe_algs_0, sym __slate_asm_string_xfrm_probe_algs_1, const 796 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-while i < aalg_entries() {
-status = unsafe { crypto_has_ahash(aalg_list.0[i as usize].name as *const u8, 0u32, 0u32) };
-if ((unsafe { (*core::ptr::addr_of!(aalg_list.0[i as usize].__slate_bits_0)).__get_available() }) as i32) != status {
-unsafe {
-(*core::ptr::addr_of_mut!(aalg_list.0[i as usize].__slate_bits_0)).__set_available(status as u8);
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < ealg_entries() {
-status = unsafe { crypto_has_skcipher(ealg_list.0[i as usize].name as *const u8, 0u32, 0u32) };
-if ((unsafe { (*core::ptr::addr_of!(ealg_list.0[i as usize].__slate_bits_0)).__get_available() }) as i32) != status {
-unsafe {
-(*core::ptr::addr_of_mut!(ealg_list.0[i as usize].__slate_bits_0)).__set_available(status as u8);
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < calg_entries() {
-status = crypto_has_acomp((unsafe { calg_list.0[i as usize].name }) as *const u8, 0u32, 0u32);
-if ((unsafe { (*core::ptr::addr_of!(calg_list.0[i as usize].__slate_bits_0)).__get_available() }) as i32) != status {
-unsafe {
-(*core::ptr::addr_of_mut!(calg_list.0[i as usize].__slate_bits_0)).__set_available(status as u8);
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut i: i32 = 0;
+    let mut status: i32 = 0;
+    if unlikely!(in_softirq!()) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "1041: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1041b - ., 3; .popsection\n# {0}",
+                const 1041i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_xfrm_probe_algs_0,
+                sym __slate_asm_string_xfrm_probe_algs_1,
+                const 796i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    i = 0;
+    while i < aalg_entries() {
+        status = unsafe {
+            crypto_has_ahash(aalg_list.0[i as usize].name as *const u8, 0u32, 0u32)
+        };
+        if (unsafe {
+            (*core::ptr::addr_of!(aalg_list.0[i as usize].__slate_bits_0))
+                .__get_available() as i32
+        }) != status {
+            unsafe {
+                (*core::ptr::addr_of_mut!(aalg_list.0[i as usize].__slate_bits_0))
+                    .__set_available(status as u8)
+            };
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < ealg_entries() {
+        status = unsafe {
+            crypto_has_skcipher(ealg_list.0[i as usize].name as *const u8, 0u32, 0u32)
+        };
+        if (unsafe {
+            (*core::ptr::addr_of!(ealg_list.0[i as usize].__slate_bits_0))
+                .__get_available() as i32
+        }) != status {
+            unsafe {
+                (*core::ptr::addr_of_mut!(ealg_list.0[i as usize].__slate_bits_0))
+                    .__set_available(status as u8)
+            };
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < calg_entries() {
+        status = crypto_has_acomp(
+            unsafe { calg_list.0[i as usize].name as *const u8 },
+            0u32,
+            0u32,
+        );
+        if (unsafe {
+            (*core::ptr::addr_of!(calg_list.0[i as usize].__slate_bits_0))
+                .__get_available() as i32
+        }) != status {
+            unsafe {
+                (*core::ptr::addr_of_mut!(calg_list.0[i as usize].__slate_bits_0))
+                    .__set_available(status as u8)
+            };
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 // Algorithms supported by IPsec.  These entries contain properties which
 // are used in key negotiation and xfrm processing, and are used to verify
 // that instantiated crypto transforms have correct parameters for IPsec
 // purposes.
-static mut aead_list: __SlateAlign16<[xfrm_algo_desc; 8]> = __SlateAlign16([{
-let mut __t0: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t0.name = b"rfc4106(gcm(aes))\0".as_ptr() as *mut u8;
-__t0.__slate_bits_0.__set_pfkey_supported(1u8);
-__t0.uinfo = {
-let mut __t1: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t1.aead = {
-let mut __t2: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
-__t2.geniv = b"seqiv\0".as_ptr() as *mut u8;
-__t2.icv_truncbits = 64u16;
-__t2
-};
-__t1
-};
-__t0.desc = {
-let mut __t3: sadb_alg = unsafe { core::mem::zeroed() };
-__t3.sadb_alg_id = 18u8;
-__t3.sadb_alg_ivlen = 8u8;
-__t3.sadb_alg_minbits = 128u16;
-__t3.sadb_alg_maxbits = 256u16;
-__t3
-};
-__t0
-}, {
-let mut __t4: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t4.name = b"rfc4106(gcm(aes))\0".as_ptr() as *mut u8;
-__t4.__slate_bits_0.__set_pfkey_supported(1u8);
-__t4.uinfo = {
-let mut __t5: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t5.aead = {
-let mut __t6: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
-__t6.geniv = b"seqiv\0".as_ptr() as *mut u8;
-__t6.icv_truncbits = 96u16;
-__t6
-};
-__t5
-};
-__t4.desc = {
-let mut __t7: sadb_alg = unsafe { core::mem::zeroed() };
-__t7.sadb_alg_id = 19u8;
-__t7.sadb_alg_ivlen = 8u8;
-__t7.sadb_alg_minbits = 128u16;
-__t7.sadb_alg_maxbits = 256u16;
-__t7
-};
-__t4
-}, {
-let mut __t8: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t8.name = b"rfc4106(gcm(aes))\0".as_ptr() as *mut u8;
-__t8.__slate_bits_0.__set_pfkey_supported(1u8);
-__t8.uinfo = {
-let mut __t9: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t9.aead = {
-let mut __t10: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
-__t10.geniv = b"seqiv\0".as_ptr() as *mut u8;
-__t10.icv_truncbits = 128u16;
-__t10
-};
-__t9
-};
-__t8.desc = {
-let mut __t11: sadb_alg = unsafe { core::mem::zeroed() };
-__t11.sadb_alg_id = 20u8;
-__t11.sadb_alg_ivlen = 8u8;
-__t11.sadb_alg_minbits = 128u16;
-__t11.sadb_alg_maxbits = 256u16;
-__t11
-};
-__t8
-}, {
-let mut __t12: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t12.name = b"rfc4309(ccm(aes))\0".as_ptr() as *mut u8;
-__t12.__slate_bits_0.__set_pfkey_supported(1u8);
-__t12.uinfo = {
-let mut __t13: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t13.aead = {
-let mut __t14: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
-__t14.geniv = b"seqiv\0".as_ptr() as *mut u8;
-__t14.icv_truncbits = 64u16;
-__t14
-};
-__t13
-};
-__t12.desc = {
-let mut __t15: sadb_alg = unsafe { core::mem::zeroed() };
-__t15.sadb_alg_id = 14u8;
-__t15.sadb_alg_ivlen = 8u8;
-__t15.sadb_alg_minbits = 128u16;
-__t15.sadb_alg_maxbits = 256u16;
-__t15
-};
-__t12
-}, {
-let mut __t16: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t16.name = b"rfc4309(ccm(aes))\0".as_ptr() as *mut u8;
-__t16.__slate_bits_0.__set_pfkey_supported(1u8);
-__t16.uinfo = {
-let mut __t17: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t17.aead = {
-let mut __t18: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
-__t18.geniv = b"seqiv\0".as_ptr() as *mut u8;
-__t18.icv_truncbits = 96u16;
-__t18
-};
-__t17
-};
-__t16.desc = {
-let mut __t19: sadb_alg = unsafe { core::mem::zeroed() };
-__t19.sadb_alg_id = 15u8;
-__t19.sadb_alg_ivlen = 8u8;
-__t19.sadb_alg_minbits = 128u16;
-__t19.sadb_alg_maxbits = 256u16;
-__t19
-};
-__t16
-}, {
-let mut __t20: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t20.name = b"rfc4309(ccm(aes))\0".as_ptr() as *mut u8;
-__t20.__slate_bits_0.__set_pfkey_supported(1u8);
-__t20.uinfo = {
-let mut __t21: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t21.aead = {
-let mut __t22: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
-__t22.geniv = b"seqiv\0".as_ptr() as *mut u8;
-__t22.icv_truncbits = 128u16;
-__t22
-};
-__t21
-};
-__t20.desc = {
-let mut __t23: sadb_alg = unsafe { core::mem::zeroed() };
-__t23.sadb_alg_id = 16u8;
-__t23.sadb_alg_ivlen = 8u8;
-__t23.sadb_alg_minbits = 128u16;
-__t23.sadb_alg_maxbits = 256u16;
-__t23
-};
-__t20
-}, {
-let mut __t24: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t24.name = b"rfc4543(gcm(aes))\0".as_ptr() as *mut u8;
-__t24.__slate_bits_0.__set_pfkey_supported(1u8);
-__t24.uinfo = {
-let mut __t25: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t25.aead = {
-let mut __t26: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
-__t26.geniv = b"seqiv\0".as_ptr() as *mut u8;
-__t26.icv_truncbits = 128u16;
-__t26
-};
-__t25
-};
-__t24.desc = {
-let mut __t27: sadb_alg = unsafe { core::mem::zeroed() };
-__t27.sadb_alg_id = 23u8;
-__t27.sadb_alg_ivlen = 8u8;
-__t27.sadb_alg_minbits = 128u16;
-__t27.sadb_alg_maxbits = 256u16;
-__t27
-};
-__t24
-}, {
-let mut __t28: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t28.name = b"rfc7539esp(chacha20,poly1305)\0".as_ptr() as *mut u8;
-__t28.__slate_bits_0.__set_pfkey_supported(0u8);
-__t28.uinfo = {
-let mut __t29: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t29.aead = {
-let mut __t30: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
-__t30.geniv = b"seqiv\0".as_ptr() as *mut u8;
-__t30.icv_truncbits = 128u16;
-__t30
-};
-__t29
-};
-__t28
-}]);
+static mut aead_list: __SlateAlign16<[xfrm_algo_desc; 8]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t0.name = c"rfc4106(gcm(aes))".as_ptr() as *mut u8;
+            __t0.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t0.uinfo = {
+                let mut __t1: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t1.aead = {
+                    let mut __t2: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
+                    __t2.geniv = c"seqiv".as_ptr() as *mut u8;
+                    __t2.icv_truncbits = 64u16;
+                    __t2
+                };
+                __t1
+            };
+            __t0.desc = sadb_alg {
+                sadb_alg_id: 18u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t0
+        },
+        {
+            let mut __t3: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t3.name = c"rfc4106(gcm(aes))".as_ptr() as *mut u8;
+            __t3.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t3.uinfo = {
+                let mut __t4: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t4.aead = {
+                    let mut __t5: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
+                    __t5.geniv = c"seqiv".as_ptr() as *mut u8;
+                    __t5.icv_truncbits = 96u16;
+                    __t5
+                };
+                __t4
+            };
+            __t3.desc = sadb_alg {
+                sadb_alg_id: 19u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t3
+        },
+        {
+            let mut __t6: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t6.name = c"rfc4106(gcm(aes))".as_ptr() as *mut u8;
+            __t6.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t6.uinfo = {
+                let mut __t7: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t7.aead = {
+                    let mut __t8: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
+                    __t8.geniv = c"seqiv".as_ptr() as *mut u8;
+                    __t8.icv_truncbits = 128u16;
+                    __t8
+                };
+                __t7
+            };
+            __t6.desc = sadb_alg {
+                sadb_alg_id: 20u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t6
+        },
+        {
+            let mut __t9: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t9.name = c"rfc4309(ccm(aes))".as_ptr() as *mut u8;
+            __t9.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t9.uinfo = {
+                let mut __t10: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t10.aead = {
+                    let mut __t11: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
+                    __t11.geniv = c"seqiv".as_ptr() as *mut u8;
+                    __t11.icv_truncbits = 64u16;
+                    __t11
+                };
+                __t10
+            };
+            __t9.desc = sadb_alg {
+                sadb_alg_id: 14u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t9
+        },
+        {
+            let mut __t12: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t12.name = c"rfc4309(ccm(aes))".as_ptr() as *mut u8;
+            __t12.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t12.uinfo = {
+                let mut __t13: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t13.aead = {
+                    let mut __t14: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
+                    __t14.geniv = c"seqiv".as_ptr() as *mut u8;
+                    __t14.icv_truncbits = 96u16;
+                    __t14
+                };
+                __t13
+            };
+            __t12.desc = sadb_alg {
+                sadb_alg_id: 15u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t12
+        },
+        {
+            let mut __t15: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t15.name = c"rfc4309(ccm(aes))".as_ptr() as *mut u8;
+            __t15.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t15.uinfo = {
+                let mut __t16: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t16.aead = {
+                    let mut __t17: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
+                    __t17.geniv = c"seqiv".as_ptr() as *mut u8;
+                    __t17.icv_truncbits = 128u16;
+                    __t17
+                };
+                __t16
+            };
+            __t15.desc = sadb_alg {
+                sadb_alg_id: 16u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t15
+        },
+        {
+            let mut __t18: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t18.name = c"rfc4543(gcm(aes))".as_ptr() as *mut u8;
+            __t18.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t18.uinfo = {
+                let mut __t19: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t19.aead = {
+                    let mut __t20: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
+                    __t20.geniv = c"seqiv".as_ptr() as *mut u8;
+                    __t20.icv_truncbits = 128u16;
+                    __t20
+                };
+                __t19
+            };
+            __t18.desc = sadb_alg {
+                sadb_alg_id: 23u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t18
+        },
+        {
+            let mut __t21: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t21.name = c"rfc7539esp(chacha20,poly1305)".as_ptr() as *mut u8;
+            __t21.__slate_bits_0.__set_pfkey_supported(0u8);
+            __t21.uinfo = {
+                let mut __t22: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t22.aead = {
+                    let mut __t23: xfrm_algo_aead_info = unsafe { core::mem::zeroed() };
+                    __t23.geniv = c"seqiv".as_ptr() as *mut u8;
+                    __t23.icv_truncbits = 128u16;
+                    __t23
+                };
+                __t22
+            };
+            __t21
+        },
+    ],
+);
 
 /// rfc4494
-static mut aalg_list: __SlateAlign16<[xfrm_algo_desc; 9]> = __SlateAlign16([{
-let mut __t0: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t0.name = b"digest_null\0".as_ptr() as *mut u8;
-__t0.__slate_bits_0.__set_pfkey_supported(1u8);
-__t0.uinfo = {
-let mut __t1: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t1.auth = xfrm_algo_auth_info { icv_truncbits: 0u16, icv_fullbits: 0u16 };
-__t1
-};
-__t0.desc = {
-let mut __t2: sadb_alg = unsafe { core::mem::zeroed() };
-__t2.sadb_alg_id = 251u8;
-__t2.sadb_alg_ivlen = 0u8;
-__t2.sadb_alg_minbits = 0u16;
-__t2.sadb_alg_maxbits = 0u16;
-__t2
-};
-__t0
-}, {
-let mut __t3: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t3.name = b"hmac(md5)\0".as_ptr() as *mut u8;
-__t3.compat = b"md5\0".as_ptr() as *mut u8;
-__t3.__slate_bits_0.__set_pfkey_supported(1u8);
-__t3.uinfo = {
-let mut __t4: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t4.auth = xfrm_algo_auth_info { icv_truncbits: 96u16, icv_fullbits: 128u16 };
-__t4
-};
-__t3.desc = {
-let mut __t5: sadb_alg = unsafe { core::mem::zeroed() };
-__t5.sadb_alg_id = 2u8;
-__t5.sadb_alg_ivlen = 0u8;
-__t5.sadb_alg_minbits = 128u16;
-__t5.sadb_alg_maxbits = 128u16;
-__t5
-};
-__t3
-}, {
-let mut __t6: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t6.name = b"hmac(sha1)\0".as_ptr() as *mut u8;
-__t6.compat = b"sha1\0".as_ptr() as *mut u8;
-__t6.__slate_bits_0.__set_pfkey_supported(1u8);
-__t6.uinfo = {
-let mut __t7: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t7.auth = xfrm_algo_auth_info { icv_truncbits: 96u16, icv_fullbits: 160u16 };
-__t7
-};
-__t6.desc = {
-let mut __t8: sadb_alg = unsafe { core::mem::zeroed() };
-__t8.sadb_alg_id = 3u8;
-__t8.sadb_alg_ivlen = 0u8;
-__t8.sadb_alg_minbits = 160u16;
-__t8.sadb_alg_maxbits = 160u16;
-__t8
-};
-__t6
-}, {
-let mut __t9: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t9.name = b"hmac(sha256)\0".as_ptr() as *mut u8;
-__t9.compat = b"sha256\0".as_ptr() as *mut u8;
-__t9.__slate_bits_0.__set_pfkey_supported(1u8);
-__t9.uinfo = {
-let mut __t10: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t10.auth = xfrm_algo_auth_info { icv_truncbits: 96u16, icv_fullbits: 256u16 };
-__t10
-};
-__t9.desc = {
-let mut __t11: sadb_alg = unsafe { core::mem::zeroed() };
-__t11.sadb_alg_id = 5u8;
-__t11.sadb_alg_ivlen = 0u8;
-__t11.sadb_alg_minbits = 256u16;
-__t11.sadb_alg_maxbits = 256u16;
-__t11
-};
-__t9
-}, {
-let mut __t12: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t12.name = b"hmac(sha384)\0".as_ptr() as *mut u8;
-__t12.__slate_bits_0.__set_pfkey_supported(1u8);
-__t12.uinfo = {
-let mut __t13: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t13.auth = xfrm_algo_auth_info { icv_truncbits: 192u16, icv_fullbits: 384u16 };
-__t13
-};
-__t12.desc = {
-let mut __t14: sadb_alg = unsafe { core::mem::zeroed() };
-__t14.sadb_alg_id = 6u8;
-__t14.sadb_alg_ivlen = 0u8;
-__t14.sadb_alg_minbits = 384u16;
-__t14.sadb_alg_maxbits = 384u16;
-__t14
-};
-__t12
-}, {
-let mut __t15: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t15.name = b"hmac(sha512)\0".as_ptr() as *mut u8;
-__t15.__slate_bits_0.__set_pfkey_supported(1u8);
-__t15.uinfo = {
-let mut __t16: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t16.auth = xfrm_algo_auth_info { icv_truncbits: 256u16, icv_fullbits: 512u16 };
-__t16
-};
-__t15.desc = {
-let mut __t17: sadb_alg = unsafe { core::mem::zeroed() };
-__t17.sadb_alg_id = 7u8;
-__t17.sadb_alg_ivlen = 0u8;
-__t17.sadb_alg_minbits = 512u16;
-__t17.sadb_alg_maxbits = 512u16;
-__t17
-};
-__t15
-}, {
-let mut __t18: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t18.name = b"xcbc(aes)\0".as_ptr() as *mut u8;
-__t18.__slate_bits_0.__set_pfkey_supported(1u8);
-__t18.uinfo = {
-let mut __t19: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t19.auth = xfrm_algo_auth_info { icv_truncbits: 96u16, icv_fullbits: 128u16 };
-__t19
-};
-__t18.desc = {
-let mut __t20: sadb_alg = unsafe { core::mem::zeroed() };
-__t20.sadb_alg_id = 9u8;
-__t20.sadb_alg_ivlen = 0u8;
-__t20.sadb_alg_minbits = 128u16;
-__t20.sadb_alg_maxbits = 128u16;
-__t20
-};
-__t18
-}, {
-let mut __t21: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t21.name = b"cmac(aes)\0".as_ptr() as *mut u8;
-__t21.__slate_bits_0.__set_pfkey_supported(0u8);
-__t21.uinfo = {
-let mut __t22: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t22.auth = xfrm_algo_auth_info { icv_truncbits: 96u16, icv_fullbits: 128u16 };
-__t22
-};
-__t21
-}, {
-let mut __t23: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t23.name = b"hmac(sm3)\0".as_ptr() as *mut u8;
-__t23.compat = b"sm3\0".as_ptr() as *mut u8;
-__t23.__slate_bits_0.__set_pfkey_supported(1u8);
-__t23.uinfo = {
-let mut __t24: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t24.auth = xfrm_algo_auth_info { icv_truncbits: 256u16, icv_fullbits: 256u16 };
-__t24
-};
-__t23.desc = {
-let mut __t25: sadb_alg = unsafe { core::mem::zeroed() };
-__t25.sadb_alg_id = 10u8;
-__t25.sadb_alg_ivlen = 0u8;
-__t25.sadb_alg_minbits = 256u16;
-__t25.sadb_alg_maxbits = 256u16;
-__t25
-};
-__t23
-}]);
+static mut aalg_list: __SlateAlign16<[xfrm_algo_desc; 9]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t0.name = c"digest_null".as_ptr() as *mut u8;
+            __t0.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t0.uinfo = {
+                let mut __t1: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t1.auth = xfrm_algo_auth_info {
+                    icv_truncbits: 0u16,
+                    icv_fullbits: 0u16,
+                };
+                __t1
+            };
+            __t0.desc = sadb_alg {
+                sadb_alg_id: 251u8,
+                sadb_alg_ivlen: 0u8,
+                sadb_alg_minbits: 0u16,
+                sadb_alg_maxbits: 0u16,
+                ..sadb_alg::ZERO
+            };
+            __t0
+        },
+        {
+            let mut __t2: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t2.name = c"hmac(md5)".as_ptr() as *mut u8;
+            __t2.compat = c"md5".as_ptr() as *mut u8;
+            __t2.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t2.uinfo = {
+                let mut __t3: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t3.auth = xfrm_algo_auth_info {
+                    icv_truncbits: 96u16,
+                    icv_fullbits: 128u16,
+                };
+                __t3
+            };
+            __t2.desc = sadb_alg {
+                sadb_alg_id: 2u8,
+                sadb_alg_ivlen: 0u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 128u16,
+                ..sadb_alg::ZERO
+            };
+            __t2
+        },
+        {
+            let mut __t4: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t4.name = c"hmac(sha1)".as_ptr() as *mut u8;
+            __t4.compat = c"sha1".as_ptr() as *mut u8;
+            __t4.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t4.uinfo = {
+                let mut __t5: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t5.auth = xfrm_algo_auth_info {
+                    icv_truncbits: 96u16,
+                    icv_fullbits: 160u16,
+                };
+                __t5
+            };
+            __t4.desc = sadb_alg {
+                sadb_alg_id: 3u8,
+                sadb_alg_ivlen: 0u8,
+                sadb_alg_minbits: 160u16,
+                sadb_alg_maxbits: 160u16,
+                ..sadb_alg::ZERO
+            };
+            __t4
+        },
+        {
+            let mut __t6: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t6.name = c"hmac(sha256)".as_ptr() as *mut u8;
+            __t6.compat = c"sha256".as_ptr() as *mut u8;
+            __t6.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t6.uinfo = {
+                let mut __t7: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t7.auth = xfrm_algo_auth_info {
+                    icv_truncbits: 96u16,
+                    icv_fullbits: 256u16,
+                };
+                __t7
+            };
+            __t6.desc = sadb_alg {
+                sadb_alg_id: 5u8,
+                sadb_alg_ivlen: 0u8,
+                sadb_alg_minbits: 256u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t6
+        },
+        {
+            let mut __t8: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t8.name = c"hmac(sha384)".as_ptr() as *mut u8;
+            __t8.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t8.uinfo = {
+                let mut __t9: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t9.auth = xfrm_algo_auth_info {
+                    icv_truncbits: 192u16,
+                    icv_fullbits: 384u16,
+                };
+                __t9
+            };
+            __t8.desc = sadb_alg {
+                sadb_alg_id: 6u8,
+                sadb_alg_ivlen: 0u8,
+                sadb_alg_minbits: 384u16,
+                sadb_alg_maxbits: 384u16,
+                ..sadb_alg::ZERO
+            };
+            __t8
+        },
+        {
+            let mut __t10: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t10.name = c"hmac(sha512)".as_ptr() as *mut u8;
+            __t10.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t10.uinfo = {
+                let mut __t11: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t11.auth = xfrm_algo_auth_info {
+                    icv_truncbits: 256u16,
+                    icv_fullbits: 512u16,
+                };
+                __t11
+            };
+            __t10.desc = sadb_alg {
+                sadb_alg_id: 7u8,
+                sadb_alg_ivlen: 0u8,
+                sadb_alg_minbits: 512u16,
+                sadb_alg_maxbits: 512u16,
+                ..sadb_alg::ZERO
+            };
+            __t10
+        },
+        {
+            let mut __t12: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t12.name = c"xcbc(aes)".as_ptr() as *mut u8;
+            __t12.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t12.uinfo = {
+                let mut __t13: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t13.auth = xfrm_algo_auth_info {
+                    icv_truncbits: 96u16,
+                    icv_fullbits: 128u16,
+                };
+                __t13
+            };
+            __t12.desc = sadb_alg {
+                sadb_alg_id: 9u8,
+                sadb_alg_ivlen: 0u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 128u16,
+                ..sadb_alg::ZERO
+            };
+            __t12
+        },
+        {
+            let mut __t14: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t14.name = c"cmac(aes)".as_ptr() as *mut u8;
+            __t14.__slate_bits_0.__set_pfkey_supported(0u8);
+            __t14.uinfo = {
+                let mut __t15: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t15.auth = xfrm_algo_auth_info {
+                    icv_truncbits: 96u16,
+                    icv_fullbits: 128u16,
+                };
+                __t15
+            };
+            __t14
+        },
+        {
+            let mut __t16: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t16.name = c"hmac(sm3)".as_ptr() as *mut u8;
+            __t16.compat = c"sm3".as_ptr() as *mut u8;
+            __t16.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t16.uinfo = {
+                let mut __t17: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t17.auth = xfrm_algo_auth_info {
+                    icv_truncbits: 256u16,
+                    icv_fullbits: 256u16,
+                };
+                __t17
+            };
+            __t16.desc = sadb_alg {
+                sadb_alg_id: 10u8,
+                sadb_alg_ivlen: 0u8,
+                sadb_alg_minbits: 256u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t16
+        },
+    ],
+);
 
 /// 128-bit key + 32-bit nonce
-static mut ealg_list: __SlateAlign16<[xfrm_algo_desc; 11]> = __SlateAlign16([{
-let mut __t0: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t0.name = b"ecb(cipher_null)\0".as_ptr() as *mut u8;
-__t0.compat = b"cipher_null\0".as_ptr() as *mut u8;
-__t0.__slate_bits_0.__set_pfkey_supported(1u8);
-__t0.uinfo = {
-let mut __t1: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t1.encr = {
-let mut __t2: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t2.blockbits = 8u16;
-__t2.defkeybits = 0u16;
-__t2
-};
-__t1
-};
-__t0.desc = {
-let mut __t3: sadb_alg = unsafe { core::mem::zeroed() };
-__t3.sadb_alg_id = 11u8;
-__t3.sadb_alg_ivlen = 0u8;
-__t3.sadb_alg_minbits = 0u16;
-__t3.sadb_alg_maxbits = 0u16;
-__t3
-};
-__t0
-}, {
-let mut __t4: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t4.name = b"cbc(des)\0".as_ptr() as *mut u8;
-__t4.compat = b"des\0".as_ptr() as *mut u8;
-__t4.__slate_bits_0.__set_pfkey_supported(1u8);
-__t4.uinfo = {
-let mut __t5: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t5.encr = {
-let mut __t6: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t6.geniv = b"echainiv\0".as_ptr() as *mut u8;
-__t6.blockbits = 64u16;
-__t6.defkeybits = 64u16;
-__t6
-};
-__t5
-};
-__t4.desc = {
-let mut __t7: sadb_alg = unsafe { core::mem::zeroed() };
-__t7.sadb_alg_id = 2u8;
-__t7.sadb_alg_ivlen = 8u8;
-__t7.sadb_alg_minbits = 64u16;
-__t7.sadb_alg_maxbits = 64u16;
-__t7
-};
-__t4
-}, {
-let mut __t8: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t8.name = b"cbc(des3_ede)\0".as_ptr() as *mut u8;
-__t8.compat = b"des3_ede\0".as_ptr() as *mut u8;
-__t8.__slate_bits_0.__set_pfkey_supported(1u8);
-__t8.uinfo = {
-let mut __t9: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t9.encr = {
-let mut __t10: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t10.geniv = b"echainiv\0".as_ptr() as *mut u8;
-__t10.blockbits = 64u16;
-__t10.defkeybits = 192u16;
-__t10
-};
-__t9
-};
-__t8.desc = {
-let mut __t11: sadb_alg = unsafe { core::mem::zeroed() };
-__t11.sadb_alg_id = 3u8;
-__t11.sadb_alg_ivlen = 8u8;
-__t11.sadb_alg_minbits = 192u16;
-__t11.sadb_alg_maxbits = 192u16;
-__t11
-};
-__t8
-}, {
-let mut __t12: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t12.name = b"cbc(cast5)\0".as_ptr() as *mut u8;
-__t12.compat = b"cast5\0".as_ptr() as *mut u8;
-__t12.__slate_bits_0.__set_pfkey_supported(1u8);
-__t12.uinfo = {
-let mut __t13: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t13.encr = {
-let mut __t14: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t14.geniv = b"echainiv\0".as_ptr() as *mut u8;
-__t14.blockbits = 64u16;
-__t14.defkeybits = 128u16;
-__t14
-};
-__t13
-};
-__t12.desc = {
-let mut __t15: sadb_alg = unsafe { core::mem::zeroed() };
-__t15.sadb_alg_id = 6u8;
-__t15.sadb_alg_ivlen = 8u8;
-__t15.sadb_alg_minbits = 40u16;
-__t15.sadb_alg_maxbits = 128u16;
-__t15
-};
-__t12
-}, {
-let mut __t16: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t16.name = b"cbc(blowfish)\0".as_ptr() as *mut u8;
-__t16.compat = b"blowfish\0".as_ptr() as *mut u8;
-__t16.__slate_bits_0.__set_pfkey_supported(1u8);
-__t16.uinfo = {
-let mut __t17: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t17.encr = {
-let mut __t18: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t18.geniv = b"echainiv\0".as_ptr() as *mut u8;
-__t18.blockbits = 64u16;
-__t18.defkeybits = 128u16;
-__t18
-};
-__t17
-};
-__t16.desc = {
-let mut __t19: sadb_alg = unsafe { core::mem::zeroed() };
-__t19.sadb_alg_id = 7u8;
-__t19.sadb_alg_ivlen = 8u8;
-__t19.sadb_alg_minbits = 40u16;
-__t19.sadb_alg_maxbits = 448u16;
-__t19
-};
-__t16
-}, {
-let mut __t20: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t20.name = b"cbc(aes)\0".as_ptr() as *mut u8;
-__t20.compat = b"aes\0".as_ptr() as *mut u8;
-__t20.__slate_bits_0.__set_pfkey_supported(1u8);
-__t20.uinfo = {
-let mut __t21: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t21.encr = {
-let mut __t22: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t22.geniv = b"echainiv\0".as_ptr() as *mut u8;
-__t22.blockbits = 128u16;
-__t22.defkeybits = 128u16;
-__t22
-};
-__t21
-};
-__t20.desc = {
-let mut __t23: sadb_alg = unsafe { core::mem::zeroed() };
-__t23.sadb_alg_id = 12u8;
-__t23.sadb_alg_ivlen = 8u8;
-__t23.sadb_alg_minbits = 128u16;
-__t23.sadb_alg_maxbits = 256u16;
-__t23
-};
-__t20
-}, {
-let mut __t24: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t24.name = b"cbc(serpent)\0".as_ptr() as *mut u8;
-__t24.compat = b"serpent\0".as_ptr() as *mut u8;
-__t24.__slate_bits_0.__set_pfkey_supported(1u8);
-__t24.uinfo = {
-let mut __t25: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t25.encr = {
-let mut __t26: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t26.geniv = b"echainiv\0".as_ptr() as *mut u8;
-__t26.blockbits = 128u16;
-__t26.defkeybits = 128u16;
-__t26
-};
-__t25
-};
-__t24.desc = {
-let mut __t27: sadb_alg = unsafe { core::mem::zeroed() };
-__t27.sadb_alg_id = 252u8;
-__t27.sadb_alg_ivlen = 8u8;
-__t27.sadb_alg_minbits = 128u16;
-__t27.sadb_alg_maxbits = 256u16;
-__t27
-};
-__t24
-}, {
-let mut __t28: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t28.name = b"cbc(camellia)\0".as_ptr() as *mut u8;
-__t28.compat = b"camellia\0".as_ptr() as *mut u8;
-__t28.__slate_bits_0.__set_pfkey_supported(1u8);
-__t28.uinfo = {
-let mut __t29: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t29.encr = {
-let mut __t30: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t30.geniv = b"echainiv\0".as_ptr() as *mut u8;
-__t30.blockbits = 128u16;
-__t30.defkeybits = 128u16;
-__t30
-};
-__t29
-};
-__t28.desc = {
-let mut __t31: sadb_alg = unsafe { core::mem::zeroed() };
-__t31.sadb_alg_id = 22u8;
-__t31.sadb_alg_ivlen = 8u8;
-__t31.sadb_alg_minbits = 128u16;
-__t31.sadb_alg_maxbits = 256u16;
-__t31
-};
-__t28
-}, {
-let mut __t32: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t32.name = b"cbc(twofish)\0".as_ptr() as *mut u8;
-__t32.compat = b"twofish\0".as_ptr() as *mut u8;
-__t32.__slate_bits_0.__set_pfkey_supported(1u8);
-__t32.uinfo = {
-let mut __t33: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t33.encr = {
-let mut __t34: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t34.geniv = b"echainiv\0".as_ptr() as *mut u8;
-__t34.blockbits = 128u16;
-__t34.defkeybits = 128u16;
-__t34
-};
-__t33
-};
-__t32.desc = {
-let mut __t35: sadb_alg = unsafe { core::mem::zeroed() };
-__t35.sadb_alg_id = 253u8;
-__t35.sadb_alg_ivlen = 8u8;
-__t35.sadb_alg_minbits = 128u16;
-__t35.sadb_alg_maxbits = 256u16;
-__t35
-};
-__t32
-}, {
-let mut __t36: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t36.name = b"rfc3686(ctr(aes))\0".as_ptr() as *mut u8;
-__t36.__slate_bits_0.__set_pfkey_supported(1u8);
-__t36.uinfo = {
-let mut __t37: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t37.encr = {
-let mut __t38: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t38.geniv = b"seqiv\0".as_ptr() as *mut u8;
-__t38.blockbits = 128u16;
-__t38.defkeybits = 160u16;
-__t38
-};
-__t37
-};
-__t36.desc = {
-let mut __t39: sadb_alg = unsafe { core::mem::zeroed() };
-__t39.sadb_alg_id = 13u8;
-__t39.sadb_alg_ivlen = 8u8;
-__t39.sadb_alg_minbits = 160u16;
-__t39.sadb_alg_maxbits = 288u16;
-__t39
-};
-__t36
-}, {
-let mut __t40: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t40.name = b"cbc(sm4)\0".as_ptr() as *mut u8;
-__t40.compat = b"sm4\0".as_ptr() as *mut u8;
-__t40.__slate_bits_0.__set_pfkey_supported(1u8);
-__t40.uinfo = {
-let mut __t41: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t41.encr = {
-let mut __t42: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
-__t42.geniv = b"echainiv\0".as_ptr() as *mut u8;
-__t42.blockbits = 128u16;
-__t42.defkeybits = 128u16;
-__t42
-};
-__t41
-};
-__t40.desc = {
-let mut __t43: sadb_alg = unsafe { core::mem::zeroed() };
-__t43.sadb_alg_id = 24u8;
-__t43.sadb_alg_ivlen = 16u8;
-__t43.sadb_alg_minbits = 128u16;
-__t43.sadb_alg_maxbits = 256u16;
-__t43
-};
-__t40
-}]);
+static mut ealg_list: __SlateAlign16<[xfrm_algo_desc; 11]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t0.name = c"ecb(cipher_null)".as_ptr() as *mut u8;
+            __t0.compat = c"cipher_null".as_ptr() as *mut u8;
+            __t0.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t0.uinfo = {
+                let mut __t1: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t1.encr = {
+                    let mut __t2: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t2.blockbits = 8u16;
+                    __t2.defkeybits = 0u16;
+                    __t2
+                };
+                __t1
+            };
+            __t0.desc = sadb_alg {
+                sadb_alg_id: 11u8,
+                sadb_alg_ivlen: 0u8,
+                sadb_alg_minbits: 0u16,
+                sadb_alg_maxbits: 0u16,
+                ..sadb_alg::ZERO
+            };
+            __t0
+        },
+        {
+            let mut __t3: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t3.name = c"cbc(des)".as_ptr() as *mut u8;
+            __t3.compat = c"des".as_ptr() as *mut u8;
+            __t3.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t3.uinfo = {
+                let mut __t4: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t4.encr = {
+                    let mut __t5: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t5.geniv = c"echainiv".as_ptr() as *mut u8;
+                    __t5.blockbits = 64u16;
+                    __t5.defkeybits = 64u16;
+                    __t5
+                };
+                __t4
+            };
+            __t3.desc = sadb_alg {
+                sadb_alg_id: 2u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 64u16,
+                sadb_alg_maxbits: 64u16,
+                ..sadb_alg::ZERO
+            };
+            __t3
+        },
+        {
+            let mut __t6: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t6.name = c"cbc(des3_ede)".as_ptr() as *mut u8;
+            __t6.compat = c"des3_ede".as_ptr() as *mut u8;
+            __t6.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t6.uinfo = {
+                let mut __t7: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t7.encr = {
+                    let mut __t8: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t8.geniv = c"echainiv".as_ptr() as *mut u8;
+                    __t8.blockbits = 64u16;
+                    __t8.defkeybits = 192u16;
+                    __t8
+                };
+                __t7
+            };
+            __t6.desc = sadb_alg {
+                sadb_alg_id: 3u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 192u16,
+                sadb_alg_maxbits: 192u16,
+                ..sadb_alg::ZERO
+            };
+            __t6
+        },
+        {
+            let mut __t9: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t9.name = c"cbc(cast5)".as_ptr() as *mut u8;
+            __t9.compat = c"cast5".as_ptr() as *mut u8;
+            __t9.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t9.uinfo = {
+                let mut __t10: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t10.encr = {
+                    let mut __t11: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t11.geniv = c"echainiv".as_ptr() as *mut u8;
+                    __t11.blockbits = 64u16;
+                    __t11.defkeybits = 128u16;
+                    __t11
+                };
+                __t10
+            };
+            __t9.desc = sadb_alg {
+                sadb_alg_id: 6u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 40u16,
+                sadb_alg_maxbits: 128u16,
+                ..sadb_alg::ZERO
+            };
+            __t9
+        },
+        {
+            let mut __t12: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t12.name = c"cbc(blowfish)".as_ptr() as *mut u8;
+            __t12.compat = c"blowfish".as_ptr() as *mut u8;
+            __t12.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t12.uinfo = {
+                let mut __t13: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t13.encr = {
+                    let mut __t14: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t14.geniv = c"echainiv".as_ptr() as *mut u8;
+                    __t14.blockbits = 64u16;
+                    __t14.defkeybits = 128u16;
+                    __t14
+                };
+                __t13
+            };
+            __t12.desc = sadb_alg {
+                sadb_alg_id: 7u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 40u16,
+                sadb_alg_maxbits: 448u16,
+                ..sadb_alg::ZERO
+            };
+            __t12
+        },
+        {
+            let mut __t15: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t15.name = c"cbc(aes)".as_ptr() as *mut u8;
+            __t15.compat = c"aes".as_ptr() as *mut u8;
+            __t15.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t15.uinfo = {
+                let mut __t16: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t16.encr = {
+                    let mut __t17: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t17.geniv = c"echainiv".as_ptr() as *mut u8;
+                    __t17.blockbits = 128u16;
+                    __t17.defkeybits = 128u16;
+                    __t17
+                };
+                __t16
+            };
+            __t15.desc = sadb_alg {
+                sadb_alg_id: 12u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t15
+        },
+        {
+            let mut __t18: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t18.name = c"cbc(serpent)".as_ptr() as *mut u8;
+            __t18.compat = c"serpent".as_ptr() as *mut u8;
+            __t18.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t18.uinfo = {
+                let mut __t19: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t19.encr = {
+                    let mut __t20: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t20.geniv = c"echainiv".as_ptr() as *mut u8;
+                    __t20.blockbits = 128u16;
+                    __t20.defkeybits = 128u16;
+                    __t20
+                };
+                __t19
+            };
+            __t18.desc = sadb_alg {
+                sadb_alg_id: 252u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t18
+        },
+        {
+            let mut __t21: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t21.name = c"cbc(camellia)".as_ptr() as *mut u8;
+            __t21.compat = c"camellia".as_ptr() as *mut u8;
+            __t21.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t21.uinfo = {
+                let mut __t22: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t22.encr = {
+                    let mut __t23: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t23.geniv = c"echainiv".as_ptr() as *mut u8;
+                    __t23.blockbits = 128u16;
+                    __t23.defkeybits = 128u16;
+                    __t23
+                };
+                __t22
+            };
+            __t21.desc = sadb_alg {
+                sadb_alg_id: 22u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t21
+        },
+        {
+            let mut __t24: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t24.name = c"cbc(twofish)".as_ptr() as *mut u8;
+            __t24.compat = c"twofish".as_ptr() as *mut u8;
+            __t24.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t24.uinfo = {
+                let mut __t25: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t25.encr = {
+                    let mut __t26: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t26.geniv = c"echainiv".as_ptr() as *mut u8;
+                    __t26.blockbits = 128u16;
+                    __t26.defkeybits = 128u16;
+                    __t26
+                };
+                __t25
+            };
+            __t24.desc = sadb_alg {
+                sadb_alg_id: 253u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t24
+        },
+        {
+            let mut __t27: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t27.name = c"rfc3686(ctr(aes))".as_ptr() as *mut u8;
+            __t27.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t27.uinfo = {
+                let mut __t28: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t28.encr = {
+                    let mut __t29: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t29.geniv = c"seqiv".as_ptr() as *mut u8;
+                    __t29.blockbits = 128u16;
+                    __t29.defkeybits = 160u16;
+                    __t29
+                };
+                __t28
+            };
+            __t27.desc = sadb_alg {
+                sadb_alg_id: 13u8,
+                sadb_alg_ivlen: 8u8,
+                sadb_alg_minbits: 160u16,
+                sadb_alg_maxbits: 288u16,
+                ..sadb_alg::ZERO
+            };
+            __t27
+        },
+        {
+            let mut __t30: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t30.name = c"cbc(sm4)".as_ptr() as *mut u8;
+            __t30.compat = c"sm4".as_ptr() as *mut u8;
+            __t30.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t30.uinfo = {
+                let mut __t31: __SlateRecord_xfrm_h_1610 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t31.encr = {
+                    let mut __t32: xfrm_algo_encr_info = unsafe { core::mem::zeroed() };
+                    __t32.geniv = c"echainiv".as_ptr() as *mut u8;
+                    __t32.blockbits = 128u16;
+                    __t32.defkeybits = 128u16;
+                    __t32
+                };
+                __t31
+            };
+            __t30.desc = sadb_alg {
+                sadb_alg_id: 24u8,
+                sadb_alg_ivlen: 16u8,
+                sadb_alg_minbits: 128u16,
+                sadb_alg_maxbits: 256u16,
+                ..sadb_alg::ZERO
+            };
+            __t30
+        },
+    ],
+);
 
-static mut calg_list: __SlateAlign16<[xfrm_algo_desc; 3]> = __SlateAlign16([{
-let mut __t0: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t0.name = b"deflate\0".as_ptr() as *mut u8;
-__t0.__slate_bits_0.__set_pfkey_supported(1u8);
-__t0.uinfo = {
-let mut __t1: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t1.comp = xfrm_algo_comp_info { threshold: 90u16 };
-__t1
-};
-__t0.desc = {
-let mut __t2: sadb_alg = unsafe { core::mem::zeroed() };
-__t2.sadb_alg_id = 2u8;
-__t2
-};
-__t0
-}, {
-let mut __t3: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t3.name = b"lzs\0".as_ptr() as *mut u8;
-__t3.__slate_bits_0.__set_pfkey_supported(1u8);
-__t3.uinfo = {
-let mut __t4: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t4.comp = xfrm_algo_comp_info { threshold: 90u16 };
-__t4
-};
-__t3.desc = {
-let mut __t5: sadb_alg = unsafe { core::mem::zeroed() };
-__t5.sadb_alg_id = 3u8;
-__t5
-};
-__t3
-}, {
-let mut __t6: xfrm_algo_desc = unsafe { core::mem::zeroed() };
-__t6.name = b"lzjh\0".as_ptr() as *mut u8;
-__t6.__slate_bits_0.__set_pfkey_supported(1u8);
-__t6.uinfo = {
-let mut __t7: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
-__t7.comp = xfrm_algo_comp_info { threshold: 50u16 };
-__t7
-};
-__t6.desc = {
-let mut __t8: sadb_alg = unsafe { core::mem::zeroed() };
-__t8.sadb_alg_id = 4u8;
-__t8
-};
-__t6
-}]);
+static mut calg_list: __SlateAlign16<[xfrm_algo_desc; 3]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t0.name = c"deflate".as_ptr() as *mut u8;
+            __t0.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t0.uinfo = {
+                let mut __t1: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t1.comp = xfrm_algo_comp_info {
+                    threshold: 90u16,
+                };
+                __t1
+            };
+            __t0.desc = sadb_alg {
+                sadb_alg_id: 2u8,
+                ..sadb_alg::ZERO
+            };
+            __t0
+        },
+        {
+            let mut __t2: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t2.name = c"lzs".as_ptr() as *mut u8;
+            __t2.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t2.uinfo = {
+                let mut __t3: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t3.comp = xfrm_algo_comp_info {
+                    threshold: 90u16,
+                };
+                __t3
+            };
+            __t2.desc = sadb_alg {
+                sadb_alg_id: 3u8,
+                ..sadb_alg::ZERO
+            };
+            __t2
+        },
+        {
+            let mut __t4: xfrm_algo_desc = unsafe { core::mem::zeroed() };
+            __t4.name = c"lzjh".as_ptr() as *mut u8;
+            __t4.__slate_bits_0.__set_pfkey_supported(1u8);
+            __t4.uinfo = {
+                let mut __t5: __SlateRecord_xfrm_h_1610 = unsafe { core::mem::zeroed() };
+                __t5.comp = xfrm_algo_comp_info {
+                    threshold: 50u16,
+                };
+                __t5
+            };
+            __t4.desc = sadb_alg {
+                sadb_alg_id: 4u8,
+                ..sadb_alg::ZERO
+            };
+            __t4
+        },
+    ],
+);
 
 fn aalg_entries() -> i32 {
-ARRAY_SIZE__20!() as i32
+    ARRAY_SIZE__44!() as i32
 }
 
 fn ealg_entries() -> i32 {
-ARRAY_SIZE__39!() as i32
+    ARRAY_SIZE__21!() as i32
 }
 
 fn calg_entries() -> i32 {
-ARRAY_SIZE!() as i32
+    ARRAY_SIZE__46!() as i32
 }
 
 #[repr(C)]
@@ -8130,138 +8237,259 @@ struct xfrm_algo_list {
     entries: i32,
 }
 
+static xfrm_aead_list: __SlateConst<xfrm_algo_list> = __SlateConst(
+    unsafe {
+        xfrm_algo_list {
+            find: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const u8, u32, u32) -> i32>>(
+                crypto_has_aead as *const (),
+            ),
+            algs: core::ptr::addr_of_mut!(aead_list.0) as *mut xfrm_algo_desc,
+            entries: ((core::mem::size_of::<[xfrm_algo_desc; 8]>() as u64)
+                    / (core::mem::size_of::<xfrm_algo_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_xfrm_algo_c_636>() as i32) as u64,
+                ) as i32,
+        }
+    },
+);
 
-static xfrm_aead_list: __SlateConst<xfrm_algo_list> = __SlateConst({
-let mut __t0: xfrm_algo_list = unsafe { core::mem::zeroed() };
-__t0.find = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const u8, u32, u32) -> i32>>(crypto_has_aead as *const ()) };
-__t0.algs = unsafe { core::ptr::addr_of_mut!(aead_list.0) as *mut xfrm_algo_desc };
-__t0.entries = ((core::mem::size_of::<[xfrm_algo_desc; 8]>() as u64) / (core::mem::size_of::<xfrm_algo_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_xfrm_algo_c_636>() as u64) as i32) as u64) as i32;
-__t0
-});
+static xfrm_aalg_list: __SlateConst<xfrm_algo_list> = __SlateConst(
+    unsafe {
+        xfrm_algo_list {
+            find: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const u8, u32, u32) -> i32>>(
+                crypto_has_ahash as *const (),
+            ),
+            algs: core::ptr::addr_of_mut!(aalg_list.0) as *mut xfrm_algo_desc,
+            entries: ((core::mem::size_of::<[xfrm_algo_desc; 9]>() as u64)
+                    / (core::mem::size_of::<xfrm_algo_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_xfrm_algo_c_642>() as i32) as u64,
+                ) as i32,
+        }
+    },
+);
 
-static xfrm_aalg_list: __SlateConst<xfrm_algo_list> = __SlateConst({
-let mut __t0: xfrm_algo_list = unsafe { core::mem::zeroed() };
-__t0.find = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const u8, u32, u32) -> i32>>(crypto_has_ahash as *const ()) };
-__t0.algs = unsafe { core::ptr::addr_of_mut!(aalg_list.0) as *mut xfrm_algo_desc };
-__t0.entries = ((core::mem::size_of::<[xfrm_algo_desc; 9]>() as u64) / (core::mem::size_of::<xfrm_algo_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_xfrm_algo_c_642>() as u64) as i32) as u64) as i32;
-__t0
-});
+static xfrm_ealg_list: __SlateConst<xfrm_algo_list> = __SlateConst(
+    unsafe {
+        xfrm_algo_list {
+            find: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const u8, u32, u32) -> i32>>(
+                crypto_has_skcipher as *const (),
+            ),
+            algs: core::ptr::addr_of_mut!(ealg_list.0) as *mut xfrm_algo_desc,
+            entries: ((core::mem::size_of::<[xfrm_algo_desc; 11]>() as u64)
+                    / (core::mem::size_of::<xfrm_algo_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_xfrm_algo_c_648>() as i32) as u64,
+                ) as i32,
+        }
+    },
+);
 
-static xfrm_ealg_list: __SlateConst<xfrm_algo_list> = __SlateConst({
-let mut __t0: xfrm_algo_list = unsafe { core::mem::zeroed() };
-__t0.find = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const u8, u32, u32) -> i32>>(crypto_has_skcipher as *const ()) };
-__t0.algs = unsafe { core::ptr::addr_of_mut!(ealg_list.0) as *mut xfrm_algo_desc };
-__t0.entries = ((core::mem::size_of::<[xfrm_algo_desc; 11]>() as u64) / (core::mem::size_of::<xfrm_algo_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_xfrm_algo_c_648>() as u64) as i32) as u64) as i32;
-__t0
-});
+static xfrm_calg_list: __SlateConst<xfrm_algo_list> = __SlateConst(
+    xfrm_algo_list {
+        find: Some(crypto_has_acomp),
+        algs: unsafe { core::ptr::addr_of_mut!(calg_list.0) as *mut xfrm_algo_desc },
+        entries: ((core::mem::size_of::<[xfrm_algo_desc; 3]>() as u64)
+                / (core::mem::size_of::<xfrm_algo_desc>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_xfrm_algo_c_654>() as i32) as u64,
+            ) as i32,
+    },
+);
 
-static xfrm_calg_list: __SlateConst<xfrm_algo_list> = __SlateConst({
-let mut __t0: xfrm_algo_list = unsafe { core::mem::zeroed() };
-__t0.find = Some(crypto_has_acomp);
-__t0.algs = unsafe { core::ptr::addr_of_mut!(calg_list.0) as *mut xfrm_algo_desc };
-__t0.entries = ((core::mem::size_of::<[xfrm_algo_desc; 3]>() as u64) / (core::mem::size_of::<xfrm_algo_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_xfrm_algo_c_654>() as u64) as i32) as u64) as i32;
-__t0
-});
-
-fn xfrm_find_algo(algo_list: *const xfrm_algo_list, r#match: Option<unsafe extern "C" fn(*const xfrm_algo_desc, *const ()) -> i32>, data: *const (), probe: i32) -> *mut xfrm_algo_desc {
-let list: *mut xfrm_algo_desc = unsafe { (*algo_list).algs };
-let mut i: i32 = 0;
-let mut status: i32 = 0;
-while i < unsafe { (*algo_list).entries } {
-if (unsafe { r#match.unwrap()(list.wrapping_offset(i as isize) as *const xfrm_algo_desc, data) }) != 0 {
-if ((unsafe { (*list.wrapping_offset(i as isize)).__slate_bits_0.__get_available() }) as i32) != 0 {
-return list.wrapping_offset(i as isize);
-}
-if probe == 0 {
-break;
-}
-status = unsafe { unsafe { (*algo_list).find }.unwrap()((*list.wrapping_offset(i as isize)).name as *const u8, 0u32, 0u32) };
-if status == 0 {
-break;
-}
-unsafe {
-(*list.wrapping_offset(i as isize)).__slate_bits_0.__set_available(status as u8);
-}
-return list.wrapping_offset(i as isize);
-}
-i = i.wrapping_add(1);
-}
-core::ptr::null_mut::<xfrm_algo_desc>()
+fn xfrm_find_algo(
+    algo_list: *const xfrm_algo_list,
+    r#match: Option<unsafe extern "C" fn(*const xfrm_algo_desc, *const ()) -> i32>,
+    data: *const (),
+    probe: i32,
+) -> *mut xfrm_algo_desc {
+    let list: *mut xfrm_algo_desc = unsafe { (*algo_list).algs };
+    let mut i: i32 = 0;
+    let mut status: i32 = 0;
+    i = 0;
+    while i < unsafe { (*algo_list).entries } {
+        if (unsafe {
+            r#match
+                .unwrap()(
+                list.wrapping_offset(i as isize) as *const xfrm_algo_desc,
+                data,
+            )
+        }) != 0 {
+            if (unsafe {
+                (*list.wrapping_offset(i as isize)).__slate_bits_0.__get_available()
+                    as i32
+            }) != 0 {
+                return list.wrapping_offset(i as isize);
+            }
+            if probe == 0 {
+                break;
+            }
+            status = unsafe {
+                (*algo_list).find
+                    .unwrap()(
+                    (*list.wrapping_offset(i as isize)).name as *const u8,
+                    0u32,
+                    0u32,
+                )
+            };
+            if status == 0 {
+                break;
+            }
+            unsafe {
+                (*list.wrapping_offset(i as isize)).__slate_bits_0
+                    .__set_available(status as u8)
+            };
+            return list.wrapping_offset(i as isize);
+        }
+        i = i.wrapping_add(1);
+    }
+    core::ptr::null_mut::<xfrm_algo_desc>()
 }
 
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_alg_id_match")]
 extern "C" fn xfrm_alg_id_match(entry: *const xfrm_algo_desc, data: *const ()) -> i32 {
-((((unsafe { (*entry).desc.sadb_alg_id }) as i32) as u64) == (data as u64)) as i32
+    ((unsafe { (*entry).desc.sadb_alg_id as u64 }) == (data as u64)) as i32
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_aalg_get_byid")]
 extern "C" fn xfrm_aalg_get_byid(alg_id: i32) -> *mut xfrm_algo_desc {
-xfrm_find_algo(unsafe { core::ptr::addr_of!(xfrm_aalg_list.0) }, Some(xfrm_alg_id_match), (alg_id as u64) as *const (), 1i32)
+    xfrm_find_algo(
+        core::ptr::addr_of!(xfrm_aalg_list.0),
+        Some(xfrm_alg_id_match),
+        ((alg_id as u64) as *mut ()) as *const (),
+        1i32,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_aalg_get_byid_1032: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *mut xfrm_algo_desc>, *mut ()>(Some(xfrm_aalg_get_byid)) };
+static mut __UNIQUE_ID_addressable_xfrm_aalg_get_byid_1032: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *mut xfrm_algo_desc>, *mut ()>(
+        Some(xfrm_aalg_get_byid),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_ealg_get_byid")]
 extern "C" fn xfrm_ealg_get_byid(alg_id: i32) -> *mut xfrm_algo_desc {
-xfrm_find_algo(unsafe { core::ptr::addr_of!(xfrm_ealg_list.0) }, Some(xfrm_alg_id_match), (alg_id as u64) as *const (), 1i32)
+    xfrm_find_algo(
+        core::ptr::addr_of!(xfrm_ealg_list.0),
+        Some(xfrm_alg_id_match),
+        ((alg_id as u64) as *mut ()) as *const (),
+        1i32,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_ealg_get_byid_1033: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *mut xfrm_algo_desc>, *mut ()>(Some(xfrm_ealg_get_byid)) };
+static mut __UNIQUE_ID_addressable_xfrm_ealg_get_byid_1033: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *mut xfrm_algo_desc>, *mut ()>(
+        Some(xfrm_ealg_get_byid),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_calg_get_byid")]
 extern "C" fn xfrm_calg_get_byid(alg_id: i32) -> *mut xfrm_algo_desc {
-xfrm_find_algo(unsafe { core::ptr::addr_of!(xfrm_calg_list.0) }, Some(xfrm_alg_id_match), (alg_id as u64) as *const (), 1i32)
+    xfrm_find_algo(
+        core::ptr::addr_of!(xfrm_calg_list.0),
+        Some(xfrm_alg_id_match),
+        ((alg_id as u64) as *mut ()) as *const (),
+        1i32,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_calg_get_byid_1034: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *mut xfrm_algo_desc>, *mut ()>(Some(xfrm_calg_get_byid)) };
+static mut __UNIQUE_ID_addressable_xfrm_calg_get_byid_1034: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *mut xfrm_algo_desc>, *mut ()>(
+        Some(xfrm_calg_get_byid),
+    )
+};
 
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_alg_name_match")]
 extern "C" fn xfrm_alg_name_match(entry: *const xfrm_algo_desc, data: *const ()) -> i32 {
-let name: *const u8 = data as *const u8;
-let __v0: bool = !name.is_null() && ((unsafe { strcmp(name, (*entry).name as *const u8) }) == 0 || !unsafe { (*entry).compat }.is_null() && (unsafe { strcmp(name, (*entry).compat as *const u8) }) == 0);
-__v0 as i32
+    let name: *const u8 = data as *const u8;
+    (!::slate_support::opaque_is_null(name)
+        && ((unsafe { strcmp(name, (*entry).name as *const u8) }) == 0
+            || !::slate_support::opaque_is_null(unsafe { (*entry).compat })
+                && (unsafe { strcmp(name, (*entry).compat as *const u8) }) == 0)) as i32
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_aalg_get_byname")]
 extern "C" fn xfrm_aalg_get_byname(name: *const u8, probe: i32) -> *mut xfrm_algo_desc {
-xfrm_find_algo(unsafe { core::ptr::addr_of!(xfrm_aalg_list.0) }, Some(xfrm_alg_name_match), name as *const (), probe)
+    xfrm_find_algo(
+        core::ptr::addr_of!(xfrm_aalg_list.0),
+        Some(xfrm_alg_name_match),
+        name as *const (),
+        probe,
+    )
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_xfrm_aalg_get_byid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_ealg_get_byid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_calg_get_byid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_aalg_get_byname: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_ealg_get_byname: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_calg_get_byname: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_aead_get_byname: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_aalg_get_byidx: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_ealg_get_byidx: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_probe_algs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_count_pfkey_auth_supported: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_count_pfkey_enc_supported: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous", sym xfrm_aalg_get_byid, sym xfrm_ealg_get_byid, sym xfrm_calg_get_byid, sym xfrm_aalg_get_byname, sym xfrm_ealg_get_byname, sym xfrm_calg_get_byname, sym xfrm_aead_get_byname, sym xfrm_aalg_get_byidx, sym xfrm_ealg_get_byidx, sym xfrm_probe_algs, sym xfrm_count_pfkey_auth_supported, sym xfrm_count_pfkey_enc_supported, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_xfrm_aalg_get_byid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_ealg_get_byid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_calg_get_byid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_aalg_get_byname: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_ealg_get_byname: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_calg_get_byname: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_aead_get_byname: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_aalg_get_byidx: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_ealg_get_byidx: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_probe_algs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_count_pfkey_auth_supported: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xfrm_count_pfkey_enc_supported: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous",
+    sym xfrm_aalg_get_byid,
+    sym xfrm_ealg_get_byid,
+    sym xfrm_calg_get_byid,
+    sym xfrm_aalg_get_byname,
+    sym xfrm_ealg_get_byname,
+    sym xfrm_calg_get_byname,
+    sym xfrm_aead_get_byname,
+    sym xfrm_aalg_get_byidx,
+    sym xfrm_ealg_get_byidx,
+    sym xfrm_probe_algs,
+    sym xfrm_count_pfkey_auth_supported,
+    sym xfrm_count_pfkey_enc_supported,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_aalg_get_byname_1035: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> *mut xfrm_algo_desc>, *mut ()>(Some(xfrm_aalg_get_byname)) };
+static mut __UNIQUE_ID_addressable_xfrm_aalg_get_byname_1035: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> *mut xfrm_algo_desc>, *mut ()>(
+        Some(xfrm_aalg_get_byname),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_ealg_get_byname")]
 extern "C" fn xfrm_ealg_get_byname(name: *const u8, probe: i32) -> *mut xfrm_algo_desc {
-xfrm_find_algo(unsafe { core::ptr::addr_of!(xfrm_ealg_list.0) }, Some(xfrm_alg_name_match), name as *const (), probe)
+    xfrm_find_algo(
+        core::ptr::addr_of!(xfrm_ealg_list.0),
+        Some(xfrm_alg_name_match),
+        name as *const (),
+        probe,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_ealg_get_byname_1036: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> *mut xfrm_algo_desc>, *mut ()>(Some(xfrm_ealg_get_byname)) };
+static mut __UNIQUE_ID_addressable_xfrm_ealg_get_byname_1036: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> *mut xfrm_algo_desc>, *mut ()>(
+        Some(xfrm_ealg_get_byname),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_calg_get_byname")]
 extern "C" fn xfrm_calg_get_byname(name: *const u8, probe: i32) -> *mut xfrm_algo_desc {
-xfrm_find_algo(unsafe { core::ptr::addr_of!(xfrm_calg_list.0) }, Some(xfrm_alg_name_match), name as *const (), probe)
+    xfrm_find_algo(
+        core::ptr::addr_of!(xfrm_calg_list.0),
+        Some(xfrm_alg_name_match),
+        name as *const (),
+        probe,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_calg_get_byname_1037: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> *mut xfrm_algo_desc>, *mut ()>(Some(xfrm_calg_get_byname)) };
+static mut __UNIQUE_ID_addressable_xfrm_calg_get_byname_1037: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> *mut xfrm_algo_desc>, *mut ()>(
+        Some(xfrm_calg_get_byname),
+    )
+};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8270,110 +8498,171 @@ struct xfrm_aead_name {
     icvbits: i32,
 }
 
-
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_aead_name_match")]
-extern "C" fn xfrm_aead_name_match(entry: *const xfrm_algo_desc, data: *const ()) -> i32 {
-let name: *const u8 = unsafe { (*(data as *const xfrm_aead_name)).name };
-let __v0: bool = (unsafe { (*(data as *const xfrm_aead_name)).icvbits }) == ((unsafe { (*entry).uinfo.aead.icv_truncbits }) as i32) && !name.is_null() && (unsafe { strcmp(name, (*entry).name as *const u8) }) == 0;
-__v0 as i32
+extern "C" fn xfrm_aead_name_match(
+    entry: *const xfrm_algo_desc,
+    data: *const (),
+) -> i32 {
+    let aead: *const xfrm_aead_name = data as *const xfrm_aead_name;
+    let name: *const u8 = unsafe { (*aead).name };
+    ((unsafe { (*aead).icvbits == ((*entry).uinfo.aead.icv_truncbits as i32) })
+        && !::slate_support::opaque_is_null(name)
+        && (unsafe { strcmp(name, (*entry).name as *const u8) }) == 0) as i32
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_aead_get_byname")]
-extern "C" fn xfrm_aead_get_byname(name: *const u8, icv_len: i32, probe: i32) -> *mut xfrm_algo_desc {
-let mut data: xfrm_aead_name = {
-let mut __t0: xfrm_aead_name = unsafe { core::mem::zeroed() };
-__t0.name = name;
-__t0.icvbits = icv_len;
-__t0
-};
-xfrm_find_algo(unsafe { core::ptr::addr_of!(xfrm_aead_list.0) }, Some(xfrm_aead_name_match), core::ptr::addr_of_mut!(data) as *const (), probe)
+extern "C" fn xfrm_aead_get_byname(
+    name: *const u8,
+    icv_len: i32,
+    probe: i32,
+) -> *mut xfrm_algo_desc {
+    let mut data: xfrm_aead_name = {
+        let mut __t0: xfrm_aead_name = unsafe { core::mem::zeroed() };
+        __t0.name = name;
+        __t0.icvbits = icv_len;
+        __t0
+    };
+    xfrm_find_algo(
+        core::ptr::addr_of!(xfrm_aead_list.0),
+        Some(xfrm_aead_name_match),
+        core::ptr::addr_of_mut!(data) as *const (),
+        probe,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_aead_get_byname_1038: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, i32) -> *mut xfrm_algo_desc>, *mut ()>(Some(xfrm_aead_get_byname)) };
+static mut __UNIQUE_ID_addressable_xfrm_aead_get_byname_1038: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, i32) -> *mut xfrm_algo_desc>, *mut ()>(
+        Some(xfrm_aead_get_byname),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_aalg_get_byidx")]
 extern "C" fn xfrm_aalg_get_byidx(idx: u32) -> *mut xfrm_algo_desc {
-if idx >= (aalg_entries() as u32) {
-return core::ptr::null_mut::<xfrm_algo_desc>();
-}
-unsafe { core::ptr::addr_of_mut!(aalg_list.0) as *mut xfrm_algo_desc }.wrapping_offset(idx as isize)
+    if idx >= (aalg_entries() as u32) {
+        return core::ptr::null_mut::<xfrm_algo_desc>();
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!(aalg_list.0) as *mut xfrm_algo_desc)
+            .wrapping_offset(idx as isize)
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_aalg_get_byidx_1039: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *mut xfrm_algo_desc>, *mut ()>(Some(xfrm_aalg_get_byidx)) };
+static mut __UNIQUE_ID_addressable_xfrm_aalg_get_byidx_1039: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *mut xfrm_algo_desc>, *mut ()>(
+        Some(xfrm_aalg_get_byidx),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_ealg_get_byidx")]
 extern "C" fn xfrm_ealg_get_byidx(idx: u32) -> *mut xfrm_algo_desc {
-if idx >= (ealg_entries() as u32) {
-return core::ptr::null_mut::<xfrm_algo_desc>();
-}
-unsafe { core::ptr::addr_of_mut!(ealg_list.0) as *mut xfrm_algo_desc }.wrapping_offset(idx as isize)
+    if idx >= (ealg_entries() as u32) {
+        return core::ptr::null_mut::<xfrm_algo_desc>();
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!(ealg_list.0) as *mut xfrm_algo_desc)
+            .wrapping_offset(idx as isize)
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_ealg_get_byidx_1040: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *mut xfrm_algo_desc>, *mut ()>(Some(xfrm_ealg_get_byidx)) };
+static mut __UNIQUE_ID_addressable_xfrm_ealg_get_byidx_1040: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *mut xfrm_algo_desc>, *mut ()>(
+        Some(xfrm_ealg_get_byidx),
+    )
+};
 
 // Probe for the availability of crypto algorithms, and set the available
 // flag for any algorithms found on the system.  This is typically called by
 // pfkey during userspace SA add, update or register.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_probe_algs_1042: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(Some(xfrm_probe_algs)) };
+static mut __UNIQUE_ID_addressable_xfrm_probe_algs_1042: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+        Some(xfrm_probe_algs),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_count_pfkey_auth_supported")]
 extern "C" fn xfrm_count_pfkey_auth_supported() -> i32 {
-let mut i: i32 = 0;
-let mut n: i32 = 0;
-while i < aalg_entries() {
-if ((unsafe { (*core::ptr::addr_of!(aalg_list.0[i as usize].__slate_bits_0)).__get_available() }) as i32) != 0 && ((unsafe { (*core::ptr::addr_of!(aalg_list.0[i as usize].__slate_bits_0)).__get_pfkey_supported() }) as i32) != 0 {
-n = n.wrapping_add(1);
-}
-i = i.wrapping_add(1);
-}
-n
+    let mut i: i32 = 0;
+    let mut n: i32 = 0;
+    i = 0;
+    n = 0;
+    while i < aalg_entries() {
+        if (unsafe {
+            (*core::ptr::addr_of!(aalg_list.0[i as usize].__slate_bits_0))
+                .__get_available() as i32
+        }) != 0
+            && (unsafe {
+                (*core::ptr::addr_of!(aalg_list.0[i as usize].__slate_bits_0))
+                    .__get_pfkey_supported() as i32
+            }) != 0 {
+            n = n.wrapping_add(1);
+        }
+        i = i.wrapping_add(1);
+    }
+    n
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_count_pfkey_auth_supported_1043: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(xfrm_count_pfkey_auth_supported)) };
+static mut __UNIQUE_ID_addressable_xfrm_count_pfkey_auth_supported_1043: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(xfrm_count_pfkey_auth_supported),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xfrm_algo.xfrm_count_pfkey_enc_supported")]
 extern "C" fn xfrm_count_pfkey_enc_supported() -> i32 {
-let mut i: i32 = 0;
-let mut n: i32 = 0;
-while i < ealg_entries() {
-if ((unsafe { (*core::ptr::addr_of!(ealg_list.0[i as usize].__slate_bits_0)).__get_available() }) as i32) != 0 && ((unsafe { (*core::ptr::addr_of!(ealg_list.0[i as usize].__slate_bits_0)).__get_pfkey_supported() }) as i32) != 0 {
-n = n.wrapping_add(1);
-}
-i = i.wrapping_add(1);
-}
-n
+    let mut i: i32 = 0;
+    let mut n: i32 = 0;
+    i = 0;
+    n = 0;
+    while i < ealg_entries() {
+        if (unsafe {
+            (*core::ptr::addr_of!(ealg_list.0[i as usize].__slate_bits_0))
+                .__get_available() as i32
+        }) != 0
+            && (unsafe {
+                (*core::ptr::addr_of!(ealg_list.0[i as usize].__slate_bits_0))
+                    .__get_pfkey_supported() as i32
+            }) != 0 {
+            n = n.wrapping_add(1);
+        }
+        i = i.wrapping_add(1);
+    }
+    n
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xfrm_count_pfkey_enc_supported_1044: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(xfrm_count_pfkey_enc_supported)) };
+static mut __UNIQUE_ID_addressable_xfrm_count_pfkey_enc_supported_1044: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(xfrm_count_pfkey_enc_supported),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_1045: [u8; 47] = [120, 102, 114, 109, 95, 97, 108, 103, 111, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 88, 70, 82, 77, 32, 65, 108, 103, 111, 114, 105, 116, 104, 109, 32, 105, 110, 116, 101, 114, 102, 97, 99, 101, 0];
+static __UNIQUE_ID_modinfo_1045: [u8; 47] = *b"xfrm_algo.description=XFRM Algorithm interface\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_1046: [u8; 34] = [120, 102, 114, 109, 95, 97, 108, 103, 111, 46, 102, 105, 108, 101, 61, 110, 101, 116, 47, 120, 102, 114, 109, 47, 120, 102, 114, 109, 95, 97, 108, 103, 111, 0];
+static __UNIQUE_ID_modinfo_1046: [u8; 34] = *b"xfrm_algo.file=net/xfrm/xfrm_algo\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_1047: [u8; 22] = [120, 102, 114, 109, 95, 97, 108, 103, 111, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_1047: [u8; 22] = *b"xfrm_algo.license=GPL\0";
 
 static __slate_asm_string_xfrm_probe_algs_0: [u8; 1] = *b"\0";
 

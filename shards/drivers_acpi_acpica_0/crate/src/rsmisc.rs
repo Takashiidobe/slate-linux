@@ -475,7 +475,6 @@
 //! as the only common data type - it will accommodate any type of pointer or
 //! any type of integer. It is up to the host-dependent OSL to cast the
 //! native thread ID type to a u64 (in acpi_os_get_thread_id).
-//! Programmer exceptions
 //! The module name is used primarily for error and debug messages.
 //! The __FILE__ macro is not very useful for this, because it
 //! usually includes the entire pathname to the module making the
@@ -1826,350 +1825,457 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_ADD_PTR__2 {
-($t:ty, $a:expr, $b:expr) => {
-ACPI_CAST_PTR!($t, ACPI_CAST_PTR!($t, $a).wrapping_offset((($b) as u64) as isize))
-};
+    ($t:ty, $a:expr, $b:expr) => {
+        ACPI_CAST_PTR!(
+            $t,
+            ACPI_CAST_PTR!($t, $a).wrapping_offset((($b) as u64) as isize)
+        )
+    };
 }
 
 macro_rules! ACPI_ADD_PTR {
-($a:expr, $b:expr) => {
-ACPI_CAST_PTR__2!(ACPI_CAST_PTR!(u8, $a).wrapping_offset((($b) as u64) as isize))
-};
+    ($a:expr, $b:expr) => {
+        ACPI_CAST_PTR__2!(ACPI_CAST_PTR!(u8, $a).wrapping_offset((($b) as u64) as isize))
+    };
 }
 
 macro_rules! ACPI_CAST16 {
-($ptr:expr) => {
-ACPI_CAST_PTR!(u16, $ptr)
-};
+    ($ptr:expr) => {
+        ACPI_CAST_PTR!(u16, $ptr)
+    };
 }
 
 /// Extract data using a pointer. Any more than a byte and we
 /// get into potential alignment issues -- see the STORE macros below.
 /// Use with care.
 macro_rules! ACPI_CAST8 {
-($ptr:expr) => {
-ACPI_CAST_PTR!(u8, $ptr)
-};
+    ($ptr:expr) => {
+        ACPI_CAST_PTR!(u8, $ptr)
+    };
 }
 
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_CAST_PTR__2 {
-($p:expr) => {
-(($p) as u64) as *mut ()
-};
+    ($p:expr) => {
+        (($p) as u64) as *mut ()
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__55 {
-() => {
-unsafe { acpi_ut_trace(458u32, c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__35 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                48u32,
+                c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000100u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__91 {
-() => {
-unsafe { acpi_ut_trace(48u32, c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__44 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                458u32,
+                c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000100u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_GET16 {
-($ptr:expr) => {
-unsafe { *ACPI_CAST16!($ptr) }
-};
+    ($ptr:expr) => {
+        unsafe { *ACPI_CAST16!($ptr) }
+    };
 }
 
 macro_rules! ACPI_GET8 {
-($ptr:expr) => {
-unsafe { *ACPI_CAST8!($ptr) }
-};
-}
-
-macro_rules! ACPI_MOVE_16_TO_16__3 {
-($d:expr, $s:expr) => {
-unsafe {
-*(($d) as *mut u16) = *((($s) as *mut ()) as *mut u16);
-}
-};
+    ($ptr:expr) => {
+        unsafe { *ACPI_CAST8!($ptr) }
+    };
 }
 
 macro_rules! ACPI_MOVE_16_TO_16 {
-($d:expr, $s:expr) => {
-unsafe {
-*((($d) as *mut ()) as *mut u16) = *(($s) as *mut u16);
+    ($d:expr, $s:expr) => {
+        unsafe {
+            *((($d) as *mut ()) as *mut u16) = *(($s) as *mut u16);
+        }
+    };
 }
-};
+
+macro_rules! ACPI_MOVE_16_TO_16__3 {
+    ($d:expr, $s:expr) => {
+        unsafe {
+            *(($d) as *mut u16) = *((($s) as *mut ()) as *mut u16);
+        }
+    };
 }
 
 macro_rules! ACPI_ROUND_UP_TO_NATIVE_WORD {
-($a:expr) => {
-ACPI_ROUND_UP!($a, core::mem::size_of::<u64>() as u64)
-};
+    ($a:expr) => {
+        ACPI_ROUND_UP!($a, core::mem::size_of::<u64>() as u64)
+    };
 }
 
 macro_rules! ACPI_ROUND_UP {
-($value:expr, $boundary:expr) => {
-(($value) as u64).wrapping_add((($boundary) as u64).wrapping_sub(1)) & !(($boundary) as u64).wrapping_sub(1)
-};
+    ($value:expr, $boundary:expr) => {
+        (($value) as u64).wrapping_add((($boundary) as u64).wrapping_sub(1))
+            & !(($boundary) as u64).wrapping_sub(1)
+    };
 }
 
 macro_rules! ACPI_SET16 {
-($ptr:expr, $val:expr) => {
-unsafe {
-*ACPI_CAST16!($ptr) = ($val) as u16;
-}
-};
+    ($ptr:expr, $val:expr) => {
+        unsafe {
+            *ACPI_CAST16!($ptr) = ($val) as u16;
+        }
+    };
 }
 
 macro_rules! ACPI_SET8 {
-($ptr:expr, $val:expr) => {
-unsafe {
-*ACPI_CAST8!($ptr) = ($val) as u8;
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__59 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(51i32 as $type, c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($ptr:expr, $val:expr) => {
+        unsafe {
+            *ACPI_CAST8!($ptr) = ($val) as u8;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__70 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(405i32 as $type, c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_SET_BIT {
+    ($target:expr, $bit:expr) => {
+        $target = ((($target) as i32) | (($bit) as i32)) as u8;
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__205 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(768i32 as $type, c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__410 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(412i32 as $type, c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__236 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    51u32,
+                    c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000100u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__427 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(742i32 as $type, c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__513 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(427i32 as $type, c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__297 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    405u32,
+                    c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000100u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__611 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(461i32 as $type, c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__841 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(318i32 as $type, c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__515 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    412u32,
+                    c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000100u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__947 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(760i32 as $type, c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 256i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__555 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    427u32,
+                    c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000100u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__625 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    768u32,
+                    c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000100u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__721 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    318u32,
+                    c"acpi_rs_convert_aml_to_resource".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000100u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__848 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    461u32,
+                    c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000100u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__920 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    742u32,
+                    c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000100u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1111 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    760u32,
+                    c"acpi_rs_convert_resource_to_aml".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000100u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_WARNING {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_warning($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
+macro_rules! AE_AML_INVALID_RESOURCE_TYPE {
+    () => {
+        EXCEP_AML!(0x0017i32)
+    };
+}
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
 macro_rules! COMPARE_OPCODE {
-($i:expr) => {
-unsafe { (*$i).resource_offset }
-};
+    ($i:expr) => {
+        unsafe { (*$i).resource_offset }
+    };
 }
 
 macro_rules! COMPARE_TARGET {
-($i:expr) => {
-unsafe { (*$i).aml_offset }
-};
+    ($i:expr) => {
+        unsafe { (*$i).aml_offset }
+    };
 }
 
 macro_rules! COMPARE_VALUE {
-($i:expr) => {
-unsafe { (*$i).value }
-};
+    ($i:expr) => {
+        unsafe { (*$i).value }
+    };
 }
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 macro_rules! INIT_RESOURCE_LENGTH {
-($i:expr) => {
-unsafe { (*$i).aml_offset }
-};
+    ($i:expr) => {
+        unsafe { (*$i).aml_offset }
+    };
 }
 
 macro_rules! INIT_RESOURCE_TYPE {
-($i:expr) => {
-unsafe { (*$i).resource_offset }
-};
+    ($i:expr) => {
+        unsafe { (*$i).resource_offset }
+    };
 }
 
 macro_rules! INIT_TABLE_LENGTH {
-($i:expr) => {
-unsafe { (*$i).value }
-};
+    ($i:expr) => {
+        unsafe { (*$i).value }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__59 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__513!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__148 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__611!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__58 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__236!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__248 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__59!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__299 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__841!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__103 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__721!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__404 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__410!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__537 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__70!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__127 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__555!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__615 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__947!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__727 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__205!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__151 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__297!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__752 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__427!(u32, $status);
+macro_rules! return_ACPI_STATUS__169 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__848!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__396 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__515!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__517 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__920!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__744 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__625!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1092 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1111!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2178,15 +2284,34 @@ unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_warning(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_get_resource_length(arg0: *mut ()) -> u16;
     fn acpi_rs_set_address_common(arg0: *mut aml_resource, arg1: *mut acpi_resource);
-    fn acpi_rs_get_address_common(arg0: *mut acpi_resource, arg1: *mut aml_resource) -> u8;
+    fn acpi_rs_get_address_common(
+        arg0: *mut acpi_resource,
+        arg1: *mut aml_resource,
+    ) -> u8;
     fn acpi_rs_move_data(arg0: *mut (), arg1: *mut (), arg2: u16, arg3: u8);
     fn acpi_rs_decode_bitmask(arg0: u16, arg1: *mut u8) -> u8;
     fn acpi_rs_encode_bitmask(arg0: *mut u8, arg1: u8) -> u16;
-    fn acpi_rs_get_resource_source(arg0: u16, arg1: u16, arg2: *mut acpi_resource_source, arg3: *mut aml_resource, arg4: *mut u8) -> u16;
-    fn acpi_rs_set_resource_source(arg0: *mut aml_resource, arg1: u16, arg2: *mut acpi_resource_source) -> u32;
+    fn acpi_rs_get_resource_source(
+        arg0: u16,
+        arg1: u16,
+        arg2: *mut acpi_resource_source,
+        arg3: *mut aml_resource,
+        arg4: *mut u8,
+    ) -> u16;
+    fn acpi_rs_set_resource_source(
+        arg0: *mut aml_resource,
+        arg1: u16,
+        arg2: *mut acpi_resource_source,
+    ) -> u32;
     fn acpi_rs_set_resource_header(arg0: u8, arg1: u32, arg2: *mut aml_resource);
     fn acpi_rs_set_resource_length(arg0: u32, arg1: *mut aml_resource);
 }
@@ -2203,14 +2328,12 @@ struct acpi_resource_irq {
     __slate_anon_6: __SlateRecord_acrestyp_h_145,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acrestyp_h_145 {
     interrupt: u8,
     __slate_anon_1: __SlateRecord_acrestyp_h_147,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2219,12 +2342,9 @@ struct __SlateRecord_acrestyp_h_147 {
     interrupts: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_acrestyp_h_147_2 {
-}
-
+struct __SlateRecord_acrestyp_h_147_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2236,14 +2356,12 @@ struct acpi_resource_dma {
     __slate_anon_4: __SlateRecord_acrestyp_h_156,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acrestyp_h_156 {
     channel: u8,
     __slate_anon_1: __SlateRecord_acrestyp_h_158,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2252,12 +2370,9 @@ struct __SlateRecord_acrestyp_h_158 {
     channels: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_acrestyp_h_158_2 {
-}
-
+struct __SlateRecord_acrestyp_h_158_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2266,7 +2381,6 @@ struct acpi_resource_start_dependent {
     compatibility_priority: u8,
     performance_robustness: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2278,14 +2392,12 @@ struct acpi_resource_io {
     maximum: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_fixed_io {
     address: u16,
     address_length: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2295,14 +2407,12 @@ struct acpi_resource_fixed_dma {
     width: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_vendor {
     byte_length: u16,
     byte_data: [u8; 0],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2313,13 +2423,11 @@ struct acpi_resource_vendor_typed {
     byte_data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_end_tag {
     checksum: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2331,7 +2439,6 @@ struct acpi_resource_memory24 {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_memory32 {
@@ -2342,7 +2449,6 @@ struct acpi_resource_memory32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_fixed_memory32 {
@@ -2350,7 +2456,6 @@ struct acpi_resource_fixed_memory32 {
     address: u32,
     address_length: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2361,7 +2466,6 @@ struct acpi_memory_attribute {
     translation: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_io_attribute {
@@ -2371,7 +2475,6 @@ struct acpi_io_attribute {
     reserved1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_resource_attribute {
@@ -2380,14 +2483,12 @@ union acpi_resource_attribute {
     type_specific: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_label {
     string_length: u16,
     string_ptr: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2396,7 +2497,6 @@ struct acpi_resource_source {
     string_length: u16,
     string_ptr: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2408,7 +2508,6 @@ struct acpi_address16_attribute {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_address32_attribute {
@@ -2418,7 +2517,6 @@ struct acpi_address32_attribute {
     translation_offset: u32,
     address_length: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2430,7 +2528,6 @@ struct acpi_address64_attribute {
     address_length: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_address {
@@ -2441,7 +2538,6 @@ struct acpi_resource_address {
     max_address_fixed: u8,
     info: acpi_resource_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2456,7 +2552,6 @@ struct acpi_resource_address16 {
     resource_source: acpi_resource_source,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_address32 {
@@ -2470,7 +2565,6 @@ struct acpi_resource_address32 {
     resource_source: acpi_resource_source,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_address64 {
@@ -2483,7 +2577,6 @@ struct acpi_resource_address64 {
     address: acpi_address64_attribute,
     resource_source: acpi_resource_source,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2499,7 +2592,6 @@ struct acpi_resource_extended_address64 {
     type_specific: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_extended_irq {
@@ -2513,14 +2605,12 @@ struct acpi_resource_extended_irq {
     __slate_anon_7: __SlateRecord_acrestyp_h_341,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acrestyp_h_341 {
     interrupt: u32,
     __slate_anon_1: __SlateRecord_acrestyp_h_343,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2529,12 +2619,9 @@ struct __SlateRecord_acrestyp_h_343 {
     interrupts: [u32; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_acrestyp_h_343_2 {
-}
-
+struct __SlateRecord_acrestyp_h_343_2 {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2545,7 +2632,6 @@ struct acpi_resource_generic_register {
     access_size: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2568,7 +2654,6 @@ struct acpi_resource_gpio {
     vendor_data: *mut u8,
 }
 
-
 // For values, see Producer/Consumer above
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2584,7 +2669,6 @@ struct acpi_resource_common_serialbus {
     resource_source: acpi_resource_source,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2604,7 +2688,6 @@ struct acpi_resource_i2c_serialbus {
     connection_speed: u32,
     lvr: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2627,7 +2710,6 @@ struct acpi_resource_spi_serialbus {
     device_selection: u16,
     connection_speed: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2653,7 +2735,6 @@ struct acpi_resource_uart_serialbus {
     default_baud_rate: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_csi2_serialbus {
@@ -2671,7 +2752,6 @@ struct acpi_resource_csi2_serialbus {
     phy_type: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_pin_function {
@@ -2685,7 +2765,6 @@ struct acpi_resource_pin_function {
     pin_table: *mut u16,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2702,7 +2781,6 @@ struct acpi_resource_pin_config {
     vendor_data: *mut u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_clock_input {
@@ -2713,7 +2791,6 @@ struct acpi_resource_clock_input {
     frequency_numerator: u32,
     resource_source: acpi_resource_source,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2726,7 +2803,6 @@ struct acpi_resource_pin_group {
     resource_label: acpi_resource_label,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2741,7 +2817,6 @@ struct acpi_resource_pin_group_function {
     vendor_data: *mut u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_pin_group_config {
@@ -2755,7 +2830,6 @@ struct acpi_resource_pin_group_config {
     resource_source_label: acpi_resource_label,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2793,7 +2867,6 @@ union acpi_resource_data {
     address: acpi_resource_address,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource {
@@ -2802,13 +2875,11 @@ struct acpi_resource {
     data: acpi_resource_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_small_header {
     descriptor_type: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2818,7 +2889,6 @@ struct aml_resource_irq {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_dma {
@@ -2827,7 +2897,6 @@ struct aml_resource_dma {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_start_dependent {
@@ -2835,13 +2904,11 @@ struct aml_resource_start_dependent {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_end_dependent {
     descriptor_type: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2854,7 +2921,6 @@ struct aml_resource_io {
     address_length: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_fixed_io {
@@ -2863,13 +2929,11 @@ struct aml_resource_fixed_io {
     address_length: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_vendor_small {
     descriptor_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2877,7 +2941,6 @@ struct aml_resource_end_tag {
     descriptor_type: u8,
     checksum: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2888,7 +2951,6 @@ struct aml_resource_fixed_dma {
     width: u8,
 }
 
-
 // LARGE descriptors
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2896,7 +2958,6 @@ struct aml_resource_large_header {
     descriptor_type: u8,
     resource_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2910,14 +2971,12 @@ struct aml_resource_memory24 {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_vendor_large {
     descriptor_type: u8,
     resource_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2931,7 +2990,6 @@ struct aml_resource_memory32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_fixed_memory32 {
@@ -2942,7 +3000,6 @@ struct aml_resource_fixed_memory32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_address {
@@ -2952,7 +3009,6 @@ struct aml_resource_address {
     flags: u8,
     specific_flags: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2972,7 +3028,6 @@ struct aml_resource_extended_address64 {
     type_specific: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_address64 {
@@ -2987,7 +3042,6 @@ struct aml_resource_address64 {
     translation_offset: u64,
     address_length: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3004,7 +3058,6 @@ struct aml_resource_address32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_address16 {
@@ -3020,7 +3073,6 @@ struct aml_resource_address16 {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_extended_irq {
@@ -3031,14 +3083,12 @@ struct aml_resource_extended_irq {
     __slate_anon_4: __SlateRecord_amlresrc_h_264,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 union __SlateRecord_amlresrc_h_264 {
     interrupt: u32,
     __slate_anon_1: __SlateRecord_amlresrc_h_266,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3047,12 +3097,9 @@ struct __SlateRecord_amlresrc_h_266 {
     interrupts: [u32; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_amlresrc_h_266_2 {
-}
-
+struct __SlateRecord_amlresrc_h_266_2 {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3065,7 +3112,6 @@ struct aml_resource_generic_register {
     access_size: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3086,7 +3132,6 @@ struct aml_resource_gpio {
     vendor_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_common_serialbus {
@@ -3101,7 +3146,6 @@ struct aml_resource_common_serialbus {
     type_data_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_csi2_serialbus {
@@ -3115,7 +3159,6 @@ struct aml_resource_csi2_serialbus {
     type_revision_id: u8,
     type_data_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3132,7 +3175,6 @@ struct aml_resource_i2c_serialbus {
     connection_speed: u32,
     slave_address: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3153,7 +3195,6 @@ struct aml_resource_spi_serialbus {
     device_selection: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_uart_serialbus {
@@ -3173,7 +3214,6 @@ struct aml_resource_uart_serialbus {
     lines_enabled: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_pin_function {
@@ -3189,7 +3229,6 @@ struct aml_resource_pin_function {
     vendor_offset: u16,
     vendor_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3207,7 +3246,6 @@ struct aml_resource_pin_config {
     vendor_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_clock_input {
@@ -3218,7 +3256,6 @@ struct aml_resource_clock_input {
     frequency_divisor: u16,
     frequency_numerator: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3232,7 +3269,6 @@ struct aml_resource_pin_group {
     vendor_offset: u16,
     vendor_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3249,7 +3285,6 @@ struct aml_resource_pin_group_function {
     vendor_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_pin_group_config {
@@ -3265,7 +3300,6 @@ struct aml_resource_pin_group_config {
     vendor_offset: u16,
     vendor_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3310,7 +3344,6 @@ union aml_resource {
     byte_item: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_rsconvert_info {
@@ -3320,8 +3353,7 @@ struct acpi_rsconvert_info {
     value: u8,
 }
 
-
-static _acpi_module_name: [u8; 7] = [114, 115, 109, 105, 115, 99, 0];
+static _acpi_module_name: [u8; 7] = *b"rsmisc\0";
 
 /// FUNCTION:    acpi_rs_convert_aml_to_resource
 ///
@@ -3334,305 +3366,418 @@ static _acpi_module_name: [u8; 7] = [114, 115, 109, 105, 115, 99, 0];
 /// DESCRIPTION: Convert an external AML resource descriptor to the corresponding
 ///              internal resource descriptor
 #[unsafe(no_mangle)]
-extern "C" fn acpi_rs_convert_aml_to_resource(resource: *mut acpi_resource, aml: *mut aml_resource, mut info: *mut acpi_rsconvert_info) -> u32 {
-let mut temp16: u16 = unsafe { core::mem::zeroed() };
-let mut item_count: u16 = unsafe { core::mem::zeroed() };
-let mut flags_mode: u8 = unsafe { core::mem::zeroed() };
-let mut count: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u8 = core::ptr::addr_of_mut!(count) as *mut u8;
-let mut target: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut u8 = core::ptr::addr_of_mut!(target) as *mut *mut u8;
-let mut destination: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut *mut () = core::ptr::addr_of_mut!(destination) as *mut *mut ();
-let mut source: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut *mut () = core::ptr::addr_of_mut!(source) as *mut *mut ();
-let mut aml_resource_length: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u16 = core::ptr::addr_of_mut!(aml_resource_length) as *mut u16;
-unsafe {
-let __slate_auto_bytes = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_1 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-flags_mode = false as u8;
-item_count = 0;
-temp16 = 0;
-ACPI_FUNCTION_TRACE__91!();
-if info.is_null() {
-return_ACPI_STATUS__248!(EXCEP_PGM!(1i32));
-}
-if (resource as u64) & 3 != 0 {
-// Each internal resource struct is expected to be 32-bit aligned
-ACPI_WARNING!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 58i32, c"Misaligned resource pointer (get): %p Type 0x%2.2X Length %u".as_ptr() as *mut u8, resource, unsafe { (*resource).r#type }, unsafe { (*resource).length });
-}
-// Extract the resource Length field (does not include header length)
-*__slate_slot_25 = acpi_ut_get_resource_length(aml as *mut ());
-// First table entry must be ACPI_RSC_INITxxx and must contain the
-// table length (# of table entries)
-*__slate_slot_21 = INIT_TABLE_LENGTH!(info);
-'__loop_3: while *__slate_slot_21 != 0 {
-'__join_4: {
-*__slate_slot_22 = core::ptr::null_mut::<u8>();
-// Source is the external AML byte stream buffer,
-// destination is the internal resource descriptor
-*__slate_slot_24 = ACPI_ADD_PTR!(aml, unsafe { (*info).aml_offset });
-*__slate_slot_23 = ACPI_ADD_PTR!(resource, unsafe { (*info).resource_offset });
-let __t1: i32 = (*info).opcode as i32;
-if __t1 == 0 {
-memset(resource as *mut (), 0i32, INIT_RESOURCE_LENGTH!(info) as u64); // Get the resource type and the initial (minimum) length
-(*resource).r#type = INIT_RESOURCE_TYPE!(info) as u32;
-(*resource).length = INIT_RESOURCE_LENGTH!(info) as u32;
-break '__join_4;
-} else {
-if __t1 == 1 {
-break '__join_4;
-} else {
-if __t1 == 2 {
-flags_mode = true as u8;
-break '__join_4;
-} else {
-if __t1 == 3 {
-ACPI_SET8!(*__slate_slot_23, (ACPI_GET8!(*__slate_slot_24) as i32) >> ((*info).value as i32) & 1); // Mask and shift the flag bit
-break '__join_4;
-} else {
-if __t1 == 4 {
-ACPI_SET8!(*__slate_slot_23, (ACPI_GET8!(*__slate_slot_24) as i32) >> ((*info).value as i32) & 3); // Mask and shift the flag bits
-break '__join_4;
-} else {
-if __t1 == 5 {
-ACPI_SET8!(*__slate_slot_23, (ACPI_GET8!(*__slate_slot_24) as i32) >> ((*info).value as i32) & 7); // Mask and shift the flag bits
-break '__join_4;
-} else {
-if __t1 == 6 {
-ACPI_SET8!(*__slate_slot_23, (ACPI_GET8!(*__slate_slot_24) as i32) >> ((*info).value as i32) & 63); // Mask and shift the flag bits
-break '__join_4;
-} else {
-if __t1 == 10 {
-item_count = ACPI_GET8!(*__slate_slot_24) as u16;
-ACPI_SET8!(*__slate_slot_23, item_count);
-(*resource).length = unsafe { (*resource).length }.wrapping_add(((*info).value as i32).wrapping_mul((item_count as i32).wrapping_sub(1)) as u32);
-break '__join_4;
-} else {
-if __t1 == 11 {
-item_count = *__slate_slot_25;
-ACPI_SET16!(*__slate_slot_23, item_count);
-(*resource).length = unsafe { (*resource).length }.wrapping_add(((*info).value as i32).wrapping_mul((item_count as i32).wrapping_sub(1)) as u32);
-break '__join_4;
-} else {
-if __t1 == 12 {
-*__slate_slot_22 = ACPI_ADD_PTR!(aml, unsafe { (*info).value }) as *mut u8;
-item_count = (ACPI_GET16!(*__slate_slot_22) as i32).wrapping_sub(ACPI_GET16!(*__slate_slot_24) as i32) as u16;
-(*resource).length = unsafe { (*resource).length }.wrapping_add((item_count as i32) as u32);
-item_count = ((item_count as i32) / 2) as u16;
-ACPI_SET16!(*__slate_slot_23, item_count);
-break '__join_4;
-} else {
-if __t1 == 14 {
-item_count = ACPI_GET8!(*__slate_slot_24) as u16;
-ACPI_SET8!(*__slate_slot_23, item_count);
-(*resource).length = unsafe { (*resource).length }.wrapping_add(((*info).value as i32).wrapping_mul(item_count as i32) as u32);
-break '__join_4;
-} else {
-if __t1 == 13 {
-*__slate_slot_22 = ACPI_ADD_PTR!(aml, ((*info).value as i32).wrapping_add(2)) as *mut u8;
-// Vendor data is optional (length/offset may both be zero)
-// Examine vendor data length field first
-if ACPI_GET16!(*__slate_slot_22) != 0 {
-// Use vendor offset to get resource source length
-*__slate_slot_22 = ACPI_ADD_PTR!(aml, unsafe { (*info).value }) as *mut u8;
-item_count = (ACPI_GET16!(*__slate_slot_22) as i32).wrapping_sub(ACPI_GET16!(*__slate_slot_24) as i32) as u16;
-} else {
-// No vendor data to worry about
-item_count = (((*aml).large_header.resource_length as i32) as u64).wrapping_add(core::mem::size_of::<aml_resource_large_header>() as u64).wrapping_sub((ACPI_GET16!(*__slate_slot_24) as i32) as u64) as u16;
-}
-(*resource).length = unsafe { (*resource).length }.wrapping_add((item_count as i32) as u32);
-ACPI_SET16!(*__slate_slot_23, item_count);
-break '__join_4;
-} else {
-if __t1 == 16 {
-ACPI_MOVE_16_TO_16!(core::ptr::addr_of_mut!(temp16), *__slate_slot_24);
-item_count = (temp16 as i32).wrapping_sub((*info).value as i32) as u16;
-(*resource).length = unsafe { (*resource).length }.wrapping_add((item_count as i32) as u32);
-ACPI_SET16!(*__slate_slot_23, item_count);
-break '__join_4;
-} else {
-if __t1 == 15 {
-ACPI_MOVE_16_TO_16!(core::ptr::addr_of_mut!(temp16), *__slate_slot_24);
-item_count = ((*__slate_slot_25 as i32) as u64).wrapping_add(core::mem::size_of::<aml_resource_large_header>() as u64).wrapping_sub((temp16 as i32) as u64).wrapping_sub(((*info).value as i32) as u64) as u16;
-(*resource).length = unsafe { (*resource).length }.wrapping_add((item_count as i32) as u32);
-ACPI_SET16!(*__slate_slot_23, item_count);
-break '__join_4;
-} else {
-if __t1 == 21 {
-(*resource).length = unsafe { (*resource).length }.wrapping_add(((*info).value as i32) as u32);
-break '__join_4;
-} else {
-if __t1 != 26 {
-if __t1 != 27 {
-if __t1 != 28 {
-if __t1 != 29 {
-if __t1 == 22 {
-*__slate_slot_22 = ACPI_ADD_PTR!(resource, unsafe { (*resource).length }.wrapping_sub((item_count as i32).wrapping_mul(2) as u32)) as *mut u8; // Generate and set the PIN data pointer
-*(*__slate_slot_23 as *mut *mut u16) = ACPI_CAST_PTR!(u16, *__slate_slot_22);
-// Copy the PIN data
-*__slate_slot_24 = ACPI_ADD_PTR!(aml, ACPI_GET16!(*__slate_slot_24));
-acpi_rs_move_data(*__slate_slot_22 as *mut (), *__slate_slot_24, item_count, (*info).opcode);
-break '__join_4;
-} else {
-if __t1 == 23 {
-*__slate_slot_22 = ACPI_ADD_PTR!(resource, unsafe { (*resource).length }.wrapping_sub((item_count as i32) as u32)) as *mut u8; // Generate and set the resource_source string pointer
-*(*__slate_slot_23 as *mut *mut u8) = ACPI_CAST_PTR!(u8, *__slate_slot_22);
-// Copy the resource_source string
-*__slate_slot_24 = ACPI_ADD_PTR!(aml, ACPI_GET16!(*__slate_slot_24));
-acpi_rs_move_data(*__slate_slot_22 as *mut (), *__slate_slot_24, item_count, (*info).opcode);
-break '__join_4;
-} else {
-if __t1 == 25 {
-*__slate_slot_22 = ACPI_ADD_PTR!(resource, unsafe { (*resource).length }.wrapping_sub((item_count as i32) as u32)) as *mut u8; // Generate and set the Vendor Data pointer
-*(*__slate_slot_23 as *mut *mut u8) = ACPI_CAST_PTR!(u8, *__slate_slot_22);
-// Copy the Vendor Data
-*__slate_slot_24 = ACPI_ADD_PTR!(aml, unsafe { (*info).value });
-acpi_rs_move_data(*__slate_slot_22 as *mut (), *__slate_slot_24, item_count, (*info).opcode);
-break '__join_4;
-} else {
-if __t1 == 24 {
-*__slate_slot_22 = ACPI_ADD_PTR!(resource, unsafe { (*resource).length }.wrapping_sub((item_count as i32) as u32)) as *mut u8; // Generate and set the resource_source string pointer
-*(*__slate_slot_23 as *mut *mut u8) = ACPI_CAST_PTR!(u8, *__slate_slot_22);
-// Copy the resource_source string
-ACPI_MOVE_16_TO_16!(core::ptr::addr_of_mut!(temp16), *__slate_slot_24);
-*__slate_slot_24 = ACPI_ADD_PTR!(aml, (temp16 as i32).wrapping_add((*info).value as i32));
-acpi_rs_move_data(*__slate_slot_22 as *mut (), *__slate_slot_24, item_count, (*info).opcode);
-break '__join_4;
-} else {
-if __t1 == 30 {
-memset(*__slate_slot_23, (*info).aml_offset as i32, (*info).value as u64);
-break '__join_4;
-} else {
-if __t1 == 17 {
-*__slate_slot_22 = ACPI_ADD_PTR__2!(u8, resource, unsafe { (*info).value });
-memcpy(*__slate_slot_23, *__slate_slot_24 as *const (), ACPI_GET16!(*__slate_slot_22) as u64);
-break '__join_4;
-} else {
-if __t1 == 7 {
-if acpi_rs_get_address_common(resource, aml) == 0 {
-return_ACPI_STATUS__299!(EXCEP_AML!(23i32));
-}
-// Common handler for address descriptor flags
-break '__join_4;
-} else {
-if __t1 == 31 {
-let __v17: u16 = acpi_rs_get_resource_source(*__slate_slot_25, (*info).value as u16, *__slate_slot_23 as *mut acpi_resource_source, aml, core::ptr::null_mut::<u8>());
-let __v15: u32 = (*resource).length;
-(*resource).length = __v15.wrapping_add((__v17 as i32) as u32);
-// Optional resource_source (Index and String)
-break '__join_4;
-} else {
-if __t1 == 32 {
-*__slate_slot_22 = ACPI_ADD_PTR__2!(u8, resource, ((*info).aml_offset as i32).wrapping_add((item_count as i32).wrapping_mul(4)));
-// Optional resource_source (Index and String). This is the more
-// complicated case used by the Interrupt() macro
-let __v13: u16 = acpi_rs_get_resource_source(*__slate_slot_25, ((item_count as i32).wrapping_sub(1) as u64).wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_add(((*info).value as i32) as u64) as u16, *__slate_slot_23 as *mut acpi_resource_source, aml, *__slate_slot_22);
-let __v11: u32 = (*resource).length;
-(*resource).length = __v11.wrapping_add((__v13 as i32) as u32);
-break '__join_4;
-} else {
-if __t1 == 8 {
-item_count = acpi_rs_decode_bitmask(ACPI_GET8!(*__slate_slot_24) as u16, *__slate_slot_23 as *mut u8) as u16; // 8-bit encoded bitmask (DMA macro)
-if item_count != 0 {
-let __v8: u32 = (*resource).length;
-(*resource).length = __v8.wrapping_add((item_count as i32).wrapping_sub(1) as u32);
-}
-*__slate_slot_22 = ACPI_ADD_PTR__2!(u8, resource, unsafe { (*info).value });
-ACPI_SET8!(*__slate_slot_22, item_count);
-break '__join_4;
-} else {
-if __t1 == 9 {
-ACPI_MOVE_16_TO_16!(core::ptr::addr_of_mut!(temp16), *__slate_slot_24); // 16-bit encoded bitmask (IRQ macro)
-item_count = acpi_rs_decode_bitmask(temp16, *__slate_slot_23 as *mut u8) as u16;
-if item_count != 0 {
-let __v5: u32 = (*resource).length;
-(*resource).length = __v5.wrapping_add((item_count as i32).wrapping_sub(1) as u32);
-}
-*__slate_slot_22 = ACPI_ADD_PTR__2!(u8, resource, unsafe { (*info).value });
-ACPI_SET8!(*__slate_slot_22, item_count);
-break '__join_4;
-} else {
-if __t1 == 20 {
-let __t0: i32 = (*info).resource_offset as i32;
-if __t0 == 0 {
-if (*__slate_slot_25 as i32) != ((*info).value as i32) {
-break '__loop_3;
-}
-} else {
-if __t0 == 1 {
-if (ACPI_GET8!(*__slate_slot_24) as i32) != ((*info).value as i32) {
-break '__loop_3;
-}
-} else {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 403i32, c"Invalid conversion sub-opcode".as_ptr() as *mut u8);
-return_ACPI_STATUS__537!(EXCEP_PGM!(1i32));
-}
-}
-// control - Exit conversion if not equal
-break '__join_4;
-} else {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 411i32, c"Invalid conversion opcode".as_ptr() as *mut u8);
-return_ACPI_STATUS__404!(EXCEP_PGM!(1i32));
-break '__join_4;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-if (*info).value != 0 {
-item_count = (*info).value as u16;
-}
-// Raw data move. Use the Info value field unless item_count has
-// been previously initialized via a COUNT opcode
-acpi_rs_move_data(*__slate_slot_23, *__slate_slot_24, item_count, (*info).opcode);
-}
-*__slate_slot_21 = (*__slate_slot_21 as i32).wrapping_sub(1) as u8;
-let __v1: *mut acpi_rsconvert_info = info;
-info = __v1.wrapping_offset(1 as isize);
-}
-if flags_mode == 0 {
-// Round the resource struct length up to the next boundary (32 or 64)
-(*resource).length = ACPI_ROUND_UP_TO_NATIVE_WORD!(unsafe { (*resource).length }) as u32;
-}
-return_ACPI_STATUS__59!(0u32);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_rs_convert_aml_to_resource(
+    resource: *mut acpi_resource,
+    aml: *mut aml_resource,
+    mut info: *mut acpi_rsconvert_info,
+) -> u32 {
+    let mut aml_resource_length: u16 = 0;
+    let mut source: *mut () = core::ptr::null_mut();
+    let mut destination: *mut () = core::ptr::null_mut();
+    let mut target: *mut u8 = core::ptr::null_mut();
+    let mut count: u8 = 0;
+    let mut flags_mode: bool = false;
+    let mut item_count: u16 = 0;
+    let mut temp16: u16 = 0;
+    ACPI_FUNCTION_TRACE__35!();
+    if ::slate_support::opaque_is_null(info) {
+        return_ACPI_STATUS__58!(AE_BAD_PARAMETER!());
+    }
+    if (resource as u64) & 0x3 != 0 {
+        // Each internal resource struct is expected to be 32-bit aligned
+        unsafe {
+            ACPI_WARNING!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                58i32,
+                c"Misaligned resource pointer (get): %p Type 0x%2.2X Length %u".as_ptr()
+                    as *mut u8,
+                resource,
+                (*resource).r#type,
+                (*resource).length
+            );
+        }
+    }
+    // Extract the resource Length field (does not include header length)
+    aml_resource_length = unsafe { acpi_ut_get_resource_length(aml as *mut ()) };
+    // First table entry must be ACPI_RSC_INITxxx and must contain the
+    // table length (# of table entries)
+    count = INIT_TABLE_LENGTH!(info);
+    while count != 0 {
+        target = core::ptr::null_mut::<u8>();
+        // Source is the external AML byte stream buffer,
+        // destination is the internal resource descriptor
+        source = unsafe { ACPI_ADD_PTR!(aml, (*info).aml_offset) };
+        destination = unsafe { ACPI_ADD_PTR!(resource, (*info).resource_offset) };
+        match unsafe { (*info).opcode as i32 } {
+            0 => {
+                unsafe {
+                    memset(resource as *mut (), 0i32, INIT_RESOURCE_LENGTH!(info) as u64)
+                }; // Get the resource type and the initial (minimum) length
+                unsafe {
+                    (*resource).r#type = INIT_RESOURCE_TYPE!(info) as u32;
+                    (*resource).length = INIT_RESOURCE_LENGTH!(info) as u32;
+                }
+            }
+            1 => {}
+            2 => {
+                flags_mode = true;
+            }
+            3 => {
+                ACPI_SET8!(
+                    destination,
+                    (ACPI_GET8!(source) as i32) >> unsafe { (*info).value as i32 } & 0x01
+                ); // Mask and shift the flag bit
+            }
+            4 => {
+                ACPI_SET8!(
+                    destination,
+                    (ACPI_GET8!(source) as i32) >> unsafe { (*info).value as i32 } & 0x03
+                ); // Mask and shift the flag bits
+            }
+            5 => {
+                ACPI_SET8!(
+                    destination,
+                    (ACPI_GET8!(source) as i32) >> unsafe { (*info).value as i32 } & 0x07
+                ); // Mask and shift the flag bits
+            }
+            6 => {
+                ACPI_SET8!(
+                    destination,
+                    (ACPI_GET8!(source) as i32) >> unsafe { (*info).value as i32 } & 0x3f
+                ); // Mask and shift the flag bits
+            }
+            10 => {
+                item_count = ACPI_GET8!(source) as u16;
+                ACPI_SET8!(destination, item_count);
+                unsafe {
+                    (*resource).length = (*resource).length
+                        .wrapping_add(
+                            ((*info).value as i32)
+                                .wrapping_mul((item_count as i32).wrapping_sub(1)) as u32,
+                        );
+                }
+            }
+            11 => {
+                item_count = aml_resource_length;
+                ACPI_SET16!(destination, item_count);
+                unsafe {
+                    (*resource).length = (*resource).length
+                        .wrapping_add(
+                            ((*info).value as i32)
+                                .wrapping_mul((item_count as i32).wrapping_sub(1)) as u32,
+                        );
+                }
+            }
+            12 => {
+                target = unsafe { ACPI_ADD_PTR!(aml, (*info).value) as *mut u8 };
+                item_count = (ACPI_GET16!(target) as i32)
+                    .wrapping_sub(ACPI_GET16!(source) as i32) as u16;
+                unsafe {
+                    (*resource).length = (*resource).length
+                        .wrapping_add(item_count as u32);
+                }
+                item_count = ((item_count as i32) / 2) as u16;
+                ACPI_SET16!(destination, item_count);
+            }
+            14 => {
+                item_count = ACPI_GET8!(source) as u16;
+                ACPI_SET8!(destination, item_count);
+                unsafe {
+                    (*resource).length = (*resource).length
+                        .wrapping_add(
+                            ((*info).value as i32).wrapping_mul(item_count as i32) as u32,
+                        );
+                }
+            }
+            13 => {
+                target = unsafe {
+                    ACPI_ADD_PTR!(aml, ((*info).value as i32).wrapping_add(2)) as *mut u8
+                };
+                // Vendor data is optional (length/offset may both be zero)
+                // Examine vendor data length field first
+                if ACPI_GET16!(target) != 0 {
+                    // Use vendor offset to get resource source length
+                    target = unsafe { ACPI_ADD_PTR!(aml, (*info).value) as *mut u8 };
+                    item_count = (ACPI_GET16!(target) as i32)
+                        .wrapping_sub(ACPI_GET16!(source) as i32) as u16;
+                } else {
+                    // No vendor data to worry about
+                    item_count = unsafe {
+                        ((*aml).large_header.resource_length as u64)
+                            .wrapping_add(
+                                core::mem::size_of::<aml_resource_large_header>() as u64,
+                            )
+                            .wrapping_sub((ACPI_GET16!(source) as i32) as u64) as u16
+                    };
+                }
+                unsafe {
+                    (*resource).length = (*resource).length
+                        .wrapping_add(item_count as u32);
+                }
+                ACPI_SET16!(destination, item_count);
+            }
+            16 => {
+                ACPI_MOVE_16_TO_16!(core::ptr::addr_of_mut!(temp16), source);
+                item_count = (temp16 as i32)
+                    .wrapping_sub(unsafe { (*info).value as i32 }) as u16;
+                unsafe {
+                    (*resource).length = (*resource).length
+                        .wrapping_add(item_count as u32);
+                }
+                ACPI_SET16!(destination, item_count);
+            }
+            15 => {
+                ACPI_MOVE_16_TO_16!(core::ptr::addr_of_mut!(temp16), source);
+                item_count = (aml_resource_length as u64)
+                    .wrapping_add(
+                        core::mem::size_of::<aml_resource_large_header>() as u64,
+                    )
+                    .wrapping_sub(temp16 as u64)
+                    .wrapping_sub(unsafe { (*info).value as u64 }) as u16;
+                unsafe {
+                    (*resource).length = (*resource).length
+                        .wrapping_add(item_count as u32);
+                }
+                ACPI_SET16!(destination, item_count);
+            }
+            21 => {
+                unsafe {
+                    (*resource).length = (*resource).length
+                        .wrapping_add((*info).value as u32);
+                }
+            }
+            26..=29 => {
+                if (unsafe { (*info).value }) != 0 {
+                    item_count = unsafe { (*info).value as u16 };
+                }
+                // Raw data move. Use the Info value field unless item_count has
+                // been previously initialized via a COUNT opcode
+                unsafe {
+                    acpi_rs_move_data(destination, source, item_count, (*info).opcode)
+                };
+            }
+            22 => {
+                target = unsafe {
+                    ACPI_ADD_PTR!(
+                        resource,
+                        (*resource).length
+                            .wrapping_sub((item_count as i32).wrapping_mul(2) as u32)
+                    ) as *mut u8
+                }; // Generate and set the PIN data pointer
+                unsafe {
+                    *(destination as *mut *mut u16) = ACPI_CAST_PTR!(u16, target);
+                }
+                // Copy the PIN data
+                source = ACPI_ADD_PTR!(aml, ACPI_GET16!(source));
+                unsafe {
+                    acpi_rs_move_data(
+                        target as *mut (),
+                        source,
+                        item_count,
+                        (*info).opcode,
+                    )
+                };
+            }
+            23 => {
+                target = unsafe {
+                    ACPI_ADD_PTR!(
+                        resource,
+                        (*resource).length.wrapping_sub(item_count as u32)
+                    ) as *mut u8
+                }; // Generate and set the resource_source string pointer
+                unsafe {
+                    *(destination as *mut *mut u8) = ACPI_CAST_PTR!(u8, target);
+                }
+                // Copy the resource_source string
+                source = ACPI_ADD_PTR!(aml, ACPI_GET16!(source));
+                unsafe {
+                    acpi_rs_move_data(
+                        target as *mut (),
+                        source,
+                        item_count,
+                        (*info).opcode,
+                    )
+                };
+            }
+            25 => {
+                target = unsafe {
+                    ACPI_ADD_PTR!(
+                        resource,
+                        (*resource).length.wrapping_sub(item_count as u32)
+                    ) as *mut u8
+                }; // Generate and set the Vendor Data pointer
+                unsafe {
+                    *(destination as *mut *mut u8) = ACPI_CAST_PTR!(u8, target);
+                }
+                // Copy the Vendor Data
+                source = unsafe { ACPI_ADD_PTR!(aml, (*info).value) };
+                unsafe {
+                    acpi_rs_move_data(
+                        target as *mut (),
+                        source,
+                        item_count,
+                        (*info).opcode,
+                    )
+                };
+            }
+            24 => {
+                target = unsafe {
+                    ACPI_ADD_PTR!(
+                        resource,
+                        (*resource).length.wrapping_sub(item_count as u32)
+                    ) as *mut u8
+                }; // Generate and set the resource_source string pointer
+                unsafe {
+                    *(destination as *mut *mut u8) = ACPI_CAST_PTR!(u8, target);
+                }
+                // Copy the resource_source string
+                ACPI_MOVE_16_TO_16!(core::ptr::addr_of_mut!(temp16), source);
+                source = ACPI_ADD_PTR!(
+                    aml,
+                    (temp16 as i32).wrapping_add(unsafe { (*info).value as i32 })
+                );
+                unsafe {
+                    acpi_rs_move_data(
+                        target as *mut (),
+                        source,
+                        item_count,
+                        (*info).opcode,
+                    )
+                };
+            }
+            30 => {
+                unsafe {
+                    memset(destination, (*info).aml_offset as i32, (*info).value as u64)
+                };
+            }
+            17 => {
+                target = unsafe { ACPI_ADD_PTR__2!(u8, resource, (*info).value) };
+                unsafe {
+                    memcpy(destination, source as *const (), ACPI_GET16!(target) as u64)
+                };
+            }
+            7 => {
+                if (unsafe { acpi_rs_get_address_common(resource, aml) }) == 0 {
+                    return_ACPI_STATUS__103!(AE_AML_INVALID_RESOURCE_TYPE!());
+                } // Common handler for address descriptor flags
+            }
+            31 => {
+                let __v1: u16 = unsafe {
+                    acpi_rs_get_resource_source(
+                        aml_resource_length,
+                        (*info).value as u16,
+                        destination as *mut acpi_resource_source,
+                        aml,
+                        core::ptr::null_mut::<u8>(),
+                    )
+                };
+                unsafe {
+                    (*resource).length = (*resource).length.wrapping_add(__v1 as u32);
+                } // Optional resource_source (Index and String)
+            }
+            32 => {
+                target = unsafe {
+                    ACPI_ADD_PTR__2!(
+                        u8,
+                        resource,
+                        ((*info).aml_offset as i32)
+                            .wrapping_add((item_count as i32).wrapping_mul(4))
+                    )
+                };
+                // Optional resource_source (Index and String). This is the more
+                // complicated case used by the Interrupt() macro
+                let __v2: u16 = unsafe {
+                    acpi_rs_get_resource_source(
+                        aml_resource_length,
+                        ((item_count as i32).wrapping_sub(1) as u64)
+                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                            .wrapping_add((*info).value as u64) as u16,
+                        destination as *mut acpi_resource_source,
+                        aml,
+                        target,
+                    )
+                };
+                unsafe {
+                    (*resource).length = (*resource).length.wrapping_add(__v2 as u32);
+                }
+            }
+            8 => {
+                item_count = unsafe {
+                    acpi_rs_decode_bitmask(
+                        ACPI_GET8!(source) as u16,
+                        destination as *mut u8,
+                    ) as u16
+                }; // 8-bit encoded bitmask (DMA macro)
+                if item_count != 0 {
+                    unsafe {
+                        (*resource).length = (*resource).length
+                            .wrapping_add((item_count as i32).wrapping_sub(1) as u32);
+                    }
+                }
+                target = unsafe { ACPI_ADD_PTR__2!(u8, resource, (*info).value) };
+                ACPI_SET8!(target, item_count);
+            }
+            9 => {
+                ACPI_MOVE_16_TO_16!(
+                    core::ptr::addr_of_mut!(temp16),
+                    source
+                ); // 16-bit encoded bitmask (IRQ macro)
+                item_count = unsafe {
+                    acpi_rs_decode_bitmask(temp16, destination as *mut u8) as u16
+                };
+                if item_count != 0 {
+                    unsafe {
+                        (*resource).length = (*resource).length
+                            .wrapping_add((item_count as i32).wrapping_sub(1) as u32);
+                    }
+                }
+                target = unsafe { ACPI_ADD_PTR__2!(u8, resource, (*info).value) };
+                ACPI_SET8!(target, item_count);
+            }
+            20 => {
+                match unsafe { (*info).resource_offset as i32 } {
+                    0 => {
+                        if (aml_resource_length as i32)
+                            != unsafe { (*info).value as i32 } {
+                            break;
+                        }
+                    }
+                    1 => {
+                        if (ACPI_GET8!(source) as i32)
+                            != unsafe { (*info).value as i32 } {
+                            break;
+                        }
+                    }
+                    _ => {
+                        ACPI_ERROR!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            403i32,
+                            c"Invalid conversion sub-opcode".as_ptr() as *mut u8
+                        );
+                        return_ACPI_STATUS__151!(AE_BAD_PARAMETER!());
+                    }
+                } // control - Exit conversion if not equal
+            }
+            _ => {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    411i32,
+                    c"Invalid conversion opcode".as_ptr() as *mut u8
+                );
+                return_ACPI_STATUS__396!(AE_BAD_PARAMETER!());
+            }
+        }
+        count = (count as i32).wrapping_sub(1) as u8;
+        info = info.wrapping_offset(1 as isize);
+    }
+    if !flags_mode {
+        // Round the resource struct length up to the next boundary (32 or 64)
+        unsafe {
+            (*resource).length = ACPI_ROUND_UP_TO_NATIVE_WORD!((*resource).length)
+                as u32;
+        }
+    }
+    return_ACPI_STATUS__127!(AE_OK);
 }
 
 // FUNCTION:    acpi_rs_convert_resource_to_aml
@@ -3646,269 +3791,281 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Convert an internal resource descriptor to the corresponding
 //              external AML resource descriptor.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_rs_convert_resource_to_aml(resource: *mut acpi_resource, aml: *mut aml_resource, mut info: *mut acpi_rsconvert_info) -> u32 {
-let mut item_count: u16 = unsafe { core::mem::zeroed() };
-let mut temp16: u16 = unsafe { core::mem::zeroed() };
-let mut count: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut u8 = core::ptr::addr_of_mut!(count) as *mut u8;
-let mut aml_length: u32 = unsafe { core::mem::zeroed() };
-let mut target: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut *mut u8 = core::ptr::addr_of_mut!(target) as *mut *mut u8;
-let mut destination: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut *mut () = core::ptr::addr_of_mut!(destination) as *mut *mut ();
-let mut source: *mut () = unsafe { core::mem::zeroed() };
-unsafe {
-source = core::ptr::null_mut::<()>();
-let __slate_auto_bytes = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-aml_length = 0;
-let __slate_auto_bytes = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-temp16 = 0;
-item_count = 0;
-ACPI_FUNCTION_TRACE__55!();
-if info.is_null() {
-return_ACPI_STATUS__148!(EXCEP_PGM!(1i32));
-}
-// First table entry must be ACPI_RSC_INITxxx and must contain the
-// table length (# of table entries)
-*__slate_slot_18 = INIT_TABLE_LENGTH!(info);
-'__loop_1: while *__slate_slot_18 != 0 {
-'__join_2: {
-// Source is the internal resource descriptor,
-// destination is the external AML byte stream buffer
-source = ACPI_ADD_PTR!(resource, unsafe { (*info).resource_offset });
-*__slate_slot_21 = ACPI_ADD_PTR!(aml, unsafe { (*info).aml_offset });
-let __t1: i32 = (*info).opcode as i32;
-if __t1 == 1 {
-memset(aml as *mut (), 0i32, INIT_RESOURCE_LENGTH!(info) as u64);
-aml_length = INIT_RESOURCE_LENGTH!(info) as u32;
-acpi_rs_set_resource_header(INIT_RESOURCE_TYPE!(info), aml_length, aml);
-break '__join_2;
-} else {
-if __t1 == 0 {
-break '__join_2;
-} else {
-if __t1 == 2 {
-ACPI_SET8!(*__slate_slot_21, 0i32); // Clear the flag byte
-break '__join_2;
-} else {
-if __t1 == 3 {
-let __v15: *mut u8 = ACPI_CAST8!(*__slate_slot_21);
-let __v14: u8 = *__v15;
-let __v13: u8 = ((__v14 as i32) | (((((ACPI_GET8!(source) as i32) & 1) << ((*info).value as i32)) as u8) as i32)) as u8;
-*__v15 = __v13;
-// Mask and shift the flag bit
-break '__join_2;
-} else {
-if __t1 == 4 {
-let __v12: *mut u8 = ACPI_CAST8!(*__slate_slot_21);
-let __v11: u8 = *__v12;
-let __v10: u8 = ((__v11 as i32) | (((((ACPI_GET8!(source) as i32) & 3) << ((*info).value as i32)) as u8) as i32)) as u8;
-*__v12 = __v10;
-// Mask and shift the flag bits
-break '__join_2;
-} else {
-if __t1 == 5 {
-let __v9: *mut u8 = ACPI_CAST8!(*__slate_slot_21);
-let __v8: u8 = *__v9;
-let __v7: u8 = ((__v8 as i32) | (((((ACPI_GET8!(source) as i32) & 7) << ((*info).value as i32)) as u8) as i32)) as u8;
-*__v9 = __v7;
-// Mask and shift the flag bits
-break '__join_2;
-} else {
-if __t1 == 6 {
-let __v6: *mut u8 = ACPI_CAST8!(*__slate_slot_21);
-let __v5: u8 = *__v6;
-let __v4: u8 = ((__v5 as i32) | (((((ACPI_GET8!(source) as i32) & 63) << ((*info).value as i32)) as u8) as i32)) as u8;
-*__v6 = __v4;
-// Mask and shift the flag bits
-break '__join_2;
-} else {
-if __t1 == 10 {
-item_count = ACPI_GET8!(source) as u16;
-ACPI_SET8!(*__slate_slot_21, item_count);
-aml_length = (aml_length.wrapping_add(((*info).value as i32).wrapping_mul((item_count as i32).wrapping_sub(1)) as u32) as u16) as u32;
-break '__join_2;
-} else {
-if __t1 == 11 {
-item_count = ACPI_GET16!(source);
-aml_length = (aml_length.wrapping_add((item_count as i32) as u32) as u16) as u32;
-acpi_rs_set_resource_length(aml_length, aml);
-break '__join_2;
-} else {
-if __t1 == 12 {
-item_count = ACPI_GET16!(source);
-ACPI_SET16!(*__slate_slot_21, aml_length);
-aml_length = (aml_length.wrapping_add((item_count as i32).wrapping_mul(2) as u32) as u16) as u32;
-*__slate_slot_20 = ACPI_ADD_PTR!(aml, unsafe { (*info).value }) as *mut u8;
-ACPI_SET16!(*__slate_slot_20, aml_length);
-acpi_rs_set_resource_length(aml_length, aml);
-break '__join_2;
-} else {
-if __t1 == 14 {
-item_count = ACPI_GET16!(source);
-ACPI_SET16!(*__slate_slot_21, item_count);
-aml_length = (aml_length.wrapping_add(((*info).value as i32).wrapping_mul(item_count as i32) as u32) as u16) as u32;
-acpi_rs_set_resource_length(aml_length, aml);
-break '__join_2;
-} else {
-if __t1 == 13 {
-item_count = ACPI_GET16!(source); // Set resource source string length
-ACPI_SET16!(*__slate_slot_21, aml_length);
-// Compute offset for the Vendor Data
-aml_length = (aml_length.wrapping_add((item_count as i32) as u32) as u16) as u32;
-*__slate_slot_20 = ACPI_ADD_PTR!(aml, unsafe { (*info).value }) as *mut u8;
-// Set vendor offset only if there is vendor data
-ACPI_SET16!(*__slate_slot_20, aml_length);
-acpi_rs_set_resource_length(aml_length, aml);
-break '__join_2;
-} else {
-if __t1 == 16 {
-item_count = ACPI_GET16!(source);
-ACPI_SET16!(*__slate_slot_21, (item_count as i32).wrapping_add((*info).value as i32));
-aml_length = (aml_length.wrapping_add((item_count as i32) as u32) as u16) as u32;
-acpi_rs_set_resource_length(aml_length, aml);
-break '__join_2;
-} else {
-if __t1 == 15 {
-item_count = ACPI_GET16!(source);
-aml_length = (aml_length.wrapping_add((item_count as i32) as u32) as u16) as u32;
-acpi_rs_set_resource_length(aml_length, aml);
-break '__join_2;
-} else {
-if __t1 == 21 {
-acpi_rs_set_resource_length((*info).value as u32, aml);
-break '__join_2;
-} else {
-if __t1 != 26 {
-if __t1 != 27 {
-if __t1 != 28 {
-if __t1 != 29 {
-if __t1 == 22 {
-*__slate_slot_21 = (ACPI_ADD_PTR!(aml, ACPI_GET16!(*__slate_slot_21)) as *mut u8) as *mut ();
-source = *(source as *mut *mut u16) as *mut ();
-acpi_rs_move_data(*__slate_slot_21, source, item_count, (*info).opcode);
-break '__join_2;
-} else {
-if __t1 == 23 {
-*__slate_slot_21 = (ACPI_ADD_PTR!(aml, ACPI_GET16!(*__slate_slot_21)) as *mut u8) as *mut (); // Used for both resource_source string and vendor_data
-source = *(source as *mut *mut u8) as *mut ();
-acpi_rs_move_data(*__slate_slot_21, source, item_count, (*info).opcode);
-break '__join_2;
-} else {
-if __t1 == 25 {
-*__slate_slot_21 = (ACPI_ADD_PTR!(aml, aml_length.wrapping_sub((item_count as i32) as u32)) as *mut u8) as *mut ();
-source = *(source as *mut *mut u8) as *mut ();
-acpi_rs_move_data(*__slate_slot_21, source, item_count, (*info).opcode);
-break '__join_2;
-} else {
-if __t1 == 24 {
-*__slate_slot_21 = (ACPI_ADD_PTR!(aml, aml_length.wrapping_sub((item_count as i32) as u32)) as *mut u8) as *mut ();
-source = *(source as *mut *mut u8) as *mut ();
-acpi_rs_move_data(*__slate_slot_21, source, item_count, (*info).opcode);
-break '__join_2;
-} else {
-if __t1 == 7 {
-acpi_rs_set_address_common(aml, resource); // Set the Resource Type, General Flags, and Type-Specific Flags
-break '__join_2;
-} else {
-if __t1 == 32 {
-aml_length = acpi_rs_set_resource_source(aml, aml_length as u16, source as *mut acpi_resource_source); // Optional resource_source (Index and String)
-acpi_rs_set_resource_length(aml_length, aml);
-break '__join_2;
-} else {
-if __t1 == 31 {
-aml_length = acpi_rs_set_resource_source(aml, (*info).value as u16, source as *mut acpi_resource_source);
-// Optional resource_source (Index and String). This is the more
-// complicated case used by the Interrupt() macro
-acpi_rs_set_resource_length(aml_length, aml);
-break '__join_2;
-} else {
-if __t1 == 8 {
-ACPI_SET8!(*__slate_slot_21, acpi_rs_encode_bitmask(source as *mut u8, *ACPI_ADD_PTR__2!(u8, resource, unsafe { (*info).value }))); // 8-bit encoded bitmask (DMA macro)
-break '__join_2;
-} else {
-if __t1 == 9 {
-temp16 = acpi_rs_encode_bitmask(source as *mut u8, *ACPI_ADD_PTR__2!(u8, resource, unsafe { (*info).value })); // 16-bit encoded bitmask (IRQ macro)
-ACPI_MOVE_16_TO_16__3!(*__slate_slot_21, core::ptr::addr_of_mut!(temp16));
-break '__join_2;
-} else {
-if __t1 == 19 {
-if (item_count as i32) <= ((*info).value as i32) {
-break '__loop_1;
-} else {
-// control - Exit conversion if less than or equal
-break '__join_2;
-}
-} else {
-if __t1 == 20 {
-let __t0: i32 = COMPARE_OPCODE!(info) as i32;
-if __t0 == 1 {
-if (*ACPI_ADD_PTR__2!(u8, resource, COMPARE_TARGET!(info)) as i32) != (COMPARE_VALUE!(info) as i32) {
-break '__loop_1;
-}
-} else {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 740i32, c"Invalid conversion sub-opcode".as_ptr() as *mut u8);
-return_ACPI_STATUS__752!(EXCEP_PGM!(1i32));
-}
-// control - Exit conversion if not equal
-break '__join_2;
-} else {
-if __t1 == 18 {
-if (*ACPI_ADD_PTR__2!(u8, resource, COMPARE_TARGET!(info)) as i32) == (COMPARE_VALUE!(info) as i32) {
-break '__loop_1;
-} else {
-// control - Exit conversion if equal
-break '__join_2;
-}
-} else {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 759i32, c"Invalid conversion opcode".as_ptr() as *mut u8);
-return_ACPI_STATUS__615!(EXCEP_PGM!(1i32));
-break '__join_2;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-if (*info).value != 0 {
-item_count = (*info).value as u16;
-}
-acpi_rs_move_data(*__slate_slot_21, source, item_count, (*info).opcode);
-}
-*__slate_slot_18 = (*__slate_slot_18 as i32).wrapping_sub(1) as u8;
-let __v1: *mut acpi_rsconvert_info = info;
-info = __v1.wrapping_offset(1 as isize);
-}
-return_ACPI_STATUS__727!(0u32);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_rs_convert_resource_to_aml(
+    resource: *mut acpi_resource,
+    aml: *mut aml_resource,
+    mut info: *mut acpi_rsconvert_info,
+) -> u32 {
+    let mut source: *mut () = core::ptr::null_mut::<()>();
+    let mut destination: *mut () = core::ptr::null_mut();
+    let mut target: *mut u8 = core::ptr::null_mut();
+    let mut aml_length: u32 = 0;
+    let mut count: u8 = 0;
+    let mut temp16: u16 = 0;
+    let mut item_count: u16 = 0;
+    ACPI_FUNCTION_TRACE__44!();
+    if ::slate_support::opaque_is_null(info) {
+        return_ACPI_STATUS__169!(AE_BAD_PARAMETER!());
+    }
+    // First table entry must be ACPI_RSC_INITxxx and must contain the
+    // table length (# of table entries)
+    count = INIT_TABLE_LENGTH!(info);
+    while count != 0 {
+        // Source is the internal resource descriptor,
+        // destination is the external AML byte stream buffer
+        source = unsafe { ACPI_ADD_PTR!(resource, (*info).resource_offset) };
+        destination = unsafe { ACPI_ADD_PTR!(aml, (*info).aml_offset) };
+        match unsafe { (*info).opcode as i32 } {
+            1 => {
+                unsafe {
+                    memset(aml as *mut (), 0i32, INIT_RESOURCE_LENGTH!(info) as u64)
+                };
+                aml_length = INIT_RESOURCE_LENGTH!(info) as u32;
+                unsafe {
+                    acpi_rs_set_resource_header(
+                        INIT_RESOURCE_TYPE!(info),
+                        aml_length,
+                        aml,
+                    )
+                };
+            }
+            0 => {}
+            2 => {
+                ACPI_SET8!(destination, 0i32); // Clear the flag byte
+            }
+            3 => {
+                unsafe {
+                    ACPI_SET_BIT!(
+                        *ACPI_CAST8!(destination),
+                        (((ACPI_GET8!(source) as i32) & 0x01) << ((*info).value as i32))
+                            as u8
+                    );
+                } // Mask and shift the flag bit
+            }
+            4 => {
+                unsafe {
+                    ACPI_SET_BIT!(
+                        *ACPI_CAST8!(destination),
+                        (((ACPI_GET8!(source) as i32) & 0x03) << ((*info).value as i32))
+                            as u8
+                    );
+                } // Mask and shift the flag bits
+            }
+            5 => {
+                unsafe {
+                    ACPI_SET_BIT!(
+                        *ACPI_CAST8!(destination),
+                        (((ACPI_GET8!(source) as i32) & 0x07) << ((*info).value as i32))
+                            as u8
+                    );
+                } // Mask and shift the flag bits
+            }
+            6 => {
+                unsafe {
+                    ACPI_SET_BIT!(
+                        *ACPI_CAST8!(destination),
+                        (((ACPI_GET8!(source) as i32) & 0x3f) << ((*info).value as i32))
+                            as u8
+                    );
+                } // Mask and shift the flag bits
+            }
+            10 => {
+                item_count = ACPI_GET8!(source) as u16;
+                ACPI_SET8!(destination, item_count);
+                aml_length = (aml_length
+                    .wrapping_add(
+                        unsafe {
+                            ((*info).value as i32)
+                                .wrapping_mul((item_count as i32).wrapping_sub(1)) as u32
+                        },
+                    ) as u16) as u32;
+            }
+            11 => {
+                item_count = ACPI_GET16!(source);
+                aml_length = (aml_length.wrapping_add(item_count as u32) as u16) as u32;
+                unsafe { acpi_rs_set_resource_length(aml_length, aml) };
+            }
+            12 => {
+                item_count = ACPI_GET16!(source);
+                ACPI_SET16!(destination, aml_length);
+                aml_length = (aml_length
+                    .wrapping_add((item_count as i32).wrapping_mul(2) as u32) as u16)
+                    as u32;
+                target = unsafe { ACPI_ADD_PTR!(aml, (*info).value) as *mut u8 };
+                ACPI_SET16!(target, aml_length);
+                unsafe { acpi_rs_set_resource_length(aml_length, aml) };
+            }
+            14 => {
+                item_count = ACPI_GET16!(source);
+                ACPI_SET16!(destination, item_count);
+                aml_length = (aml_length
+                    .wrapping_add(
+                        unsafe {
+                            ((*info).value as i32).wrapping_mul(item_count as i32) as u32
+                        },
+                    ) as u16) as u32;
+                unsafe { acpi_rs_set_resource_length(aml_length, aml) };
+            }
+            13 => {
+                item_count = ACPI_GET16!(source); // Set resource source string length
+                ACPI_SET16!(destination, aml_length);
+                // Compute offset for the Vendor Data
+                aml_length = (aml_length.wrapping_add(item_count as u32) as u16) as u32;
+                target = unsafe { ACPI_ADD_PTR!(aml, (*info).value) as *mut u8 };
+                // Set vendor offset only if there is vendor data
+                ACPI_SET16!(target, aml_length);
+                unsafe { acpi_rs_set_resource_length(aml_length, aml) };
+            }
+            16 => {
+                item_count = ACPI_GET16!(source);
+                ACPI_SET16!(
+                    destination,
+                    (item_count as i32).wrapping_add(unsafe { (*info).value as i32 })
+                );
+                aml_length = (aml_length.wrapping_add(item_count as u32) as u16) as u32;
+                unsafe { acpi_rs_set_resource_length(aml_length, aml) };
+            }
+            15 => {
+                item_count = ACPI_GET16!(source);
+                aml_length = (aml_length.wrapping_add(item_count as u32) as u16) as u32;
+                unsafe { acpi_rs_set_resource_length(aml_length, aml) };
+            }
+            21 => {
+                unsafe { acpi_rs_set_resource_length((*info).value as u32, aml) };
+            }
+            26..=29 => {
+                if (unsafe { (*info).value }) != 0 {
+                    item_count = unsafe { (*info).value as u16 };
+                }
+                unsafe {
+                    acpi_rs_move_data(destination, source, item_count, (*info).opcode)
+                };
+            }
+            22 => {
+                destination = (ACPI_ADD_PTR!(aml, ACPI_GET16!(destination)) as *mut u8)
+                    as *mut ();
+                source = unsafe { *(source as *mut *mut u16) as *mut () };
+                unsafe {
+                    acpi_rs_move_data(destination, source, item_count, (*info).opcode)
+                };
+            }
+            23 => {
+                destination = (ACPI_ADD_PTR!(aml, ACPI_GET16!(destination)) as *mut u8)
+                    as *mut (); // Used for both resource_source string and vendor_data
+                source = unsafe { *(source as *mut *mut u8) as *mut () };
+                unsafe {
+                    acpi_rs_move_data(destination, source, item_count, (*info).opcode)
+                };
+            }
+            25 => {
+                destination = (ACPI_ADD_PTR!(
+                    aml,
+                    aml_length.wrapping_sub(item_count as u32)
+                ) as *mut u8) as *mut ();
+                source = unsafe { *(source as *mut *mut u8) as *mut () };
+                unsafe {
+                    acpi_rs_move_data(destination, source, item_count, (*info).opcode)
+                };
+            }
+            24 => {
+                destination = (ACPI_ADD_PTR!(
+                    aml,
+                    aml_length.wrapping_sub(item_count as u32)
+                ) as *mut u8) as *mut ();
+                source = unsafe { *(source as *mut *mut u8) as *mut () };
+                unsafe {
+                    acpi_rs_move_data(destination, source, item_count, (*info).opcode)
+                };
+            }
+            7 => {
+                unsafe {
+                    acpi_rs_set_address_common(aml, resource)
+                }; // Set the Resource Type, General Flags, and Type-Specific Flags
+            }
+            32 => {
+                aml_length = unsafe {
+                    acpi_rs_set_resource_source(
+                        aml,
+                        aml_length as u16,
+                        source as *mut acpi_resource_source,
+                    )
+                }; // Optional resource_source (Index and String)
+                unsafe { acpi_rs_set_resource_length(aml_length, aml) };
+            }
+            31 => {
+                aml_length = unsafe {
+                    acpi_rs_set_resource_source(
+                        aml,
+                        (*info).value as u16,
+                        source as *mut acpi_resource_source,
+                    )
+                };
+                // Optional resource_source (Index and String). This is the more
+                // complicated case used by the Interrupt() macro
+                unsafe { acpi_rs_set_resource_length(aml_length, aml) };
+            }
+            8 => {
+                unsafe {
+                    ACPI_SET8!(
+                        destination,
+                        acpi_rs_encode_bitmask(
+                            source as *mut u8,
+                            *ACPI_ADD_PTR__2!(u8, resource, (*info).value),
+                        )
+                    );
+                } // 8-bit encoded bitmask (DMA macro)
+            }
+            9 => {
+                temp16 = unsafe {
+                    acpi_rs_encode_bitmask(
+                        source as *mut u8,
+                        *ACPI_ADD_PTR__2!(u8, resource, (*info).value),
+                    )
+                }; // 16-bit encoded bitmask (IRQ macro)
+                ACPI_MOVE_16_TO_16__3!(destination, core::ptr::addr_of_mut!(temp16));
+            }
+            19 => {
+                if (item_count as i32) <= unsafe { (*info).value as i32 } {
+                    break;
+                } // control - Exit conversion if less than or equal
+            }
+            20 => {
+                match COMPARE_OPCODE!(info) as i32 {
+                    1 => {
+                        if (unsafe {
+                            *ACPI_ADD_PTR__2!(u8, resource, COMPARE_TARGET!(info)) as i32
+                        }) != (COMPARE_VALUE!(info) as i32) {
+                            break;
+                        }
+                    }
+                    _ => {
+                        ACPI_ERROR!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            740i32,
+                            c"Invalid conversion sub-opcode".as_ptr() as *mut u8
+                        );
+                        return_ACPI_STATUS__517!(AE_BAD_PARAMETER!());
+                    }
+                } // control - Exit conversion if not equal
+            }
+            18 => {
+                if (unsafe {
+                    *ACPI_ADD_PTR__2!(u8, resource, COMPARE_TARGET!(info)) as i32
+                }) == (COMPARE_VALUE!(info) as i32) {
+                    break;
+                } // control - Exit conversion if equal
+            }
+            _ => {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    759i32,
+                    c"Invalid conversion opcode".as_ptr() as *mut u8
+                );
+                return_ACPI_STATUS__1092!(AE_BAD_PARAMETER!());
+            }
+        }
+        count = (count as i32).wrapping_sub(1) as u8;
+        info = info.wrapping_offset(1 as isize);
+    }
+    return_ACPI_STATUS__744!(AE_OK);
 }

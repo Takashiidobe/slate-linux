@@ -439,16 +439,28 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const A20_ENABLE_LOOPS: i32 = 255i32;
+
+const A20_TEST_ADDR: i32 = 4i32 * 0x80i32;
+
+const A20_TEST_LONG: i32 = 2097152i32;
+
+const A20_TEST_SHORT: i32 = 32i32;
+
+const MAX_8042_FF: i32 = 32i32;
+
+const MAX_8042_LOOPS: i32 = 100000i32;
+
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 unsafe extern "C" {
@@ -469,12 +481,11 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 // Redirect port I/O operations via pio_ops callbacks.
 // TDX guests override these callbacks with TDX-specific helpers.
 fn io_delay() {
-let DELAY_PORT: u16 = 128;
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(0u8, DELAY_PORT) };
+    let DELAY_PORT: u16 = 0x80;
+    unsafe { pio_ops.f_outb.unwrap()(0u8, DELAY_PORT) };
 }
 
 #[repr(C)]
@@ -485,6 +496,11 @@ union __SlateRecord_boot_h_205 {
     __slate_anon_2: __SlateRecord_boot_h_232,
 }
 
+impl __SlateRecord_boot_h_205 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_206::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -502,6 +518,21 @@ struct __SlateRecord_boot_h_206 {
     eflags: u32,
 }
 
+impl __SlateRecord_boot_h_206 {
+    const ZERO: Self = Self {
+        edi: 0u32,
+        esi: 0u32,
+        ebp: 0u32,
+        _esp: 0u32,
+        ebx: 0u32,
+        edx: 0u32,
+        ecx: 0u32,
+        eax: 0u32,
+        _fsgs: 0u32,
+        _dses: 0u32,
+        eflags: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -529,7 +560,6 @@ struct __SlateRecord_boot_h_219 {
     flags: u16,
     hflags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -568,46 +598,56 @@ struct __SlateRecord_boot_h_232 {
     eax3: u8,
 }
 
+fn set_fs(seg: u16) {
+    unsafe {
+        core::arch::asm!("movw {0:x},%fs", in(reg) seg, options(nostack, att_syntax));
+    }
+}
 
-fn set_fs(mut seg: u16) {
-unsafe {
-core::arch::asm!("movw {0:x},%fs", in(reg) seg as u16, options(nostack, att_syntax));
-}
-}
-
-fn set_gs(mut seg: u16) {
-unsafe {
-core::arch::asm!("movw {0:x},%gs", in(reg) seg as u16, options(nostack, att_syntax));
-}
+fn set_gs(seg: u16) {
+    unsafe {
+        core::arch::asm!("movw {0:x},%gs", in(reg) seg, options(nostack, att_syntax));
+    }
 }
 
 fn rdfs32(addr: u32) -> u32 {
-let mut ptr: *mut u32 = absolute_pointer!(addr) as *mut u32;
-let mut v: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movl %fs:({1:e}),{0:e}", lateout(reg) __t0, in(reg) ptr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-v
+    let ptr: *mut u32 = absolute_pointer!(addr) as *mut u32;
+    let mut v: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movl %fs:({1:e}),{0:e}",
+            lateout(reg) v,
+            in(reg) ptr,
+            options(nostack, att_syntax),
+        );
+    }
+    v
 }
 
-fn wrfs32(mut v: u32, addr: u32) {
-let mut ptr: *mut u32 = absolute_pointer!(addr) as *mut u32;
-unsafe {
-core::arch::asm!("movl {1:e},%fs:({0:e})", in(reg) ptr, in(reg) v as u32, options(nostack, att_syntax));
-}
+fn wrfs32(v: u32, addr: u32) {
+    let ptr: *mut u32 = absolute_pointer!(addr) as *mut u32;
+    unsafe {
+        core::arch::asm!(
+            "movl {1:e},%fs:({0:e})",
+            in(reg) ptr,
+            in(reg) v,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 fn rdgs32(addr: u32) -> u32 {
-let mut ptr: *mut u32 = absolute_pointer!(addr) as *mut u32;
-let mut v: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movl %gs:({1:e}),{0:e}", lateout(reg) __t0, in(reg) ptr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-v
+    let ptr: *mut u32 = absolute_pointer!(addr) as *mut u32;
+    let mut v: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movl %gs:({1:e}),{0:e}",
+            lateout(reg) v,
+            in(reg) ptr,
+            options(nostack, att_syntax),
+        );
+    }
+    v
 }
 
 #[repr(C)]
@@ -616,152 +656,155 @@ struct biosregs {
     __slate_anon_0: __SlateRecord_boot_h_205,
 }
 
+impl biosregs {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_205::ZERO,
+    };
+}
 
 // Enable A20 gate (return -1 on failure)
 fn empty_8042() -> i32 {
-let mut status: u8 = 0;
-let mut loops: i32 = 100000;
-let mut ffs: i32 = 32;
-loop {
-let __v2: i32 = loops;
-loops = __v2 - 1;
-if __v2 == 0 {
-break;
-}
-io_delay();
-status = unsafe { unsafe { pio_ops.f_inb }.unwrap()(100u16) };
-if (status as i32) == 255 {
-// FF is a plausible, but very unlikely status
-let __v1: i32 = ffs - 1;
-ffs = __v1;
-if __v1 == 0 {
-return -1;
-}
-// Assume no KBC present
-}
-if (status as i32) & 1 != 0 {
-// Read and discard input data
-io_delay();
-unsafe { unsafe { pio_ops.f_inb }.unwrap()(96u16) };
-} else {
-if (status as i32) & 2 == 0 {
-// Buffers empty, finished!
-return 0;
-}
-}
-}
--1
+    let mut loops: i32 = MAX_8042_LOOPS;
+    let mut ffs: i32 = MAX_8042_FF;
+    loop {
+        let __v1: i32 = loops;
+        loops = __v1 - 1;
+        if __v1 == 0 {
+            break;
+        }
+        io_delay();
+        let status: u8 = unsafe { pio_ops.f_inb.unwrap()(0x64u16) };
+        if (status as i32) == 0xff {
+            // FF is a plausible, but very unlikely status
+            let __v0: i32 = ffs - 1;
+            ffs = __v0;
+            if __v0 == 0 {
+                return -1;
+            } // Assume no KBC present
+        }
+        if (status as i32) & 1 != 0 {
+            // Read and discard input data
+            io_delay();
+            unsafe { pio_ops.f_inb.unwrap()(0x60u16) };
+        } else {
+            if (status as i32) & 2 == 0 {
+                // Buffers empty, finished!
+                return 0;
+            }
+        }
+    }
+    -1
 }
 
 // Returns nonzero if the A20 line is enabled.  The memory address
 // used as a test is the int $0x80 vector, which should be safe.
-// 2^21
 fn a20_test(mut loops: i32) -> i32 {
-let mut ok: i32 = 0;
-let mut saved: i32 = 0;
-let mut ctr: i32 = 0;
-set_fs(0u16);
-set_gs(65535u16);
-let __v0: i32 = rdfs32(512u32) as i32;
-ctr = __v0;
-saved = __v0;
-loop {
-let __v4: i32 = loops;
-loops = __v4 - 1;
-if __v4 == 0 {
-break;
-}
-let __v2: i32 = ctr + 1;
-ctr = __v2;
-wrfs32(__v2 as u32, 512u32);
-io_delay(); // Serialize and make delay constant
-ok = (rdgs32(528u32) ^ (ctr as u32)) as i32;
-if ok != 0 {
-break;
-}
-}
-wrfs32(saved as u32, 512u32);
-ok
+    let mut ok: i32 = 0;
+    set_fs(0x0000u16);
+    set_gs(65535u16);
+    let __v0: i32 = rdfs32(A20_TEST_ADDR as u32) as i32;
+    let mut ctr: i32 = __v0;
+    let saved: i32 = __v0;
+    loop {
+        let __v3: i32 = loops;
+        loops = __v3 - 1;
+        if __v3 == 0 {
+            break;
+        }
+        let __v1: i32 = ctr + 1;
+        ctr = __v1;
+        wrfs32(__v1 as u32, A20_TEST_ADDR as u32);
+        io_delay(); // Serialize and make delay constant
+        ok = (rdgs32((A20_TEST_ADDR + 0x10) as u32) ^ (ctr as u32)) as i32;
+        if ok != 0 {
+            break;
+        }
+    }
+    wrfs32(saved as u32, A20_TEST_ADDR as u32);
+    ok
 }
 
 /// Quick test to see if A20 is already enabled
 fn a20_test_short() -> i32 {
-a20_test(32i32)
+    a20_test(A20_TEST_SHORT)
 }
 
 /// Longer test that actually waits for A20 to come on line; this
 /// is useful when dealing with the KBC or other slow external circuitry.
 fn a20_test_long() -> i32 {
-a20_test(2097152i32)
+    a20_test(A20_TEST_LONG)
 }
 
 fn enable_a20_bios() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 9217;
-}
-unsafe { intcall(21u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
+    let mut ireg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x2401;
+    unsafe {
+        intcall(
+            0x15u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
 }
 
 fn enable_a20_kbc() {
-empty_8042();
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(209u8, 100u16) }; // Command write
-empty_8042();
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(223u8, 96u16) }; // A20 on
-empty_8042();
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(255u8, 100u16) }; // Null command, but UHCI wants it
-empty_8042();
+    empty_8042();
+    unsafe { pio_ops.f_outb.unwrap()(209u8, 0x64u16) }; // Command write
+    empty_8042();
+    unsafe { pio_ops.f_outb.unwrap()(223u8, 0x60u16) }; // A20 on
+    empty_8042();
+    unsafe {
+        pio_ops.f_outb.unwrap()(255u8, 0x64u16)
+    }; // Null command, but UHCI wants it
+    empty_8042();
 }
 
 fn enable_a20_fast() {
-// Configuration port A
-let mut port_a: u8 = unsafe { unsafe { pio_ops.f_inb }.unwrap()(146u16) };
-port_a = ((port_a as i32) | 2) as u8; // Enable A20
-let __v3: u8 = ((port_a as i32) & !1) as u8;
-port_a = __v3; // Do not reset machine
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(port_a, 146u16) };
+    let mut port_a: u8 = unsafe {
+        pio_ops.f_inb.unwrap()(0x92u16)
+    }; // Configuration port A
+    port_a = ((port_a as i32) | 0x02) as u8; // Enable A20
+    port_a = ((port_a as i32) & !0x01) as u8; // Do not reset machine
+    unsafe { pio_ops.f_outb.unwrap()(port_a, 0x92u16) };
 }
 
 // Actual routine to enable A20; return 0 on ok, -1 on failure
-// Number of times to try
 #[unsafe(no_mangle)]
 extern "C" fn enable_a20() -> i32 {
-let mut loops: i32 = 255;
-let mut kbc_err: i32 = 0;
-loop {
-let __v0: i32 = loops;
-loops = __v0 - 1;
-if __v0 == 0 {
-break;
-}
-// First, check to see if A20 is already enabled
-// (legacy free, etc.)
-if a20_test_short() != 0 {
-return 0;
-}
-// Next, try the BIOS (INT 0x15, AX=0x2401)
-enable_a20_bios();
-if a20_test_short() != 0 {
-return 0;
-}
-// Try enabling A20 through the keyboard controller
-kbc_err = empty_8042();
-if a20_test_short() != 0 {
-return 0;
-}
-// BIOS worked, but with delayed reaction
-if kbc_err == 0 {
-enable_a20_kbc();
-if a20_test_long() != 0 {
-return 0;
-}
-}
-// Finally, try enabling the "fast A20 gate"
-enable_a20_fast();
-if a20_test_long() != 0 {
-return 0;
-}
-}
--1
+    let mut loops: i32 = A20_ENABLE_LOOPS;
+    loop {
+        let __v0: i32 = loops;
+        loops = __v0 - 1;
+        if __v0 == 0 {
+            break;
+        }
+        // First, check to see if A20 is already enabled
+        // (legacy free, etc.)
+        if a20_test_short() != 0 {
+            return 0;
+        }
+        // Next, try the BIOS (INT 0x15, AX=0x2401)
+        enable_a20_bios();
+        if a20_test_short() != 0 {
+            return 0;
+        }
+        // Try enabling A20 through the keyboard controller
+        let kbc_err: i32 = empty_8042();
+        if a20_test_short() != 0 {
+            return 0;
+        } // BIOS worked, but with delayed reaction
+        if kbc_err == 0 {
+            enable_a20_kbc();
+            if a20_test_long() != 0 {
+                return 0;
+            }
+        }
+        // Finally, try enabling the "fast A20 gate"
+        enable_a20_fast();
+        if a20_test_long() != 0 {
+            return 0;
+        }
+    }
+    -1
 }

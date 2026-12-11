@@ -1445,28 +1445,6 @@
 //
 // To avoid this, have _end() be a NOP instruction, this ensures it will be
 // part of the condition block and does not escape.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_crit - Print a critical-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2494,20 +2472,82 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const CALL_INSN_SIZE: i32 = 5i32;
+
+const INT3_INSN_SIZE: i32 = 1i32;
+
+const JMP32_INSN_OPCODE: i32 = 0xe9i32;
+
+const JMP32_INSN_SIZE: i32 = 5i32;
+
+const JMP8_INSN_OPCODE: i32 = 0xebi32;
+
+const JMP8_INSN_SIZE: i32 = 2i32;
+
+const RET_INSN_SIZE: i32 = 1i32;
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
 macro_rules! insn_decode_kernel__2 {
-($_insn:expr, $_ptr:expr) => {
-unsafe { insn_decode($_insn, ($_ptr) as *const (), 15i32, 2u32) };
-};
+    ($_insn:expr, $_ptr:expr) => {
+        unsafe { insn_decode($_insn, ($_ptr) as *const (), 15i32, INSN_MODE_KERN) };
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__7 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5
+        );
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut x86_nops: [*const u8; 0];
+    static x86_nops: [*const u8; 0];
     static mut system_state: u32;
     static mut text_mutex: mutex;
     fn _printk(arg0: *const u8, ...) -> i32;
@@ -2516,7 +2556,12 @@ unsafe extern "C" {
     fn mutex_unlock(arg0: *mut mutex);
     fn text_poke_early(arg0: *mut (), arg1: *const (), arg2: u64);
     fn smp_text_poke_single(arg0: *mut (), arg1: *const (), arg2: u64, arg3: *const ());
-    fn smp_text_poke_batch_add(arg0: *mut (), arg1: *const (), arg2: u64, arg3: *const ());
+    fn smp_text_poke_batch_add(
+        arg0: *mut (),
+        arg1: *const (),
+        arg2: u64,
+        arg3: *const (),
+    );
     fn smp_text_poke_batch_finish();
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn __builtin_unreachable();
@@ -2527,17 +2572,15 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2547,46 +2590,46 @@ struct jump_entry {
     key: i64,
 }
 
-
 fn jump_entry_code(entry: *const jump_entry) -> u64 {
-((unsafe { core::ptr::addr_of!((*entry).code) }) as u64).wrapping_add((unsafe { (*entry).code }) as u64)
+    unsafe {
+        (core::ptr::addr_of!((*entry).code) as u64).wrapping_add((*entry).code as u64)
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 fn jump_entry_target(entry: *const jump_entry) -> u64 {
-((unsafe { core::ptr::addr_of!((*entry).target) }) as u64).wrapping_add((unsafe { (*entry).target }) as u64)
+    unsafe {
+        (core::ptr::addr_of!((*entry).target) as u64)
+            .wrapping_add((*entry).target as u64)
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2607,19 +2650,15 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2628,16 +2667,14 @@ struct __SlateRecord_text_patching_h_86 {
     disp: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2646,30 +2683,28 @@ union __SlateRecord_insn_h_17 {
     bytes: [u8; 4],
 }
 
-
 #[inline(always)]
 fn text_opcode_size(opcode: u8) -> i32 {
-let mut size: i32 = 0;
-match opcode as i32 {
-204 => {
-size = 1;
-}
-195 => {
-size = 1;
-}
-232 => {
-size = 5;
-}
-233 => {
-size = 5;
-}
-235 => {
-size = 2;
-}
-_ => {
-}
-}
-size
+    let mut size: i32 = 0;
+    match opcode as i32 {
+        0xcc => {
+            size = INT3_INSN_SIZE;
+        }
+        0xc3 => {
+            size = RET_INSN_SIZE;
+        }
+        0xe8 => {
+            size = CALL_INSN_SIZE;
+        }
+        0xe9 => {
+            size = JMP32_INSN_SIZE;
+        }
+        0xeb => {
+            size = JMP8_INSN_SIZE;
+        }
+        _ => {}
+    }
+    size
 }
 
 #[repr(C)]
@@ -2679,7 +2714,6 @@ union __SlateRecord_insn_h_74 {
     xop_prefix: insn_field,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_insn_h_86 {
@@ -2688,14 +2722,12 @@ union __SlateRecord_insn_h_86 {
     immediate1: insn_field,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_insn_h_91 {
     moffset2: insn_field,
     immediate2: insn_field,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2704,95 +2736,111 @@ union text_poke_insn {
     __slate_anon_1: __SlateRecord_text_patching_h_86,
 }
 
+const JUMP_LABEL_NOP: u32 = 0;
+
+const JUMP_LABEL_JMP: u32 = 1;
+
+const SYSTEM_BOOTING: u32 = 0;
+
+const INSN_MODE_KERN: u32 = 2;
 
 #[inline(always)]
-fn __text_gen_insn(buf: *mut (), opcode: u8, mut addr: *const (), mut dest: *const (), size: i32) {
-let mut insn__0: *mut text_poke_insn = buf as *mut text_poke_insn;
-loop {
-if unlikely!(size < text_opcode_size(opcode)) != 0 {
-loop {
-unsafe {
-core::arch::asm!("509: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 509b - ., 3; .popsection\n# {0}", const 509 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___text_gen_insn_0, sym __slate_asm_string___text_gen_insn_1, const 97 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-// Hide the addresses to avoid the compiler folding in constants when
-// referencing code, these can mess up annotations like
-// ANNOTATE_NOENDBR.
-unsafe {
-let __t0: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) insn__0 as u64 => __t0, options(pure, nomem, nostack, att_syntax));
-insn__0 = unsafe { core::mem::transmute::<u64, *mut text_poke_insn>(__t0 as u64) };
-}
-unsafe {
-let __t1: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) addr as u64 => __t1, options(pure, nomem, nostack, att_syntax));
-addr = unsafe { core::mem::transmute::<u64, *const ()>(__t1 as u64) };
-}
-unsafe {
-let __t2: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) dest as u64 => __t2, options(pure, nomem, nostack, att_syntax));
-dest = unsafe { core::mem::transmute::<u64, *const ()>(__t2 as u64) };
-}
-unsafe {
-(*insn__0).__slate_anon_1.opcode = opcode;
-}
-if size > 1 {
-unsafe {
-(*insn__0).__slate_anon_1.disp = (dest as i64).wrapping_sub(((addr as *const u8).wrapping_offset(size as isize) as *const ()) as i64) as i32;
-}
-if size == 2 {
-// Ensure that for JMP8 the displacement
-// actually fits the signed byte.
-loop {
-if unlikely!((unsafe { (*insn__0).__slate_anon_1.disp }) >> 31i32 != (unsafe { (*insn__0).__slate_anon_1.disp }) >> 7i32) != 0 {
-loop {
-unsafe {
-core::arch::asm!("510: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 510b - ., 3; .popsection\n# {0}", const 510 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___text_gen_insn_5, sym __slate_asm_string___text_gen_insn_6, const 117 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-}
+fn __text_gen_insn(
+    buf: *mut (),
+    opcode: u8,
+    mut addr: *const (),
+    mut dest: *const (),
+    size: i32,
+) {
+    let mut insn__0: *mut text_poke_insn = buf as *mut text_poke_insn;
+    if unlikely!(size < text_opcode_size(opcode)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "509: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 509b - ., 3; .popsection\n# {0}",
+                const 509i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___text_gen_insn_0,
+                sym __slate_asm_string___text_gen_insn_1,
+                const 97i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Hide the addresses to avoid the compiler folding in constants when
+    // referencing code, these can mess up annotations like
+    // ANNOTATE_NOENDBR.
+    unsafe {
+        core::arch::asm!(
+            "\n# {0:r}",
+            inlateout(reg) insn__0 => insn__0,
+            options(pure, nomem, nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n# {0:r}",
+            inlateout(reg) addr => addr,
+            options(pure, nomem, nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n# {0:r}",
+            inlateout(reg) dest => dest,
+            options(pure, nomem, nostack, att_syntax),
+        );
+        (*insn__0).__slate_anon_1.opcode = opcode;
+    }
+    if size > 1 {
+        unsafe {
+            (*insn__0).__slate_anon_1.disp = (dest as i64)
+                .wrapping_sub(
+                    ((addr as *const u8).wrapping_offset(size as isize) as *const ())
+                        as i64,
+                ) as i32;
+        }
+        if size == 2 {
+            // Ensure that for JMP8 the displacement
+            // actually fits the signed byte.
+            if unlikely!(
+                (unsafe { (*insn__0).__slate_anon_1.disp }) >> 31i32
+                    != (unsafe { (*insn__0).__slate_anon_1.disp }) >> 7i32
+            ) != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "510: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 510b - ., 3; .popsection\n# {0}",
+                        const 510i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string___text_gen_insn_2,
+                        sym __slate_asm_string___text_gen_insn_3,
+                        const 117i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+        }
+    }
 }
 
 #[inline(always)]
 fn text_gen_insn(opcode: u8, addr: *const (), dest: *const ()) -> *mut () {
-// per instance
-__text_gen_insn((unsafe { core::ptr::addr_of_mut!(insn) }) as *mut (), opcode, addr, dest, text_opcode_size(opcode));
-(unsafe { core::ptr::addr_of_mut!(insn.text) }) as *mut ()
+    // per instance
+    __text_gen_insn(
+        core::ptr::addr_of_mut!(insn) as *mut (),
+        opcode,
+        addr,
+        dest,
+        text_opcode_size(opcode),
+    );
+    unsafe { core::ptr::addr_of_mut!(insn.text) as *mut () }
 }
 
 static mut insn: text_poke_insn = unsafe { core::mem::zeroed() };
@@ -2804,7 +2852,6 @@ struct insn_field {
     got: u8,
     nbytes: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2829,7 +2876,6 @@ struct insn {
     next_byte: *const u8,
 }
 
-
 // REX2 M0
 // VEX bit flags
 // VEX3 Byte2
@@ -2842,36 +2888,34 @@ struct insn {
 // XOP Byte3
 #[unsafe(no_mangle)]
 extern "C" fn arch_jump_entry_size(entry: *mut jump_entry) -> i32 {
-let mut insn__0: insn = {
-let mut __t0: insn = unsafe { core::mem::zeroed() };
-__t0
-};
-insn_decode_kernel__2!(core::ptr::addr_of_mut!(insn__0), jump_entry_code(entry as *const jump_entry) as *mut ());
-loop {
-if unlikely!((insn__0.length as i32) != 2 && (insn__0.length as i32) != 5) != 0 {
-loop {
-unsafe {
-core::arch::asm!("511: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 511b - ., 3; .popsection\n# {0}", const 511 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_arch_jump_entry_size_0, sym __slate_asm_string_arch_jump_entry_size_1, const 25 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-insn__0.length as i32
+    let mut insn__0: insn = {
+        let mut __t0: insn = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    insn_decode_kernel__2!(
+        core::ptr::addr_of_mut!(insn__0),
+        jump_entry_code(entry as *const jump_entry) as *mut ()
+    );
+    if unlikely!((insn__0.length as i32) != 2 && (insn__0.length as i32) != 5) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "511: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 511b - ., 3; .popsection\n# {0}",
+                const 511i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_arch_jump_entry_size_0,
+                sym __slate_asm_string_arch_jump_entry_size_1,
+                const 25i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    insn__0.length as i32
 }
 
 #[repr(C)]
@@ -2881,163 +2925,208 @@ struct jump_label_patch {
     size: i32,
 }
 
+impl jump_label_patch {
+    const ZERO: Self = Self {
+        code: core::ptr::null(),
+        size: 0i32,
+    };
+}
 
 fn __jump_label_patch(entry: *mut jump_entry, r#type: u32) -> jump_label_patch {
-let mut __slate_compound_11: jump_label_patch = unsafe { core::mem::zeroed() };
-let mut expect: *const () = unsafe { core::mem::zeroed() };
-let mut code: *const () = unsafe { core::mem::zeroed() };
-let mut nop: *const () = unsafe { core::mem::zeroed() };
-let mut size: i32 = 0;
-let addr: *const () = (jump_entry_code(entry as *const jump_entry) as *mut ()) as *const ();
-let dest: *const () = (jump_entry_target(entry as *const jump_entry) as *mut ()) as *const ();
-size = arch_jump_entry_size(entry);
-match size {
-2 => {
-code = text_gen_insn(235u8, addr, dest) as *const ();
-nop = (unsafe { *(core::ptr::addr_of!(x86_nops) as *const *const u8).wrapping_offset(size as isize) }) as *const ();
-}
-5 => {
-code = text_gen_insn(233u8, addr, dest) as *const ();
-nop = (unsafe { *(core::ptr::addr_of!(x86_nops) as *const *const u8).wrapping_offset(size as isize) }) as *const ();
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("512: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 512b - ., 3; .popsection\n# {0}", const 512 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jump_label_patch_1, sym __slate_asm_string___jump_label_patch_2, const 57 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-if (r#type as u32) == 1 {
-expect = nop;
-} else {
-expect = code;
-}
-if (unsafe { memcmp(addr, expect, size as u64) }) != 0 {
-// The location is not an op that we were expecting.
-// Something went wrong. Crash the box, as something could be
-// corrupting the kernel.
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x012jump_label: Fatal kernel bug, unexpected op at %pS [%p] (%5ph != %5ph)) size:%d type:%d\n".as_ptr() as *const u8, addr, addr, addr, expect, size, r#type as u32) };
-loop {
-unsafe {
-core::arch::asm!("513: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 513b - ., 3; .popsection\n# {0}", const 513 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jump_label_patch_7, sym __slate_asm_string___jump_label_patch_8, const 73 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if (r#type as u32) == 0 {
-code = nop;
-}
-return unsafe { *{
-__slate_compound_11 = {
-let mut __t0: jump_label_patch = core::mem::zeroed();
-__t0.code = code;
-__t0.size = size;
-__t0
-};
-core::ptr::addr_of_mut!(__slate_compound_11)
-} };
+    let mut __slate_compound_6: jump_label_patch = unsafe { core::mem::zeroed() };
+    let mut expect: *const () = core::ptr::null();
+    let mut code: *const () = core::ptr::null();
+    let mut nop: *const () = core::ptr::null();
+    let mut addr: *const () = core::ptr::null();
+    let mut dest: *const () = core::ptr::null();
+    let mut size: i32 = 0;
+    addr = (jump_entry_code(entry as *const jump_entry) as *mut ()) as *const ();
+    dest = (jump_entry_target(entry as *const jump_entry) as *mut ()) as *const ();
+    size = arch_jump_entry_size(entry);
+    match size {
+        2 => {
+            code = text_gen_insn(JMP8_INSN_OPCODE as u8, addr, dest) as *const ();
+            nop = unsafe {
+                *(core::ptr::addr_of!(x86_nops) as *const *const u8)
+                    .wrapping_offset(size as isize) as *const ()
+            };
+        }
+        5 => {
+            code = text_gen_insn(JMP32_INSN_OPCODE as u8, addr, dest) as *const ();
+            nop = unsafe {
+                *(core::ptr::addr_of!(x86_nops) as *const *const u8)
+                    .wrapping_offset(size as isize) as *const ()
+            };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "512: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 512b - ., 3; .popsection\n# {0}",
+                    const 512i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string___jump_label_patch_1,
+                    sym __slate_asm_string___jump_label_patch_2,
+                    const 57i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    if r#type == JUMP_LABEL_JMP {
+        expect = nop;
+    } else {
+        expect = code;
+    }
+    if (unsafe { memcmp(addr, expect, size as u64) }) != 0 {
+        // The location is not an op that we were expecting.
+        // Something went wrong. Crash the box, as something could be
+        // corrupting the kernel.
+        printk__7!(
+            c"\x012jump_label: Fatal kernel bug, unexpected op at %pS [%p] (%5ph != %5ph)) size:%d type:%d\n"
+                .as_ptr() as *mut u8,
+            addr,
+            addr,
+            addr,
+            expect,
+            size,
+            r#type
+        );
+        unsafe {
+            core::arch::asm!(
+                "513: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 513b - ., 3; .popsection\n# {0}",
+                const 513i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___jump_label_patch_4,
+                sym __slate_asm_string___jump_label_patch_5,
+                const 73i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if r#type == JUMP_LABEL_NOP {
+        code = nop;
+    }
+    return unsafe {
+        *{
+            __slate_compound_6 = {
+                let mut __t0: jump_label_patch = core::mem::zeroed();
+                __t0.code = code;
+                __t0.size = size;
+                __t0
+            };
+            core::ptr::addr_of_mut!(__slate_compound_6)
+        }
+    };
 }
 
 #[inline(always)]
 fn __jump_label_transform(entry: *mut jump_entry, r#type: u32, init: i32) {
-let jlp: jump_label_patch = __jump_label_patch(entry, r#type);
-// As long as only a single processor is running and the code is still
-// not marked as RO, text_poke_early() can be used; Checking that
-// system_state is SYSTEM_BOOTING guarantees it. It will be set to
-// SYSTEM_SCHEDULING before other cores are awaken and before the
-// code is write-protected.
-//
-// At the time the change is being done, just ignore whether we
-// are doing nop -> jump or jump -> nop transition, and assume
-// always nop being the 'currently valid' instruction
-if init != 0 || ((unsafe { system_state }) as u32) == 0 {
-unsafe { text_poke_early(jump_entry_code(entry as *const jump_entry) as *mut (), jlp.code, jlp.size as u64) };
-return;
-}
-unsafe { smp_text_poke_single(jump_entry_code(entry as *const jump_entry) as *mut (), jlp.code, jlp.size as u64, core::ptr::null::<()>()) };
+    let jlp: jump_label_patch = __jump_label_patch(entry, r#type);
+    // As long as only a single processor is running and the code is still
+    // not marked as RO, text_poke_early() can be used; Checking that
+    // system_state is SYSTEM_BOOTING guarantees it. It will be set to
+    // SYSTEM_SCHEDULING before other cores are awaken and before the
+    // code is write-protected.
+    //
+    // At the time the change is being done, just ignore whether we
+    // are doing nop -> jump or jump -> nop transition, and assume
+    // always nop being the 'currently valid' instruction
+    if init != 0 || (unsafe { system_state }) == SYSTEM_BOOTING {
+        unsafe {
+            text_poke_early(
+                jump_entry_code(entry as *const jump_entry) as *mut (),
+                jlp.code,
+                jlp.size as u64,
+            )
+        };
+        return;
+    }
+    unsafe {
+        smp_text_poke_single(
+            jump_entry_code(entry as *const jump_entry) as *mut (),
+            jlp.code,
+            jlp.size as u64,
+            core::ptr::null::<()>(),
+        )
+    };
 }
 
 #[inline(never)]
 #[unsafe(link_section = ".ref.text")]
 fn jump_label_transform(entry: *mut jump_entry, r#type: u32, init: i32) {
-unsafe { mutex_lock(core::ptr::addr_of_mut!(text_mutex)) };
-__jump_label_transform(entry, r#type, init);
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(text_mutex)) };
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(text_mutex)) };
+    __jump_label_transform(entry, r#type, init);
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(text_mutex)) };
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_jump_label_transform(entry: *mut jump_entry, r#type: u32) {
-jump_label_transform(entry, r#type, 0i32);
+    jump_label_transform(entry, r#type, 0i32);
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn arch_jump_label_transform_queue(entry: *mut jump_entry, r#type: u32) -> bool {
-let mut jlp: jump_label_patch = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(jlp) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-if ((unsafe { system_state }) as u32) == 0 {
-// Fallback to the non-batching mode.
-arch_jump_label_transform(entry, r#type);
-return true;
-}
-unsafe { mutex_lock(core::ptr::addr_of_mut!(text_mutex)) };
-jlp = __jump_label_patch(entry, r#type);
-unsafe { smp_text_poke_batch_add(jump_entry_code(entry as *const jump_entry) as *mut (), jlp.code, jlp.size as u64, core::ptr::null::<()>()) };
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(text_mutex)) };
-true
+extern "C" fn arch_jump_label_transform_queue(
+    entry: *mut jump_entry,
+    r#type: u32,
+) -> bool {
+    let mut jlp: jump_label_patch = jump_label_patch::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(jlp) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    if (unsafe { system_state }) == SYSTEM_BOOTING {
+        // Fallback to the non-batching mode.
+        arch_jump_label_transform(entry, r#type);
+        return true;
+    }
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(text_mutex)) };
+    jlp = __jump_label_patch(entry, r#type);
+    unsafe {
+        smp_text_poke_batch_add(
+            jump_entry_code(entry as *const jump_entry) as *mut (),
+            jlp.code,
+            jlp.size as u64,
+            core::ptr::null::<()>(),
+        )
+    };
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(text_mutex)) };
+    true
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_jump_label_transform_apply() {
-unsafe { mutex_lock(core::ptr::addr_of_mut!(text_mutex)) };
-unsafe { smp_text_poke_batch_finish() };
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(text_mutex)) };
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(text_mutex)) };
+    unsafe { smp_text_poke_batch_finish() };
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(text_mutex)) };
 }
 
 static __slate_asm_string___jump_label_patch_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string___jump_label_patch_2: [u8; 58] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/jump_label.c\0";
 
-static __slate_asm_string___jump_label_patch_7: [u8; 1] = *b"\0";
+static __slate_asm_string___jump_label_patch_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jump_label_patch_8: [u8; 58] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/jump_label.c\0";
+static __slate_asm_string___jump_label_patch_5: [u8; 58] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/jump_label.c\0";
 
 static __slate_asm_string___text_gen_insn_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string___text_gen_insn_1: [u8; 66] = *b"/home/takashi/c-corpus/linux/arch/x86/include/asm/text-patching.h\0";
 
-static __slate_asm_string___text_gen_insn_5: [u8; 1] = *b"\0";
+static __slate_asm_string___text_gen_insn_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string___text_gen_insn_6: [u8; 66] = *b"/home/takashi/c-corpus/linux/arch/x86/include/asm/text-patching.h\0";
+static __slate_asm_string___text_gen_insn_3: [u8; 66] = *b"/home/takashi/c-corpus/linux/arch/x86/include/asm/text-patching.h\0";
 
 static __slate_asm_string_arch_jump_entry_size_0: [u8; 1] = *b"\0";
 

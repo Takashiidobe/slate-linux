@@ -67,7 +67,6 @@
 //! default to the stringification of the tested expression.
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
-//! 16 bits
 //! Operation not permitted
 //! Value too large for defined data type
 //! restart by calling sys_restart_syscall
@@ -229,10 +228,6 @@
 //! Returns the number of characters copied in @dst (not including the
 //! trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
 //! truncated.
-//! Maximum supported processors.  Setting this smaller saves quite a
-//! bit of memory.  Use nr_cpu_ids instead of this except for static bitmaps.
-//!
-//! Places which use this should consider cpumask_var_t.
 //! cpumask_bits - get the bits in a cpumask
 //! @maskp: the struct cpumask *
 //!
@@ -1259,11 +1254,6 @@
 // Also note that BUILD_BUG_ON() fails the build if the condition is
 // true, while static_assert() fails the build if the expression is
 // false.
-// Base addresses specify locations in memory or I/O space.
-// Decoded size can be determined by writing a value of
-// 0xffffffff to the register, and reading it back.  Only
-// 1 bits are decoded.
-// 32 bits
 // No such file or directory
 // Argument list too long
 // Try again
@@ -1350,28 +1340,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2379,39 +2347,125 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
+const NR_CPUS: i32 = 64i32;
+
+const PCI_BASE_ADDRESS_0: i32 = 0x10i32;
+
+const PCI_DEVICE_ID_SCALEMP_VSMP_CTL: i32 = 0x1010i32;
+
+const PCI_VENDOR_ID_SCALEMP: i32 = 0x8686i32;
+
+const PCI_VENDOR_ID: i32 = 0x00i32;
+
+const TOPOLOGY_REGISTER_OFFSET: i32 = 0x10i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2425,180 +2479,204 @@ unsafe extern "C" {
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
 }
 
-fn readl(mut addr: *const ()) -> u32 {
-let mut ret: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movl ({1:r}),{0:e}", lateout(reg) __t0, in(reg) addr as *mut u32, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-ret
+fn readl(addr: *const ()) -> u32 {
+    let mut ret: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movl ({1:r}),{0:e}",
+            lateout(reg) ret,
+            in(reg) addr as *mut u32,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
 }
 
-fn writel(mut val: u32, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("movl {0:e},({1:r})", in(reg) val as u32, in(reg) addr as *mut u32, options(nostack, att_syntax));
-}
+fn writel(val: u32, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "movl {0:e},({1:r})",
+            in(reg) val,
+            in(reg) addr as *mut u32,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn set_vsmp_ctl() {
-let mut cap: u32 = 0;
-let mut ctl: u32 = 0;
-let mut cfg: u32 = 0;
-// set vSMP magic bits to indicate vSMP capable kernel
-cfg = unsafe { read_pci_config(0u8, 31u8, 0u8, 16u8) };
-let address: *mut () = unsafe { early_ioremap(cfg as u64, 8u64) };
-cap = readl(address as *const ());
-ctl = readl(((unsafe { (address as *const u8).wrapping_offset(4 as isize) }) as *mut ()) as *const ());
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016vSMP CTL: capabilities:0x%08x  control:0x%08x\n".as_ptr() as *const u8, cap, ctl) };
-// If possible, let the vSMP foundation route the interrupt optimally
-if ((cap & ctl) as u64) & BIT!(8i32) != 0 {
-let __v2: u32 = ctl;
-ctl = ((__v2 as u64) & !BIT!(8i32)) as u32;
-// Don't let users change irq affinity via procfs
-unsafe {
-no_irq_affinity = 1;
-}
-}
-writel(ctl, (unsafe { (address as *const u8).wrapping_offset(4 as isize) }) as *mut ());
-ctl = readl(((unsafe { (address as *const u8).wrapping_offset(4 as isize) }) as *mut ()) as *const ());
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x016vSMP CTL: control set to:0x%08x\n".as_ptr() as *const u8, ctl) };
-unsafe { early_iounmap(address, 8u64) };
+    let mut address: *mut () = core::ptr::null_mut();
+    let mut cap: u32 = 0;
+    let mut ctl: u32 = 0;
+    let mut cfg: u32 = 0;
+    // set vSMP magic bits to indicate vSMP capable kernel
+    cfg = unsafe { read_pci_config(0u8, 0x1fu8, 0u8, PCI_BASE_ADDRESS_0 as u8) };
+    address = unsafe { early_ioremap(cfg as u64, 8u64) };
+    cap = readl(address as *const ());
+    ctl = readl(
+        unsafe {
+            ((address as *const u8).wrapping_offset(4 as isize) as *mut ()) as *const ()
+        },
+    );
+    printk__3!(
+        c"\x016vSMP CTL: capabilities:0x%08x  control:0x%08x\n".as_ptr() as *mut u8,
+        cap,
+        ctl
+    );
+    // If possible, let the vSMP foundation route the interrupt optimally
+    if ((cap & ctl) as u64) & BIT!(8i32) != 0 {
+        ctl = ((ctl as u64) & !BIT!(8i32)) as u32;
+        // Don't let users change irq affinity via procfs
+        unsafe {
+            no_irq_affinity = 1;
+        }
+    }
+    writel(
+        ctl,
+        unsafe { (address as *const u8).wrapping_offset(4 as isize) as *mut () },
+    );
+    ctl = readl(
+        unsafe {
+            ((address as *const u8).wrapping_offset(4 as isize) as *mut ()) as *const ()
+        },
+    );
+    printk__2!(c"\x016vSMP CTL: control set to:0x%08x\n".as_ptr() as *mut u8, ctl);
+    unsafe { early_iounmap(address, 8u64) };
 }
 
-static mut is_vsmp: i32 = 1i32.wrapping_neg();
+static mut is_vsmp: i32 = -1;
 
 #[unsafe(link_section = ".init.text")]
 fn detect_vsmp_box() {
-unsafe {
-is_vsmp = 0;
-}
-if (unsafe { early_pci_allowed() }) == 0 {
-return;
-}
-// Check if we are running on a ScaleMP vSMPowered box
-if (unsafe { read_pci_config(0u8, 31u8, 0u8, 0u8) }) == 269518470u32 {
-unsafe {
-is_vsmp = 1;
-}
-}
+    unsafe {
+        is_vsmp = 0;
+    }
+    if (unsafe { early_pci_allowed() }) == 0 {
+        return;
+    }
+    // Check if we are running on a ScaleMP vSMPowered box
+    if (unsafe { read_pci_config(0u8, 0x1fu8, 0u8, PCI_VENDOR_ID as u8) })
+        == ((PCI_VENDOR_ID_SCALEMP | PCI_DEVICE_ID_SCALEMP_VSMP_CTL << 16i32) as u32) {
+        unsafe {
+            is_vsmp = 1;
+        }
+    }
 }
 
 fn is_vsmp_box() -> i32 {
-if (unsafe { is_vsmp }) != 1i32.wrapping_neg() {
-return unsafe { is_vsmp };
-} else {
-let mut __v0: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("477: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 477b - ., 3; .popsection\n# {0}", const 477 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_is_vsmp_box_1, sym __slate_asm_string_is_vsmp_box_2, const 77 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("478: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 478b - ., 4; .popsection\n# {0}", const 478 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-return 0;
-}
+    if (unsafe { is_vsmp }) != -1 {
+        return unsafe { is_vsmp };
+    } else {
+        let __ret_warn_on: i32 = true as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "477: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 477b - ., 3; .popsection\n# {0}",
+                    const 477i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_is_vsmp_box_0,
+                    sym __slate_asm_string_is_vsmp_box_1,
+                    const 77i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "478: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 478b - ., 4; .popsection\n# {0}",
+                    const 478i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        return 0;
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn vsmp_cap_cpus() {
-let mut cfg: u32 = 0;
-let mut topology: u32 = 0;
-let mut node_shift: u32 = 0;
-let mut maxcpus: u32 = 0;
-// CONFIG_X86_VSMP is not configured, so limit the number CPUs to the
-// ones present in the first board, unless explicitly overridden by
-// setup_max_cpus
-if (unsafe { setup_max_cpus }) != 64 {
-return;
-}
-// Read the vSMP Foundation topology register
-cfg = unsafe { read_pci_config(0u8, 31u8, 0u8, 16u8) };
-let address: *mut () = unsafe { early_ioremap(cfg.wrapping_add(16) as u64, 4u64) };
-let mut __v0: i64;
-let __ret_warn_on: i32 = address.is_null() as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("479: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 479b - ., 3; .popsection\n# {0}", const 479 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_vsmp_cap_cpus_1, sym __slate_asm_string_vsmp_cap_cpus_2, const 112 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("480: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 480b - ., 4; .popsection\n# {0}", const 480 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return;
-}
-topology = readl(address as *const ());
-node_shift = topology >> 16i32 & 7;
-if node_shift == 0 {
-node_shift = 8;
-}
-// The value 0 should be decoded as 8
-maxcpus = (topology & ((1i32 << node_shift).wrapping_sub(1) as u32)).wrapping_add(1);
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x016vSMP CTL: Capping CPUs to %d (CONFIG_X86_VSMP is unset)\n".as_ptr() as *const u8, maxcpus) };
-unsafe {
-setup_max_cpus = maxcpus;
-}
-unsafe { early_iounmap(address, 4u64) };
+    let mut address: *mut () = core::ptr::null_mut();
+    let mut cfg: u32 = 0;
+    let mut topology: u32 = 0;
+    let mut node_shift: u32 = 0;
+    let mut maxcpus: u32 = 0;
+    // CONFIG_X86_VSMP is not configured, so limit the number CPUs to the
+    // ones present in the first board, unless explicitly overridden by
+    // setup_max_cpus
+    if (unsafe { setup_max_cpus }) != (NR_CPUS as u32) {
+        return;
+    }
+    // Read the vSMP Foundation topology register
+    cfg = unsafe { read_pci_config(0u8, 0x1fu8, 0u8, PCI_BASE_ADDRESS_0 as u8) };
+    address = unsafe {
+        early_ioremap(cfg.wrapping_add(TOPOLOGY_REGISTER_OFFSET as u32) as u64, 4u64)
+    };
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = ::slate_support::opaque_is_null(address) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "479: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 479b - ., 3; .popsection\n# {0}",
+                const 479i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_vsmp_cap_cpus_1,
+                sym __slate_asm_string_vsmp_cap_cpus_2,
+                const 112i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "480: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 480b - ., 4; .popsection\n# {0}",
+                const 480i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return;
+    }
+    topology = readl(address as *const ());
+    node_shift = topology >> 16i32 & 0x7;
+    if node_shift == 0 {
+        node_shift = 8;
+    } // The value 0 should be decoded as 8
+    maxcpus = (topology & ((1i32 << node_shift).wrapping_sub(1) as u32)).wrapping_add(1);
+    printk__2!(
+        c"\x016vSMP CTL: Capping CPUs to %d (CONFIG_X86_VSMP is unset)\n".as_ptr()
+            as *mut u8,
+        maxcpus
+    );
+    unsafe {
+        setup_max_cpus = maxcpus;
+    }
+    unsafe { early_iounmap(address, 4u64) };
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn vsmp_init() {
-detect_vsmp_box();
-if is_vsmp_box() == 0 {
-return;
-}
-vsmp_cap_cpus();
-set_vsmp_ctl();
-return;
+    detect_vsmp_box();
+    if is_vsmp_box() == 0 {
+        return;
+    }
+    vsmp_cap_cpus();
+    set_vsmp_ctl();
+    return;
 }
 
-static __slate_asm_string_is_vsmp_box_1: [u8; 1] = *b"\0";
+static __slate_asm_string_is_vsmp_box_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_is_vsmp_box_2: [u8; 55] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/vsmp_64.c\0";
+static __slate_asm_string_is_vsmp_box_1: [u8; 55] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/vsmp_64.c\0";
 
 static __slate_asm_string_vsmp_cap_cpus_1: [u8; 1] = *b"\0";
 

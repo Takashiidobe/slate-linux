@@ -436,8 +436,6 @@
 //! These are the negative, (1 - phi) = phi**2 = (3 - sqrt(5))/2,
 //! which is very slightly easier to multiply by and makes no
 //! difference to the hash distribution.
-//! Key data retrieved in chunks of this size
-//! Number of slots per node
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -461,9 +459,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1043,8 +1038,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -1130,7 +1123,6 @@
 // xadd() is locked when multiple CPUs are online
 // Concatenate two parameters, but allow them to be expanded beforehand.
 // Try again
-// Out of memory
 // Device or resource busy
 // Invalid argument
 // Generate a per-CPU add to memory instruction and optimize code
@@ -1216,36 +1208,6 @@
 // counterparts.
 // Check that the bitops prototypes are sane
 // Operation is not supported
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1686,102 +1648,234 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE {
-() => {
-((core::mem::size_of::<[*mut assoc_array_ptr; 1]>() as u64) / (core::mem::size_of::<*mut assoc_array_ptr>() as u64)).wrapping_add(__must_be_array__18!() as u64)
-};
+macro_rules! ARRAY_SIZE__2 {
+    () => {
+        ((core::mem::size_of::<[*mut assoc_array_ptr; 1]>() as u64)
+                / (core::mem::size_of::<*mut assoc_array_ptr>() as u64))
+            .wrapping_add(__must_be_array__11!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__5 {
-() => {
-((core::mem::size_of::<[*mut *mut assoc_array_ptr; 16]>() as u64) / (core::mem::size_of::<*mut *mut assoc_array_ptr>() as u64)).wrapping_add(__must_be_array__25!() as u64)
-};
+macro_rules! ARRAY_SIZE__8 {
+    () => {
+        ((core::mem::size_of::<[*mut assoc_array_ptr; 3]>() as u64)
+                / (core::mem::size_of::<*mut assoc_array_ptr>() as u64))
+            .wrapping_add(__must_be_array__22!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__12 {
-() => {
-((core::mem::size_of::<[*mut assoc_array_ptr; 3]>() as u64) / (core::mem::size_of::<*mut assoc_array_ptr>() as u64)).wrapping_add(__must_be_array__13!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[__SlateRecord_assoc_array_priv_h_93; 1]>() as u64)
+                / (core::mem::size_of::<__SlateRecord_assoc_array_priv_h_93>() as u64))
+            .wrapping_add(__must_be_array__26!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__13 {
-() => {
-((core::mem::size_of::<[__SlateRecord_assoc_array_priv_h_89; 2]>() as u64) / (core::mem::size_of::<__SlateRecord_assoc_array_priv_h_89>() as u64)).wrapping_add(__must_be_array__10!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[*mut *mut assoc_array_ptr; 16]>() as u64)
+                / (core::mem::size_of::<*mut *mut assoc_array_ptr>() as u64))
+            .wrapping_add(__must_be_array__14!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__16 {
-() => {
-((core::mem::size_of::<[__SlateRecord_assoc_array_priv_h_93; 1]>() as u64) / (core::mem::size_of::<__SlateRecord_assoc_array_priv_h_93>() as u64)).wrapping_add(__must_be_array__5!() as u64)
-};
+macro_rules! ARRAY_SIZE__14 {
+    () => {
+        ((core::mem::size_of::<[__SlateRecord_assoc_array_priv_h_89; 2]>() as u64)
+                / (core::mem::size_of::<__SlateRecord_assoc_array_priv_h_89>() as u64))
+            .wrapping_add(__must_be_array__10!() as u64)
+    };
 }
 
-macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+macro_rules! ASSOC_ARRAY_FAN_MASK {
+    () => {
+        16i32.wrapping_sub(1i32)
+    };
 }
+
+const ASSOC_ARRAY_FAN_OUT: i32 = 16i32;
+
+macro_rules! ASSOC_ARRAY_KEY_CHUNK_MASK {
+    () => {
+        64i32.wrapping_sub(1i32)
+    };
+}
+
+const ASSOC_ARRAY_KEY_CHUNK_SIZE: i32 = 64i32;
+
+const ASSOC_ARRAY_PTR_LEAF_TYPE: u64 = 0x0u64;
+
+const ASSOC_ARRAY_PTR_META_TYPE: u64 = 0x1u64;
+
+const ASSOC_ARRAY_PTR_NODE_SUBTYPE: u64 = 0x0u64;
+
+const ASSOC_ARRAY_PTR_SHORTCUT_SUBTYPE: u64 = 0x2u64;
+
+const ASSOC_ARRAY_PTR_SUBTYPE_MASK: u64 = 0x2u64;
+
+const ASSOC_ARRAY_PTR_TYPE_MASK: u64 = 0x1u64;
+
+macro_rules! BIT {
+    ($nr:expr) => {
+        UL!() << $nr
+    };
+}
+
+const ENOMEM: i32 = 12i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const ULONG_MAX: u64 = !0u64;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -1789,9 +1883,13 @@ macro_rules! ____or {
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1801,111 +1899,115 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
+}
+
+macro_rules! __must_be_array__2 {
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_914_2>() as i32
+    };
 }
 
 macro_rules! __must_be_array__3 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_745_4>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_1492_4>() as i32
+    };
 }
 
-macro_rules! __must_be_array__4 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_914_2>() as i32
-};
-}
-
-macro_rules! __must_be_array__5 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_1358>() as i32
-};
+macro_rules! __must_be_array__7 {
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_1496_4>() as i32
+    };
 }
 
 macro_rules! __must_be_array__9 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_901_4>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_901_4>() as i32
+    };
 }
 
 macro_rules! __must_be_array__10 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_1368>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_1368>() as i32
+    };
 }
 
 macro_rules! __must_be_array__11 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_852_4>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_1309>() as i32
+    };
 }
 
-macro_rules! __must_be_array__12 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_1496_4>() as i32
-};
+macro_rules! __must_be_array__14 {
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_1363>() as i32
+    };
 }
 
-macro_rules! __must_be_array__13 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_1416>() as i32
-};
+macro_rules! __must_be_array__15 {
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_745_4>() as i32
+    };
 }
 
-macro_rules! __must_be_array__18 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_1309>() as i32
-};
+macro_rules! __must_be_array__17 {
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_866_2>() as i32
+    };
+}
+
+macro_rules! __must_be_array__21 {
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_852_4>() as i32
+    };
 }
 
 macro_rules! __must_be_array__22 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_1492_4>() as i32
-};
-}
-
-macro_rules! __must_be_array__25 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_1363>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_1416>() as i32
+    };
 }
 
 macro_rules! __must_be_array__26 {
-() => {
-core::mem::size_of::<__SlateRecord_assoc_array_c_866_2>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_assoc_array_c_1358>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__17 {
-() => {
-((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// This looks more complex than it should be. But we need to
 /// get the type for the ~ right in round_down (it needs to be
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
-macro_rules! __round_mask__3 {
-($y:expr) => {
-$y.wrapping_sub(1)
-};
+macro_rules! __round_mask__2 {
+    ($y:expr) => {
+        $y.wrapping_sub(1) as i32
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_add_overflow() - Calculate addition with overflow checking
@@ -1918,17 +2020,17 @@ while false {
 /// *@d holds the results of the attempted addition, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_add_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) + (($b) as i128);
+                unsafe {
+                    *$d = __t as u64;
+                }
+                ((__t as u64) as i128) != __t
+            },
+        )
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -1941,17 +2043,19 @@ __t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -1962,13 +2066,17 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__2 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__9!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__9!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -1982,9 +2090,13 @@ __v
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_array__4!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<u64>() as u64)
+                .wrapping_add(__must_be_array__3!() as u64),
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -1998,9 +2110,13 @@ size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_arr
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size__3 {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_array__22!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<u64>() as u64)
+                .wrapping_add(__must_be_array__9!() as u64),
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2013,10 +2129,14 @@ size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_arr
 /// elements, at the end of structure @p.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! flex_array_size__5 {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_array__9!() as u64))
-};
+macro_rules! flex_array_size__4 {
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<u64>() as u64)
+                .wrapping_add(__must_be_array__17!() as u64),
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2030,9 +2150,13 @@ size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_arr
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size__6 {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_array__26!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<u64>() as u64)
+                .wrapping_add(__must_be_array__15!() as u64),
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2046,9 +2170,13 @@ size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_arr
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size__7 {
-($count:expr) => {
-size_mul(($count) as u64, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_array__12!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<u64>() as u64)
+                .wrapping_add(__must_be_array__2!() as u64),
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2062,9 +2190,13 @@ size_mul(($count) as u64, (core::mem::size_of::<u64>() as u64).wrapping_add(__mu
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size__8 {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_array__11!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            ($count) as u64,
+            (core::mem::size_of::<u64>() as u64)
+                .wrapping_add(__must_be_array__7!() as u64),
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2078,9 +2210,13 @@ size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_arr
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size__10 {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_array__3!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<u64>() as u64)
+                .wrapping_add(__must_be_array__21!() as u64),
+        )
+    };
 }
 
 /// ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -2092,34 +2228,65 @@ size_mul($count, (core::mem::size_of::<u64>() as u64).wrapping_add(__must_be_arr
 ///
 /// selects the appropriately-sized optimised version depending on sizeof(n)
 macro_rules! ilog2 {
-($n:expr) => {
-if true { if ($n) < 2 { 0i32 } else { 63i32.wrapping_sub((($n) as u64).leading_zeros() as i32) } } else { if (core::mem::size_of::<i32>() as u64) <= 4 { __ilog2_u32(($n) as u32) } else { __ilog2_u64(($n) as u64) } }
-};
+    ($n:expr) => {
+        if 1i32 != 0i32 {
+            if ($n) < 2 {
+                0i32
+            } else {
+                63i32.wrapping_sub((($n) as u64).leading_zeros() as i32)
+            }
+        } else if (core::mem::size_of::<i32>() as u64) <= 4 {
+            __ilog2_u32(($n) as u32)
+        } else {
+            __ilog2_u64(($n) as u64)
+        }
+    };
 }
 
 macro_rules! kcsan_wmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk__2 {
+    ($fmt:expr) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8) };
+        }
+        __v = 0;
+    };
 }
 
 macro_rules! offsetof__9 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, rcu) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, rcu) as u64
+    };
 }
 
 /// round_down - round down to next specified power of 2
@@ -2128,10 +2295,10 @@ core::mem::offset_of!($TYPE, rcu) as u64
 ///
 /// Rounds @x down to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding down, use rounddown() below.
-macro_rules! round_down {
-($x:expr, $y:expr) => {
-($x) & !__round_mask__3!($y)
-};
+macro_rules! round_down__2 {
+    ($x:expr, $y:expr) => {
+        ($x) & !__round_mask__2!($y)
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -2141,9 +2308,9 @@ macro_rules! round_down {
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
 macro_rules! round_up {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask__3!($y)).wrapping_add(1)
-};
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask__2!($y)).wrapping_add(1)
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2156,24 +2323,9 @@ macro_rules! round_up {
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size {
-($count:expr) => {
-size_add(24u64, flex_array_size__5!($count))
-};
-}
-
-/// struct_size() - Calculate size of structure with trailing flexible array.
-/// @p: Pointer to the structure.
-/// @member: Name of the array member.
-/// @count: Number of elements in the array.
-///
-/// Calculates size of memory needed for structure of @p followed by an
-/// array of @count number of @member elements.
-///
-/// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! struct_size__2 {
-($count:expr) => {
-size_add(24u64, flex_array_size__7!($count))
-};
+    ($count:expr) => {
+        size_add(24u64, flex_array_size!($count))
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2186,9 +2338,9 @@ size_add(24u64, flex_array_size__7!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size__3 {
-($count:expr) => {
-size_add(24u64, flex_array_size__8!($count))
-};
+    ($count:expr) => {
+        size_add(24u64, flex_array_size__6!($count))
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2201,9 +2353,9 @@ size_add(24u64, flex_array_size__8!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size__4 {
-($count:expr) => {
-size_add(24u64, flex_array_size__3!($count))
-};
+    ($count:expr) => {
+        size_add(24u64, flex_array_size__8!($count))
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2216,9 +2368,24 @@ size_add(24u64, flex_array_size__3!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size__5 {
-($count:expr) => {
-size_add(24u64, flex_array_size__10!($count))
-};
+    ($count:expr) => {
+        size_add(24u64, flex_array_size__3!($count))
+    };
+}
+
+/// struct_size() - Calculate size of structure with trailing flexible array.
+/// @p: Pointer to the structure.
+/// @member: Name of the array member.
+/// @count: Number of elements in the array.
+///
+/// Calculates size of memory needed for structure of @p followed by an
+/// array of @count number of @member elements.
+///
+/// Return: number of bytes needed or SIZE_MAX on overflow.
+macro_rules! struct_size__6 {
+    ($count:expr) => {
+        size_add(24u64, flex_array_size__10!($count))
+    };
 }
 
 /// struct_size_t() - Calculate size of structure with trailing flexible array
@@ -2233,9 +2400,9 @@ size_add(24u64, flex_array_size__10!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size_t {
-($count:expr) => {
-struct_size__5!($count)
-};
+    ($count:expr) => {
+        struct_size__3!($count)
+    };
 }
 
 /// struct_size_t() - Calculate size of structure with trailing flexible array
@@ -2250,9 +2417,9 @@ struct_size__5!($count)
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size_t__2 {
-($count:expr) => {
-struct_size__4!($count)
-};
+    ($count:expr) => {
+        struct_size__6!($count)
+    };
 }
 
 /// struct_size_t() - Calculate size of structure with trailing flexible array
@@ -2267,9 +2434,9 @@ struct_size__4!($count)
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size_t__3 {
-($count:expr) => {
-struct_size!($count)
-};
+    ($count:expr) => {
+        struct_size__5!($count)
+    };
 }
 
 /// struct_size_t() - Calculate size of structure with trailing flexible array
@@ -2284,21 +2451,21 @@ struct_size!($count)
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size_t__4 {
-($count:expr) => {
-struct_size__3!($count)
-};
+    ($count:expr) => {
+        struct_size!($count)
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
-macro_rules! unlikely__7 {
-($x:expr) => {
-!$x.is_null() as i64
-};
+macro_rules! unlikely__3 {
+    ($x:expr) => {
+        !$x.is_null() as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2306,7 +2473,10 @@ unsafe extern "C" {
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn _printk(arg0: *const u8, ...) -> i32;
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
-    fn call_rcu(arg0: *mut callback_head, arg1: Option<unsafe extern "C" fn(*mut callback_head)>);
+    fn call_rcu(
+        arg0: *mut callback_head,
+        arg1: Option<unsafe extern "C" fn(*mut callback_head)>,
+    );
     fn kfree(arg0: *const ());
     fn __compiletime_assert_208();
     fn __builtin_unreachable();
@@ -2339,10 +2509,9 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_sub_overflow() - Calculate subtraction with overflow checking
@@ -2356,20 +2525,20 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
 fn size_add(addend1: u64, addend2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 // __set_flex_counter() - Set the counter associated with the given flexible
@@ -2381,81 +2550,86 @@ bytes
 // overflows_flex_counter_type() before using this function.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 // ffz - find first zero bit in word
 // @word: The word to search
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 // order_base_2 - calculate the (rounded up) base 2 order of the argument
@@ -2476,14 +2650,12 @@ struct __SlateRecord_assoc_array_priv_h_89 {
     to: *mut assoc_array_ptr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_assoc_array_priv_h_93 {
     p: *mut u8,
     to: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2495,7 +2667,6 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_assoc_array_c_152 {
@@ -2505,6 +2676,13 @@ struct __SlateRecord_assoc_array_c_152 {
     slot: i32,
 }
 
+impl __SlateRecord_assoc_array_c_152 {
+    const ZERO: Self = Self {
+        node: core::ptr::null_mut(),
+        level: 0i32,
+        slot: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2516,36 +2694,35 @@ struct __SlateRecord_assoc_array_c_157 {
     dissimilarity: u64,
 }
 
+impl __SlateRecord_assoc_array_c_157 {
+    const ZERO: Self = Self {
+        shortcut: core::ptr::null_mut(),
+        level: 0i32,
+        sc_level: 0i32,
+        sc_segments: 0u64,
+        dissimilarity: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_745_4 {
-}
-
+struct __SlateRecord_assoc_array_c_745_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_852_4 {
-}
-
+struct __SlateRecord_assoc_array_c_852_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_866_2 {
-}
-
+struct __SlateRecord_assoc_array_c_866_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_901_4 {
-}
-
+struct __SlateRecord_assoc_array_c_901_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_914_2 {
-}
-
+struct __SlateRecord_assoc_array_c_914_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2554,48 +2731,63 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_assoc_array_c_1309 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_1309 {
-}
-
+struct __SlateRecord_assoc_array_c_1358 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_1358 {
-}
-
+struct __SlateRecord_assoc_array_c_1363 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_1363 {
-}
-
+struct __SlateRecord_assoc_array_c_1368 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_1368 {
-}
-
+struct __SlateRecord_assoc_array_c_1416 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_1416 {
-}
-
+struct __SlateRecord_assoc_array_c_1492_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_1492_4 {
-}
+struct __SlateRecord_assoc_array_c_1496_4 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_assoc_array_c_1496_4 {
-}
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
 
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const assoc_array_walk_tree_empty: u32 = 0;
+
+const assoc_array_walk_found_terminal_node: u32 = 1;
+
+const assoc_array_walk_found_wrong_shortcut: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2604,16 +2796,13 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2621,145 +2810,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -2793,7 +2995,7 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // struct's counter variable can represent.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -2802,7 +3004,6 @@ struct assoc_array {
     root: *mut assoc_array_ptr,
     nr_leaves_on_tree: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2814,65 +3015,83 @@ struct assoc_array_ops {
     free_object: Option<unsafe extern "C" fn(*mut ())>,
 }
 
+#[unsafe(no_mangle)]
+extern "C" fn assoc_array_iterate(
+    array: *const assoc_array,
+    iterator: Option<unsafe extern "C" fn(*const (), *mut ()) -> i32>,
+    iterator_data: *mut (),
+) -> i32 {
+    let mut __v0: *mut assoc_array_ptr;
+    if !(__native_word__17!()
+        || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_215() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*array).root) as *const *mut assoc_array_ptr,
+        )
+    };
+    let root: *mut assoc_array_ptr = __v0; // Address dependency.
+    if ::slate_support::opaque_is_null(root) {
+        return 0;
+    }
+    assoc_array_subtree_iterate(
+        root as *const assoc_array_ptr,
+        core::ptr::null::<assoc_array_ptr>(),
+        iterator,
+        iterator_data,
+    )
+}
 
 #[unsafe(no_mangle)]
-extern "C" fn assoc_array_iterate(array: *const assoc_array, iterator: Option<unsafe extern "C" fn(*const (), *mut ()) -> i32>, iterator_data: *mut ()) -> i32 {
-let mut __v0: *mut assoc_array_ptr;
-loop {
-if !(__native_word__17!() || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_215() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*array).root) as *const *mut assoc_array_ptr) };
-let root: *mut assoc_array_ptr = __v0; // Address dependency.
-if root.is_null() {
-return 0;
-}
-assoc_array_subtree_iterate(root as *const assoc_array_ptr, core::ptr::null::<assoc_array_ptr>(), iterator, iterator_data)
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn assoc_array_find(array: *const assoc_array, ops: *const assoc_array_ops, index_key: *const ()) -> *mut () {
-let mut result: assoc_array_walk_result = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(result) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize);
-}
-if (assoc_array_walk(array, ops, index_key, unsafe { &mut (*core::ptr::addr_of_mut!(result)) }) as u32) != 1 {
-return core::ptr::null_mut::<()>();
-}
-let node: *const assoc_array_node = result.terminal_node.node as *const assoc_array_node;
-// If the target key is available to us, it's has to be pointed to by
-// the terminal node.
-for slot in 0i32..16i32 {
-let mut __v0: *mut assoc_array_ptr;
-loop {
-if !(__native_word__17!() || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_220() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(((*node).slots.as_ptr() as *const *mut assoc_array_ptr).wrapping_offset(slot as isize) as *const *mut assoc_array_ptr) };
-let ptr: *const assoc_array_ptr = __v0 as *const assoc_array_ptr; // Address dependency.
-let __v2: bool = !ptr.is_null() && assoc_array_ptr_is_leaf(ptr);
-if __v2 {
-// We need a barrier between the read of the pointer
-// and dereferencing the pointer - but only if we are
-// actually going to dereference it.
-let leaf: *const () = assoc_array_ptr_to_leaf(ptr) as *const ();
-if unsafe { unsafe { (*ops).compare_object }.unwrap()(leaf, index_key) } {
-return leaf as *mut ();
-}
-}
-}
-core::ptr::null_mut::<()>()
+extern "C" fn assoc_array_find(
+    array: *const assoc_array,
+    ops: *const assoc_array_ops,
+    index_key: *const (),
+) -> *mut () {
+    let mut result: assoc_array_walk_result = assoc_array_walk_result::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(result) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize) };
+    }
+    let mut node: *const assoc_array_node = core::ptr::null();
+    let mut ptr: *const assoc_array_ptr = core::ptr::null();
+    let mut leaf: *const () = core::ptr::null();
+    if assoc_array_walk(array, ops, index_key, &mut result)
+        != assoc_array_walk_found_terminal_node {
+        return core::ptr::null_mut::<()>();
+    }
+    node = result.terminal_node.node as *const assoc_array_node;
+    // If the target key is available to us, it's has to be pointed to by
+    // the terminal node.
+    for slot in 0..ASSOC_ARRAY_FAN_OUT {
+        let mut __v0: *mut assoc_array_ptr;
+        if !(__native_word__17!()
+            || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_220() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = unsafe {
+            core::ptr::read_volatile(
+                (*node).slots.as_ptr().wrapping_offset(slot as isize)
+                    as *const *mut assoc_array_ptr,
+            )
+        };
+        ptr = __v0 as *const assoc_array_ptr; // Address dependency.
+        if !::slate_support::opaque_is_null(ptr) && assoc_array_ptr_is_leaf(ptr) {
+            // We need a barrier between the read of the pointer
+            // and dereferencing the pointer - but only if we are
+            // actually going to dereference it.
+            leaf = assoc_array_ptr_to_leaf(ptr) as *const ();
+            if unsafe { (*ops).compare_object.unwrap()(leaf, index_key) } {
+                return leaf as *mut ();
+            }
+        }
+    }
+    core::ptr::null_mut::<()>()
 }
 
 #[repr(C)]
@@ -2884,7 +3103,6 @@ struct assoc_array_node {
     nr_leaves_on_branch: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct assoc_array_shortcut {
@@ -2894,7 +3112,6 @@ struct assoc_array_shortcut {
     next_node: *mut assoc_array_ptr,
     index_key: [u64; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2918,368 +3135,202 @@ struct assoc_array_edit {
     segment_cache: [u8; 17],
 }
 
-
-// Internal tree member pointers are marked in the bottom one or two bits to
-// indicate what type they are so that we don't have to look behind every
-// pointer to see what it points to.
-//
-// We provide functions to test type annotations and to create and translate
-// the annotated pointers.
-// Points to leaf (or nowhere)
-// Points to node or shortcut
 fn assoc_array_ptr_is_meta(x: *const assoc_array_ptr) -> bool {
-(x as u64) & 1 != 0
+    (x as u64) & ASSOC_ARRAY_PTR_TYPE_MASK != 0
 }
 
 fn assoc_array_ptr_is_leaf(x: *const assoc_array_ptr) -> bool {
-!assoc_array_ptr_is_meta(x)
+    !assoc_array_ptr_is_meta(x)
 }
 
 fn assoc_array_ptr_is_shortcut(x: *const assoc_array_ptr) -> bool {
-(x as u64) & 2 != 0
+    (x as u64) & ASSOC_ARRAY_PTR_SUBTYPE_MASK != 0
 }
 
 fn assoc_array_ptr_is_node(x: *const assoc_array_ptr) -> bool {
-!assoc_array_ptr_is_shortcut(x)
+    !assoc_array_ptr_is_shortcut(x)
 }
 
 fn assoc_array_ptr_to_leaf(x: *const assoc_array_ptr) -> *mut () {
-((x as u64) & !1) as *mut ()
+    ((x as u64) & !ASSOC_ARRAY_PTR_TYPE_MASK) as *mut ()
 }
 
 fn __assoc_array_ptr_to_meta(x: *const assoc_array_ptr) -> u64 {
-(x as u64) & !(2 | 1)
+    (x as u64) & !(ASSOC_ARRAY_PTR_SUBTYPE_MASK | ASSOC_ARRAY_PTR_TYPE_MASK)
 }
 
 fn assoc_array_ptr_to_node(x: *const assoc_array_ptr) -> *mut assoc_array_node {
-__assoc_array_ptr_to_meta(x) as *mut assoc_array_node
+    __assoc_array_ptr_to_meta(x) as *mut assoc_array_node
 }
 
 fn assoc_array_ptr_to_shortcut(x: *const assoc_array_ptr) -> *mut assoc_array_shortcut {
-__assoc_array_ptr_to_meta(x) as *mut assoc_array_shortcut
+    __assoc_array_ptr_to_meta(x) as *mut assoc_array_shortcut
 }
 
 fn __assoc_array_x_to_ptr(p: *const (), t: u64) -> *mut assoc_array_ptr {
-((p as u64) | t) as *mut assoc_array_ptr
+    ((p as u64) | t) as *mut assoc_array_ptr
 }
 
 fn assoc_array_leaf_to_ptr(p: *const ()) -> *mut assoc_array_ptr {
-__assoc_array_x_to_ptr(p, 0u64)
+    __assoc_array_x_to_ptr(p, ASSOC_ARRAY_PTR_LEAF_TYPE)
 }
 
 fn assoc_array_node_to_ptr(p: *const assoc_array_node) -> *mut assoc_array_ptr {
-__assoc_array_x_to_ptr(p as *const (), 1u64)
+    __assoc_array_x_to_ptr(
+        p as *const (),
+        ASSOC_ARRAY_PTR_META_TYPE | ASSOC_ARRAY_PTR_NODE_SUBTYPE,
+    )
 }
 
 fn assoc_array_shortcut_to_ptr(p: *const assoc_array_shortcut) -> *mut assoc_array_ptr {
-__assoc_array_x_to_ptr(p as *const (), 3u64)
+    __assoc_array_x_to_ptr(
+        p as *const (),
+        ASSOC_ARRAY_PTR_META_TYPE | ASSOC_ARRAY_PTR_SHORTCUT_SUBTYPE,
+    )
 }
 
 // Iterate over an associative array.  The caller must hold the RCU read lock
 // or better.
-fn assoc_array_subtree_iterate(root: *const assoc_array_ptr, stop: *const assoc_array_ptr, iterator: Option<unsafe extern "C" fn(*const (), *mut ()) -> i32>, iterator_data: *mut ()) -> i32 {
-let mut __v9: bool = unsafe { core::mem::zeroed() };
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut slot: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut i32 = core::ptr::addr_of_mut!(slot) as *mut i32;
-let mut has_meta: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u64 = core::ptr::addr_of_mut!(has_meta) as *mut u64;
-let mut parent: core::mem::MaybeUninit<*const assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *const assoc_array_ptr = core::ptr::addr_of_mut!(parent) as *mut *const assoc_array_ptr;
-let mut ptr: core::mem::MaybeUninit<*const assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut *const assoc_array_ptr = core::ptr::addr_of_mut!(ptr) as *mut *const assoc_array_ptr;
-let mut cursor: core::mem::MaybeUninit<*const assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *const assoc_array_ptr = core::ptr::addr_of_mut!(cursor) as *mut *const assoc_array_ptr;
-let mut node: core::mem::MaybeUninit<*const assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut *const assoc_array_node = core::ptr::addr_of_mut!(node) as *mut *const assoc_array_node;
-let mut shortcut: core::mem::MaybeUninit<*const assoc_array_shortcut> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut *const assoc_array_shortcut = core::ptr::addr_of_mut!(shortcut) as *mut *const assoc_array_shortcut;
-let mut __slate_state: usize = 31;
-unsafe {
-loop {
-match __slate_state {
-0 => {
-// Ascend to next slot in parent node
-*__slate_slot_19 = *__slate_slot_17;
-let __v1: i32 = *__slate_slot_15;
-*__slate_slot_15 = __v1.wrapping_add(1);
-__slate_state = 14;
-continue;
-}
-1 => {
-return 0;
-}
-2 => {
-let __v2: *mut assoc_array_ptr = core::ptr::read_volatile(core::ptr::addr_of!((*(*__slate_slot_21)).back_pointer) as *const *mut assoc_array_ptr);
-*__slate_slot_17 = __v2 as *const assoc_array_ptr; // Address dependency.
-*__slate_slot_15 = (*(*__slate_slot_21)).parent_slot;
-if *__slate_slot_17 == stop {
-__slate_state = 1;
-continue;
-} else {
-__slate_state = 0;
-continue;
-}
-}
-3 => {
-if false {
-__slate_state = 3;
-continue;
-} else {
-__slate_state = 2;
-continue;
-}
-}
-4 => {
-*__slate_slot_21 = assoc_array_ptr_to_shortcut(*__slate_slot_17) as *const assoc_array_shortcut;
-*__slate_slot_19 = *__slate_slot_17;
-__slate_state = 3;
-continue;
-}
-5 => {
-if assoc_array_ptr_is_shortcut(*__slate_slot_17) {
-__slate_state = 4;
-continue;
-} else {
-__slate_state = 0;
-continue;
-}
-}
-6 => {
-return 0;
-}
-7 => {
-let __v3: *mut assoc_array_ptr = core::ptr::read_volatile(core::ptr::addr_of!((*(*__slate_slot_20)).back_pointer) as *const *mut assoc_array_ptr);
-*__slate_slot_17 = __v3 as *const assoc_array_ptr; // Move up to the parent (may need to skip back over a shortcut)
-// Address dependency.
-*__slate_slot_15 = (*(*__slate_slot_20)).parent_slot as i32;
-if *__slate_slot_17 == stop {
-__slate_state = 6;
-continue;
-} else {
-__slate_state = 5;
-continue;
-}
-}
-8 => {
-if false {
-__slate_state = 8;
-continue;
-} else {
-__slate_state = 7;
-continue;
-}
-}
-9 => {
-if *__slate_slot_15 < 16 {
-__slate_state = 13;
-continue;
-} else {
-__slate_state = 8;
-continue;
-}
-}
-10 => {
-let __v5: i32 = *__slate_slot_15;
-*__slate_slot_15 = __v5.wrapping_add(1);
-__slate_state = 9;
-continue;
-}
-11 => {
-*__slate_slot_19 = *__slate_slot_18;
-__slate_state = 30;
-continue;
-}
-12 => {
-let __v6: *mut assoc_array_ptr = core::ptr::read_volatile(((*(*__slate_slot_20)).slots.as_ptr() as *const *mut assoc_array_ptr).wrapping_offset(*__slate_slot_15 as isize) as *const *mut assoc_array_ptr);
-*__slate_slot_18 = __v6 as *const assoc_array_ptr; // Address dependency.
-if assoc_array_ptr_is_meta(*__slate_slot_18) {
-__slate_state = 11;
-continue;
-} else {
-__slate_state = 10;
-continue;
-}
-}
-13 => {
-if false {
-__slate_state = 13;
-continue;
-} else {
-__slate_state = 12;
-continue;
-}
-}
-14 => {
-*__slate_slot_20 = assoc_array_ptr_to_node(*__slate_slot_19) as *const assoc_array_node;
-__slate_state = 9;
-continue;
-}
-15 => {
-*__slate_slot_15 = 0;
-__slate_state = 14;
-continue;
-}
-16 => {
-// The second pass attends to all the metadata pointers.  If we follow
-// one of these we may find that we don't come back here, but rather go
-// back to a replacement node with the leaves in a different layout.
-//
-// We are guaranteed to make progress, however, as the slot number for
-// a particular portion of the key space cannot change - and we
-// continue at the back pointer + 1.
-if *__slate_slot_16 & 1 == 0 {
-__slate_state = 8;
-continue;
-} else {
-__slate_state = 15;
-continue;
-}
-}
-17 => {
-if *__slate_slot_15 < 16 {
-__slate_state = 25;
-continue;
-} else {
-__slate_state = 16;
-continue;
-}
-}
-18 => {
-let __v8: i32 = *__slate_slot_15;
-*__slate_slot_15 = __v8.wrapping_add(1);
-__slate_state = 17;
-continue;
-}
-19 => {
-return *__slate_slot_14;
-}
-20 => {
-// We need a barrier between the read of the pointer,
-// which is supplied by the above READ_ONCE().
-//
-// Invoke the callback
-*__slate_slot_14 = iterator.unwrap()(assoc_array_ptr_to_leaf(*__slate_slot_18) as *const (), iterator_data);
-if *__slate_slot_14 != 0 {
-__slate_state = 19;
-continue;
-} else {
-__slate_state = 18;
-continue;
-}
-}
-21 => {
-if __v9 {
-__slate_state = 20;
-continue;
-} else {
-__slate_state = 18;
-continue;
-}
-}
-22 => {
-__v9 = assoc_array_ptr_is_leaf(*__slate_slot_18);
-__slate_state = 21;
-continue;
-}
-23 => {
-__v9 = false;
-__slate_state = 21;
-continue;
-}
-24 => {
-let __v12: *mut assoc_array_ptr = core::ptr::read_volatile(((*(*__slate_slot_20)).slots.as_ptr() as *const *mut assoc_array_ptr).wrapping_offset(*__slate_slot_15 as isize) as *const *mut assoc_array_ptr);
-*__slate_slot_18 = __v12 as *const assoc_array_ptr; // Address dependency.
-*__slate_slot_16 |= *__slate_slot_18 as u64;
-if !(*__slate_slot_18).is_null() {
-__slate_state = 22;
-continue;
-} else {
-__slate_state = 23;
-continue;
-}
-}
-25 => {
-if false {
-__slate_state = 25;
-continue;
-} else {
-__slate_state = 24;
-continue;
-}
-}
-26 => {
-*__slate_slot_20 = assoc_array_ptr_to_node(*__slate_slot_19) as *const assoc_array_node;
-*__slate_slot_15 = 0;
-// We perform two passes of each node.
-//
-// The first pass does all the leaves in this node.  This means we
-// don't miss any leaves if the node is split up by insertion whilst
-// we're iterating over the branches rooted here (we may, however, see
-// some leaves twice).
-*__slate_slot_16 = 0;
-__slate_state = 17;
-continue;
-}
-27 => {
-let __v13: *mut assoc_array_ptr = core::ptr::read_volatile(core::ptr::addr_of!((*(*__slate_slot_21)).next_node) as *const *mut assoc_array_ptr);
-*__slate_slot_19 = __v13 as *const assoc_array_ptr; // Address dependency.
-__slate_state = 26;
-continue;
-}
-28 => {
-if false {
-__slate_state = 28;
-continue;
-} else {
-__slate_state = 27;
-continue;
-}
-}
-29 => {
-// Descend through a shortcut
-*__slate_slot_21 = assoc_array_ptr_to_shortcut(*__slate_slot_19) as *const assoc_array_shortcut;
-__slate_state = 28;
-continue;
-}
-30 => {
-if assoc_array_ptr_is_shortcut(*__slate_slot_19) {
-__slate_state = 29;
-continue;
-} else {
-__slate_state = 26;
-continue;
-}
-}
-31 => {
-let __slate_auto_bytes = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_19 = root;
-__slate_state = 30;
-continue;
-}
-_ => {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+fn assoc_array_subtree_iterate(
+    root: *const assoc_array_ptr,
+    stop: *const assoc_array_ptr,
+    iterator: Option<unsafe extern "C" fn(*const (), *mut ()) -> i32>,
+    iterator_data: *mut (),
+) -> i32 {
+    let mut shortcut: *const assoc_array_shortcut = core::ptr::null();
+    let mut node: *const assoc_array_node = core::ptr::null();
+    let mut cursor: *const assoc_array_ptr = core::ptr::null();
+    let mut ptr: *const assoc_array_ptr = core::ptr::null();
+    let mut parent: *const assoc_array_ptr = core::ptr::null();
+    let mut has_meta: u64 = 0;
+    let mut slot: i32 = 0;
+    let mut ret: i32 = 0;
+    cursor = root;
+    let mut __slate_state: usize = 20usize;
+    '__loop_20: loop {
+        if assoc_array_ptr_is_shortcut(cursor) {
+            // Descend through a shortcut
+            shortcut = assoc_array_ptr_to_shortcut(cursor)
+                as *const assoc_array_shortcut;
+            let __v4: *mut assoc_array_ptr = unsafe {
+                core::ptr::read_volatile(
+                    core::ptr::addr_of!((*shortcut).next_node)
+                        as *const *mut assoc_array_ptr,
+                )
+            };
+            cursor = __v4 as *const assoc_array_ptr; // Address dependency.
+        }
+        node = assoc_array_ptr_to_node(cursor) as *const assoc_array_node;
+        slot = 0;
+        // We perform two passes of each node.
+        //
+        // The first pass does all the leaves in this node.  This means we
+        // don't miss any leaves if the node is split up by insertion whilst
+        // we're iterating over the branches rooted here (we may, however, see
+        // some leaves twice).
+        has_meta = 0;
+        while slot < ASSOC_ARRAY_FAN_OUT {
+            let __v3: *mut assoc_array_ptr = unsafe {
+                core::ptr::read_volatile(
+                    (*node).slots.as_ptr().wrapping_offset(slot as isize)
+                        as *const *mut assoc_array_ptr,
+                )
+            };
+            ptr = __v3 as *const assoc_array_ptr; // Address dependency.
+            has_meta |= ptr as u64;
+            if !::slate_support::opaque_is_null(ptr) && assoc_array_ptr_is_leaf(ptr) {
+                // We need a barrier between the read of the pointer,
+                // which is supplied by the above READ_ONCE().
+                //
+                // Invoke the callback
+                ret = unsafe {
+                    iterator
+                        .unwrap()(
+                        assoc_array_ptr_to_leaf(ptr) as *const (),
+                        iterator_data,
+                    )
+                };
+                if ret != 0 {
+                    return ret;
+                }
+            }
+            slot = slot.wrapping_add(1);
+        }
+        // The second pass attends to all the metadata pointers.  If we follow
+        // one of these we may find that we don't come back here, but rather go
+        // back to a replacement node with the leaves in a different layout.
+        //
+        // We are guaranteed to make progress, however, as the slot number for
+        // a particular portion of the key space cannot change - and we
+        // continue at the back pointer + 1.
+        if has_meta & ASSOC_ARRAY_PTR_META_TYPE == 0 {
+            __slate_state = 5;
+        } else {
+            slot = 0;
+            __slate_state = 10;
+        }
+        '__loop_21: loop {
+            match __slate_state {
+                5 => {
+                    let __v1: *mut assoc_array_ptr = unsafe {
+                        core::ptr::read_volatile(
+                            core::ptr::addr_of!((*node).back_pointer)
+                                as *const *mut assoc_array_ptr,
+                        )
+                    };
+                    parent = __v1
+                        as *const assoc_array_ptr; // Move up to the parent (may need to skip back over a shortcut)
+                    // Address dependency.
+                    slot = unsafe { (*node).parent_slot as i32 };
+                    if parent == stop {
+                        return 0;
+                    } else {
+                        if assoc_array_ptr_is_shortcut(parent) {
+                            shortcut = assoc_array_ptr_to_shortcut(parent)
+                                as *const assoc_array_shortcut;
+                            cursor = parent;
+                            let __v0: *mut assoc_array_ptr = unsafe {
+                                core::ptr::read_volatile(
+                                    core::ptr::addr_of!((*shortcut).back_pointer)
+                                        as *const *mut assoc_array_ptr,
+                                )
+                            };
+                            parent = __v0
+                                as *const assoc_array_ptr; // Address dependency.
+                            slot = unsafe { (*shortcut).parent_slot };
+                            if parent == stop {
+                                break '__loop_20;
+                            }
+                        }
+                        // Ascend to next slot in parent node
+                        cursor = parent;
+                        slot = slot.wrapping_add(1);
+                        __slate_state = 10;
+                    }
+                }
+                _ => {
+                    node = assoc_array_ptr_to_node(cursor) as *const assoc_array_node;
+                    while slot < ASSOC_ARRAY_FAN_OUT {
+                        let __v2: *mut assoc_array_ptr = unsafe {
+                            core::ptr::read_volatile(
+                                (*node).slots.as_ptr().wrapping_offset(slot as isize)
+                                    as *const *mut assoc_array_ptr,
+                            )
+                        };
+                        ptr = __v2 as *const assoc_array_ptr; // Address dependency.
+                        if assoc_array_ptr_is_meta(ptr) {
+                            break '__loop_21;
+                        } else {
+                            slot = slot.wrapping_add(1);
+                        }
+                    }
+                    __slate_state = 5;
+                }
+            }
+        }
+        cursor = ptr;
+    }
+    0
 }
 
 // assoc_array_iterate - Pass all objects in the array to a callback
@@ -3310,319 +3361,284 @@ struct assoc_array_walk_result {
     wrong_shortcut: __SlateRecord_assoc_array_c_157,
 }
 
+impl assoc_array_walk_result {
+    const ZERO: Self = Self {
+        terminal_node: __SlateRecord_assoc_array_c_152::ZERO,
+        wrong_shortcut: __SlateRecord_assoc_array_c_157::ZERO,
+    };
+}
 
 // Navigate through the internal tree looking for the closest node to the key.
-fn assoc_array_walk(array: *const assoc_array, ops: *const assoc_array_ops, index_key: *const (), result: &mut assoc_array_walk_result) -> u32 {
-let mut slot: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut i32 = core::ptr::addr_of_mut!(slot) as *mut i32;
-let mut next_sc_level: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut i32 = core::ptr::addr_of_mut!(next_sc_level) as *mut i32;
-let mut sc_level: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut i32 = core::ptr::addr_of_mut!(sc_level) as *mut i32;
-let mut level: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut i32 = core::ptr::addr_of_mut!(level) as *mut i32;
-let mut segments: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut u64 = core::ptr::addr_of_mut!(segments) as *mut u64;
-let mut dissimilarity: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u64 = core::ptr::addr_of_mut!(dissimilarity) as *mut u64;
-let mut sc_segments: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u64 = core::ptr::addr_of_mut!(sc_segments) as *mut u64;
-let mut ptr: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(ptr) as *mut *mut assoc_array_ptr;
-let mut cursor: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(cursor) as *mut *mut assoc_array_ptr;
-let mut node: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(node) as *mut *mut assoc_array_node;
-let mut shortcut: core::mem::MaybeUninit<*mut assoc_array_shortcut> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut *mut assoc_array_shortcut = core::ptr::addr_of_mut!(shortcut) as *mut *mut assoc_array_shortcut;
-let mut __slate_state: usize = 29;
-unsafe {
-loop {
-match __slate_state {
-0 => {
-*__slate_slot_18 = *__slate_slot_17;
-__slate_state = 24;
-continue;
-}
-1 => {
-*__slate_slot_18 = *__slate_slot_17;
-__slate_state = 23;
-continue;
-}
-2 => {
-// The shortcut matches the leaf's index to this point.
-let __v0: *mut assoc_array_ptr = core::ptr::read_volatile(core::ptr::addr_of_mut!((*(*__slate_slot_25)).next_node) as *const *mut assoc_array_ptr);
-*__slate_slot_23 = __v0; // Address dependency.
-if (*__slate_slot_18 ^ *__slate_slot_17) & -64i32 != 0 {
-__slate_state = 0;
-continue;
-} else {
-__slate_state = 1;
-continue;
-}
-}
-3 => {
-if false {
-__slate_state = 3;
-continue;
-} else {
-__slate_state = 2;
-continue;
-}
-}
-4 => {
-*__slate_slot_17 = *__slate_slot_16;
-if *__slate_slot_17 < (*(*__slate_slot_25)).skip_to_level {
-__slate_state = 11;
-continue;
-} else {
-__slate_state = 3;
-continue;
-}
-}
-5 => {
-// This shortcut points elsewhere
-(*(result as *mut assoc_array_walk_result)).wrong_shortcut.shortcut = *__slate_slot_25;
-(*(result as *mut assoc_array_walk_result)).wrong_shortcut.level = *__slate_slot_18;
-(*(result as *mut assoc_array_walk_result)).wrong_shortcut.sc_level = *__slate_slot_17;
-(*(result as *mut assoc_array_walk_result)).wrong_shortcut.sc_segments = *__slate_slot_21;
-(*(result as *mut assoc_array_walk_result)).wrong_shortcut.dissimilarity = *__slate_slot_20;
-return 2;
-}
-6 => {
-if *__slate_slot_20 != 0 {
-__slate_state = 5;
-continue;
-} else {
-__slate_state = 4;
-continue;
-}
-}
-7 => {
-// Trim segments that are beyond the shortcut
-let shift: i32 = (*(*__slate_slot_25)).skip_to_level & 63i32;
-let __v1: u64 = *__slate_slot_20 & !(18446744073709551615u64 << shift);
-*__slate_slot_20 = __v1;
-*__slate_slot_16 = (*(*__slate_slot_25)).skip_to_level;
-__slate_state = 6;
-continue;
-}
-8 => {
-*__slate_slot_16 = (*__slate_slot_17).wrapping_add(64);
-*__slate_slot_16 = round_down!(*__slate_slot_16, 64i32);
-__slate_state = 6;
-continue;
-}
-9 => {
-*__slate_slot_21 = *(core::ptr::addr_of_mut!((*(*__slate_slot_25)).index_key) as *mut u64).wrapping_offset((*__slate_slot_17 >> ilog2!(64i32)) as isize);
-*__slate_slot_20 = *__slate_slot_19 ^ *__slate_slot_21;
-if (*(*__slate_slot_25)).skip_to_level < round_down!(*__slate_slot_17, 64i32).wrapping_add(64) {
-__slate_state = 7;
-continue;
-} else {
-__slate_state = 8;
-continue;
-}
-}
-10 => {
-*__slate_slot_19 = unsafe { (*ops).get_key_chunk }.unwrap()(index_key, *__slate_slot_17);
-__slate_state = 9;
-continue;
-}
-11 => {
-// Check the leaf against the shortcut's index key a word at a
-// time, trimming the final word (the shortcut stores the index
-// key completely from the root to the shortcut's target).
-if *__slate_slot_17 & 63i32 == 0 {
-__slate_state = 10;
-continue;
-} else {
-__slate_state = 9;
-continue;
-}
-}
-12 => {
-if false {
-__slate_state = 15;
-continue;
-} else {
-__slate_state = 11;
-continue;
-}
-}
-13 => {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_walk_26, sym __slate_asm_string_assoc_array_walk_27, const 245 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if false {
-__slate_state = 13;
-continue;
-} else {
-core::hint::unreachable_unchecked();
-}
-}
-14 => {
-core::arch::asm!("218: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 218b - ., 3; .popsection\n# {0}", const 218 as i32, options(nostack, att_syntax));
-__slate_state = 13;
-continue;
-}
-15 => {
-if unlikely!(*__slate_slot_17 > (*(*__slate_slot_25)).skip_to_level) != 0 {
-__slate_state = 14;
-continue;
-} else {
-__slate_state = 12;
-continue;
-}
-}
-16 => {
-*__slate_slot_25 = assoc_array_ptr_to_shortcut(*__slate_slot_23 as *const assoc_array_ptr);
-*__slate_slot_17 = (*__slate_slot_18).wrapping_add(ilog2!(16i32));
-__slate_state = 15;
-continue;
-}
-17 => {
-// There is a shortcut in the slot corresponding to the index key
-// segment.  We follow the shortcut if its partial index key matches
-// this leaf's.  Otherwise we need to split the shortcut.
-*__slate_slot_23 = *__slate_slot_22;
-__slate_state = 16;
-continue;
-}
-18 => {
-// There is a pointer to a node in the slot corresponding to
-// this index key segment, so we need to follow it.
-*__slate_slot_23 = *__slate_slot_22;
-let __v6: i32 = *__slate_slot_18;
-let __v5: i32 = __v6.wrapping_add(ilog2!(16i32));
-*__slate_slot_18 = __v5;
-if *__slate_slot_18 & 63i32 != 0 {
-__slate_state = 23;
-continue;
-} else {
-__slate_state = 24;
-continue;
-}
-}
-19 => {
-if assoc_array_ptr_is_node(*__slate_slot_22 as *const assoc_array_ptr) {
-__slate_state = 18;
-continue;
-} else {
-__slate_state = 17;
-continue;
-}
-}
-20 => {
-// The node doesn't have a node/shortcut pointer in the slot
-// corresponding to the index key that we have to follow.
-(*(result as *mut assoc_array_walk_result)).terminal_node.node = *__slate_slot_24;
-(*(result as *mut assoc_array_walk_result)).terminal_node.level = *__slate_slot_18;
-(*(result as *mut assoc_array_walk_result)).terminal_node.slot = *__slate_slot_15;
-return 1;
-}
-21 => {
-let __v9: *mut assoc_array_ptr = core::ptr::read_volatile(((*(*__slate_slot_24)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_15 as isize) as *const *mut assoc_array_ptr);
-*__slate_slot_22 = __v9; // Address dependency.
-if !assoc_array_ptr_is_meta(*__slate_slot_22 as *const assoc_array_ptr) {
-__slate_state = 20;
-continue;
-} else {
-__slate_state = 19;
-continue;
-}
-}
-22 => {
-if false {
-__slate_state = 22;
-continue;
-} else {
-__slate_state = 21;
-continue;
-}
-}
-23 => {
-*__slate_slot_24 = assoc_array_ptr_to_node(*__slate_slot_23 as *const assoc_array_ptr);
-*__slate_slot_15 = (*__slate_slot_19 >> (*__slate_slot_18 & 63i32)) as i32;
-*__slate_slot_15 &= 15i32;
-__slate_state = 22;
-continue;
-}
-24 => {
-*__slate_slot_19 = unsafe { (*ops).get_key_chunk }.unwrap()(index_key, *__slate_slot_18);
-if assoc_array_ptr_is_shortcut(*__slate_slot_23 as *const assoc_array_ptr) {
-__slate_state = 16;
-continue;
-} else {
-__slate_state = 23;
-continue;
-}
-}
-25 => {
-*__slate_slot_18 = 0;
-// Use segments from the key for the new leaf to navigate through the
-// internal tree, skipping through nodes and shortcuts that are on
-// route to the destination.  Eventually we'll come to a slot that is
-// either empty or contains a leaf at which point we've found a node in
-// which the leaf we're looking for might be found or into which it
-// should be inserted.
-__slate_state = 24;
-continue;
-}
-26 => {
-return 0;
-}
-27 => {
-let __v13: *mut assoc_array_ptr = core::ptr::read_volatile(core::ptr::addr_of!((*array).root) as *const *mut assoc_array_ptr);
-*__slate_slot_23 = __v13; // Address dependency.
-if (*__slate_slot_23).is_null() {
-__slate_state = 26;
-continue;
-} else {
-__slate_state = 25;
-continue;
-}
-}
-28 => {
-if false {
-__slate_state = 28;
-continue;
-} else {
-__slate_state = 27;
-continue;
-}
-}
-29 => {
-let __slate_auto_bytes = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-__slate_state = 28;
-continue;
-}
-_ => {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+fn assoc_array_walk(
+    array: *const assoc_array,
+    ops: *const assoc_array_ops,
+    index_key: *const (),
+    result: &mut assoc_array_walk_result,
+) -> u32 {
+    let mut shortcut: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut node: *mut assoc_array_node = core::ptr::null_mut();
+    let mut cursor: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut ptr: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut sc_segments: u64 = 0;
+    let mut dissimilarity: u64 = 0;
+    let mut segments: u64 = 0;
+    let mut level: i32 = 0;
+    let mut sc_level: i32 = 0;
+    let mut next_sc_level: i32 = 0;
+    let mut slot: i32 = 0;
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_walk".as_ptr() as *mut u8
+    );
+    let mut __v1: *mut assoc_array_ptr;
+    if !(__native_word__17!()
+        || ((const { core::mem::size_of::<*mut assoc_array_ptr>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_216() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*array).root) as *const *mut assoc_array_ptr,
+        )
+    };
+    cursor = __v1; // Address dependency.
+    if ::slate_support::opaque_is_null(cursor) {
+        return assoc_array_walk_tree_empty;
+    }
+    level = 0;
+    // Use segments from the key for the new leaf to navigate through the
+    // internal tree, skipping through nodes and shortcuts that are on
+    // route to the destination.  Eventually we'll come to a slot that is
+    // either empty or contains a leaf at which point we've found a node in
+    // which the leaf we're looking for might be found or into which it
+    // should be inserted.
+    '__slate_break_5: loop {
+        segments = unsafe { (*ops).get_key_chunk.unwrap()(index_key, level) };
+        no_printk!(c"\x017segments[%d]: %lx\n".as_ptr() as *mut u8, level, segments);
+        // The shortcut matches the leaf's index to this point.
+        // Trim segments that are beyond the shortcut
+        let mut shift: i32 = 0;
+        let mut __slate_state: usize = 19usize;
+        '__slate_dispatch: loop {
+            match __slate_state {
+                10 => {
+                    loop {
+                        // Check the leaf against the shortcut's index key a word at a
+                        // time, trimming the final word (the shortcut stores the index
+                        // key completely from the root to the shortcut's target).
+                        if sc_level & ASSOC_ARRAY_KEY_CHUNK_MASK!() == 0 {
+                            segments = unsafe {
+                                (*ops).get_key_chunk.unwrap()(index_key, sc_level)
+                            };
+                            sc_segments = unsafe {
+                                *(core::ptr::addr_of_mut!((*shortcut).index_key)
+                                        as *mut u64)
+                                    .wrapping_offset((sc_level >> ilog2!(64i32)) as isize)
+                            };
+                            dissimilarity = segments ^ sc_segments;
+                            if (unsafe { (*shortcut).skip_to_level })
+                                < round_down__2!(sc_level, ASSOC_ARRAY_KEY_CHUNK_SIZE)
+                                    .wrapping_add(ASSOC_ARRAY_KEY_CHUNK_SIZE) {
+                                shift = (unsafe { (*shortcut).skip_to_level })
+                                    & ASSOC_ARRAY_KEY_CHUNK_MASK!();
+                                dissimilarity &= !(ULONG_MAX << shift);
+                                next_sc_level = unsafe { (*shortcut).skip_to_level };
+                            } else {
+                                next_sc_level = sc_level
+                                    .wrapping_add(ASSOC_ARRAY_KEY_CHUNK_SIZE);
+                                next_sc_level = round_down__2!(
+                                    next_sc_level,
+                                    ASSOC_ARRAY_KEY_CHUNK_SIZE
+                                );
+                            }
+                        } else {
+                            sc_segments = unsafe {
+                                *(core::ptr::addr_of_mut!((*shortcut).index_key)
+                                        as *mut u64)
+                                    .wrapping_offset((sc_level >> ilog2!(64i32)) as isize)
+                            };
+                            dissimilarity = segments ^ sc_segments;
+                            if (unsafe { (*shortcut).skip_to_level })
+                                < round_down__2!(sc_level, ASSOC_ARRAY_KEY_CHUNK_SIZE)
+                                    .wrapping_add(ASSOC_ARRAY_KEY_CHUNK_SIZE) {
+                                shift = (unsafe { (*shortcut).skip_to_level })
+                                    & ASSOC_ARRAY_KEY_CHUNK_MASK!();
+                                dissimilarity &= !(ULONG_MAX << shift);
+                                next_sc_level = unsafe { (*shortcut).skip_to_level };
+                            } else {
+                                next_sc_level = sc_level
+                                    .wrapping_add(ASSOC_ARRAY_KEY_CHUNK_SIZE);
+                                next_sc_level = round_down__2!(
+                                    next_sc_level,
+                                    ASSOC_ARRAY_KEY_CHUNK_SIZE
+                                );
+                            }
+                        }
+                        if dissimilarity != 0 {
+                            // This shortcut points elsewhere
+                            (*result).wrong_shortcut.shortcut = shortcut;
+                            (*result).wrong_shortcut.level = level;
+                            (*result).wrong_shortcut.sc_level = sc_level;
+                            (*result).wrong_shortcut.sc_segments = sc_segments;
+                            (*result).wrong_shortcut.dissimilarity = dissimilarity;
+                            return assoc_array_walk_found_wrong_shortcut;
+                        } else {
+                            sc_level = next_sc_level;
+                            if sc_level < unsafe { (*shortcut).skip_to_level } {
+                                continue;
+                            } else {
+                                let __v3: *mut assoc_array_ptr = unsafe {
+                                    core::ptr::read_volatile(
+                                        core::ptr::addr_of_mut!((*shortcut).next_node)
+                                            as *const *mut assoc_array_ptr,
+                                    )
+                                };
+                                cursor = __v3; // Address dependency.
+                                if (level ^ sc_level) & !ASSOC_ARRAY_KEY_CHUNK_MASK!()
+                                    != 0 {
+                                    level = sc_level;
+                                    continue '__slate_break_5;
+                                } else {
+                                    level = sc_level;
+                                    __slate_state = 18usize;
+                                    continue '__slate_dispatch;
+                                }
+                            }
+                        }
+                    }
+                }
+                18 => {
+                    loop {
+                        node = assoc_array_ptr_to_node(cursor as *const assoc_array_ptr);
+                        slot = (segments >> (level & ASSOC_ARRAY_KEY_CHUNK_MASK!()))
+                            as i32;
+                        slot &= ASSOC_ARRAY_FAN_MASK!();
+                        let __v4: *mut assoc_array_ptr = unsafe {
+                            core::ptr::read_volatile(
+                                (*node).slots.as_mut_ptr().wrapping_offset(slot as isize)
+                                    as *const *mut assoc_array_ptr,
+                            )
+                        };
+                        ptr = __v4; // Address dependency.
+                        no_printk!(
+                            c"\x017consider slot %x [ix=%d type=%lu]\n".as_ptr()
+                                as *mut u8,
+                            slot,
+                            level,
+                            (ptr as u64) & 3
+                        );
+                        if !assoc_array_ptr_is_meta(ptr as *const assoc_array_ptr) {
+                            // The node doesn't have a node/shortcut pointer in the slot
+                            // corresponding to the index key that we have to follow.
+                            (*result).terminal_node.node = node;
+                            (*result).terminal_node.level = level;
+                            (*result).terminal_node.slot = slot;
+                            no_printk!(
+                                c"\x017<--%s() = terminal_node\n".as_ptr() as *mut u8,
+                                c"assoc_array_walk".as_ptr() as *mut u8
+                            );
+                            return assoc_array_walk_found_terminal_node;
+                        } else {
+                            if assoc_array_ptr_is_node(ptr as *const assoc_array_ptr) {
+                                // There is a pointer to a node in the slot corresponding to
+                                // this index key segment, so we need to follow it.
+                                cursor = ptr;
+                                level = level.wrapping_add(ilog2!(16i32));
+                                if level & ASSOC_ARRAY_KEY_CHUNK_MASK!() != 0 {
+                                    continue;
+                                } else {
+                                    continue '__slate_break_5;
+                                }
+                            } else {
+                                // There is a shortcut in the slot corresponding to the index key
+                                // segment.  We follow the shortcut if its partial index key matches
+                                // this leaf's.  Otherwise we need to split the shortcut.
+                                cursor = ptr;
+                                shortcut = assoc_array_ptr_to_shortcut(
+                                    cursor as *const assoc_array_ptr,
+                                );
+                                unsafe {
+                                    no_printk!(
+                                        c"\x017shortcut to %d\n".as_ptr() as *mut u8,
+                                        (*shortcut).skip_to_level
+                                    );
+                                }
+                                sc_level = level.wrapping_add(ilog2!(16i32));
+                                if unlikely!(
+                                    sc_level > unsafe { (*shortcut).skip_to_level }
+                                ) != 0 {
+                                    unsafe {
+                                        core::arch::asm!(
+                                            "218: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 218b - ., 3; .popsection\n# {0}",
+                                            const 218i32,
+                                            options(nostack, att_syntax),
+                                        );
+                                        core::arch::asm!(
+                                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                            sym __slate_asm_string_assoc_array_walk_6,
+                                            sym __slate_asm_string_assoc_array_walk_7,
+                                            const 245i32,
+                                            const 0i32,
+                                            const 16u64,
+                                            options(nostack, att_syntax),
+                                        );
+                                    }
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                                __slate_state = 10usize;
+                                continue '__slate_dispatch;
+                            }
+                        }
+                    }
+                }
+                19 => {
+                    if assoc_array_ptr_is_shortcut(cursor as *const assoc_array_ptr) {
+                        shortcut = assoc_array_ptr_to_shortcut(
+                            cursor as *const assoc_array_ptr,
+                        );
+                        unsafe {
+                            no_printk!(
+                                c"\x017shortcut to %d\n".as_ptr() as *mut u8,
+                                (*shortcut).skip_to_level
+                            );
+                        }
+                        sc_level = level.wrapping_add(ilog2!(16i32));
+                        if unlikely!(sc_level > unsafe { (*shortcut).skip_to_level })
+                            != 0 {
+                            unsafe {
+                                core::arch::asm!(
+                                    "218: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 218b - ., 3; .popsection\n# {0}",
+                                    const 218i32,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                    sym __slate_asm_string_assoc_array_walk_6,
+                                    sym __slate_asm_string_assoc_array_walk_7,
+                                    const 245i32,
+                                    const 0i32,
+                                    const 16u64,
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                        __slate_state = 10usize;
+                        continue '__slate_dispatch;
+                    } else {
+                        __slate_state = 18usize;
+                        continue '__slate_dispatch;
+                    }
+                }
+                _ => {
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+            }
+        }
+        break '__slate_break_5;
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 // assoc_array_find - Find an object by index key
@@ -3638,225 +3654,262 @@ unsafe { core::mem::zeroed() }
 /// Destructively iterate over an associative array.  The caller must prevent
 /// other simultaneous accesses.
 fn assoc_array_destroy_subtree(root: *mut assoc_array_ptr, ops: *const assoc_array_ops) {
-let mut ptr: *mut assoc_array_ptr = unsafe { core::mem::zeroed() };
-let mut slot: i32 = unsafe { core::mem::zeroed() };
-let mut parent: *mut assoc_array_ptr = unsafe { core::mem::zeroed() };
-let mut cursor: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(cursor) as *mut *mut assoc_array_ptr;
-let mut node: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(node) as *mut *mut assoc_array_node;
-let mut shortcut: core::mem::MaybeUninit<*mut assoc_array_shortcut> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut *mut assoc_array_shortcut = core::ptr::addr_of_mut!(shortcut) as *mut *mut assoc_array_shortcut;
-unsafe {
-let __slate_auto_bytes = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-parent = core::ptr::null_mut::<assoc_array_ptr>();
-slot = 1i32.wrapping_neg();
-*__slate_slot_16 = root;
-if (*__slate_slot_16).is_null() {
-return;
-} else {
-'__join_49: {
-'__join_44: {
-'__join_40: {
-'__join_35: {
-'__join_30: {
-'__join_26: {
-'__join_9: {
-'__loop_52: loop {
-if assoc_array_ptr_is_shortcut(*__slate_slot_16 as *const assoc_array_ptr) {
-// Descend through a shortcut
-loop {
-if unlikely!(!assoc_array_ptr_is_shortcut(*__slate_slot_16 as *const assoc_array_ptr)) != 0 {
-break '__join_49;
-} else {
-if true {
-break;
-}
-}
-}
-*__slate_slot_18 = assoc_array_ptr_to_shortcut(*__slate_slot_16 as *const assoc_array_ptr);
-loop {
-if unlikely!((*(*__slate_slot_18)).back_pointer != parent) != 0 {
-break '__join_44;
-} else {
-if true {
-break;
-}
-}
-}
-loop {
-if unlikely!(slot != 1i32.wrapping_neg() && (*(*__slate_slot_18)).parent_slot != slot) != 0 {
-break '__join_40;
-} else {
-if true {
-break;
-}
-}
-}
-parent = *__slate_slot_16;
-*__slate_slot_16 = (*(*__slate_slot_18)).next_node;
-slot = 1i32.wrapping_neg();
-loop {
-if unlikely!(!assoc_array_ptr_is_node(*__slate_slot_16 as *const assoc_array_ptr)) != 0 {
-break '__join_35;
-} else {
-if true {
-break;
-}
-}
-}
-}
-*__slate_slot_17 = assoc_array_ptr_to_node(*__slate_slot_16 as *const assoc_array_ptr);
-loop {
-if unlikely!((*(*__slate_slot_17)).back_pointer != parent) != 0 {
-break '__join_30;
-} else {
-if true {
-break;
-}
-}
-}
-loop {
-if unlikely!(slot != 1i32.wrapping_neg() && ((*(*__slate_slot_17)).parent_slot as i32) != slot) != 0 {
-break '__join_26;
-} else {
-if true {
-break;
-}
-}
-}
-slot = 0;
-'__loop_22: loop {
-while slot < 16 {
-ptr = *((*(*__slate_slot_17)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(slot as isize);
-if !ptr.is_null() {
-if assoc_array_ptr_is_meta(ptr as *const assoc_array_ptr) {
-break '__loop_22;
-} else {
-if !ops.is_null() {
-unsafe { (*ops).free_object }.unwrap()(assoc_array_ptr_to_leaf(ptr as *const assoc_array_ptr));
-}
-}
-}
-slot = slot.wrapping_add(1);
-}
-parent = (*(*__slate_slot_17)).back_pointer;
-slot = (*(*__slate_slot_17)).parent_slot as i32;
-kfree(*__slate_slot_17 as *const ());
-if parent.is_null() {
-return;
-} else {
-// Done
-// Move back up to the parent (may need to free a shortcut on
-// the way up)
-if assoc_array_ptr_is_shortcut(parent as *const assoc_array_ptr) {
-*__slate_slot_18 = assoc_array_ptr_to_shortcut(parent as *const assoc_array_ptr);
-loop {
-if unlikely!((*(*__slate_slot_18)).next_node != *__slate_slot_16) != 0 {
-break '__join_9;
-} else {
-if true {
-break;
-}
-}
-}
-*__slate_slot_16 = parent;
-parent = (*(*__slate_slot_18)).back_pointer;
-slot = (*(*__slate_slot_18)).parent_slot;
-kfree(*__slate_slot_18 as *const ());
-if parent.is_null() {
-return;
-} else {
-loop {
-if unlikely!(!assoc_array_ptr_is_node(parent as *const assoc_array_ptr)) != 0 {
-break '__loop_52;
-} else {
-if true {
-break;
-}
-}
-}
-}
-}
-// Ascend to next slot in parent node
-*__slate_slot_16 = parent;
-*__slate_slot_17 = assoc_array_ptr_to_node(*__slate_slot_16 as *const assoc_array_ptr);
-slot = slot.wrapping_add(1);
-}
-}
-parent = *__slate_slot_16;
-*__slate_slot_16 = ptr;
-}
-core::arch::asm!("228: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 228b - ., 3; .popsection\n# {0}", const 228 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_destroy_subtree_19, sym __slate_asm_string_assoc_array_destroy_subtree_20, const 418 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("227: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 227b - ., 3; .popsection\n# {0}", const 227 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_destroy_subtree_21, sym __slate_asm_string_assoc_array_destroy_subtree_22, const 409 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("226: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 226b - ., 3; .popsection\n# {0}", const 226 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_destroy_subtree_23, sym __slate_asm_string_assoc_array_destroy_subtree_24, const 377 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("225: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 225b - ., 3; .popsection\n# {0}", const 225 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_destroy_subtree_25, sym __slate_asm_string_assoc_array_destroy_subtree_26, const 376 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("224: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 224b - ., 3; .popsection\n# {0}", const 224 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_destroy_subtree_27, sym __slate_asm_string_assoc_array_destroy_subtree_28, const 371 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("223: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 223b - ., 3; .popsection\n# {0}", const 223 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_destroy_subtree_29, sym __slate_asm_string_assoc_array_destroy_subtree_30, const 367 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("222: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 222b - ., 3; .popsection\n# {0}", const 222 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_destroy_subtree_31, sym __slate_asm_string_assoc_array_destroy_subtree_32, const 366 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("221: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 221b - ., 3; .popsection\n# {0}", const 221 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_destroy_subtree_33, sym __slate_asm_string_assoc_array_destroy_subtree_34, const 364 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
+    let mut shortcut: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut node: *mut assoc_array_node = core::ptr::null_mut();
+    let mut cursor: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut parent: *mut assoc_array_ptr = core::ptr::null_mut::<assoc_array_ptr>();
+    let mut slot: i32 = -1;
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_destroy_subtree".as_ptr() as *mut u8
+    );
+    cursor = root;
+    if ::slate_support::opaque_is_null(cursor) {
+        no_printk__2!(c"\x017empty\n".as_ptr() as *mut u8);
+        return;
+    }
+    let mut ptr: *mut assoc_array_ptr = core::ptr::null_mut();
+    '__loop_31: loop {
+        if assoc_array_ptr_is_shortcut(cursor as *const assoc_array_ptr) {
+            // Descend through a shortcut
+            no_printk!(c"\x017[%d] shortcut\n".as_ptr() as *mut u8, slot);
+            if unlikely!(!assoc_array_ptr_is_shortcut(cursor as *const assoc_array_ptr))
+                != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "221: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 221b - ., 3; .popsection\n# {0}",
+                        const 221i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string_assoc_array_destroy_subtree_22,
+                        sym __slate_asm_string_assoc_array_destroy_subtree_23,
+                        const 364i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            shortcut = assoc_array_ptr_to_shortcut(cursor as *const assoc_array_ptr);
+            if unlikely!((unsafe { (*shortcut).back_pointer }) != parent) != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "222: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 222b - ., 3; .popsection\n# {0}",
+                        const 222i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string_assoc_array_destroy_subtree_20,
+                        sym __slate_asm_string_assoc_array_destroy_subtree_21,
+                        const 366i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if unlikely!(
+                slot != 1i32.wrapping_neg()
+                    && (unsafe { (*shortcut).parent_slot }) != slot
+            ) != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "223: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 223b - ., 3; .popsection\n# {0}",
+                        const 223i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string_assoc_array_destroy_subtree_18,
+                        sym __slate_asm_string_assoc_array_destroy_subtree_19,
+                        const 367i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            parent = cursor;
+            cursor = unsafe { (*shortcut).next_node };
+            slot = -1;
+            if unlikely!(!assoc_array_ptr_is_node(cursor as *const assoc_array_ptr))
+                != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "224: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 224b - ., 3; .popsection\n# {0}",
+                        const 224i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string_assoc_array_destroy_subtree_16,
+                        sym __slate_asm_string_assoc_array_destroy_subtree_17,
+                        const 371i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+        }
+        no_printk!(c"\x017[%d] node\n".as_ptr() as *mut u8, slot);
+        node = assoc_array_ptr_to_node(cursor as *const assoc_array_ptr);
+        if unlikely!((unsafe { (*node).back_pointer }) != parent) != 0 {
+            unsafe {
+                core::arch::asm!(
+                    "225: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 225b - ., 3; .popsection\n# {0}",
+                    const 225i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_assoc_array_destroy_subtree_13,
+                    sym __slate_asm_string_assoc_array_destroy_subtree_14,
+                    const 376i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if unlikely!(
+            slot != 1i32.wrapping_neg()
+                && (unsafe { (*node).parent_slot as i32 }) != slot
+        ) != 0 {
+            unsafe {
+                core::arch::asm!(
+                    "226: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 226b - ., 3; .popsection\n# {0}",
+                    const 226i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_assoc_array_destroy_subtree_11,
+                    sym __slate_asm_string_assoc_array_destroy_subtree_12,
+                    const 377i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        slot = 0;
+        '__loop_17: loop {
+            unsafe {
+                no_printk!(
+                    c"\x017Node %p [back=%p]\n".as_ptr() as *mut u8,
+                    node,
+                    (*node).back_pointer
+                );
+            }
+            while slot < ASSOC_ARRAY_FAN_OUT {
+                ptr = unsafe {
+                    *(*node).slots.as_mut_ptr().wrapping_offset(slot as isize)
+                };
+                if !::slate_support::opaque_is_null(ptr) {
+                    if assoc_array_ptr_is_meta(ptr as *const assoc_array_ptr) {
+                        break '__loop_17;
+                    } else {
+                        if !::slate_support::opaque_is_null(ops) {
+                            no_printk!(
+                                c"\x017[%d] free leaf\n".as_ptr() as *mut u8,
+                                slot
+                            );
+                            unsafe {
+                                (*ops).free_object
+                                    .unwrap()(
+                                    assoc_array_ptr_to_leaf(ptr as *const assoc_array_ptr),
+                                )
+                            };
+                        }
+                    }
+                }
+                slot = slot.wrapping_add(1);
+            }
+            parent = unsafe { (*node).back_pointer };
+            slot = unsafe { (*node).parent_slot as i32 };
+            no_printk__2!(c"\x017free node\n".as_ptr() as *mut u8);
+            unsafe { kfree(node as *const ()) };
+            if ::slate_support::opaque_is_null(parent) {
+                return;
+            } else {
+                // Done
+                // Move back up to the parent (may need to free a shortcut on
+                // the way up)
+                if assoc_array_ptr_is_shortcut(parent as *const assoc_array_ptr) {
+                    shortcut = assoc_array_ptr_to_shortcut(
+                        parent as *const assoc_array_ptr,
+                    );
+                    if unlikely!((unsafe { (*shortcut).next_node }) != cursor) != 0 {
+                        unsafe {
+                            core::arch::asm!(
+                                "227: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 227b - ., 3; .popsection\n# {0}",
+                                const 227i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                sym __slate_asm_string_assoc_array_destroy_subtree_6,
+                                sym __slate_asm_string_assoc_array_destroy_subtree_7,
+                                const 409i32,
+                                const 0i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    cursor = parent;
+                    parent = unsafe { (*shortcut).back_pointer };
+                    slot = unsafe { (*shortcut).parent_slot };
+                    no_printk__2!(c"\x017free shortcut\n".as_ptr() as *mut u8);
+                    unsafe { kfree(shortcut as *const ()) };
+                    if ::slate_support::opaque_is_null(parent) {
+                        break '__loop_31;
+                    } else {
+                        if unlikely!(
+                            !assoc_array_ptr_is_node(parent as *const assoc_array_ptr)
+                        ) != 0 {
+                            unsafe {
+                                core::arch::asm!(
+                                    "228: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 228b - ., 3; .popsection\n# {0}",
+                                    const 228i32,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                    sym __slate_asm_string_assoc_array_destroy_subtree_3,
+                                    sym __slate_asm_string_assoc_array_destroy_subtree_4,
+                                    const 418i32,
+                                    const 0i32,
+                                    const 16u64,
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                // Ascend to next slot in parent node
+                no_printk!(c"\x017ascend to %p[%d]\n".as_ptr() as *mut u8, parent, slot);
+                cursor = parent;
+                node = assoc_array_ptr_to_node(cursor as *const assoc_array_ptr);
+                slot = slot.wrapping_add(1);
+            }
+        }
+        parent = cursor;
+        cursor = ptr;
+    }
+    return;
 }
 
 /// assoc_array_destroy - Destroy an associative array
@@ -3872,1072 +3925,1416 @@ core::hint::unreachable_unchecked();
 /// accesses to continue.  On the other hand, no memory allocation is required.
 #[unsafe(no_mangle)]
 extern "C" fn assoc_array_destroy(array: *mut assoc_array, ops: *const assoc_array_ops) {
-assoc_array_destroy_subtree(unsafe { (*array).root }, ops);
-unsafe {
-(*array).root = core::ptr::null_mut::<assoc_array_ptr>();
-}
+    assoc_array_destroy_subtree(unsafe { (*array).root }, ops);
+    unsafe {
+        (*array).root = core::ptr::null_mut::<assoc_array_ptr>();
+    }
 }
 
 /// Handle insertion into an empty tree.
 fn assoc_array_insert_in_empty_tree(edit: *mut assoc_array_edit) -> bool {
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017-->%s()\n".as_ptr() as *const u8, c"assoc_array_insert_in_empty_tree".as_ptr() as *mut u8) };
-}
-__v0 = 0;
-let mut __v1: *mut assoc_array_node;
-let __obj_size: u64 = size_mul(core::mem::size_of::<assoc_array_node>() as u64, 1u64);
-let mut __v2: *mut ();
-let mut __v3: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_6 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_6)
-} });
-}
-__v3 = _res;
-__v2 = __v3;
-__v1 = __v2 as *mut assoc_array_node;
-let new_n0: *mut assoc_array_node = __v1;
-if new_n0.is_null() {
-return false;
-}
-unsafe {
-*((*edit).new_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(0 as isize) = assoc_array_node_to_ptr(new_n0 as *const assoc_array_node);
-}
-unsafe {
-(*edit).leaf_p = ((*new_n0).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(0 as isize);
-}
-unsafe {
-(*edit).adjust_count_on = new_n0;
-}
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*(*edit).array).root);
-}
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).to = assoc_array_node_to_ptr(new_n0 as *const assoc_array_node);
-}
-let mut __v7: i32;
-if false {
-unsafe { _printk(c"\x017<--%s() = ok [no root]\n".as_ptr() as *const u8, c"assoc_array_insert_in_empty_tree".as_ptr() as *mut u8) };
-}
-__v7 = 0;
-true
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut new_n0: *mut assoc_array_node = core::ptr::null_mut();
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_insert_in_empty_tree".as_ptr() as *mut u8
+    );
+    let mut __v1: *mut assoc_array_node;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<assoc_array_node>() as u64,
+        1u64,
+    );
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    __v1 = __v2 as *mut assoc_array_node;
+    new_n0 = __v1;
+    if ::slate_support::opaque_is_null(new_n0) {
+        return false;
+    }
+    unsafe {
+        *(*edit).new_meta.as_mut_ptr().wrapping_offset(0 as isize) = assoc_array_node_to_ptr(
+            new_n0 as *const assoc_array_node,
+        );
+        (*edit).leaf_p = (*new_n0).slots.as_mut_ptr().wrapping_offset(0 as isize);
+        (*edit).adjust_count_on = new_n0;
+        (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*(*edit).array).root);
+        (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).to = assoc_array_node_to_ptr(
+            new_n0 as *const assoc_array_node,
+        );
+    }
+    no_printk!(
+        c"\x017<--%s() = ok [no root]\n".as_ptr() as *mut u8,
+        c"assoc_array_insert_in_empty_tree".as_ptr() as *mut u8
+    );
+    true
 }
 
 /// Handle insertion into a terminal node.
-fn assoc_array_insert_into_terminal_node(edit: *mut assoc_array_edit, ops: *const assoc_array_ops, index_key: *const (), result: &assoc_array_walk_result) -> bool {
-let mut __slate_compound_109: u64 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_110: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_112: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_131: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_133: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_134: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_136: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_ptr: *mut assoc_array_shortcut = unsafe { core::mem::zeroed() };
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut __count: u64 = unsafe { core::mem::zeroed() };
-let mut x: i32 = unsafe { core::mem::zeroed() };
-let mut _old_1: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_68: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old_1) as *mut *mut alloc_tag;
-let mut _res_1: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_69: *mut *mut () = core::ptr::addr_of_mut!(_res_1) as *mut *mut ();
-let mut __obj_size_1: u64 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_74: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_75: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size_2: u64 = unsafe { core::mem::zeroed() };
-let mut __v86: bool = unsafe { core::mem::zeroed() };
-let mut j: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_88: *mut i32 = core::ptr::addr_of_mut!(j) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_89: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut free_slot: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_90: *mut i32 = core::ptr::addr_of_mut!(free_slot) as *mut i32;
-let mut next_slot: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_91: *mut i32 = core::ptr::addr_of_mut!(next_slot) as *mut i32;
-let mut slot: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_92: *mut i32 = core::ptr::addr_of_mut!(slot) as *mut i32;
-let mut diff: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_93: *mut i32 = core::ptr::addr_of_mut!(diff) as *mut i32;
-let mut level: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_94: *mut i32 = core::ptr::addr_of_mut!(level) as *mut i32;
-let mut have_meta: core::mem::MaybeUninit<bool> = core::mem::MaybeUninit::uninit();
-let __slate_slot_95: *mut bool = core::ptr::addr_of_mut!(have_meta) as *mut bool;
-let mut keylen: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_96: *mut u64 = core::ptr::addr_of_mut!(keylen) as *mut u64;
-let mut blank: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_97: *mut u64 = core::ptr::addr_of_mut!(blank) as *mut u64;
-let mut base_seg: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_98: *mut u64 = core::ptr::addr_of_mut!(base_seg) as *mut u64;
-let mut dissimilarity: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_99: *mut u64 = core::ptr::addr_of_mut!(dissimilarity) as *mut u64;
-let mut ptr: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_100: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(ptr) as *mut *mut assoc_array_ptr;
-let mut side: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_101: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(side) as *mut *mut assoc_array_node;
-let mut new_n1: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_102: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(new_n1) as *mut *mut assoc_array_node;
-let mut new_n0: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_103: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(new_n0) as *mut *mut assoc_array_node;
-let mut node: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_104: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(node) as *mut *mut assoc_array_node;
-let mut new_s0: core::mem::MaybeUninit<*mut assoc_array_shortcut> = core::mem::MaybeUninit::uninit();
-let __slate_slot_105: *mut *mut assoc_array_shortcut = core::ptr::addr_of_mut!(new_s0) as *mut *mut assoc_array_shortcut;
-let mut shortcut: core::mem::MaybeUninit<*mut assoc_array_shortcut> = core::mem::MaybeUninit::uninit();
-let __slate_slot_106: *mut *mut assoc_array_shortcut = core::ptr::addr_of_mut!(shortcut) as *mut *mut assoc_array_shortcut;
-unsafe {
-let __slate_auto_bytes_4 = __slate_slot_106 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_105 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_104 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_103 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_102 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_101 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_10 = __slate_slot_100 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_11 = __slate_slot_99 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_12 = __slate_slot_98 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_13 = __slate_slot_97 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_14 = __slate_slot_96 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_14.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_15 = __slate_slot_95 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_15.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_16 = __slate_slot_94 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_16.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_17 = __slate_slot_93 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_17.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_18 = __slate_slot_92 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_18.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_19 = __slate_slot_91 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_19.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_20 = __slate_slot_90 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_20.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_21 = __slate_slot_89 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_21.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_22 = __slate_slot_88 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_22.add(0usize), 0u8, 4usize);
-*__slate_slot_104 = (*(result as *const assoc_array_walk_result)).terminal_node.node;
-*__slate_slot_94 = (*(result as *const assoc_array_walk_result)).terminal_node.level;
-*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(16 as isize) = (*(result as *const assoc_array_walk_result)).terminal_node.slot as u8;
-// We arrived at a node which doesn't have an onward node or shortcut
-// pointer that we have to follow.  This means that (a) the leaf we
-// want must go here (either by insertion or replacement) or (b) we
-// need to split this node and insert in one of the fragments.
-*__slate_slot_90 = 1i32.wrapping_neg();
-// Firstly, we have to check the leaves in this node to see if there's
-// a matching one we should replace in place.
-*__slate_slot_89 = 0;
-while *__slate_slot_89 < 16 {
-*__slate_slot_100 = *((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize);
-if (*__slate_slot_100).is_null() {
-*__slate_slot_90 = *__slate_slot_89;
-} else {
-if assoc_array_ptr_is_leaf(*__slate_slot_100 as *const assoc_array_ptr) {
-__v86 = unsafe { (*ops).compare_object }.unwrap()(assoc_array_ptr_to_leaf(*__slate_slot_100 as *const assoc_array_ptr) as *const (), index_key);
-} else {
-__v86 = false;
-}
-if __v86 {
-(*edit).leaf_p = ((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize);
-(*edit).dead_leaf = *((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize);
-return true;
-}
-}
-let __v83: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v83.wrapping_add(1);
-}
-// If there is a free slot in this node then we can just insert the
-// leaf here.
-if *__slate_slot_90 >= 0 {
-(*edit).leaf_p = ((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_90 as isize);
-(*edit).adjust_count_on = *__slate_slot_104;
-return true;
-} else {
-__obj_size_2 = size_mul(core::mem::size_of::<assoc_array_node>() as u64, 1u64);
-let __slate_auto_bytes_3 = __slate_slot_75 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_74 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_74 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_75 = _kzalloc_noprof(__obj_size_2, 3264u32, *{
-__slate_compound_134 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_134)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_75 = _kzalloc_noprof(__obj_size_2, 3264u32, *{
-__slate_compound_136 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_136)
-});
-}
-let __v77: *mut () = *__slate_slot_75;
-// The node has no spare slots - so we're either going to have to split
-// it or insert another node before it.
-//
-// Whatever, we're going to need at least two new nodes - so allocate
-// those now.  We may also need a new shortcut, but we deal with that
-// when we need it.
-*__slate_slot_103 = __v77 as *mut assoc_array_node;
-if (*__slate_slot_103).is_null() {
-return false;
-} else {
-*((*edit).new_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(0 as isize) = assoc_array_node_to_ptr(*__slate_slot_103 as *const assoc_array_node);
-__obj_size_1 = size_mul(core::mem::size_of::<assoc_array_node>() as u64, 1u64);
-let __slate_auto_bytes_2 = __slate_slot_69 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_68 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_68 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_69 = _kzalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_131 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_131)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_69 = _kzalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_133 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_133)
-});
-}
-*__slate_slot_102 = *__slate_slot_69 as *mut assoc_array_node;
-if (*__slate_slot_102).is_null() {
-return false;
-} else {
-*((*edit).new_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(1 as isize) = assoc_array_node_to_ptr(*__slate_slot_102 as *const assoc_array_node);
-// We need to find out how similar the leaves are.
-*__slate_slot_95 = false;
-*__slate_slot_89 = 0;
-while *__slate_slot_89 < 16 {
-*__slate_slot_100 = *((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize);
-if assoc_array_ptr_is_meta(*__slate_slot_100 as *const assoc_array_ptr) {
-*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_89 as isize) = 255;
-*__slate_slot_95 = true;
-} else {
-*__slate_slot_98 = unsafe { (*ops).get_object_key_chunk }.unwrap()(assoc_array_ptr_to_leaf(*__slate_slot_100 as *const assoc_array_ptr) as *const (), *__slate_slot_94);
-*__slate_slot_98 >>= *__slate_slot_94 & 63i32;
-*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_89 as isize) = (*__slate_slot_98 & 15u64) as u8;
-}
-let __v64: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v64.wrapping_add(1);
-}
-'__join_102: {
-if !(*__slate_slot_95) {
-// The node contains only leaves
-*__slate_slot_99 = 0;
-*__slate_slot_98 = *((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) as u64;
-*__slate_slot_89 = 1;
-while *__slate_slot_89 < 16 {
-let __v61: u64 = *__slate_slot_99;
-let __v60: u64 = __v61 | ((*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_89 as isize) as i32) as u64) ^ *__slate_slot_98;
-*__slate_slot_99 = __v60;
-let __v59: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v59.wrapping_add(1);
-}
-if *__slate_slot_99 & 15u64 == 0 {
-// The old leaves all cluster in the same slot.  We will need
-// to insert a shortcut if the new node wants to cluster with them.
-if ((*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(16 as isize) as i32) as u64) ^ *__slate_slot_98 == 0 {
-// All the leaves, new and old, want to cluster together in this node
-// in the same slot, so we have to replace this node with a shortcut to
-// skip over the identical parts of the key and then place a pair of
-// nodes, one inside the other, at the end of the shortcut and
-// distribute the keys between them.
-//
-// Firstly we need to work out where the leaves start diverging as a
-// bit position into their keys so that we know how big the shortcut
-// needs to be.
-//
-// We only need to make a single pass of N of the N+1 leaves because if
-// any keys differ between themselves at bit X then at least one of
-// them must also differ with the base key at bit X or before.
-*__slate_slot_93 = 2147483647i32;
-*__slate_slot_89 = 0;
-'__join_34: {
-while *__slate_slot_89 < 16 {
-x = unsafe { (*ops).diff_objects }.unwrap()(assoc_array_ptr_to_leaf(*((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize) as *const assoc_array_ptr) as *const (), index_key);
-if x < *__slate_slot_93 {
-loop {
-if unlikely!(x < 0) != 0 {
-break '__join_34;
-} else {
-if true {
-break;
-}
-}
-}
-*__slate_slot_93 = x;
-}
-let __v27: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v27.wrapping_add(1);
-}
-'__join_27: {
-loop {
-if unlikely!(*__slate_slot_93 == 2147483647i32) != 0 {
-break '__join_27;
-} else {
-if true {
-break;
-}
-}
-}
-'__join_23: {
-loop {
-if unlikely!(*__slate_slot_93 < (*__slate_slot_94).wrapping_add(ilog2!(16i32))) != 0 {
-break '__join_23;
-} else {
-if true {
-break;
-}
-}
-}
-*__slate_slot_96 = round_up!(*__slate_slot_93, 64i32) as u64;
-let __v25: u64 = *__slate_slot_96;
-let __v24: u64 = __v25 >> ilog2!(64i32);
-*__slate_slot_96 = __v24;
-__count = *__slate_slot_96;
-__obj_size = struct_size_t!(__count);
-let __slate_auto_bytes_1 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_16 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_17 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_110 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_110)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_17 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_112 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_112)
-});
-}
-__obj_ptr = *__slate_slot_17 as *mut assoc_array_shortcut;
-if !__obj_ptr.is_null() {
-let __v14: u64 = __count;
-*core::ptr::addr_of_mut!(*{
-__slate_compound_109 = 0u64;
-core::ptr::addr_of_mut!(__slate_compound_109)
-}) = __v14;
-}
-*__slate_slot_105 = __obj_ptr;
-if (*__slate_slot_105).is_null() {
-return false;
-} else {
-*((*edit).new_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(2 as isize) = assoc_array_shortcut_to_ptr(*__slate_slot_105 as *const assoc_array_shortcut);
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).to = assoc_array_shortcut_to_ptr(*__slate_slot_105 as *const assoc_array_shortcut);
-(*(*__slate_slot_105)).back_pointer = (*(*__slate_slot_104)).back_pointer;
-(*(*__slate_slot_105)).parent_slot = (*(*__slate_slot_104)).parent_slot as i32;
-(*(*__slate_slot_105)).next_node = assoc_array_node_to_ptr(*__slate_slot_103 as *const assoc_array_node);
-(*(*__slate_slot_103)).back_pointer = assoc_array_shortcut_to_ptr(*__slate_slot_105 as *const assoc_array_shortcut);
-(*(*__slate_slot_103)).parent_slot = 0;
-(*(*__slate_slot_102)).back_pointer = assoc_array_node_to_ptr(*__slate_slot_103 as *const assoc_array_node);
-(*(*__slate_slot_102)).parent_slot = 1i32.wrapping_neg() as u8;
-// Need to calculate this
-let __v13: i32 = *__slate_slot_93 & !ilog2!(16i32).wrapping_sub(1);
-*__slate_slot_94 = __v13;
-(*(*__slate_slot_105)).skip_to_level = __v13;
-'__join_11: {
-loop {
-if unlikely!(*__slate_slot_94 <= 0) != 0 {
-break '__join_11;
-} else {
-if true {
-break;
-}
-}
-}
-*__slate_slot_89 = 0;
-while (*__slate_slot_89 as u64) < *__slate_slot_96 {
-*(core::ptr::addr_of_mut!((*(*__slate_slot_105)).index_key) as *mut u64).wrapping_offset(*__slate_slot_89 as isize) = unsafe { (*ops).get_key_chunk }.unwrap()(index_key, (*__slate_slot_89).wrapping_mul(64));
-let __v11: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v11.wrapping_add(1);
-}
-if *__slate_slot_94 & 63i32 != 0 {
-*__slate_slot_97 = 18446744073709551615u64 << (*__slate_slot_94 & 63i32);
-let __v8: *mut u64 = (core::ptr::addr_of_mut!((*(*__slate_slot_105)).index_key) as *mut u64).wrapping_offset((*__slate_slot_96).wrapping_sub(1) as isize);
-let __v6: u64 = *__v8 & !(*__slate_slot_97);
-*__v8 = __v6;
-}
-// This now reduces to a node splitting exercise for which we'll need
-// to regenerate the disparity table.
-*__slate_slot_89 = 0;
-while *__slate_slot_89 < 16 {
-*__slate_slot_100 = *((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize);
-*__slate_slot_98 = unsafe { (*ops).get_object_key_chunk }.unwrap()(assoc_array_ptr_to_leaf(*__slate_slot_100 as *const assoc_array_ptr) as *const (), *__slate_slot_94);
-*__slate_slot_98 >>= *__slate_slot_94 & 63i32;
-*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_89 as isize) = (*__slate_slot_98 & 15u64) as u8;
-let __v3: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v3.wrapping_add(1);
-}
-*__slate_slot_98 = unsafe { (*ops).get_key_chunk }.unwrap()(index_key, *__slate_slot_94);
-*__slate_slot_98 >>= *__slate_slot_94 & 63i32;
-*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(16 as isize) = (*__slate_slot_98 & 15u64) as u8;
-break '__join_102;
-}
-core::arch::asm!("238: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 238b - ., 3; .popsection\n# {0}", const 238 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_107, sym __slate_asm_string_assoc_array_insert_into_terminal_node_108, const 761 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-core::arch::asm!("237: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 237b - ., 3; .popsection\n# {0}", const 237 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_113, sym __slate_asm_string_assoc_array_insert_into_terminal_node_114, const 740 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("236: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 236b - ., 3; .popsection\n# {0}", const 236 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_115, sym __slate_asm_string_assoc_array_insert_into_terminal_node_116, const 739 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("235: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 235b - ., 3; .popsection\n# {0}", const 235 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_117, sym __slate_asm_string_assoc_array_insert_into_terminal_node_118, const 735 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-// Otherwise all the old leaves cluster in the same slot, but
-// the new leaf wants to go into a different slot - so we
-// create a new node (n0) to hold the new leaf and a pointer to
-// a new node (n1) holding all the old leaves.
-//
-// This can be done by falling through to the node splitting
-// path.
-}
-}
-// We need to split the current node.  The node must contain anything
-// from a single leaf (in the one leaf case, this leaf will cluster
-// with the new leaf) and the rest meta-pointers, to all leaves, some
-// of which may cluster.
-//
-// It won't contain the case in which all the current leaves plus the
-// new leaves want to cluster in the same slot.
-//
-// We need to expel at least two leaves out of a set consisting of the
-// leaves in the node and the new leaf.  The current meta pointers can
-// just be copied as they shouldn't cluster with any of the leaves.
-//
-// We need a new node (n0) to replace the current one and a new node to
-// take the expelled nodes (n1).
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).to = assoc_array_node_to_ptr(*__slate_slot_103 as *const assoc_array_node);
-(*(*__slate_slot_103)).back_pointer = (*(*__slate_slot_104)).back_pointer;
-(*(*__slate_slot_103)).parent_slot = (*(*__slate_slot_104)).parent_slot;
-(*(*__slate_slot_102)).back_pointer = assoc_array_node_to_ptr(*__slate_slot_103 as *const assoc_array_node);
-(*(*__slate_slot_102)).parent_slot = 1i32.wrapping_neg() as u8;
-// Need to calculate this
-}
-(*(*__slate_slot_103)).nr_leaves_on_branch = (*(*__slate_slot_104)).nr_leaves_on_branch;
-(*(*__slate_slot_102)).nr_leaves_on_branch = 0;
-// Begin by finding two matching leaves.  There have to be at least two
-// that match - even if there are meta pointers - because any leaf that
-// would match a slot with a meta pointer in it must be somewhere
-// behind that meta pointer and cannot be here.  Further, given N
-// remaining leaf slots, we now have N+1 leaves to go in them.
-*__slate_slot_89 = 0;
-'__loop_95: while *__slate_slot_89 < 16 {
-*__slate_slot_92 = *((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_89 as isize) as i32;
-if *__slate_slot_92 != 255 {
-*__slate_slot_88 = (*__slate_slot_89).wrapping_add(1);
-while *__slate_slot_88 < 17i32 {
-if (*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_88 as isize) as i32) == *__slate_slot_92 {
-break '__loop_95;
-} else {
-let __v53: i32 = *__slate_slot_88;
-*__slate_slot_88 = __v53.wrapping_add(1);
-}
-}
-}
-let __v51: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v51.wrapping_add(1);
-}
-'__join_92: {
-loop {
-if unlikely!(*__slate_slot_89 >= 16) != 0 {
-break '__join_92;
-} else {
-if true {
-break;
-}
-}
-}
-'__join_88: {
-loop {
-if unlikely!(*__slate_slot_88 >= 17i32) != 0 {
-break '__join_88;
-} else {
-if true {
-break;
-}
-}
-}
-'__join_84: {
-loop {
-if unlikely!(*__slate_slot_92 >= 16) != 0 {
-break '__join_84;
-} else {
-if true {
-break;
-}
-}
-}
-(*(*__slate_slot_102)).parent_slot = *__slate_slot_92 as u8;
-// Metadata pointers cannot change slot
-*__slate_slot_89 = 0;
-while *__slate_slot_89 < 16 {
-if assoc_array_ptr_is_meta(*((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize) as *const assoc_array_ptr) {
-*((*(*__slate_slot_103)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize) = *((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize);
-} else {
-*((*(*__slate_slot_103)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize) = core::ptr::null_mut::<assoc_array_ptr>();
-}
-let __v48: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v48.wrapping_add(1);
-}
-'__join_74: {
-loop {
-if unlikely!(!unsafe { *((*(*__slate_slot_103)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_92 as isize) }.is_null()) != 0 {
-break '__join_74;
-} else {
-if true {
-break;
-}
-}
-}
-*((*(*__slate_slot_103)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_92 as isize) = assoc_array_node_to_ptr(*__slate_slot_102 as *const assoc_array_node);
-// Filter the leaf pointers between the new nodes
-*__slate_slot_90 = 1i32.wrapping_neg();
-*__slate_slot_91 = 0;
-*__slate_slot_89 = 0;
-while *__slate_slot_89 < 16 {
-if !assoc_array_ptr_is_meta(*((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize) as *const assoc_array_ptr) {
-if (*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_89 as isize) as i32) == *__slate_slot_92 {
-let __v44: i32 = *__slate_slot_91;
-*__slate_slot_91 = __v44.wrapping_add(1);
-*((*(*__slate_slot_102)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(__v44 as isize) = *((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize);
-let __v42: *mut assoc_array_node = *__slate_slot_102;
-let __v41: u64 = (*__v42).nr_leaves_on_branch;
-(*__v42).nr_leaves_on_branch = __v41.wrapping_add(1);
-} else {
-loop {
-let __v46: i32 = *__slate_slot_90;
-*__slate_slot_90 = __v46.wrapping_add(1);
-if unsafe { *((*(*__slate_slot_103)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_90 as isize) }.is_null() {
-break;
-}
-}
-*((*(*__slate_slot_103)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_90 as isize) = *((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize);
-}
-}
-let __v39: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v39.wrapping_add(1);
-}
-if (*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(16 as isize) as i32) != *__slate_slot_92 {
-loop {
-let __v34: i32 = *__slate_slot_90;
-*__slate_slot_90 = __v34.wrapping_add(1);
-if unsafe { *((*(*__slate_slot_103)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_90 as isize) }.is_null() {
-break;
-}
-}
-(*edit).leaf_p = ((*(*__slate_slot_103)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_90 as isize);
-(*edit).adjust_count_on = *__slate_slot_103;
-} else {
-let __v36: i32 = *__slate_slot_91;
-*__slate_slot_91 = __v36.wrapping_add(1);
-(*edit).leaf_p = ((*(*__slate_slot_102)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(__v36 as isize);
-(*edit).adjust_count_on = *__slate_slot_102;
-}
-'__join_58: {
-loop {
-if unlikely!(*__slate_slot_91 <= 1) != 0 {
-break '__join_58;
-} else {
-if true {
-break;
-}
-}
-}
-(*edit).set_backpointers_to = assoc_array_node_to_ptr(*__slate_slot_103 as *const assoc_array_node);
-*__slate_slot_89 = 0;
-'__join_51: {
-while *__slate_slot_89 < 16 {
-if (*((*edit).segment_cache.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_89 as isize) as i32) == 255 {
-*__slate_slot_100 = *((*(*__slate_slot_104)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize);
-loop {
-if unlikely!(assoc_array_ptr_is_leaf(*__slate_slot_100 as *const assoc_array_ptr)) != 0 {
-break '__join_51;
-} else {
-if true {
-break;
-}
-}
-}
-if assoc_array_ptr_is_node(*__slate_slot_100 as *const assoc_array_ptr) {
-*__slate_slot_101 = assoc_array_ptr_to_node(*__slate_slot_100 as *const assoc_array_ptr);
-*((*edit).set_backpointers.as_mut_ptr() as *mut *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize) = core::ptr::addr_of_mut!((*(*__slate_slot_101)).back_pointer);
-} else {
-*__slate_slot_106 = assoc_array_ptr_to_shortcut(*__slate_slot_100 as *const assoc_array_ptr);
-*((*edit).set_backpointers.as_mut_ptr() as *mut *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_89 as isize) = core::ptr::addr_of_mut!((*(*__slate_slot_106)).back_pointer);
-}
-}
-let __v32: i32 = *__slate_slot_89;
-*__slate_slot_89 = __v32.wrapping_add(1);
-}
-*__slate_slot_100 = (*(*__slate_slot_104)).back_pointer;
-if (*__slate_slot_100).is_null() {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*(*edit).array).root);
-} else {
-if assoc_array_ptr_is_node(*__slate_slot_100 as *const assoc_array_ptr) {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).ptr = ((*assoc_array_ptr_to_node(*__slate_slot_100 as *const assoc_array_ptr)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(((*(*__slate_slot_104)).parent_slot as i32) as isize);
-} else {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*assoc_array_ptr_to_shortcut(*__slate_slot_100 as *const assoc_array_ptr)).next_node);
-}
-}
-*((*edit).excised_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(0 as isize) = assoc_array_node_to_ptr(*__slate_slot_104 as *const assoc_array_node);
-return true;
-}
-core::arch::asm!("234: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 234b - ., 3; .popsection\n# {0}", const 234 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_119, sym __slate_asm_string_assoc_array_insert_into_terminal_node_120, const 692 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("233: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 233b - ., 3; .popsection\n# {0}", const 233 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_121, sym __slate_asm_string_assoc_array_insert_into_terminal_node_122, const 686 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("232: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 232b - ., 3; .popsection\n# {0}", const 232 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_123, sym __slate_asm_string_assoc_array_insert_into_terminal_node_124, const 653 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("231: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 231b - ., 3; .popsection\n# {0}", const 231 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_125, sym __slate_asm_string_assoc_array_insert_into_terminal_node_126, const 643 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("230: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 230b - ., 3; .popsection\n# {0}", const 230 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_127, sym __slate_asm_string_assoc_array_insert_into_terminal_node_128, const 642 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("229: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 229b - ., 3; .popsection\n# {0}", const 229 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_into_terminal_node_129, sym __slate_asm_string_assoc_array_insert_into_terminal_node_130, const 641 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+fn assoc_array_insert_into_terminal_node(
+    edit: *mut assoc_array_edit,
+    ops: *const assoc_array_ops,
+    index_key: *const (),
+    result: &assoc_array_walk_result,
+) -> bool {
+    let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_10: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_14: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_15: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_28: u64 = unsafe { core::mem::zeroed() };
+    let mut __slate_compound_29: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_30: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut shortcut: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut new_s0: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut node: *mut assoc_array_node = core::ptr::null_mut();
+    let mut new_n0: *mut assoc_array_node = core::ptr::null_mut();
+    let mut new_n1: *mut assoc_array_node = core::ptr::null_mut();
+    let mut side: *mut assoc_array_node = core::ptr::null_mut();
+    let mut ptr: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut dissimilarity: u64 = 0;
+    let mut base_seg: u64 = 0;
+    let mut blank: u64 = 0;
+    let mut keylen: u64 = 0;
+    let mut have_meta: bool = false;
+    let mut level: i32 = 0;
+    let mut diff: i32 = 0;
+    let mut slot: i32 = 0;
+    let mut next_slot: i32 = 0;
+    let mut free_slot: i32 = 0;
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    node = (*result).terminal_node.node;
+    level = (*result).terminal_node.level;
+    unsafe {
+        *(*edit).segment_cache
+            .as_mut_ptr()
+            .wrapping_offset(ASSOC_ARRAY_FAN_OUT as isize) = (*result).terminal_node.slot
+            as u8;
+    }
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_insert_into_terminal_node".as_ptr() as *mut u8
+    );
+    // We arrived at a node which doesn't have an onward node or shortcut
+    // pointer that we have to follow.  This means that (a) the leaf we
+    // want must go here (either by insertion or replacement) or (b) we
+    // need to split this node and insert in one of the fragments.
+    free_slot = -1;
+    // Firstly, we have to check the leaves in this node to see if there's
+    // a matching one we should replace in place.
+    i = 0;
+    while i < ASSOC_ARRAY_FAN_OUT {
+        ptr = unsafe { *(*node).slots.as_mut_ptr().wrapping_offset(i as isize) };
+        if ::slate_support::opaque_is_null(ptr) {
+            free_slot = i;
+        } else {
+            if assoc_array_ptr_is_leaf(ptr as *const assoc_array_ptr)
+                && unsafe {
+                    (*ops).compare_object
+                        .unwrap()(
+                        assoc_array_ptr_to_leaf(ptr as *const assoc_array_ptr)
+                            as *const (),
+                        index_key,
+                    )
+                } {
+                no_printk!(c"\x017replace in slot %d\n".as_ptr() as *mut u8, i);
+                unsafe {
+                    (*edit).leaf_p = (*node).slots
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize);
+                    (*edit).dead_leaf = *(*node).slots
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize);
+                }
+                no_printk!(
+                    c"\x017<--%s() = ok [replace]\n".as_ptr() as *mut u8,
+                    c"assoc_array_insert_into_terminal_node".as_ptr() as *mut u8
+                );
+                return true;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // If there is a free slot in this node then we can just insert the
+    // leaf here.
+    if free_slot >= 0 {
+        no_printk!(c"\x017insert in free slot %d\n".as_ptr() as *mut u8, free_slot);
+        unsafe {
+            (*edit).leaf_p = (*node).slots
+                .as_mut_ptr()
+                .wrapping_offset(free_slot as isize);
+            (*edit).adjust_count_on = node;
+        }
+        no_printk!(
+            c"\x017<--%s() = ok [insert]\n".as_ptr() as *mut u8,
+            c"assoc_array_insert_into_terminal_node".as_ptr() as *mut u8
+        );
+        return true;
+    }
+    // The node has no spare slots - so we're either going to have to split
+    // it or insert another node before it.
+    //
+    // Whatever, we're going to need at least two new nodes - so allocate
+    // those now.  We may also need a new shortcut, but we deal with that
+    // when we need it.
+    let mut __v6: *mut assoc_array_node;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<assoc_array_node>() as u64,
+        1u64,
+    );
+    let mut __v7: *mut ();
+    let mut __v8: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_9 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_9)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_10 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_10)
+                }
+            },
+        );
+    }
+    __v8 = _res;
+    __v7 = __v8;
+    __v6 = __v7 as *mut assoc_array_node;
+    new_n0 = __v6;
+    if ::slate_support::opaque_is_null(new_n0) {
+        return false;
+    }
+    unsafe {
+        *(*edit).new_meta.as_mut_ptr().wrapping_offset(0 as isize) = assoc_array_node_to_ptr(
+            new_n0 as *const assoc_array_node,
+        );
+    }
+    let mut __v11: *mut assoc_array_node;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<assoc_array_node>() as u64,
+        1u64,
+    );
+    let mut __v12: *mut ();
+    let mut __v13: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_14 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_14)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_15 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_15)
+                }
+            },
+        );
+    }
+    __v13 = _res;
+    __v12 = __v13;
+    __v11 = __v12 as *mut assoc_array_node;
+    new_n1 = __v11;
+    if ::slate_support::opaque_is_null(new_n1) {
+        return false;
+    }
+    unsafe {
+        *(*edit).new_meta.as_mut_ptr().wrapping_offset(1 as isize) = assoc_array_node_to_ptr(
+            new_n1 as *const assoc_array_node,
+        );
+    }
+    // We need to find out how similar the leaves are.
+    no_printk__2!(c"\x017no spare slots\n".as_ptr() as *mut u8);
+    have_meta = false;
+    i = 0;
+    while i < ASSOC_ARRAY_FAN_OUT {
+        ptr = unsafe { *(*node).slots.as_mut_ptr().wrapping_offset(i as isize) };
+        if assoc_array_ptr_is_meta(ptr as *const assoc_array_ptr) {
+            unsafe {
+                *(*edit).segment_cache.as_mut_ptr().wrapping_offset(i as isize) = 255;
+            }
+            have_meta = true;
+        } else {
+            base_seg = unsafe {
+                (*ops).get_object_key_chunk
+                    .unwrap()(
+                    assoc_array_ptr_to_leaf(ptr as *const assoc_array_ptr) as *const (),
+                    level,
+                )
+            };
+            base_seg >>= level & ASSOC_ARRAY_KEY_CHUNK_MASK!();
+            unsafe {
+                *(*edit).segment_cache.as_mut_ptr().wrapping_offset(i as isize) = (base_seg
+                    & (ASSOC_ARRAY_FAN_MASK!() as u64)) as u8;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+    let mut _res: *mut () = core::ptr::null_mut();
+    let mut __obj_ptr: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut __count: u64 = 0;
+    '__join_79: {
+        if have_meta {
+            no_printk__2!(c"\x017have meta\n".as_ptr() as *mut u8);
+        } else {
+            // The node contains only leaves
+            dissimilarity = 0;
+            base_seg = unsafe {
+                *(*edit).segment_cache.as_mut_ptr().wrapping_offset(0 as isize) as u64
+            };
+            i = 1;
+            while i < ASSOC_ARRAY_FAN_OUT {
+                dissimilarity |= (unsafe {
+                    *(*edit).segment_cache.as_mut_ptr().wrapping_offset(i as isize)
+                        as u64
+                }) ^ base_seg;
+                i = i.wrapping_add(1);
+            }
+            no_printk!(
+                c"\x017only leaves; dissimilarity=%lx\n".as_ptr() as *mut u8,
+                dissimilarity
+            );
+            if dissimilarity & (ASSOC_ARRAY_FAN_MASK!() as u64) == 0 {
+                // The old leaves all cluster in the same slot.  We will need
+                // to insert a shortcut if the new node wants to cluster with them.
+                if (unsafe {
+                    *(*edit).segment_cache
+                        .as_mut_ptr()
+                        .wrapping_offset(ASSOC_ARRAY_FAN_OUT as isize) as u64
+                }) ^ base_seg == 0 {
+                    no_printk__2!(
+                        c"\x017all leaves cluster together\n".as_ptr() as *mut u8
+                    );
+                    // All the leaves, new and old, want to cluster together in this node
+                    // in the same slot, so we have to replace this node with a shortcut to
+                    // skip over the identical parts of the key and then place a pair of
+                    // nodes, one inside the other, at the end of the shortcut and
+                    // distribute the keys between them.
+                    //
+                    // Firstly we need to work out where the leaves start diverging as a
+                    // bit position into their keys so that we know how big the shortcut
+                    // needs to be.
+                    //
+                    // We only need to make a single pass of N of the N+1 leaves because if
+                    // any keys differ between themselves at bit X then at least one of
+                    // them must also differ with the base key at bit X or before.
+                    diff = INT_MAX;
+                    i = 0;
+                    while i < ASSOC_ARRAY_FAN_OUT {
+                        let x: i32 = unsafe {
+                            (*ops).diff_objects
+                                .unwrap()(
+                                assoc_array_ptr_to_leaf(
+                                    *(*node).slots.as_mut_ptr().wrapping_offset(i as isize)
+                                        as *const assoc_array_ptr,
+                                ) as *const (),
+                                index_key,
+                            )
+                        };
+                        if x < diff {
+                            if unlikely!(x < 0) != 0 {
+                                unsafe {
+                                    core::arch::asm!(
+                                        "235: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 235b - ., 3; .popsection\n# {0}",
+                                        const 235i32,
+                                        options(nostack, att_syntax),
+                                    );
+                                    core::arch::asm!(
+                                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                        sym __slate_asm_string_assoc_array_insert_into_terminal_node_35,
+                                        sym __slate_asm_string_assoc_array_insert_into_terminal_node_36,
+                                        const 735i32,
+                                        const 0i32,
+                                        const 16u64,
+                                        options(nostack, att_syntax),
+                                    );
+                                }
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                            diff = x;
+                        }
+                        i = i.wrapping_add(1);
+                    }
+                    if unlikely!(diff == INT_MAX) != 0 {
+                        unsafe {
+                            core::arch::asm!(
+                                "236: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 236b - ., 3; .popsection\n# {0}",
+                                const 236i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                sym __slate_asm_string_assoc_array_insert_into_terminal_node_33,
+                                sym __slate_asm_string_assoc_array_insert_into_terminal_node_34,
+                                const 739i32,
+                                const 0i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if unlikely!(diff < level.wrapping_add(ilog2!(16i32))) != 0 {
+                        unsafe {
+                            core::arch::asm!(
+                                "237: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 237b - ., 3; .popsection\n# {0}",
+                                const 237i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                sym __slate_asm_string_assoc_array_insert_into_terminal_node_31,
+                                sym __slate_asm_string_assoc_array_insert_into_terminal_node_32,
+                                const 740i32,
+                                const 0i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    keylen = round_up!(diff, ASSOC_ARRAY_KEY_CHUNK_SIZE) as u64;
+                    keylen >>= ilog2!(64i32);
+                    __count = keylen;
+                    let __obj_size: u64 = struct_size_t!(__count);
+                    let __slate_auto_bytes = (core::ptr::addr_of_mut!(_res)
+                        as *mut *mut ()) as *mut u8;
+                    unsafe {
+                        core::ptr::write_bytes(
+                            __slate_auto_bytes.add(0usize),
+                            0u8,
+                            8usize,
+                        )
+                    };
+                    if mem_alloc_profiling_enabled() {
+                        let __slate_auto_bytes = (core::ptr::addr_of_mut!(_old)
+                            as *mut *mut alloc_tag) as *mut u8;
+                        unsafe {
+                            core::ptr::write_bytes(
+                                __slate_auto_bytes.add(0usize),
+                                0u8,
+                                8usize,
+                            )
+                        };
+                        _old = core::ptr::null_mut::<alloc_tag>();
+                        _res = _kzalloc_noprof(
+                            __obj_size,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                            unsafe {
+                                *{
+                                    __slate_compound_29 = __SlateRecord_slab_h_532 {};
+                                    core::ptr::addr_of_mut!(__slate_compound_29)
+                                }
+                            },
+                        );
+                        alloc_tag_restore!();
+                    } else {
+                        _res = _kzalloc_noprof(
+                            __obj_size,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                            unsafe {
+                                *{
+                                    __slate_compound_30 = __SlateRecord_slab_h_532 {};
+                                    core::ptr::addr_of_mut!(__slate_compound_30)
+                                }
+                            },
+                        );
+                    }
+                    let __v19: *mut () = _res;
+                    let __v20: *mut () = __v19;
+                    __obj_ptr = __v20 as *mut assoc_array_shortcut;
+                    if !::slate_support::opaque_is_null(__obj_ptr) {
+                        unsafe {
+                            *core::ptr::addr_of_mut!(*{
+                                __slate_compound_28 = 0u64;
+                                core::ptr::addr_of_mut!(__slate_compound_28)
+                            }) = __count;
+                        }
+                        __count;
+                    }
+                    let __v21: *mut assoc_array_shortcut = __obj_ptr;
+                    new_s0 = __v21;
+                    if ::slate_support::opaque_is_null(new_s0) {
+                        return false;
+                    } else {
+                        unsafe {
+                            *(*edit).new_meta.as_mut_ptr().wrapping_offset(2 as isize) = assoc_array_shortcut_to_ptr(
+                                new_s0 as *const assoc_array_shortcut,
+                            );
+                            (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).to = assoc_array_shortcut_to_ptr(
+                                new_s0 as *const assoc_array_shortcut,
+                            );
+                            (*new_s0).back_pointer = (*node).back_pointer;
+                            (*new_s0).parent_slot = (*node).parent_slot as i32;
+                            (*new_s0).next_node = assoc_array_node_to_ptr(
+                                new_n0 as *const assoc_array_node,
+                            );
+                            (*new_n0).back_pointer = assoc_array_shortcut_to_ptr(
+                                new_s0 as *const assoc_array_shortcut,
+                            );
+                            (*new_n0).parent_slot = 0;
+                            (*new_n1).back_pointer = assoc_array_node_to_ptr(
+                                new_n0 as *const assoc_array_node,
+                            );
+                            (*new_n1).parent_slot = 255;
+                        } // Need to calculate this
+                        let mut __v18: i32 = diff & !ilog2!(16i32).wrapping_sub(1);
+                        level = __v18;
+                        unsafe {
+                            (*new_s0).skip_to_level = __v18;
+                        }
+                        no_printk!(
+                            c"\x017skip_to_level = %d [diff %d]\n".as_ptr() as *mut u8,
+                            level,
+                            diff
+                        );
+                        if unlikely!(level <= 0) != 0 {
+                            unsafe {
+                                core::arch::asm!(
+                                    "238: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 238b - ., 3; .popsection\n# {0}",
+                                    const 238i32,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                    sym __slate_asm_string_assoc_array_insert_into_terminal_node_25,
+                                    sym __slate_asm_string_assoc_array_insert_into_terminal_node_26,
+                                    const 761i32,
+                                    const 0i32,
+                                    const 16u64,
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                        i = 0;
+                        while (i as u64) < keylen {
+                            unsafe {
+                                *(core::ptr::addr_of_mut!((*new_s0).index_key) as *mut u64)
+                                    .wrapping_offset(i as isize) = (*ops).get_key_chunk
+                                    .unwrap()(
+                                    index_key,
+                                    i.wrapping_mul(ASSOC_ARRAY_KEY_CHUNK_SIZE),
+                                );
+                            }
+                            i = i.wrapping_add(1);
+                        }
+                        if level & ASSOC_ARRAY_KEY_CHUNK_MASK!() != 0 {
+                            blank = ULONG_MAX << (level & ASSOC_ARRAY_KEY_CHUNK_MASK!());
+                            no_printk!(
+                                c"\x017blank off [%zu] %d: %lx\n".as_ptr() as *mut u8,
+                                keylen.wrapping_sub(1),
+                                level,
+                                blank
+                            );
+                            unsafe {
+                                *(core::ptr::addr_of_mut!((*new_s0).index_key) as *mut u64)
+                                    .wrapping_offset(keylen.wrapping_sub(1) as isize) &= !blank;
+                            }
+                        }
+                        // This now reduces to a node splitting exercise for which we'll need
+                        // to regenerate the disparity table.
+                        i = 0;
+                        while i < ASSOC_ARRAY_FAN_OUT {
+                            ptr = unsafe {
+                                *(*node).slots.as_mut_ptr().wrapping_offset(i as isize)
+                            };
+                            base_seg = unsafe {
+                                (*ops).get_object_key_chunk
+                                    .unwrap()(
+                                    assoc_array_ptr_to_leaf(ptr as *const assoc_array_ptr)
+                                        as *const (),
+                                    level,
+                                )
+                            };
+                            base_seg >>= level & ASSOC_ARRAY_KEY_CHUNK_MASK!();
+                            unsafe {
+                                *(*edit).segment_cache
+                                    .as_mut_ptr()
+                                    .wrapping_offset(i as isize) = (base_seg
+                                    & (ASSOC_ARRAY_FAN_MASK!() as u64)) as u8;
+                            }
+                            i = i.wrapping_add(1);
+                        }
+                        base_seg = unsafe {
+                            (*ops).get_key_chunk.unwrap()(index_key, level)
+                        };
+                        base_seg >>= level & ASSOC_ARRAY_KEY_CHUNK_MASK!();
+                        unsafe {
+                            *(*edit).segment_cache
+                                .as_mut_ptr()
+                                .wrapping_offset(ASSOC_ARRAY_FAN_OUT as isize) = (base_seg
+                                & (ASSOC_ARRAY_FAN_MASK!() as u64)) as u8;
+                        }
+                        break '__join_79;
+                    }
+                } else {
+                    // Otherwise all the old leaves cluster in the same slot, but
+                    // the new leaf wants to go into a different slot - so we
+                    // create a new node (n0) to hold the new leaf and a pointer to
+                    // a new node (n1) holding all the old leaves.
+                    //
+                    // This can be done by falling through to the node splitting
+                    // path.
+                    no_printk__2!(
+                        c"\x017present leaves cluster but not new leaf\n".as_ptr()
+                            as *mut u8
+                    );
+                }
+            }
+        }
+        no_printk__2!(c"\x017split node\n".as_ptr() as *mut u8);
+        // We need to split the current node.  The node must contain anything
+        // from a single leaf (in the one leaf case, this leaf will cluster
+        // with the new leaf) and the rest meta-pointers, to all leaves, some
+        // of which may cluster.
+        //
+        // It won't contain the case in which all the current leaves plus the
+        // new leaves want to cluster in the same slot.
+        //
+        // We need to expel at least two leaves out of a set consisting of the
+        // leaves in the node and the new leaf.  The current meta pointers can
+        // just be copied as they shouldn't cluster with any of the leaves.
+        //
+        // We need a new node (n0) to replace the current one and a new node to
+        // take the expelled nodes (n1).
+        unsafe {
+            (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).to = assoc_array_node_to_ptr(
+                new_n0 as *const assoc_array_node,
+            );
+            (*new_n0).back_pointer = (*node).back_pointer;
+            (*new_n0).parent_slot = (*node).parent_slot;
+            (*new_n1).back_pointer = assoc_array_node_to_ptr(
+                new_n0 as *const assoc_array_node,
+            );
+            (*new_n1).parent_slot = 255;
+        } // Need to calculate this
+    }
+    no_printk__2!(c"\x017do_split_node\n".as_ptr() as *mut u8);
+    unsafe {
+        (*new_n0).nr_leaves_on_branch = (*node).nr_leaves_on_branch;
+        (*new_n1).nr_leaves_on_branch = 0;
+    }
+    // Begin by finding two matching leaves.  There have to be at least two
+    // that match - even if there are meta pointers - because any leaf that
+    // would match a slot with a meta pointer in it must be somewhere
+    // behind that meta pointer and cannot be here.  Further, given N
+    // remaining leaf slots, we now have N+1 leaves to go in them.
+    i = 0;
+    '__loop_72: while i < ASSOC_ARRAY_FAN_OUT {
+        slot = unsafe {
+            *(*edit).segment_cache.as_mut_ptr().wrapping_offset(i as isize) as i32
+        };
+        if slot != 0xff {
+            j = i.wrapping_add(1);
+            loop {
+                if j < ASSOC_ARRAY_FAN_OUT.wrapping_add(1) {
+                    if (unsafe {
+                        *(*edit).segment_cache.as_mut_ptr().wrapping_offset(j as isize)
+                            as i32
+                    }) == slot {
+                        break '__loop_72;
+                    } else {
+                        j = j.wrapping_add(1);
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    no_printk!(c"\x017same slot: %x %x [%02x]\n".as_ptr() as *mut u8, i, j, slot);
+    if unlikely!(i >= ASSOC_ARRAY_FAN_OUT) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "229: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 229b - ., 3; .popsection\n# {0}",
+                const 229i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_50,
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_51,
+                const 641i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(j >= ASSOC_ARRAY_FAN_OUT.wrapping_add(1)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "230: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 230b - ., 3; .popsection\n# {0}",
+                const 230i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_48,
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_49,
+                const 642i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(slot >= ASSOC_ARRAY_FAN_OUT) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "231: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 231b - ., 3; .popsection\n# {0}",
+                const 231i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_46,
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_47,
+                const 643i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        (*new_n1).parent_slot = slot as u8;
+    }
+    // Metadata pointers cannot change slot
+    i = 0;
+    while i < ASSOC_ARRAY_FAN_OUT {
+        if assoc_array_ptr_is_meta(
+            unsafe {
+                *(*node).slots.as_mut_ptr().wrapping_offset(i as isize)
+                    as *const assoc_array_ptr
+            },
+        ) {
+            unsafe {
+                *(*new_n0).slots.as_mut_ptr().wrapping_offset(i as isize) = *(*node).slots
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize);
+            }
+        } else {
+            unsafe {
+                *(*new_n0).slots.as_mut_ptr().wrapping_offset(i as isize) = core::ptr::null_mut::<assoc_array_ptr>();
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if unlikely!(
+        !::slate_support::opaque_is_null(
+            unsafe { *(*new_n0).slots.as_mut_ptr().wrapping_offset(slot as isize) },
+        )
+    ) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "232: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 232b - ., 3; .popsection\n# {0}",
+                const 232i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_44,
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_45,
+                const 653i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        *(*new_n0).slots.as_mut_ptr().wrapping_offset(slot as isize) = assoc_array_node_to_ptr(
+            new_n1 as *const assoc_array_node,
+        );
+    }
+    // Filter the leaf pointers between the new nodes
+    free_slot = -1;
+    next_slot = 0;
+    i = 0;
+    while i < ASSOC_ARRAY_FAN_OUT {
+        if !assoc_array_ptr_is_meta(
+            unsafe {
+                *(*node).slots.as_mut_ptr().wrapping_offset(i as isize)
+                    as *const assoc_array_ptr
+            },
+        ) {
+            if (unsafe {
+                *(*edit).segment_cache.as_mut_ptr().wrapping_offset(i as isize) as i32
+            }) == slot {
+                let mut __v23: i32 = next_slot;
+                next_slot = __v23.wrapping_add(1);
+                unsafe {
+                    *(*new_n1).slots.as_mut_ptr().wrapping_offset(__v23 as isize) = *(*node).slots
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize);
+                    (*new_n1).nr_leaves_on_branch = (*new_n1).nr_leaves_on_branch
+                        .wrapping_add(1);
+                }
+            } else {
+                loop {
+                    free_slot = free_slot.wrapping_add(1);
+                    if ::slate_support::opaque_is_null(
+                        unsafe {
+                            *(*new_n0).slots
+                                .as_mut_ptr()
+                                .wrapping_offset(free_slot as isize)
+                        },
+                    ) {
+                        break;
+                    }
+                }
+                unsafe {
+                    *(*new_n0).slots.as_mut_ptr().wrapping_offset(free_slot as isize) = *(*node).slots
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize);
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    no_printk!(c"\x017filtered: f=%x n=%x\n".as_ptr() as *mut u8, free_slot, next_slot);
+    if (unsafe {
+        *(*edit).segment_cache.as_mut_ptr().wrapping_offset(ASSOC_ARRAY_FAN_OUT as isize)
+            as i32
+    }) != slot {
+        loop {
+            free_slot = free_slot.wrapping_add(1);
+            if ::slate_support::opaque_is_null(
+                unsafe {
+                    *(*new_n0).slots.as_mut_ptr().wrapping_offset(free_slot as isize)
+                },
+            ) {
+                break;
+            }
+        }
+        unsafe {
+            (*edit).leaf_p = (*new_n0).slots
+                .as_mut_ptr()
+                .wrapping_offset(free_slot as isize);
+            (*edit).adjust_count_on = new_n0;
+        }
+    } else {
+        let mut __v22: i32 = next_slot;
+        next_slot = __v22.wrapping_add(1);
+        unsafe {
+            (*edit).leaf_p = (*new_n1).slots
+                .as_mut_ptr()
+                .wrapping_offset(__v22 as isize);
+            (*edit).adjust_count_on = new_n1;
+        }
+    }
+    if unlikely!(next_slot <= 1) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "233: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 233b - ., 3; .popsection\n# {0}",
+                const 233i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_41,
+                sym __slate_asm_string_assoc_array_insert_into_terminal_node_42,
+                const 686i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        (*edit).set_backpointers_to = assoc_array_node_to_ptr(
+            new_n0 as *const assoc_array_node,
+        );
+    }
+    i = 0;
+    while i < ASSOC_ARRAY_FAN_OUT {
+        if (unsafe {
+            *(*edit).segment_cache.as_mut_ptr().wrapping_offset(i as isize) as i32
+        }) == 0xff {
+            ptr = unsafe { *(*node).slots.as_mut_ptr().wrapping_offset(i as isize) };
+            if unlikely!(assoc_array_ptr_is_leaf(ptr as *const assoc_array_ptr)) != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "234: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 234b - ., 3; .popsection\n# {0}",
+                        const 234i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string_assoc_array_insert_into_terminal_node_39,
+                        sym __slate_asm_string_assoc_array_insert_into_terminal_node_40,
+                        const 692i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if assoc_array_ptr_is_node(ptr as *const assoc_array_ptr) {
+                side = assoc_array_ptr_to_node(ptr as *const assoc_array_ptr);
+                unsafe {
+                    *(*edit).set_backpointers.as_mut_ptr().wrapping_offset(i as isize) = core::ptr::addr_of_mut!((*side).back_pointer);
+                }
+            } else {
+                shortcut = assoc_array_ptr_to_shortcut(ptr as *const assoc_array_ptr);
+                unsafe {
+                    *(*edit).set_backpointers.as_mut_ptr().wrapping_offset(i as isize) = core::ptr::addr_of_mut!((*shortcut).back_pointer);
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    ptr = unsafe { (*node).back_pointer };
+    if ::slate_support::opaque_is_null(ptr) {
+        unsafe {
+            (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*(*edit).array).root);
+        }
+    } else {
+        if assoc_array_ptr_is_node(ptr as *const assoc_array_ptr) {
+            unsafe {
+                (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).ptr = (*assoc_array_ptr_to_node(
+                        ptr as *const assoc_array_ptr,
+                    )).slots
+                    .as_mut_ptr()
+                    .wrapping_offset((*node).parent_slot as isize);
+            }
+        } else {
+            unsafe {
+                (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*assoc_array_ptr_to_shortcut(
+                    ptr as *const assoc_array_ptr,
+                )).next_node);
+            }
+        }
+    }
+    unsafe {
+        *(*edit).excised_meta.as_mut_ptr().wrapping_offset(0 as isize) = assoc_array_node_to_ptr(
+            node as *const assoc_array_node,
+        );
+    }
+    no_printk!(
+        c"\x017<--%s() = ok [split node]\n".as_ptr() as *mut u8,
+        c"assoc_array_insert_into_terminal_node".as_ptr() as *mut u8
+    );
+    true
 }
 
 // Handle insertion into the middle of a shortcut.
-fn assoc_array_insert_mid_shortcut(edit: *mut assoc_array_edit, ops: *const assoc_array_ops, result: &assoc_array_walk_result) -> bool {
-let mut __slate_compound_13: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_15: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_24: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_26: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_29: u64 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_44: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_46: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_49: u64 = unsafe { core::mem::zeroed() };
-let mut shortcut: *mut assoc_array_shortcut = unsafe { core::mem::zeroed() };
-let mut new_s0: *mut assoc_array_shortcut = unsafe { core::mem::zeroed() };
-let mut new_s1: *mut assoc_array_shortcut = unsafe { core::mem::zeroed() };
-let mut side: *mut assoc_array_node = unsafe { core::mem::zeroed() };
-let mut sc_segments: u64 = 0;
-let mut dissimilarity: u64 = 0;
-let mut blank: u64 = 0;
-let mut keylen: u64 = 0;
-let mut level: i32 = 0;
-let mut sc_level: i32 = 0;
-let mut diff: i32 = 0;
-let mut sc_slot: i32 = 0;
-shortcut = unsafe { (*(result as *const assoc_array_walk_result)).wrong_shortcut.shortcut };
-level = unsafe { (*(result as *const assoc_array_walk_result)).wrong_shortcut.level };
-sc_level = unsafe { (*(result as *const assoc_array_walk_result)).wrong_shortcut.sc_level };
-sc_segments = unsafe { (*(result as *const assoc_array_walk_result)).wrong_shortcut.sc_segments };
-dissimilarity = unsafe { (*(result as *const assoc_array_walk_result)).wrong_shortcut.dissimilarity };
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017-->%s(ix=%d dis=%lx scix=%d)\n".as_ptr() as *const u8, c"assoc_array_insert_mid_shortcut".as_ptr() as *mut u8, level, dissimilarity, sc_level) };
-}
-__v0 = 0;
-// We need to split a shortcut and insert a node between the two
-// pieces.  Zero-length pieces will be dispensed with entirely.
-//
-// First of all, we need to find out in which level the first
-// difference was.
-diff = __ffs!(dissimilarity) as i32;
-let __v1: i32 = diff;
-diff = __v1 & !ilog2!(16i32).wrapping_sub(1);
-let __v4: i32 = diff.wrapping_add(sc_level & -64i32);
-diff = __v4;
-let mut __v5: i32;
-if false {
-unsafe { _printk(c"\x017diff=%d\n".as_ptr() as *const u8, diff) };
-}
-__v5 = 0;
-if unsafe { (*shortcut).back_pointer }.is_null() {
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*(*edit).array).root);
-}
-} else {
-if assoc_array_ptr_is_node((unsafe { (*shortcut).back_pointer }) as *const assoc_array_ptr) {
-let node: *mut assoc_array_node = assoc_array_ptr_to_node((unsafe { (*shortcut).back_pointer }) as *const assoc_array_ptr);
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).ptr = ((*node).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset((*shortcut).parent_slot as isize);
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("239: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 239b - ., 3; .popsection\n# {0}", const 239 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_mid_shortcut_6, sym __slate_asm_string_assoc_array_insert_mid_shortcut_7, const 830 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-unsafe {
-*((*edit).excised_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(0 as isize) = assoc_array_shortcut_to_ptr(shortcut as *const assoc_array_shortcut);
-}
-// Create a new node now since we're going to need it anyway
-let mut __v10: *mut assoc_array_node;
-{
-let __obj_size: u64 = size_mul(core::mem::size_of::<assoc_array_node>() as u64, 1u64);
-let mut __v11: *mut ();
-let mut __v12: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_13 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_13)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_15 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_15)
-} });
-}
-__v12 = _res;
-__v11 = __v12;
-__v10 = __v11 as *mut assoc_array_node;
-}
-let new_n0: *mut assoc_array_node = __v10;
-if new_n0.is_null() {
-return false;
-}
-unsafe {
-*((*edit).new_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(0 as isize) = assoc_array_node_to_ptr(new_n0 as *const assoc_array_node);
-}
-unsafe {
-(*edit).adjust_count_on = new_n0;
-}
-// Insert a new shortcut before the new node if this segment isn't of
-// zero length - otherwise we just connect the new node directly to the
-// parent.
-let __v16: i32 = level;
-level = __v16.wrapping_add(ilog2!(16i32));
-if diff > level {
-let mut __v18: i32;
-if false {
-unsafe { _printk(c"\x017pre-shortcut %d...%d\n".as_ptr() as *const u8, level, diff) };
-}
-__v18 = 0;
-keylen = round_up!(diff, 64i32) as u64;
-let __v19: u64 = keylen;
-keylen = __v19 >> ilog2!(64i32);
-let mut __v21: *mut assoc_array_shortcut;
-let __count: u64 = keylen;
-let __obj_size: u64 = struct_size_t__4!(__count);
-let mut __v22: *mut ();
-let mut __v23: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_24 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_24)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_26 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_26)
-} });
-}
-__v23 = _res;
-__v22 = __v23;
-let __obj_ptr: *mut assoc_array_shortcut = __v22 as *mut assoc_array_shortcut;
-if !__obj_ptr.is_null() {
-let mut __v27: u64;
-let __v28: u64 = __count;
-unsafe {
-*core::ptr::addr_of_mut!(*{
-__slate_compound_29 = 0u64;
-core::ptr::addr_of_mut!(__slate_compound_29)
-}) = __v28;
-}
-__v27 = __v28;
-}
-__v21 = __obj_ptr;
-new_s0 = __v21;
-if new_s0.is_null() {
-return false;
-}
-unsafe {
-*((*edit).new_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(1 as isize) = assoc_array_shortcut_to_ptr(new_s0 as *const assoc_array_shortcut);
-}
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).to = assoc_array_shortcut_to_ptr(new_s0 as *const assoc_array_shortcut);
-}
-unsafe {
-(*new_s0).back_pointer = (*shortcut).back_pointer;
-}
-unsafe {
-(*new_s0).parent_slot = (*shortcut).parent_slot;
-}
-unsafe {
-(*new_s0).next_node = assoc_array_node_to_ptr(new_n0 as *const assoc_array_node);
-}
-unsafe {
-(*new_s0).skip_to_level = diff;
-}
-unsafe {
-(*new_n0).back_pointer = assoc_array_shortcut_to_ptr(new_s0 as *const assoc_array_shortcut);
-}
-unsafe {
-(*new_n0).parent_slot = 0;
-}
-unsafe { memcpy((core::ptr::addr_of_mut!((*new_s0).index_key) as *mut u64) as *mut (), (core::ptr::addr_of_mut!((*shortcut).index_key) as *mut u64) as *const (), flex_array_size__6!(keylen)) };
-blank = 18446744073709551615u64 << (diff & 63i32);
-let mut __v30: i32;
-if false {
-unsafe { _printk(c"\x017blank off [%zu] %d: %lx\n".as_ptr() as *const u8, keylen.wrapping_sub(1), diff, blank) };
-}
-__v30 = 0;
-let __v31: *mut u64 = unsafe { core::ptr::addr_of_mut!((*new_s0).index_key) as *mut u64 }.wrapping_offset(keylen.wrapping_sub(1) as isize);
-let __v33: u64 = (unsafe { *__v31 }) & !blank;
-unsafe {
-*__v31 = __v33;
-}
-} else {
-let mut __v34: i32;
-if false {
-unsafe { _printk(c"\x017no pre-shortcut\n".as_ptr() as *const u8) };
-}
-__v34 = 0;
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).to = assoc_array_node_to_ptr(new_n0 as *const assoc_array_node);
-}
-unsafe {
-(*new_n0).back_pointer = (*shortcut).back_pointer;
-}
-unsafe {
-(*new_n0).parent_slot = (*shortcut).parent_slot as u8;
-}
-}
-side = assoc_array_ptr_to_node((unsafe { (*shortcut).next_node }) as *const assoc_array_ptr);
-unsafe {
-(*new_n0).nr_leaves_on_branch = (*side).nr_leaves_on_branch;
-}
-// We need to know which slot in the new node is going to take a
-// metadata pointer.
-sc_slot = (sc_segments >> (diff & 63i32)) as i32;
-sc_slot &= 15i32;
-let mut __v37: i32;
-if false {
-unsafe { _printk(c"\x017new slot %lx >> %d -> %d\n".as_ptr() as *const u8, sc_segments, diff & 63i32, sc_slot) };
-}
-__v37 = 0;
-// Determine whether we need to follow the new node with a replacement
-// for the current shortcut.  We could in theory reuse the current
-// shortcut if its parent slot number doesn't change - but that's a
-// 1-in-16 chance so not worth expending the code upon.
-level = diff.wrapping_add(ilog2!(16i32));
-if level < unsafe { (*shortcut).skip_to_level } {
-let mut __v38: i32;
-if false {
-unsafe { _printk(c"\x017post-shortcut %d...%d\n".as_ptr() as *const u8, level, (*shortcut).skip_to_level) };
-}
-__v38 = 0;
-keylen = round_up!(unsafe { (*shortcut).skip_to_level }, 64i32) as u64;
-let __v39: u64 = keylen;
-keylen = __v39 >> ilog2!(64i32);
-let mut __v41: *mut assoc_array_shortcut;
-let __count: u64 = keylen;
-let __obj_size: u64 = struct_size_t__3!(__count);
-let mut __v42: *mut ();
-let mut __v43: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_44 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_44)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_46 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_46)
-} });
-}
-__v43 = _res;
-__v42 = __v43;
-let __obj_ptr: *mut assoc_array_shortcut = __v42 as *mut assoc_array_shortcut;
-if !__obj_ptr.is_null() {
-let mut __v47: u64;
-let __v48: u64 = __count;
-unsafe {
-*core::ptr::addr_of_mut!(*{
-__slate_compound_49 = 0u64;
-core::ptr::addr_of_mut!(__slate_compound_49)
-}) = __v48;
-}
-__v47 = __v48;
-}
-__v41 = __obj_ptr;
-new_s1 = __v41;
-if new_s1.is_null() {
-return false;
-}
-unsafe {
-*((*edit).new_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(2 as isize) = assoc_array_shortcut_to_ptr(new_s1 as *const assoc_array_shortcut);
-}
-unsafe {
-(*new_s1).back_pointer = assoc_array_node_to_ptr(new_n0 as *const assoc_array_node);
-}
-unsafe {
-(*new_s1).parent_slot = sc_slot;
-}
-unsafe {
-(*new_s1).next_node = (*shortcut).next_node;
-}
-unsafe {
-(*new_s1).skip_to_level = (*shortcut).skip_to_level;
-}
-unsafe {
-*((*new_n0).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(sc_slot as isize) = assoc_array_shortcut_to_ptr(new_s1 as *const assoc_array_shortcut);
-}
-unsafe { memcpy((core::ptr::addr_of_mut!((*new_s1).index_key) as *mut u64) as *mut (), (core::ptr::addr_of_mut!((*shortcut).index_key) as *mut u64) as *const (), flex_array_size!(keylen)) };
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*side).back_pointer);
-}
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).to = assoc_array_shortcut_to_ptr(new_s1 as *const assoc_array_shortcut);
-}
-} else {
-let mut __v50: i32;
-if false {
-unsafe { _printk(c"\x017no post-shortcut\n".as_ptr() as *const u8) };
-}
-__v50 = 0;
-// We don't have to replace the pointed-to node as long as we
-// use memory barriers to make sure the parent slot number is
-// changed before the back pointer (the parent slot number is
-// irrelevant to the old parent shortcut).
-unsafe {
-*((*new_n0).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(sc_slot as isize) = (*shortcut).next_node;
-}
-unsafe {
-(*((*edit).set_parent_slot.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_93).wrapping_offset(0 as isize)).p = core::ptr::addr_of_mut!((*side).parent_slot);
-}
-unsafe {
-(*((*edit).set_parent_slot.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_93).wrapping_offset(0 as isize)).to = sc_slot as u8;
-}
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*side).back_pointer);
-}
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).to = assoc_array_node_to_ptr(new_n0 as *const assoc_array_node);
-}
-}
-// Install the new leaf in a spare slot in the new node.
-if sc_slot == 0 {
-unsafe {
-(*edit).leaf_p = ((*new_n0).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(1 as isize);
-}
-} else {
-unsafe {
-(*edit).leaf_p = ((*new_n0).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(0 as isize);
-}
-}
-let mut __v51: i32;
-if false {
-unsafe { _printk(c"\x017<--%s() = ok [split shortcut]\n".as_ptr() as *const u8, c"assoc_array_insert_mid_shortcut".as_ptr() as *mut u8) };
-}
-__v51 = 0;
-true
+fn assoc_array_insert_mid_shortcut(
+    edit: *mut assoc_array_edit,
+    ops: *const assoc_array_ops,
+    result: &assoc_array_walk_result,
+) -> bool {
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_13: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_14: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_15: u64 = unsafe { core::mem::zeroed() };
+    let mut __slate_compound_23: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_24: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_25: u64 = unsafe { core::mem::zeroed() };
+    let mut shortcut: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut new_s0: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut new_s1: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut node: *mut assoc_array_node = core::ptr::null_mut();
+    let mut new_n0: *mut assoc_array_node = core::ptr::null_mut();
+    let mut side: *mut assoc_array_node = core::ptr::null_mut();
+    let mut sc_segments: u64 = 0;
+    let mut dissimilarity: u64 = 0;
+    let mut blank: u64 = 0;
+    let mut keylen: u64 = 0;
+    let mut level: i32 = 0;
+    let mut sc_level: i32 = 0;
+    let mut diff: i32 = 0;
+    let mut sc_slot: i32 = 0;
+    shortcut = (*result).wrong_shortcut.shortcut;
+    level = (*result).wrong_shortcut.level;
+    sc_level = (*result).wrong_shortcut.sc_level;
+    sc_segments = (*result).wrong_shortcut.sc_segments;
+    dissimilarity = (*result).wrong_shortcut.dissimilarity;
+    no_printk!(
+        c"\x017-->%s(ix=%d dis=%lx scix=%d)\n".as_ptr() as *mut u8,
+        c"assoc_array_insert_mid_shortcut".as_ptr() as *mut u8,
+        level,
+        dissimilarity,
+        sc_level
+    );
+    // We need to split a shortcut and insert a node between the two
+    // pieces.  Zero-length pieces will be dispensed with entirely.
+    //
+    // First of all, we need to find out in which level the first
+    // difference was.
+    diff = __ffs!(dissimilarity) as i32;
+    diff &= !ilog2!(16i32).wrapping_sub(1);
+    diff = diff.wrapping_add(sc_level & !ASSOC_ARRAY_KEY_CHUNK_MASK!());
+    no_printk!(c"\x017diff=%d\n".as_ptr() as *mut u8, diff);
+    if ::slate_support::opaque_is_null(unsafe { (*shortcut).back_pointer }) {
+        unsafe {
+            (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*(*edit).array).root);
+        }
+    } else {
+        if assoc_array_ptr_is_node(
+            unsafe { (*shortcut).back_pointer as *const assoc_array_ptr },
+        ) {
+            node = assoc_array_ptr_to_node(
+                unsafe { (*shortcut).back_pointer as *const assoc_array_ptr },
+            );
+            unsafe {
+                (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).ptr = (*node).slots
+                    .as_mut_ptr()
+                    .wrapping_offset((*shortcut).parent_slot as isize);
+            }
+        } else {
+            unsafe {
+                core::arch::asm!(
+                    "239: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 239b - ., 3; .popsection\n# {0}",
+                    const 239i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_assoc_array_insert_mid_shortcut_2,
+                    sym __slate_asm_string_assoc_array_insert_mid_shortcut_3,
+                    const 830i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    unsafe {
+        *(*edit).excised_meta.as_mut_ptr().wrapping_offset(0 as isize) = assoc_array_shortcut_to_ptr(
+            shortcut as *const assoc_array_shortcut,
+        );
+    }
+    // Create a new node now since we're going to need it anyway
+    let mut __v4: *mut assoc_array_node;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<assoc_array_node>() as u64,
+        1u64,
+    );
+    let mut __v5: *mut ();
+    let mut __v6: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_7)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_8 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_8)
+                }
+            },
+        );
+    }
+    __v6 = _res;
+    __v5 = __v6;
+    __v4 = __v5 as *mut assoc_array_node;
+    new_n0 = __v4;
+    if ::slate_support::opaque_is_null(new_n0) {
+        return false;
+    }
+    unsafe {
+        *(*edit).new_meta.as_mut_ptr().wrapping_offset(0 as isize) = assoc_array_node_to_ptr(
+            new_n0 as *const assoc_array_node,
+        );
+        (*edit).adjust_count_on = new_n0;
+    }
+    // Insert a new shortcut before the new node if this segment isn't of
+    // zero length - otherwise we just connect the new node directly to the
+    // parent.
+    level = level.wrapping_add(ilog2!(16i32));
+    if diff > level {
+        no_printk!(c"\x017pre-shortcut %d...%d\n".as_ptr() as *mut u8, level, diff);
+        keylen = round_up!(diff, ASSOC_ARRAY_KEY_CHUNK_SIZE) as u64;
+        keylen >>= ilog2!(64i32);
+        let mut __v10: *mut assoc_array_shortcut;
+        let __count: u64 = keylen;
+        let __obj_size: u64 = struct_size_t__2!(__count);
+        let mut __v11: *mut ();
+        let mut __v12: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_13 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_13)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_14 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_14)
+                    }
+                },
+            );
+        }
+        __v12 = _res;
+        __v11 = __v12;
+        let __obj_ptr: *mut assoc_array_shortcut = __v11 as *mut assoc_array_shortcut;
+        if !::slate_support::opaque_is_null(__obj_ptr) {
+            unsafe {
+                *core::ptr::addr_of_mut!(*{
+                    __slate_compound_15 = 0u64;
+                    core::ptr::addr_of_mut!(__slate_compound_15)
+                }) = __count;
+            }
+            __count;
+        }
+        __v10 = __obj_ptr;
+        new_s0 = __v10;
+        if ::slate_support::opaque_is_null(new_s0) {
+            return false;
+        }
+        unsafe {
+            *(*edit).new_meta.as_mut_ptr().wrapping_offset(1 as isize) = assoc_array_shortcut_to_ptr(
+                new_s0 as *const assoc_array_shortcut,
+            );
+            (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).to = assoc_array_shortcut_to_ptr(
+                new_s0 as *const assoc_array_shortcut,
+            );
+            (*new_s0).back_pointer = (*shortcut).back_pointer;
+            (*new_s0).parent_slot = (*shortcut).parent_slot;
+            (*new_s0).next_node = assoc_array_node_to_ptr(
+                new_n0 as *const assoc_array_node,
+            );
+            (*new_s0).skip_to_level = diff;
+            (*new_n0).back_pointer = assoc_array_shortcut_to_ptr(
+                new_s0 as *const assoc_array_shortcut,
+            );
+            (*new_n0).parent_slot = 0;
+        }
+        unsafe {
+            memcpy(
+                core::ptr::addr_of_mut!((*new_s0).index_key) as *mut (),
+                core::ptr::addr_of_mut!((*shortcut).index_key) as *const (),
+                flex_array_size__4!(keylen),
+            )
+        };
+        blank = ULONG_MAX << (diff & ASSOC_ARRAY_KEY_CHUNK_MASK!());
+        no_printk!(
+            c"\x017blank off [%zu] %d: %lx\n".as_ptr() as *mut u8,
+            keylen.wrapping_sub(1),
+            diff,
+            blank
+        );
+        unsafe {
+            *(core::ptr::addr_of_mut!((*new_s0).index_key) as *mut u64)
+                .wrapping_offset(keylen.wrapping_sub(1) as isize) &= !blank;
+        }
+    } else {
+        no_printk__2!(c"\x017no pre-shortcut\n".as_ptr() as *mut u8);
+        unsafe {
+            (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).to = assoc_array_node_to_ptr(
+                new_n0 as *const assoc_array_node,
+            );
+            (*new_n0).back_pointer = (*shortcut).back_pointer;
+            (*new_n0).parent_slot = (*shortcut).parent_slot as u8;
+        }
+    }
+    side = assoc_array_ptr_to_node(
+        unsafe { (*shortcut).next_node as *const assoc_array_ptr },
+    );
+    unsafe {
+        (*new_n0).nr_leaves_on_branch = (*side).nr_leaves_on_branch;
+    }
+    // We need to know which slot in the new node is going to take a
+    // metadata pointer.
+    sc_slot = (sc_segments >> (diff & ASSOC_ARRAY_KEY_CHUNK_MASK!())) as i32;
+    sc_slot &= ASSOC_ARRAY_FAN_MASK!();
+    no_printk!(
+        c"\x017new slot %lx >> %d -> %d\n".as_ptr() as *mut u8,
+        sc_segments,
+        diff & ASSOC_ARRAY_KEY_CHUNK_MASK!(),
+        sc_slot
+    );
+    // Determine whether we need to follow the new node with a replacement
+    // for the current shortcut.  We could in theory reuse the current
+    // shortcut if its parent slot number doesn't change - but that's a
+    // 1-in-16 chance so not worth expending the code upon.
+    level = diff.wrapping_add(ilog2!(16i32));
+    if level < unsafe { (*shortcut).skip_to_level } {
+        unsafe {
+            no_printk!(
+                c"\x017post-shortcut %d...%d\n".as_ptr() as *mut u8,
+                level,
+                (*shortcut).skip_to_level
+            );
+        }
+        keylen = unsafe {
+            round_up!((*shortcut).skip_to_level, ASSOC_ARRAY_KEY_CHUNK_SIZE) as u64
+        };
+        keylen >>= ilog2!(64i32);
+        let mut __v20: *mut assoc_array_shortcut;
+        let __count: u64 = keylen;
+        let __obj_size: u64 = struct_size_t__3!(__count);
+        let mut __v21: *mut ();
+        let mut __v22: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_23 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_23)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_24 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_24)
+                    }
+                },
+            );
+        }
+        __v22 = _res;
+        __v21 = __v22;
+        let __obj_ptr: *mut assoc_array_shortcut = __v21 as *mut assoc_array_shortcut;
+        if !::slate_support::opaque_is_null(__obj_ptr) {
+            unsafe {
+                *core::ptr::addr_of_mut!(*{
+                    __slate_compound_25 = 0u64;
+                    core::ptr::addr_of_mut!(__slate_compound_25)
+                }) = __count;
+            }
+            __count;
+        }
+        __v20 = __obj_ptr;
+        new_s1 = __v20;
+        if ::slate_support::opaque_is_null(new_s1) {
+            return false;
+        }
+        unsafe {
+            *(*edit).new_meta.as_mut_ptr().wrapping_offset(2 as isize) = assoc_array_shortcut_to_ptr(
+                new_s1 as *const assoc_array_shortcut,
+            );
+            (*new_s1).back_pointer = assoc_array_node_to_ptr(
+                new_n0 as *const assoc_array_node,
+            );
+            (*new_s1).parent_slot = sc_slot;
+            (*new_s1).next_node = (*shortcut).next_node;
+            (*new_s1).skip_to_level = (*shortcut).skip_to_level;
+            *(*new_n0).slots.as_mut_ptr().wrapping_offset(sc_slot as isize) = assoc_array_shortcut_to_ptr(
+                new_s1 as *const assoc_array_shortcut,
+            );
+        }
+        unsafe {
+            memcpy(
+                core::ptr::addr_of_mut!((*new_s1).index_key) as *mut (),
+                core::ptr::addr_of_mut!((*shortcut).index_key) as *const (),
+                flex_array_size__7!(keylen),
+            )
+        };
+        unsafe {
+            (*(*edit).set.as_mut_ptr().wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*side).back_pointer);
+            (*(*edit).set.as_mut_ptr().wrapping_offset(1 as isize)).to = assoc_array_shortcut_to_ptr(
+                new_s1 as *const assoc_array_shortcut,
+            );
+        }
+    } else {
+        no_printk__2!(c"\x017no post-shortcut\n".as_ptr() as *mut u8);
+        // We don't have to replace the pointed-to node as long as we
+        // use memory barriers to make sure the parent slot number is
+        // changed before the back pointer (the parent slot number is
+        // irrelevant to the old parent shortcut).
+        unsafe {
+            *(*new_n0).slots.as_mut_ptr().wrapping_offset(sc_slot as isize) = (*shortcut).next_node;
+            (*(*edit).set_parent_slot.as_mut_ptr().wrapping_offset(0 as isize)).p = core::ptr::addr_of_mut!((*side).parent_slot);
+            (*(*edit).set_parent_slot.as_mut_ptr().wrapping_offset(0 as isize)).to = sc_slot
+                as u8;
+            (*(*edit).set.as_mut_ptr().wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*side).back_pointer);
+            (*(*edit).set.as_mut_ptr().wrapping_offset(1 as isize)).to = assoc_array_node_to_ptr(
+                new_n0 as *const assoc_array_node,
+            );
+        }
+    }
+    // Install the new leaf in a spare slot in the new node.
+    if sc_slot == 0 {
+        unsafe {
+            (*edit).leaf_p = (*new_n0).slots.as_mut_ptr().wrapping_offset(1 as isize);
+        }
+    } else {
+        unsafe {
+            (*edit).leaf_p = (*new_n0).slots.as_mut_ptr().wrapping_offset(0 as isize);
+        }
+    }
+    no_printk!(
+        c"\x017<--%s() = ok [split shortcut]\n".as_ptr() as *mut u8,
+        c"assoc_array_insert_mid_shortcut".as_ptr() as *mut u8
+    );
+    true
 }
 
 /// assoc_array_insert - Script insertion of an object into an associative array
@@ -4958,101 +5355,133 @@ true
 /// Accesses to the tree may take place concurrently with this function,
 /// provided they hold the RCU read lock.
 #[unsafe(no_mangle)]
-extern "C" fn assoc_array_insert(array: *mut assoc_array, ops: *const assoc_array_ops, index_key: *const (), object: *mut ()) -> *mut assoc_array_edit {
-let mut __slate_compound_10: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_12: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut edit: core::mem::MaybeUninit<*mut assoc_array_edit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut assoc_array_edit = core::ptr::addr_of_mut!(edit) as *mut *mut assoc_array_edit;
-let mut result: core::mem::MaybeUninit<assoc_array_walk_result> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut assoc_array_walk_result = core::ptr::addr_of_mut!(result) as *mut assoc_array_walk_result;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 48usize);
-let __slate_auto_bytes_3 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-// The leaf pointer we're given must not have the bottom bit set as we
-// use those for type-marking the pointer.  NULL pointers are also not
-// allowed as they indicate an empty slot but we have to allow them
-// here as they can be updated later.
-'__join_15: {
-loop {
-if unlikely!(assoc_array_ptr_is_meta(object as *const assoc_array_ptr)) != 0 {
-break '__join_15;
-} else {
-if true {
-break;
-}
-}
-}
-__obj_size = size_mul(core::mem::size_of::<assoc_array_edit>() as u64, 1u64);
-let __slate_auto_bytes_1 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_1 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_2 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_10 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_10)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_2 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_12 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_12)
-});
-}
-*__slate_slot_8 = *__slate_slot_2 as *mut assoc_array_edit;
-if (*__slate_slot_8).is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut assoc_array_edit;
-} else {
-(*(*__slate_slot_8)).array = array;
-(*(*__slate_slot_8)).ops = ops;
-(*(*__slate_slot_8)).leaf = assoc_array_leaf_to_ptr(object as *const ());
-(*(*__slate_slot_8)).adjust_count_by = 1;
-let __t0: u32 = assoc_array_walk(array as *const assoc_array, ops, index_key, &mut (*core::ptr::addr_of_mut!(*__slate_slot_9))) as u32;
-if __t0 == 0 {
-if assoc_array_insert_in_empty_tree(*__slate_slot_8) {
-// Allocate a root node if there isn't one yet
-return *__slate_slot_8;
-}
-} else {
-if __t0 == 1 {
-if assoc_array_insert_into_terminal_node(*__slate_slot_8, ops, index_key, &(*core::ptr::addr_of_mut!(*__slate_slot_9))) {
-// We found a node that doesn't have a node/shortcut pointer in
-// the slot corresponding to the index key that we have to
-// follow.
-return *__slate_slot_8;
-}
-} else {
-if __t0 == 2 {
-if assoc_array_insert_mid_shortcut(*__slate_slot_8, ops, &(*core::ptr::addr_of_mut!(*__slate_slot_9))) {
-// We found a shortcut that didn't match our key in a slot we
-// needed to follow.
-return *__slate_slot_8;
-}
-}
-}
-}
-// Clean up after an out of memory error
-assoc_array_cancel_edit(*__slate_slot_8);
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut assoc_array_edit;
-}
-}
-core::arch::asm!("240: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 240b - ., 3; .popsection\n# {0}", const 240 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_13, sym __slate_asm_string_assoc_array_insert_14, const 977 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn assoc_array_insert(
+    array: *mut assoc_array,
+    ops: *const assoc_array_ops,
+    index_key: *const (),
+    object: *mut (),
+) -> *mut assoc_array_edit {
+    let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut result: assoc_array_walk_result = assoc_array_walk_result::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(result) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize) };
+    }
+    let mut edit: *mut assoc_array_edit = core::ptr::null_mut();
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_insert".as_ptr() as *mut u8
+    );
+    // The leaf pointer we're given must not have the bottom bit set as we
+    // use those for type-marking the pointer.  NULL pointers are also not
+    // allowed as they indicate an empty slot but we have to allow them
+    // here as they can be updated later.
+    if unlikely!(assoc_array_ptr_is_meta(object as *const assoc_array_ptr)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "240: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 240b - ., 3; .popsection\n# {0}",
+                const 240i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_assoc_array_insert_1,
+                sym __slate_asm_string_assoc_array_insert_2,
+                const 977i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v3: *mut assoc_array_edit;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<assoc_array_edit>() as u64,
+        1u64,
+    );
+    let mut __v4: *mut ();
+    let mut __v5: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_6 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_6)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_7)
+                }
+            },
+        );
+    }
+    __v5 = _res;
+    __v4 = __v5;
+    __v3 = __v4 as *mut assoc_array_edit;
+    edit = __v3;
+    if ::slate_support::opaque_is_null(edit) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut assoc_array_edit;
+    }
+    unsafe {
+        (*edit).array = array;
+        (*edit).ops = ops;
+        (*edit).leaf = assoc_array_leaf_to_ptr(object as *const ());
+        (*edit).adjust_count_by = 1;
+    }
+    match assoc_array_walk(array as *const assoc_array, ops, index_key, &mut result) {
+        assoc_array_walk_tree_empty => {
+            if assoc_array_insert_in_empty_tree(edit) {
+                // Allocate a root node if there isn't one yet
+                return edit;
+            }
+        }
+        assoc_array_walk_found_terminal_node => {
+            if assoc_array_insert_into_terminal_node(edit, ops, index_key, &result) {
+                // We found a node that doesn't have a node/shortcut pointer in
+                // the slot corresponding to the index key that we have to
+                // follow.
+                return edit;
+            }
+        }
+        assoc_array_walk_found_wrong_shortcut => {
+            if assoc_array_insert_mid_shortcut(edit, ops, &result) {
+                // We found a shortcut that didn't match our key in a slot we
+                // needed to follow.
+                return edit;
+            }
+        }
+        _ => {}
+    }
+    no_printk__2!(
+        c"\x017enomem\n".as_ptr() as *mut u8
+    ); // Clean up after an out of memory error
+    assoc_array_cancel_edit(edit);
+    ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut assoc_array_edit
 }
 
 /// assoc_array_insert_set_object - Set the new object pointer in an edit script
@@ -5063,34 +5492,32 @@ unsafe { core::mem::zeroed() }
 /// by the old object is not freed.  This must be done prior to applying the
 /// script.
 #[unsafe(no_mangle)]
-extern "C" fn assoc_array_insert_set_object(edit: *mut assoc_array_edit, object: *mut ()) {
-loop {
-if unlikely!(object.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("241: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 241b - ., 3; .popsection\n# {0}", const 241 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_insert_set_object_0, sym __slate_asm_string_assoc_array_insert_set_object_1, const 1031 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-(*edit).leaf = assoc_array_leaf_to_ptr(object as *const ());
-}
+extern "C" fn assoc_array_insert_set_object(
+    edit: *mut assoc_array_edit,
+    object: *mut (),
+) {
+    if unlikely!(object.is_null()) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "241: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 241b - ., 3; .popsection\n# {0}",
+                const 241i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_assoc_array_insert_set_object_0,
+                sym __slate_asm_string_assoc_array_insert_set_object_1,
+                const 1031i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        (*edit).leaf = assoc_array_leaf_to_ptr(object as *const ());
+    }
 }
 
 #[repr(C)]
@@ -5101,46 +5528,54 @@ struct assoc_array_delete_collapse_context {
     slot: i32,
 }
 
+impl assoc_array_delete_collapse_context {
+    const ZERO: Self = Self {
+        node: core::ptr::null_mut(),
+        skip_leaf: core::ptr::null(),
+        slot: 0i32,
+    };
+}
 
 /// Subtree collapse to node iterator.
 #[unsafe(link_section = ".text.slate_distinct.assoc_array.assoc_array_delete_collapse_iterator")]
-extern "C" fn assoc_array_delete_collapse_iterator(leaf: *const (), iterator_data: *mut ()) -> i32 {
-let collapse: *mut assoc_array_delete_collapse_context = iterator_data as *mut assoc_array_delete_collapse_context;
-if leaf == unsafe { (*collapse).skip_leaf } {
-return 0;
-}
-loop {
-if unlikely!((unsafe { (*collapse).slot }) >= 16) != 0 {
-loop {
-unsafe {
-core::arch::asm!("242: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 242b - ., 3; .popsection\n# {0}", const 242 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_delete_collapse_iterator_0, sym __slate_asm_string_assoc_array_delete_collapse_iterator_1, const 1052 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-let __v6: i32 = unsafe { (*collapse).slot };
-unsafe {
-(*collapse).slot = __v6.wrapping_add(1);
-}
-unsafe {
-*((*(*collapse).node).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(__v6 as isize) = assoc_array_leaf_to_ptr(leaf);
-}
-0
+extern "C" fn assoc_array_delete_collapse_iterator(
+    leaf: *const (),
+    iterator_data: *mut (),
+) -> i32 {
+    let collapse: *mut assoc_array_delete_collapse_context = iterator_data
+        as *mut assoc_array_delete_collapse_context;
+    if leaf == unsafe { (*collapse).skip_leaf } {
+        return 0;
+    }
+    if unlikely!((unsafe { (*collapse).slot }) >= ASSOC_ARRAY_FAN_OUT) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "242: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 242b - ., 3; .popsection\n# {0}",
+                const 242i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_assoc_array_delete_collapse_iterator_0,
+                sym __slate_asm_string_assoc_array_delete_collapse_iterator_1,
+                const 1052i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let __v2: *mut assoc_array_ptr = assoc_array_leaf_to_ptr(leaf);
+    let __v3: *mut *mut assoc_array_ptr = unsafe {
+        (*(*collapse).node).slots.as_mut_ptr()
+    };
+    let __v4: i32 = unsafe { (*collapse).slot };
+    unsafe {
+        (*collapse).slot = __v4.wrapping_add(1);
+        *__v3.wrapping_offset(__v4 as isize) = __v2;
+    }
+    0
 }
 
 /// assoc_array_delete - Script deletion of an object from an associative array
@@ -5161,311 +5596,426 @@ unsafe {
 /// Accesses to the tree may take place concurrently with this function,
 /// provided they hold the RCU read lock.
 #[unsafe(no_mangle)]
-extern "C" fn assoc_array_delete(array: *mut assoc_array, ops: *const assoc_array_ops, index_key: *const ()) -> *mut assoc_array_edit {
-let mut __slate_compound_45: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_47: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_50: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_52: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut s: *mut assoc_array_shortcut = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut ptr: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(ptr) as *mut *mut assoc_array_ptr;
-let mut grandparent: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(grandparent) as *mut *mut assoc_array_node;
-let mut parent: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(parent) as *mut *mut assoc_array_node;
-let mut __v22: bool = unsafe { core::mem::zeroed() };
-let mut __v23: bool = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size_1: u64 = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut slot: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut i32 = core::ptr::addr_of_mut!(slot) as *mut i32;
-let mut has_meta: core::mem::MaybeUninit<bool> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut bool = core::ptr::addr_of_mut!(has_meta) as *mut bool;
-let mut ptr: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(ptr) as *mut *mut assoc_array_ptr;
-let mut edit: core::mem::MaybeUninit<*mut assoc_array_edit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut *mut assoc_array_edit = core::ptr::addr_of_mut!(edit) as *mut *mut assoc_array_edit;
-let mut new_n0: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_37: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(new_n0) as *mut *mut assoc_array_node;
-let mut node: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_38: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(node) as *mut *mut assoc_array_node;
-let mut result: core::mem::MaybeUninit<assoc_array_walk_result> = core::mem::MaybeUninit::uninit();
-let __slate_slot_39: *mut assoc_array_walk_result = core::ptr::addr_of_mut!(result) as *mut assoc_array_walk_result;
-let mut collapse: core::mem::MaybeUninit<assoc_array_delete_collapse_context> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut assoc_array_delete_collapse_context = core::ptr::addr_of_mut!(collapse) as *mut assoc_array_delete_collapse_context;
-unsafe {
-let __slate_auto_bytes_5 = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 24usize);
-let __slate_auto_bytes_6 = __slate_slot_39 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 48usize);
-let __slate_auto_bytes_7 = __slate_slot_38 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_37 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_10 = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_11 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_12 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_13 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 4usize);
-__obj_size_1 = size_mul(core::mem::size_of::<assoc_array_edit>() as u64, 1u64);
-let __slate_auto_bytes_14 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_14.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_25 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_26 = _kzalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_50 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_50)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_26 = _kzalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_52 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_52)
-});
-}
-*__slate_slot_36 = *__slate_slot_26 as *mut assoc_array_edit;
-if (*__slate_slot_36).is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut assoc_array_edit;
-} else {
-'__join_41: {
-(*(*__slate_slot_36)).array = array;
-(*(*__slate_slot_36)).ops = ops;
-(*(*__slate_slot_36)).adjust_count_by = 1i32.wrapping_neg() as i64;
-let __t0: u32 = assoc_array_walk(array as *const assoc_array, ops, index_key, &mut (*core::ptr::addr_of_mut!(*__slate_slot_39))) as u32;
-if __t0 == 1 {
-// We found a node that should contain the leaf we've been
-// asked to remove - *if* it's in the tree.
-*__slate_slot_38 = (*__slate_slot_39).terminal_node.node;
-*__slate_slot_33 = 0;
-'__join_40: {
-while *__slate_slot_33 < 16 {
-*__slate_slot_35 = *((*(*__slate_slot_38)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_33 as isize);
-if !(*__slate_slot_35).is_null() {
-__v23 = assoc_array_ptr_is_leaf(*__slate_slot_35 as *const assoc_array_ptr);
-} else {
-__v23 = false;
-}
-if __v23 {
-__v22 = unsafe { (*ops).compare_object }.unwrap()(assoc_array_ptr_to_leaf(*__slate_slot_35 as *const assoc_array_ptr) as *const (), index_key);
-} else {
-__v22 = false;
-}
-if __v22 {
-break '__join_40;
-} else {
-let __v21: i32 = *__slate_slot_33;
-*__slate_slot_33 = __v21.wrapping_add(1);
-}
-}
-break '__join_41;
-}
-'__join_39: {
-loop {
-if unlikely!((*array).nr_leaves_on_tree <= 0) != 0 {
-break '__join_39;
-} else {
-if true {
-break;
-}
-}
-}
-// In the simplest form of deletion we just clear the slot and release
-// the leaf after a suitable interval.
-(*(*__slate_slot_36)).dead_leaf = *((*(*__slate_slot_38)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_33 as isize);
-(*((*(*__slate_slot_36)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).ptr = ((*(*__slate_slot_38)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_33 as isize);
-(*((*(*__slate_slot_36)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).to = core::ptr::null_mut::<assoc_array_ptr>();
-(*(*__slate_slot_36)).adjust_count_on = *__slate_slot_38;
-// If that concludes erasure of the last leaf, then delete the entire
-// internal array.
-if (*array).nr_leaves_on_tree == 1 {
-(*((*(*__slate_slot_36)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*array).root);
-(*((*(*__slate_slot_36)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).to = core::ptr::null_mut::<assoc_array_ptr>();
-(*(*__slate_slot_36)).adjust_count_on = core::ptr::null_mut::<assoc_array_node>();
-(*(*__slate_slot_36)).excised_subtree = (*array).root;
-return *__slate_slot_36;
-} else {
-// However, we'd also like to clear up some metadata blocks if we
-// possibly can.
-//
-// We go for a simple algorithm of: if this node has FAN_OUT or fewer
-// leaves in it, then attempt to collapse it - and attempt to
-// recursively collapse up the tree.
-//
-// We could also try and collapse in partially filled subtrees to take
-// up space in this node.
-if (*(*__slate_slot_38)).nr_leaves_on_branch <= 17u64 {
-let __slate_auto_bytes_2 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-// First of all, we need to know if this node has metadata so
-// that we don't try collapsing if all the leaves are already
-// here.
-*__slate_slot_34 = false;
-*__slate_slot_32 = 0;
-'__join_28: {
-loop {
-if *__slate_slot_32 < 16 {
-*__slate_slot_15 = *((*(*__slate_slot_38)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_32 as isize);
-if assoc_array_ptr_is_meta(*__slate_slot_15 as *const assoc_array_ptr) {
-break;
-} else {
-let __v14: i32 = *__slate_slot_32;
-*__slate_slot_32 = __v14.wrapping_add(1);
-}
-} else {
-break '__join_28;
-}
-}
-*__slate_slot_34 = true;
-}
-// Look further up the tree to see if we can collapse this node
-// into a more proximal node too.
-*__slate_slot_17 = *__slate_slot_38;
-loop {
-*__slate_slot_15 = (*(*__slate_slot_17)).back_pointer;
-if (*__slate_slot_15).is_null() {
-break;
-} else {
-if assoc_array_ptr_is_shortcut(*__slate_slot_15 as *const assoc_array_ptr) {
-let s: *mut assoc_array_shortcut = assoc_array_ptr_to_shortcut(*__slate_slot_15 as *const assoc_array_ptr);
-*__slate_slot_15 = (*s).back_pointer;
-if (*__slate_slot_15).is_null() {
-break;
-}
-}
-*__slate_slot_16 = assoc_array_ptr_to_node(*__slate_slot_15 as *const assoc_array_ptr);
-if (*(*__slate_slot_16)).nr_leaves_on_branch <= 17u64 {
-*__slate_slot_17 = *__slate_slot_16;
-} else {
-break;
-}
-}
-}
-'__join_2: {
-if *__slate_slot_34 || *__slate_slot_17 != *__slate_slot_38 {
-*__slate_slot_38 = *__slate_slot_17;
-__obj_size = size_mul(core::mem::size_of::<assoc_array_node>() as u64, 1u64);
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_4 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_5 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_45 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_45)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_5 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_47 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_47)
-});
-}
-let __v7: *mut () = *__slate_slot_5;
-// Create a new node to collapse into
-*__slate_slot_37 = __v7 as *mut assoc_array_node;
-if (*__slate_slot_37).is_null() {
-// Clean up after an out of memory error
-assoc_array_cancel_edit(*__slate_slot_36);
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut assoc_array_edit;
-} else {
-*((*(*__slate_slot_36)).new_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(0 as isize) = assoc_array_node_to_ptr(*__slate_slot_37 as *const assoc_array_node);
-(*(*__slate_slot_37)).back_pointer = (*(*__slate_slot_38)).back_pointer;
-(*(*__slate_slot_37)).parent_slot = (*(*__slate_slot_38)).parent_slot;
-(*(*__slate_slot_37)).nr_leaves_on_branch = (*(*__slate_slot_38)).nr_leaves_on_branch;
-(*(*__slate_slot_36)).adjust_count_on = *__slate_slot_37;
-(*__slate_slot_40).node = *__slate_slot_37;
-(*__slate_slot_40).skip_leaf = assoc_array_ptr_to_leaf((*(*__slate_slot_36)).dead_leaf as *const assoc_array_ptr) as *const ();
-(*__slate_slot_40).slot = 0;
-assoc_array_subtree_iterate(assoc_array_node_to_ptr(*__slate_slot_38 as *const assoc_array_node) as *const assoc_array_ptr, (*(*__slate_slot_38)).back_pointer as *const assoc_array_ptr, Some(assoc_array_delete_collapse_iterator), core::ptr::addr_of_mut!(*__slate_slot_40) as *mut ());
-'__join_15: {
-loop {
-if unlikely!(((*__slate_slot_40).slot as u64) != unsafe { (*(*__slate_slot_37)).nr_leaves_on_branch }.wrapping_sub(1)) != 0 {
-break '__join_15;
-} else {
-if true {
-break;
-}
-}
-}
-if unsafe { (*(*__slate_slot_38)).back_pointer }.is_null() {
-(*((*(*__slate_slot_36)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*array).root);
-} else {
-if assoc_array_ptr_is_leaf((*(*__slate_slot_38)).back_pointer as *const assoc_array_ptr) {
-core::arch::asm!("245: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 245b - ., 3; .popsection\n# {0}", const 245 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_delete_41, sym __slate_asm_string_assoc_array_delete_42, const 1231 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-} else {
-if assoc_array_ptr_is_node((*(*__slate_slot_38)).back_pointer as *const assoc_array_ptr) {
-let p: *mut assoc_array_node = assoc_array_ptr_to_node((*(*__slate_slot_38)).back_pointer as *const assoc_array_ptr);
-(*((*(*__slate_slot_36)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).ptr = ((*p).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(((*(*__slate_slot_38)).parent_slot as i32) as isize);
-} else {
-if assoc_array_ptr_is_shortcut((*(*__slate_slot_38)).back_pointer as *const assoc_array_ptr) {
-s = assoc_array_ptr_to_shortcut((*(*__slate_slot_38)).back_pointer as *const assoc_array_ptr);
-(*((*(*__slate_slot_36)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*s).next_node);
-}
-}
-}
-}
-(*((*(*__slate_slot_36)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).to = assoc_array_node_to_ptr(*__slate_slot_37 as *const assoc_array_node);
-(*(*__slate_slot_36)).excised_subtree = assoc_array_node_to_ptr(*__slate_slot_38 as *const assoc_array_node);
-break '__join_2;
-}
-core::arch::asm!("244: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 244b - ., 3; .popsection\n# {0}", const 244 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_delete_43, sym __slate_asm_string_assoc_array_delete_44, const 1226 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-}
-// There's no point collapsing if the original node has no meta
-// pointers to discard and if we didn't merge into one of that
-// node's ancestry.
-}
-return *__slate_slot_36;
-}
-}
-core::arch::asm!("243: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 243b - ., 3; .popsection\n# {0}", const 243 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_delete_48, sym __slate_asm_string_assoc_array_delete_49, const 1124 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-assoc_array_cancel_edit(*__slate_slot_36);
-return core::ptr::null_mut::<assoc_array_edit>();
-}
-}
+extern "C" fn assoc_array_delete(
+    array: *mut assoc_array,
+    ops: *const assoc_array_ops,
+    index_key: *const (),
+) -> *mut assoc_array_edit {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_17: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_18: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut collapse: assoc_array_delete_collapse_context = assoc_array_delete_collapse_context::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(collapse) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut result: assoc_array_walk_result = assoc_array_walk_result::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(result) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize) };
+    }
+    let mut node: *mut assoc_array_node = core::ptr::null_mut();
+    let mut new_n0: *mut assoc_array_node = core::ptr::null_mut();
+    let mut edit: *mut assoc_array_edit = core::ptr::null_mut();
+    let mut ptr: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut has_meta: bool = false;
+    let mut slot: i32 = 0;
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_delete".as_ptr() as *mut u8
+    );
+    let mut __v1: *mut assoc_array_edit;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<assoc_array_edit>() as u64,
+        1u64,
+    );
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    __v1 = __v2 as *mut assoc_array_edit;
+    edit = __v1;
+    if ::slate_support::opaque_is_null(edit) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut assoc_array_edit;
+    }
+    unsafe {
+        (*edit).array = array;
+        (*edit).ops = ops;
+        (*edit).adjust_count_by = -1;
+    }
+    match assoc_array_walk(array as *const assoc_array, ops, index_key, &mut result) {
+        assoc_array_walk_found_terminal_node => {
+            no_printk__2!(c"\x017terminal_node\n".as_ptr() as *mut u8);
+            // We found a node that should contain the leaf we've been
+            // asked to remove - *if* it's in the tree.
+            node = result.terminal_node.node;
+            slot = 0;
+            while slot < ASSOC_ARRAY_FAN_OUT {
+                ptr = unsafe {
+                    *(*node).slots.as_mut_ptr().wrapping_offset(slot as isize)
+                };
+                if !::slate_support::opaque_is_null(ptr)
+                    && assoc_array_ptr_is_leaf(ptr as *const assoc_array_ptr)
+                    && unsafe {
+                        (*ops).compare_object
+                            .unwrap()(
+                            assoc_array_ptr_to_leaf(ptr as *const assoc_array_ptr)
+                                as *const (),
+                            index_key,
+                        )
+                    } {
+                    if unlikely!((unsafe { (*array).nr_leaves_on_tree }) <= 0) != 0 {
+                        unsafe {
+                            core::arch::asm!(
+                                "243: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 243b - ., 3; .popsection\n# {0}",
+                                const 243i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                sym __slate_asm_string_assoc_array_delete_7,
+                                sym __slate_asm_string_assoc_array_delete_8,
+                                const 1124i32,
+                                const 0i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    // In the simplest form of deletion we just clear the slot and release
+                    // the leaf after a suitable interval.
+                    unsafe {
+                        (*edit).dead_leaf = *(*node).slots
+                            .as_mut_ptr()
+                            .wrapping_offset(slot as isize);
+                        (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).ptr = (*node).slots
+                            .as_mut_ptr()
+                            .wrapping_offset(slot as isize);
+                        (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).to = core::ptr::null_mut::<assoc_array_ptr>();
+                        (*edit).adjust_count_on = node;
+                    }
+                    // If that concludes erasure of the last leaf, then delete the entire
+                    // internal array.
+                    if (unsafe { (*array).nr_leaves_on_tree }) == 1 {
+                        unsafe {
+                            (*(*edit).set
+                                .as_mut_ptr()
+                                .wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*array).root);
+                            (*(*edit).set.as_mut_ptr().wrapping_offset(1 as isize)).to = core::ptr::null_mut::<assoc_array_ptr>();
+                            (*edit).adjust_count_on = core::ptr::null_mut::<assoc_array_node>();
+                            (*edit).excised_subtree = (*array).root;
+                        }
+                        no_printk__2!(c"\x017all gone\n".as_ptr() as *mut u8);
+                        return edit;
+                    }
+                    // However, we'd also like to clear up some metadata blocks if we
+                    // possibly can.
+                    //
+                    // We go for a simple algorithm of: if this node has FAN_OUT or fewer
+                    // leaves in it, then attempt to collapse it - and attempt to
+                    // recursively collapse up the tree.
+                    //
+                    // We could also try and collapse in partially filled subtrees to take
+                    // up space in this node.
+                    if (unsafe { (*node).nr_leaves_on_branch })
+                        <= (ASSOC_ARRAY_FAN_OUT.wrapping_add(1) as u64) {
+                        let mut parent: *mut assoc_array_node = core::ptr::null_mut();
+                        let mut grandparent: *mut assoc_array_node = core::ptr::null_mut();
+                        let mut ptr: *mut assoc_array_ptr = core::ptr::null_mut();
+                        // First of all, we need to know if this node has metadata so
+                        // that we don't try collapsing if all the leaves are already
+                        // here.
+                        has_meta = false;
+                        for i in 0..ASSOC_ARRAY_FAN_OUT {
+                            ptr = unsafe {
+                                *(*node).slots.as_mut_ptr().wrapping_offset(i as isize)
+                            };
+                            if assoc_array_ptr_is_meta(ptr as *const assoc_array_ptr) {
+                                has_meta = true;
+                                break;
+                            }
+                        }
+                        unsafe {
+                            no_printk!(
+                                c"\x017leaves: %ld [m=%d]\n".as_ptr() as *mut u8,
+                                (*node).nr_leaves_on_branch.wrapping_sub(1),
+                                has_meta as i32
+                            );
+                        }
+                        // Look further up the tree to see if we can collapse this node
+                        // into a more proximal node too.
+                        parent = node;
+                        loop {
+                            unsafe {
+                                no_printk!(
+                                    c"\x017collapse subtree: %ld\n".as_ptr() as *mut u8,
+                                    (*parent).nr_leaves_on_branch
+                                );
+                            }
+                            ptr = unsafe { (*parent).back_pointer };
+                            if !::slate_support::opaque_is_null(ptr) {
+                                if assoc_array_ptr_is_shortcut(
+                                    ptr as *const assoc_array_ptr,
+                                ) {
+                                    let s: *mut assoc_array_shortcut = assoc_array_ptr_to_shortcut(
+                                        ptr as *const assoc_array_ptr,
+                                    );
+                                    ptr = unsafe { (*s).back_pointer };
+                                    if ::slate_support::opaque_is_null(ptr) {
+                                        break;
+                                    }
+                                }
+                                grandparent = assoc_array_ptr_to_node(
+                                    ptr as *const assoc_array_ptr,
+                                );
+                                if (unsafe { (*grandparent).nr_leaves_on_branch })
+                                    <= (ASSOC_ARRAY_FAN_OUT.wrapping_add(1) as u64) {
+                                    parent = grandparent;
+                                    continue;
+                                }
+                            }
+                            break;
+                        }
+                        if has_meta || parent != node {
+                            node = parent;
+                            // Create a new node to collapse into
+                            let mut __v14: *mut assoc_array_node;
+                            let __obj_size: u64 = size_mul(
+                                core::mem::size_of::<assoc_array_node>() as u64,
+                                1u64,
+                            );
+                            let mut __v15: *mut ();
+                            let mut __v16: *mut ();
+                            let mut _res: *mut () = core::ptr::null_mut();
+                            if mem_alloc_profiling_enabled() {
+                                let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                                _old = core::ptr::null_mut::<alloc_tag>();
+                                _res = _kzalloc_noprof(
+                                    __obj_size,
+                                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                    unsafe {
+                                        *{
+                                            __slate_compound_17 = __SlateRecord_slab_h_532 {};
+                                            core::ptr::addr_of_mut!(__slate_compound_17)
+                                        }
+                                    },
+                                );
+                                alloc_tag_restore!();
+                            } else {
+                                _res = _kzalloc_noprof(
+                                    __obj_size,
+                                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                    unsafe {
+                                        *{
+                                            __slate_compound_18 = __SlateRecord_slab_h_532 {};
+                                            core::ptr::addr_of_mut!(__slate_compound_18)
+                                        }
+                                    },
+                                );
+                            }
+                            __v16 = _res;
+                            __v15 = __v16;
+                            __v14 = __v15 as *mut assoc_array_node;
+                            new_n0 = __v14;
+                            if ::slate_support::opaque_is_null(new_n0) {
+                                no_printk__2!(
+                                    c"\x017enomem\n".as_ptr() as *mut u8
+                                ); // Clean up after an out of memory error
+                                assoc_array_cancel_edit(edit);
+                                return ERR_PTR(ENOMEM.wrapping_neg() as i64)
+                                    as *mut assoc_array_edit;
+                            }
+                            unsafe {
+                                *(*edit).new_meta
+                                    .as_mut_ptr()
+                                    .wrapping_offset(0 as isize) = assoc_array_node_to_ptr(
+                                    new_n0 as *const assoc_array_node,
+                                );
+                                (*new_n0).back_pointer = (*node).back_pointer;
+                                (*new_n0).parent_slot = (*node).parent_slot;
+                                (*new_n0).nr_leaves_on_branch = (*node).nr_leaves_on_branch;
+                                (*edit).adjust_count_on = new_n0;
+                            }
+                            collapse.node = new_n0;
+                            collapse.skip_leaf = assoc_array_ptr_to_leaf(
+                                unsafe { (*edit).dead_leaf as *const assoc_array_ptr },
+                            ) as *const ();
+                            collapse.slot = 0;
+                            assoc_array_subtree_iterate(
+                                assoc_array_node_to_ptr(node as *const assoc_array_node)
+                                    as *const assoc_array_ptr,
+                                unsafe { (*node).back_pointer as *const assoc_array_ptr },
+                                Some(assoc_array_delete_collapse_iterator),
+                                core::ptr::addr_of_mut!(collapse) as *mut (),
+                            );
+                            unsafe {
+                                no_printk!(
+                                    c"\x017collapsed %d,%lu\n".as_ptr() as *mut u8,
+                                    collapse.slot,
+                                    (*new_n0).nr_leaves_on_branch
+                                );
+                            }
+                            if unlikely!(
+                                (collapse.slot as u64)
+                                    != unsafe { (*new_n0).nr_leaves_on_branch.wrapping_sub(1) }
+                            ) != 0 {
+                                unsafe {
+                                    core::arch::asm!(
+                                        "244: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 244b - ., 3; .popsection\n# {0}",
+                                        const 244i32,
+                                        options(nostack, att_syntax),
+                                    );
+                                    core::arch::asm!(
+                                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                        sym __slate_asm_string_assoc_array_delete_21,
+                                        sym __slate_asm_string_assoc_array_delete_22,
+                                        const 1226i32,
+                                        const 0i32,
+                                        const 16u64,
+                                        options(nostack, att_syntax),
+                                    );
+                                }
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                            if ::slate_support::opaque_is_null(
+                                unsafe { (*node).back_pointer },
+                            ) {
+                                unsafe {
+                                    (*(*edit).set
+                                        .as_mut_ptr()
+                                        .wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*array).root);
+                                }
+                            } else {
+                                if assoc_array_ptr_is_leaf(
+                                    unsafe { (*node).back_pointer as *const assoc_array_ptr },
+                                ) {
+                                    unsafe {
+                                        core::arch::asm!(
+                                            "245: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 245b - ., 3; .popsection\n# {0}",
+                                            const 245i32,
+                                            options(nostack, att_syntax),
+                                        );
+                                        core::arch::asm!(
+                                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                            sym __slate_asm_string_assoc_array_delete_23,
+                                            sym __slate_asm_string_assoc_array_delete_24,
+                                            const 1231i32,
+                                            const 0i32,
+                                            const 16u64,
+                                            options(nostack, att_syntax),
+                                        );
+                                    }
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                } else {
+                                    if assoc_array_ptr_is_node(
+                                        unsafe { (*node).back_pointer as *const assoc_array_ptr },
+                                    ) {
+                                        let p: *mut assoc_array_node = assoc_array_ptr_to_node(
+                                            unsafe { (*node).back_pointer as *const assoc_array_ptr },
+                                        );
+                                        unsafe {
+                                            (*(*edit).set
+                                                .as_mut_ptr()
+                                                .wrapping_offset(1 as isize)).ptr = (*p).slots
+                                                .as_mut_ptr()
+                                                .wrapping_offset((*node).parent_slot as isize);
+                                        }
+                                    } else {
+                                        if assoc_array_ptr_is_shortcut(
+                                            unsafe { (*node).back_pointer as *const assoc_array_ptr },
+                                        ) {
+                                            let s: *mut assoc_array_shortcut = assoc_array_ptr_to_shortcut(
+                                                unsafe { (*node).back_pointer as *const assoc_array_ptr },
+                                            );
+                                            unsafe {
+                                                (*(*edit).set
+                                                    .as_mut_ptr()
+                                                    .wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*s).next_node);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            unsafe {
+                                (*(*edit).set
+                                    .as_mut_ptr()
+                                    .wrapping_offset(1 as isize)).to = assoc_array_node_to_ptr(
+                                    new_n0 as *const assoc_array_node,
+                                );
+                                (*edit).excised_subtree = assoc_array_node_to_ptr(
+                                    node as *const assoc_array_node,
+                                );
+                            }
+                        }
+                        // There's no point collapsing if the original node has no meta
+                        // pointers to discard and if we didn't merge into one of that
+                        // node's ancestry.
+                    }
+                    return edit;
+                }
+                slot = slot.wrapping_add(1);
+            }
+            assoc_array_cancel_edit(edit);
+            no_printk__2!(c"\x017not found\n".as_ptr() as *mut u8);
+            return core::ptr::null_mut::<assoc_array_edit>();
+        }
+        _ => {
+            assoc_array_cancel_edit(edit);
+            no_printk__2!(c"\x017not found\n".as_ptr() as *mut u8);
+            return core::ptr::null_mut::<assoc_array_edit>();
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 /// assoc_array_clear - Script deletion of all objects from an associative array
@@ -5485,126 +6035,165 @@ return core::ptr::null_mut::<assoc_array_edit>();
 /// Accesses to the tree may take place concurrently with this function,
 /// provided they hold the RCU read lock.
 #[unsafe(no_mangle)]
-extern "C" fn assoc_array_clear(array: *mut assoc_array, ops: *const assoc_array_ops) -> *mut assoc_array_edit {
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017-->%s()\n".as_ptr() as *const u8, c"assoc_array_clear".as_ptr() as *mut u8) };
-}
-__v0 = 0;
-if unsafe { (*array).root }.is_null() {
-return core::ptr::null_mut::<assoc_array_edit>();
-}
-let mut __v1: *mut assoc_array_edit;
-let __obj_size: u64 = size_mul(core::mem::size_of::<assoc_array_edit>() as u64, 1u64);
-let mut __v2: *mut ();
-let mut __v3: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_6 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_6)
-} });
-}
-__v3 = _res;
-__v2 = __v3;
-__v1 = __v2 as *mut assoc_array_edit;
-let edit: *mut assoc_array_edit = __v1;
-if edit.is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut assoc_array_edit;
-}
-unsafe {
-(*edit).array = array;
-}
-unsafe {
-(*edit).ops = ops;
-}
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*array).root);
-}
-unsafe {
-(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(1 as isize)).to = core::ptr::null_mut::<assoc_array_ptr>();
-}
-unsafe {
-(*edit).excised_subtree = (*array).root;
-}
-unsafe {
-(*edit).ops_for_excised_subtree = ops;
-}
-let mut __v7: i32;
-if false {
-unsafe { _printk(c"\x017all gone\n".as_ptr() as *const u8) };
-}
-__v7 = 0;
-edit
+extern "C" fn assoc_array_clear(
+    array: *mut assoc_array,
+    ops: *const assoc_array_ops,
+) -> *mut assoc_array_edit {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut edit: *mut assoc_array_edit = core::ptr::null_mut();
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_clear".as_ptr() as *mut u8
+    );
+    if ::slate_support::opaque_is_null(unsafe { (*array).root }) {
+        return core::ptr::null_mut::<assoc_array_edit>();
+    }
+    let mut __v1: *mut assoc_array_edit;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<assoc_array_edit>() as u64,
+        1u64,
+    );
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    __v1 = __v2 as *mut assoc_array_edit;
+    edit = __v1;
+    if ::slate_support::opaque_is_null(edit) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut assoc_array_edit;
+    }
+    unsafe {
+        (*edit).array = array;
+        (*edit).ops = ops;
+        (*(*edit).set.as_mut_ptr().wrapping_offset(1 as isize)).ptr = core::ptr::addr_of_mut!((*array).root);
+        (*(*edit).set.as_mut_ptr().wrapping_offset(1 as isize)).to = core::ptr::null_mut::<assoc_array_ptr>();
+        (*edit).excised_subtree = (*array).root;
+        (*edit).ops_for_excised_subtree = ops;
+    }
+    no_printk__2!(c"\x017all gone\n".as_ptr() as *mut u8);
+    edit
 }
 
 /// Handle the deferred destruction after an applied edit.
 #[unsafe(link_section = ".text.slate_distinct.assoc_array.assoc_array_rcu_cleanup")]
 extern "C" fn assoc_array_rcu_cleanup(head: *mut callback_head) {
-let edit: *mut assoc_array_edit = container_of__2!(head, assoc_array_edit);
-let mut i: i32 = 0;
-let mut __v1: i32;
-if false {
-unsafe { _printk(c"\x017-->%s()\n".as_ptr() as *const u8, c"assoc_array_rcu_cleanup".as_ptr() as *mut u8) };
-}
-__v1 = 0;
-if !unsafe { (*edit).dead_leaf }.is_null() {
-unsafe { unsafe { (*(*edit).ops).free_object }.unwrap()(assoc_array_ptr_to_leaf((*edit).dead_leaf as *const assoc_array_ptr)) };
-}
-while (i as u64) < ARRAY_SIZE!() {
-if !unsafe { *((*edit).excised_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(i as isize) }.is_null() {
-unsafe { kfree(assoc_array_ptr_to_node(*((*edit).excised_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(i as isize) as *const assoc_array_ptr) as *const ()) };
-}
-i = i.wrapping_add(1);
-}
-if !unsafe { (*edit).excised_subtree }.is_null() {
-loop {
-if unlikely!(assoc_array_ptr_is_leaf((unsafe { (*edit).excised_subtree }) as *const assoc_array_ptr)) != 0 {
-loop {
-unsafe {
-core::arch::asm!("246: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 246b - ., 3; .popsection\n# {0}", const 246 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_rcu_cleanup_5, sym __slate_asm_string_assoc_array_rcu_cleanup_6, const 1314 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if assoc_array_ptr_is_node((unsafe { (*edit).excised_subtree }) as *const assoc_array_ptr) {
-let n: *mut assoc_array_node = assoc_array_ptr_to_node((unsafe { (*edit).excised_subtree }) as *const assoc_array_ptr);
-unsafe {
-(*n).back_pointer = core::ptr::null_mut::<assoc_array_ptr>();
-}
-} else {
-let s: *mut assoc_array_shortcut = assoc_array_ptr_to_shortcut((unsafe { (*edit).excised_subtree }) as *const assoc_array_ptr);
-unsafe {
-(*s).back_pointer = core::ptr::null_mut::<assoc_array_ptr>();
-}
-}
-assoc_array_destroy_subtree(unsafe { (*edit).excised_subtree }, unsafe { (*edit).ops_for_excised_subtree });
-}
-unsafe { kfree(edit as *const ()) };
+    let edit: *mut assoc_array_edit = container_of__2!(head, assoc_array_edit);
+    let mut i: i32 = 0;
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_rcu_cleanup".as_ptr() as *mut u8
+    );
+    if !::slate_support::opaque_is_null(unsafe { (*edit).dead_leaf }) {
+        unsafe {
+            (*(*edit).ops).free_object
+                .unwrap()(
+                assoc_array_ptr_to_leaf((*edit).dead_leaf as *const assoc_array_ptr),
+            )
+        };
+    }
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__2!() {
+        if !::slate_support::opaque_is_null(
+            unsafe { *(*edit).excised_meta.as_mut_ptr().wrapping_offset(i as isize) },
+        ) {
+            unsafe {
+                kfree(
+                    assoc_array_ptr_to_node(
+                        *(*edit).excised_meta.as_mut_ptr().wrapping_offset(i as isize)
+                            as *const assoc_array_ptr,
+                    ) as *const (),
+                )
+            };
+        }
+        i = i.wrapping_add(1);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*edit).excised_subtree }) {
+        if unlikely!(
+            assoc_array_ptr_is_leaf(
+                unsafe { (*edit).excised_subtree as *const assoc_array_ptr },
+            )
+        ) != 0 {
+            unsafe {
+                core::arch::asm!(
+                    "246: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 246b - ., 3; .popsection\n# {0}",
+                    const 246i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_assoc_array_rcu_cleanup_3,
+                    sym __slate_asm_string_assoc_array_rcu_cleanup_4,
+                    const 1314i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if assoc_array_ptr_is_node(
+            unsafe { (*edit).excised_subtree as *const assoc_array_ptr },
+        ) {
+            let n: *mut assoc_array_node = assoc_array_ptr_to_node(
+                unsafe { (*edit).excised_subtree as *const assoc_array_ptr },
+            );
+            unsafe {
+                (*n).back_pointer = core::ptr::null_mut::<assoc_array_ptr>();
+            }
+        } else {
+            let s: *mut assoc_array_shortcut = assoc_array_ptr_to_shortcut(
+                unsafe { (*edit).excised_subtree as *const assoc_array_ptr },
+            );
+            unsafe {
+                (*s).back_pointer = core::ptr::null_mut::<assoc_array_ptr>();
+            }
+        }
+        unsafe {
+            assoc_array_destroy_subtree(
+                (*edit).excised_subtree,
+                (*edit).ops_for_excised_subtree,
+            )
+        };
+    }
+    unsafe { kfree(edit as *const ()) };
 }
 
 /// assoc_array_apply_edit - Apply an edit script to an associative array
@@ -5620,138 +6209,130 @@ unsafe { kfree(edit as *const ()) };
 /// the edit is taking place.
 #[unsafe(no_mangle)]
 extern "C" fn assoc_array_apply_edit(edit: *mut assoc_array_edit) {
-let mut node: *mut assoc_array_node = unsafe { core::mem::zeroed() };
-let mut ptr: *mut assoc_array_ptr = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017-->%s()\n".as_ptr() as *const u8, c"assoc_array_apply_edit".as_ptr() as *mut u8) };
-}
-__v0 = 0;
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if !unsafe { (*edit).leaf_p }.is_null() {
-unsafe {
-*(*edit).leaf_p = (*edit).leaf;
-}
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-while (i as u64) < ARRAY_SIZE__16!() {
-if !unsafe { (*((*edit).set_parent_slot.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_93).wrapping_offset(i as isize)).p }.is_null() {
-unsafe {
-*(*((*edit).set_parent_slot.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_93).wrapping_offset(i as isize)).p = (*((*edit).set_parent_slot.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_93).wrapping_offset(i as isize)).to;
-}
-}
-i = i.wrapping_add(1);
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-i = 0;
-while (i as u64) < ARRAY_SIZE__5!() {
-if !unsafe { *((*edit).set_backpointers.as_mut_ptr() as *mut *mut *mut assoc_array_ptr).wrapping_offset(i as isize) }.is_null() {
-unsafe {
-*(*((*edit).set_backpointers.as_mut_ptr() as *mut *mut *mut assoc_array_ptr).wrapping_offset(i as isize)) = (*edit).set_backpointers_to;
-}
-}
-i = i.wrapping_add(1);
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-i = 0;
-while (i as u64) < ARRAY_SIZE__13!() {
-if !unsafe { (*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(i as isize)).ptr }.is_null() {
-unsafe {
-*(*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(i as isize)).ptr = (*((*edit).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(i as isize)).to;
-}
-}
-i = i.wrapping_add(1);
-}
-if unsafe { (*(*edit).array).root }.is_null() {
-unsafe {
-(*(*edit).array).nr_leaves_on_tree = 0;
-}
-} else {
-if !unsafe { (*edit).adjust_count_on }.is_null() {
-node = unsafe { (*edit).adjust_count_on };
-loop {
-let __v19: u64 = unsafe { (*node).nr_leaves_on_branch };
-unsafe {
-(*node).nr_leaves_on_branch = __v19.wrapping_add((*edit).adjust_count_by as u64);
-}
-ptr = unsafe { (*node).back_pointer };
-if ptr.is_null() {
-break;
-}
-if assoc_array_ptr_is_shortcut(ptr as *const assoc_array_ptr) {
-let shortcut: *mut assoc_array_shortcut = assoc_array_ptr_to_shortcut(ptr as *const assoc_array_ptr);
-ptr = unsafe { (*shortcut).back_pointer };
-if ptr.is_null() {
-break;
-}
-}
-loop {
-if unlikely!(!assoc_array_ptr_is_node(ptr as *const assoc_array_ptr)) != 0 {
-loop {
-unsafe {
-core::arch::asm!("247: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 247b - ., 3; .popsection\n# {0}", const 247 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_apply_edit_22, sym __slate_asm_string_assoc_array_apply_edit_23, const 1388 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-node = assoc_array_ptr_to_node(ptr as *const assoc_array_ptr);
-}
-let __v27: *mut assoc_array = unsafe { (*edit).array };
-let __v28: u64 = unsafe { (*__v27).nr_leaves_on_tree };
-unsafe {
-(*__v27).nr_leaves_on_tree = __v28.wrapping_add((*edit).adjust_count_by as u64);
-}
-}
-}
-unsafe { call_rcu(core::ptr::addr_of_mut!((*edit).rcu), Some(assoc_array_rcu_cleanup)) };
+    let mut shortcut: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut node: *mut assoc_array_node = core::ptr::null_mut();
+    let mut ptr: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_apply_edit".as_ptr() as *mut u8
+    );
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*edit).leaf_p }) {
+        unsafe {
+            *(*edit).leaf_p = (*edit).leaf;
+        }
+    }
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__12!() {
+        if !::slate_support::opaque_is_null(
+            unsafe {
+                (*(*edit).set_parent_slot.as_mut_ptr().wrapping_offset(i as isize)).p
+            },
+        ) {
+            unsafe {
+                *(*(*edit).set_parent_slot.as_mut_ptr().wrapping_offset(i as isize)).p = (*(*edit).set_parent_slot
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).to;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__13!() {
+        if !::slate_support::opaque_is_null(
+            unsafe { *(*edit).set_backpointers.as_mut_ptr().wrapping_offset(i as isize) },
+        ) {
+            unsafe {
+                *(*(*edit).set_backpointers.as_mut_ptr().wrapping_offset(i as isize)) = (*edit).set_backpointers_to;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__14!() {
+        if !::slate_support::opaque_is_null(
+            unsafe { (*(*edit).set.as_mut_ptr().wrapping_offset(i as isize)).ptr },
+        ) {
+            unsafe {
+                *(*(*edit).set.as_mut_ptr().wrapping_offset(i as isize)).ptr = (*(*edit).set
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).to;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*(*edit).array).root }) {
+        unsafe {
+            (*(*edit).array).nr_leaves_on_tree = 0;
+        }
+    } else {
+        if !::slate_support::opaque_is_null(unsafe { (*edit).adjust_count_on }) {
+            node = unsafe { (*edit).adjust_count_on };
+            loop {
+                unsafe {
+                    (*node).nr_leaves_on_branch = (*node).nr_leaves_on_branch
+                        .wrapping_add((*edit).adjust_count_by as u64);
+                }
+                ptr = unsafe { (*node).back_pointer };
+                if ::slate_support::opaque_is_null(ptr) {
+                    break;
+                }
+                if assoc_array_ptr_is_shortcut(ptr as *const assoc_array_ptr) {
+                    shortcut = assoc_array_ptr_to_shortcut(
+                        ptr as *const assoc_array_ptr,
+                    );
+                    ptr = unsafe { (*shortcut).back_pointer };
+                    if ::slate_support::opaque_is_null(ptr) {
+                        break;
+                    }
+                }
+                if unlikely!(!assoc_array_ptr_is_node(ptr as *const assoc_array_ptr))
+                    != 0 {
+                    unsafe {
+                        core::arch::asm!(
+                            "247: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 247b - ., 3; .popsection\n# {0}",
+                            const 247i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                            sym __slate_asm_string_assoc_array_apply_edit_5,
+                            sym __slate_asm_string_assoc_array_apply_edit_6,
+                            const 1388i32,
+                            const 0i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                node = assoc_array_ptr_to_node(ptr as *const assoc_array_ptr);
+            }
+            unsafe {
+                (*(*edit).array).nr_leaves_on_tree = (*(*edit).array).nr_leaves_on_tree
+                    .wrapping_add((*edit).adjust_count_by as u64);
+            }
+        }
+    }
+    unsafe {
+        call_rcu(core::ptr::addr_of_mut!((*edit).rcu), Some(assoc_array_rcu_cleanup))
+    };
 }
 
 /// assoc_array_cancel_edit - Discard an edit script.
@@ -5764,25 +6345,36 @@ unsafe { call_rcu(core::ptr::addr_of_mut!((*edit).rcu), Some(assoc_array_rcu_cle
 /// that was to be inserted.  That is left to the caller.
 #[unsafe(no_mangle)]
 extern "C" fn assoc_array_cancel_edit(edit: *mut assoc_array_edit) {
-// Clean up after an out of memory error
-let mut i: i32 = 0;
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017-->%s()\n".as_ptr() as *const u8, c"assoc_array_cancel_edit".as_ptr() as *mut u8) };
-}
-__v0 = 0;
-while (i as u64) < ARRAY_SIZE__12!() {
-let ptr: *mut assoc_array_ptr = unsafe { *((*edit).new_meta.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(i as isize) };
-if !ptr.is_null() {
-if assoc_array_ptr_is_node(ptr as *const assoc_array_ptr) {
-unsafe { kfree(assoc_array_ptr_to_node(ptr as *const assoc_array_ptr) as *const ()) };
-} else {
-unsafe { kfree(assoc_array_ptr_to_shortcut(ptr as *const assoc_array_ptr) as *const ()) };
-}
-}
-i = i.wrapping_add(1);
-}
-unsafe { kfree(edit as *const ()) };
+    let mut ptr: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_cancel_edit".as_ptr() as *mut u8
+    );
+    // Clean up after an out of memory error
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__8!() {
+        ptr = unsafe { *(*edit).new_meta.as_mut_ptr().wrapping_offset(i as isize) };
+        if !::slate_support::opaque_is_null(ptr) {
+            if assoc_array_ptr_is_node(ptr as *const assoc_array_ptr) {
+                unsafe {
+                    kfree(
+                        assoc_array_ptr_to_node(ptr as *const assoc_array_ptr)
+                            as *const (),
+                    )
+                };
+            } else {
+                unsafe {
+                    kfree(
+                        assoc_array_ptr_to_shortcut(ptr as *const assoc_array_ptr)
+                            as *const (),
+                    )
+                };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    unsafe { kfree(edit as *const ()) };
 }
 
 /// assoc_array_gc - Garbage collect an associative array.
@@ -5808,656 +6400,1130 @@ unsafe { kfree(edit as *const ()) };
 /// Accesses to the tree may take place concurrently with this function,
 /// provided they hold the RCU read lock.
 #[unsafe(no_mangle)]
-extern "C" fn assoc_array_gc(array: *mut assoc_array, ops: *const assoc_array_ops, iterator: Option<unsafe extern "C" fn(*mut (), *mut ()) -> bool>, iterator_data: *mut ()) -> i32 {
-let mut __slate_compound_102: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_104: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_105: u64 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_106: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_108: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_109: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_111: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut n: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(n) as *mut *mut assoc_array_node;
-let mut __v10: bool = unsafe { core::mem::zeroed() };
-let mut p: *mut assoc_array_ptr = unsafe { core::mem::zeroed() };
-let mut __v34: bool = unsafe { core::mem::zeroed() };
-let mut child: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(child) as *mut *mut assoc_array_node;
-let mut s_1: core::mem::MaybeUninit<*mut assoc_array_shortcut> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut *mut assoc_array_shortcut = core::ptr::addr_of_mut!(s_1) as *mut *mut assoc_array_shortcut;
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_50: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_51: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut _old_1: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_60: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old_1) as *mut *mut alloc_tag;
-let mut _res_1: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_61: *mut *mut () = core::ptr::addr_of_mut!(_res_1) as *mut *mut ();
-let mut __obj_ptr: *mut assoc_array_shortcut = unsafe { core::mem::zeroed() };
-let mut __obj_size_1: u64 = unsafe { core::mem::zeroed() };
-let mut __count: u64 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_70: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_71: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size_2: u64 = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_77: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut next_slot: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_78: *mut i32 = core::ptr::addr_of_mut!(next_slot) as *mut i32;
-let mut nr_free: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_79: *mut i32 = core::ptr::addr_of_mut!(nr_free) as *mut i32;
-let mut slot: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_80: *mut i32 = core::ptr::addr_of_mut!(slot) as *mut i32;
-let mut keylen: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_81: *mut i32 = core::ptr::addr_of_mut!(keylen) as *mut i32;
-let mut retained: core::mem::MaybeUninit<bool> = core::mem::MaybeUninit::uninit();
-let __slate_slot_82: *mut bool = core::ptr::addr_of_mut!(retained) as *mut bool;
-let mut nr_leaves_on_tree: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_83: *mut u64 = core::ptr::addr_of_mut!(nr_leaves_on_tree) as *mut u64;
-let mut new_ptr_pp: core::mem::MaybeUninit<*mut *mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_84: *mut *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(new_ptr_pp) as *mut *mut *mut assoc_array_ptr;
-let mut new_parent: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_85: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(new_parent) as *mut *mut assoc_array_ptr;
-let mut new_root: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_86: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(new_root) as *mut *mut assoc_array_ptr;
-let mut ptr: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_87: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(ptr) as *mut *mut assoc_array_ptr;
-let mut cursor: core::mem::MaybeUninit<*mut assoc_array_ptr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_88: *mut *mut assoc_array_ptr = core::ptr::addr_of_mut!(cursor) as *mut *mut assoc_array_ptr;
-let mut edit: core::mem::MaybeUninit<*mut assoc_array_edit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_89: *mut *mut assoc_array_edit = core::ptr::addr_of_mut!(edit) as *mut *mut assoc_array_edit;
-let mut new_n: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_90: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(new_n) as *mut *mut assoc_array_node;
-let mut node: core::mem::MaybeUninit<*mut assoc_array_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_91: *mut *mut assoc_array_node = core::ptr::addr_of_mut!(node) as *mut *mut assoc_array_node;
-let mut new_s: core::mem::MaybeUninit<*mut assoc_array_shortcut> = core::mem::MaybeUninit::uninit();
-let __slate_slot_92: *mut *mut assoc_array_shortcut = core::ptr::addr_of_mut!(new_s) as *mut *mut assoc_array_shortcut;
-let mut shortcut: core::mem::MaybeUninit<*mut assoc_array_shortcut> = core::mem::MaybeUninit::uninit();
-let __slate_slot_93: *mut *mut assoc_array_shortcut = core::ptr::addr_of_mut!(shortcut) as *mut *mut assoc_array_shortcut;
-unsafe {
-let __slate_auto_bytes_5 = __slate_slot_93 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_92 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_91 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_90 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_89 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_10 = __slate_slot_88 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_11 = __slate_slot_87 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_12 = __slate_slot_86 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_13 = __slate_slot_85 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_14 = __slate_slot_84 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_14.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_15 = __slate_slot_83 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_15.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_16 = __slate_slot_82 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_16.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_17 = __slate_slot_81 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_17.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_18 = __slate_slot_80 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_18.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_19 = __slate_slot_79 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_19.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_20 = __slate_slot_78 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_20.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_21 = __slate_slot_77 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_21.add(0usize), 0u8, 4usize);
-if unsafe { (*array).root }.is_null() {
-return 0;
-} else {
-__obj_size_2 = size_mul(core::mem::size_of::<assoc_array_edit>() as u64, 1u64);
-let __slate_auto_bytes_4 = __slate_slot_71 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_70 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_70 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_71 = _kzalloc_noprof(__obj_size_2, 3264u32, *{
-__slate_compound_109 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_109)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_71 = _kzalloc_noprof(__obj_size_2, 3264u32, *{
-__slate_compound_111 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_111)
-});
-}
-*__slate_slot_89 = *__slate_slot_71 as *mut assoc_array_edit;
-if (*__slate_slot_89).is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*(*__slate_slot_89)).array = array;
-(*(*__slate_slot_89)).ops = ops;
-(*(*__slate_slot_89)).ops_for_excised_subtree = ops;
-(*((*(*__slate_slot_89)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*array).root);
-(*(*__slate_slot_89)).excised_subtree = (*array).root;
-*__slate_slot_85 = core::ptr::null_mut::<assoc_array_ptr>();
-*__slate_slot_86 = core::ptr::null_mut::<assoc_array_ptr>();
-*__slate_slot_84 = core::ptr::addr_of_mut!(*__slate_slot_86);
-*__slate_slot_88 = (*array).root;
-'__join_0: {
-'__join_57: {
-'__join_49: {
-'__join_43: {
-'__join_1: {
-'__join_22: {
-'__join_19: {
-'__join_5: {
-'__loop_97: loop {
-if assoc_array_ptr_is_shortcut(*__slate_slot_88 as *const assoc_array_ptr) {
-*__slate_slot_93 = assoc_array_ptr_to_shortcut(*__slate_slot_88 as *const assoc_array_ptr);
-*__slate_slot_81 = round_up!(unsafe { (*(*__slate_slot_93)).skip_to_level }, 64i32);
-let __v69: i32 = *__slate_slot_81;
-let __v68: i32 = __v69 >> ilog2!(64i32);
-*__slate_slot_81 = __v68;
-__count = *__slate_slot_81 as u64;
-__obj_size_1 = struct_size_t__2!(__count);
-let __slate_auto_bytes_3 = __slate_slot_61 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_60 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_60 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_61 = _kmalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_106 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_106)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_61 = _kmalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_108 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_108)
-});
-}
-__obj_ptr = *__slate_slot_61 as *mut assoc_array_shortcut;
-if !__obj_ptr.is_null() {
-let __v58: u64 = __count;
-*core::ptr::addr_of_mut!(*{
-__slate_compound_105 = 0u64;
-core::ptr::addr_of_mut!(__slate_compound_105)
-}) = __v58;
-}
-*__slate_slot_92 = __obj_ptr;
-if (*__slate_slot_92).is_null() {
-break '__join_0;
-} else {
-memcpy(*__slate_slot_92 as *mut (), *__slate_slot_93 as *const (), struct_size__2!(*__slate_slot_81));
-(*(*__slate_slot_92)).back_pointer = *__slate_slot_85;
-(*(*__slate_slot_92)).parent_slot = (*(*__slate_slot_93)).parent_slot;
-let __v56: *mut assoc_array_ptr = assoc_array_shortcut_to_ptr(*__slate_slot_92 as *const assoc_array_shortcut);
-*__slate_slot_85 = __v56;
-*(*__slate_slot_84) = __v56;
-*__slate_slot_84 = core::ptr::addr_of_mut!((*(*__slate_slot_92)).next_node);
-*__slate_slot_88 = (*(*__slate_slot_93)).next_node;
-}
-}
-// If this point is a shortcut, then we need to duplicate it and
-// advance the target cursor.
-// Duplicate the node at this position
-*__slate_slot_91 = assoc_array_ptr_to_node(*__slate_slot_88 as *const assoc_array_ptr);
-__obj_size = size_mul(core::mem::size_of::<assoc_array_node>() as u64, 1u64);
-let __slate_auto_bytes_2 = __slate_slot_51 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_50 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_50 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_51 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_102 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_102)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_51 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_104 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_104)
-});
-}
-*__slate_slot_90 = *__slate_slot_51 as *mut assoc_array_node;
-if (*__slate_slot_90).is_null() {
-break '__join_0;
-} else {
-(*(*__slate_slot_90)).back_pointer = *__slate_slot_85;
-(*(*__slate_slot_90)).parent_slot = (*(*__slate_slot_91)).parent_slot;
-let __v48: *mut assoc_array_ptr = assoc_array_node_to_ptr(*__slate_slot_90 as *const assoc_array_node);
-*__slate_slot_85 = __v48;
-*(*__slate_slot_84) = __v48;
-*__slate_slot_84 = core::ptr::null_mut::<*mut assoc_array_ptr>();
-*__slate_slot_80 = 0;
-loop {
-if *__slate_slot_80 < 16 {
-*__slate_slot_87 = *((*(*__slate_slot_91)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_80 as isize);
-if !(*__slate_slot_87).is_null() {
-if assoc_array_ptr_is_leaf(*__slate_slot_87 as *const assoc_array_ptr) {
-if iterator.unwrap()(assoc_array_ptr_to_leaf(*__slate_slot_87 as *const assoc_array_ptr), iterator_data) {
-*((*(*__slate_slot_90)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_80 as isize) = *__slate_slot_87;
-}
-// The iterator will have done any reference
-// counting on the object for us.
-} else {
-break;
-}
-}
-let __v47: i32 = *__slate_slot_80;
-*__slate_slot_80 = __v47.wrapping_add(1);
-} else {
-// Filter across any leaves and gc any subtrees
-loop {
-// Count up the number of empty slots in this node and work out the
-// subtree leaf count.
-(*(*__slate_slot_90)).nr_leaves_on_branch = 0;
-*__slate_slot_79 = 0;
-*__slate_slot_80 = 0;
-while *__slate_slot_80 < 16 {
-*__slate_slot_87 = *((*(*__slate_slot_90)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_80 as isize);
-if (*__slate_slot_87).is_null() {
-let __v41: i32 = *__slate_slot_79;
-*__slate_slot_79 = __v41.wrapping_add(1);
-} else {
-if assoc_array_ptr_is_leaf(*__slate_slot_87 as *const assoc_array_ptr) {
-let __v44: *mut assoc_array_node = *__slate_slot_90;
-let __v43: u64 = (*__v44).nr_leaves_on_branch;
-(*__v44).nr_leaves_on_branch = __v43.wrapping_add(1);
-}
-}
-let __v39: i32 = *__slate_slot_80;
-*__slate_slot_80 = __v39.wrapping_add(1);
-}
-// See what we can fold in
-*__slate_slot_82 = false;
-*__slate_slot_78 = 0;
-*__slate_slot_80 = 0;
-while *__slate_slot_80 < 16 {
-let __slate_auto_bytes_1 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_87 = *((*(*__slate_slot_90)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_80 as isize);
-if (*__slate_slot_87).is_null() {
-__v34 = true;
-} else {
-__v34 = assoc_array_ptr_is_leaf(*__slate_slot_87 as *const assoc_array_ptr);
-}
-if !__v34 {
-*__slate_slot_36 = core::ptr::null_mut::<assoc_array_shortcut>();
-if assoc_array_ptr_is_shortcut(*__slate_slot_87 as *const assoc_array_ptr) {
-*__slate_slot_36 = assoc_array_ptr_to_shortcut(*__slate_slot_87 as *const assoc_array_ptr);
-*__slate_slot_87 = (*(*__slate_slot_36)).next_node;
-}
-*__slate_slot_35 = assoc_array_ptr_to_node(*__slate_slot_87 as *const assoc_array_ptr);
-let __v33: *mut assoc_array_node = *__slate_slot_90;
-let __v32: u64 = (*__v33).nr_leaves_on_branch;
-(*__v33).nr_leaves_on_branch = __v32.wrapping_add((*(*__slate_slot_35)).nr_leaves_on_branch);
-if (*(*__slate_slot_35)).nr_leaves_on_branch <= ((*__slate_slot_79).wrapping_add(1) as u64) {
-// Fold the child node into this one
-// We would already have reaped an intervening shortcut
-// on the way back up the tree.
-loop {
-if unlikely__7!(*__slate_slot_36) != 0 {
-break '__join_57;
-} else {
-if true {
-break;
-}
-}
-}
-*((*(*__slate_slot_90)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_80 as isize) = core::ptr::null_mut::<assoc_array_ptr>();
-let __v28: i32 = *__slate_slot_79;
-*__slate_slot_79 = __v28.wrapping_add(1);
-if *__slate_slot_80 < *__slate_slot_78 {
-*__slate_slot_78 = *__slate_slot_80;
-}
-*__slate_slot_77 = 0;
-while *__slate_slot_77 < 16 {
-p = *((*(*__slate_slot_35)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_77 as isize);
-if !p.is_null() {
-loop {
-if unlikely!(assoc_array_ptr_is_meta(p as *const assoc_array_ptr)) != 0 {
-break '__join_49;
-} else {
-if true {
-break;
-}
-}
-}
-while !unsafe { *((*(*__slate_slot_90)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_78 as isize) }.is_null() {
-let __v25: i32 = *__slate_slot_78;
-*__slate_slot_78 = __v25.wrapping_add(1);
-}
-loop {
-if unlikely!(*__slate_slot_78 >= 16) != 0 {
-break '__join_43;
-} else {
-if true {
-break;
-}
-}
-}
-let __v23: i32 = *__slate_slot_78;
-*__slate_slot_78 = __v23.wrapping_add(1);
-*((*(*__slate_slot_90)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(__v23 as isize) = p;
-let __v21: i32 = *__slate_slot_79;
-*__slate_slot_79 = __v21.wrapping_sub(1);
-}
-let __v19: i32 = *__slate_slot_77;
-*__slate_slot_77 = __v19.wrapping_add(1);
-}
-kfree(*__slate_slot_35 as *const ());
-} else {
-*__slate_slot_82 = true;
-}
-}
-let __v17: i32 = *__slate_slot_80;
-*__slate_slot_80 = __v17.wrapping_add(1);
-}
-if !(*__slate_slot_82 && (*(*__slate_slot_90)).nr_leaves_on_branch <= 16) {
-break;
-}
-}
-'__join_9: {
-*__slate_slot_83 = (*(*__slate_slot_90)).nr_leaves_on_branch;
-// Excise this node if it is singly occupied by a shortcut
-if *__slate_slot_79 == 15i32 {
-*__slate_slot_80 = 0;
-while *__slate_slot_80 < 16 {
-let __v13: *mut assoc_array_ptr = *((*(*__slate_slot_90)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_80 as isize);
-*__slate_slot_87 = __v13;
-if !__v13.is_null() {
-break;
-} else {
-let __v12: i32 = *__slate_slot_80;
-*__slate_slot_80 = __v12.wrapping_add(1);
-}
-}
-if assoc_array_ptr_is_meta(*__slate_slot_87 as *const assoc_array_ptr) {
-__v10 = assoc_array_ptr_is_shortcut(*__slate_slot_87 as *const assoc_array_ptr);
-} else {
-__v10 = false;
-}
-if __v10 {
-*__slate_slot_92 = assoc_array_ptr_to_shortcut(*__slate_slot_87 as *const assoc_array_ptr);
-*__slate_slot_85 = (*(*__slate_slot_90)).back_pointer;
-*__slate_slot_80 = (*(*__slate_slot_90)).parent_slot as i32;
-kfree(*__slate_slot_90 as *const ());
-if (*__slate_slot_85).is_null() {
-break '__join_22;
-} else {
-if assoc_array_ptr_is_shortcut(*__slate_slot_85 as *const assoc_array_ptr) {
-// We can discard any preceding shortcut also
-let s: *mut assoc_array_shortcut = assoc_array_ptr_to_shortcut(*__slate_slot_85 as *const assoc_array_ptr);
-let __v6: *mut assoc_array_ptr = (*s).back_pointer;
-(*(*__slate_slot_92)).back_pointer = __v6;
-*__slate_slot_85 = __v6;
-let __v5: i32 = (*s).parent_slot;
-(*(*__slate_slot_92)).parent_slot = __v5;
-*__slate_slot_80 = __v5;
-kfree(s as *const ());
-if (*__slate_slot_85).is_null() {
-break '__join_19;
-}
-}
-(*(*__slate_slot_92)).back_pointer = *__slate_slot_85;
-(*(*__slate_slot_92)).parent_slot = *__slate_slot_80;
-*__slate_slot_90 = assoc_array_ptr_to_node(*__slate_slot_85 as *const assoc_array_ptr);
-*((*(*__slate_slot_90)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_80 as isize) = *__slate_slot_87;
-break '__join_9;
-}
-}
-}
-// Excise any shortcuts we might encounter that point to nodes that
-// only contain leaves.
-*__slate_slot_87 = (*(*__slate_slot_90)).back_pointer;
-if (*__slate_slot_87).is_null() {
-break '__join_1;
-} else {
-if assoc_array_ptr_is_shortcut(*__slate_slot_87 as *const assoc_array_ptr) {
-*__slate_slot_92 = assoc_array_ptr_to_shortcut(*__slate_slot_87 as *const assoc_array_ptr);
-*__slate_slot_85 = (*(*__slate_slot_92)).back_pointer;
-*__slate_slot_80 = (*(*__slate_slot_92)).parent_slot;
-if (*(*__slate_slot_90)).nr_leaves_on_branch <= 16 {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-(*(*__slate_slot_90)).back_pointer = *__slate_slot_85;
-(*(*__slate_slot_90)).parent_slot = *__slate_slot_80 as u8;
-kfree(*__slate_slot_92 as *const ());
-if (*__slate_slot_85).is_null() {
-break '__loop_97;
-} else {
-*__slate_slot_4 = assoc_array_ptr_to_node(*__slate_slot_85 as *const assoc_array_ptr);
-*((*(*__slate_slot_4)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_80 as isize) = assoc_array_node_to_ptr(*__slate_slot_90 as *const assoc_array_node);
-}
-}
-} else {
-*__slate_slot_85 = *__slate_slot_87;
-}
-*__slate_slot_90 = assoc_array_ptr_to_node(*__slate_slot_85 as *const assoc_array_ptr);
-}
-}
-*__slate_slot_87 = (*(*__slate_slot_91)).back_pointer;
-if assoc_array_ptr_is_shortcut(*__slate_slot_87 as *const assoc_array_ptr) {
-*__slate_slot_93 = assoc_array_ptr_to_shortcut(*__slate_slot_87 as *const assoc_array_ptr);
-*__slate_slot_80 = (*(*__slate_slot_93)).parent_slot;
-*__slate_slot_88 = (*(*__slate_slot_93)).back_pointer;
-if (*__slate_slot_88).is_null() {
-break '__join_1;
-}
-} else {
-*__slate_slot_80 = (*(*__slate_slot_91)).parent_slot as i32;
-*__slate_slot_88 = *__slate_slot_87;
-}
-loop {
-if unlikely!((*__slate_slot_88).is_null()) != 0 {
-break '__join_5;
-} else {
-if true {
-break;
-}
-}
-}
-*__slate_slot_91 = assoc_array_ptr_to_node(*__slate_slot_88 as *const assoc_array_ptr);
-let __v2: i32 = *__slate_slot_80;
-*__slate_slot_80 = __v2.wrapping_add(1);
-}
-}
-*__slate_slot_84 = ((*(*__slate_slot_90)).slots.as_mut_ptr() as *mut *mut assoc_array_ptr).wrapping_offset(*__slate_slot_80 as isize);
-*__slate_slot_88 = *__slate_slot_87;
-}
-}
-*__slate_slot_86 = assoc_array_node_to_ptr(*__slate_slot_90 as *const assoc_array_node);
-break '__join_1;
-}
-core::arch::asm!("251: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 251b - ., 3; .popsection\n# {0}", const 251 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_gc_94, sym __slate_asm_string_assoc_array_gc_95, const 1708 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-(*(*__slate_slot_92)).back_pointer = core::ptr::null_mut::<assoc_array_ptr>();
-(*(*__slate_slot_92)).parent_slot = 0;
-*__slate_slot_86 = *__slate_slot_87;
-break '__join_1;
-}
-(*(*__slate_slot_92)).back_pointer = core::ptr::null_mut::<assoc_array_ptr>();
-(*(*__slate_slot_92)).parent_slot = 0;
-*__slate_slot_86 = *__slate_slot_87;
-}
-(*((*(*__slate_slot_89)).set.as_mut_ptr() as *mut __SlateRecord_assoc_array_priv_h_89).wrapping_offset(0 as isize)).to = *__slate_slot_86;
-assoc_array_apply_edit(*__slate_slot_89);
-(*array).nr_leaves_on_tree = *__slate_slot_83;
-return 0;
-}
-core::arch::asm!("250: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 250b - ., 3; .popsection\n# {0}", const 250 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_gc_96, sym __slate_asm_string_assoc_array_gc_97, const 1597 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("249: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 249b - ., 3; .popsection\n# {0}", const 249 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_gc_98, sym __slate_asm_string_assoc_array_gc_99, const 1594 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("248: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 248b - ., 3; .popsection\n# {0}", const 248 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_assoc_array_gc_100, sym __slate_asm_string_assoc_array_gc_101, const 1584 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-assoc_array_destroy_subtree(*__slate_slot_86, (*(*__slate_slot_89)).ops);
-kfree(*__slate_slot_89 as *const ());
-return 12i32.wrapping_neg();
-}
-}
-}
+extern "C" fn assoc_array_gc(
+    array: *mut assoc_array,
+    ops: *const assoc_array_ops,
+    iterator: Option<unsafe extern "C" fn(*mut (), *mut ()) -> bool>,
+    iterator_data: *mut (),
+) -> i32 {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_37: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_38: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_40: u64 = unsafe { core::mem::zeroed() };
+    let mut __slate_compound_41: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_42: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut shortcut: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut new_s: *mut assoc_array_shortcut = core::ptr::null_mut();
+    let mut node: *mut assoc_array_node = core::ptr::null_mut();
+    let mut new_n: *mut assoc_array_node = core::ptr::null_mut();
+    let mut edit: *mut assoc_array_edit = core::ptr::null_mut();
+    let mut cursor: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut ptr: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut new_root: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut new_parent: *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut new_ptr_pp: *mut *mut assoc_array_ptr = core::ptr::null_mut();
+    let mut nr_leaves_on_tree: u64 = 0;
+    let mut retained: bool = false;
+    let mut keylen: i32 = 0;
+    let mut slot: i32 = 0;
+    let mut nr_free: i32 = 0;
+    let mut next_slot: i32 = 0;
+    let mut i: i32 = 0;
+    no_printk!(
+        c"\x017-->%s()\n".as_ptr() as *mut u8,
+        c"assoc_array_gc".as_ptr() as *mut u8
+    );
+    if ::slate_support::opaque_is_null(unsafe { (*array).root }) {
+        return 0;
+    }
+    let mut __v1: *mut assoc_array_edit;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<assoc_array_edit>() as u64,
+        1u64,
+    );
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    __v1 = __v2 as *mut assoc_array_edit;
+    edit = __v1;
+    if ::slate_support::opaque_is_null(edit) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*edit).array = array;
+        (*edit).ops = ops;
+        (*edit).ops_for_excised_subtree = ops;
+        (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).ptr = core::ptr::addr_of_mut!((*array).root);
+        (*edit).excised_subtree = (*array).root;
+    }
+    new_parent = core::ptr::null_mut::<assoc_array_ptr>();
+    new_root = core::ptr::null_mut::<assoc_array_ptr>();
+    new_ptr_pp = core::ptr::addr_of_mut!(new_root);
+    cursor = unsafe { (*array).root };
+    '__slate_break_6: {
+        let mut n: *mut assoc_array_node = core::ptr::null_mut();
+        // We can discard any preceding shortcut also
+        let mut __v10: i32 = 0;
+        let mut child: *mut assoc_array_node = core::ptr::null_mut();
+        let mut s: *mut assoc_array_shortcut = core::ptr::null_mut();
+        let mut _old_1: *mut alloc_tag = core::ptr::null_mut();
+        let mut _res_1: *mut () = core::ptr::null_mut();
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        let mut _res: *mut () = core::ptr::null_mut();
+        let mut __v16: *mut () = core::ptr::null_mut();
+        let mut __v17: *mut () = core::ptr::null_mut();
+        let mut __obj_ptr: *mut assoc_array_shortcut = core::ptr::null_mut();
+        let mut __slate_state: usize = 83usize;
+        '__slate_dispatch: loop {
+            match __slate_state {
+                83 => {
+                    if assoc_array_ptr_is_shortcut(cursor as *const assoc_array_ptr) {
+                        shortcut = assoc_array_ptr_to_shortcut(
+                            cursor as *const assoc_array_ptr,
+                        );
+                        keylen = unsafe {
+                            round_up!(
+                                (*shortcut).skip_to_level,
+                                ASSOC_ARRAY_KEY_CHUNK_SIZE
+                            )
+                        };
+                        keylen >>= ilog2!(64i32);
+                        let __count: u64 = keylen as u64;
+                        let __obj_size: u64 = struct_size_t__4!(__count);
+                        let __slate_auto_bytes = (core::ptr::addr_of_mut!(_res)
+                            as *mut *mut ()) as *mut u8;
+                        unsafe {
+                            core::ptr::write_bytes(
+                                __slate_auto_bytes.add(0usize),
+                                0u8,
+                                8usize,
+                            )
+                        };
+                        if mem_alloc_profiling_enabled() {
+                            let __slate_auto_bytes = (core::ptr::addr_of_mut!(_old)
+                                as *mut *mut alloc_tag) as *mut u8;
+                            unsafe {
+                                core::ptr::write_bytes(
+                                    __slate_auto_bytes.add(0usize),
+                                    0u8,
+                                    8usize,
+                                )
+                            };
+                            _old = core::ptr::null_mut::<alloc_tag>();
+                            _res = _kmalloc_noprof(
+                                __obj_size,
+                                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                unsafe {
+                                    *{
+                                        __slate_compound_41 = __SlateRecord_slab_h_532 {};
+                                        core::ptr::addr_of_mut!(__slate_compound_41)
+                                    }
+                                },
+                            );
+                            alloc_tag_restore!();
+                            __v16 = _res;
+                            __v17 = __v16;
+                            __obj_ptr = __v17 as *mut assoc_array_shortcut;
+                            if !::slate_support::opaque_is_null(__obj_ptr) {
+                                unsafe {
+                                    *core::ptr::addr_of_mut!(*{
+                                        __slate_compound_40 = 0u64;
+                                        core::ptr::addr_of_mut!(__slate_compound_40)
+                                    }) = __count;
+                                }
+                                __count;
+                            }
+                        } else {
+                            _res = _kmalloc_noprof(
+                                __obj_size,
+                                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                unsafe {
+                                    *{
+                                        __slate_compound_42 = __SlateRecord_slab_h_532 {};
+                                        core::ptr::addr_of_mut!(__slate_compound_42)
+                                    }
+                                },
+                            );
+                            __v16 = _res;
+                            __v17 = __v16;
+                            __obj_ptr = __v17 as *mut assoc_array_shortcut;
+                            if !::slate_support::opaque_is_null(__obj_ptr) {
+                                unsafe {
+                                    *core::ptr::addr_of_mut!(*{
+                                        __slate_compound_40 = 0u64;
+                                        core::ptr::addr_of_mut!(__slate_compound_40)
+                                    }) = __count;
+                                }
+                                __count;
+                            }
+                        }
+                        let __v18: *mut assoc_array_shortcut = __obj_ptr;
+                        new_s = __v18;
+                        if ::slate_support::opaque_is_null(new_s) {
+                            break '__slate_break_6;
+                        } else {
+                            no_printk!(
+                                c"\x017dup shortcut %p -> %p\n".as_ptr() as *mut u8,
+                                shortcut,
+                                new_s
+                            );
+                            unsafe {
+                                memcpy(
+                                    new_s as *mut (),
+                                    shortcut as *const (),
+                                    struct_size__4!(keylen),
+                                )
+                            };
+                            unsafe {
+                                (*new_s).back_pointer = new_parent;
+                                (*new_s).parent_slot = (*shortcut).parent_slot;
+                            }
+                            let mut __v15: *mut assoc_array_ptr = assoc_array_shortcut_to_ptr(
+                                new_s as *const assoc_array_shortcut,
+                            );
+                            new_parent = __v15;
+                            unsafe {
+                                *new_ptr_pp = __v15;
+                            }
+                            new_ptr_pp = unsafe {
+                                core::ptr::addr_of_mut!((*new_s).next_node)
+                            };
+                            cursor = unsafe { (*shortcut).next_node };
+                        }
+                    }
+                    // If this point is a shortcut, then we need to duplicate it and
+                    // advance the target cursor.
+                    // Duplicate the node at this position
+                    node = assoc_array_ptr_to_node(cursor as *const assoc_array_ptr);
+                    let __obj_size: u64 = size_mul(
+                        core::mem::size_of::<assoc_array_node>() as u64,
+                        1u64,
+                    );
+                    let __slate_auto_bytes = (core::ptr::addr_of_mut!(_res_1)
+                        as *mut *mut ()) as *mut u8;
+                    unsafe {
+                        core::ptr::write_bytes(
+                            __slate_auto_bytes.add(0usize),
+                            0u8,
+                            8usize,
+                        )
+                    };
+                    if mem_alloc_profiling_enabled() {
+                        let __slate_auto_bytes = (core::ptr::addr_of_mut!(_old_1)
+                            as *mut *mut alloc_tag) as *mut u8;
+                        unsafe {
+                            core::ptr::write_bytes(
+                                __slate_auto_bytes.add(0usize),
+                                0u8,
+                                8usize,
+                            )
+                        };
+                        _old_1 = core::ptr::null_mut::<alloc_tag>();
+                        _res_1 = _kzalloc_noprof(
+                            __obj_size,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                            unsafe {
+                                *{
+                                    __slate_compound_37 = __SlateRecord_slab_h_532 {};
+                                    core::ptr::addr_of_mut!(__slate_compound_37)
+                                }
+                            },
+                        );
+                        alloc_tag_restore!();
+                    } else {
+                        _res_1 = _kzalloc_noprof(
+                            __obj_size,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                            unsafe {
+                                *{
+                                    __slate_compound_38 = __SlateRecord_slab_h_532 {};
+                                    core::ptr::addr_of_mut!(__slate_compound_38)
+                                }
+                            },
+                        );
+                    }
+                    let __v12: *mut () = _res_1;
+                    let __v13: *mut () = __v12;
+                    let __v14: *mut assoc_array_node = __v13 as *mut assoc_array_node;
+                    new_n = __v14;
+                    if ::slate_support::opaque_is_null(new_n) {
+                        break '__slate_break_6;
+                    } else {
+                        no_printk!(
+                            c"\x017dup node %p -> %p\n".as_ptr() as *mut u8,
+                            node,
+                            new_n
+                        );
+                        unsafe {
+                            (*new_n).back_pointer = new_parent;
+                            (*new_n).parent_slot = (*node).parent_slot;
+                        }
+                        let mut __v11: *mut assoc_array_ptr = assoc_array_node_to_ptr(
+                            new_n as *const assoc_array_node,
+                        );
+                        new_parent = __v11;
+                        unsafe {
+                            *new_ptr_pp = __v11;
+                        }
+                        new_ptr_pp = core::ptr::null_mut::<*mut assoc_array_ptr>();
+                        slot = 0;
+                        '__slate_loop_61: loop {
+                            '__slate_loop_61: loop {
+                                if slot < ASSOC_ARRAY_FAN_OUT {
+                                    ptr = unsafe {
+                                        *(*node).slots.as_mut_ptr().wrapping_offset(slot as isize)
+                                    };
+                                    if ::slate_support::opaque_is_null(ptr) {
+                                        slot = slot.wrapping_add(1);
+                                        continue '__slate_loop_61;
+                                    } else {
+                                        if assoc_array_ptr_is_leaf(ptr as *const assoc_array_ptr) {
+                                            if unsafe {
+                                                iterator
+                                                    .unwrap()(
+                                                    assoc_array_ptr_to_leaf(ptr as *const assoc_array_ptr),
+                                                    iterator_data,
+                                                )
+                                            } {
+                                                unsafe {
+                                                    *(*new_n).slots
+                                                        .as_mut_ptr()
+                                                        .wrapping_offset(slot as isize) = ptr;
+                                                }
+                                                // The iterator will have done any reference
+                                                // counting on the object for us.
+                                                slot = slot.wrapping_add(1);
+                                            } else {
+                                                // The iterator will have done any reference
+                                                // counting on the object for us.
+                                                slot = slot.wrapping_add(1);
+                                            }
+                                            continue '__slate_loop_61;
+                                        } else {
+                                            new_ptr_pp = unsafe {
+                                                (*new_n).slots.as_mut_ptr().wrapping_offset(slot as isize)
+                                            };
+                                            cursor = ptr;
+                                            __slate_state = 83usize;
+                                            continue '__slate_dispatch;
+                                        }
+                                    }
+                                } else {
+                                    // Filter across any leaves and gc any subtrees
+                                    '__slate_loop_59: loop {
+                                        no_printk!(
+                                            c"\x017-- compress node %p --\n".as_ptr() as *mut u8,
+                                            new_n
+                                        );
+                                        // Count up the number of empty slots in this node and work out the
+                                        // subtree leaf count.
+                                        unsafe {
+                                            (*new_n).nr_leaves_on_branch = 0;
+                                        }
+                                        nr_free = 0;
+                                        slot = 0;
+                                        if slot < ASSOC_ARRAY_FAN_OUT {
+                                            loop {
+                                                ptr = unsafe {
+                                                    *(*new_n).slots.as_mut_ptr().wrapping_offset(slot as isize)
+                                                };
+                                                if ::slate_support::opaque_is_null(ptr) {
+                                                    nr_free = nr_free.wrapping_add(1);
+                                                    slot = slot.wrapping_add(1);
+                                                    if slot < ASSOC_ARRAY_FAN_OUT {
+                                                        continue;
+                                                    } else {
+                                                        unsafe {
+                                                            no_printk!(
+                                                                c"\x017free=%d, leaves=%lu\n".as_ptr() as *mut u8,
+                                                                nr_free,
+                                                                (*new_n).nr_leaves_on_branch
+                                                            );
+                                                        }
+                                                        // See what we can fold in
+                                                        retained = false;
+                                                        next_slot = 0;
+                                                        slot = 0;
+                                                        break;
+                                                    }
+                                                } else {
+                                                    if assoc_array_ptr_is_leaf(ptr as *const assoc_array_ptr) {
+                                                        unsafe {
+                                                            (*new_n).nr_leaves_on_branch = (*new_n).nr_leaves_on_branch
+                                                                .wrapping_add(1);
+                                                        }
+                                                        slot = slot.wrapping_add(1);
+                                                        if slot < ASSOC_ARRAY_FAN_OUT {
+                                                            continue;
+                                                        } else {
+                                                            unsafe {
+                                                                no_printk!(
+                                                                    c"\x017free=%d, leaves=%lu\n".as_ptr() as *mut u8,
+                                                                    nr_free,
+                                                                    (*new_n).nr_leaves_on_branch
+                                                                );
+                                                            }
+                                                            // See what we can fold in
+                                                            retained = false;
+                                                            next_slot = 0;
+                                                            slot = 0;
+                                                            break;
+                                                        }
+                                                    } else {
+                                                        slot = slot.wrapping_add(1);
+                                                        if slot < ASSOC_ARRAY_FAN_OUT {
+                                                            continue;
+                                                        } else {
+                                                            unsafe {
+                                                                no_printk!(
+                                                                    c"\x017free=%d, leaves=%lu\n".as_ptr() as *mut u8,
+                                                                    nr_free,
+                                                                    (*new_n).nr_leaves_on_branch
+                                                                );
+                                                            }
+                                                            // See what we can fold in
+                                                            retained = false;
+                                                            next_slot = 0;
+                                                            slot = 0;
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            unsafe {
+                                                no_printk!(
+                                                    c"\x017free=%d, leaves=%lu\n".as_ptr() as *mut u8,
+                                                    nr_free,
+                                                    (*new_n).nr_leaves_on_branch
+                                                );
+                                            }
+                                            // See what we can fold in
+                                            retained = false;
+                                            next_slot = 0;
+                                            slot = 0;
+                                        }
+                                        '__slate_join_6: {
+                                            '__slate_loop_29: loop {
+                                                '__slate_join_14: {
+                                                    '__slate_join_41: {
+                                                        '__slate_join_21: {
+                                                            loop {
+                                                                loop {
+                                                                    if slot < ASSOC_ARRAY_FAN_OUT {
+                                                                        let __slate_auto_bytes = (core::ptr::addr_of_mut!(s)
+                                                                            as *mut *mut assoc_array_shortcut) as *mut u8;
+                                                                        unsafe {
+                                                                            core::ptr::write_bytes(
+                                                                                __slate_auto_bytes.add(0usize),
+                                                                                0u8,
+                                                                                8usize,
+                                                                            )
+                                                                        };
+                                                                        let __slate_auto_bytes = (core::ptr::addr_of_mut!(child)
+                                                                            as *mut *mut assoc_array_node) as *mut u8;
+                                                                        unsafe {
+                                                                            core::ptr::write_bytes(
+                                                                                __slate_auto_bytes.add(0usize),
+                                                                                0u8,
+                                                                                8usize,
+                                                                            )
+                                                                        };
+                                                                        ptr = unsafe {
+                                                                            *(*new_n).slots.as_mut_ptr().wrapping_offset(slot as isize)
+                                                                        };
+                                                                        if ::slate_support::opaque_is_null(ptr)
+                                                                            || assoc_array_ptr_is_leaf(ptr as *const assoc_array_ptr) {
+                                                                            slot = slot.wrapping_add(1);
+                                                                            continue;
+                                                                        } else {
+                                                                            s = core::ptr::null_mut::<assoc_array_shortcut>();
+                                                                            if assoc_array_ptr_is_shortcut(
+                                                                                ptr as *const assoc_array_ptr,
+                                                                            ) {
+                                                                                s = assoc_array_ptr_to_shortcut(
+                                                                                    ptr as *const assoc_array_ptr,
+                                                                                );
+                                                                                ptr = unsafe { (*s).next_node };
+                                                                            }
+                                                                            child = assoc_array_ptr_to_node(
+                                                                                ptr as *const assoc_array_ptr,
+                                                                            );
+                                                                            unsafe {
+                                                                                (*new_n).nr_leaves_on_branch = (*new_n).nr_leaves_on_branch
+                                                                                    .wrapping_add((*child).nr_leaves_on_branch);
+                                                                            }
+                                                                            if (unsafe { (*child).nr_leaves_on_branch })
+                                                                                <= (nr_free.wrapping_add(1) as u64) {
+                                                                                // Fold the child node into this one
+                                                                                unsafe {
+                                                                                    no_printk!(
+                                                                                        c"\x017[%d] fold node %lu/%d [nx %d]\n".as_ptr() as *mut u8,
+                                                                                        slot,
+                                                                                        (*child).nr_leaves_on_branch,
+                                                                                        nr_free.wrapping_add(1),
+                                                                                        next_slot
+                                                                                    );
+                                                                                }
+                                                                                // We would already have reaped an intervening shortcut
+                                                                                // on the way back up the tree.
+                                                                                if unlikely__3!(s) != 0 {
+                                                                                    unsafe {
+                                                                                        core::arch::asm!(
+                                                                                            "248: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 248b - ., 3; .popsection\n# {0}",
+                                                                                            const 248i32,
+                                                                                            options(nostack, att_syntax),
+                                                                                        );
+                                                                                        core::arch::asm!(
+                                                                                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                                                                            sym __slate_asm_string_assoc_array_gc_30,
+                                                                                            sym __slate_asm_string_assoc_array_gc_31,
+                                                                                            const 1584i32,
+                                                                                            const 0i32,
+                                                                                            const 16u64,
+                                                                                            options(nostack, att_syntax),
+                                                                                        );
+                                                                                    }
+                                                                                    unsafe { core::hint::unreachable_unchecked() };
+                                                                                }
+                                                                                unsafe {
+                                                                                    *(*new_n).slots
+                                                                                        .as_mut_ptr()
+                                                                                        .wrapping_offset(slot as isize) = core::ptr::null_mut::<assoc_array_ptr>();
+                                                                                }
+                                                                                nr_free = nr_free.wrapping_add(1);
+                                                                                if slot < next_slot {
+                                                                                    next_slot = slot;
+                                                                                    i = 0;
+                                                                                    if i < ASSOC_ARRAY_FAN_OUT {
+                                                                                        break '__slate_join_41;
+                                                                                    } else {
+                                                                                        unsafe { kfree(child as *const ()) };
+                                                                                        slot = slot.wrapping_add(1);
+                                                                                        continue;
+                                                                                    }
+                                                                                } else {
+                                                                                    i = 0;
+                                                                                    if i < ASSOC_ARRAY_FAN_OUT {
+                                                                                        break '__slate_join_41;
+                                                                                    } else {
+                                                                                        unsafe { kfree(child as *const ()) };
+                                                                                        slot = slot.wrapping_add(1);
+                                                                                        continue;
+                                                                                    }
+                                                                                }
+                                                                            } else {
+                                                                                unsafe {
+                                                                                    no_printk!(
+                                                                                        c"\x017[%d] retain node %lu/%d [nx %d]\n".as_ptr()
+                                                                                            as *mut u8,
+                                                                                        slot,
+                                                                                        (*child).nr_leaves_on_branch,
+                                                                                        nr_free.wrapping_add(1),
+                                                                                        next_slot
+                                                                                    );
+                                                                                }
+                                                                                retained = true;
+                                                                                slot = slot.wrapping_add(1);
+                                                                                continue;
+                                                                            }
+                                                                        }
+                                                                    } else {
+                                                                        if retained
+                                                                            && (unsafe { (*new_n).nr_leaves_on_branch })
+                                                                                <= (ASSOC_ARRAY_FAN_OUT as u64) {
+                                                                            no_printk__2!(
+                                                                                c"\x017internal nodes remain despite enough space, retrying\n"
+                                                                                    .as_ptr() as *mut u8
+                                                                            );
+                                                                            continue '__slate_loop_59;
+                                                                        } else {
+                                                                            unsafe {
+                                                                                no_printk!(
+                                                                                    c"\x017after: %lu\n".as_ptr() as *mut u8,
+                                                                                    (*new_n).nr_leaves_on_branch
+                                                                                );
+                                                                            }
+                                                                            nr_leaves_on_tree = unsafe { (*new_n).nr_leaves_on_branch };
+                                                                            // Excise this node if it is singly occupied by a shortcut
+                                                                            if nr_free == ASSOC_ARRAY_FAN_OUT.wrapping_sub(1) {
+                                                                                slot = 0;
+                                                                                if slot < ASSOC_ARRAY_FAN_OUT {
+                                                                                    loop {
+                                                                                        let mut __v9: *mut assoc_array_ptr = unsafe {
+                                                                                            *(*new_n).slots.as_mut_ptr().wrapping_offset(slot as isize)
+                                                                                        };
+                                                                                        ptr = __v9;
+                                                                                        if !::slate_support::opaque_is_null(__v9) {
+                                                                                            break '__slate_join_21;
+                                                                                        } else {
+                                                                                            slot = slot.wrapping_add(1);
+                                                                                            if slot < ASSOC_ARRAY_FAN_OUT {
+                                                                                                continue;
+                                                                                            } else {
+                                                                                                break '__slate_join_21;
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                } else {
+                                                                                    break '__slate_join_21;
+                                                                                }
+                                                                            } else {
+                                                                                break '__slate_join_14;
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        if assoc_array_ptr_is_meta(ptr as *const assoc_array_ptr)
+                                                            && assoc_array_ptr_is_shortcut(
+                                                                ptr as *const assoc_array_ptr,
+                                                            ) {
+                                                            no_printk!(
+                                                                c"\x017excise node %p with 1 shortcut\n".as_ptr()
+                                                                    as *mut u8,
+                                                                new_n
+                                                            );
+                                                            new_s = assoc_array_ptr_to_shortcut(
+                                                                ptr as *const assoc_array_ptr,
+                                                            );
+                                                            new_parent = unsafe { (*new_n).back_pointer };
+                                                            slot = unsafe { (*new_n).parent_slot as i32 };
+                                                            unsafe { kfree(new_n as *const ()) };
+                                                            if ::slate_support::opaque_is_null(new_parent) {
+                                                                unsafe {
+                                                                    (*new_s).back_pointer = core::ptr::null_mut::<assoc_array_ptr>();
+                                                                    (*new_s).parent_slot = 0;
+                                                                }
+                                                                new_root = ptr;
+                                                                break '__slate_dispatch;
+                                                            } else {
+                                                                if assoc_array_ptr_is_shortcut(
+                                                                    new_parent as *const assoc_array_ptr,
+                                                                ) {
+                                                                    let s: *mut assoc_array_shortcut = assoc_array_ptr_to_shortcut(
+                                                                        new_parent as *const assoc_array_ptr,
+                                                                    );
+                                                                    no_printk__2!(
+                                                                        c"\x017excise preceding shortcut\n".as_ptr() as *mut u8
+                                                                    );
+                                                                    let mut __v8: *mut assoc_array_ptr = unsafe {
+                                                                        (*s).back_pointer
+                                                                    };
+                                                                    unsafe {
+                                                                        (*new_s).back_pointer = __v8;
+                                                                    }
+                                                                    new_parent = __v8;
+                                                                    let mut __v7: i32 = unsafe { (*s).parent_slot };
+                                                                    unsafe {
+                                                                        (*new_s).parent_slot = __v7;
+                                                                    }
+                                                                    slot = __v7;
+                                                                    unsafe { kfree(s as *const ()) };
+                                                                    if ::slate_support::opaque_is_null(new_parent) {
+                                                                        unsafe {
+                                                                            (*new_s).back_pointer = core::ptr::null_mut::<assoc_array_ptr>();
+                                                                            (*new_s).parent_slot = 0;
+                                                                        }
+                                                                        new_root = ptr;
+                                                                        break '__slate_dispatch;
+                                                                    } else {
+                                                                        unsafe {
+                                                                            (*new_s).back_pointer = new_parent;
+                                                                            (*new_s).parent_slot = slot;
+                                                                        }
+                                                                        new_n = assoc_array_ptr_to_node(
+                                                                            new_parent as *const assoc_array_ptr,
+                                                                        );
+                                                                        unsafe {
+                                                                            *(*new_n).slots
+                                                                                .as_mut_ptr()
+                                                                                .wrapping_offset(slot as isize) = ptr;
+                                                                        }
+                                                                        break '__slate_join_6;
+                                                                    }
+                                                                } else {
+                                                                    unsafe {
+                                                                        (*new_s).back_pointer = new_parent;
+                                                                        (*new_s).parent_slot = slot;
+                                                                    }
+                                                                    new_n = assoc_array_ptr_to_node(
+                                                                        new_parent as *const assoc_array_ptr,
+                                                                    );
+                                                                    unsafe {
+                                                                        *(*new_n).slots
+                                                                            .as_mut_ptr()
+                                                                            .wrapping_offset(slot as isize) = ptr;
+                                                                    }
+                                                                    break '__slate_join_6;
+                                                                }
+                                                            }
+                                                        } else {
+                                                            break '__slate_join_14;
+                                                        }
+                                                    }
+                                                    '__slate_loop_41: loop {
+                                                        '__slate_loop_41: loop {
+                                                            let p: *mut assoc_array_ptr = unsafe {
+                                                                *(*child).slots.as_mut_ptr().wrapping_offset(i as isize)
+                                                            };
+                                                            if ::slate_support::opaque_is_null(p) {
+                                                                i = i.wrapping_add(1);
+                                                                if i < ASSOC_ARRAY_FAN_OUT {
+                                                                    continue '__slate_loop_41;
+                                                                } else {
+                                                                    unsafe { kfree(child as *const ()) };
+                                                                    slot = slot.wrapping_add(1);
+                                                                    continue '__slate_loop_29;
+                                                                }
+                                                            } else {
+                                                                if unlikely!(
+                                                                    assoc_array_ptr_is_meta(p as *const assoc_array_ptr)
+                                                                ) != 0 {
+                                                                    unsafe {
+                                                                        core::arch::asm!(
+                                                                            "249: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 249b - ., 3; .popsection\n# {0}",
+                                                                            const 249i32,
+                                                                            options(nostack, att_syntax),
+                                                                        );
+                                                                        core::arch::asm!(
+                                                                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                                                            sym __slate_asm_string_assoc_array_gc_28,
+                                                                            sym __slate_asm_string_assoc_array_gc_29,
+                                                                            const 1594i32,
+                                                                            const 0i32,
+                                                                            const 16u64,
+                                                                            options(nostack, att_syntax),
+                                                                        );
+                                                                    }
+                                                                    unsafe { core::hint::unreachable_unchecked() };
+                                                                }
+                                                                loop {
+                                                                    if !::slate_support::opaque_is_null(
+                                                                        unsafe {
+                                                                            *(*new_n).slots
+                                                                                .as_mut_ptr()
+                                                                                .wrapping_offset(next_slot as isize)
+                                                                        },
+                                                                    ) {
+                                                                        next_slot = next_slot.wrapping_add(1);
+                                                                        continue;
+                                                                    } else {
+                                                                        if unlikely!(next_slot >= ASSOC_ARRAY_FAN_OUT) != 0 {
+                                                                            unsafe {
+                                                                                core::arch::asm!(
+                                                                                    "250: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 250b - ., 3; .popsection\n# {0}",
+                                                                                    const 250i32,
+                                                                                    options(nostack, att_syntax),
+                                                                                );
+                                                                                core::arch::asm!(
+                                                                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                                                                    sym __slate_asm_string_assoc_array_gc_26,
+                                                                                    sym __slate_asm_string_assoc_array_gc_27,
+                                                                                    const 1597i32,
+                                                                                    const 0i32,
+                                                                                    const 16u64,
+                                                                                    options(nostack, att_syntax),
+                                                                                );
+                                                                            }
+                                                                            unsafe { core::hint::unreachable_unchecked() };
+                                                                            __v10 = next_slot;
+                                                                            next_slot = __v10.wrapping_add(1);
+                                                                            unsafe {
+                                                                                *(*new_n).slots
+                                                                                    .as_mut_ptr()
+                                                                                    .wrapping_offset(__v10 as isize) = p;
+                                                                            }
+                                                                            nr_free = nr_free.wrapping_sub(1);
+                                                                            i = i.wrapping_add(1);
+                                                                            if i < ASSOC_ARRAY_FAN_OUT {
+                                                                                continue '__slate_loop_41;
+                                                                            } else {
+                                                                                unsafe { kfree(child as *const ()) };
+                                                                                slot = slot.wrapping_add(1);
+                                                                                continue '__slate_loop_29;
+                                                                            }
+                                                                        } else {
+                                                                            __v10 = next_slot;
+                                                                            next_slot = __v10.wrapping_add(1);
+                                                                            unsafe {
+                                                                                *(*new_n).slots
+                                                                                    .as_mut_ptr()
+                                                                                    .wrapping_offset(__v10 as isize) = p;
+                                                                            }
+                                                                            nr_free = nr_free.wrapping_sub(1);
+                                                                            i = i.wrapping_add(1);
+                                                                            if i < ASSOC_ARRAY_FAN_OUT {
+                                                                                continue '__slate_loop_41;
+                                                                            } else {
+                                                                                unsafe { kfree(child as *const ()) };
+                                                                                slot = slot.wrapping_add(1);
+                                                                                continue '__slate_loop_29;
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                // Excise any shortcuts we might encounter that point to nodes that
+                                                // only contain leaves.
+                                                ptr = unsafe { (*new_n).back_pointer };
+                                                if ::slate_support::opaque_is_null(ptr) {
+                                                    break '__slate_dispatch;
+                                                } else {
+                                                    if assoc_array_ptr_is_shortcut(
+                                                        ptr as *const assoc_array_ptr,
+                                                    ) {
+                                                        new_s = assoc_array_ptr_to_shortcut(
+                                                            ptr as *const assoc_array_ptr,
+                                                        );
+                                                        new_parent = unsafe { (*new_s).back_pointer };
+                                                        slot = unsafe { (*new_s).parent_slot };
+                                                        if (unsafe { (*new_n).nr_leaves_on_branch })
+                                                            <= (ASSOC_ARRAY_FAN_OUT as u64) {
+                                                            let __slate_auto_bytes = (core::ptr::addr_of_mut!(n)
+                                                                as *mut *mut assoc_array_node) as *mut u8;
+                                                            unsafe {
+                                                                core::ptr::write_bytes(
+                                                                    __slate_auto_bytes.add(0usize),
+                                                                    0u8,
+                                                                    8usize,
+                                                                )
+                                                            };
+                                                            no_printk__2!(
+                                                                c"\x017excise shortcut\n".as_ptr() as *mut u8
+                                                            );
+                                                            unsafe {
+                                                                (*new_n).back_pointer = new_parent;
+                                                                (*new_n).parent_slot = slot as u8;
+                                                            }
+                                                            unsafe { kfree(new_s as *const ()) };
+                                                            if ::slate_support::opaque_is_null(new_parent) {
+                                                                new_root = assoc_array_node_to_ptr(
+                                                                    new_n as *const assoc_array_node,
+                                                                );
+                                                                break '__slate_dispatch;
+                                                            } else {
+                                                                n = assoc_array_ptr_to_node(
+                                                                    new_parent as *const assoc_array_ptr,
+                                                                );
+                                                                unsafe {
+                                                                    *(*n).slots.as_mut_ptr().wrapping_offset(slot as isize) = assoc_array_node_to_ptr(
+                                                                        new_n as *const assoc_array_node,
+                                                                    );
+                                                                }
+                                                                new_n = assoc_array_ptr_to_node(
+                                                                    new_parent as *const assoc_array_ptr,
+                                                                );
+                                                                break;
+                                                            }
+                                                        } else {
+                                                            new_n = assoc_array_ptr_to_node(
+                                                                new_parent as *const assoc_array_ptr,
+                                                            );
+                                                            break;
+                                                        }
+                                                    } else {
+                                                        new_parent = ptr;
+                                                        new_n = assoc_array_ptr_to_node(
+                                                            new_parent as *const assoc_array_ptr,
+                                                        );
+                                                        break;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        ptr = unsafe { (*node).back_pointer };
+                                        if assoc_array_ptr_is_shortcut(
+                                            ptr as *const assoc_array_ptr,
+                                        ) {
+                                            shortcut = assoc_array_ptr_to_shortcut(
+                                                ptr as *const assoc_array_ptr,
+                                            );
+                                            slot = unsafe { (*shortcut).parent_slot };
+                                            cursor = unsafe { (*shortcut).back_pointer };
+                                            if ::slate_support::opaque_is_null(cursor) {
+                                                break '__slate_dispatch;
+                                            } else {
+                                                if unlikely!(cursor.is_null()) != 0 {
+                                                    unsafe {
+                                                        core::arch::asm!(
+                                                            "251: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 251b - ., 3; .popsection\n# {0}",
+                                                            const 251i32,
+                                                            options(nostack, att_syntax),
+                                                        );
+                                                        core::arch::asm!(
+                                                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                                            sym __slate_asm_string_assoc_array_gc_19,
+                                                            sym __slate_asm_string_assoc_array_gc_20,
+                                                            const 1708i32,
+                                                            const 0i32,
+                                                            const 16u64,
+                                                            options(nostack, att_syntax),
+                                                        );
+                                                    }
+                                                    unsafe { core::hint::unreachable_unchecked() };
+                                                    node = assoc_array_ptr_to_node(
+                                                        cursor as *const assoc_array_ptr,
+                                                    );
+                                                    slot = slot.wrapping_add(1);
+                                                } else {
+                                                    node = assoc_array_ptr_to_node(
+                                                        cursor as *const assoc_array_ptr,
+                                                    );
+                                                    slot = slot.wrapping_add(1);
+                                                }
+                                                continue '__slate_loop_61;
+                                            }
+                                        } else {
+                                            slot = unsafe { (*node).parent_slot as i32 };
+                                            cursor = ptr;
+                                            if unlikely!(cursor.is_null()) != 0 {
+                                                unsafe {
+                                                    core::arch::asm!(
+                                                        "251: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 251b - ., 3; .popsection\n# {0}",
+                                                        const 251i32,
+                                                        options(nostack, att_syntax),
+                                                    );
+                                                    core::arch::asm!(
+                                                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                                        sym __slate_asm_string_assoc_array_gc_19,
+                                                        sym __slate_asm_string_assoc_array_gc_20,
+                                                        const 1708i32,
+                                                        const 0i32,
+                                                        const 16u64,
+                                                        options(nostack, att_syntax),
+                                                    );
+                                                }
+                                                unsafe { core::hint::unreachable_unchecked() };
+                                                node = assoc_array_ptr_to_node(
+                                                    cursor as *const assoc_array_ptr,
+                                                );
+                                                slot = slot.wrapping_add(1);
+                                            } else {
+                                                node = assoc_array_ptr_to_node(
+                                                    cursor as *const assoc_array_ptr,
+                                                );
+                                                slot = slot.wrapping_add(1);
+                                            }
+                                            continue '__slate_loop_61;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                _ => {
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+            }
+        }
+        unsafe {
+            (*(*edit).set.as_mut_ptr().wrapping_offset(0 as isize)).to = new_root;
+        }
+        assoc_array_apply_edit(edit);
+        unsafe {
+            (*array).nr_leaves_on_tree = nr_leaves_on_tree;
+        }
+        return 0;
+    }
+    no_printk__2!(c"\x017enomem\n".as_ptr() as *mut u8);
+    assoc_array_destroy_subtree(new_root, unsafe { (*edit).ops });
+    unsafe { kfree(edit as *const ()) };
+    ENOMEM.wrapping_neg()
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_assoc_array_apply_edit_22: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_apply_edit_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_apply_edit_23: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_apply_edit_6: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_delete_41: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_delete_21: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_delete_42: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_delete_22: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_delete_43: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_delete_23: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_delete_44: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_delete_24: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_delete_48: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_delete_7: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_delete_49: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_delete_8: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
 static __slate_asm_string_assoc_array_delete_collapse_iterator_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_assoc_array_delete_collapse_iterator_1: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_19: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_destroy_subtree_11: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_20: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_destroy_subtree_12: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_21: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_destroy_subtree_13: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_22: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_destroy_subtree_14: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_23: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_destroy_subtree_16: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_24: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_destroy_subtree_17: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_25: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_destroy_subtree_18: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_26: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_destroy_subtree_19: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_27: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_destroy_subtree_20: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_28: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_destroy_subtree_21: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_29: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_destroy_subtree_22: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_30: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_destroy_subtree_23: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_31: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_destroy_subtree_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_32: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_destroy_subtree_4: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_33: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_destroy_subtree_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_destroy_subtree_34: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_destroy_subtree_7: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_gc_100: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_gc_19: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_gc_101: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_gc_20: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_gc_94: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_gc_26: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_gc_95: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_gc_27: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_gc_96: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_gc_28: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_gc_97: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_gc_29: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_gc_98: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_gc_30: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_gc_99: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_gc_31: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_13: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_14: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_2: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_107: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_25: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_108: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_26: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_113: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_31: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_114: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_32: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_115: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_33: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_116: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_34: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_117: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_35: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_118: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_36: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_119: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_39: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_120: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_40: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_121: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_41: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_122: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_42: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_123: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_44: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_124: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_45: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_125: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_46: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_126: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_47: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_127: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_48: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_128: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_49: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_129: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_50: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_into_terminal_node_130: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_into_terminal_node_51: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_insert_mid_shortcut_6: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_insert_mid_shortcut_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_insert_mid_shortcut_7: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_insert_mid_shortcut_3: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
 static __slate_asm_string_assoc_array_insert_set_object_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_assoc_array_insert_set_object_1: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_rcu_cleanup_5: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_rcu_cleanup_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_rcu_cleanup_6: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_rcu_cleanup_4: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
 
-static __slate_asm_string_assoc_array_walk_26: [u8; 1] = *b"\0";
+static __slate_asm_string_assoc_array_walk_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_assoc_array_walk_27: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";
+static __slate_asm_string_assoc_array_walk_7: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/assoc_array.c\0";

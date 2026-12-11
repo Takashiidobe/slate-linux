@@ -1832,14 +1832,13 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
 macro_rules! va_end {
-() => {
-};
+    () => {};
 }
 
 unsafe extern "C" {
@@ -1848,7 +1847,7 @@ unsafe extern "C" {
     fn acpi_format_exception(arg0: u32) -> *const u8;
 }
 
-static _acpi_module_name: [u8; 10] = [117, 116, 120, 102, 101, 114, 114, 111, 114, 0];
+static _acpi_module_name: [u8; 10] = *b"utxferror\0";
 
 /// This module is used for the in-kernel ACPICA as well as the ACPICA
 /// tools/applications.
@@ -1864,18 +1863,38 @@ static _acpi_module_name: [u8; 10] = [117, 116, 120, 102, 101, 114, 114, 111, 11
 /// DESCRIPTION: Print "ACPI Error" message with module/line/version info
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utxferror.acpi_error")]
-unsafe extern "C" fn acpi_error(module_name: *const u8, line_number: u32, format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-unsafe { acpi_os_printf(c"\x013ACPI Error: ".as_ptr() as *const u8) };
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
-va_end!();
+unsafe extern "C" fn acpi_error(
+    module_name: *const u8,
+    line_number: u32,
+    format: *const u8,
+    mut __va_args: ...,
+) {
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    unsafe { acpi_os_printf(c"\x013ACPI Error: ".as_ptr() as *const u8) };
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
+    va_end!();
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_error_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *const u8, ...)>, *mut ()>(Some(acpi_error)) };
+static mut __UNIQUE_ID_addressable_acpi_error_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *const u8, ...)>, *mut ()>(
+        Some(acpi_error),
+    )
+};
 
 /// FUNCTION:    acpi_exception
 ///
@@ -1890,23 +1909,49 @@ static mut __UNIQUE_ID_addressable_acpi_error_210: *mut () = unsafe { core::mem:
 ///              info as well as decoded acpi_status.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utxferror.acpi_exception")]
-unsafe extern "C" fn acpi_exception(module_name: *const u8, line_number: u32, status: u32, format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// For AE_OK, just print the message
-if ACPI_SUCCESS!(status) {
-unsafe { acpi_os_printf(c"\x013ACPI Error: ".as_ptr() as *const u8) };
-} else {
-unsafe { acpi_os_printf(c"\x013ACPI Error: %s, ".as_ptr() as *const u8, acpi_format_exception(status)) };
-}
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
-va_end!();
+unsafe extern "C" fn acpi_exception(
+    module_name: *const u8,
+    line_number: u32,
+    status: u32,
+    format: *const u8,
+    mut __va_args: ...,
+) {
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    // For AE_OK, just print the message
+    if ACPI_SUCCESS!(status) {
+        unsafe { acpi_os_printf(c"\x013ACPI Error: ".as_ptr() as *const u8) };
+    } else {
+        unsafe {
+            acpi_os_printf(
+                c"\x013ACPI Error: %s, ".as_ptr() as *const u8,
+                acpi_format_exception(status),
+            )
+        };
+    }
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
+    va_end!();
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_exception_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, u32, *const u8, ...)>, *mut ()>(Some(acpi_exception)) };
+static mut __UNIQUE_ID_addressable_acpi_exception_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, u32, *const u8, ...)>, *mut ()>(
+        Some(acpi_exception),
+    )
+};
 
 /// FUNCTION:    acpi_warning
 ///
@@ -1919,18 +1964,38 @@ static mut __UNIQUE_ID_addressable_acpi_exception_211: *mut () = unsafe { core::
 /// DESCRIPTION: Print "ACPI Warning" message with module/line/version info
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utxferror.acpi_warning")]
-unsafe extern "C" fn acpi_warning(module_name: *const u8, line_number: u32, format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-unsafe { acpi_os_printf(c"\x014ACPI Warning: ".as_ptr() as *const u8) };
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
-va_end!();
+unsafe extern "C" fn acpi_warning(
+    module_name: *const u8,
+    line_number: u32,
+    format: *const u8,
+    mut __va_args: ...,
+) {
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    unsafe { acpi_os_printf(c"\x014ACPI Warning: ".as_ptr() as *const u8) };
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
+    va_end!();
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_warning_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *const u8, ...)>, *mut ()>(Some(acpi_warning)) };
+static mut __UNIQUE_ID_addressable_acpi_warning_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *const u8, ...)>, *mut ()>(
+        Some(acpi_warning),
+    )
+};
 
 /// FUNCTION:    acpi_info
 ///
@@ -1942,19 +2007,37 @@ static mut __UNIQUE_ID_addressable_acpi_warning_212: *mut () = unsafe { core::me
 ///              module/line/version info in order to keep the message simple.
 #[unsafe(no_mangle)]
 unsafe extern "C" fn acpi_info(format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-unsafe { acpi_os_printf(c"\x016ACPI: ".as_ptr() as *const u8) };
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-va_end!();
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    unsafe { acpi_os_printf(c"\x016ACPI: ".as_ptr() as *const u8) };
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+    va_end!();
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_error: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_exception: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_warning: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_info: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bios_error: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bios_exception: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bios_warning: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous", sym acpi_error, sym acpi_exception, sym acpi_warning, sym acpi_info, sym acpi_bios_error, sym acpi_bios_exception, sym acpi_bios_warning, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_error: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_exception: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_warning: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_info: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bios_error: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bios_exception: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bios_warning: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous",
+    sym acpi_error,
+    sym acpi_exception,
+    sym acpi_warning,
+    sym acpi_info,
+    sym acpi_bios_error,
+    sym acpi_bios_exception,
+    sym acpi_bios_warning,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_info_213: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, ...)>, *mut ()>(Some(acpi_info)) };
+static mut __UNIQUE_ID_addressable_acpi_info_213: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, ...)>, *mut ()>(
+        Some(acpi_info),
+    )
+};
 
 /// FUNCTION:    acpi_bios_error
 ///
@@ -1968,18 +2051,38 @@ static mut __UNIQUE_ID_addressable_acpi_info_213: *mut () = unsafe { core::mem::
 ///              info
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utxferror.acpi_bios_error")]
-unsafe extern "C" fn acpi_bios_error(module_name: *const u8, line_number: u32, format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-unsafe { acpi_os_printf(c"\x013ACPI BIOS Error (bug): ".as_ptr() as *const u8) };
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
-va_end!();
+unsafe extern "C" fn acpi_bios_error(
+    module_name: *const u8,
+    line_number: u32,
+    format: *const u8,
+    mut __va_args: ...,
+) {
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    unsafe { acpi_os_printf(c"\x013ACPI BIOS Error (bug): ".as_ptr() as *const u8) };
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
+    va_end!();
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_bios_error_214: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *const u8, ...)>, *mut ()>(Some(acpi_bios_error)) };
+static mut __UNIQUE_ID_addressable_acpi_bios_error_214: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *const u8, ...)>, *mut ()>(
+        Some(acpi_bios_error),
+    )
+};
 
 /// FUNCTION:    acpi_bios_exception
 ///
@@ -1994,23 +2097,49 @@ static mut __UNIQUE_ID_addressable_acpi_bios_error_214: *mut () = unsafe { core:
 ///              info as well as decoded acpi_status.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utxferror.acpi_bios_exception")]
-unsafe extern "C" fn acpi_bios_exception(module_name: *const u8, line_number: u32, status: u32, format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// For AE_OK, just print the message
-if ACPI_SUCCESS!(status) {
-unsafe { acpi_os_printf(c"\x013ACPI BIOS Error (bug): ".as_ptr() as *const u8) };
-} else {
-unsafe { acpi_os_printf(c"\x013ACPI BIOS Error (bug): %s, ".as_ptr() as *const u8, acpi_format_exception(status)) };
-}
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
-va_end!();
+unsafe extern "C" fn acpi_bios_exception(
+    module_name: *const u8,
+    line_number: u32,
+    status: u32,
+    format: *const u8,
+    mut __va_args: ...,
+) {
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    // For AE_OK, just print the message
+    if ACPI_SUCCESS!(status) {
+        unsafe { acpi_os_printf(c"\x013ACPI BIOS Error (bug): ".as_ptr() as *const u8) };
+    } else {
+        unsafe {
+            acpi_os_printf(
+                c"\x013ACPI BIOS Error (bug): %s, ".as_ptr() as *const u8,
+                acpi_format_exception(status),
+            )
+        };
+    }
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
+    va_end!();
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_bios_exception_215: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, u32, *const u8, ...)>, *mut ()>(Some(acpi_bios_exception)) };
+static mut __UNIQUE_ID_addressable_acpi_bios_exception_215: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, u32, *const u8, ...)>, *mut ()>(
+        Some(acpi_bios_exception),
+    )
+};
 
 /// FUNCTION:    acpi_bios_warning
 ///
@@ -2024,15 +2153,35 @@ static mut __UNIQUE_ID_addressable_acpi_bios_exception_215: *mut () = unsafe { c
 ///              info
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utxferror.acpi_bios_warning")]
-unsafe extern "C" fn acpi_bios_warning(module_name: *const u8, line_number: u32, format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-unsafe { acpi_os_printf(c"\x014ACPI BIOS Warning (bug): ".as_ptr() as *const u8) };
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
-va_end!();
+unsafe extern "C" fn acpi_bios_warning(
+    module_name: *const u8,
+    line_number: u32,
+    format: *const u8,
+    mut __va_args: ...,
+) {
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    unsafe { acpi_os_printf(c"\x014ACPI BIOS Warning (bug): ".as_ptr() as *const u8) };
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
+    va_end!();
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_bios_warning_216: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *const u8, ...)>, *mut ()>(Some(acpi_bios_warning)) };
+static mut __UNIQUE_ID_addressable_acpi_bios_warning_216: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *const u8, ...)>, *mut ()>(
+        Some(acpi_bios_warning),
+    )
+};

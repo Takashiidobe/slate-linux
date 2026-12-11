@@ -64,13 +64,6 @@
 //! get the type for the ~ right in round_down (it needs to be
 //! as wide as the result!), and we want to evaluate the macro
 //! arguments just once each.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! Check at compile time that something is of a particular type.
 //! Always evaluates to 1 so you may use it easily in comparisons.
 //! casts are necessary for constants, because we never know how for sure
@@ -2655,24 +2648,2195 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-/// DIV64_U64_ROUND_CLOSEST - unsigned 64bit divide with 64bit divisor rounded to nearest integer
-/// @dividend: unsigned 64bit dividend
-/// @divisor: unsigned 64bit divisor
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
 ///
-/// Divide unsigned 64bit dividend by unsigned 64bit divisor
-/// and round to closest integer.
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__4 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
 ///
-/// Return: dividend / divisor rounded to nearest integer
-macro_rules! DIV64_U64_ROUND_CLOSEST {
-($dividend:expr, $divisor:expr) => {
-{
-let mut __v: u64;
-let __v2: u64 = $divisor;
-__v = div64_u64($dividend.wrapping_add(__v2 / 2), __v2);
-__v
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__9 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_4>() as i32
+    };
 }
-};
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__12 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_4>() as i32
+    };
 }
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__16 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__25 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__32 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__34 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__69 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__76 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__83 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__95 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__104 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__124 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__125 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__137 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__145 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__151 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__167 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__171 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__188 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__191 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__198 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__215 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__226 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__242 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__252 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__256 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__265 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__266 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__285 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__301 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__330 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__343 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__357 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__401 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__402 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__412 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__418 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__425 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__443 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__444 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__468 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__488 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__501 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__545 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__554 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__572 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__579 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__593 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__609 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__649 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__668 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__671 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__679 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__710 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__716 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__723 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__725 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__728 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__732 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__738 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__739 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__748 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__754 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__758 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__771 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__773 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__775 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__784 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__821 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__826 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__841 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__853 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__854 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__857 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__861 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__877 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__903 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__904 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__932 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__933 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__938 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__951 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__972 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__975 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__983 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__994 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1000 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1026 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1029 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1030 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1031 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1034 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1050 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1064 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1073 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1079 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1082 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1087 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1089 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1097 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1107 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1120 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1137 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1139 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1144 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1160 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1164 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1178 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1181 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1204 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1223 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1238 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1244 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1246 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1251 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1255 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1267 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1270 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1274 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1285 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1288 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1291 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1293 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1316 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1318 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1329 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1334 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1336 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1337 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1339 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1344 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1368 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1375 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1417 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1418 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1430 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1457 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1474 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1482 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1483 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1498 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1506 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1513 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1519 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1524 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1545 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1553 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1555 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1559 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1583 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1615 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1628 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1635 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1650 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1655 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1679 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_9>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1681 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1684 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1685 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_4>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1694 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1705 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1707 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_6>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1719 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1722 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1727 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1728 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_16>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1729 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_9>() as i32
+    };
+}
+
+const CURVE0_MULTIPLIER: i32 = 1000000000i32;
+
+const CURVE1_MULTIPLIER: i32 = 100i32;
+
+const CURVE2_MULTIPLIER: u64 = 1000000000000u64;
 
 /// DIV64_U64_ROUND_UP - unsigned 64bit divide with 64bit divisor rounded up
 /// @ll: unsigned 64bit dividend
@@ -2683,14 +4847,14 @@ __v
 ///
 /// Return: dividend / divisor rounded up
 macro_rules! DIV64_U64_ROUND_UP {
-($ll:expr, $d:expr) => {
-{
-let mut __v: u64;
-let __v2: u64 = $d;
-__v = div64_u64($ll.wrapping_add(__v2).wrapping_sub(1), __v2);
-__v
-}
-};
+    ($ll:expr, $d:expr) => {
+        {
+            let mut __v: u64;
+            let _tmp: u64 = ($d) as u64;
+            __v = div64_u64((($ll) as u64).wrapping_add(_tmp).wrapping_sub(1), _tmp);
+            __v
+        }
+    };
 }
 
 /// DIV64_U64_ROUND_UP - unsigned 64bit divide with 64bit divisor rounded up
@@ -2702,77 +4866,26 @@ __v
 ///
 /// Return: dividend / divisor rounded up
 macro_rules! DIV64_U64_ROUND_UP__2 {
-($ll:expr, $d:expr) => {
-{
-let mut __v: u64;
-let __v2: u64 = ($d) as u64;
-__v = div64_u64((($ll) as u64).wrapping_add(__v2).wrapping_sub(1), __v2);
-__v
-}
-};
-}
-
-macro_rules! DIV_ROUND_DOWN_ULL {
-($ll:expr, $d:expr) => {
-{
-let mut __v: u64;
-let mut __v2: u64 = $ll;
-do_div!(__v2, $d);
-__v = __v2;
-__v
-}
-};
+    ($ll:expr, $d:expr) => {
+        {
+            let mut __v: u64;
+            let _tmp: u64 = $d;
+            __v = div64_u64($ll.wrapping_add(_tmp).wrapping_sub(1), _tmp);
+            __v
+        }
+    };
 }
 
-macro_rules! DIV_ROUND_DOWN_ULL__2 {
-($ll:expr, $d:expr) => {
-{
-let mut __v: u64;
-let mut __v2: u64 = $ll;
-do_div__2!(__v2, $d);
-__v = __v2;
-__v
-}
-};
-}
-
-macro_rules! DIV_ROUND_UP_ULL {
-($ll:expr, $d:expr) => {
-DIV_ROUND_DOWN_ULL!((($ll) as u64).wrapping_add(($d) as u64).wrapping_sub(1), $d)
-};
+macro_rules! INTEL_SNPS_PHY_HDMI_9999MHZ {
+    () => {
+        2u64.wrapping_mul(4999999900u64)
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
-}
-
-/// __sign_use for integer expressions:
-///   bit #0 set if ok for unsigned comparisons
-///   bit #1 set if ok for signed comparisons
-///
-/// In particular, statically non-negative signed integer expressions
-/// are ok for both.
-///
-/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
-/// in expressions, and are accepted for signed conversions for now.
-/// This is debatable.
-///
-/// Note that 'x' is the original expression, and 'ux' is the unique variable
-/// that contains the value.
-///
-/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
-/// value (but without evaluating it for side effects!
-/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
-///
-/// Pointers end up being checked by the normal C type rules at the actual
-/// comparison, and these expressions only need to be careful to not cause
-/// warnings for pointer use.
-macro_rules! __sign_use__8 {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<u32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2797,9 +4910,16 @@ if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2823,47 +4943,63 @@ if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1
 /// Pointers end up being checked by the normal C type rules at the actual
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
-macro_rules! __sign_use__9 {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<u64>() as u64) < 4) as i32)) }
-};
+macro_rules! __sign_use__7 {
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<u64>() as u64) < 4) as i32),
+                )
+        }
+    };
+}
+
+/// __sign_use for integer expressions:
+///   bit #0 set if ok for unsigned comparisons
+///   bit #1 set if ok for signed comparisons
+///
+/// In particular, statically non-negative signed integer expressions
+/// are ok for both.
+///
+/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
+/// in expressions, and are accepted for signed conversions for now.
+/// This is debatable.
+///
+/// Note that 'x' is the original expression, and 'ux' is the unique variable
+/// that contains the value.
+///
+/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
+/// value (but without evaluating it for side effects!
+/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
+///
+/// Pointers end up being checked by the normal C type rules at the actual
+/// comparison, and these expressions only need to be careful to not cause
+/// warnings for pointer use.
+macro_rules! __sign_use__8 {
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<u32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok3 {
-($ux:expr, $uy:expr, $uz:expr) => {
-__sign_use__8!($ux) & __sign_use!($uy) & __sign_use!($uz)
-};
+    ($ux:expr, $uy:expr, $uz:expr) => {
+        __sign_use__7!($ux) & __sign_use!($uy) & __sign_use!($uz)
+    };
 }
 
-macro_rules! __types_ok3__2 {
-($ux:expr, $uy:expr, $uz:expr) => {
-__sign_use__9!($ux) & __sign_use!($uy) & __sign_use!($uz)
-};
-}
-
-/// do_div - returns 2 values: calculate remainder and update new dividend
-/// @n: uint64_t dividend (will be updated)
-/// @base: uint32_t divisor
-///
-/// Summary:
-/// ``uint32_t remainder = n % base;``
-/// ``n = n / base;``
-///
-/// Return: (uint32_t)remainder
-///
-/// NOTE: macro parameter @n is evaluated multiple times,
-/// beware of side effects!
-macro_rules! do_div__5 {
-($n:expr, $base:expr) => {
-{
-let mut __v: u32;
-let __v2: u32 = $base;
-let __v3: u32 = ((($n) as u64) % (__v2 as u64)) as u32;
-$n = (($n) as u64) / (__v2 as u64);
-__v = __v3;
-__v
-}
-};
+macro_rules! __types_ok3__3 {
+    ($ux:expr, $uy:expr, $uz:expr) => {
+        __sign_use__8!($ux) & __sign_use!($uy) & __sign_use!($uz)
+    };
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -2879,13 +5015,14 @@ __v
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div__2 {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __v2: u32 = $base;
-let __v3: u32 = ((($n) as u64) % (__v2 as u64)) as u32;
-$n = (($n) as u64) / (__v2 as u64);
-__v = __v3;
-};
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = $base;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -2901,13 +5038,40 @@ __v = __v3;
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __v2: u32 = ($base) as u32;
-let __v3: u32 = ((($n) as u64) % (__v2 as u64)) as u32;
-$n = (($n) as u64) / (__v2 as u64);
-__v = __v3;
-};
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = ($base) as u32;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
+}
+
+/// do_div - returns 2 values: calculate remainder and update new dividend
+/// @n: uint64_t dividend (will be updated)
+/// @base: uint32_t divisor
+///
+/// Summary:
+/// ``uint32_t remainder = n % base;``
+/// ``n = n / base;``
+///
+/// Return: (uint32_t)remainder
+///
+/// NOTE: macro parameter @n is evaluated multiple times,
+/// beware of side effects!
+macro_rules! do_div__4 {
+    ($n:expr, $base:expr) => {
+        {
+            let mut __v: u32;
+            let __base: u32 = $base;
+            let mut __rem: u32 = 0u32;
+            __rem = ((($n) as u64) % (__base as u64)) as u32;
+            $n = (($n) as u64) / (__base as u64);
+            __v = __rem;
+            __v
+        }
+    };
 }
 
 /// ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -2919,50 +5083,50 @@ __v = __v3;
 ///
 /// selects the appropriately-sized optimised version depending on sizeof(n)
 macro_rules! ilog2__2 {
-($n:expr) => {
-{
-let __v: i32 = if false {
-let __v2: i32 = if ($n) < 2 {
-0
-} else {
-63i32.wrapping_sub($n.leading_zeros() as i32)
-};
-__v2
-} else {
-let __v3: i32 = if (core::mem::size_of::<u64>() as u64) <= 4 {
-__ilog2_u32(($n) as u32)
-} else {
-__ilog2_u64($n)
-};
-__v3
-};
-__v
-}
-};
-}
-
-/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-/// bool and also pointer types.
-macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u32) < 1
-};
-}
-
-/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-/// bool and also pointer types.
-macro_rules! is_signed_type__3 {
-() => {
-1i32.wrapping_neg() < 1
-};
+    ($n:expr) => {
+        {
+            let __v3: i32 = if 0i32 != 0i32 {
+                let __v: i32 = if ($n) < 2 {
+                    0i32
+                } else {
+                    63i32.wrapping_sub($n.leading_zeros() as i32)
+                };
+                __v
+            } else {
+                let __v2: i32 = if (core::mem::size_of::<u64>() as u64) <= 4 {
+                    __ilog2_u32(($n) as u32)
+                } else {
+                    __ilog2_u64($n)
+                };
+                __v2
+            };
+            __v3
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__2 {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type {
+    () => {
+        (1i32.wrapping_neg() as u32) < (1i32 as u32)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__3 {
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2971,9 +5135,9 @@ macro_rules! is_signed_type__2 {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 unsafe extern "C" {
@@ -3002,1569 +5166,1070 @@ unsafe extern "llvm-intrinsic" {
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_264_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_264_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_264_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_264_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_264_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_264_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_264_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_264_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_264_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_264_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_264_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_264_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_266_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_266_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_266_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_266_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_266_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_266_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_266_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_266_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_266_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_266_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_266_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_266_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_267_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_267_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_267_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_267_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_267_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_267_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_267_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_267_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_267_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_267_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_267_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_267_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_268_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_268_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_268_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_268_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_268_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_268_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_268_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_268_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_268_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_268_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_268_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_268_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_269_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_269_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_269_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_269_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_269_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_269_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_269_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_269_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_269_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_269_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_269_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_269_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_271_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_271_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_271_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_271_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_271_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_271_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_271_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_271_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_271_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_271_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_271_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_271_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_272_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_272_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_272_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_272_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_272_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_272_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_272_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_272_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_272_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_272_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_272_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_272_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_273_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_273_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_273_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_273_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_273_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_273_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_273_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_273_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_273_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_273_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_273_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_273_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_274_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_274_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_274_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_274_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_274_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_274_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_274_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_274_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_274_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_274_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_274_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_274_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_275_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_275_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_275_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_275_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_275_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_275_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_275_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_275_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_275_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_275_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_275_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_275_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_277_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_277_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_277_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_277_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_277_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_277_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_277_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_277_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_277_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_277_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_277_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_277_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_278_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_278_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_278_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_278_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_278_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_278_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_278_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_278_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_278_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_278_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_278_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_278_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_279_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_279_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_279_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_279_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_279_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_279_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_279_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_279_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_279_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_279_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_279_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_279_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_281_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_281_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_281_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_281_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_281_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_281_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_281_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_281_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_281_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_281_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_281_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_281_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_282_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_282_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_282_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_282_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_282_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_282_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_282_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_282_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_282_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_282_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_282_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_282_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_283_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_283_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_283_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_283_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_283_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_283_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_283_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_283_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_283_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_283_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_283_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_283_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_285_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_285_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_285_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_285_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_285_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_285_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_285_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_285_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_285_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_285_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_285_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_285_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_286_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_286_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_286_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_286_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_286_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_286_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_286_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_286_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_286_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_286_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_286_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_286_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_288_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_288_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_288_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_288_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_288_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_288_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_288_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_288_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_288_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_288_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_288_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_288_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_337_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_337_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_337_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_337_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_337_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_337_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_337_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_337_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_337_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_337_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_337_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_337_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_338_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_338_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_338_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_338_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_338_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_338_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_338_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_338_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_338_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_338_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_338_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_338_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_339_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_339_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_339_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_339_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_339_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_339_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_339_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_339_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_339_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_339_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_339_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_339_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_340_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_340_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_340_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_340_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_340_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_340_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_340_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_340_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_340_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_340_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_340_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_340_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_341_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_341_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_341_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_341_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_341_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_341_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_341_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_341_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_341_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_341_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_341_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_341_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_342_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_342_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_342_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_342_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_342_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_342_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_342_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_342_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_342_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_342_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_342_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_342_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_343_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_343_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_343_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_343_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_343_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_343_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_343_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_343_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_343_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_343_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_343_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_343_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_344_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_344_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_344_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_344_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_344_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_344_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_344_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_344_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_344_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_344_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_344_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_344_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_345_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_345_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_345_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_345_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_345_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_345_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_345_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_345_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_345_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_345_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_345_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_345_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_346_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_346_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_346_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_346_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_346_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_346_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_346_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_346_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_346_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_346_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_346_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_346_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_347_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_347_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_347_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_347_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_347_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_347_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_347_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_347_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_347_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_347_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_347_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_347_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_350_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_350_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_350_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_350_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_350_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_350_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_350_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_350_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_350_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_350_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_350_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_350_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_351_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_351_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_351_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_351_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_351_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_351_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_351_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_351_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_351_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_351_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_351_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_351_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_352_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_352_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_352_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_352_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_352_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_352_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_352_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_352_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_352_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_352_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_352_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_352_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_353_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_353_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_353_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_353_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_353_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_353_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_353_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_353_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_353_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_353_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_353_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_353_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_354_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_354_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_354_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_354_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_354_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_354_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_354_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_354_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_354_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_354_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_354_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_354_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_355_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_355_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_355_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_355_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_355_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_355_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_355_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_355_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_355_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_355_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_355_16 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_355_16 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_356_2 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_356_2 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_356_3 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_356_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_356_4 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_356_4 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_356_6 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_356_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_356_9 {
-}
+struct __SlateRecord_intel_snps_hdmi_pll_c_356_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_356_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_356_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_357_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_357_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_357_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_357_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_357_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_357_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_357_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_357_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_357_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_357_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_357_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_357_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_359_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_359_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_359_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_359_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_359_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_359_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_359_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_359_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_359_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_359_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_359_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_359_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_360_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_360_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_360_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_360_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_360_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_360_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_360_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_360_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_360_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_360_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_360_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_360_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_362_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_362_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_362_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_362_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_362_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_362_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_362_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_362_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_362_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_362_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_362_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_362_16 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_363_2 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_363_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_363_3 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_363_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_363_4 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_363_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_363_6 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_363_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_363_9 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_363_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_snps_hdmi_pll_c_363_16 {
-}
-
+struct __SlateRecord_intel_snps_hdmi_pll_c_363_16 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 // order_base_2 - calculate the (rounded up) base 2 order of the argument
@@ -4592,7 +6257,7 @@ fls64(n).wrapping_sub(1)
 // bf(4) = 3
 // ... and so on.
 fn div64_u64(dividend: u64, divisor: u64) -> u64 {
-dividend / divisor
+    dividend / divisor
 }
 
 // DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
@@ -4603,9 +6268,17 @@ dividend / divisor
 // and round up.
 //
 // Return: dividend / divisor rounded up
+// DIV64_U64_ROUND_CLOSEST - unsigned 64bit divide with 64bit divisor rounded to nearest integer
+// @dividend: unsigned 64bit dividend
+// @divisor: unsigned 64bit divisor
+//
+// Divide unsigned 64bit dividend by unsigned 64bit divisor
+// and round to closest integer.
+//
+// Return: dividend / divisor rounded to nearest integer
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_477: [u8; 19] = [105, 57, 49, 53, 46, 105, 109, 112, 111, 114, 116, 95, 110, 115, 61, 80, 87, 77, 0];
+static __UNIQUE_ID_modinfo_477: [u8; 19] = *b"i915.import_ns=PWM\0";
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4621,7 +6294,6 @@ struct intel_mpllb_state {
     mpllb_sscstep: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_c10pll_state {
@@ -4630,48 +6302,1362 @@ struct intel_c10pll_state {
     pll: [u8; 20],
 }
 
-
 #[unsafe(no_mangle)]
-extern "C" fn intel_snps_hdmi_pll_compute_mpllb(pll_state: *mut intel_mpllb_state, pixel_clock: u64) {
-// x axis frequencies. One curve in each array per v2i point
-// y axis heights multiplied with 1000000000
-// Multiplied with 100
-// Multiplied with 1000000000000
-let mut pll_params: pll_output_params = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(pll_params) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 60usize);
-}
-let refclk: u32 = 100000000;
-let prescaler_divider: u32 = 1;
-let ref_range: u32 = 3;
-let ana_cp_int_gs: u32 = 64;
-let ana_cp_prop_gs: u32 = 124;
-compute_hdmi_tmds_pll(pixel_clock, refclk, ref_range, ana_cp_int_gs, ana_cp_prop_gs, unsafe { core::ptr::addr_of!(dg2_curve_freq_hz.0) as *const [u64; 8] }, unsafe { core::ptr::addr_of!(dg2_curve_0.0) as *const [u64; 8] }, unsafe { core::ptr::addr_of!(dg2_curve_1.0) as *const [u64; 8] }, unsafe { core::ptr::addr_of!(dg2_curve_2.0) as *const [u64; 8] }, prescaler_divider, unsafe { &mut (*core::ptr::addr_of_mut!(pll_params)) });
-unsafe {
-(*pll_state).clock = pixel_clock as u32;
-}
-unsafe {
-(*pll_state).ref_control = ((ref_range as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 27i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(31)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 27i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(31))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_16>() as u32);
-}
-unsafe {
-(*pll_state).mpllb_cp = ((pll_params.ana_cp_int as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 25i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(31)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 25i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(31))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_16>() as u32) | ((pll_params.ana_cp_prop as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 9i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 9i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_16>() as u32) | ((ana_cp_int_gs as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 17i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(23)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 17i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(23))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_16>() as u32) | ((ana_cp_prop_gs as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 1i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 1i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_16>() as u32);
-}
-unsafe {
-(*pll_state).mpllb_div = ((pll_params.mpll_div5_en as u32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_2>() as u64).wrapping_add(536870912u64) as u32) as u64).trailing_zeros() as i32) & ((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_3>() as u64).wrapping_add(536870912u64) as u32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_16>() as u32) | ((pll_params.tx_clk_div as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 5i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 5i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_16>() as u32) | ((pll_params.pmix_en as u32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_2>() as u64).wrapping_add(1024u64) as u32) as u64).trailing_zeros() as i32) & ((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_3>() as u64).wrapping_add(1024u64) as u32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_16>() as u32) | ((pll_params.mpll_ana_v2i as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 26i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(27)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 26i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(27))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_16>() as u32) | ((pll_params.ana_freq_vco as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 24i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(25)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 24i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(25))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_16>() as u32);
-}
-unsafe {
-(*pll_state).mpllb_div2 = ((prescaler_divider as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 12i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(14)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 12i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(14))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_16>() as u32) | ((pll_params.multiplier as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 0i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(11)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 0i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(11))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_16>() as u32) | ((pll_params.hdmi_div as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 15i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(17)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 15i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(17))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_16>() as u32);
-}
-unsafe {
-(*pll_state).mpllb_fracn1 = (1u32 << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_2>() as u64).wrapping_add(1073741824u64) as u32) as u64).trailing_zeros() as i32) & ((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_3>() as u64).wrapping_add(1073741824u64) as u32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_16>() as u32) | ((pll_params.fracn_en as u32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_2>() as u64).wrapping_add(2147483648u64) as u32) as u64).trailing_zeros() as i32) & ((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_3>() as u64).wrapping_add(2147483648u64) as u32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_16>() as u32) | ((pll_params.fracn_den as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 0i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 0i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_16>() as u32);
-}
-unsafe {
-(*pll_state).mpllb_fracn2 = ((pll_params.fracn_quot as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 0i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 0i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_16>() as u32) | ((pll_params.fracn_rem as u32) << (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_2>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 16i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(31)) as u64).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_3>() as u32).wrapping_add((1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) << 16i32 & (1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u32 << 8u64.wrapping_mul(core::mem::size_of::<u32>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u32) < 1) as i32) as u64)) >> (core::mem::size_of::<u32>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(31))).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_16>() as u32);
-}
-unsafe {
-(*pll_state).mpllb_sscen = ((pll_params.ssc_up_spread as u32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_2>() as u64).wrapping_add(1073741824u64) as u32) as u64).trailing_zeros() as i32) & ((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_3>() as u64).wrapping_add(1073741824u64) as u32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_4>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_6>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_9>() as u32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_16>() as u32);
-}
+extern "C" fn intel_snps_hdmi_pll_compute_mpllb(
+    pll_state: *mut intel_mpllb_state,
+    pixel_clock: u64,
+) {
+    // x axis frequencies. One curve in each array per v2i point
+    // y axis heights multiplied with 1000000000
+    // Multiplied with 100
+    // Multiplied with 1000000000000
+    let mut pll_params: pll_output_params = pll_output_params::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(pll_params) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 60usize) };
+    }
+    let refclk: u32 = 100000000;
+    let prescaler_divider: u32 = 1;
+    let ref_range: u32 = 3;
+    let ana_cp_int_gs: u32 = 64;
+    let ana_cp_prop_gs: u32 = 124;
+    compute_hdmi_tmds_pll(
+        pixel_clock,
+        refclk,
+        ref_range,
+        ana_cp_int_gs,
+        ana_cp_prop_gs,
+        dg2_curve_freq_hz.0.as_slice(),
+        dg2_curve_0.0.as_slice(),
+        dg2_curve_1.0.as_slice(),
+        dg2_curve_2.0.as_slice(),
+        prescaler_divider,
+        &mut pll_params,
+    );
+    unsafe {
+        (*pll_state).clock = pixel_clock as u32;
+        (*pll_state).ref_control = ((ref_range as u32)
+                << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_2>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 27i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(31),
+                        ) as u32) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_264_3>()
+                        as i32) as u32)
+                    .wrapping_add(
+                        ((1i32 as u32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ),
+                            ) << 27i32
+                            & ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u32>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(31),
+                    ) as u32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__545!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1223!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1026!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1246!() as u32) as u32;
+        (*pll_state).mpllb_cp = (((pll_params.ana_cp_int as u32)
+                << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_2>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 25i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(31),
+                        ) as u32) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_266_3>()
+                        as i32) as u32)
+                    .wrapping_add(
+                        ((1i32 as u32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ),
+                            ) << 25i32
+                            & ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u32>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(31),
+                    ) as u32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__1000!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__188!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1267!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__723!() as u32) as u32)
+            | (((pll_params.ana_cp_prop as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 9i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(15),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_267_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 9i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(15),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__265!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__983!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1079!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1559!() as u32) as u32)
+            | (((ana_cp_int_gs as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 17i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(23),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_268_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 17i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(23),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__877!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__69!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1729!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__758!() as u32) as u32)
+            | (((ana_cp_prop_gs as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 1i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(7),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_269_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 1i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__1030!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1707!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__256!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__739!() as u32) as u32);
+        (*pll_state).mpllb_div = (((pll_params.mpll_div5_en as u32)
+                << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_2>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 29i32) as u32) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_271_3>()
+                        as i32) as u64)
+                    .wrapping_add(1u64 << 29i32) as u32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__425!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1251!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__609!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1628!() as u32) as u32)
+            | (((pll_params.tx_clk_div as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 5i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(7),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_272_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 5i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__903!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1474!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__938!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1615!() as u32) as u32)
+            | (((pll_params.pmix_en as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_2>()
+                                as i32) as u64)
+                            .wrapping_add(1u64 << 10i32) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_273_3>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 10i32) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__357!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__975!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1160!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__468!() as u32) as u32)
+            | (((pll_params.mpll_ana_v2i as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 26i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(27),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_274_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 26i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(27),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__1120!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1555!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__972!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__671!() as u32) as u32)
+            | (((pll_params.ana_freq_vco as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 24i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(25),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_275_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 24i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(25),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__285!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1144!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1137!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__821!() as u32) as u32);
+        (*pll_state).mpllb_div2 = (((prescaler_divider as u32)
+                << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_2>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 12i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(14),
+                        ) as u32) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_277_3>()
+                        as i32) as u32)
+                    .wrapping_add(
+                        ((1i32 as u32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ),
+                            ) << 12i32
+                            & ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u32>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(14),
+                    ) as u32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__9!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1334!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__841!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1293!() as u32) as u32)
+            | (((pll_params.multiplier as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 0i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(11),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_278_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 0i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(11),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__412!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1107!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__754!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__951!() as u32) as u32)
+            | (((pll_params.hdmi_div as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 15i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(17),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_279_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 15i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(17),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__1064!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__904!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__191!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1274!() as u32) as u32);
+        (*pll_state).mpllb_fracn1 = (((1i32 as u32)
+                << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_2>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 30i32) as u32) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_281_3>()
+                        as i32) as u64)
+                    .wrapping_add(1u64 << 30i32) as u32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__501!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__488!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__725!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1285!() as u32) as u32)
+            | (((pll_params.fracn_en as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_2>()
+                                as i32) as u64)
+                            .wrapping_add(1u64 << 31i32) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_282_3>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 31i32) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__443!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__137!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__25!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1719!() as u32) as u32)
+            | (((pll_params.fracn_den as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 0i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(15),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_283_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 0i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(15),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__1635!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1238!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__171!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1029!() as u32) as u32);
+        (*pll_state).mpllb_fracn2 = (((pll_params.fracn_quot as u32)
+                << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_2>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 0i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(15),
+                        ) as u32) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_285_3>()
+                        as i32) as u32)
+                    .wrapping_add(
+                        ((1i32 as u32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ),
+                            ) << 0i32
+                            & ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u32>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(15),
+                    ) as u32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__1336!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__579!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__679!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1506!() as u32) as u32)
+            | (((pll_params.fracn_rem as u32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_2>()
+                                as i32) as u32)
+                            .wrapping_add(
+                                ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    ) << 16i32
+                                    & ((1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u32>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(31),
+                            ) as u32) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_286_3>()
+                            as i32) as u32)
+                        .wrapping_add(
+                            ((1i32 as u32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ),
+                                ) << 16i32
+                                & ((1i32 as u32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u32>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u32) < (1i32 as u32)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u32>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(31),
+                        ) as u32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__444!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1430!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1368!() as u32)
+                .wrapping_add(BUILD_BUG_ON_ZERO__1545!() as u32) as u32);
+        (*pll_state).mpllb_sscen = ((pll_params.ssc_up_spread as u32)
+                << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_2>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 30i32) as u32) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_288_3>()
+                        as i32) as u64)
+                    .wrapping_add(1u64 << 30i32) as u32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__1344!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__554!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1655!() as u32)
+            .wrapping_add(BUILD_BUG_ON_ZERO__1329!() as u32) as u32;
+    }
 }
 
 #[repr(C)]
@@ -4694,287 +7680,2322 @@ struct pll_output_params {
     ana_freq_vco: i32,
 }
 
+impl pll_output_params {
+    const ZERO: Self = Self {
+        ssc_up_spread: 0u32,
+        mpll_div5_en: 0u32,
+        hdmi_div: 0u32,
+        ana_cp_int: 0u32,
+        ana_cp_prop: 0u32,
+        refclk_postscalar: 0u32,
+        tx_clk_div: 0u32,
+        fracn_quot: 0u32,
+        fracn_rem: 0u32,
+        fracn_den: 0u32,
+        fracn_en: 0u32,
+        pmix_en: 0u32,
+        multiplier: 0u32,
+        mpll_ana_v2i: 0i32,
+        ana_freq_vco: 0i32,
+    };
+}
 
 fn interp(x: i64, x1: i64, x2: i64, y1: i64, y2: i64) -> i64 {
-let dydx: i64 = DIV64_U64_ROUND_UP__2!(y2.wrapping_sub(y1).wrapping_mul(100000), x2.wrapping_sub(x1)) as i64;
-(y1 as u64).wrapping_add(DIV64_U64_ROUND_UP__2!(dydx.wrapping_mul(x.wrapping_sub(x1)), 100000i32)) as i64
+    let mut dydx: i64 = 0;
+    dydx = DIV64_U64_ROUND_UP!(
+        y2.wrapping_sub(y1).wrapping_mul(100000),
+        x2.wrapping_sub(x1)
+    ) as i64;
+    (y1 as u64)
+        .wrapping_add(
+            DIV64_U64_ROUND_UP!(dydx.wrapping_mul(x.wrapping_sub(x1)), 100000i32),
+        ) as i64
 }
 
-fn get_ana_cp_int_prop(vco_clk: u64, refclk_postscalar: u32, mpll_ana_v2i: i32, c: i32, a: i32, curve_freq_hz: *const [u64; 8], curve_0: *const [u64; 8], curve_1: *const [u64; 8], curve_2: *const [u64; 8], ana_cp_int: &mut u32, ana_cp_prop: &mut u32) {
-let vco_div_refclk_float: u64 = vco_clk.wrapping_mul(DIV_ROUND_DOWN_ULL__2!(1000000000000u64, refclk_postscalar));
-let mut curve_0_interpolated: u64 = 0;
-let mut curve_2_interpolated: u64 = 0;
-let mut curve_1_interpolated: u64 = 0;
-let mut curve_2_scaled1: u64 = 0;
-let mut curve_2_scaled2: u64 = 0;
-let mut adjusted_vco_clk1: u64 = 0;
-let mut adjusted_vco_clk2: u64 = 0;
-let mut curve_2_scaled_int: u64 = 0;
-let mut interpolated_product: u64 = 0;
-let mut scaled_interpolated_sqrt: u64 = 0;
-let mut scaled_vco_div_refclk1: u64 = 0;
-let mut scaled_vco_div_refclk2: u64 = 0;
-let mut ana_cp_int_temp: u64 = 0;
-let mut temp: u64 = 0;
-// Interpolate curve values at the target vco_clk frequency
-curve_0_interpolated = interp(vco_clk as i64, (unsafe { *((*curve_freq_hz.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a as isize) }) as i64, (unsafe { *((*curve_freq_hz.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a.wrapping_add(1) as isize) }) as i64, (unsafe { *((*curve_0.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a as isize) }) as i64, (unsafe { *((*curve_0.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a.wrapping_add(1) as isize) }) as i64) as u64;
-curve_2_interpolated = interp(vco_clk as i64, (unsafe { *((*curve_freq_hz.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a as isize) }) as i64, (unsafe { *((*curve_freq_hz.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a.wrapping_add(1) as isize) }) as i64, (unsafe { *((*curve_2.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a as isize) }) as i64, (unsafe { *((*curve_2.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a.wrapping_add(1) as isize) }) as i64) as u64;
-curve_1_interpolated = interp(vco_clk as i64, (unsafe { *((*curve_freq_hz.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a as isize) }) as i64, (unsafe { *((*curve_freq_hz.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a.wrapping_add(1) as isize) }) as i64, (unsafe { *((*curve_1.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a as isize) }) as i64, (unsafe { *((*curve_1.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(a.wrapping_add(1) as isize) }) as i64) as u64;
-curve_1_interpolated = DIV_ROUND_DOWN_ULL!(curve_1_interpolated, 100i32);
-// Scale curve_2_interpolated based on mpll_ana_v2i, for integer part
-// ana_cp_int and for the proportional part ana_cp_prop
-temp = curve_2_interpolated.wrapping_mul(4i32.wrapping_sub(mpll_ana_v2i) as u64);
-curve_2_scaled1 = DIV_ROUND_DOWN_ULL!(temp, 16000i32);
-curve_2_scaled2 = DIV_ROUND_DOWN_ULL!(temp, 160i32);
-// Scale vco_div_refclk for ana_cp_int
-scaled_vco_div_refclk1 = 112008301u64.wrapping_mul(DIV_ROUND_DOWN_ULL!(vco_div_refclk_float, 100000i32));
-adjusted_vco_clk1 = 1000000000000u64.wrapping_mul(DIV_ROUND_DOWN_ULL!(scaled_vco_div_refclk1, curve_0_interpolated.wrapping_mul(DIV_ROUND_DOWN_ULL!(curve_1_interpolated, 1000000000i32))));
-ana_cp_int_temp = DIV64_U64_ROUND_CLOSEST!(DIV_ROUND_DOWN_ULL!(adjusted_vco_clk1, curve_2_scaled1), 1000000000000u64);
-let mut __v42: u64;
-let __UNIQUE_ID_v__675: u64 = ana_cp_int_temp;
-let __UNIQUE_ID_l__676: i32 = 1;
-let __UNIQUE_ID_h__677: i32 = 127;
-loop {
-if !(!statically_true!(__UNIQUE_ID_l__676 > __UNIQUE_ID_h__677)) {
-unsafe { __compiletime_assert_678() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if __types_ok3__2!(__UNIQUE_ID_v__675, __UNIQUE_ID_l__676, __UNIQUE_ID_h__677) == 0 {
-unsafe { __compiletime_assert_679() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v42 = if __UNIQUE_ID_v__675 >= (__UNIQUE_ID_h__677 as u64) { __UNIQUE_ID_h__677 as u64 } else { if __UNIQUE_ID_v__675 <= (__UNIQUE_ID_l__676 as u64) { __UNIQUE_ID_l__676 as u64 } else { __UNIQUE_ID_v__675 } };
-unsafe {
-*(ana_cp_int as *mut u32) = __v42 as u32;
-}
-curve_2_scaled_int = curve_2_scaled1.wrapping_mul((unsafe { *(ana_cp_int as *mut u32) }) as u64);
-interpolated_product = curve_1_interpolated.wrapping_mul(curve_2_scaled_int.wrapping_mul(DIV_ROUND_DOWN_ULL!(curve_0_interpolated, 1000000000i32)));
-scaled_interpolated_sqrt = unsafe { int_sqrt(DIV64_U64_ROUND_UP!(interpolated_product, vco_div_refclk_float).wrapping_mul(DIV_ROUND_DOWN_ULL!(1000000000000u64, 55i32))) };
-// Scale vco_div_refclk for ana_cp_int
-scaled_vco_div_refclk2 = DIV_ROUND_UP_ULL!(vco_div_refclk_float, 1000000i32);
-adjusted_vco_clk2 = 1460281u64.wrapping_mul(DIV64_U64_ROUND_UP!(scaled_interpolated_sqrt.wrapping_mul(scaled_vco_div_refclk2), curve_1_interpolated));
-unsafe {
-*(ana_cp_prop as *mut u32) = DIV64_U64_ROUND_UP!(adjusted_vco_clk2, curve_2_scaled2) as u32;
-}
-let mut __v66: u32;
-let __UNIQUE_ID_v__680: u32 = unsafe { *(ana_cp_prop as *mut u32) };
-let __UNIQUE_ID_l__681: i32 = 1;
-let __UNIQUE_ID_h__682: i32 = 127;
-loop {
-if !(!statically_true!(__UNIQUE_ID_l__681 > __UNIQUE_ID_h__682)) {
-unsafe { __compiletime_assert_683() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if __types_ok3!(__UNIQUE_ID_v__680, __UNIQUE_ID_l__681, __UNIQUE_ID_h__682) == 0 {
-unsafe { __compiletime_assert_684() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v66 = if __UNIQUE_ID_v__680 >= (__UNIQUE_ID_h__682 as u32) { __UNIQUE_ID_h__682 as u32 } else { if __UNIQUE_ID_v__680 <= (__UNIQUE_ID_l__681 as u32) { __UNIQUE_ID_l__681 as u32 } else { __UNIQUE_ID_v__680 } };
-unsafe {
-*(ana_cp_prop as *mut u32) = __v66;
-}
+fn get_ana_cp_int_prop(
+    vco_clk: u64,
+    refclk_postscalar: u32,
+    mpll_ana_v2i: i32,
+    c: i32,
+    a: i32,
+    curve_freq_hz: &[[u64; 8]],
+    curve_0: &[[u64; 8]],
+    curve_1: &[[u64; 8]],
+    curve_2: &[[u64; 8]],
+    ana_cp_int: &mut u32,
+    ana_cp_prop: &mut u32,
+) {
+    let mut vco_div_refclk_float: u64 = 0;
+    let mut curve_0_interpolated: u64 = 0;
+    let mut curve_2_interpolated: u64 = 0;
+    let mut curve_1_interpolated: u64 = 0;
+    let mut curve_2_scaled1: u64 = 0;
+    let mut curve_2_scaled2: u64 = 0;
+    let mut adjusted_vco_clk1: u64 = 0;
+    let mut adjusted_vco_clk2: u64 = 0;
+    let mut curve_2_scaled_int: u64 = 0;
+    let mut interpolated_product: u64 = 0;
+    let mut scaled_interpolated_sqrt: u64 = 0;
+    let mut scaled_vco_div_refclk1: u64 = 0;
+    let mut scaled_vco_div_refclk2: u64 = 0;
+    let mut ana_cp_int_temp: u64 = 0;
+    let mut temp: u64 = 0;
+    let mut __v0: u64;
+    let mut _tmp: u64 = 1000000000000;
+    do_div__2!(_tmp, refclk_postscalar);
+    __v0 = _tmp;
+    vco_div_refclk_float = vco_clk.wrapping_mul(__v0);
+    // Interpolate curve values at the target vco_clk frequency
+    curve_0_interpolated = unsafe {
+        interp(
+            vco_clk as i64,
+            *curve_freq_hz[c as usize].as_ptr().wrapping_offset(a as isize) as i64,
+            *curve_freq_hz[c as usize]
+                .as_ptr()
+                .wrapping_offset(a.wrapping_add(1) as isize) as i64,
+            *curve_0[c as usize].as_ptr().wrapping_offset(a as isize) as i64,
+            *curve_0[c as usize].as_ptr().wrapping_offset(a.wrapping_add(1) as isize)
+                as i64,
+        ) as u64
+    };
+    curve_2_interpolated = unsafe {
+        interp(
+            vco_clk as i64,
+            *curve_freq_hz[c as usize].as_ptr().wrapping_offset(a as isize) as i64,
+            *curve_freq_hz[c as usize]
+                .as_ptr()
+                .wrapping_offset(a.wrapping_add(1) as isize) as i64,
+            *curve_2[c as usize].as_ptr().wrapping_offset(a as isize) as i64,
+            *curve_2[c as usize].as_ptr().wrapping_offset(a.wrapping_add(1) as isize)
+                as i64,
+        ) as u64
+    };
+    curve_1_interpolated = unsafe {
+        interp(
+            vco_clk as i64,
+            *curve_freq_hz[c as usize].as_ptr().wrapping_offset(a as isize) as i64,
+            *curve_freq_hz[c as usize]
+                .as_ptr()
+                .wrapping_offset(a.wrapping_add(1) as isize) as i64,
+            *curve_1[c as usize].as_ptr().wrapping_offset(a as isize) as i64,
+            *curve_1[c as usize].as_ptr().wrapping_offset(a.wrapping_add(1) as isize)
+                as i64,
+        ) as u64
+    };
+    let mut __v2: u64;
+    let mut _tmp: u64 = curve_1_interpolated;
+    do_div!(_tmp, CURVE1_MULTIPLIER);
+    __v2 = _tmp;
+    curve_1_interpolated = __v2;
+    // Scale curve_2_interpolated based on mpll_ana_v2i, for integer part
+    // ana_cp_int and for the proportional part ana_cp_prop
+    temp = curve_2_interpolated.wrapping_mul(4i32.wrapping_sub(mpll_ana_v2i) as u64);
+    let mut __v4: u64;
+    let mut _tmp: u64 = temp;
+    do_div!(_tmp, 16000i32);
+    __v4 = _tmp;
+    curve_2_scaled1 = __v4;
+    let mut __v6: u64;
+    let mut _tmp: u64 = temp;
+    do_div!(_tmp, 160i32);
+    __v6 = _tmp;
+    curve_2_scaled2 = __v6;
+    // Scale vco_div_refclk for ana_cp_int
+    let mut __v8: u64;
+    let mut _tmp: u64 = vco_div_refclk_float;
+    do_div!(_tmp, 100000i32);
+    __v8 = _tmp;
+    scaled_vco_div_refclk1 = 112008301u64.wrapping_mul(__v8);
+    let mut __v10: u64;
+    let mut _tmp: u64 = scaled_vco_div_refclk1;
+    let mut __v11: u64;
+    {
+        let mut _tmp: u64 = curve_1_interpolated;
+        do_div!(_tmp, CURVE0_MULTIPLIER);
+        __v11 = _tmp;
+    }
+    let __base: u32 = curve_0_interpolated.wrapping_mul(__v11) as u32;
+    let mut __rem: u32 = 0;
+    __rem = ((_tmp as u64) % (__base as u64)) as u32;
+    _tmp = (_tmp as u64) / (__base as u64);
+    __rem;
+    __v10 = _tmp;
+    adjusted_vco_clk1 = CURVE2_MULTIPLIER.wrapping_mul(__v10);
+    let mut __v13: u64;
+    let _tmp: u64 = CURVE2_MULTIPLIER;
+    let mut __v14: u64;
+    {
+        let mut _tmp: u64 = adjusted_vco_clk1;
+        do_div!(_tmp, curve_2_scaled1);
+        __v14 = _tmp;
+    }
+    __v13 = div64_u64(__v14.wrapping_add(_tmp / 2), _tmp);
+    ana_cp_int_temp = __v13;
+    let mut __v16: u64;
+    let __UNIQUE_ID_v__675: u64 = ana_cp_int_temp;
+    let __UNIQUE_ID_l__676: i32 = 1;
+    let __UNIQUE_ID_h__677: i32 = 127;
+    if statically_true!(__UNIQUE_ID_l__676 > __UNIQUE_ID_h__677) {
+        unsafe { __compiletime_assert_678() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if __types_ok3!(__UNIQUE_ID_v__675, __UNIQUE_ID_l__676, __UNIQUE_ID_h__677) == 0 {
+        unsafe { __compiletime_assert_679() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v16 = if __UNIQUE_ID_v__675 >= (__UNIQUE_ID_h__677 as u64) {
+        __UNIQUE_ID_h__677 as u64
+    } else if __UNIQUE_ID_v__675 <= (__UNIQUE_ID_l__676 as u64) {
+        __UNIQUE_ID_l__676 as u64
+    } else {
+        __UNIQUE_ID_v__675
+    };
+    *ana_cp_int = __v16 as u32;
+    curve_2_scaled_int = curve_2_scaled1.wrapping_mul(*ana_cp_int as u64);
+    let mut __v17: u64;
+    let mut _tmp: u64 = curve_0_interpolated;
+    do_div!(_tmp, CURVE0_MULTIPLIER);
+    __v17 = _tmp;
+    interpolated_product = curve_1_interpolated
+        .wrapping_mul(curve_2_scaled_int.wrapping_mul(__v17));
+    let mut __v19: u64;
+    let _tmp: u64 = vco_div_refclk_float;
+    __v19 = div64_u64(interpolated_product.wrapping_add(_tmp).wrapping_sub(1), _tmp);
+    let mut __v20: u64;
+    let mut _tmp: u64 = 1000000000000;
+    do_div!(_tmp, 55i32);
+    __v20 = _tmp;
+    scaled_interpolated_sqrt = unsafe { int_sqrt(__v19.wrapping_mul(__v20)) };
+    // Scale vco_div_refclk for ana_cp_int
+    let mut __v22: u64;
+    let mut _tmp: u64 = (vco_div_refclk_float as u64)
+        .wrapping_add(1000000)
+        .wrapping_sub(1);
+    do_div!(_tmp, 1000000i32);
+    __v22 = _tmp;
+    scaled_vco_div_refclk2 = __v22;
+    adjusted_vco_clk2 = 1460281u64
+        .wrapping_mul(
+            DIV64_U64_ROUND_UP__2!(
+                scaled_interpolated_sqrt.wrapping_mul(scaled_vco_div_refclk2),
+                curve_1_interpolated
+            ),
+        );
+    let mut __v25: u64;
+    let _tmp: u64 = curve_2_scaled2;
+    __v25 = div64_u64(adjusted_vco_clk2.wrapping_add(_tmp).wrapping_sub(1), _tmp);
+    *ana_cp_prop = __v25 as u32;
+    let mut __v26: u32;
+    let __UNIQUE_ID_v__680: u32 = *ana_cp_prop;
+    let __UNIQUE_ID_l__681: i32 = 1;
+    let __UNIQUE_ID_h__682: i32 = 127;
+    if statically_true!(__UNIQUE_ID_l__681 > __UNIQUE_ID_h__682) {
+        unsafe { __compiletime_assert_683() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if __types_ok3__3!(__UNIQUE_ID_v__680, __UNIQUE_ID_l__681, __UNIQUE_ID_h__682) == 0 {
+        unsafe { __compiletime_assert_684() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v26 = if __UNIQUE_ID_v__680 >= (__UNIQUE_ID_h__682 as u32) {
+        __UNIQUE_ID_h__682 as u32
+    } else if __UNIQUE_ID_v__680 <= (__UNIQUE_ID_l__681 as u32) {
+        __UNIQUE_ID_l__681 as u32
+    } else {
+        __UNIQUE_ID_v__680
+    };
+    *ana_cp_prop = __v26;
 }
 
-fn compute_hdmi_tmds_pll(pixel_clock: u64, refclk: u32, ref_range: u32, ana_cp_int_gs: u32, ana_cp_prop_gs: u32, curve_freq_hz: *const [u64; 8], curve_0: *const [u64; 8], curve_1: *const [u64; 8], curve_2: *const [u64; 8], prescaler_divider: u32, pll_params: &mut pll_output_params) {
-let datarate: u64 = pixel_clock.wrapping_mul(10000);
-let ssc_up_spread: u32 = 1;
-let mpll_div5_en: u32 = 1;
-let hdmi_div: u32 = 1;
-let mut ana_cp_int: u32 = 0;
-let mut ana_cp_prop: u32 = 0;
-let refclk_postscalar: u32 = refclk >> prescaler_divider;
-let mut tx_clk_div: u32 = 0;
-let mut vco_clk: u64 = 0;
-let mut vco_clk_do_div: u64 = 0;
-let mut vco_div_refclk_integer: u32 = 0;
-let mut vco_div_refclk_fracn: u32 = 0;
-let mut fracn_quot: u32 = 0;
-let mut fracn_rem: u32 = 0;
-let fracn_den: u32 = 65535;
-let mut fracn_en: u32 = 0;
-let mut pmix_en: u32 = 0;
-let mut multiplier: u32 = 0;
-let mut mpll_ana_v2i: i32 = 0;
-let mut ana_freq_vco: i32 = 0;
-let mut c: i32 = 0;
-let mut a: i32 = 0;
-// Find the right segment of the table
-let mut i: i32 = 0;
-// Select appropriate v2i point
-if datarate <= 9999999800u64 {
-mpll_ana_v2i = 2;
-tx_clk_div = ilog2__2!(div64_u64(9999999800u64, datarate)) as u32;
-} else {
-mpll_ana_v2i = 3;
-tx_clk_div = ilog2__2!(div64_u64(16000000000u64, datarate)) as u32;
-}
-vco_clk = datarate << tx_clk_div >> 1i32;
-vco_div_refclk_integer = DIV_ROUND_DOWN_ULL__2!(vco_clk, refclk_postscalar) as u32;
-vco_clk_do_div = do_div__5!(vco_clk, refclk_postscalar) as u64;
-vco_div_refclk_fracn = DIV_ROUND_DOWN_ULL__2!(vco_clk_do_div << 32i32, refclk_postscalar) as u32;
-fracn_quot = vco_div_refclk_fracn >> 16i32;
-fracn_rem = vco_div_refclk_fracn & 65535;
-fracn_rem = fracn_rem.wrapping_sub(fracn_rem >> 15i32);
-fracn_en = (if fracn_quot != 0 || fracn_rem != 0 { 1i32 } else { 0i32 }) as u32;
-pmix_en = fracn_en;
-multiplier = vco_div_refclk_integer.wrapping_sub(16).wrapping_mul(2);
-// Curve selection for ana_cp_* calculations. One curve hardcoded per v2i range
-c = mpll_ana_v2i.wrapping_sub(2);
-while i < 8 {
-if vco_clk <= unsafe { *((*curve_freq_hz.wrapping_offset(c as isize)).as_ptr() as *const u64).wrapping_offset(i.wrapping_add(1) as isize) } {
-a = i;
-ana_freq_vco = 3i32.wrapping_sub(a >> 1i32);
-break;
-}
-i = i.wrapping_add(2);
-}
-get_ana_cp_int_prop(vco_clk, refclk_postscalar, mpll_ana_v2i, c, a, curve_freq_hz, curve_0, curve_1, curve_2, unsafe { &mut (*core::ptr::addr_of_mut!(ana_cp_int)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ana_cp_prop)) });
-unsafe {
-(*(pll_params as *mut pll_output_params)).ssc_up_spread = ssc_up_spread;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).mpll_div5_en = mpll_div5_en;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).hdmi_div = hdmi_div;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).ana_cp_int = ana_cp_int;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).refclk_postscalar = refclk_postscalar;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).tx_clk_div = tx_clk_div;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).fracn_quot = fracn_quot;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).fracn_rem = fracn_rem;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).fracn_den = fracn_den;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).fracn_en = fracn_en;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).pmix_en = pmix_en;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).multiplier = multiplier;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).ana_cp_prop = ana_cp_prop;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).mpll_ana_v2i = mpll_ana_v2i;
-}
-unsafe {
-(*(pll_params as *mut pll_output_params)).ana_freq_vco = ana_freq_vco;
-}
+fn compute_hdmi_tmds_pll(
+    pixel_clock: u64,
+    refclk: u32,
+    ref_range: u32,
+    ana_cp_int_gs: u32,
+    ana_cp_prop_gs: u32,
+    curve_freq_hz: &[[u64; 8]],
+    curve_0: &[[u64; 8]],
+    curve_1: &[[u64; 8]],
+    curve_2: &[[u64; 8]],
+    prescaler_divider: u32,
+    pll_params: &mut pll_output_params,
+) {
+    let datarate: u64 = pixel_clock.wrapping_mul(10000);
+    let ssc_up_spread: u32 = 1;
+    let mpll_div5_en: u32 = 1;
+    let hdmi_div: u32 = 1;
+    let mut ana_cp_int: u32 = 0;
+    let mut ana_cp_prop: u32 = 0;
+    let refclk_postscalar: u32 = refclk >> prescaler_divider;
+    let mut tx_clk_div: u32 = 0;
+    let mut vco_clk: u64 = 0;
+    let mut vco_clk_do_div: u64 = 0;
+    let mut vco_div_refclk_integer: u32 = 0;
+    let mut vco_div_refclk_fracn: u32 = 0;
+    let mut fracn_quot: u32 = 0;
+    let mut fracn_rem: u32 = 0;
+    let mut fracn_den: u32 = 0;
+    let mut fracn_en: u32 = 0;
+    let mut pmix_en: u32 = 0;
+    let mut multiplier: u32 = 0;
+    let mut mpll_ana_v2i: i32 = 0;
+    let mut ana_freq_vco: i32 = 0;
+    let mut c: i32 = 0;
+    let mut a: i32 = 0;
+    let mut i: i32 = 0;
+    // Select appropriate v2i point
+    if datarate <= INTEL_SNPS_PHY_HDMI_9999MHZ!() {
+        mpll_ana_v2i = 2;
+        tx_clk_div = ilog2__2!(div64_u64(2u64.wrapping_mul(4999999900u64), datarate))
+            as u32;
+    } else {
+        mpll_ana_v2i = 3;
+        tx_clk_div = ilog2__2!(div64_u64(16000000000u64, datarate)) as u32;
+    }
+    vco_clk = datarate << tx_clk_div >> 1i32;
+    let mut __v6: u64;
+    let mut _tmp: u64 = vco_clk;
+    do_div__2!(_tmp, refclk_postscalar);
+    __v6 = _tmp;
+    vco_div_refclk_integer = __v6 as u32;
+    vco_clk_do_div = do_div__4!(vco_clk, refclk_postscalar) as u64;
+    let mut __v9: u64;
+    let mut _tmp: u64 = vco_clk_do_div << 32i32;
+    do_div__2!(_tmp, refclk_postscalar);
+    __v9 = _tmp;
+    vco_div_refclk_fracn = __v9 as u32;
+    fracn_quot = vco_div_refclk_fracn >> 16i32;
+    fracn_rem = vco_div_refclk_fracn & 0xffff;
+    fracn_rem = fracn_rem.wrapping_sub(fracn_rem >> 15i32);
+    fracn_den = 0xffff;
+    fracn_en = ((fracn_quot != 0 || fracn_rem != 0) as i32) as u32;
+    pmix_en = fracn_en;
+    multiplier = vco_div_refclk_integer.wrapping_sub(16).wrapping_mul(2);
+    // Curve selection for ana_cp_* calculations. One curve hardcoded per v2i range
+    c = mpll_ana_v2i.wrapping_sub(2);
+    // Find the right segment of the table
+    i = 0;
+    while i < 8 {
+        if vco_clk
+            <= unsafe {
+                *curve_freq_hz[c as usize]
+                    .as_ptr()
+                    .wrapping_offset(i.wrapping_add(1) as isize)
+            } {
+            a = i;
+            ana_freq_vco = 3i32.wrapping_sub(a >> 1i32);
+            break;
+        }
+        i = i.wrapping_add(2);
+    }
+    get_ana_cp_int_prop(
+        vco_clk,
+        refclk_postscalar,
+        mpll_ana_v2i,
+        c,
+        a,
+        curve_freq_hz,
+        curve_0,
+        curve_1,
+        curve_2,
+        &mut ana_cp_int,
+        &mut ana_cp_prop,
+    );
+    (*pll_params).ssc_up_spread = ssc_up_spread;
+    (*pll_params).mpll_div5_en = mpll_div5_en;
+    (*pll_params).hdmi_div = hdmi_div;
+    (*pll_params).ana_cp_int = ana_cp_int;
+    (*pll_params).refclk_postscalar = refclk_postscalar;
+    (*pll_params).tx_clk_div = tx_clk_div;
+    (*pll_params).fracn_quot = fracn_quot;
+    (*pll_params).fracn_rem = fracn_rem;
+    (*pll_params).fracn_den = fracn_den;
+    (*pll_params).fracn_en = fracn_en;
+    (*pll_params).pmix_en = pmix_en;
+    (*pll_params).multiplier = multiplier;
+    (*pll_params).ana_cp_prop = ana_cp_prop;
+    (*pll_params).mpll_ana_v2i = mpll_ana_v2i;
+    (*pll_params).ana_freq_vco = ana_freq_vco;
 }
 
-static dg2_curve_freq_hz: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16([[2500000000u64, 3000000000u64, 3000000000u64, 3500000000u64, 3500000000u64, 4000000000u64, 4000000000u64, 5000000000u64], [4000000000u64, 4600000000u64, 4601000000u64, 5400000000u64, 5401000000u64, 6600000000u64, 6601000000u64, 8001000000u64]]);
+static dg2_curve_freq_hz: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16(
+    [
+        [
+            2500000000u64, 3000000000u64, 3000000000u64, 3500000000u64, 3500000000u64,
+            4000000000u64, 4000000000u64, 5000000000u64,
+        ],
+        [
+            4000000000u64, 4600000000u64, 4601000000u64, 5400000000u64, 5401000000u64,
+            6600000000u64, 6601000000u64, 8001000000u64,
+        ],
+    ],
+);
 
-static dg2_curve_0: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16([[34149871u64, 39803269u64, 36034544u64, 40601014u64, 35646940u64, 40016109u64, 35127987u64, 41889522u64], [70000000u64, 78770454u64, 70451838u64, 80427119u64, 70991400u64, 84230173u64, 72945921u64, 87064218u64]]);
+static dg2_curve_0: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16(
+    [
+        [
+            34149871u64, 39803269u64, 36034544u64, 40601014u64, 35646940u64, 40016109u64,
+            35127987u64, 41889522u64,
+        ],
+        [
+            70000000u64, 78770454u64, 70451838u64, 80427119u64, 70991400u64, 84230173u64,
+            72945921u64, 87064218u64,
+        ],
+    ],
+);
 
-static dg2_curve_1: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16([[85177000000000u64, 79385227160000u64, 95672603580000u64, 88857207160000u64, 109379790900000u64, 103528193900000u64, 131941242400000u64, 117279000000000u64], [60255000000000u64, 55569000000000u64, 72036000000000u64, 69509000000000u64, 81785000000000u64, 731030000000000u64, 96591000000000u64, 69077000000000u64]]);
+static dg2_curve_1: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16(
+    [
+        [
+            85177000000000u64, 79385227160000u64, 95672603580000u64, 88857207160000u64,
+            109379790900000u64, 103528193900000u64, 131941242400000u64,
+            117279000000000u64,
+        ],
+        [
+            60255000000000u64, 55569000000000u64, 72036000000000u64, 69509000000000u64,
+            81785000000000u64, 731030000000000u64, 96591000000000u64, 69077000000000u64,
+        ],
+    ],
+);
 
-static dg2_curve_2: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16([[2186930000u64, 2835287134u64, 2395395343u64, 2932270687u64, 2351887545u64, 2861031697u64, 2294149152u64, 3091730000u64], [4560000000u64, 5570000000u64, 4610000000u64, 5770000000u64, 4670000000u64, 6240000000u64, 4890000000u64, 6600000000u64]]);
+static dg2_curve_2: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16(
+    [
+        [
+            2186930000u64, 2835287134u64, 2395395343u64, 2932270687u64, 2351887545u64,
+            2861031697u64, 2294149152u64, 3091730000u64,
+        ],
+        [
+            4560000000u64, 5570000000u64, 4610000000u64, 5770000000u64, 4670000000u64,
+            6240000000u64, 4890000000u64, 6600000000u64,
+        ],
+    ],
+);
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_snps_hdmi_pll_compute_c10pll(pll_state: *mut intel_c10pll_state, pixel_clock: u64) {
-// x axis frequencies. One curve in each array per v2i point
-// y axis heights multiplied with 1000000000
-// Multiplied with 1000000000000
-let mut pll_params: pll_output_params = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(pll_params) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 60usize);
-}
-let refclk: u32 = 38400000;
-let prescaler_divider: u32 = 0;
-let ref_range: u32 = 1;
-let ana_cp_int_gs: u32 = 30;
-let ana_cp_prop_gs: u32 = 28;
-compute_hdmi_tmds_pll(pixel_clock, refclk, ref_range, ana_cp_int_gs, ana_cp_prop_gs, unsafe { core::ptr::addr_of!(c10_curve_freq_hz.0) as *const [u64; 8] }, unsafe { core::ptr::addr_of!(c10_curve_0.0) as *const [u64; 8] }, unsafe { core::ptr::addr_of!(c10_curve_1.0) as *const [u64; 8] }, unsafe { core::ptr::addr_of!(c10_curve_2.0) as *const [u64; 8] }, prescaler_divider, unsafe { &mut (*core::ptr::addr_of_mut!(pll_params)) });
-unsafe {
-(*pll_state).tx = 16;
-}
-unsafe {
-(*pll_state).cmn = 1;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) = (((((pll_params.mpll_div5_en as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_2>() as u64).wrapping_add(4u64) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_3>() as u64).wrapping_add(4u64) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_16>() as i32) as u32) | ((((pll_params.fracn_en as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_2>() as u64).wrapping_add(16u64) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_3>() as u64).wrapping_add(16u64) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_16>() as i32) as u32) | ((((pll_params.pmix_en as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_2>() as u64).wrapping_add(32u64) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_3>() as u64).wrapping_add(32u64) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_16>() as i32) as u32) | ((((pll_params.ana_freq_vco as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 6i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 6i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_16>() as i32) as u32)) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(2 as isize) = ((((pll_params.multiplier as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_16>() as i32) as u32) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(3 as isize) = (((((pll_params.multiplier >> 8i32) as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(3)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(3)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_16>() as i32) as u32) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(8 as isize) = ((((pll_params.ssc_up_spread as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_2>() as u64).wrapping_add(32u64) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_3>() as u64).wrapping_add(32u64) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_16>() as i32) as u32) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(9 as isize) = ((((pll_params.fracn_den as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_16>() as i32) as u32) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(10 as isize) = (((((pll_params.fracn_den >> 8i32) as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_16>() as i32) as u32) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(11 as isize) = ((((pll_params.fracn_quot as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_16>() as i32) as u32) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(12 as isize) = (((((pll_params.fracn_quot >> 8i32) as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_16>() as i32) as u32) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(13 as isize) = ((((pll_params.fracn_rem as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_16>() as i32) as u32) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(14 as isize) = (((((pll_params.fracn_rem >> 8i32) as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_16>() as i32) as u32) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(15 as isize) = (((((pll_params.tx_clk_div as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(2)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(2)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_16>() as i32) as u32) | ((((pll_params.hdmi_div as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 3i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 3i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_16>() as i32) as u32)) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(16 as isize) = (((((pll_params.ana_cp_int as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(6)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(6)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_16>() as i32) as u32) | ((((ana_cp_int_gs as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_2>() as u64).wrapping_add(128u64) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_3>() as u64).wrapping_add(128u64) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_16>() as i32) as u32)) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(17 as isize) = ((((((ana_cp_int_gs >> 1i32) as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_16>() as i32) as u32) | ((((pll_params.ana_cp_prop as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 6i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 6i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_16>() as i32) as u32)) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(18 as isize) = ((((((pll_params.ana_cp_prop >> 2i32) as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(4)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(4)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_16>() as i32) as u32) | ((((ana_cp_prop_gs as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 5i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 5i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(7)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_16>() as i32) as u32)) as u8;
-}
-unsafe {
-*((*pll_state).pll.as_mut_ptr() as *mut u8).wrapping_offset(19 as isize) = ((((((ana_cp_prop_gs >> 3i32) as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(3)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 0i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(3)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_16>() as i32) as u32) | ((((pll_params.mpll_ana_v2i as u8) as i32) << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_2>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 4i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) as u8) as u64).trailing_zeros() as i32) & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_3>() as i32).wrapping_add((((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) << 4i32 & (((1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1i32 << 8u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub(1).wrapping_sub(((((1i32.wrapping_neg() as u8) as i32) < 1) as i32) as u64)) as u8) as i32) >> (core::mem::size_of::<u8>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) as u8) as i32)).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_4>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_6>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_9>() as i32).wrapping_add(core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_16>() as i32) as u32)) as u8;
-}
+extern "C" fn intel_snps_hdmi_pll_compute_c10pll(
+    pll_state: *mut intel_c10pll_state,
+    pixel_clock: u64,
+) {
+    // x axis frequencies. One curve in each array per v2i point
+    // y axis heights multiplied with 1000000000
+    // Multiplied with 1000000000000
+    let mut pll_params: pll_output_params = pll_output_params::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(pll_params) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 60usize) };
+    }
+    let refclk: u32 = 38400000;
+    let prescaler_divider: u32 = 0;
+    let ref_range: u32 = 1;
+    let ana_cp_int_gs: u32 = 30;
+    let ana_cp_prop_gs: u32 = 28;
+    compute_hdmi_tmds_pll(
+        pixel_clock,
+        refclk,
+        ref_range,
+        ana_cp_int_gs,
+        ana_cp_prop_gs,
+        c10_curve_freq_hz.0.as_slice(),
+        c10_curve_0.0.as_slice(),
+        c10_curve_1.0.as_slice(),
+        c10_curve_2.0.as_slice(),
+        prescaler_divider,
+        &mut pll_params,
+    );
+    unsafe {
+        (*pll_state).tx = 0x10;
+        (*pll_state).cmn = 0x1;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(0 as isize) = (((((pll_params.mpll_div5_en
+                as u8) as i32)
+                << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_2>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 2i32) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_337_3>()
+                        as i32) as u64)
+                    .wrapping_add(1u64 << 2i32) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__402!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1705!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__649!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1339!()) as u32)
+            | ((((pll_params.fracn_en as u8) as i32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_2>()
+                                as i32) as u64)
+                            .wrapping_add(1u64 << 4i32) as u8) as u64)
+                        .trailing_zeros() as i32)
+                    & ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_338_3>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 4i32) as u8) as i32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__784!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__418!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1178!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__771!()) as u32)
+            | ((((pll_params.pmix_en as u8) as i32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_2>()
+                                as i32) as u64)
+                            .wrapping_add(1u64 << 5i32) as u8) as u64)
+                        .trailing_zeros() as i32)
+                    & ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_339_3>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 5i32) as u8) as i32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__1097!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1082!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1288!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1728!()) as u32)
+            | ((((pll_params.ana_freq_vco as u8) as i32)
+                    << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_2>()
+                                as i32)
+                            .wrapping_add(
+                                (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32) << 6i32
+                                    & (((((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            ((1i32 as u8) as i32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                            as u64,
+                                                    ),
+                                        ) as u8) as i32)
+                                        >> (core::mem::size_of::<u8>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(7),
+                            ) as u8) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_340_3>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 6i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as i32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__1164!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1681!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1482!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__198!()) as u32)) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(2 as isize) = ((((pll_params.multiplier
+                as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_341_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(7),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__1583!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1513!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__330!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__933!()) as u32) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(3 as isize) = (((((pll_params.multiplier
+                >> 8i32) as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(3),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_342_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(3),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__1089!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1418!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__124!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__854!()) as u32) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(8 as isize) = ((((pll_params.ssc_up_spread
+                as u8) as i32)
+                << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_2>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 5i32) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_343_3>()
+                        as i32) as u64)
+                    .wrapping_add(1u64 << 5i32) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__12!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__125!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1679!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1722!()) as u32) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(9 as isize) = ((((pll_params.fracn_den
+                as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_344_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(7),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__167!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1318!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__215!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1727!()) as u32) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(10 as isize) = (((((pll_params.fracn_den
+                >> 8i32) as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_345_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(7),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__343!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1483!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__16!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__710!()) as u32) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(11 as isize) = ((((pll_params.fracn_quot
+                as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_346_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(7),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__266!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__853!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__775!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__716!()) as u32) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(12 as isize) = (((((pll_params.fracn_quot
+                >> 8i32) as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_347_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(7),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__1087!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1270!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1034!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__104!()) as u32) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(13 as isize) = ((((pll_params.fracn_rem
+                as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_350_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(7),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__1685!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1139!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1375!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__857!()) as u32) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(14 as isize) = (((((pll_params.fracn_rem
+                >> 8i32) as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_351_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(7),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__728!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1291!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__748!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1204!()) as u32) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(15 as isize) = (((((pll_params.tx_clk_div
+                as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(2),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_352_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(2),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__668!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__861!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__826!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__252!()) as u32)
+            | ((((pll_params.hdmi_div as u8) as i32)
+                    << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_2>()
+                                as i32)
+                            .wrapping_add(
+                                (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32) << 3i32
+                                    & (((((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            ((1i32 as u8) as i32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                            as u64,
+                                                    ),
+                                        ) as u8) as i32)
+                                        >> (core::mem::size_of::<u8>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(5),
+                            ) as u8) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_353_3>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 3i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(5),
+                        ) as u8) as i32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__76!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__732!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__994!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__226!()) as u32)) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(16 as isize) = (((((pll_params.ana_cp_int
+                as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(6),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_354_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(6),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__1553!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1650!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__593!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__242!()) as u32)
+            | ((((ana_cp_int_gs as u8) as i32)
+                    << (((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_2>()
+                                as i32) as u64)
+                            .wrapping_add(1u64 << 7i32) as u8) as u64)
+                        .trailing_zeros() as i32)
+                    & ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_355_3>()
+                            as i32) as u64)
+                        .wrapping_add(1u64 << 7i32) as u8) as i32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__1519!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1255!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__151!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1417!()) as u32)) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(17 as isize) = ((((((ana_cp_int_gs
+                >> 1i32) as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(5),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_356_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(5),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__83!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__932!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1457!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1524!()) as u32)
+            | ((((pll_params.ana_cp_prop as u8) as i32)
+                    << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_2>()
+                                as i32)
+                            .wrapping_add(
+                                (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32) << 6i32
+                                    & (((((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            ((1i32 as u8) as i32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                            as u64,
+                                                    ),
+                                        ) as u8) as i32)
+                                        >> (core::mem::size_of::<u8>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(7),
+                            ) as u8) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_357_3>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 6i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as i32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__1337!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__32!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1181!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__401!()) as u32)) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(18 as isize) = ((((((pll_params.ana_cp_prop
+                >> 2i32) as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(4),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_359_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(4),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__738!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__34!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1316!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__1684!()) as u32)
+            | ((((ana_cp_prop_gs as u8) as i32)
+                    << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_2>()
+                                as i32)
+                            .wrapping_add(
+                                (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32) << 5i32
+                                    & (((((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            ((1i32 as u8) as i32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                            as u64,
+                                                    ),
+                                        ) as u8) as i32)
+                                        >> (core::mem::size_of::<u8>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(7),
+                            ) as u8) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_360_3>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 5i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(7),
+                        ) as u8) as i32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__1244!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__572!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1031!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1498!()) as u32)) as u8;
+        *(*pll_state).pll.as_mut_ptr().wrapping_offset(19 as isize) = ((((((ana_cp_prop_gs
+                >> 3i32) as u8) as i32)
+                << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_2>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 0i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(3),
+                        ) as u8) as u64)
+                    .trailing_zeros() as i32)
+                & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_362_3>()
+                        as i32)
+                    .wrapping_add(
+                        (((((1i32 as u8) as i32)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                            as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                ((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ),
+                            ) as u8) as i32) << 0i32
+                            & (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32)
+                                >> (core::mem::size_of::<u8>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(3),
+                    ) as u8) as i32))
+            .wrapping_add(BUILD_BUG_ON_ZERO__1050!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__4!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__95!())
+            .wrapping_add(BUILD_BUG_ON_ZERO__145!()) as u32)
+            | ((((pll_params.mpll_ana_v2i as u8) as i32)
+                    << ((((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_2>()
+                                as i32)
+                            .wrapping_add(
+                                (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32) << 4i32
+                                    & (((((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            ((1i32 as u8) as i32)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                            as u64,
+                                                    ),
+                                        ) as u8) as i32)
+                                        >> (core::mem::size_of::<u8>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(5),
+                            ) as u8) as u64)
+                        .trailing_zeros() as i32)
+                    & (((core::mem::size_of::<__SlateRecord_intel_snps_hdmi_pll_c_363_3>()
+                            as i32)
+                        .wrapping_add(
+                            (((((1i32 as u8) as i32)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    ((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ),
+                                ) as u8) as i32) << 4i32
+                                & (((((1i32 as u8) as i32)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        ((1i32 as u8) as i32)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    ((((-1i32 as u8) as i32) < ((1i32 as u8) as i32)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) as u8) as i32)
+                                    >> (core::mem::size_of::<u8>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(5),
+                        ) as u8) as i32))
+                .wrapping_add(BUILD_BUG_ON_ZERO__773!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1694!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__1073!())
+                .wrapping_add(BUILD_BUG_ON_ZERO__301!()) as u32)) as u8;
+    }
 }
 
-static c10_curve_freq_hz: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16([[2500000000u64, 3000000000u64, 3000000000u64, 3500000000u64, 3500000000u64, 4000000000u64, 4000000000u64, 5000000000u64], [4000000000u64, 4600000000u64, 4601000000u64, 5400000000u64, 5401000000u64, 6600000000u64, 6601000000u64, 8001000000u64]]);
+static c10_curve_freq_hz: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16(
+    [
+        [
+            2500000000u64, 3000000000u64, 3000000000u64, 3500000000u64, 3500000000u64,
+            4000000000u64, 4000000000u64, 5000000000u64,
+        ],
+        [
+            4000000000u64, 4600000000u64, 4601000000u64, 5400000000u64, 5401000000u64,
+            6600000000u64, 6601000000u64, 8001000000u64,
+        ],
+    ],
+);
 
-static c10_curve_0: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16([[41174500u64, 48605500u64, 42973700u64, 49433100u64, 42408600u64, 47681900u64, 40297400u64, 49131400u64], [82056800u64, 94420700u64, 82323400u64, 96370600u64, 81273300u64, 98630100u64, 81728700u64, 99105700u64]]);
+static c10_curve_0: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16(
+    [
+        [
+            41174500u64, 48605500u64, 42973700u64, 49433100u64, 42408600u64, 47681900u64,
+            40297400u64, 49131400u64,
+        ],
+        [
+            82056800u64, 94420700u64, 82323400u64, 96370600u64, 81273300u64, 98630100u64,
+            81728700u64, 99105700u64,
+        ],
+    ],
+);
 
-static c10_curve_1: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16([[73300000000000u64, 66000000000000u64, 83100000000000u64, 75300000000000u64, 99700000000000u64, 92300000000000u64, 125000000000000u64, 110000000000000u64], [53700000000000u64, 47700000000000u64, 62200000000000u64, 54400000000000u64, 75100000000000u64, 63400000000000u64, 90600000000000u64, 76300000000000u64]]);
+static c10_curve_1: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16(
+    [
+        [
+            73300000000000u64, 66000000000000u64, 83100000000000u64, 75300000000000u64,
+            99700000000000u64, 92300000000000u64, 125000000000000u64, 110000000000000u64,
+        ],
+        [
+            53700000000000u64, 47700000000000u64, 62200000000000u64, 54400000000000u64,
+            75100000000000u64, 63400000000000u64, 90600000000000u64, 76300000000000u64,
+        ],
+    ],
+);
 
-static c10_curve_2: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16([[2415790000u64, 3136460000u64, 2581990000u64, 3222670000u64, 2529330000u64, 3042020000u64, 2336970000u64, 3191460000u64], [4808390000u64, 5994250000u64, 4832730000u64, 6193730000u64, 4737700000u64, 6428750000u64, 4779200000u64, 6479340000u64]]);
+static c10_curve_2: __SlateAlign16<[[u64; 8]; 2]> = __SlateAlign16(
+    [
+        [
+            2415790000u64, 3136460000u64, 2581990000u64, 3222670000u64, 2529330000u64,
+            3042020000u64, 2336970000u64, 3191460000u64,
+        ],
+        [
+            4808390000u64, 5994250000u64, 4832730000u64, 6193730000u64, 4737700000u64,
+            6428750000u64, 4779200000u64, 6479340000u64,
+        ],
+    ],
+);

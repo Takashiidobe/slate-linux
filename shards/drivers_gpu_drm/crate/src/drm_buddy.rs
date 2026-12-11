@@ -68,13 +68,6 @@
 //! inhibit tail-call optimization
 //! Call a function once. Similar to DO_ONCE(), but does not use jump label
 //! patching via static keys.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
 //! warning conditions
@@ -2324,21 +2317,47 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__4 {
-() => {
-core::mem::size_of::<__SlateRecord_gpu_buddy_h_249>() as i32
-};
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__5 {
+    () => {
+        core::mem::size_of::<__SlateRecord_gpu_buddy_h_249>() as i32
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__7 {
-() => {
-core::mem::size_of::<__SlateRecord_gpu_buddy_h_243>() as i32
-};
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__6 {
+    () => {
+        core::mem::size_of::<__SlateRecord_gpu_buddy_h_243>() as i32
+    };
+}
+
+macro_rules! GENMASK_INPUT_CHECK__6 {
+    () => {
+        BUILD_BUG_ON_ZERO__5!()
+    };
+}
+
+macro_rules! GENMASK_INPUT_CHECK__8 {
+    () => {
+        BUILD_BUG_ON_ZERO__6!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2349,10 +2368,15 @@ core::mem::size_of::<__SlateRecord_gpu_buddy_h_243>() as i32
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__3 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__7!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__2 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__6!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2363,23 +2387,30 @@ macro_rules! GENMASK_TYPE__3 {
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__9 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__4!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__5 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__8!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK_ULL {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__9!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__2!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK_ULL__2 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__3!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__5!(u64, $h, $l)
+    };
 }
+
+const SZ_1M: i32 = 0x00100000i32;
 
 /// We need to compute the minimum and maximum values representable in a given
 /// type. These macros may also be useful elsewhere. It would seem more obvious
@@ -2404,29 +2435,33 @@ GENMASK_TYPE__3!(u64, $h, $l)
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 unsafe extern "C" {
@@ -2442,14 +2477,12 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct va_format {
     fmt: *const u8,
     va: *mut core::ffi::VaList<'static>,
 }
-
 
 // printk - print a kernel message
 // @fmt: format string
@@ -2487,13 +2520,11 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2508,14 +2539,12 @@ struct gpu_buddy_block {
     subtree_max_alignment: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_gpu_buddy_h_124 {
     rb: rb_node,
     link: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2532,21 +2561,15 @@ struct gpu_buddy {
     clear_avail: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_gpu_buddy_h_243 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_gpu_buddy_h_243 {
-}
+struct __SlateRecord_gpu_buddy_h_249 {}
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_gpu_buddy_h_249 {
-}
-
-
-fn gpu_buddy_driver_lock_held(mm: *mut gpu_buddy) {
-}
+fn gpu_buddy_driver_lock_held(mm: *mut gpu_buddy) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2555,17 +2578,16 @@ struct __SlateRecord_drm_print_h_181 {
     counter: u32,
 }
 
-
 fn gpu_buddy_block_offset(block: *const gpu_buddy_block) -> u64 {
-(unsafe { (*block).header }) & GENMASK_ULL__2!(63i32, 12i32)
+    (unsafe { (*block).header }) & GENMASK_ULL__2!(63i32, 12i32)
 }
 
 fn gpu_buddy_block_order(block: *mut gpu_buddy_block) -> u32 {
-((unsafe { (*block).header }) & GENMASK_ULL!(5i32, 0i32)) as u32
+    ((unsafe { (*block).header }) & GENMASK_ULL!(5i32, 0i32)) as u32
 }
 
 fn gpu_buddy_block_size(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) -> u64 {
-(unsafe { (*mm).chunk_size }) << gpu_buddy_block_order(block)
+    (unsafe { (*mm).chunk_size }) << gpu_buddy_block_order(block)
 }
 
 #[repr(C)]
@@ -2580,7 +2602,6 @@ struct drm_printer {
     category: u32,
 }
 
-
 /// drm_buddy_block_print - print block information
 ///
 /// @mm: DRM buddy manager
@@ -2588,17 +2609,38 @@ struct drm_printer {
 /// @p: DRM printer to use
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_buddy.drm_buddy_block_print")]
-extern "C" fn drm_buddy_block_print(mm: *mut gpu_buddy, block: *mut gpu_buddy_block, p: *mut drm_printer) {
-let start: u64 = gpu_buddy_block_offset(block as *const gpu_buddy_block);
-let size: u64 = gpu_buddy_block_size(mm, block);
-unsafe { drm_printf(p, c"%#018llx-%#018llx: %llu\n".as_ptr() as *const u8, start, start.wrapping_add(size), size) };
+extern "C" fn drm_buddy_block_print(
+    mm: *mut gpu_buddy,
+    block: *mut gpu_buddy_block,
+    p: *mut drm_printer,
+) {
+    let start: u64 = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+    let size: u64 = gpu_buddy_block_size(mm, block);
+    unsafe {
+        drm_printf(
+            p,
+            c"%#018llx-%#018llx: %llu\n".as_ptr() as *const u8,
+            start,
+            start.wrapping_add(size),
+            size,
+        )
+    };
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_drm_buddy_block_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_buddy_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym drm_buddy_block_print, sym drm_buddy_print, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_drm_buddy_block_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_buddy_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym drm_buddy_block_print,
+    sym drm_buddy_print,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_buddy_block_print_478: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut gpu_buddy_block, *mut drm_printer)>, *mut ()>(Some(drm_buddy_block_print)) };
+static mut __UNIQUE_ID_addressable_drm_buddy_block_print_478: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut gpu_buddy_block, *mut drm_printer)>, *mut ()>(
+        Some(drm_buddy_block_print),
+    )
+};
 
 /// drm_buddy_print - print allocator state
 ///
@@ -2607,39 +2649,78 @@ static mut __UNIQUE_ID_addressable_drm_buddy_block_print_478: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_buddy.drm_buddy_print")]
 extern "C" fn drm_buddy_print(mm: *mut gpu_buddy, p: *mut drm_printer) {
-let mut order: i32 = 0;
-gpu_buddy_driver_lock_held(mm);
-unsafe { drm_printf(p, c"chunk_size: %lluKiB, total: %lluMiB, free: %lluMiB, clear_free: %lluMiB\n".as_ptr() as *const u8, (*mm).chunk_size >> 10i32, (*mm).size >> 20i32, (*mm).avail >> 20i32, (*mm).clear_avail >> 20i32) };
-order = (unsafe { (*mm).max_order }) as i32;
-while order >= 0 {
-let free_count: u64 = unsafe { *unsafe { (*mm).free_scoreboard }.wrapping_offset(order as isize) };
-let used_count: u64 = unsafe { *unsafe { (*mm).used_scoreboard }.wrapping_offset(order as isize) };
-let block_size: u64 = (unsafe { (*mm).chunk_size }) << order;
-let free: u64 = free_count.wrapping_mul(block_size);
-let used: u64 = used_count.wrapping_mul(block_size);
-unsafe { drm_printf(p, c"order-%2d ".as_ptr() as *const u8, order) };
-if block_size < 1048576 {
-unsafe { drm_printf(p, c"free: %8llu KiB, used: %8llu KiB".as_ptr() as *const u8, free >> 10i32, used >> 10i32) };
-} else {
-unsafe { drm_printf(p, c"free: %8llu MiB, used: %8llu MiB".as_ptr() as *const u8, free >> 20i32, used >> 20i32) };
-}
-unsafe { drm_printf(p, c", free_blocks: %llu, used_blocks: %llu\n".as_ptr() as *const u8, free_count, used_count) };
-order = order.wrapping_sub(1);
-}
+    let mut order: i32 = 0;
+    gpu_buddy_driver_lock_held(mm);
+    unsafe {
+        drm_printf(
+            p,
+            c"chunk_size: %lluKiB, total: %lluMiB, free: %lluMiB, clear_free: %lluMiB\n"
+                .as_ptr() as *const u8,
+            (*mm).chunk_size >> 10i32,
+            (*mm).size >> 20i32,
+            (*mm).avail >> 20i32,
+            (*mm).clear_avail >> 20i32,
+        )
+    };
+    order = unsafe { (*mm).max_order as i32 };
+    while order >= 0 {
+        let free_count: u64 = unsafe {
+            *(*mm).free_scoreboard.wrapping_offset(order as isize)
+        };
+        let used_count: u64 = unsafe {
+            *(*mm).used_scoreboard.wrapping_offset(order as isize)
+        };
+        let block_size: u64 = (unsafe { (*mm).chunk_size }) << order;
+        let free: u64 = free_count.wrapping_mul(block_size);
+        let used: u64 = used_count.wrapping_mul(block_size);
+        unsafe { drm_printf(p, c"order-%2d ".as_ptr() as *const u8, order) };
+        if block_size < (SZ_1M as u64) {
+            unsafe {
+                drm_printf(
+                    p,
+                    c"free: %8llu KiB, used: %8llu KiB".as_ptr() as *const u8,
+                    free >> 10i32,
+                    used >> 10i32,
+                )
+            };
+        } else {
+            unsafe {
+                drm_printf(
+                    p,
+                    c"free: %8llu MiB, used: %8llu MiB".as_ptr() as *const u8,
+                    free >> 20i32,
+                    used >> 20i32,
+                )
+            };
+        }
+        unsafe {
+            drm_printf(
+                p,
+                c", free_blocks: %llu, used_blocks: %llu\n".as_ptr() as *const u8,
+                free_count,
+                used_count,
+            )
+        };
+        order = order.wrapping_sub(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_buddy_print_479: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut drm_printer)>, *mut ()>(Some(drm_buddy_print)) };
+static mut __UNIQUE_ID_addressable_drm_buddy_print_479: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut drm_printer)>, *mut ()>(
+        Some(drm_buddy_print),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_480: [u8; 69] = [100, 114, 109, 95, 98, 117, 100, 100, 121, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 68, 82, 77, 45, 115, 112, 101, 99, 105, 102, 105, 99, 32, 71, 80, 85, 32, 66, 117, 100, 100, 121, 32, 65, 108, 108, 111, 99, 97, 116, 111, 114, 32, 80, 114, 105, 110, 116, 32, 72, 101, 108, 112, 101, 114, 115, 0];
+static __UNIQUE_ID_modinfo_480: [u8; 69] = *b"drm_buddy.description=DRM-specific GPU Buddy Allocator Print Helpers\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_481: [u8; 41] = [100, 114, 109, 95, 98, 117, 100, 100, 121, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 103, 112, 117, 47, 100, 114, 109, 47, 100, 114, 109, 95, 98, 117, 100, 100, 121, 0];
+static __UNIQUE_ID_modinfo_481: [u8; 41] = *b"drm_buddy.file=drivers/gpu/drm/drm_buddy\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_482: [u8; 31] = [100, 114, 109, 95, 98, 117, 100, 100, 121, 46, 108, 105, 99, 101, 110, 115, 101, 61, 68, 117, 97, 108, 32, 77, 73, 84, 47, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_482: [u8; 31] = *b"drm_buddy.license=Dual MIT/GPL\0";

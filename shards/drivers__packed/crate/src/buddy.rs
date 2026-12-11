@@ -59,13 +59,6 @@
 //! inhibit tail-call optimization
 //! Call a function once. Similar to DO_ONCE(), but does not use jump label
 //! patching via static keys.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
 //! warning conditions
@@ -251,27 +244,6 @@
 //!
 //! You should only assume nr_cpu_ids bits of this mask are valid.  This is
 //! a macro so it's const-correct.
-//! __sign_use for integer expressions:
-//!   bit #0 set if ok for unsigned comparisons
-//!   bit #1 set if ok for signed comparisons
-//!
-//! In particular, statically non-negative signed integer expressions
-//! are ok for both.
-//!
-//! NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
-//! in expressions, and are accepted for signed conversions for now.
-//! This is debatable.
-//!
-//! Note that 'x' is the original expression, and 'ux' is the unique variable
-//! that contains the value.
-//!
-//! We use 'ux' for pure type checking, and 'x' for when we need to look at the
-//! value (but without evaluating it for side effects!
-//! Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
-//!
-//! Pointers end up being checked by the normal C type rules at the actual
-//! comparison, and these expressions only need to be careful to not cause
-//! warnings for pointer use.
 //! These are non-NULL pointers that will result in page faults
 //! under normal circumstances, used to verify that nobody uses
 //! non-initialized list entries.
@@ -555,11 +527,6 @@
 //! module_init() will either be called during do_initcalls() (if
 //! builtin) or at module insertion time (if a module).  There can only
 //! be one per module.
-//! GPU_BUDDY_RANGE_ALLOCATION - Allocate within a specific address range
-//!
-//! When set, allocation is restricted to the range [start, end) specified
-//! in gpu_buddy_alloc_blocks(). Without this flag, start/end are ignored
-//! and allocation can use any free space.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -583,9 +550,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1038,11 +1002,6 @@
 // - The equality comparison to "sizeof(int)" therefore depends on (x):
 //     sizeof(int) == sizeof(int)     (x) was a constant expression
 //     sizeof(int) != sizeof(void)    (x) was not a constant expression
-// Useful shorthand for "is this condition known at compile-time?"
-//
-// Note that the condition may involve non-constant values,
-// but the compiler may know enough about the details of the
-// values to determine that the condition is statically true.
 // Similar to statically_true() but produces a constant expression
 //
 // To be used in conjunction with macros, such as BUILD_BUG_ON_ZERO(),
@@ -1223,28 +1182,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1257,37 +1194,7 @@
 //
 // This macro expands to a printk with KERN_INFO loglevel. It uses pr_fmt() to
 // generate the format string.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1455,15 +1362,11 @@
 // version does not attempt reclaim/compaction at all and is by default used
 // in page fault path, while the non-light is used by khugepaged.
 // No such file or directory
-// No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
-// No space left on device
 // Operation not supported on transport endpoint
 // Concatenate two parameters, but allow them to be expanded beforehand.
 // Generate a per-CPU add to memory instruction and optimize code
@@ -2184,87 +2087,238 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__10 {
-() => {
-core::mem::size_of::<__SlateRecord_buddy_c_41>() as i32
-};
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__17 {
+    () => {
+        core::mem::size_of::<__SlateRecord_buddy_c_193>() as i32
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__11 {
-() => {
-core::mem::size_of::<__SlateRecord_buddy_c_193>() as i32
-};
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__21 {
+    () => {
+        core::mem::size_of::<__SlateRecord_gpu_buddy_h_255>() as i32
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__14 {
-() => {
-core::mem::size_of::<__SlateRecord_gpu_buddy_h_255>() as i32
-};
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__22 {
+    () => {
+        core::mem::size_of::<__SlateRecord_buddy_c_187>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__23 {
+    () => {
+        core::mem::size_of::<__SlateRecord_buddy_c_210>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__24 {
+    () => {
+        core::mem::size_of::<__SlateRecord_gpu_buddy_h_249>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__29 {
+    () => {
+        core::mem::size_of::<__SlateRecord_buddy_c_94>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__30 {
+    () => {
+        core::mem::size_of::<__SlateRecord_gpu_buddy_h_243>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__33 {
+    () => {
+        core::mem::size_of::<__SlateRecord_buddy_c_182>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__34 {
+    () => {
+        core::mem::size_of::<__SlateRecord_buddy_c_41>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__38 {
+    () => {
+        core::mem::size_of::<__SlateRecord_gpu_buddy_h_261>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__43 {
+    () => {
+        core::mem::size_of::<__SlateRecord_buddy_c_222>() as i32
+    };
+}
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ENOSPC: i32 = 28i32;
+
+const ENXIO: i32 = 6i32;
+
+macro_rules! GENMASK_INPUT_CHECK__9 {
+    () => {
+        BUILD_BUG_ON_ZERO__29!()
+    };
+}
+
+macro_rules! GENMASK_INPUT_CHECK__13 {
+    () => {
+        BUILD_BUG_ON_ZERO__38!()
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK__17 {
-() => {
-core::mem::size_of::<__SlateRecord_buddy_c_182>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO__22!()
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__20 {
-() => {
-core::mem::size_of::<__SlateRecord_buddy_c_210>() as i32
-};
+macro_rules! GENMASK_INPUT_CHECK__19 {
+    () => {
+        BUILD_BUG_ON_ZERO__21!()
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__21 {
-() => {
-core::mem::size_of::<__SlateRecord_gpu_buddy_h_261>() as i32
-};
+macro_rules! GENMASK_INPUT_CHECK__24 {
+    () => {
+        BUILD_BUG_ON_ZERO__24!()
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK__26 {
-() => {
-core::mem::size_of::<__SlateRecord_gpu_buddy_h_249>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO__43!()
+    };
+}
+
+macro_rules! GENMASK_INPUT_CHECK__28 {
+    () => {
+        BUILD_BUG_ON_ZERO__17!()
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK__29 {
-() => {
-core::mem::size_of::<__SlateRecord_buddy_c_222>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO__30!()
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__31 {
-() => {
-core::mem::size_of::<__SlateRecord_gpu_buddy_h_243>() as i32
-};
+macro_rules! GENMASK_INPUT_CHECK__30 {
+    () => {
+        BUILD_BUG_ON_ZERO__33!()
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__35 {
-() => {
-core::mem::size_of::<__SlateRecord_buddy_c_187>() as i32
-};
+macro_rules! GENMASK_INPUT_CHECK__32 {
+    () => {
+        BUILD_BUG_ON_ZERO__23!()
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK__39 {
-() => {
-core::mem::size_of::<__SlateRecord_buddy_c_94>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO__34!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2275,10 +2329,15 @@ core::mem::size_of::<__SlateRecord_buddy_c_94>() as i32
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__9 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__20!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__11 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__32!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2289,10 +2348,15 @@ macro_rules! GENMASK_TYPE__9 {
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__13 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__31!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__12 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__24!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2303,10 +2367,15 @@ macro_rules! GENMASK_TYPE__13 {
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__14 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__17!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__15 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__39!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2317,10 +2386,34 @@ macro_rules! GENMASK_TYPE__14 {
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__19 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__10!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__17 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__30!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
+}
+
+/// Generate a mask for the specified type @t. Additional checks are made to
+/// guarantee the value returned fits in that type, relying on
+/// -Wshift-count-overflow compiler check to detect incompatible arguments.
+/// For example, all these create build errors or warnings:
+///
+/// - GENMASK(15, 20): wrong argument order
+/// - GENMASK(72, 15): doesn't fit unsigned long
+/// - GENMASK_U32(33, 15): doesn't fit in a u32
+macro_rules! GENMASK_TYPE__20 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__29!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2332,9 +2425,14 @@ macro_rules! GENMASK_TYPE__19 {
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE__22 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__21!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__13!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2345,10 +2443,15 @@ macro_rules! GENMASK_TYPE__22 {
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__25 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__11!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__28 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__17!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2359,38 +2462,15 @@ macro_rules! GENMASK_TYPE__25 {
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__29 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__39!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
-}
-
-/// Generate a mask for the specified type @t. Additional checks are made to
-/// guarantee the value returned fits in that type, relying on
-/// -Wshift-count-overflow compiler check to detect incompatible arguments.
-/// For example, all these create build errors or warnings:
-///
-/// - GENMASK(15, 20): wrong argument order
-/// - GENMASK(72, 15): doesn't fit unsigned long
-/// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__30 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__14!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
-}
-
-/// Generate a mask for the specified type @t. Additional checks are made to
-/// guarantee the value returned fits in that type, relying on
-/// -Wshift-count-overflow compiler check to detect incompatible arguments.
-/// For example, all these create build errors or warnings:
-///
-/// - GENMASK(15, 20): wrong argument order
-/// - GENMASK(72, 15): doesn't fit unsigned long
-/// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__31 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__35!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__35 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__28!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2402,9 +2482,33 @@ macro_rules! GENMASK_TYPE__31 {
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE__37 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__29!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__9!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
+}
+
+/// Generate a mask for the specified type @t. Additional checks are made to
+/// guarantee the value returned fits in that type, relying on
+/// -Wshift-count-overflow compiler check to detect incompatible arguments.
+/// For example, all these create build errors or warnings:
+///
+/// - GENMASK(15, 20): wrong argument order
+/// - GENMASK(72, 15): doesn't fit unsigned long
+/// - GENMASK_U32(33, 15): doesn't fit in a u32
+macro_rules! GENMASK_TYPE__38 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__26!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2416,99 +2520,183 @@ macro_rules! GENMASK_TYPE__37 {
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE__40 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__26!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__19!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
+}
+
+macro_rules! GENMASK_ULL {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__35!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK_ULL__2 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__40!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__12!(u64, $h, $l)
+    };
 }
 
-macro_rules! GENMASK_ULL__4 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__31!(u64, $h, $l)
-};
-}
-
-macro_rules! GENMASK_ULL__6 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__30!(u64, $h, $l)
-};
-}
-
-macro_rules! GENMASK_ULL__8 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__19!(u64, $h, $l)
-};
+macro_rules! GENMASK_ULL__7 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__28!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK_ULL__10 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__9!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__20!(u64, $h, $l)
+    };
+}
+
+macro_rules! GENMASK_ULL__11 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__17!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK_ULL__12 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__14!(u64, $h, $l)
-};
-}
-
-macro_rules! GENMASK_ULL__13 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__37!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__22!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK_ULL__15 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__22!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__15!(u64, $h, $l)
+    };
+}
+
+macro_rules! GENMASK_ULL__16 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__38!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK_ULL__17 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__13!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__37!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK_ULL__20 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__25!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__11!(u64, $h, $l)
+    };
 }
 
-macro_rules! GENMASK_ULL__21 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__29!(u64, $h, $l)
-};
+macro_rules! GENMASK_ULL__22 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__40!(u64, $h, $l)
+    };
+}
+
+const GPU_BUDDY_ALLOCATED: i32 = 1i32 << 10i32;
+
+/// GPU_BUDDY_CLEARED - Mark returned blocks as cleared
+///
+/// Used with gpu_buddy_free_list() to indicate that the memory being
+/// freed has been cleared (zeroed). The blocks will be placed in the
+/// clear tree for future GPU_BUDDY_CLEAR_ALLOCATION requests.
+macro_rules! GPU_BUDDY_CLEARED {
+    () => {
+        BIT!(4i32)
+    };
+}
+
+/// GPU_BUDDY_CLEAR_ALLOCATION - Prefer pre-cleared (zeroed) memory
+///
+/// Attempt to allocate from the clear tree first. If insufficient clear
+/// memory is available, falls back to dirty memory. Useful when the
+/// caller needs zeroed memory and wants to avoid GPU clear operations.
+macro_rules! GPU_BUDDY_CLEAR_ALLOCATION {
+    () => {
+        BIT!(3i32)
+    };
+}
+
+/// GPU_BUDDY_CONTIGUOUS_ALLOCATION - Require physically contiguous blocks
+///
+/// The allocation must be satisfied with a single contiguous block.
+/// If the requested size cannot be allocated contiguously, the
+/// allocation fails with -ENOSPC.
+macro_rules! GPU_BUDDY_CONTIGUOUS_ALLOCATION {
+    () => {
+        BIT!(2i32)
+    };
+}
+
+const GPU_BUDDY_FREE: i32 = 2i32 << 10i32;
+
+/// Order-zero must be at least SZ_4K
+macro_rules! GPU_BUDDY_MAX_ORDER {
+    () => {
+        63i32.wrapping_sub(12i32)
+    };
+}
+
+/// GPU_BUDDY_RANGE_ALLOCATION - Allocate within a specific address range
+///
+/// When set, allocation is restricted to the range [start, end) specified
+/// in gpu_buddy_alloc_blocks(). Without this flag, start/end are ignored
+/// and allocation can use any free space.
+macro_rules! GPU_BUDDY_RANGE_ALLOCATION {
+    () => {
+        BIT!(0i32)
+    };
+}
+
+const GPU_BUDDY_SPLIT: i32 = 3i32 << 10i32;
+
+/// GPU_BUDDY_TOPDOWN_ALLOCATION - Allocate from top of address space
+///
+/// Allocate starting from high addresses and working down. Useful for
+/// separating different allocation types (e.g., kernel vs userspace)
+/// to reduce fragmentation.
+macro_rules! GPU_BUDDY_TOPDOWN_ALLOCATION {
+    () => {
+        BIT!(1i32)
+    };
+}
+
+/// GPU_BUDDY_TRIM_DISABLE - Disable automatic block trimming
+///
+/// By default, if an allocation is smaller than the allocated block,
+/// excess memory is trimmed and returned to the free pool. This flag
+/// disables trimming, keeping the full power-of-two block size.
+macro_rules! GPU_BUDDY_TRIM_DISABLE {
+    () => {
+        BIT!(5i32)
+    };
 }
 
 macro_rules! IS_ALIGNED {
-($x:expr, $a:expr) => {
-($x) & (($a) as u64).wrapping_sub(1) == 0
-};
+    ($x:expr, $a:expr) => {
+        ($x) & (($a) as u64).wrapping_sub(1) == 0
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -2516,106 +2704,207 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
+
+const RB_BLACK: i32 = 1i32;
 
 macro_rules! RB_CLEAR_NODE {
-($node:expr) => {
-unsafe {
-(*$node).__rb_parent_color = ($node) as u64;
-}
-};
+    ($node:expr) => {
+        unsafe {
+            (*$node).__rb_parent_color = ($node) as u64;
+        }
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const SZ_1M: i32 = 0x00100000i32;
+
+const SZ_4K: i32 = 0x00001000i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
 }
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
-};
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! __WRITE_ONCE__6 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut rb_node, $val) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut rb_node,
+                $val,
+            )
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __const_hweight16 {
-($w:expr) => {
-__const_hweight8!($w).wrapping_add(__const_hweight8!(($w) >> 8i32))
-};
+    ($w:expr) => {
+        __const_hweight8!($w).wrapping_add(__const_hweight8!(($w) >> 8i32))
+    };
 }
 
 macro_rules! __const_hweight32 {
-($w:expr) => {
-__const_hweight16!($w).wrapping_add(__const_hweight16!(($w) >> 16i32))
-};
+    ($w:expr) => {
+        __const_hweight16!($w).wrapping_add(__const_hweight16!(($w) >> 16i32))
+    };
 }
 
 macro_rules! __const_hweight64 {
-($w:expr) => {
-__const_hweight32!($w).wrapping_add(__const_hweight32!(($w) >> 32i32))
-};
+    ($w:expr) => {
+        __const_hweight32!($w).wrapping_add(__const_hweight32!(($w) >> 32i32))
+    };
 }
 
 /// Compile time versions of __arch_hweightN()
 macro_rules! __const_hweight8 {
-($w:expr) => {
-((($w) & 1u64 != 0) as i32).wrapping_add((($w) & 2u64 != 0) as i32).wrapping_add((($w) & 4u64 != 0) as i32).wrapping_add((($w) & 8u64 != 0) as i32).wrapping_add((($w) & 16u64 != 0) as i32).wrapping_add((($w) & 32u64 != 0) as i32).wrapping_add((($w) & 64u64 != 0) as i32).wrapping_add((($w) & 128u64 != 0) as i32) as u32
-};
+    ($w:expr) => {
+        (!(!(($w) & 1u64 << 0i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 1i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 2i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 3i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 4i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 5i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 6i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 7i32 != 0)) as i32) as u32
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -2623,9 +2912,13 @@ macro_rules! __const_hweight8 {
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2635,47 +2928,71 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
+}
+
+macro_rules! __is_nonneg {
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__17 {
-() => {
-((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 macro_rules! __rb_color {
-($pc:expr) => {
-($pc) & 1
-};
+    ($pc:expr) => {
+        ($pc) & 1
+    };
 }
 
 macro_rules! __rb_is_black {
-($pc:expr) => {
-__rb_color!($pc)
-};
+    ($pc:expr) => {
+        __rb_color!($pc)
+    };
 }
 
 macro_rules! __rb_parent {
-($pc:expr) => {
-(($pc) & 18446744073709551612u64) as *mut rb_node
-};
+    ($pc:expr) => {
+        (($pc) & (!3i32 as u64)) as *mut rb_node
+    };
 }
 
 /// This looks more complex than it should be. But we need to
@@ -2683,9 +3000,83 @@ macro_rules! __rb_parent {
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
 macro_rules! __round_mask {
-($y:expr) => {
-$y.wrapping_sub(1)
-};
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u64
+    };
+}
+
+/// __sign_use for integer expressions:
+///   bit #0 set if ok for unsigned comparisons
+///   bit #1 set if ok for signed comparisons
+///
+/// In particular, statically non-negative signed integer expressions
+/// are ok for both.
+///
+/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
+/// in expressions, and are accepted for signed conversions for now.
+/// This is debatable.
+///
+/// Note that 'x' is the original expression, and 'ux' is the unique variable
+/// that contains the value.
+///
+/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
+/// value (but without evaluating it for side effects!
+/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
+///
+/// Pointers end up being checked by the normal C type rules at the actual
+/// comparison, and these expressions only need to be careful to not cause
+/// warnings for pointer use.
+macro_rules! __sign_use__3 {
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
+}
+
+/// __sign_use for integer expressions:
+///   bit #0 set if ok for unsigned comparisons
+///   bit #1 set if ok for signed comparisons
+///
+/// In particular, statically non-negative signed integer expressions
+/// are ok for both.
+///
+/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
+/// in expressions, and are accepted for signed conversions for now.
+/// This is debatable.
+///
+/// Note that 'x' is the original expression, and 'ux' is the unique variable
+/// that contains the value.
+///
+/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
+/// value (but without evaluating it for side effects!
+/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
+///
+/// Pointers end up being checked by the normal C type rules at the actual
+/// comparison, and these expressions only need to be careful to not cause
+/// warnings for pointer use.
+macro_rules! __sign_use {
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u32>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -2711,42 +3102,35 @@ $y.wrapping_sub(1)
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
+macro_rules! __types_ok__3 {
+    ($ux:expr, $uy:expr) => {
+        __sign_use__3!($ux) & __sign_use__3!($uy)
+    };
 }
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+
+macro_rules! __types_ok__2 {
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2759,59 +3143,31 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
-}
-
-macro_rules! cond_resched__7 {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c".as_ptr() as *const u8, 696i32, 0u32);
-__v = _cond_resched();
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__13 {
-($ptr:expr) => {
-{
-let mut __v: *mut gpu_buddy_block;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut gpu_buddy_block;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__44 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__103!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+macro_rules! cond_resched__2 {
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c".as_ptr() as *const u8,
+            696i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2822,26 +3178,59 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__17 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut gpu_buddy_block;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__2!() as isize)) as *mut ())
+                    as *mut gpu_buddy_block
+            };
+            __v
+        }
+    };
 }
 
-macro_rules! hweight64 {
-($w:expr) => {
-{
-let __v: u64 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
-__const_hweight64!($w) as u64
-} else {
-__arch_hweight64($w)
-};
-__v
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__18 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__2!() as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__79 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__101!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -2853,46 +3242,43 @@ __v
 ///
 /// selects the appropriately-sized optimised version depending on sizeof(n)
 macro_rules! ilog2 {
-($n:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($n) } { if ($n) < 2 { 0i32 } else { 63i32.wrapping_sub($n.leading_zeros() as i32) } } else { if (core::mem::size_of::<u64>() as u64) <= 4 { __ilog2_u32(($n) as u32) } else { __ilog2_u64($n) } }
-};
+    ($n:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($n) } {
+            if ($n) < 2 { 0i32 } else { 63i32.wrapping_sub($n.leading_zeros() as i32) }
+        } else if (core::mem::size_of::<u64>() as u64) <= 4 {
+            __ilog2_u32(($n) as u32)
+        } else {
+            __ilog2_u64($n)
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__2 {
+    () => {
+        (1i32.wrapping_neg() as u32) < (1i32 as u32)
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
-}
-
-/// Shortcuts
-macro_rules! kmem_cache_zalloc {
-($_k:expr, $_flags:expr) => {
-alloc_hooks!(unsafe { kmem_cache_alloc_noprof($_k, ($_flags) | 256u32) })
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__46 {
-($ptr:expr, $type:ty) => {
-container_of__17!($ptr, $type)
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2900,9 +3286,9 @@ container_of__17!($ptr, $type)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__8 {
-($ptr:expr) => {
-container_of__13!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__17!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2910,9 +3296,19 @@ container_of__13!($ptr)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__9 {
-($ptr:expr, $type:ty) => {
-container_of__44!($ptr, $type)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__79!($ptr, $type)
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__46 {
+    ($ptr:expr, $type:ty) => {
+        container_of__18!($ptr, $type)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -2920,9 +3316,15 @@ container_of__44!($ptr, $type)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head__2 {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).__slate_anon_5.$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe {
+                core::ptr::addr_of_mut!((*$pos).__slate_anon_5.$member)
+                    as *const list_head
+            },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2931,10 +3333,10 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).__slate_anon_5.$member) }
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__29 {
-($ptr:expr) => {
-list_entry__8!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__38 {
+    ($ptr:expr, $type:ty) => {
+        unsafe { list_entry__46!((*$ptr).next, $type) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2943,10 +3345,10 @@ list_entry__8!(unsafe { (*$ptr).next })
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__40 {
-($ptr:expr, $type:ty) => {
-list_entry__46!(unsafe { (*$ptr).next }, $type)
-};
+macro_rules! list_first_entry__39 {
+    ($ptr:expr) => {
+        unsafe { list_entry__8!((*$ptr).next) }
+    };
 }
 
 /// list_last_entry - get the last element from a list
@@ -2956,30 +3358,135 @@ list_entry__46!(unsafe { (*$ptr).next }, $type)
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_last_entry {
-($ptr:expr) => {
-list_entry__8!(unsafe { (*$ptr).prev })
-};
+    ($ptr:expr) => {
+        unsafe { list_entry__8!((*$ptr).prev) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__22 {
-($pos:expr, $member:ident) => {
-list_entry__8!(unsafe { (*$pos).__slate_anon_5.$member.next })
-};
+macro_rules! list_next_entry__29 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__8!((*$pos).__slate_anon_5.$member.next) }
+    };
 }
 
 macro_rules! offsetof__2 {
-() => {
-40u64
-};
+    () => {
+        40u64
+    };
 }
 
-macro_rules! offsetof__103 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, tmp_link) as u64
-};
+macro_rules! offsetof__101 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, tmp_link) as u64
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__6 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4
+        );
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__5 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// range_overflows() - Check if a range is out of bounds
@@ -2993,64 +3500,66 @@ core::mem::offset_of!($TYPE, tmp_link) as u64
 ///
 /// Returns: true if the range is out of bounds.
 macro_rules! range_overflows {
-($start:expr, $size:expr, $max:expr) => {
-{
-let mut __v: bool;
-let mut __v2: u64 = $start;
-let mut __v3: u64 = $size;
-let mut __v4: u64 = $max;
-core::ptr::addr_of_mut!(__v2) == core::ptr::addr_of_mut!(__v3);
-core::ptr::addr_of_mut!(__v2) == core::ptr::addr_of_mut!(__v4);
-__v = __v2 >= __v4 || __v3 > __v4.wrapping_sub(__v2);
-__v
-}
-};
+    ($start:expr, $size:expr, $max:expr) => {
+        {
+            let mut __v: bool;
+            let mut start__: u64 = $start;
+            let mut size__: u64 = $size;
+            let mut max__: u64 = $max;
+            core::ptr::addr_of_mut!(start__) == core::ptr::addr_of_mut!(size__);
+            core::ptr::addr_of_mut!(start__) == core::ptr::addr_of_mut!(max__);
+            __v = start__ >= max__ || size__ > max__.wrapping_sub(start__);
+            __v
+        }
+    };
 }
 
 macro_rules! rb_color {
-($rb:expr) => {
-__rb_color!(unsafe { (*$rb).__rb_parent_color })
-};
-}
-
-macro_rules! rb_entry {
-($ptr:expr, $type:ty) => {
-container_of__17!($ptr, $type)
-};
+    ($rb:expr) => {
+        unsafe { __rb_color!((*$rb).__rb_parent_color) }
+    };
 }
 
 macro_rules! rb_entry__2 {
-($ptr:expr) => {
-container_of__13!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__17!($ptr)
+    };
+}
+
+macro_rules! rb_entry {
+    ($ptr:expr, $type:ty) => {
+        container_of__18!($ptr, $type)
+    };
 }
 
 macro_rules! rb_entry_safe {
-($ptr:expr) => {
-{
-let mut __v: *mut gpu_buddy_block;
-let __v2: *mut rb_node = $ptr;
-let __v3: *mut gpu_buddy_block = if !__v2.is_null() {
-rb_entry__2!(__v2)
-} else {
-core::ptr::null_mut::<gpu_buddy_block>()
-};
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut gpu_buddy_block;
+            let ____ptr: *mut rb_node = $ptr;
+            let __v2: *mut gpu_buddy_block = if !::slate_support::opaque_is_null(
+                ____ptr,
+            ) {
+                rb_entry__2!(____ptr)
+            } else {
+                core::ptr::null_mut::<gpu_buddy_block>()
+            };
+            __v = __v2;
+            __v
+        }
+    };
 }
 
 macro_rules! rb_is_black {
-($rb:expr) => {
-__rb_is_black!(unsafe { (*$rb).__rb_parent_color })
-};
+    ($rb:expr) => {
+        unsafe { __rb_is_black!((*$rb).__rb_parent_color) }
+    };
 }
 
 macro_rules! rb_parent {
-($r:expr) => {
-((unsafe { (*$r).__rb_parent_color }) & 18446744073709551612u64) as *mut rb_node
-};
+    ($r:expr) => {
+        ((unsafe { (*$r).__rb_parent_color }) & (!3i32 as u64)) as *mut rb_node
+    };
 }
 
 /// round_down - round down to next specified power of 2
@@ -3060,9 +3569,9 @@ macro_rules! rb_parent {
 /// Rounds @x down to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding down, use rounddown() below.
 macro_rules! round_down {
-($x:expr, $y:expr) => {
-($x) & !__round_mask!($y)
-};
+    ($x:expr, $y:expr) => {
+        ($x) & !__round_mask!($y)
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -3072,9 +3581,9 @@ macro_rules! round_down {
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
 macro_rules! round_up {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
-};
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
+    };
 }
 
 /// rounddown_pow_of_two - round the given value down to nearest power of two
@@ -3084,9 +3593,13 @@ macro_rules! round_up {
 /// - the result is undefined when n == 0
 /// - this can be used to initialise global variables from constant data
 macro_rules! rounddown_pow_of_two__2 {
-($n:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($n) } { 1u64 << ilog2!($n) } else { __rounddown_pow_of_two($n) }
-};
+    ($n:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($n) } {
+            1u64 << ilog2!($n)
+        } else {
+            __rounddown_pow_of_two($n)
+        }
+    };
 }
 
 /// roundup_pow_of_two - round the given value up to nearest power of two
@@ -3096,33 +3609,46 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($n) } { 1u64 << ilog2!($n) } else
 /// - the result is undefined when n == 0
 /// - this can be used to initialise global variables from constant data
 macro_rules! roundup_pow_of_two__2 {
-($n:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($n) } { if ($n) == 1 { 1u64 } else { 1u64 << ilog2!($n.wrapping_sub(1)).wrapping_add(1) } } else { __roundup_pow_of_two($n) }
-};
+    ($n:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($n) } {
+            if ($n) == 1 {
+                1u64
+            } else {
+                1u64 << ilog2!($n.wrapping_sub(1)).wrapping_add(1)
+            }
+        } else {
+            __roundup_pow_of_two($n)
+        }
+    };
+}
+
+/// Useful shorthand for "is this condition known at compile-time?"
+///
+/// Note that the condition may involve non-constant values,
+/// but the compiler may know enough about the details of the
+/// values to determine that the condition is statically true.
+macro_rules! statically_true {
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-macro_rules! unlikely__4 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -3140,7 +3666,12 @@ unsafe extern "C" {
     fn rb_prev(arg0: *const rb_node) -> *mut rb_node;
     fn rb_first_postorder(arg0: *const rb_root) -> *mut rb_node;
     fn rb_next_postorder(arg0: *const rb_node) -> *mut rb_node;
-    fn __kmem_cache_create_args(arg0: *const u8, arg1: u32, arg2: *mut kmem_cache_args, arg3: u32) -> *mut kmem_cache;
+    fn __kmem_cache_create_args(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut kmem_cache_args,
+        arg3: u32,
+    ) -> *mut kmem_cache;
     fn kmem_cache_destroy(arg0: *mut kmem_cache);
     fn kfree(arg0: *const ());
     fn __compiletime_assert_208();
@@ -3150,11 +3681,19 @@ unsafe extern "C" {
     fn __kmalloc_noprof(arg0: u64, arg1: u32) -> *mut ();
     fn __kmalloc_cache_noprof(arg0: *mut kmem_cache, arg1: u32, arg2: u64) -> *mut ();
     fn __kmalloc_large_noprof(arg0: u64, arg1: u32) -> *mut ();
-    fn __rb_insert_augmented(arg0: *mut rb_node, arg1: *mut rb_root, arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>);
+    fn __rb_insert_augmented(
+        arg0: *mut rb_node,
+        arg1: *mut rb_root,
+        arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+    );
     fn __compiletime_assert_441();
     fn __compiletime_assert_442();
     fn __compiletime_assert_443();
-    fn __rb_erase_color(arg0: *mut rb_node, arg1: *mut rb_root, arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>);
+    fn __rb_erase_color(
+        arg0: *mut rb_node,
+        arg1: *mut rb_root,
+        arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+    );
     fn __compiletime_assert_453();
     fn __compiletime_assert_454();
     fn __compiletime_assert_455();
@@ -3170,6 +3709,8 @@ unsafe extern "C" {
 unsafe extern "llvm-intrinsic" {
     #[link_name = "llvm.is.constant.i32"]
     fn __slate_intrinsic_1c5364fcd9da51fe(arg0: u32) -> bool;
+    #[link_name = "llvm.is.constant.i1"]
+    fn __slate_intrinsic_1cfe0293d0a2af8d(arg0: bool) -> bool;
     #[link_name = "llvm.is.constant.i64"]
     fn __slate_intrinsic_f217c4720f04f6db(arg0: u64) -> bool;
 }
@@ -3183,6 +3724,12 @@ struct list_head {
     prev: *mut list_head,
 }
 
+impl list_head {
+    const ZERO: Self = Self {
+        next: core::ptr::null_mut(),
+        prev: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3190,7 +3737,6 @@ struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -3202,7 +3748,6 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -3211,16 +3756,13 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -3243,100 +3785,110 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 // ffz - find first zero bit in word
 // @word: The word to search
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
-}
-
-#[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn __arch_hweight64(mut w: u64) -> u64 {
-let mut res: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tcall __sw_hweight64\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntq %rdi, %rax\n775:\n.popsection\n", lateout("ax") __t0, in("di") w as u64, options(pure, nomem, att_syntax));
-res = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
-res
+
+#[inline(always)]
+fn __arch_hweight64(w: u64) -> u64 {
+    let mut res: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tcall __sw_hweight64\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntq %rdi, %rax\n775:\n.popsection\n",
+            lateout("ax") res,
+            in("di") w,
+            options(pure, nomem, att_syntax),
+        );
+    }
+    res
 }
 
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
 // Check that the bitops prototypes are sane
 fn fls_long(l: u64) -> u32 {
-if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
-return fls(l as u32) as u32;
-}
-fls64(l) as u32
+    if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
+        return fls(l as u32) as u32;
+    }
+    fls64(l) as u32
 }
 
 #[repr(C)]
@@ -3346,104 +3898,108 @@ union __SlateRecord_gpu_buddy_h_124 {
     link: list_head,
 }
 
-
 fn __ffs64(word: u64) -> u32 {
-__ffs!(word) as u32
+    __ffs!(word as u64) as u32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_gpu_buddy_h_243 {
-}
-
+struct __SlateRecord_gpu_buddy_h_243 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_gpu_buddy_h_249 {
-}
-
+struct __SlateRecord_gpu_buddy_h_249 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_gpu_buddy_h_255 {
-}
-
+struct __SlateRecord_gpu_buddy_h_255 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_gpu_buddy_h_261 {
-}
-
+struct __SlateRecord_gpu_buddy_h_261 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_buddy_c_41 {
-}
-
+struct __SlateRecord_buddy_c_41 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_buddy_c_94 {
-}
-
+struct __SlateRecord_buddy_c_94 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_buddy_c_182 {
-}
-
+struct __SlateRecord_buddy_c_182 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_buddy_c_187 {
-}
-
+struct __SlateRecord_buddy_c_187 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_buddy_c_193 {
-}
-
+struct __SlateRecord_buddy_c_193 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_buddy_c_210 {
-}
-
+struct __SlateRecord_buddy_c_210 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_buddy_c_222 {
-}
+struct __SlateRecord_buddy_c_222 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const GPU_BUDDY_CLEAR_TREE: u32 = 0;
+
+const GPU_BUDDY_MAX_FREE_TREES: u32 = 2;
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 #[inline(always)]
 fn is_power_of_2(n: u64) -> bool {
-n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
+    n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 }
 
 fn __roundup_pow_of_two(n: u64) -> u64 {
-1u64 << fls_long(n.wrapping_sub(1))
+    1u64 << fls_long(n.wrapping_sub(1))
 }
 
 fn __rounddown_pow_of_two(n: u64) -> u64 {
-1u64 << fls_long(n).wrapping_sub(1)
+    1u64 << fls_long(n).wrapping_sub(1)
 }
 
 // order_base_2 - calculate the (rounded up) base 2 order of the argument
@@ -3457,181 +4013,165 @@ fn __rounddown_pow_of_two(n: u64) -> u64 {
 //  ob2(4) = 2
 //  ob2(5) = 3
 //  ... and so on.
-fn __might_resched(file: *const u8, line: i32, offsets: u32) {
-}
+fn __might_resched(file: *const u8, line: i32, offsets: u32) {}
 
 // LIST_HEAD - definition of a &struct list_head with initialization values
 // @name: name of the list_head
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_16() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_17() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_16() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_17() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_18() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_18() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 #[inline(always)]
 fn list_add(new: *mut list_head, head: *mut list_head) {
-__list_add(new, head, unsafe { (*head).next });
+    __list_add(new, head, unsafe { (*head).next });
 }
 
 fn list_add_tail(new: *mut list_head, head: *mut list_head) {
-__list_add(new, unsafe { (*head).prev }, head);
+    __list_add(new, unsafe { (*head).prev }, head);
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_21() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_21() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).next = ((256i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).next = (((0x100i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 fn list_move(list: *mut list_head, head: *mut list_head) {
-__list_del_entry(list);
-list_add(list, head);
+    __list_del_entry(list);
+    list_add(list, head);
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 fn list_empty(head: *const list_head) -> i32 {
-let mut __v0: *mut list_head;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_22() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *const *mut list_head) };
-(__v0 == (head as *mut list_head)) as i32
+    let mut __v0: *mut list_head;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_22() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*head).next) as *const *mut list_head,
+        )
+    };
+    (__v0 == (head as *mut list_head)) as i32
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_fini: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_reset_clear: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_free_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_allocated_addr_to_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_free_list: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_block_trim: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_alloc_blocks: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_block_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_buddy__502_1630_gpu_buddy_module_init6:\t\t\t\n.long\t{10} - .\t\n.previous\t\t\t\t\t\n", sym gpu_buddy_init, sym gpu_buddy_fini, sym gpu_buddy_reset_clear, sym gpu_buddy_free_block, sym gpu_buddy_allocated_addr_to_block, sym gpu_buddy_free_list, sym gpu_buddy_block_trim, sym gpu_buddy_alloc_blocks, sym gpu_buddy_block_print, sym gpu_buddy_print, sym gpu_buddy_module_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_fini: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_reset_clear: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_free_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_allocated_addr_to_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_free_list: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_block_trim: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_alloc_blocks: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_block_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_gpu_buddy_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_buddy__502_1630_gpu_buddy_module_init6:\t\t\t\n.long\t{10} - .\t\n.previous\t\t\t\t\t\n",
+    sym gpu_buddy_init,
+    sym gpu_buddy_fini,
+    sym gpu_buddy_reset_clear,
+    sym gpu_buddy_free_block,
+    sym gpu_buddy_allocated_addr_to_block,
+    sym gpu_buddy_free_list,
+    sym gpu_buddy_block_trim,
+    sym gpu_buddy_alloc_blocks,
+    sym gpu_buddy_block_print,
+    sym gpu_buddy_print,
+    sym gpu_buddy_module_init,
+    options(att_syntax),
+);
 
 fn list_is_singular(head: *const list_head) -> i32 {
-(list_empty(head) == 0 && (unsafe { (*head).next }) == unsafe { (*head).prev }) as i32
+    (list_empty(head) == 0 && unsafe { (*head).next == (*head).prev }) as i32
 }
 
 fn __list_splice(list: *const list_head, prev: *mut list_head, next: *mut list_head) {
-let first: *mut list_head = unsafe { (*list).next };
-let last: *mut list_head = unsafe { (*list).prev };
-unsafe {
-(*first).prev = prev;
-}
-unsafe {
-(*prev).next = first;
-}
-unsafe {
-(*last).next = next;
-}
-unsafe {
-(*next).prev = last;
-}
+    let first: *mut list_head = unsafe { (*list).next };
+    let last: *mut list_head = unsafe { (*list).prev };
+    unsafe {
+        (*first).prev = prev;
+        (*prev).next = first;
+        (*last).next = next;
+        (*next).prev = last;
+    }
 }
 
 fn list_splice_tail(list: *mut list_head, head: *mut list_head) {
-if list_empty(list as *const list_head) == 0 {
-__list_splice(list as *const list_head, unsafe { (*head).prev }, head);
-}
+    if list_empty(list as *const list_head) == 0 {
+        __list_splice(list as *const list_head, unsafe { (*head).prev }, head);
+    }
 }
 
 // list_first_entry_or_null - get the first element from a list
@@ -3660,13 +4200,11 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -3730,40 +4268,39 @@ struct rb_root {
 // Speculative Store Bypass clear on execve()
 #[inline(always)]
 fn _cond_resched() -> i32 {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__cond_resched as *const ()) };
-unsafe { __v0.unwrap()() }
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__cond_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__cond_resched_116: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__cond_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__cond_resched_116: *mut () = core::ptr::addr_of_mut!(__SCK__cond_resched)
+    as *mut ();
 
 fn rb_last(root: *const rb_root) -> *mut rb_node {
-let mut n: *mut rb_node = unsafe { core::mem::zeroed() };
-n = unsafe { (*root).rb_node };
-if n.is_null() {
-return core::ptr::null_mut::<rb_node>();
-}
-while !unsafe { (*n).rb_right }.is_null() {
-n = unsafe { (*n).rb_right };
-}
-n
+    let mut n: *mut rb_node = core::ptr::null_mut();
+    n = unsafe { (*root).rb_node };
+    if ::slate_support::opaque_is_null(n) {
+        return core::ptr::null_mut::<rb_node>();
+    }
+    while !::slate_support::opaque_is_null(unsafe { (*n).rb_right }) {
+        n = unsafe { (*n).rb_right };
+    }
+    n
 }
 
 fn rb_link_node(node: *mut rb_node, parent: *mut rb_node, rb_link: *mut *mut rb_node) {
-unsafe {
-(*node).__rb_parent_color = parent as u64;
-}
-unsafe {
-(*node).rb_right = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-(*node).rb_left = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-*rb_link = node;
-}
+    unsafe {
+        (*node).__rb_parent_color = parent as u64;
+        (*node).rb_right = core::ptr::null_mut::<rb_node>();
+        (*node).rb_left = core::ptr::null_mut::<rb_node>();
+        *rb_link = node;
+    }
 }
 
 // rbtree_postorder_for_each_entry_safe - iterate in post-order over rb_root of
@@ -3792,14 +4329,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3808,9 +4343,8 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -3825,7 +4359,6 @@ struct kmem_cache_args {
     sheaf_capacity: u32,
 }
 
-
 // Please use this macro to create slab caches. Simply specify the
 // name of the structure and maybe some flags that are listed above.
 //
@@ -3834,9 +4367,7 @@ struct kmem_cache_args {
 // then the objects will be properly aligned in SMP configurations.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -3844,145 +4375,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -4000,20 +4544,25 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 //
 // Returns: newly allocated pointer to array of @VAR_OR_TYPE on success,
 // or NULL on failure.
-fn _kmalloc_array_noprof(n: u64, size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-let mut bytes: u64 = 0;
-if unlikely!(check_mul_overflow!(n, size, core::ptr::addr_of_mut!(bytes))) != 0 {
-return core::ptr::null_mut::<()>();
-}
-_kmalloc_noprof(bytes, flags, token)
+fn _kmalloc_array_noprof(
+    n: u64,
+    size: u64,
+    flags: u32,
+    token: __SlateRecord_slab_h_532,
+) -> *mut () {
+    let mut bytes: u64 = 0;
+    if unlikely!(check_mul_overflow!(n, size, core::ptr::addr_of_mut!(bytes))) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    _kmalloc_noprof(bytes, flags, token)
 }
 
 // kcalloc - allocate memory for an array. The memory is set to zero.
 // @n: number of elements.
 // @size: element size.
 // @flags: the type of memory to allocate (see kmalloc).
-fn kmemleak_update_trace(ptr: *const ()) {
-}
+// Shortcuts
+fn kmemleak_update_trace(ptr: *const ()) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4023,250 +4572,213 @@ struct rb_augment_callbacks {
     rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
 }
 
-
-fn rb_insert_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) {
-unsafe { __rb_insert_augmented(node, root, (*augment).rotate) };
+fn rb_insert_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) {
+    unsafe { __rb_insert_augmented(node, root, (*augment).rotate) };
 }
 
 fn rb_set_parent(rb: *mut rb_node, p: *mut rb_node) {
-unsafe {
-(*rb).__rb_parent_color = rb_color!(rb).wrapping_add(p as u64);
-}
+    unsafe {
+        (*rb).__rb_parent_color = rb_color!(rb).wrapping_add(p as u64);
+    }
 }
 
 fn rb_set_parent_color(rb: *mut rb_node, p: *mut rb_node, color: i32) {
-unsafe {
-(*rb).__rb_parent_color = (p as u64).wrapping_add(color as u64);
-}
+    unsafe {
+        (*rb).__rb_parent_color = (p as u64).wrapping_add(color as u64);
+    }
 }
 
-fn __rb_change_child(old: *mut rb_node, new: *mut rb_node, parent: *mut rb_node, root: *mut rb_root) {
-if !parent.is_null() {
-if (unsafe { (*parent).rb_left }) == old {
-loop {
-loop {
-if !(__native_word__17!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_441() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__6!((*parent).rb_left, new);
-if true {
-break;
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word__17!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_442() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__6!((*parent).rb_right, new);
-if true {
-break;
-}
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word__17!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_443() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__6!((*root).rb_node, new);
-if true {
-break;
-}
-}
-}
+fn __rb_change_child(
+    old: *mut rb_node,
+    new: *mut rb_node,
+    parent: *mut rb_node,
+    root: *mut rb_root,
+) {
+    if !::slate_support::opaque_is_null(parent) {
+        if (unsafe { (*parent).rb_left }) == old {
+            if !(__native_word__17!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_441() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__6!((*parent).rb_left, new);
+            }
+        } else {
+            if !(__native_word__17!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_442() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__6!((*parent).rb_right, new);
+            }
+        }
+    } else {
+        if !(__native_word__17!()
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_443() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__6!((*root).rb_node, new);
+        }
+    }
 }
 
 #[inline(always)]
-fn __rb_erase_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) -> *mut rb_node {
-let child: *mut rb_node = unsafe { (*node).rb_right };
-let mut tmp: *mut rb_node = unsafe { (*node).rb_left };
-let mut parent: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut rebalance: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut pc: u64 = 0;
-if tmp.is_null() {
-// Case 1: node to erase has no more than 1 child (easy!)
-//
-// Note that if there is one child it must be red due to 5)
-// and node must be black due to 4). We adjust colors locally
-// so as to bypass __rb_erase_color() later on.
-pc = unsafe { (*node).__rb_parent_color };
-parent = __rb_parent!(pc);
-__rb_change_child(node, child, parent, root);
-if !child.is_null() {
-unsafe {
-(*child).__rb_parent_color = pc;
-}
-rebalance = core::ptr::null_mut::<rb_node>();
-} else {
-rebalance = if __rb_is_black!(pc) != 0 { parent } else { core::ptr::null_mut::<rb_node>() };
-}
-tmp = parent;
-} else {
-if child.is_null() {
-// Still case 1, but this time the child is node->rb_left
-let __v0: u64 = unsafe { (*node).__rb_parent_color };
-pc = __v0;
-unsafe {
-(*tmp).__rb_parent_color = __v0;
-}
-parent = __rb_parent!(pc);
-__rb_change_child(node, tmp, parent, root);
-rebalance = core::ptr::null_mut::<rb_node>();
-tmp = parent;
-} else {
-let mut successor: *mut rb_node = child;
-let mut child2: *mut rb_node = unsafe { core::mem::zeroed() };
-tmp = unsafe { (*child).rb_left };
-if tmp.is_null() {
-// Case 2: node's successor is its right child
-//
-//    (n)          (s)
-//    / \          / 			 *  (x) (s)  ->  (x) (c)
-//        			 *        (c)
-parent = successor;
-child2 = unsafe { (*successor).rb_right };
-unsafe { unsafe { (*augment).copy }.unwrap()(node, successor) };
-} else {
-// Case 3: node's successor is leftmost under
-// node's right child subtree
-//
-//    (n)          (s)
-//    / \          / 			 *  (x) (y)  ->  (x) (y)
-//      /            /
-//    (p)          (p)
-//    /            /
-//  (s)          (c)
-//    			 *    (c)
-loop {
-parent = successor;
-successor = tmp;
-tmp = unsafe { (*tmp).rb_left };
-if tmp.is_null() {
-break;
-}
-}
-child2 = unsafe { (*successor).rb_right };
-loop {
-loop {
-if !(__native_word__17!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_453() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__6!((*parent).rb_left, child2);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__17!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_454() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__6!((*successor).rb_right, child);
-if true {
-break;
-}
-}
-rb_set_parent(child, successor);
-unsafe { unsafe { (*augment).copy }.unwrap()(node, successor) };
-unsafe { unsafe { (*augment).propagate }.unwrap()(parent, successor) };
-}
-tmp = unsafe { (*node).rb_left };
-loop {
-loop {
-if !(__native_word__17!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_455() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__6!((*successor).rb_left, tmp);
-if true {
-break;
-}
-}
-rb_set_parent(tmp, successor);
-pc = unsafe { (*node).__rb_parent_color };
-tmp = __rb_parent!(pc);
-__rb_change_child(node, successor, tmp, root);
-if !child2.is_null() {
-rb_set_parent_color(child2, parent, 1i32);
-rebalance = core::ptr::null_mut::<rb_node>();
-} else {
-rebalance = if rb_is_black!(successor) != 0 { parent } else { core::ptr::null_mut::<rb_node>() };
-}
-unsafe {
-(*successor).__rb_parent_color = pc;
-}
-tmp = successor;
-}
-}
-unsafe { unsafe { (*augment).propagate }.unwrap()(tmp, core::ptr::null_mut::<rb_node>()) };
-rebalance
+fn __rb_erase_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) -> *mut rb_node {
+    let child: *mut rb_node = unsafe { (*node).rb_right };
+    let mut tmp: *mut rb_node = unsafe { (*node).rb_left };
+    let mut parent: *mut rb_node = core::ptr::null_mut();
+    let mut rebalance: *mut rb_node = core::ptr::null_mut();
+    let mut pc: u64 = 0;
+    if ::slate_support::opaque_is_null(tmp) {
+        // Case 1: node to erase has no more than 1 child (easy!)
+        //
+        // Note that if there is one child it must be red due to 5)
+        // and node must be black due to 4). We adjust colors locally
+        // so as to bypass __rb_erase_color() later on.
+        pc = unsafe { (*node).__rb_parent_color };
+        parent = __rb_parent!(pc);
+        __rb_change_child(node, child, parent, root);
+        if !::slate_support::opaque_is_null(child) {
+            unsafe {
+                (*child).__rb_parent_color = pc;
+            }
+            rebalance = core::ptr::null_mut::<rb_node>();
+        } else {
+            rebalance = if __rb_is_black!(pc) != 0 {
+                parent
+            } else {
+                core::ptr::null_mut::<rb_node>()
+            };
+        }
+        tmp = parent;
+    } else {
+        if ::slate_support::opaque_is_null(child) {
+            // Still case 1, but this time the child is node->rb_left
+            let __v0: u64 = unsafe { (*node).__rb_parent_color };
+            pc = __v0;
+            unsafe {
+                (*tmp).__rb_parent_color = __v0;
+            }
+            parent = __rb_parent!(pc);
+            __rb_change_child(node, tmp, parent, root);
+            rebalance = core::ptr::null_mut::<rb_node>();
+            tmp = parent;
+        } else {
+            let mut successor: *mut rb_node = child;
+            let mut child2: *mut rb_node = core::ptr::null_mut();
+            tmp = unsafe { (*child).rb_left };
+            if ::slate_support::opaque_is_null(tmp) {
+                // Case 2: node's successor is its right child
+                //
+                //    (n)          (s)
+                //    / \          / 			 *  (x) (s)  ->  (x) (c)
+                //        			 *        (c)
+                parent = successor;
+                child2 = unsafe { (*successor).rb_right };
+                unsafe { (*augment).copy.unwrap()(node, successor) };
+            } else {
+                // Case 3: node's successor is leftmost under
+                // node's right child subtree
+                //
+                //    (n)          (s)
+                //    / \          / 			 *  (x) (y)  ->  (x) (y)
+                //      /            /
+                //    (p)          (p)
+                //    /            /
+                //  (s)          (c)
+                //    			 *    (c)
+                loop {
+                    parent = successor;
+                    successor = tmp;
+                    tmp = unsafe { (*tmp).rb_left };
+                    if ::slate_support::opaque_is_null(tmp) {
+                        break;
+                    }
+                }
+                child2 = unsafe { (*successor).rb_right };
+                if !(__native_word__17!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_453() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__6!((*parent).rb_left, child2);
+                }
+                if !(__native_word__17!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_454() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__6!((*successor).rb_right, child);
+                }
+                rb_set_parent(child, successor);
+                unsafe { (*augment).copy.unwrap()(node, successor) };
+                unsafe { (*augment).propagate.unwrap()(parent, successor) };
+            }
+            tmp = unsafe { (*node).rb_left };
+            if !(__native_word__17!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_455() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__6!((*successor).rb_left, tmp);
+            }
+            rb_set_parent(tmp, successor);
+            pc = unsafe { (*node).__rb_parent_color };
+            tmp = __rb_parent!(pc);
+            __rb_change_child(node, successor, tmp, root);
+            if !::slate_support::opaque_is_null(child2) {
+                rb_set_parent_color(child2, parent, RB_BLACK);
+                rebalance = core::ptr::null_mut::<rb_node>();
+            } else {
+                rebalance = if rb_is_black!(successor) != 0 {
+                    parent
+                } else {
+                    core::ptr::null_mut::<rb_node>()
+                };
+            }
+            unsafe {
+                (*successor).__rb_parent_color = pc;
+            }
+            tmp = successor;
+        }
+    }
+    unsafe { (*augment).propagate.unwrap()(tmp, core::ptr::null_mut::<rb_node>()) };
+    rebalance
 }
 
 #[inline(always)]
-fn rb_erase_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) {
-let rebalance: *mut rb_node = __rb_erase_augmented(node, root, augment);
-if !rebalance.is_null() {
-unsafe { __rb_erase_color(rebalance, root, (*augment).rotate) };
-}
+fn rb_erase_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) {
+    let rebalance: *mut rb_node = __rb_erase_augmented(node, root, augment);
+    if !::slate_support::opaque_is_null(rebalance) {
+        unsafe { __rb_erase_color(rebalance, root, (*augment).rotate) };
+    }
 }
 
-// GPU_BUDDY_TOPDOWN_ALLOCATION - Allocate from top of address space
-//
-// Allocate starting from high addresses and working down. Useful for
-// separating different allocation types (e.g., kernel vs userspace)
-// to reduce fragmentation.
-// GPU_BUDDY_CONTIGUOUS_ALLOCATION - Require physically contiguous blocks
-//
-// The allocation must be satisfied with a single contiguous block.
-// If the requested size cannot be allocated contiguously, the
-// allocation fails with -ENOSPC.
-// GPU_BUDDY_CLEAR_ALLOCATION - Prefer pre-cleared (zeroed) memory
-//
-// Attempt to allocate from the clear tree first. If insufficient clear
-// memory is available, falls back to dirty memory. Useful when the
-// caller needs zeroed memory and wants to avoid GPU clear operations.
-// GPU_BUDDY_CLEARED - Mark returned blocks as cleared
-//
-// Used with gpu_buddy_free_list() to indicate that the memory being
-// freed has been cleared (zeroed). The blocks will be placed in the
-// clear tree for future GPU_BUDDY_CLEAR_ALLOCATION requests.
-// GPU_BUDDY_TRIM_DISABLE - Disable automatic block trimming
-//
-// By default, if an allocation is smaller than the allocated block,
-// excess memory is trimmed and returned to the free pool. This flag
-// disables trimming, keeping the full power-of-two block size.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct gpu_buddy_block {
@@ -4280,8 +4792,6 @@ struct gpu_buddy_block {
     subtree_max_alignment: u32,
 }
 
-
-// Order-zero must be at least SZ_4K
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct gpu_buddy {
@@ -4297,342 +4807,359 @@ struct gpu_buddy {
     clear_avail: u64,
 }
 
-
-fn gpu_buddy_driver_lock_held(mm: *mut gpu_buddy) {
-}
+fn gpu_buddy_driver_lock_held(mm: *mut gpu_buddy) {}
 
 fn gpu_buddy_block_offset(block: *const gpu_buddy_block) -> u64 {
-(unsafe { (*block).header }) & GENMASK_ULL__17!(63i32, 12i32)
+    (unsafe { (*block).header }) & GENMASK_ULL__10!(63i32, 12i32)
 }
 
 fn gpu_buddy_block_order(block: *mut gpu_buddy_block) -> u32 {
-((unsafe { (*block).header }) & GENMASK_ULL__2!(5i32, 0i32)) as u32
+    ((unsafe { (*block).header }) & GENMASK_ULL__2!(5i32, 0i32)) as u32
 }
 
 fn gpu_buddy_block_is_free(block: *mut gpu_buddy_block) -> bool {
-(unsafe { (*block).header }) & GENMASK_ULL__6!(11i32, 10i32) == 2048u64
+    (unsafe { (*block).header }) & GENMASK_ULL__22!(11i32, 10i32)
+        == (GPU_BUDDY_FREE as u64)
 }
 
 fn gpu_buddy_block_is_clear(block: *mut gpu_buddy_block) -> bool {
-(unsafe { (*block).header }) & GENMASK_ULL__15!(9i32, 9i32) != 0
+    (unsafe { (*block).header }) & GENMASK_ULL__12!(9i32, 9i32) != 0
 }
 
 fn gpu_buddy_block_size(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) -> u64 {
-(unsafe { (*mm).chunk_size }) << gpu_buddy_block_order(block)
+    (unsafe { (*mm).chunk_size }) << gpu_buddy_block_order(block)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_alloc_blocks")]
-extern "C" fn gpu_buddy_alloc_blocks(mm: *mut gpu_buddy, start: u64, end: u64, mut size: u64, mut min_block_size: u64, blocks: *mut list_head, flags: u64) -> i32 {
-let mut trim_size: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(trim_size) as *mut u64;
-let mut temp: core::mem::MaybeUninit<list_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut list_head = core::ptr::addr_of_mut!(temp) as *mut list_head;
-let mut trim_list: core::mem::MaybeUninit<*mut list_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut list_head = core::ptr::addr_of_mut!(trim_list) as *mut *mut list_head;
-// Try allocation through force merge method
-let mut __v13: bool = unsafe { core::mem::zeroed() };
-let mut fallback_order: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u32 = core::ptr::addr_of_mut!(fallback_order) as *mut u32;
-let mut __UNIQUE_ID_y__495: u32 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__494: u32 = unsafe { core::mem::zeroed() };
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut pages: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u64 = core::ptr::addr_of_mut!(pages) as *mut u64;
-let mut allocated: core::mem::MaybeUninit<list_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut list_head = core::ptr::addr_of_mut!(allocated) as *mut list_head;
-let mut order: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut u32 = core::ptr::addr_of_mut!(order) as *mut u32;
-let mut min_order: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut u32 = core::ptr::addr_of_mut!(min_order) as *mut u32;
-let mut original_min_size: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u64 = core::ptr::addr_of_mut!(original_min_size) as *mut u64;
-let mut original_size: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u64 = core::ptr::addr_of_mut!(original_size) as *mut u64;
-let mut block: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-unsafe {
-block = core::ptr::null_mut::<gpu_buddy_block>();
-let __slate_auto_bytes_1 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-core::ptr::write(__slate_slot_22, list_head { next: core::ptr::addr_of_mut!(*__slate_slot_22), prev: core::ptr::addr_of_mut!(*__slate_slot_22) });
-let __slate_auto_bytes_5 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-gpu_buddy_driver_lock_held(mm);
-if size < (*mm).chunk_size {
-return 22i32.wrapping_neg();
-} else {
-if min_block_size < (*mm).chunk_size {
-return 22i32.wrapping_neg();
-} else {
-if !is_power_of_2(min_block_size) {
-return 22i32.wrapping_neg();
-} else {
-if !IS_ALIGNED!(start | end | size, unsafe { (*mm).chunk_size }) {
-return 22i32.wrapping_neg();
-} else {
-if end > (*mm).size {
-return 22i32.wrapping_neg();
-} else {
-if range_overflows!(start, size, unsafe { (*mm).size }) {
-return 22i32.wrapping_neg();
-} else {
-// Actual range allocation
-if start.wrapping_add(size) == end {
-if !IS_ALIGNED!(start | end, min_block_size) {
-return 22i32.wrapping_neg();
-} else {
-return __gpu_buddy_alloc_range(mm, start, size, core::ptr::null_mut::<u64>(), blocks);
-}
-} else {
-*__slate_slot_26 = size;
-*__slate_slot_25 = min_block_size;
-// Roundup the size to power of 2
-if flags & BIT!(2i32) != 0 {
-size = roundup_pow_of_two__2!(size);
-min_block_size = size;
-// Normalize the requested size to min_block_size for regular allocations.
-// Offset-aligned allocations intentionally skip size rounding.
-} else {
-if !gpu_buddy_can_offset_align(size, min_block_size) {
-size = round_up!(size, min_block_size);
-}
-}
-*__slate_slot_21 = size >> ilog2!(unsafe { (*mm).chunk_size });
-*__slate_slot_23 = fls(*__slate_slot_21 as u32).wrapping_sub(1) as u32;
-*__slate_slot_24 = ilog2!(min_block_size).wrapping_sub(ilog2!(unsafe { (*mm).chunk_size })) as u32;
-if *__slate_slot_23 > (*mm).max_order || size > (*mm).size {
-if flags & BIT!(2i32) != 0 && flags & BIT!(0i32) == 0 {
-return __alloc_contig_try_harder(mm, *__slate_slot_26, *__slate_slot_25, blocks);
-} else {
-return 22i32.wrapping_neg();
-}
-} else {
-'__join_32: {
-'__join_27: {
-'__join_5: {
-'__loop_36: loop {
-__UNIQUE_ID_x__494 = *__slate_slot_23;
-__UNIQUE_ID_y__495 = (fls(*__slate_slot_21 as u32) as u32).wrapping_sub(1);
-while false {
-}
-*__slate_slot_23 = if __UNIQUE_ID_x__494 < __UNIQUE_ID_y__495 { __UNIQUE_ID_x__494 } else { __UNIQUE_ID_y__495 };
-loop {
-if unlikely!(*__slate_slot_23 > (*mm).max_order) != 0 {
-break '__join_32;
-} else {
-if true {
-break;
-}
-}
-}
-// Regular allocations must not allocate blocks smaller than min_block_size.
-// Offset-aligned allocations deliberately bypass this constraint.
-loop {
-if unlikely!(size >= min_block_size && *__slate_slot_23 < *__slate_slot_24) != 0 {
-break '__join_27;
-} else {
-if true {
-break;
-}
-}
-}
-'__join_9: {
-'__join_18: {
-'__join_19: {
-loop {
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-block = __gpu_buddy_alloc_blocks(mm, start, end, size, min_block_size, *__slate_slot_23, flags);
-if !IS_ERR(block as *const ()) {
-break '__join_9;
-} else {
-if size < min_block_size {
-break '__join_19;
-} else {
-if *__slate_slot_23 == *__slate_slot_24 {
-break;
-} else {
-let __v15: u32 = *__slate_slot_23;
-*__slate_slot_23 = __v15.wrapping_sub(1);
-if false {
-break '__join_9;
-}
-}
-}
-}
-}
-*__slate_slot_16 = *__slate_slot_24;
-break '__join_18;
-}
-*__slate_slot_16 = *__slate_slot_23;
-}
-if (*mm).clear_avail != 0 {
-__v13 = __force_merge(mm, start, end, *__slate_slot_16) == 0;
-} else {
-__v13 = false;
-}
-if __v13 {
-block = __gpu_buddy_alloc_blocks(mm, start, end, size, min_block_size, *__slate_slot_16, flags);
-if !IS_ERR(block as *const ()) {
-*__slate_slot_23 = *__slate_slot_16;
-} else {
-break '__loop_36;
-}
-} else {
-break '__loop_36;
-}
-}
-mark_allocated(mm, block);
-let __v12: u64 = gpu_buddy_block_size(mm, block);
-let __v10: u64 = (*mm).avail;
-(*mm).avail = __v10.wrapping_sub(__v12);
-if gpu_buddy_block_is_clear(block) {
-let __v8: u64 = gpu_buddy_block_size(mm, block);
-let __v6: u64 = (*mm).clear_avail;
-(*mm).clear_avail = __v6.wrapping_sub(__v8);
-}
-kmemleak_update_trace(block as *const ());
-list_add_tail(core::ptr::addr_of_mut!((*block).__slate_anon_5.link), core::ptr::addr_of_mut!(*__slate_slot_22));
-let __v4: u64 = *__slate_slot_21;
-let __v3: u64 = __v4.wrapping_sub(BIT!(*__slate_slot_23));
-*__slate_slot_21 = __v3;
-if *__slate_slot_21 == 0 {
-break '__join_5;
-} else {
-if false {
-break '__join_5;
-}
-}
-}
-// Try contiguous block allocation through
-// try harder method.
-if flags & BIT!(2i32) != 0 && flags & BIT!(0i32) == 0 {
-return __alloc_contig_try_harder(mm, *__slate_slot_26, *__slate_slot_25, blocks);
-} else {
-*__slate_slot_20 = 28i32.wrapping_neg();
-gpu_buddy_free_list_internal(mm, core::ptr::addr_of_mut!(*__slate_slot_22));
-return *__slate_slot_20;
-}
-}
-// Trim the allocated block to the required size
-if flags & BIT!(5i32) == 0 && *__slate_slot_26 != size {
-let __slate_auto_bytes_7 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-core::ptr::write(__slate_slot_1, list_head { next: core::ptr::addr_of_mut!(*__slate_slot_1), prev: core::ptr::addr_of_mut!(*__slate_slot_1) });
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_2 = core::ptr::addr_of_mut!(*__slate_slot_22);
-*__slate_slot_0 = *__slate_slot_26;
-if list_is_singular(core::ptr::addr_of_mut!(*__slate_slot_22) as *const list_head) == 0 {
-block = list_last_entry!(core::ptr::addr_of_mut!(*__slate_slot_22));
-list_move(core::ptr::addr_of_mut!((*block).__slate_anon_5.link), core::ptr::addr_of_mut!(*__slate_slot_1));
-*__slate_slot_2 = core::ptr::addr_of_mut!(*__slate_slot_1);
-*__slate_slot_0 = gpu_buddy_block_size(mm, block).wrapping_sub(size.wrapping_sub(*__slate_slot_26));
-}
-gpu_buddy_block_trim(mm, core::ptr::null_mut::<u64>(), *__slate_slot_0, *__slate_slot_2);
-if list_empty(core::ptr::addr_of_mut!(*__slate_slot_1) as *const list_head) == 0 {
-list_splice_tail(*__slate_slot_2, core::ptr::addr_of_mut!(*__slate_slot_22));
-}
-}
-list_splice_tail(core::ptr::addr_of_mut!(*__slate_slot_22), blocks);
-return 0;
-}
-core::arch::asm!("498: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 498b - ., 3; .popsection\n# {0}", const 498 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_gpu_buddy_alloc_blocks_29, sym __slate_asm_string_gpu_buddy_alloc_blocks_30, const 1468 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("497: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 497b - ., 3; .popsection\n# {0}", const 497 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_gpu_buddy_alloc_blocks_31, sym __slate_asm_string_gpu_buddy_alloc_blocks_32, const 1463 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn gpu_buddy_alloc_blocks(
+    mm: *mut gpu_buddy,
+    start: u64,
+    end: u64,
+    mut size: u64,
+    mut min_block_size: u64,
+    blocks: *mut list_head,
+    flags: u64,
+) -> i32 {
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut::<gpu_buddy_block>();
+    let mut original_size: u64 = 0;
+    let mut original_min_size: u64 = 0;
+    let mut min_order: u32 = 0;
+    let mut order: u32 = 0;
+    let mut allocated: list_head = list_head::ZERO;
+    allocated = list_head {
+        next: core::ptr::addr_of_mut!(allocated),
+        prev: core::ptr::addr_of_mut!(allocated),
+    };
+    let mut pages: u64 = 0;
+    let mut err: i32 = 0;
+    gpu_buddy_driver_lock_held(mm);
+    if size < unsafe { (*mm).chunk_size } {
+        return EINVAL.wrapping_neg();
+    }
+    if min_block_size < unsafe { (*mm).chunk_size } {
+        return EINVAL.wrapping_neg();
+    }
+    if !is_power_of_2(min_block_size) {
+        return EINVAL.wrapping_neg();
+    }
+    if !unsafe { IS_ALIGNED!(start | end | size, (*mm).chunk_size) } {
+        return EINVAL.wrapping_neg();
+    }
+    if end > unsafe { (*mm).size } {
+        return EINVAL.wrapping_neg();
+    }
+    if unsafe { range_overflows!(start, size, (*mm).size) } {
+        return EINVAL.wrapping_neg();
+    }
+    // Actual range allocation
+    if start.wrapping_add(size) == end {
+        if !IS_ALIGNED!(start | end, min_block_size) {
+            return EINVAL.wrapping_neg();
+        }
+        return __gpu_buddy_alloc_range(mm, start, size, None, blocks);
+    }
+    original_size = size;
+    original_min_size = min_block_size;
+    // Roundup the size to power of 2
+    if flags & GPU_BUDDY_CONTIGUOUS_ALLOCATION!() != 0 {
+        size = roundup_pow_of_two__2!(size);
+        min_block_size = size;
+        // Normalize the requested size to min_block_size for regular allocations.
+        // Offset-aligned allocations intentionally skip size rounding.
+    } else {
+        if !gpu_buddy_can_offset_align(size, min_block_size) {
+            size = round_up!(size, min_block_size);
+        }
+    }
+    pages = size >> unsafe { ilog2!((*mm).chunk_size) };
+    order = fls(pages as u32).wrapping_sub(1) as u32;
+    min_order = ilog2!(min_block_size).wrapping_sub(unsafe { ilog2!((*mm).chunk_size) })
+        as u32;
+    if order > unsafe { (*mm).max_order } || size > unsafe { (*mm).size } {
+        if flags & GPU_BUDDY_CONTIGUOUS_ALLOCATION!() != 0
+            && flags & GPU_BUDDY_RANGE_ALLOCATION!() == 0 {
+            return __alloc_contig_try_harder(
+                mm,
+                original_size,
+                original_min_size,
+                blocks,
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    loop {
+        let mut __v1: u32;
+        let __UNIQUE_ID_x__494: u32 = order;
+        let __UNIQUE_ID_y__495: u32 = (fls(pages as u32) as u32).wrapping_sub(1);
+        if __types_ok__2!(__UNIQUE_ID_x__494, __UNIQUE_ID_y__495) == 0 {
+            unsafe { __compiletime_assert_496() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = if __UNIQUE_ID_x__494 < __UNIQUE_ID_y__495 {
+            __UNIQUE_ID_x__494
+        } else {
+            __UNIQUE_ID_y__495
+        };
+        order = __v1;
+        if unlikely!(order > unsafe { (*mm).max_order }) != 0 {
+            unsafe {
+                core::arch::asm!(
+                    "497: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 497b - ., 3; .popsection\n# {0}",
+                    const 497i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_gpu_buddy_alloc_blocks_2,
+                    sym __slate_asm_string_gpu_buddy_alloc_blocks_3,
+                    const 1463i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        // Regular allocations must not allocate blocks smaller than min_block_size.
+        // Offset-aligned allocations deliberately bypass this constraint.
+        if unlikely!(size >= min_block_size && order < min_order) != 0 {
+            unsafe {
+                core::arch::asm!(
+                    "498: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 498b - ., 3; .popsection\n# {0}",
+                    const 498i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_gpu_buddy_alloc_blocks_4,
+                    sym __slate_asm_string_gpu_buddy_alloc_blocks_5,
+                    const 1468i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        '__slate_break_6: loop {
+            '__slate_continue_6: {
+                let mut fallback_order: u32 = 0;
+                block = __gpu_buddy_alloc_blocks(
+                    mm,
+                    start,
+                    end,
+                    size,
+                    min_block_size,
+                    order,
+                    flags,
+                );
+                if !IS_ERR(block as *const ()) {
+                    break '__slate_break_6;
+                }
+                if size < min_block_size {
+                    fallback_order = order;
+                } else {
+                    if order == min_order {
+                        fallback_order = min_order;
+                    } else {
+                        order = order.wrapping_sub(1);
+                        break '__slate_continue_6;
+                    }
+                }
+                // Try allocation through force merge method
+                if (unsafe { (*mm).clear_avail }) != 0
+                    && __force_merge(mm, start, end, fallback_order) == 0 {
+                    block = __gpu_buddy_alloc_blocks(
+                        mm,
+                        start,
+                        end,
+                        size,
+                        min_block_size,
+                        fallback_order,
+                        flags,
+                    );
+                    if !IS_ERR(block as *const ()) {
+                        order = fallback_order;
+                        break '__slate_break_6;
+                    }
+                }
+                // Try contiguous block allocation through
+                // try harder method.
+                if flags & GPU_BUDDY_CONTIGUOUS_ALLOCATION!() != 0
+                    && flags & GPU_BUDDY_RANGE_ALLOCATION!() == 0 {
+                    return __alloc_contig_try_harder(
+                        mm,
+                        original_size,
+                        original_min_size,
+                        blocks,
+                    );
+                }
+                err = ENOSPC.wrapping_neg();
+                gpu_buddy_free_list_internal(mm, core::ptr::addr_of_mut!(allocated));
+                return err;
+            }
+            if false {
+                break;
+            }
+        }
+        mark_allocated(mm, block);
+        let __v7: u64 = gpu_buddy_block_size(mm, block);
+        unsafe {
+            (*mm).avail = (*mm).avail.wrapping_sub(__v7);
+        }
+        if gpu_buddy_block_is_clear(block) {
+            let __v8: u64 = gpu_buddy_block_size(mm, block);
+            unsafe {
+                (*mm).clear_avail = (*mm).clear_avail.wrapping_sub(__v8);
+            }
+        }
+        kmemleak_update_trace(block as *const ());
+        list_add_tail(
+            unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.link) },
+            core::ptr::addr_of_mut!(allocated),
+        );
+        pages = pages.wrapping_sub(BIT!(order));
+        if pages == 0 {
+            break;
+        }
+        if false {
+            break;
+        }
+    }
+    // Trim the allocated block to the required size
+    if flags & GPU_BUDDY_TRIM_DISABLE!() == 0 && original_size != size {
+        let mut trim_list: *mut list_head = core::ptr::null_mut();
+        let mut temp: list_head = list_head::ZERO;
+        temp = list_head {
+            next: core::ptr::addr_of_mut!(temp),
+            prev: core::ptr::addr_of_mut!(temp),
+        };
+        let mut trim_size: u64 = 0;
+        trim_list = core::ptr::addr_of_mut!(allocated);
+        trim_size = original_size;
+        if list_is_singular(core::ptr::addr_of_mut!(allocated) as *const list_head)
+            == 0 {
+            block = list_last_entry!(core::ptr::addr_of_mut!(allocated));
+            list_move(
+                unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.link) },
+                core::ptr::addr_of_mut!(temp),
+            );
+            trim_list = core::ptr::addr_of_mut!(temp);
+            trim_size = gpu_buddy_block_size(mm, block)
+                .wrapping_sub(size.wrapping_sub(original_size));
+        }
+        gpu_buddy_block_trim(mm, core::ptr::null_mut::<u64>(), trim_size, trim_list);
+        if list_empty(core::ptr::addr_of_mut!(temp) as *const list_head) == 0 {
+            list_splice_tail(trim_list, core::ptr::addr_of_mut!(allocated));
+        }
+    }
+    list_splice_tail(core::ptr::addr_of_mut!(allocated), blocks);
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_allocated_addr_to_block")]
-extern "C" fn gpu_buddy_allocated_addr_to_block(mm: *mut gpu_buddy, addr: u64) -> *mut gpu_buddy_block {
-let mut block: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-let mut dfs: list_head = unsafe { core::mem::zeroed() };
-dfs = list_head { next: core::ptr::addr_of_mut!(dfs), prev: core::ptr::addr_of_mut!(dfs) };
-let mut end: u64 = 0;
-let mut i: i32 = 0;
-gpu_buddy_driver_lock_held(mm);
-end = addr.wrapping_add(unsafe { (*mm).chunk_size }).wrapping_sub(1);
-while (i as u32) < unsafe { (*mm).n_roots } {
-list_add_tail(unsafe { core::ptr::addr_of_mut!((*(*unsafe { (*mm).roots }.wrapping_offset(i as isize))).tmp_link) }, core::ptr::addr_of_mut!(dfs));
-i = i.wrapping_add(1);
-}
-loop {
-let mut block_start: u64 = 0;
-let mut block_end: u64 = 0;
-let mut __v3: *mut gpu_buddy_block;
-let head__: *mut list_head = core::ptr::addr_of_mut!(dfs);
-let mut __v4: *mut list_head;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_477() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v4 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head) };
-let pos__: *mut list_head = __v4;
-let __v6: *mut gpu_buddy_block = if pos__ != head__ {
-list_entry__9!(pos__, gpu_buddy_block)
-} else {
-core::ptr::null_mut::<gpu_buddy_block>()
-};
-__v3 = __v6;
-block = __v3;
-if block.is_null() {
-break;
-}
-list_del(unsafe { core::ptr::addr_of_mut!((*block).tmp_link) });
-block_start = gpu_buddy_block_offset(block as *const gpu_buddy_block);
-block_end = block_start.wrapping_add(gpu_buddy_block_size(mm, block)).wrapping_sub(1);
-if overlaps(addr, end, block_start, block_end) {
-if gpu_buddy_block_is_allocated(block) {
-return block;
-} else {
-if gpu_buddy_block_is_free(block) {
-return core::ptr::null_mut::<gpu_buddy_block>();
-}
-}
-list_add(unsafe { core::ptr::addr_of_mut!((*(*block).right).tmp_link) }, core::ptr::addr_of_mut!(dfs));
-list_add(unsafe { core::ptr::addr_of_mut!((*(*block).left).tmp_link) }, core::ptr::addr_of_mut!(dfs));
-}
-if false {
-break;
-}
-}
-ERR_PTR(6i32.wrapping_neg() as i64) as *mut gpu_buddy_block
+extern "C" fn gpu_buddy_allocated_addr_to_block(
+    mm: *mut gpu_buddy,
+    addr: u64,
+) -> *mut gpu_buddy_block {
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut dfs: list_head = list_head::ZERO;
+    dfs = list_head {
+        next: core::ptr::addr_of_mut!(dfs),
+        prev: core::ptr::addr_of_mut!(dfs),
+    };
+    let mut end: u64 = 0;
+    let mut i: i32 = 0;
+    gpu_buddy_driver_lock_held(mm);
+    end = addr.wrapping_add(unsafe { (*mm).chunk_size }).wrapping_sub(1);
+    i = 0;
+    while (i as u32) < unsafe { (*mm).n_roots } {
+        list_add_tail(
+            unsafe {
+                core::ptr::addr_of_mut!((*(*(*mm).roots
+                    .wrapping_offset(i as isize))).tmp_link)
+            },
+            core::ptr::addr_of_mut!(dfs),
+        );
+        i = i.wrapping_add(1);
+    }
+    loop {
+        let mut block_start: u64 = 0;
+        let mut block_end: u64 = 0;
+        let mut __v1: *mut gpu_buddy_block;
+        let head__: *mut list_head = core::ptr::addr_of_mut!(dfs);
+        let mut __v2: *mut list_head;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_477() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v2 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head,
+            )
+        };
+        let pos__: *mut list_head = __v2;
+        let __v3: *mut gpu_buddy_block = if pos__ != head__ {
+            list_entry__9!(pos__, gpu_buddy_block)
+        } else {
+            core::ptr::null_mut::<gpu_buddy_block>()
+        };
+        __v1 = __v3;
+        block = __v1;
+        if ::slate_support::opaque_is_null(block) {
+            break;
+        }
+        list_del(unsafe { core::ptr::addr_of_mut!((*block).tmp_link) });
+        block_start = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+        block_end = block_start
+            .wrapping_add(gpu_buddy_block_size(mm, block))
+            .wrapping_sub(1);
+        if overlaps(addr, end, block_start, block_end) {
+            if gpu_buddy_block_is_allocated(block) {
+                return block;
+            } else {
+                if gpu_buddy_block_is_free(block) {
+                    return core::ptr::null_mut::<gpu_buddy_block>();
+                }
+            }
+            list_add(
+                unsafe { core::ptr::addr_of_mut!((*(*block).right).tmp_link) },
+                core::ptr::addr_of_mut!(dfs),
+            );
+            list_add(
+                unsafe { core::ptr::addr_of_mut!((*(*block).left).tmp_link) },
+                core::ptr::addr_of_mut!(dfs),
+            );
+        }
+        if false {
+            break;
+        }
+    }
+    ERR_PTR(ENXIO.wrapping_neg() as i64) as *mut gpu_buddy_block
 }
 
 // gpu_buddy_assert - assert a condition in the buddy allocator
@@ -4648,464 +5175,538 @@ ERR_PTR(6i32.wrapping_neg() as i64) as *mut gpu_buddy_block
 static mut slab_blocks: *mut kmem_cache = unsafe { core::mem::zeroed() };
 
 fn gpu_buddy_block_state(block: *mut gpu_buddy_block) -> u32 {
-((unsafe { (*block).header }) & GENMASK_ULL__8!(11i32, 10i32)) as u32
+    ((unsafe { (*block).header }) & GENMASK_ULL__15!(11i32, 10i32)) as u32
 }
 
 fn gpu_buddy_block_is_allocated(block: *mut gpu_buddy_block) -> bool {
-gpu_buddy_block_state(block) == 1024u32
+    gpu_buddy_block_state(block) == (GPU_BUDDY_ALLOCATED as u32)
 }
 
 fn gpu_buddy_block_is_split(block: *mut gpu_buddy_block) -> bool {
-gpu_buddy_block_state(block) == 3072u32
+    gpu_buddy_block_state(block) == (GPU_BUDDY_SPLIT as u32)
 }
 
 fn gpu_buddy_block_offset_alignment(block: *mut gpu_buddy_block) -> u32 {
-let offset: u64 = gpu_buddy_block_offset(block as *const gpu_buddy_block);
-if offset == 0 {
-return 65u32;
-}
-// __ffs64(0) is undefined; offset 0 is maximally aligned, so return
-// a value greater than any possible alignment.
-__ffs64(offset)
+    let offset: u64 = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+    if offset == 0 {
+        return 64i32.wrapping_add(1i32) as u32;
+    }
+    // __ffs64(0) is undefined; offset 0 is maximally aligned, so return
+    // a value greater than any possible alignment.
+    __ffs64(offset)
 }
 
 fn gpu_buddy_augment_cb_compute_max(node: *mut gpu_buddy_block, exit: bool) -> bool {
-let mut child: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-let mut max: u32 = gpu_buddy_block_offset_alignment(node);
-if !unsafe { (*node).__slate_anon_5.rb.rb_left }.is_null() {
-child = rb_entry!(unsafe { (*node).__slate_anon_5.rb.rb_left }, gpu_buddy_block);
-if (unsafe { (*child).subtree_max_alignment }) > max {
-max = unsafe { (*child).subtree_max_alignment };
-}
-}
-if !unsafe { (*node).__slate_anon_5.rb.rb_right }.is_null() {
-child = rb_entry!(unsafe { (*node).__slate_anon_5.rb.rb_right }, gpu_buddy_block);
-if (unsafe { (*child).subtree_max_alignment }) > max {
-max = unsafe { (*child).subtree_max_alignment };
-}
-}
-if exit && (unsafe { (*node).subtree_max_alignment }) == max {
-return true;
-}
-unsafe {
-(*node).subtree_max_alignment = max;
-}
-false
+    let mut child: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut max: u32 = gpu_buddy_block_offset_alignment(node);
+    if !::slate_support::opaque_is_null(unsafe { (*node).__slate_anon_5.rb.rb_left }) {
+        child = unsafe { rb_entry!((*node).__slate_anon_5.rb.rb_left, gpu_buddy_block) };
+        if (unsafe { (*child).subtree_max_alignment }) > max {
+            max = unsafe { (*child).subtree_max_alignment };
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*node).__slate_anon_5.rb.rb_right }) {
+        child = unsafe {
+            rb_entry!((*node).__slate_anon_5.rb.rb_right, gpu_buddy_block)
+        };
+        if (unsafe { (*child).subtree_max_alignment }) > max {
+            max = unsafe { (*child).subtree_max_alignment };
+        }
+    }
+    if exit && (unsafe { (*node).subtree_max_alignment }) == max {
+        return true;
+    }
+    unsafe {
+        (*node).subtree_max_alignment = max;
+    }
+    false
 }
 
-fn gpu_buddy_augment_cb_copy_single(new: *mut gpu_buddy_block, old: *mut gpu_buddy_block) {
-unsafe {
-(*new).subtree_max_alignment = (*old).subtree_max_alignment;
-}
+fn gpu_buddy_augment_cb_copy_single(
+    new: *mut gpu_buddy_block,
+    old: *mut gpu_buddy_block,
+) {
+    unsafe {
+        (*new).subtree_max_alignment = (*old).subtree_max_alignment;
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_augment_cb_propagate")]
 extern "C" fn gpu_buddy_augment_cb_propagate(mut rb: *mut rb_node, stop: *mut rb_node) {
-while rb != stop {
-let node: *mut gpu_buddy_block = rb_entry!(rb, gpu_buddy_block);
-if gpu_buddy_augment_cb_compute_max(node, true) {
-break;
-}
-rb = rb_parent!(unsafe { core::ptr::addr_of_mut!((*node).__slate_anon_5.rb) });
-}
+    while rb != stop {
+        let node: *mut gpu_buddy_block = rb_entry!(rb, gpu_buddy_block);
+        if gpu_buddy_augment_cb_compute_max(node, true) {
+            break;
+        }
+        rb = unsafe { rb_parent!(core::ptr::addr_of_mut!((*node).__slate_anon_5.rb)) };
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_augment_cb_copy")]
 extern "C" fn gpu_buddy_augment_cb_copy(rb_old: *mut rb_node, rb_new: *mut rb_node) {
-let old: *mut gpu_buddy_block = rb_entry!(rb_old, gpu_buddy_block);
-let new: *mut gpu_buddy_block = rb_entry!(rb_new, gpu_buddy_block);
-gpu_buddy_augment_cb_copy_single(new, old);
+    let old: *mut gpu_buddy_block = rb_entry!(rb_old, gpu_buddy_block);
+    let new: *mut gpu_buddy_block = rb_entry!(rb_new, gpu_buddy_block);
+    gpu_buddy_augment_cb_copy_single(new, old);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_augment_cb_rotate")]
 extern "C" fn gpu_buddy_augment_cb_rotate(rb_old: *mut rb_node, rb_new: *mut rb_node) {
-let old: *mut gpu_buddy_block = rb_entry!(rb_old, gpu_buddy_block);
-let new: *mut gpu_buddy_block = rb_entry!(rb_new, gpu_buddy_block);
-gpu_buddy_augment_cb_copy_single(new, old);
-gpu_buddy_augment_cb_compute_max(old, false);
+    let old: *mut gpu_buddy_block = rb_entry!(rb_old, gpu_buddy_block);
+    let new: *mut gpu_buddy_block = rb_entry!(rb_new, gpu_buddy_block);
+    gpu_buddy_augment_cb_copy_single(new, old);
+    gpu_buddy_augment_cb_compute_max(old, false);
 }
 
-static gpu_buddy_augment_cb: __SlateConst<rb_augment_callbacks> = __SlateConst(rb_augment_callbacks { propagate: Some(gpu_buddy_augment_cb_propagate), copy: Some(gpu_buddy_augment_cb_copy), rotate: Some(gpu_buddy_augment_cb_rotate) });
+static gpu_buddy_augment_cb: __SlateConst<rb_augment_callbacks> = __SlateConst(
+    rb_augment_callbacks {
+        propagate: Some(gpu_buddy_augment_cb_propagate),
+        copy: Some(gpu_buddy_augment_cb_copy),
+        rotate: Some(gpu_buddy_augment_cb_rotate),
+    },
+);
 
-fn gpu_block_alloc(mm: *mut gpu_buddy, parent: *mut gpu_buddy_block, order: u32, offset: u64) -> *mut gpu_buddy_block {
-let mut block: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-loop {
-if unlikely!(order > 51u32) != 0 {
-loop {
-unsafe {
-core::arch::asm!("456: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 456b - ., 3; .popsection\n# {0}", const 456 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_gpu_block_alloc_0, sym __slate_asm_string_gpu_block_alloc_1, const 82 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-block = kmem_cache_zalloc!(unsafe { slab_blocks }, 3264u32) as *mut gpu_buddy_block;
-if block.is_null() {
-return core::ptr::null_mut::<gpu_buddy_block>();
-}
-unsafe {
-(*block).header = offset;
-}
-unsafe {
-(*block).header = (*block).header | (order as u64);
-}
-unsafe {
-(*block).parent = parent;
-}
-RB_CLEAR_NODE!(unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.rb) });
-loop {
-if unlikely__4!((unsafe { (*block).header }) & GENMASK_ULL__21!(8i32, 6i32)) != 0 {
-loop {
-unsafe {
-core::arch::asm!("457: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 457b - ., 3; .popsection\n# {0}", const 457 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_gpu_block_alloc_13, sym __slate_asm_string_gpu_block_alloc_14, const 94 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-block
+fn gpu_block_alloc(
+    mm: *mut gpu_buddy,
+    parent: *mut gpu_buddy_block,
+    order: u32,
+    offset: u64,
+) -> *mut gpu_buddy_block {
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+    if unlikely!(order > (GPU_BUDDY_MAX_ORDER!() as u32)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "456: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 456b - ., 3; .popsection\n# {0}",
+                const 456i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_gpu_block_alloc_0,
+                sym __slate_asm_string_gpu_block_alloc_1,
+                const 82i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmem_cache_alloc_noprof(
+                slab_blocks,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmem_cache_alloc_noprof(
+                slab_blocks,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    block = __v2 as *mut gpu_buddy_block;
+    if ::slate_support::opaque_is_null(block) {
+        return core::ptr::null_mut::<gpu_buddy_block>();
+    }
+    unsafe {
+        (*block).header = offset;
+        (*block).header |= order as u64;
+        (*block).parent = parent;
+        RB_CLEAR_NODE!(core::ptr::addr_of_mut!((*block).__slate_anon_5.rb));
+    }
+    if unlikely__2!((unsafe { (*block).header }) & GENMASK_ULL__17!(8i32, 6i32)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "457: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 457b - ., 3; .popsection\n# {0}",
+                const 457i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_gpu_block_alloc_4,
+                sym __slate_asm_string_gpu_block_alloc_5,
+                const 94i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    block
 }
 
 fn gpu_block_free(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) {
-unsafe { kmem_cache_free(slab_blocks, block as *mut ()) };
+    unsafe { kmem_cache_free(slab_blocks, block as *mut ()) };
 }
 
 fn get_block_tree(block: *mut gpu_buddy_block) -> u32 {
-(if gpu_buddy_block_is_clear(block) { 0i32 } else { 1i32 }) as u32
+    (!gpu_buddy_block_is_clear(block) as i32) as u32
 }
 
 fn rbtree_get_free_block(node: *const rb_node) -> *mut gpu_buddy_block {
-let __v0: *mut gpu_buddy_block = if !node.is_null() {
-rb_entry!(node, gpu_buddy_block)
-} else {
-core::ptr::null_mut::<gpu_buddy_block>()
-};
-__v0
+    let __v0: *mut gpu_buddy_block = if !::slate_support::opaque_is_null(node) {
+        rb_entry!(node, gpu_buddy_block)
+    } else {
+        core::ptr::null_mut::<gpu_buddy_block>()
+    };
+    __v0
 }
 
 fn rbtree_last_free_block(root: *mut rb_root) -> *mut gpu_buddy_block {
-rbtree_get_free_block(rb_last(root as *const rb_root) as *const rb_node)
+    rbtree_get_free_block(rb_last(root as *const rb_root) as *const rb_node)
 }
 
 fn rbtree_is_empty(root: *mut rb_root) -> bool {
-let mut __v0: *mut rb_node;
-loop {
-if !(__native_word__17!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_458() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*root).rb_node) as *const *mut rb_node) };
-__v0.is_null()
+    let mut __v0: *mut rb_node;
+    if !(__native_word__17!()
+        || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_458() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*root).rb_node) as *const *mut rb_node,
+        )
+    };
+    ::slate_support::opaque_is_null(__v0)
 }
 
 fn rbtree_insert(mm: *mut gpu_buddy, block: *mut gpu_buddy_block, tree: u32) {
-let mut link: *mut *mut rb_node = unsafe { core::mem::zeroed() };
-let mut parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
-let mut block_alignment: u32 = 0;
-let mut order: u32 = 0;
-let mut root: *mut rb_root = unsafe { core::mem::zeroed() };
-order = gpu_buddy_block_order(block);
-block_alignment = gpu_buddy_block_offset_alignment(block);
-root = unsafe { *unsafe { (*mm).free_trees }.wrapping_offset((tree as u32) as isize) }.wrapping_offset(order as isize);
-link = unsafe { core::ptr::addr_of_mut!((*root).rb_node) };
-while !unsafe { *link }.is_null() {
-parent = unsafe { *link };
-let node: *mut gpu_buddy_block = rbtree_get_free_block(parent as *const rb_node);
-// Manual augmentation update during insertion traversal. Required
-// because rb_insert_augmented() only calls rotate callback during
-// rotations. This ensures all ancestors on the insertion path have
-// correct subtree_max_alignment values.
-if (unsafe { (*node).subtree_max_alignment }) < block_alignment {
-unsafe {
-(*node).subtree_max_alignment = block_alignment;
-}
-}
-if gpu_buddy_block_offset(block as *const gpu_buddy_block) < gpu_buddy_block_offset(node as *const gpu_buddy_block) {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb_left) };
-} else {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb_right) };
-}
-}
-unsafe {
-(*block).subtree_max_alignment = block_alignment;
-}
-rb_link_node(unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.rb) }, parent, link);
-rb_insert_augmented(unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.rb) }, root, unsafe { core::ptr::addr_of!(gpu_buddy_augment_cb.0) });
+    let mut link: *mut *mut rb_node = core::ptr::null_mut();
+    let mut parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    let mut block_alignment: u32 = 0;
+    let mut order: u32 = 0;
+    let mut node: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut root: *mut rb_root = core::ptr::null_mut();
+    order = gpu_buddy_block_order(block);
+    block_alignment = gpu_buddy_block_offset_alignment(block);
+    root = unsafe {
+        (*(*mm).free_trees.wrapping_offset(tree as isize))
+            .wrapping_offset(order as isize)
+    };
+    link = unsafe { core::ptr::addr_of_mut!((*root).rb_node) };
+    while !::slate_support::opaque_is_null(unsafe { *link }) {
+        parent = unsafe { *link };
+        node = rbtree_get_free_block(parent as *const rb_node);
+        // Manual augmentation update during insertion traversal. Required
+        // because rb_insert_augmented() only calls rotate callback during
+        // rotations. This ensures all ancestors on the insertion path have
+        // correct subtree_max_alignment values.
+        if (unsafe { (*node).subtree_max_alignment }) < block_alignment {
+            unsafe {
+                (*node).subtree_max_alignment = block_alignment;
+            }
+        }
+        if gpu_buddy_block_offset(block as *const gpu_buddy_block)
+            < gpu_buddy_block_offset(node as *const gpu_buddy_block) {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb_left) };
+        } else {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb_right) };
+        }
+    }
+    unsafe {
+        (*block).subtree_max_alignment = block_alignment;
+    }
+    rb_link_node(
+        unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.rb) },
+        parent,
+        link,
+    );
+    rb_insert_augmented(
+        unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.rb) },
+        root,
+        core::ptr::addr_of!(gpu_buddy_augment_cb.0),
+    );
 }
 
 fn rbtree_remove(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) {
-let order: u32 = gpu_buddy_block_order(block);
-let mut tree: u32 = 0;
-tree = get_block_tree(block);
-let root: *mut rb_root = unsafe { *unsafe { (*mm).free_trees }.wrapping_offset((tree as u32) as isize) }.wrapping_offset(order as isize);
-rb_erase_augmented(unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.rb) }, root, unsafe { core::ptr::addr_of!(gpu_buddy_augment_cb.0) });
-RB_CLEAR_NODE!(unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.rb) });
+    let order: u32 = gpu_buddy_block_order(block);
+    let mut tree: u32 = 0;
+    let mut root: *mut rb_root = core::ptr::null_mut();
+    tree = get_block_tree(block);
+    root = unsafe {
+        (*(*mm).free_trees.wrapping_offset(tree as isize))
+            .wrapping_offset(order as isize)
+    };
+    rb_erase_augmented(
+        unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.rb) },
+        root,
+        core::ptr::addr_of!(gpu_buddy_augment_cb.0),
+    );
+    unsafe {
+        RB_CLEAR_NODE!(core::ptr::addr_of_mut!((*block).__slate_anon_5.rb));
+    }
 }
 
-fn clear_reset(__v0: *mut gpu_buddy_block) {
-let __v1: u64 = unsafe { (*__v0).header };
-let __v2: u64 = __v1 & !GENMASK_ULL__12!(9i32, 9i32);
-unsafe {
-(*__v0).header = __v2;
-}
+fn clear_reset(block: *mut gpu_buddy_block) {
+    unsafe {
+        (*block).header &= !GENMASK_ULL__11!(9i32, 9i32);
+    }
 }
 
-fn mark_cleared(__v0: *mut gpu_buddy_block) {
-let __v1: u64 = unsafe { (*__v0).header };
-let __v2: u64 = __v1 | GENMASK_ULL__4!(9i32, 9i32);
-unsafe {
-(*__v0).header = __v2;
-}
+fn mark_cleared(block: *mut gpu_buddy_block) {
+    unsafe {
+        (*block).header |= GENMASK_ULL__7!(9i32, 9i32);
+    }
 }
 
 fn mark_allocated(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) {
-let __v1: u64 = unsafe { (*block).header };
-let __v2: u64 = __v1 & !GENMASK_ULL__20!(11i32, 10i32);
-unsafe {
-(*block).header = __v2;
-}
-unsafe {
-(*block).header = (*block).header | 1024u64;
-}
-let __v6: *mut u64 = unsafe { (*mm).free_scoreboard }.wrapping_offset(gpu_buddy_block_order(block) as isize);
-let __v7: u64 = unsafe { *__v6 };
-unsafe {
-*__v6 = __v7.wrapping_sub(1);
-}
-let __v9: *mut u64 = unsafe { (*mm).used_scoreboard }.wrapping_offset(gpu_buddy_block_order(block) as isize);
-let __v10: u64 = unsafe { *__v9 };
-unsafe {
-*__v9 = __v10.wrapping_add(1);
-}
-rbtree_remove(mm, block);
+    unsafe {
+        (*block).header &= !GENMASK_ULL!(11i32, 10i32);
+        (*block).header |= GPU_BUDDY_ALLOCATED as u64;
+    }
+    let __v0: *mut u64 = unsafe {
+        (*mm).free_scoreboard.wrapping_offset(gpu_buddy_block_order(block) as isize)
+    };
+    unsafe {
+        *__v0 = (*__v0).wrapping_sub(1);
+    }
+    let __v1: *mut u64 = unsafe {
+        (*mm).used_scoreboard.wrapping_offset(gpu_buddy_block_order(block) as isize)
+    };
+    unsafe {
+        *__v1 = (*__v1).wrapping_add(1);
+    }
+    rbtree_remove(mm, block);
 }
 
 fn mark_free(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) {
-let mut tree: u32 = 0;
-if gpu_buddy_block_is_allocated(block) {
-let __v0: *mut u64 = unsafe { (*mm).used_scoreboard }.wrapping_offset(gpu_buddy_block_order(block) as isize);
-let __v1: u64 = unsafe { *__v0 };
-unsafe {
-*__v0 = __v1.wrapping_sub(1);
-}
-}
-let __v4: u64 = unsafe { (*block).header };
-let __v5: u64 = __v4 & !GENMASK_ULL__10!(11i32, 10i32);
-unsafe {
-(*block).header = __v5;
-}
-unsafe {
-(*block).header = (*block).header | 2048u64;
-}
-let __v9: *mut u64 = unsafe { (*mm).free_scoreboard }.wrapping_offset(gpu_buddy_block_order(block) as isize);
-let __v10: u64 = unsafe { *__v9 };
-unsafe {
-*__v9 = __v10.wrapping_add(1);
-}
-tree = get_block_tree(block);
-rbtree_insert(mm, block, tree);
+    let mut tree: u32 = 0;
+    if gpu_buddy_block_is_allocated(block) {
+        let __v0: *mut u64 = unsafe {
+            (*mm).used_scoreboard.wrapping_offset(gpu_buddy_block_order(block) as isize)
+        };
+        unsafe {
+            *__v0 = (*__v0).wrapping_sub(1);
+        }
+    }
+    unsafe {
+        (*block).header &= !GENMASK_ULL__20!(11i32, 10i32);
+        (*block).header |= GPU_BUDDY_FREE as u64;
+    }
+    let __v1: *mut u64 = unsafe {
+        (*mm).free_scoreboard.wrapping_offset(gpu_buddy_block_order(block) as isize)
+    };
+    unsafe {
+        *__v1 = (*__v1).wrapping_add(1);
+    }
+    tree = get_block_tree(block);
+    rbtree_insert(mm, block, tree);
 }
 
 fn mark_split(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) {
-let __v1: u64 = unsafe { (*block).header };
-let __v2: u64 = __v1 & !GENMASK_ULL__13!(11i32, 10i32);
-unsafe {
-(*block).header = __v2;
-}
-unsafe {
-(*block).header = (*block).header | 3072u64;
-}
-let __v6: *mut u64 = unsafe { (*mm).free_scoreboard }.wrapping_offset(gpu_buddy_block_order(block) as isize);
-let __v7: u64 = unsafe { *__v6 };
-unsafe {
-*__v6 = __v7.wrapping_sub(1);
-}
-rbtree_remove(mm, block);
+    unsafe {
+        (*block).header &= !GENMASK_ULL__16!(11i32, 10i32);
+        (*block).header |= GPU_BUDDY_SPLIT as u64;
+    }
+    let __v0: *mut u64 = unsafe {
+        (*mm).free_scoreboard.wrapping_offset(gpu_buddy_block_order(block) as isize)
+    };
+    unsafe {
+        *__v0 = (*__v0).wrapping_sub(1);
+    }
+    rbtree_remove(mm, block);
 }
 
 fn overlaps(s1: u64, e1: u64, s2: u64, e2: u64) -> bool {
-s1 <= e2 && e1 >= s2
+    s1 <= e2 && e1 >= s2
 }
 
 fn contains(s1: u64, e1: u64, s2: u64, e2: u64) -> bool {
-s1 <= s2 && e1 >= e2
+    s1 <= s2 && e1 >= e2
 }
 
 fn __get_buddy(block: *mut gpu_buddy_block) -> *mut gpu_buddy_block {
-let parent: *mut gpu_buddy_block = unsafe { (*block).parent };
-if parent.is_null() {
-return core::ptr::null_mut::<gpu_buddy_block>();
-}
-if (unsafe { (*parent).left }) == block {
-return unsafe { (*parent).right };
-}
-unsafe { (*parent).left }
+    let mut parent: *mut gpu_buddy_block = core::ptr::null_mut();
+    parent = unsafe { (*block).parent };
+    if ::slate_support::opaque_is_null(parent) {
+        return core::ptr::null_mut::<gpu_buddy_block>();
+    }
+    if (unsafe { (*parent).left }) == block {
+        return unsafe { (*parent).right };
+    }
+    unsafe { (*parent).left }
 }
 
-fn __gpu_buddy_free(mm: *mut gpu_buddy, mut block: *mut gpu_buddy_block, force_merge: bool) -> u32 {
-let mut order: u32 = 0;
-loop {
-let __v12: *mut gpu_buddy_block = unsafe { (*block).parent };
-let parent: *mut gpu_buddy_block = __v12;
-if __v12.is_null() {
-break;
-}
-let buddy: *mut gpu_buddy_block = __get_buddy(block);
-if !gpu_buddy_block_is_free(buddy) {
-break;
-}
-if !force_merge {
-// Check the block and its buddy clear state and exit
-// the loop if they both have the dissimilar state.
-if (gpu_buddy_block_is_clear(block) as i32) != (gpu_buddy_block_is_clear(buddy) as i32) {
-break;
-}
-if gpu_buddy_block_is_clear(block) {
-mark_cleared(parent);
-}
-}
-rbtree_remove(mm, buddy);
-let __v1: *mut u64 = unsafe { (*mm).free_scoreboard }.wrapping_offset(gpu_buddy_block_order(buddy) as isize);
-let __v2: u64 = unsafe { *__v1 };
-unsafe {
-*__v1 = __v2.wrapping_sub(1);
-}
-let __v4: bool = force_merge && gpu_buddy_block_is_clear(buddy);
-if __v4 {
-let __v5: u64 = gpu_buddy_block_size(mm, buddy);
-let __v7: u64 = unsafe { (*mm).clear_avail };
-unsafe {
-(*mm).clear_avail = __v7.wrapping_sub(__v5);
-}
-}
-if gpu_buddy_block_is_allocated(block) {
-let __v9: *mut u64 = unsafe { (*mm).used_scoreboard }.wrapping_offset(gpu_buddy_block_order(block) as isize);
-let __v10: u64 = unsafe { *__v9 };
-unsafe {
-*__v9 = __v10.wrapping_sub(1);
-}
-}
-gpu_block_free(mm, block);
-gpu_block_free(mm, buddy);
-block = parent;
-}
-order = gpu_buddy_block_order(block);
-mark_free(mm, block);
-order
+fn __gpu_buddy_free(
+    mm: *mut gpu_buddy,
+    mut block: *mut gpu_buddy_block,
+    force_merge: bool,
+) -> u32 {
+    let mut parent: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut order: u32 = 0;
+    loop {
+        let __v4: *mut gpu_buddy_block = unsafe { (*block).parent };
+        parent = __v4;
+        if ::slate_support::opaque_is_null(__v4) {
+            break;
+        }
+        let mut buddy: *mut gpu_buddy_block = core::ptr::null_mut();
+        buddy = __get_buddy(block);
+        if !gpu_buddy_block_is_free(buddy) {
+            break;
+        }
+        if !force_merge {
+            // Check the block and its buddy clear state and exit
+            // the loop if they both have the dissimilar state.
+            if (gpu_buddy_block_is_clear(block) as i32)
+                != (gpu_buddy_block_is_clear(buddy) as i32) {
+                break;
+            }
+            if gpu_buddy_block_is_clear(block) {
+                mark_cleared(parent);
+            }
+        }
+        rbtree_remove(mm, buddy);
+        let __v1: *mut u64 = unsafe {
+            (*mm).free_scoreboard.wrapping_offset(gpu_buddy_block_order(buddy) as isize)
+        };
+        unsafe {
+            *__v1 = (*__v1).wrapping_sub(1);
+        }
+        if force_merge && gpu_buddy_block_is_clear(buddy) {
+            let __v2: u64 = gpu_buddy_block_size(mm, buddy);
+            unsafe {
+                (*mm).clear_avail = (*mm).clear_avail.wrapping_sub(__v2);
+            }
+        }
+        if gpu_buddy_block_is_allocated(block) {
+            let __v3: *mut u64 = unsafe {
+                (*mm).used_scoreboard
+                    .wrapping_offset(gpu_buddy_block_order(block) as isize)
+            };
+            unsafe {
+                *__v3 = (*__v3).wrapping_sub(1);
+            }
+        }
+        gpu_block_free(mm, block);
+        gpu_block_free(mm, buddy);
+        block = parent;
+    }
+    order = gpu_buddy_block_order(block);
+    mark_free(mm, block);
+    order
 }
 
 fn __force_merge(mm: *mut gpu_buddy, start: u64, end: u64, min_order: u32) -> i32 {
-let mut order: u32 = 0;
-let mut i: i32 = 0;
-if min_order == 0 {
-return 12i32.wrapping_neg();
-}
-if min_order > unsafe { (*mm).max_order } {
-return 22i32.wrapping_neg();
-}
-for tree in 0u32..2u32 {
-i = min_order.wrapping_sub(1) as i32;
-while i >= 0 {
-let mut iter: *mut rb_node = rb_last(unsafe { *unsafe { (*mm).free_trees }.wrapping_offset(tree as isize) }.wrapping_offset(i as isize) as *const rb_root);
-while !iter.is_null() {
-let mut buddy: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-let mut block_start: u64 = 0;
-let mut block_end: u64 = 0;
-let block: *mut gpu_buddy_block = rbtree_get_free_block(iter as *const rb_node);
-iter = unsafe { rb_prev(iter as *const rb_node) };
-if !(block.is_null() || unsafe { (*block).parent }.is_null()) {
-block_start = gpu_buddy_block_offset(block as *const gpu_buddy_block);
-block_end = block_start.wrapping_add(gpu_buddy_block_size(mm, block)).wrapping_sub(1);
-if contains(start, end, block_start, block_end) {
-buddy = __get_buddy(block);
-if gpu_buddy_block_is_free(buddy) {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((gpu_buddy_block_is_clear(block) as i32) == (gpu_buddy_block_is_clear(buddy) as i32)) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("459: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 459b - ., 3; .popsection\n# {0}", const 459 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___force_merge_2, sym __slate_asm_string___force_merge_3, const 342 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("460: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 460b - ., 4; .popsection\n# {0}", const 460 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-// Advance to the next node when the current node is the buddy,
-// as freeing the block will also remove its buddy from the tree.
-if iter == unsafe { core::ptr::addr_of_mut!((*buddy).__slate_anon_5.rb) } {
-iter = unsafe { rb_prev(iter as *const rb_node) };
-}
-rbtree_remove(mm, block);
-let __v6: *mut u64 = unsafe { (*mm).free_scoreboard }.wrapping_offset(gpu_buddy_block_order(block) as isize);
-let __v7: u64 = unsafe { *__v6 };
-unsafe {
-*__v6 = __v7.wrapping_sub(1);
-}
-if gpu_buddy_block_is_clear(block) {
-let __v9: u64 = gpu_buddy_block_size(mm, block);
-let __v11: u64 = unsafe { (*mm).clear_avail };
-unsafe {
-(*mm).clear_avail = __v11.wrapping_sub(__v9);
-}
-}
-order = __gpu_buddy_free(mm, block, true);
-if order >= min_order {
-return 0;
-}
-}
-}
-}
-}
-i = i.wrapping_sub(1);
-}
-}
-12i32.wrapping_neg()
+    let mut tree: u32 = 0;
+    let mut order: u32 = 0;
+    let mut i: i32 = 0;
+    if min_order == 0 {
+        return ENOMEM.wrapping_neg();
+    }
+    if min_order > unsafe { (*mm).max_order } {
+        return EINVAL.wrapping_neg();
+    }
+    tree = 0;
+    while tree < GPU_BUDDY_MAX_FREE_TREES {
+        i = min_order.wrapping_sub(1) as i32;
+        while i >= 0 {
+            let mut iter: *mut rb_node = rb_last(
+                unsafe {
+                    (*(*mm).free_trees.wrapping_offset(tree as isize))
+                        .wrapping_offset(i as isize) as *const rb_root
+                },
+            );
+            while !::slate_support::opaque_is_null(iter) {
+                let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+                let mut buddy: *mut gpu_buddy_block = core::ptr::null_mut();
+                let mut block_start: u64 = 0;
+                let mut block_end: u64 = 0;
+                block = rbtree_get_free_block(iter as *const rb_node);
+                iter = unsafe { rb_prev(iter as *const rb_node) };
+                if ::slate_support::opaque_is_null(block)
+                    || ::slate_support::opaque_is_null(unsafe { (*block).parent }) {
+                    continue;
+                }
+                block_start = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+                block_end = block_start
+                    .wrapping_add(gpu_buddy_block_size(mm, block))
+                    .wrapping_sub(1);
+                if !contains(start, end, block_start, block_end) {
+                    continue;
+                }
+                buddy = __get_buddy(block);
+                if !gpu_buddy_block_is_free(buddy) {
+                    continue;
+                }
+                let __ret_warn_on: i32 = ((gpu_buddy_block_is_clear(block) as i32)
+                    == (gpu_buddy_block_is_clear(buddy) as i32)) as i32;
+                if unlikely__2!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "459: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 459b - ., 3; .popsection\n# {0}",
+                            const 459i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string___force_merge_1,
+                            sym __slate_asm_string___force_merge_2,
+                            const 342i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "460: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 460b - ., 4; .popsection\n# {0}",
+                            const 460i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                // Advance to the next node when the current node is the buddy,
+                // as freeing the block will also remove its buddy from the tree.
+                if iter
+                    == unsafe { core::ptr::addr_of_mut!((*buddy).__slate_anon_5.rb) } {
+                    iter = unsafe { rb_prev(iter as *const rb_node) };
+                }
+                rbtree_remove(mm, block);
+                let __v3: *mut u64 = unsafe {
+                    (*mm).free_scoreboard
+                        .wrapping_offset(gpu_buddy_block_order(block) as isize)
+                };
+                unsafe {
+                    *__v3 = (*__v3).wrapping_sub(1);
+                }
+                if gpu_buddy_block_is_clear(block) {
+                    let __v4: u64 = gpu_buddy_block_size(mm, block);
+                    unsafe {
+                        (*mm).clear_avail = (*mm).clear_avail.wrapping_sub(__v4);
+                    }
+                }
+                order = __gpu_buddy_free(mm, block, true);
+                if order >= min_order {
+                    return 0;
+                }
+            }
+            i = i.wrapping_sub(1);
+        }
+        tree = tree.wrapping_add(1);
+    }
+    ENOMEM.wrapping_neg()
 }
 
 /// gpu_buddy_init - init memory manager
@@ -5121,313 +5722,446 @@ i = i.wrapping_sub(1);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_init")]
 extern "C" fn gpu_buddy_init(mm: *mut gpu_buddy, mut size: u64, chunk_size: u64) -> i32 {
-let mut __slate_compound_51: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_53: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_55: rb_root = unsafe { core::mem::zeroed() };
-let mut __slate_compound_56: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_58: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_59: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_61: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_62: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_64: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_65: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_67: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut root_size: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(root_size) as *mut u64;
-let mut order: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u32 = core::ptr::addr_of_mut!(order) as *mut u32;
-let mut root: core::mem::MaybeUninit<*mut gpu_buddy_block> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut gpu_buddy_block = core::ptr::addr_of_mut!(root) as *mut *mut gpu_buddy_block;
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut _old_1: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old_1) as *mut *mut alloc_tag;
-let mut _res_1: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut *mut () = core::ptr::addr_of_mut!(_res_1) as *mut *mut ();
-let mut __obj_size_1: u64 = unsafe { core::mem::zeroed() };
-let mut _old_2: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old_2) as *mut *mut alloc_tag;
-let mut _res_2: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut *mut () = core::ptr::addr_of_mut!(_res_2) as *mut *mut ();
-let mut __obj_size_2: u64 = unsafe { core::mem::zeroed() };
-let mut _old_3: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old_3) as *mut *mut alloc_tag;
-let mut _res_3: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut *mut () = core::ptr::addr_of_mut!(_res_3) as *mut *mut ();
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_39: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut offset: u64 = unsafe { core::mem::zeroed() };
-let mut root_count: u32 = unsafe { core::mem::zeroed() };
-let mut j: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_45: *mut u32 = core::ptr::addr_of_mut!(j) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_46: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-unsafe {
-let __slate_auto_bytes_7 = __slate_slot_46 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_45 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-root_count = 0;
-offset = 0;
-if size < chunk_size {
-return 22i32.wrapping_neg();
-} else {
-if chunk_size < 4096 {
-return 22i32.wrapping_neg();
-} else {
-if !is_power_of_2(chunk_size) {
-return 22i32.wrapping_neg();
-} else {
-size = round_down!(size, chunk_size);
-(*mm).size = size;
-(*mm).avail = size;
-(*mm).clear_avail = 0;
-(*mm).chunk_size = chunk_size;
-(*mm).max_order = ilog2!(size).wrapping_sub(ilog2!(chunk_size)) as u32;
-'__join_50: {
-loop {
-if unlikely!((*mm).max_order > 51u32) != 0 {
-break '__join_50;
-} else {
-if true {
-break;
-}
-}
-}
-let __slate_auto_bytes_6 = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_39 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_39 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_40 = _kmalloc_array_noprof(unsafe { (*mm).max_order }.wrapping_add(1) as u64, core::mem::size_of::<u64>() as u64, 3520u32, *{
-__slate_compound_65 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_65)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_40 = _kmalloc_array_noprof(unsafe { (*mm).max_order }.wrapping_add(1) as u64, core::mem::size_of::<u64>() as u64, 3520u32, *{
-__slate_compound_67 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_67)
-});
-}
-(*mm).free_scoreboard = *__slate_slot_40 as *mut u64;
-if unsafe { (*mm).free_scoreboard }.is_null() {
-return 12i32.wrapping_neg();
-} else {
-let __slate_auto_bytes_5 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_35 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_36 = _kmalloc_array_noprof(unsafe { (*mm).max_order }.wrapping_add(1) as u64, core::mem::size_of::<u64>() as u64, 3520u32, *{
-__slate_compound_62 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_62)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_36 = _kmalloc_array_noprof(unsafe { (*mm).max_order }.wrapping_add(1) as u64, core::mem::size_of::<u64>() as u64, 3520u32, *{
-__slate_compound_64 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_64)
-});
-}
-(*mm).used_scoreboard = *__slate_slot_36 as *mut u64;
-if !unsafe { (*mm).used_scoreboard }.is_null() {
-__obj_size_2 = size_mul(core::mem::size_of::<*mut rb_root>() as u64, 2u64);
-let __slate_auto_bytes_4 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_29 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_30 = _kmalloc_noprof(__obj_size_2, 3264u32, *{
-__slate_compound_59 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_59)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_30 = _kmalloc_noprof(__obj_size_2, 3264u32, *{
-__slate_compound_61 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_61)
-});
-}
-(*mm).free_trees = *__slate_slot_30 as *mut *mut rb_root;
-if !unsafe { (*mm).free_trees }.is_null() {
-*__slate_slot_46 = 0;
-'__join_3: {
-while *__slate_slot_46 < 2 {
-__obj_size_1 = size_mul(core::mem::size_of::<rb_root>() as u64, unsafe { (*mm).max_order }.wrapping_add(1) as u64);
-let __slate_auto_bytes_3 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_23 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_24 = _kmalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_56 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_56)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_24 = _kmalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_58 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_58)
-});
-}
-*unsafe { (*mm).free_trees }.wrapping_offset(*__slate_slot_46 as isize) = *__slate_slot_24 as *mut rb_root;
-if unsafe { *unsafe { (*mm).free_trees }.wrapping_offset(*__slate_slot_46 as isize) }.is_null() {
-break '__join_3;
-} else {
-*__slate_slot_45 = 0;
-while *__slate_slot_45 <= (*mm).max_order {
-*unsafe { *unsafe { (*mm).free_trees }.wrapping_offset(*__slate_slot_46 as isize) }.wrapping_offset(*__slate_slot_45 as isize) = *{
-__slate_compound_55 = rb_root { rb_node: core::ptr::null_mut::<rb_node>() };
-core::ptr::addr_of_mut!(__slate_compound_55)
-};
-let __v22: u32 = *__slate_slot_45;
-*__slate_slot_45 = __v22.wrapping_add(1);
-}
-let __v20: u32 = *__slate_slot_46;
-*__slate_slot_46 = __v20.wrapping_add(1);
-}
-}
-(*mm).n_roots = hweight64!(size) as u32;
-__obj_size = size_mul(core::mem::size_of::<*mut gpu_buddy_block>() as u64, (*mm).n_roots as u64);
-let __slate_auto_bytes_2 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_13 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_14 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_51 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_51)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_14 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_53 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_53)
-});
-}
-(*mm).roots = *__slate_slot_14 as *mut *mut gpu_buddy_block;
-if !unsafe { (*mm).roots }.is_null() {
-// Split into power-of-two blocks, in case we are given a size that is
-// not itself a power-of-two.
-'__join_6: {
-'__join_16: {
-'__join_12: {
-loop {
-let __slate_auto_bytes_9 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_11 = ilog2!(size).wrapping_sub(ilog2!(chunk_size)) as u32;
-*__slate_slot_10 = chunk_size << *__slate_slot_11;
-*__slate_slot_12 = gpu_block_alloc(mm, core::ptr::null_mut::<gpu_buddy_block>(), *__slate_slot_11, offset);
-if (*__slate_slot_12).is_null() {
-break '__join_6;
-} else {
-mark_free(mm, *__slate_slot_12);
-loop {
-if unlikely!(root_count > (*mm).max_order) != 0 {
-break '__join_16;
-} else {
-if true {
-break;
-}
-}
-}
-loop {
-if unlikely!(gpu_buddy_block_size(mm, *__slate_slot_12) < chunk_size) != 0 {
-break '__join_12;
-} else {
-if true {
-break;
-}
-}
-}
-*unsafe { (*mm).roots }.wrapping_offset(root_count as isize) = *__slate_slot_12;
-offset = offset.wrapping_add(*__slate_slot_10);
-size = size.wrapping_sub(*__slate_slot_10);
-root_count = root_count.wrapping_add(1);
-if size == 0 {
-break;
-}
-}
-}
-return 0;
-}
-core::arch::asm!("463: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 463b - ., 3; .popsection\n# {0}", const 463 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_gpu_buddy_init_47, sym __slate_asm_string_gpu_buddy_init_48, const 453 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("462: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 462b - ., 3; .popsection\n# {0}", const 462 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_gpu_buddy_init_49, sym __slate_asm_string_gpu_buddy_init_50, const 452 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-loop {
-let __v3: u32 = root_count;
-root_count = __v3.wrapping_sub(1);
-if __v3 != 0 {
-gpu_block_free(mm, *unsafe { (*mm).roots }.wrapping_offset(root_count as isize));
-} else {
-break;
-}
-}
-kfree((*mm).roots as *const ());
-}
-}
-loop {
-let __v1: u32 = *__slate_slot_46;
-*__slate_slot_46 = __v1.wrapping_sub(1);
-if __v1 != 0 {
-kfree(*unsafe { (*mm).free_trees }.wrapping_offset(*__slate_slot_46 as isize) as *const ());
-} else {
-break;
-}
-}
-kfree((*mm).free_trees as *const ());
-}
-kfree((*mm).used_scoreboard as *const ());
-}
-kfree((*mm).free_scoreboard as *const ());
-return 12i32.wrapping_neg();
-}
-}
-core::arch::asm!("461: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 461b - ., 3; .popsection\n# {0}", const 461 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_gpu_buddy_init_68, sym __slate_asm_string_gpu_buddy_init_69, const 400 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_13: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_14: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_19: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_20: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_21: rb_root = unsafe { core::mem::zeroed() };
+    let mut __slate_compound_28: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_29: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    let mut root_count: u32 = 0;
+    let mut offset: u64 = 0;
+    if size < chunk_size {
+        return EINVAL.wrapping_neg();
+    }
+    if chunk_size < (SZ_4K as u64) {
+        return EINVAL.wrapping_neg();
+    }
+    if !is_power_of_2(chunk_size) {
+        return EINVAL.wrapping_neg();
+    }
+    size = round_down!(size, chunk_size);
+    unsafe {
+        (*mm).size = size;
+        (*mm).avail = size;
+        (*mm).clear_avail = 0;
+        (*mm).chunk_size = chunk_size;
+        (*mm).max_order = ilog2!(size).wrapping_sub(ilog2!(chunk_size)) as u32;
+    }
+    if unlikely!((unsafe { (*mm).max_order }) > (GPU_BUDDY_MAX_ORDER!() as u32)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "461: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 461b - ., 3; .popsection\n# {0}",
+                const 461i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_gpu_buddy_init_0,
+                sym __slate_asm_string_gpu_buddy_init_1,
+                const 400i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            _kmalloc_array_noprof(
+                (*mm).max_order.wrapping_add(1) as u64,
+                core::mem::size_of::<u64>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                },
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            _kmalloc_array_noprof(
+                (*mm).max_order.wrapping_add(1) as u64,
+                core::mem::size_of::<u64>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                },
+            )
+        };
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    unsafe {
+        (*mm).free_scoreboard = __v2 as *mut u64;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*mm).free_scoreboard }) {
+        return ENOMEM.wrapping_neg();
+    }
+    let mut __v6: *mut ();
+    let mut __v7: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            _kmalloc_array_noprof(
+                (*mm).max_order.wrapping_add(1) as u64,
+                core::mem::size_of::<u64>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                *{
+                    __slate_compound_8 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_8)
+                },
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            _kmalloc_array_noprof(
+                (*mm).max_order.wrapping_add(1) as u64,
+                core::mem::size_of::<u64>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                *{
+                    __slate_compound_9 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_9)
+                },
+            )
+        };
+    }
+    __v7 = _res;
+    __v6 = __v7;
+    unsafe {
+        (*mm).used_scoreboard = __v6 as *mut u64;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*mm).used_scoreboard }) {
+        let mut __v10: *mut *mut rb_root;
+        let __obj_size: u64 = size_mul(
+            core::mem::size_of::<*mut rb_root>() as u64,
+            GPU_BUDDY_MAX_FREE_TREES as u64,
+        );
+        let mut __v11: *mut ();
+        let mut __v12: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kmalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_13 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_13)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kmalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_14 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_14)
+                    }
+                },
+            );
+        }
+        __v12 = _res;
+        __v11 = __v12;
+        __v10 = __v11 as *mut *mut rb_root;
+        unsafe {
+            (*mm).free_trees = __v10;
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*mm).free_trees }) {
+            '__slate_break_15: {
+                i = 0;
+                while i < GPU_BUDDY_MAX_FREE_TREES {
+                    let mut __v16: *mut rb_root;
+                    let __obj_size: u64 = size_mul(
+                        core::mem::size_of::<rb_root>() as u64,
+                        unsafe { (*mm).max_order.wrapping_add(1) as u64 },
+                    );
+                    let mut __v17: *mut ();
+                    let mut __v18: *mut ();
+                    let mut _res: *mut () = core::ptr::null_mut();
+                    if mem_alloc_profiling_enabled() {
+                        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                        _old = core::ptr::null_mut::<alloc_tag>();
+                        _res = _kmalloc_noprof(
+                            __obj_size,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                            unsafe {
+                                *{
+                                    __slate_compound_19 = __SlateRecord_slab_h_532 {};
+                                    core::ptr::addr_of_mut!(__slate_compound_19)
+                                }
+                            },
+                        );
+                        alloc_tag_restore!();
+                    } else {
+                        _res = _kmalloc_noprof(
+                            __obj_size,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                            unsafe {
+                                *{
+                                    __slate_compound_20 = __SlateRecord_slab_h_532 {};
+                                    core::ptr::addr_of_mut!(__slate_compound_20)
+                                }
+                            },
+                        );
+                    }
+                    __v18 = _res;
+                    __v17 = __v18;
+                    __v16 = __v17 as *mut rb_root;
+                    unsafe {
+                        *(*mm).free_trees.wrapping_offset(i as isize) = __v16;
+                    }
+                    if ::slate_support::opaque_is_null(
+                        unsafe { *(*mm).free_trees.wrapping_offset(i as isize) },
+                    ) {
+                        break '__slate_break_15;
+                    }
+                    j = 0;
+                    while j <= unsafe { (*mm).max_order } {
+                        unsafe {
+                            *(*(*mm).free_trees.wrapping_offset(i as isize))
+                                .wrapping_offset(j as isize) = *{
+                                __slate_compound_21 = rb_root {
+                                    rb_node: core::ptr::null_mut::<rb_node>(),
+                                };
+                                core::ptr::addr_of_mut!(__slate_compound_21)
+                            };
+                        }
+                        j = j.wrapping_add(1);
+                    }
+                    i = i.wrapping_add(1);
+                }
+                let __v24: u64 = if unsafe { __slate_intrinsic_f217c4720f04f6db(size) } {
+                    __const_hweight64!(size) as u64
+                } else {
+                    __arch_hweight64(size)
+                };
+                unsafe {
+                    (*mm).n_roots = __v24 as u32;
+                }
+                let mut __v25: *mut *mut gpu_buddy_block;
+                let __obj_size: u64 = size_mul(
+                    core::mem::size_of::<*mut gpu_buddy_block>() as u64,
+                    unsafe { (*mm).n_roots as u64 },
+                );
+                let mut __v26: *mut ();
+                let mut __v27: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = _kmalloc_noprof(
+                        __obj_size,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_28 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_28)
+                            }
+                        },
+                    );
+                    alloc_tag_restore!();
+                } else {
+                    _res = _kmalloc_noprof(
+                        __obj_size,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_29 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_29)
+                            }
+                        },
+                    );
+                }
+                __v27 = _res;
+                __v26 = __v27;
+                __v25 = __v26 as *mut *mut gpu_buddy_block;
+                unsafe {
+                    (*mm).roots = __v25;
+                }
+                if !::slate_support::opaque_is_null(unsafe { (*mm).roots }) {
+                    // Split into power-of-two blocks, in case we are given a size that is
+                    // not itself a power-of-two.
+                    loop {
+                        let mut root: *mut gpu_buddy_block = core::ptr::null_mut();
+                        let mut order: u32 = 0;
+                        let mut root_size: u64 = 0;
+                        order = ilog2!(size).wrapping_sub(ilog2!(chunk_size)) as u32;
+                        root_size = chunk_size << order;
+                        root = gpu_block_alloc(
+                            mm,
+                            core::ptr::null_mut::<gpu_buddy_block>(),
+                            order,
+                            offset,
+                        );
+                        if ::slate_support::opaque_is_null(root) {
+                            loop {
+                                let __v30: u32 = root_count;
+                                root_count = __v30.wrapping_sub(1);
+                                if __v30 == 0 {
+                                    break;
+                                }
+                                gpu_block_free(
+                                    mm,
+                                    unsafe { *(*mm).roots.wrapping_offset(root_count as isize) },
+                                );
+                            }
+                            unsafe { kfree((*mm).roots as *const ()) };
+                            break '__slate_break_15;
+                        }
+                        mark_free(mm, root);
+                        if unlikely!(root_count > unsafe { (*mm).max_order }) != 0 {
+                            unsafe {
+                                core::arch::asm!(
+                                    "462: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 462b - ., 3; .popsection\n# {0}",
+                                    const 462i32,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                    sym __slate_asm_string_gpu_buddy_init_32,
+                                    sym __slate_asm_string_gpu_buddy_init_33,
+                                    const 452i32,
+                                    const 0i32,
+                                    const 16u64,
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                        if unlikely!(gpu_buddy_block_size(mm, root) < chunk_size) != 0 {
+                            unsafe {
+                                core::arch::asm!(
+                                    "463: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 463b - ., 3; .popsection\n# {0}",
+                                    const 463i32,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                    sym __slate_asm_string_gpu_buddy_init_34,
+                                    sym __slate_asm_string_gpu_buddy_init_35,
+                                    const 453i32,
+                                    const 0i32,
+                                    const 16u64,
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                        unsafe {
+                            *(*mm).roots.wrapping_offset(root_count as isize) = root;
+                        }
+                        offset = offset.wrapping_add(root_size);
+                        size = size.wrapping_sub(root_size);
+                        root_count = root_count.wrapping_add(1);
+                        if size == 0 {
+                            break;
+                        }
+                    }
+                    return 0;
+                }
+            }
+            loop {
+                let __v37: u32 = i;
+                i = __v37.wrapping_sub(1);
+                if __v37 == 0 {
+                    break;
+                }
+                unsafe {
+                    kfree(*(*mm).free_trees.wrapping_offset(i as isize) as *const ())
+                };
+            }
+            unsafe { kfree((*mm).free_trees as *const ()) };
+        }
+        unsafe { kfree((*mm).used_scoreboard as *const ()) };
+    }
+    unsafe { kfree((*mm).free_scoreboard as *const ()) };
+    ENOMEM.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_init_464: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, u64, u64) -> i32>, *mut ()>(Some(gpu_buddy_init)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_init_464: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, u64, u64) -> i32>, *mut ()>(
+        Some(gpu_buddy_init),
+    )
+};
 
 /// gpu_buddy_fini - tear down the memory manager
 ///
@@ -5437,189 +6171,197 @@ static mut __UNIQUE_ID_addressable_gpu_buddy_init_464: *mut () = unsafe { core::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_fini")]
 extern "C" fn gpu_buddy_fini(mm: *mut gpu_buddy) {
-let mut root_size: u64 = 0;
-let mut size: u64 = unsafe { (*mm).size };
-let mut start: u64 = 0;
-let mut order: u32 = 0;
-let mut i: i32 = 0;
-while (i as u32) < unsafe { (*mm).n_roots } {
-order = ilog2!(size).wrapping_sub(ilog2!(unsafe { (*mm).chunk_size })) as u32;
-start = gpu_buddy_block_offset((unsafe { *unsafe { (*mm).roots }.wrapping_offset(i as isize) }) as *const gpu_buddy_block);
-__force_merge(mm, start, start.wrapping_add(size), order);
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!(!gpu_buddy_block_is_free(unsafe { *unsafe { (*mm).roots }.wrapping_offset(i as isize) }))) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("465: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 465b - ., 3; .popsection\n# {0}", const 465 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_gpu_buddy_fini_1, sym __slate_asm_string_gpu_buddy_fini_2, const 503 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("466: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 466b - ., 4; .popsection\n# {0}", const 466 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-gpu_block_free(mm, unsafe { *unsafe { (*mm).roots }.wrapping_offset(i as isize) });
-root_size = (unsafe { (*mm).chunk_size }) << order;
-size = size.wrapping_sub(root_size);
-i = i.wrapping_add(1);
-}
-let mut __v10: i64;
-{
-let __ret_warn_on: i32 = ((unsafe { (*mm).avail }) != unsafe { (*mm).size }) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("467: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 467b - ., 3; .popsection\n# {0}", const 467 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_gpu_buddy_fini_11, sym __slate_asm_string_gpu_buddy_fini_12, const 511 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("468: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 468b - ., 4; .popsection\n# {0}", const 468 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v10 = (__ret_warn_on != 0) as i64;
-}
-i = 0;
-while (i as u32) <= unsafe { (*mm).max_order } {
-let mut __v15: i64;
-let __ret_warn_on: i32 = ((unsafe { *unsafe { (*mm).used_scoreboard }.wrapping_offset(i as isize) }) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("469: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 469b - ., 3; .popsection\n# {0}", const 469 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_gpu_buddy_fini_16, sym __slate_asm_string_gpu_buddy_fini_17, const 514 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("470: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 470b - ., 4; .popsection\n# {0}", const 470 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v15 = (__ret_warn_on != 0) as i64;
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < 2 {
-unsafe { kfree(*unsafe { (*mm).free_trees }.wrapping_offset(i as isize) as *const ()) };
-i = i.wrapping_add(1);
-}
-unsafe { kfree((*mm).free_trees as *const ()) };
-unsafe { kfree((*mm).roots as *const ()) };
-unsafe { kfree((*mm).free_scoreboard as *const ()) };
-unsafe { kfree((*mm).used_scoreboard as *const ()) };
+    let mut root_size: u64 = 0;
+    let mut size: u64 = 0;
+    let mut start: u64 = 0;
+    let mut order: u32 = 0;
+    let mut i: i32 = 0;
+    size = unsafe { (*mm).size };
+    i = 0;
+    while (i as u32) < unsafe { (*mm).n_roots } {
+        order = ilog2!(size).wrapping_sub(unsafe { ilog2!((*mm).chunk_size) }) as u32;
+        start = gpu_buddy_block_offset(
+            unsafe { *(*mm).roots.wrapping_offset(i as isize) as *const gpu_buddy_block },
+        );
+        __force_merge(mm, start, start.wrapping_add(size), order);
+        let __ret_warn_on: i32 = !gpu_buddy_block_is_free(
+            unsafe { *(*mm).roots.wrapping_offset(i as isize) },
+        ) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "465: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 465b - ., 3; .popsection\n# {0}",
+                    const 465i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_gpu_buddy_fini_0,
+                    sym __slate_asm_string_gpu_buddy_fini_1,
+                    const 503i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "466: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 466b - ., 4; .popsection\n# {0}",
+                    const 466i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        gpu_block_free(mm, unsafe { *(*mm).roots.wrapping_offset(i as isize) });
+        root_size = (unsafe { (*mm).chunk_size }) << order;
+        size = size.wrapping_sub(root_size);
+        i = i.wrapping_add(1);
+    }
+    let __ret_warn_on: i32 = unsafe { ((*mm).avail != (*mm).size) as i32 };
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "467: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 467b - ., 3; .popsection\n# {0}",
+                const 467i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_gpu_buddy_fini_3,
+                sym __slate_asm_string_gpu_buddy_fini_4,
+                const 511i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "468: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 468b - ., 4; .popsection\n# {0}",
+                const 468i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    i = 0;
+    while (i as u32) <= unsafe { (*mm).max_order } {
+        let __ret_warn_on: i32 = ((unsafe {
+            *(*mm).used_scoreboard.wrapping_offset(i as isize)
+        }) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "469: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 469b - ., 3; .popsection\n# {0}",
+                    const 469i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_gpu_buddy_fini_5,
+                    sym __slate_asm_string_gpu_buddy_fini_6,
+                    const 514i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "470: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 470b - ., 4; .popsection\n# {0}",
+                    const 470i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < (GPU_BUDDY_MAX_FREE_TREES as i32) {
+        unsafe { kfree(*(*mm).free_trees.wrapping_offset(i as isize) as *const ()) };
+        i = i.wrapping_add(1);
+    }
+    unsafe { kfree((*mm).free_trees as *const ()) };
+    unsafe { kfree((*mm).roots as *const ()) };
+    unsafe { kfree((*mm).free_scoreboard as *const ()) };
+    unsafe { kfree((*mm).used_scoreboard as *const ()) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_fini_471: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy)>, *mut ()>(Some(gpu_buddy_fini)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_fini_471: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy)>, *mut ()>(
+        Some(gpu_buddy_fini),
+    )
+};
 
 fn split_block(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) -> i32 {
-let block_order: u32 = gpu_buddy_block_order(block).wrapping_sub(1);
-let offset: u64 = gpu_buddy_block_offset(block as *const gpu_buddy_block);
-loop {
-if unlikely!(!gpu_buddy_block_is_free(block)) != 0 {
-loop {
-unsafe {
-core::arch::asm!("472: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 472b - ., 3; .popsection\n# {0}", const 472 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_split_block_0, sym __slate_asm_string_split_block_1, const 531 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-loop {
-if unlikely!(gpu_buddy_block_order(block) == 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("473: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 473b - ., 3; .popsection\n# {0}", const 473 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_split_block_5, sym __slate_asm_string_split_block_6, const 532 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-(*block).left = gpu_block_alloc(mm, block, block_order, offset);
-}
-if unsafe { (*block).left }.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*block).right = gpu_block_alloc(mm, block, block_order, offset.wrapping_add((*mm).chunk_size << block_order));
-}
-if unsafe { (*block).right }.is_null() {
-gpu_block_free(mm, unsafe { (*block).left });
-return 12i32.wrapping_neg();
-}
-mark_split(mm, block);
-if gpu_buddy_block_is_clear(block) {
-mark_cleared(unsafe { (*block).left });
-mark_cleared(unsafe { (*block).right });
-clear_reset(block);
-}
-mark_free(mm, unsafe { (*block).left });
-mark_free(mm, unsafe { (*block).right });
-0
+    let block_order: u32 = gpu_buddy_block_order(block).wrapping_sub(1);
+    let offset: u64 = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+    if unlikely!(!gpu_buddy_block_is_free(block)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "472: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 472b - ., 3; .popsection\n# {0}",
+                const 472i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_split_block_0,
+                sym __slate_asm_string_split_block_1,
+                const 531i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(!(gpu_buddy_block_order(block) != 0)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "473: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 473b - ., 3; .popsection\n# {0}",
+                const 473i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_split_block_2,
+                sym __slate_asm_string_split_block_3,
+                const 532i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        (*block).left = gpu_block_alloc(mm, block, block_order, offset);
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*block).left }) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*block).right = gpu_block_alloc(
+            mm,
+            block,
+            block_order,
+            offset.wrapping_add((*mm).chunk_size << block_order),
+        );
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*block).right }) {
+        gpu_block_free(mm, unsafe { (*block).left });
+        return ENOMEM.wrapping_neg();
+    }
+    mark_split(mm, block);
+    if gpu_buddy_block_is_clear(block) {
+        mark_cleared(unsafe { (*block).left });
+        mark_cleared(unsafe { (*block).right });
+        clear_reset(block);
+    }
+    mark_free(mm, unsafe { (*block).left });
+    mark_free(mm, unsafe { (*block).right });
+    0
 }
 
 /// gpu_buddy_reset_clear - reset blocks clear state
@@ -5632,69 +6374,84 @@ mark_free(mm, unsafe { (*block).right });
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_reset_clear")]
 extern "C" fn gpu_buddy_reset_clear(mm: *mut gpu_buddy, is_clear: bool) {
-let mut src_tree: u32 = 0;
-let mut dst_tree: u32 = 0;
-let mut root_size: u64 = 0;
-let mut size: u64 = 0;
-let mut start: u64 = 0;
-let mut order: u32 = 0;
-let mut i: i32 = 0;
-gpu_buddy_driver_lock_held(mm);
-size = unsafe { (*mm).size };
-while (i as u32) < unsafe { (*mm).n_roots } {
-order = ilog2!(size).wrapping_sub(ilog2!(unsafe { (*mm).chunk_size })) as u32;
-start = gpu_buddy_block_offset((unsafe { *unsafe { (*mm).roots }.wrapping_offset(i as isize) }) as *const gpu_buddy_block);
-__force_merge(mm, start, start.wrapping_add(size), order);
-root_size = (unsafe { (*mm).chunk_size }) << order;
-size = size.wrapping_sub(root_size);
-i = i.wrapping_add(1);
-}
-src_tree = (if is_clear { 1i32 } else { 0i32 }) as u32;
-dst_tree = (if is_clear { 0i32 } else { 1i32 }) as u32;
-i = 0;
-while (i as u32) <= unsafe { (*mm).max_order } {
-let root: *mut rb_root = unsafe { *unsafe { (*mm).free_trees }.wrapping_offset((src_tree as u32) as isize) }.wrapping_offset(i as isize);
-let mut block: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-let mut tmp: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-block = rb_entry_safe!(unsafe { rb_first_postorder(root as *const rb_root) });
-loop {
-let __v17: bool = if !block.is_null() {
-let mut __v18: i32;
-tmp = rb_entry_safe!(unsafe { rb_next_postorder(core::ptr::addr_of_mut!((*block).__slate_anon_5.rb) as *const rb_node) });
-__v18 = 1;
-__v18 != 0
-} else {
-false
-};
-if !__v17 {
-break;
-}
-rbtree_remove(mm, block);
-if is_clear {
-mark_cleared(block);
-let __v9: u64 = gpu_buddy_block_size(mm, block);
-let __v11: u64 = unsafe { (*mm).clear_avail };
-unsafe {
-(*mm).clear_avail = __v11.wrapping_add(__v9);
-}
-} else {
-clear_reset(block);
-let __v13: u64 = gpu_buddy_block_size(mm, block);
-let __v15: u64 = unsafe { (*mm).clear_avail };
-unsafe {
-(*mm).clear_avail = __v15.wrapping_sub(__v13);
-}
-}
-rbtree_insert(mm, block, dst_tree);
-block = tmp;
-}
-i = i.wrapping_add(1);
-}
+    let mut src_tree: u32 = 0;
+    let mut dst_tree: u32 = 0;
+    let mut root_size: u64 = 0;
+    let mut size: u64 = 0;
+    let mut start: u64 = 0;
+    let mut order: u32 = 0;
+    let mut i: i32 = 0;
+    gpu_buddy_driver_lock_held(mm);
+    size = unsafe { (*mm).size };
+    i = 0;
+    while (i as u32) < unsafe { (*mm).n_roots } {
+        order = ilog2!(size).wrapping_sub(unsafe { ilog2!((*mm).chunk_size) }) as u32;
+        start = gpu_buddy_block_offset(
+            unsafe { *(*mm).roots.wrapping_offset(i as isize) as *const gpu_buddy_block },
+        );
+        __force_merge(mm, start, start.wrapping_add(size), order);
+        root_size = (unsafe { (*mm).chunk_size }) << order;
+        size = size.wrapping_sub(root_size);
+        i = i.wrapping_add(1);
+    }
+    src_tree = (is_clear as i32) as u32;
+    dst_tree = (!is_clear as i32) as u32;
+    i = 0;
+    while (i as u32) <= unsafe { (*mm).max_order } {
+        let root: *mut rb_root = unsafe {
+            (*(*mm).free_trees.wrapping_offset(src_tree as isize))
+                .wrapping_offset(i as isize)
+        };
+        let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+        let mut tmp: *mut gpu_buddy_block = core::ptr::null_mut();
+        block = unsafe { rb_entry_safe!(rb_first_postorder(root as *const rb_root)) };
+        loop {
+            let __v6: bool = if !::slate_support::opaque_is_null(block) {
+                let mut __v7: i32;
+                tmp = unsafe {
+                    rb_entry_safe!(
+                        rb_next_postorder(
+                            core::ptr::addr_of_mut!((*block).__slate_anon_5.rb)
+                                as *const rb_node,
+                        )
+                    )
+                };
+                __v7 = 1;
+                __v7 != 0
+            } else {
+                false
+            };
+            if !__v6 {
+                break;
+            }
+            rbtree_remove(mm, block);
+            if is_clear {
+                mark_cleared(block);
+                let __v4: u64 = gpu_buddy_block_size(mm, block);
+                unsafe {
+                    (*mm).clear_avail = (*mm).clear_avail.wrapping_add(__v4);
+                }
+            } else {
+                clear_reset(block);
+                let __v5: u64 = gpu_buddy_block_size(mm, block);
+                unsafe {
+                    (*mm).clear_avail = (*mm).clear_avail.wrapping_sub(__v5);
+                }
+            }
+            rbtree_insert(mm, block, dst_tree);
+            block = tmp;
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_reset_clear_474: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, bool)>, *mut ()>(Some(gpu_buddy_reset_clear)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_reset_clear_474: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, bool)>, *mut ()>(
+        Some(gpu_buddy_reset_clear),
+    )
+};
 
 /// gpu_buddy_free_block - free a block
 ///
@@ -5703,49 +6460,46 @@ static mut __UNIQUE_ID_addressable_gpu_buddy_reset_clear_474: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_free_block")]
 extern "C" fn gpu_buddy_free_block(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) {
-gpu_buddy_driver_lock_held(mm);
-loop {
-if unlikely!(!gpu_buddy_block_is_allocated(block)) != 0 {
-loop {
-unsafe {
-core::arch::asm!("475: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 475b - ., 3; .popsection\n# {0}", const 475 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_gpu_buddy_free_block_0, sym __slate_asm_string_gpu_buddy_free_block_1, const 619 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-let __v5: u64 = gpu_buddy_block_size(mm, block);
-let __v7: u64 = unsafe { (*mm).avail };
-unsafe {
-(*mm).avail = __v7.wrapping_add(__v5);
-}
-if gpu_buddy_block_is_clear(block) {
-let __v9: u64 = gpu_buddy_block_size(mm, block);
-let __v11: u64 = unsafe { (*mm).clear_avail };
-unsafe {
-(*mm).clear_avail = __v11.wrapping_add(__v9);
-}
-}
-__gpu_buddy_free(mm, block, false);
+    gpu_buddy_driver_lock_held(mm);
+    if unlikely!(!gpu_buddy_block_is_allocated(block)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "475: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 475b - ., 3; .popsection\n# {0}",
+                const 475i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_gpu_buddy_free_block_0,
+                sym __slate_asm_string_gpu_buddy_free_block_1,
+                const 619i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let __v2: u64 = gpu_buddy_block_size(mm, block);
+    unsafe {
+        (*mm).avail = (*mm).avail.wrapping_add(__v2);
+    }
+    if gpu_buddy_block_is_clear(block) {
+        let __v3: u64 = gpu_buddy_block_size(mm, block);
+        unsafe {
+            (*mm).clear_avail = (*mm).clear_avail.wrapping_add(__v3);
+        }
+    }
+    __gpu_buddy_free(mm, block, false);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_free_block_476: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut gpu_buddy_block)>, *mut ()>(Some(gpu_buddy_free_block)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_free_block_476: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut gpu_buddy_block)>, *mut ()>(
+        Some(gpu_buddy_free_block),
+    )
+};
 
 // gpu_buddy_allocated_addr_to_block - given relative address find the allocated block
 //
@@ -5756,59 +6510,69 @@ static mut __UNIQUE_ID_addressable_gpu_buddy_free_block_476: *mut () = unsafe { 
 // gpu_buddy_block on success, NULL or error code on failure
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_allocated_addr_to_block_478: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, u64) -> *mut gpu_buddy_block>, *mut ()>(Some(gpu_buddy_allocated_addr_to_block)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_allocated_addr_to_block_478: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, u64) -> *mut gpu_buddy_block>, *mut ()>(
+        Some(gpu_buddy_allocated_addr_to_block),
+    )
+};
 
-fn __gpu_buddy_free_list(mm: *mut gpu_buddy, objects: *mut list_head, mark_clear: bool, mark_dirty: bool) {
-let mut block: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-let mut on: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-let mut __v0: i64;
-let __ret_warn_on: i32 = (mark_dirty && mark_clear) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("479: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 479b - ., 3; .popsection\n# {0}", const 479 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___gpu_buddy_free_list_1, sym __slate_asm_string___gpu_buddy_free_list_2, const 688 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("480: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 480b - ., 4; .popsection\n# {0}", const 480 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-block = list_first_entry__29!(objects);
-on = list_next_entry__22!(block, link);
-while list_entry_is_head__2!(block, objects, link) == 0 {
-if mark_clear {
-mark_cleared(block);
-} else {
-if mark_dirty {
-clear_reset(block);
-}
-}
-gpu_buddy_free_block(mm, block);
-cond_resched__7!();
-block = on;
-on = list_next_entry__22!(on, link);
-}
-INIT_LIST_HEAD(objects);
+fn __gpu_buddy_free_list(
+    mm: *mut gpu_buddy,
+    objects: *mut list_head,
+    mark_clear: bool,
+    mark_dirty: bool,
+) {
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut on: *mut gpu_buddy_block = core::ptr::null_mut();
+    let __ret_warn_on: i32 = (mark_dirty && mark_clear) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "479: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 479b - ., 3; .popsection\n# {0}",
+                const 479i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___gpu_buddy_free_list_0,
+                sym __slate_asm_string___gpu_buddy_free_list_1,
+                const 688i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "480: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 480b - ., 4; .popsection\n# {0}",
+                const 480i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    block = list_first_entry__39!(objects);
+    on = list_next_entry__29!(block, link);
+    while list_entry_is_head__2!(block, objects, link) == 0 {
+        if mark_clear {
+            mark_cleared(block);
+        } else {
+            if mark_dirty {
+                clear_reset(block);
+            }
+        }
+        gpu_buddy_free_block(mm, block);
+        cond_resched__2!();
+        block = on;
+        on = list_next_entry__29!(on, link);
+    }
+    INIT_LIST_HEAD(objects);
 }
 
 fn gpu_buddy_free_list_internal(mm: *mut gpu_buddy, objects: *mut list_head) {
-// Don't touch the clear/dirty bit, since allocation is still internal
-// at this point. For example we might have just failed part of the
-// allocation.
-__gpu_buddy_free_list(mm, objects, false, false);
+    // Don't touch the clear/dirty bit, since allocation is still internal
+    // at this point. For example we might have just failed part of the
+    // allocation.
+    __gpu_buddy_free_list(mm, objects, false, false);
 }
 
 /// gpu_buddy_free_list - free blocks
@@ -5818,646 +6582,674 @@ __gpu_buddy_free_list(mm, objects, false, false);
 /// @flags: optional flags like GPU_BUDDY_CLEARED
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_free_list")]
-extern "C" fn gpu_buddy_free_list(mm: *mut gpu_buddy, objects: *mut list_head, flags: u32) {
-let mark_clear: bool = (flags as u64) & BIT!(4i32) != 0;
-gpu_buddy_driver_lock_held(mm);
-__gpu_buddy_free_list(mm, objects, mark_clear, !mark_clear);
+extern "C" fn gpu_buddy_free_list(
+    mm: *mut gpu_buddy,
+    objects: *mut list_head,
+    flags: u32,
+) {
+    let mark_clear: bool = (flags as u64) & GPU_BUDDY_CLEARED!() != 0;
+    gpu_buddy_driver_lock_held(mm);
+    __gpu_buddy_free_list(mm, objects, mark_clear, !mark_clear);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_free_list_481: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut list_head, u32)>, *mut ()>(Some(gpu_buddy_free_list)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_free_list_481: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut list_head, u32)>, *mut ()>(
+        Some(gpu_buddy_free_list),
+    )
+};
 
 fn block_incompatible(block: *mut gpu_buddy_block, flags: u32) -> bool {
-let needs_clear: bool = (flags as u64) & BIT!(3i32) != 0;
-(needs_clear as i32) != (gpu_buddy_block_is_clear(block) as i32)
+    let needs_clear: bool = (flags as u64) & GPU_BUDDY_CLEAR_ALLOCATION!() != 0;
+    (needs_clear as i32) != (gpu_buddy_block_is_clear(block) as i32)
 }
 
 fn __gpu_buddy_undo_splits(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) {
-let buddy: *mut gpu_buddy_block = __get_buddy(block);
-let __v0: bool = !buddy.is_null() && (gpu_buddy_block_is_free(block) && gpu_buddy_block_is_free(buddy));
-if __v0 {
-rbtree_remove(mm, block);
-let __v2: *mut u64 = unsafe { (*mm).free_scoreboard }.wrapping_offset(gpu_buddy_block_order(block) as isize);
-let __v3: u64 = unsafe { *__v2 };
-unsafe {
-*__v2 = __v3.wrapping_sub(1);
-}
-__gpu_buddy_free(mm, block, false);
-}
-}
-
-fn __alloc_range_bias(mm: *mut gpu_buddy, start: u64, mut end: u64, order: u32, flags: u64, fallback: bool) -> *mut gpu_buddy_block {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut __v1: bool = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_y__487: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__486: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_y__484: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__483: u64 = unsafe { core::mem::zeroed() };
-let mut adjusted_start: u64 = unsafe { core::mem::zeroed() };
-let mut __v10: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-let mut pos__: *mut list_head = unsafe { core::mem::zeroed() };
-let mut head__: *mut list_head = unsafe { core::mem::zeroed() };
-let mut block_end: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(block_end) as *mut u64;
-let mut block_start: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u64 = core::ptr::addr_of_mut!(block_start) as *mut u64;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut dfs: core::mem::MaybeUninit<list_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut list_head = core::ptr::addr_of_mut!(dfs) as *mut list_head;
-let mut block: core::mem::MaybeUninit<*mut gpu_buddy_block> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut gpu_buddy_block = core::ptr::addr_of_mut!(block) as *mut *mut gpu_buddy_block;
-let mut req_size: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-req_size = (*mm).chunk_size << order;
-let __slate_auto_bytes_1 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-core::ptr::write(__slate_slot_21, list_head { next: core::ptr::addr_of_mut!(*__slate_slot_21), prev: core::ptr::addr_of_mut!(*__slate_slot_21) });
-let __slate_auto_bytes_2 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-end = end.wrapping_sub(1);
-*__slate_slot_19 = 0;
-while (*__slate_slot_19 as u32) < (*mm).n_roots {
-list_add_tail(core::ptr::addr_of_mut!((*(*unsafe { (*mm).roots }.wrapping_offset(*__slate_slot_19 as isize))).tmp_link), core::ptr::addr_of_mut!(*__slate_slot_21));
-let __v18: i32 = *__slate_slot_19;
-*__slate_slot_19 = __v18.wrapping_add(1);
-}
-'__join_1: {
-'__loop_30: loop {
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-head__ = core::ptr::addr_of_mut!(*__slate_slot_21);
-while false {
-}
-let __v11: *mut list_head = core::ptr::read_volatile(core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head);
-pos__ = __v11;
-if pos__ != head__ {
-__v10 = list_entry__9!(pos__, gpu_buddy_block);
-} else {
-__v10 = core::ptr::null_mut::<gpu_buddy_block>();
-}
-*__slate_slot_22 = __v10;
-if (*__slate_slot_22).is_null() {
-break '__join_1;
-} else {
-'__join_2: {
-list_del(core::ptr::addr_of_mut!((*(*__slate_slot_22)).tmp_link));
-if gpu_buddy_block_order(*__slate_slot_22) >= order {
-*__slate_slot_16 = gpu_buddy_block_offset(*__slate_slot_22 as *const gpu_buddy_block);
-*__slate_slot_15 = (*__slate_slot_16).wrapping_add(gpu_buddy_block_size(mm, *__slate_slot_22)).wrapping_sub(1);
-if overlaps(start, end, *__slate_slot_16, *__slate_slot_15) {
-if !gpu_buddy_block_is_allocated(*__slate_slot_22) {
-if *__slate_slot_16 < start || *__slate_slot_15 > end {
-__UNIQUE_ID_x__483 = *__slate_slot_16;
-__UNIQUE_ID_y__484 = start;
-while false {
-}
-adjusted_start = if __UNIQUE_ID_x__483 > __UNIQUE_ID_y__484 { __UNIQUE_ID_x__483 } else { __UNIQUE_ID_y__484 };
-__UNIQUE_ID_x__486 = *__slate_slot_15;
-__UNIQUE_ID_y__487 = end;
-while false {
-}
-let adjusted_end: u64 = if __UNIQUE_ID_x__486 < __UNIQUE_ID_y__487 { __UNIQUE_ID_x__486 } else { __UNIQUE_ID_y__487 };
-if round_down!(adjusted_end.wrapping_add(1), req_size) <= round_up!(adjusted_start, req_size) {
-break '__join_2;
-}
-}
-if !fallback {
-__v1 = block_incompatible(*__slate_slot_22, flags as u32);
-} else {
-__v1 = false;
-}
-if !__v1 {
-if contains(start, end, *__slate_slot_16, *__slate_slot_15) {
-__v0 = order == gpu_buddy_block_order(*__slate_slot_22);
-} else {
-__v0 = false;
-}
-if __v0 {
-// Find the free block within the range.
-if gpu_buddy_block_is_free(*__slate_slot_22) {
-return *__slate_slot_22;
-}
-} else {
-if !gpu_buddy_block_is_split(*__slate_slot_22) {
-*__slate_slot_20 = split_block(mm, *__slate_slot_22);
-if unlikely__2!(*__slate_slot_20) != 0 {
-break '__loop_30;
-}
-}
-list_add(core::ptr::addr_of_mut!((*(*(*__slate_slot_22)).right).tmp_link), core::ptr::addr_of_mut!(*__slate_slot_21));
-list_add(core::ptr::addr_of_mut!((*(*(*__slate_slot_22)).left).tmp_link), core::ptr::addr_of_mut!(*__slate_slot_21));
-}
-}
-}
-}
-}
-}
-if false {
-break '__join_1;
-}
-}
-}
-__gpu_buddy_undo_splits(mm, *__slate_slot_22);
-// We really don't want to leave around a bunch of split blocks, since
-// bigger is better, so make sure we merge everything back before we
-// free the allocated blocks.
-return ERR_PTR(*__slate_slot_20 as i64) as *mut gpu_buddy_block;
-}
-return ERR_PTR(28i32.wrapping_neg() as i64) as *mut gpu_buddy_block;
-}
+    let buddy: *mut gpu_buddy_block = __get_buddy(block);
+    if !::slate_support::opaque_is_null(buddy)
+        && (gpu_buddy_block_is_free(block) && gpu_buddy_block_is_free(buddy)) {
+        rbtree_remove(mm, block);
+        let __v0: *mut u64 = unsafe {
+            (*mm).free_scoreboard.wrapping_offset(gpu_buddy_block_order(block) as isize)
+        };
+        unsafe {
+            *__v0 = (*__v0).wrapping_sub(1);
+        }
+        __gpu_buddy_free(mm, block, false);
+    }
 }
 
-fn __gpu_buddy_alloc_range_bias(mm: *mut gpu_buddy, start: u64, end: u64, order: u32, flags: u64) -> *mut gpu_buddy_block {
-let fallback: bool = false;
-let block: *mut gpu_buddy_block = __alloc_range_bias(mm, start, end, order, flags, fallback);
-if IS_ERR(block as *const ()) {
-return __alloc_range_bias(mm, start, end, order, flags, !fallback);
-}
-block
+fn __alloc_range_bias(
+    mm: *mut gpu_buddy,
+    start: u64,
+    mut end: u64,
+    order: u32,
+    flags: u64,
+    fallback: bool,
+) -> *mut gpu_buddy_block {
+    let req_size: u64 = (unsafe { (*mm).chunk_size }) << order;
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut dfs: list_head = list_head::ZERO;
+    dfs = list_head {
+        next: core::ptr::addr_of_mut!(dfs),
+        prev: core::ptr::addr_of_mut!(dfs),
+    };
+    let mut err: i32 = 0;
+    let mut i: i32 = 0;
+    end = end.wrapping_sub(1);
+    i = 0;
+    while (i as u32) < unsafe { (*mm).n_roots } {
+        list_add_tail(
+            unsafe {
+                core::ptr::addr_of_mut!((*(*(*mm).roots
+                    .wrapping_offset(i as isize))).tmp_link)
+            },
+            core::ptr::addr_of_mut!(dfs),
+        );
+        i = i.wrapping_add(1);
+    }
+    '__slate_break_5: loop {
+        '__slate_continue_5: {
+            let mut block_start: u64 = 0;
+            let mut block_end: u64 = 0;
+            let mut __v1: *mut gpu_buddy_block;
+            let head__: *mut list_head = core::ptr::addr_of_mut!(dfs);
+            let mut __v2: *mut list_head;
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_482() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v2 = unsafe {
+                core::ptr::read_volatile(
+                    core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head,
+                )
+            };
+            let pos__: *mut list_head = __v2;
+            let __v3: *mut gpu_buddy_block = if pos__ != head__ {
+                list_entry__9!(pos__, gpu_buddy_block)
+            } else {
+                core::ptr::null_mut::<gpu_buddy_block>()
+            };
+            __v1 = __v3;
+            block = __v1;
+            if ::slate_support::opaque_is_null(block) {
+                break '__slate_break_5;
+            }
+            list_del(unsafe { core::ptr::addr_of_mut!((*block).tmp_link) });
+            if !(gpu_buddy_block_order(block) < order) {
+                block_start = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+                block_end = block_start
+                    .wrapping_add(gpu_buddy_block_size(mm, block))
+                    .wrapping_sub(1);
+                if overlaps(start, end, block_start, block_end) {
+                    if !gpu_buddy_block_is_allocated(block) {
+                        if block_start < start || block_end > end {
+                            let mut __v6: u64;
+                            let __UNIQUE_ID_x__483: u64 = block_start;
+                            let __UNIQUE_ID_y__484: u64 = start;
+                            if __types_ok__3!(__UNIQUE_ID_x__483, __UNIQUE_ID_y__484)
+                                == 0 {
+                                unsafe { __compiletime_assert_485() };
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                            __v6 = if __UNIQUE_ID_x__483 > __UNIQUE_ID_y__484 {
+                                __UNIQUE_ID_x__483
+                            } else {
+                                __UNIQUE_ID_y__484
+                            };
+                            let adjusted_start: u64 = __v6;
+                            let mut __v7: u64;
+                            let __UNIQUE_ID_x__486: u64 = block_end;
+                            let __UNIQUE_ID_y__487: u64 = end;
+                            if __types_ok__3!(__UNIQUE_ID_x__486, __UNIQUE_ID_y__487)
+                                == 0 {
+                                unsafe { __compiletime_assert_488() };
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                            __v7 = if __UNIQUE_ID_x__486 < __UNIQUE_ID_y__487 {
+                                __UNIQUE_ID_x__486
+                            } else {
+                                __UNIQUE_ID_y__487
+                            };
+                            let adjusted_end: u64 = __v7;
+                            if round_down!(adjusted_end.wrapping_add(1), req_size)
+                                <= round_up!(adjusted_start, req_size) {
+                                break '__slate_continue_5;
+                            }
+                        }
+                        if !(!fallback && block_incompatible(block, flags as u32)) {
+                            if contains(start, end, block_start, block_end)
+                                && order == gpu_buddy_block_order(block) {
+                                // Find the free block within the range.
+                                if gpu_buddy_block_is_free(block) {
+                                    return block;
+                                }
+                            } else {
+                                if !gpu_buddy_block_is_split(block) {
+                                    err = split_block(mm, block);
+                                    if unlikely__2!(err) != 0 {
+                                        __gpu_buddy_undo_splits(mm, block);
+                                        // We really don't want to leave around a bunch of split blocks, since
+                                        // bigger is better, so make sure we merge everything back before we
+                                        // free the allocated blocks.
+                                        return ERR_PTR(err as i64) as *mut gpu_buddy_block;
+                                    }
+                                }
+                                list_add(
+                                    unsafe {
+                                        core::ptr::addr_of_mut!((*(*block).right).tmp_link)
+                                    },
+                                    core::ptr::addr_of_mut!(dfs),
+                                );
+                                list_add(
+                                    unsafe {
+                                        core::ptr::addr_of_mut!((*(*block).left).tmp_link)
+                                    },
+                                    core::ptr::addr_of_mut!(dfs),
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if false {
+            break;
+        }
+    }
+    ERR_PTR(ENOSPC.wrapping_neg() as i64) as *mut gpu_buddy_block
 }
 
-fn get_maxblock(mm: *mut gpu_buddy, mut i: u32, tree: u32) -> *mut gpu_buddy_block {
-let mut max_block: *mut gpu_buddy_block = core::ptr::null_mut::<gpu_buddy_block>();
-let mut block: *mut gpu_buddy_block = core::ptr::null_mut::<gpu_buddy_block>();
-while i <= unsafe { (*mm).max_order } {
-let root: *mut rb_root = unsafe { *unsafe { (*mm).free_trees }.wrapping_offset((tree as u32) as isize) }.wrapping_offset(i as isize);
-block = rbtree_last_free_block(root);
-if !block.is_null() {
-if max_block.is_null() {
-max_block = block;
-} else {
-if gpu_buddy_block_offset(block as *const gpu_buddy_block) > gpu_buddy_block_offset(max_block as *const gpu_buddy_block) {
-max_block = block;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-max_block
+fn __gpu_buddy_alloc_range_bias(
+    mm: *mut gpu_buddy,
+    start: u64,
+    end: u64,
+    order: u32,
+    flags: u64,
+) -> *mut gpu_buddy_block {
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+    let fallback: bool = false;
+    block = __alloc_range_bias(mm, start, end, order, flags, fallback);
+    if IS_ERR(block as *const ()) {
+        return __alloc_range_bias(mm, start, end, order, flags, !fallback);
+    }
+    block
 }
 
-fn alloc_from_freetree(mm: *mut gpu_buddy, order: u32, flags: u64) -> *mut gpu_buddy_block {
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut tmp: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u32 = core::ptr::addr_of_mut!(tmp) as *mut u32;
-let mut tree: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u32 = core::ptr::addr_of_mut!(tree) as *mut u32;
-let mut root: core::mem::MaybeUninit<*mut rb_root> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *mut rb_root = core::ptr::addr_of_mut!(root) as *mut *mut rb_root;
-let mut block: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-unsafe {
-block = core::ptr::null_mut::<gpu_buddy_block>();
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_8 = (if flags & BIT!(3i32) != 0 { 0i32 } else { 1i32 }) as u32;
-if flags & BIT!(1i32) != 0 {
-block = get_maxblock(mm, order, *__slate_slot_8);
-if !block.is_null() {
-*__slate_slot_7 = gpu_buddy_block_order(block);
+fn get_maxblock(mm: *mut gpu_buddy, order: u32, tree: u32) -> *mut gpu_buddy_block {
+    let mut max_block: *mut gpu_buddy_block = core::ptr::null_mut::<gpu_buddy_block>();
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut::<gpu_buddy_block>();
+    let mut root: *mut rb_root = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    i = order;
+    while i <= unsafe { (*mm).max_order } {
+        root = unsafe {
+            (*(*mm).free_trees.wrapping_offset(tree as isize))
+                .wrapping_offset(i as isize)
+        };
+        block = rbtree_last_free_block(root);
+        if !::slate_support::opaque_is_null(block) {
+            if ::slate_support::opaque_is_null(max_block) {
+                max_block = block;
+            } else {
+                if gpu_buddy_block_offset(block as *const gpu_buddy_block)
+                    > gpu_buddy_block_offset(max_block as *const gpu_buddy_block) {
+                    max_block = block;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    max_block
 }
-// Store the obtained block order
-} else {
-*__slate_slot_7 = order;
-while *__slate_slot_7 <= (*mm).max_order {
-// Get RB tree root for this order and tree
-*__slate_slot_9 = unsafe { *unsafe { (*mm).free_trees }.wrapping_offset((*__slate_slot_8 as u32) as isize) }.wrapping_offset(*__slate_slot_7 as isize);
-block = rbtree_last_free_block(*__slate_slot_9);
-if !block.is_null() {
-break;
-} else {
-let __v5: u32 = *__slate_slot_7;
-*__slate_slot_7 = __v5.wrapping_add(1);
-}
-}
-}
-if block.is_null() {
-// Try allocating from the other tree
-*__slate_slot_8 = (if (*__slate_slot_8 as u32) == 0 { 1i32 } else { 0i32 }) as u32;
-*__slate_slot_7 = order;
-while *__slate_slot_7 <= (*mm).max_order {
-*__slate_slot_9 = unsafe { *unsafe { (*mm).free_trees }.wrapping_offset((*__slate_slot_8 as u32) as isize) }.wrapping_offset(*__slate_slot_7 as isize);
-block = rbtree_last_free_block(*__slate_slot_9);
-if !block.is_null() {
-break;
-} else {
-let __v3: u32 = *__slate_slot_7;
-*__slate_slot_7 = __v3.wrapping_add(1);
-}
-}
-if block.is_null() {
-return ERR_PTR(28i32.wrapping_neg() as i64) as *mut gpu_buddy_block;
-}
-}
-'__join_7: {
-loop {
-if unlikely!(!gpu_buddy_block_is_free(block)) != 0 {
-break '__join_7;
-} else {
-if true {
-break;
-}
-}
-}
-while *__slate_slot_7 != order {
-*__slate_slot_6 = split_block(mm, block);
-if unlikely__2!(*__slate_slot_6) != 0 {
-__gpu_buddy_undo_splits(mm, block);
-return ERR_PTR(*__slate_slot_6 as i64) as *mut gpu_buddy_block;
-} else {
-block = (*block).right;
-let __v1: u32 = *__slate_slot_7;
-*__slate_slot_7 = __v1.wrapping_sub(1);
-}
-}
-return block;
-}
-core::arch::asm!("489: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 489b - ., 3; .popsection\n# {0}", const 489 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_alloc_from_freetree_11, sym __slate_asm_string_alloc_from_freetree_12, const 930 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-unsafe { core::mem::zeroed() }
+
+fn alloc_from_freetree(
+    mm: *mut gpu_buddy,
+    order: u32,
+    flags: u64,
+) -> *mut gpu_buddy_block {
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut::<gpu_buddy_block>();
+    let mut root: *mut rb_root = core::ptr::null_mut();
+    let mut tree: u32 = 0;
+    let mut tmp: u32 = 0;
+    let mut err: i32 = 0;
+    tree = ((flags & GPU_BUDDY_CLEAR_ALLOCATION!() == 0) as i32) as u32;
+    if flags & GPU_BUDDY_TOPDOWN_ALLOCATION!() != 0 {
+        block = get_maxblock(mm, order, tree);
+        if !::slate_support::opaque_is_null(block) {
+            tmp = gpu_buddy_block_order(block);
+        } // Store the obtained block order
+    } else {
+        tmp = order;
+        while tmp <= unsafe { (*mm).max_order } {
+            // Get RB tree root for this order and tree
+            root = unsafe {
+                (*(*mm).free_trees.wrapping_offset(tree as isize))
+                    .wrapping_offset(tmp as isize)
+            };
+            block = rbtree_last_free_block(root);
+            if !::slate_support::opaque_is_null(block) {
+                break;
+            }
+            tmp = tmp.wrapping_add(1);
+        }
+    }
+    if ::slate_support::opaque_is_null(block) {
+        // Try allocating from the other tree
+        tree = ((tree == GPU_BUDDY_CLEAR_TREE) as i32) as u32;
+        tmp = order;
+        while tmp <= unsafe { (*mm).max_order } {
+            root = unsafe {
+                (*(*mm).free_trees.wrapping_offset(tree as isize))
+                    .wrapping_offset(tmp as isize)
+            };
+            block = rbtree_last_free_block(root);
+            if !::slate_support::opaque_is_null(block) {
+                break;
+            }
+            tmp = tmp.wrapping_add(1);
+        }
+        if ::slate_support::opaque_is_null(block) {
+            return ERR_PTR(ENOSPC.wrapping_neg() as i64) as *mut gpu_buddy_block;
+        }
+    }
+    if unlikely!(!gpu_buddy_block_is_free(block)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "489: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 489b - ., 3; .popsection\n# {0}",
+                const 489i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_alloc_from_freetree_2,
+                sym __slate_asm_string_alloc_from_freetree_3,
+                const 930i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    while tmp != order {
+        err = split_block(mm, block);
+        if unlikely__2!(err) != 0 {
+            __gpu_buddy_undo_splits(mm, block);
+            return ERR_PTR(err as i64) as *mut gpu_buddy_block;
+        }
+        block = unsafe { (*block).right };
+        tmp = tmp.wrapping_sub(1);
+    }
+    block
 }
 
 fn gpu_buddy_can_offset_align(size: u64, min_block_size: u64) -> bool {
-size < min_block_size && is_power_of_2(size)
+    size < min_block_size && is_power_of_2(size)
 }
 
 fn gpu_buddy_subtree_can_satisfy(node: *mut rb_node, alignment: u32) -> bool {
-let block: *mut gpu_buddy_block = rbtree_get_free_block(node as *const rb_node);
-(unsafe { (*block).subtree_max_alignment }) >= alignment
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+    block = rbtree_get_free_block(node as *const rb_node);
+    (unsafe { (*block).subtree_max_alignment }) >= alignment
 }
 
-fn gpu_buddy_find_block_aligned(mm: *mut gpu_buddy, tree: u32, order: u32, alignment: u32, flags: u64) -> *mut gpu_buddy_block {
-let root: *mut rb_root = unsafe { *unsafe { (*mm).free_trees }.wrapping_offset((tree as u32) as isize) }.wrapping_offset(order as isize);
-let mut rb: *mut rb_node = unsafe { (*root).rb_node };
-'__slate_break_0: while !rb.is_null() {
-'__slate_continue_0: {
-let block: *mut gpu_buddy_block = rbtree_get_free_block(rb as *const rb_node);
-let left_node: *mut rb_node = unsafe { (*rb).rb_left };
-let right_node: *mut rb_node = unsafe { (*rb).rb_right };
-if !right_node.is_null() {
-if gpu_buddy_subtree_can_satisfy(right_node, alignment) {
-rb = right_node;
-break '__slate_continue_0;
-}
-}
-if gpu_buddy_block_offset_alignment(block) >= alignment {
-return block;
-}
-if !left_node.is_null() {
-if gpu_buddy_subtree_can_satisfy(left_node, alignment) {
-rb = left_node;
-break '__slate_continue_0;
-}
-}
-break '__slate_break_0;
-}
-}
-core::ptr::null_mut::<gpu_buddy_block>()
-}
-
-fn gpu_buddy_offset_aligned_allocation(mm: *mut gpu_buddy, size: u64, min_block_size: u64, flags: u64) -> *mut gpu_buddy_block {
-let mut right: core::mem::MaybeUninit<*mut gpu_buddy_block> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut gpu_buddy_block = core::ptr::addr_of_mut!(right) as *mut *mut gpu_buddy_block;
-let mut left: core::mem::MaybeUninit<*mut gpu_buddy_block> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut gpu_buddy_block = core::ptr::addr_of_mut!(left) as *mut *mut gpu_buddy_block;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut pages: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(pages) as *mut u64;
-let mut tree: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u32 = core::ptr::addr_of_mut!(tree) as *mut u32;
-let mut alignment: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u32 = core::ptr::addr_of_mut!(alignment) as *mut u32;
-let mut tmp: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u32 = core::ptr::addr_of_mut!(tmp) as *mut u32;
-let mut order: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u32 = core::ptr::addr_of_mut!(order) as *mut u32;
-let mut block: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-unsafe {
-block = core::ptr::null_mut::<gpu_buddy_block>();
-let __slate_auto_bytes_1 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-*__slate_slot_7 = ilog2!(min_block_size) as u32;
-*__slate_slot_5 = size >> ilog2!(unsafe { (*mm).chunk_size });
-*__slate_slot_9 = fls(*__slate_slot_5 as u32).wrapping_sub(1) as u32;
-*__slate_slot_6 = (if flags & BIT!(3i32) != 0 { 0i32 } else { 1i32 }) as u32;
-*__slate_slot_8 = *__slate_slot_9;
-while *__slate_slot_8 <= (*mm).max_order {
-block = gpu_buddy_find_block_aligned(mm, *__slate_slot_6, *__slate_slot_8, *__slate_slot_7, flags);
-if block.is_null() {
-*__slate_slot_6 = (if (*__slate_slot_6 as u32) == 0 { 1i32 } else { 0i32 }) as u32;
-block = gpu_buddy_find_block_aligned(mm, *__slate_slot_6, *__slate_slot_8, *__slate_slot_7, flags);
-}
-if !block.is_null() {
-break;
-} else {
-let __v3: u32 = *__slate_slot_8;
-*__slate_slot_8 = __v3.wrapping_add(1);
-}
-}
-if block.is_null() {
-return ERR_PTR(28i32.wrapping_neg() as i64) as *mut gpu_buddy_block;
-} else {
-while gpu_buddy_block_order(block) > *__slate_slot_9 {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_4 = split_block(mm, block);
-if unlikely__2!(*__slate_slot_4) != 0 {
-__gpu_buddy_undo_splits(mm, block);
-// We really don't want to leave around a bunch of split blocks, since
-// bigger is better, so make sure we merge everything back before we
-// free the allocated blocks.
-return ERR_PTR(*__slate_slot_4 as i64) as *mut gpu_buddy_block;
-} else {
-*__slate_slot_1 = (*block).left;
-*__slate_slot_0 = (*block).right;
-if gpu_buddy_block_offset_alignment(*__slate_slot_0) >= *__slate_slot_7 {
-block = *__slate_slot_0;
-} else {
-block = *__slate_slot_1;
-}
-}
-}
-return block;
-}
-}
+fn gpu_buddy_find_block_aligned(
+    mm: *mut gpu_buddy,
+    tree: u32,
+    order: u32,
+    alignment: u32,
+    flags: u64,
+) -> *mut gpu_buddy_block {
+    let root: *mut rb_root = unsafe {
+        (*(*mm).free_trees.wrapping_offset(tree as isize))
+            .wrapping_offset(order as isize)
+    };
+    let mut rb: *mut rb_node = unsafe { (*root).rb_node };
+    while !::slate_support::opaque_is_null(rb) {
+        let block: *mut gpu_buddy_block = rbtree_get_free_block(rb as *const rb_node);
+        let left_node: *mut rb_node = unsafe { (*rb).rb_left };
+        let right_node: *mut rb_node = unsafe { (*rb).rb_right };
+        if !::slate_support::opaque_is_null(right_node) {
+            if gpu_buddy_subtree_can_satisfy(right_node, alignment) {
+                rb = right_node;
+                continue;
+            }
+        }
+        if gpu_buddy_block_offset_alignment(block) >= alignment {
+            return block;
+        }
+        if !::slate_support::opaque_is_null(left_node) {
+            if gpu_buddy_subtree_can_satisfy(left_node, alignment) {
+                rb = left_node;
+                continue;
+            }
+        }
+        break;
+    }
+    core::ptr::null_mut::<gpu_buddy_block>()
 }
 
-fn __alloc_range(mm: *mut gpu_buddy, dfs: *mut list_head, start: u64, size: u64, blocks: *mut list_head, total_allocated_on_err: *mut u64) -> i32 {
-let mut __v11: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-let mut pos__: *mut list_head = unsafe { core::mem::zeroed() };
-let mut head__: *mut list_head = unsafe { core::mem::zeroed() };
-let mut block_end: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u64 = core::ptr::addr_of_mut!(block_end) as *mut u64;
-let mut block_start: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u64 = core::ptr::addr_of_mut!(block_start) as *mut u64;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut end: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut u64 = core::ptr::addr_of_mut!(end) as *mut u64;
-let mut allocated: core::mem::MaybeUninit<list_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut list_head = core::ptr::addr_of_mut!(allocated) as *mut list_head;
-let mut total_allocated: u64 = unsafe { core::mem::zeroed() };
-let mut block: core::mem::MaybeUninit<*mut gpu_buddy_block> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut gpu_buddy_block = core::ptr::addr_of_mut!(block) as *mut *mut gpu_buddy_block;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-total_allocated = 0;
-core::ptr::write(__slate_slot_20, list_head { next: core::ptr::addr_of_mut!(*__slate_slot_20), prev: core::ptr::addr_of_mut!(*__slate_slot_20) });
-let __slate_auto_bytes_2 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-*__slate_slot_19 = start.wrapping_add(size).wrapping_sub(1);
-'__join_3: {
-'__join_7: {
-'__join_19: {
-'__join_15: {
-'__loop_27: loop {
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-head__ = dfs;
-while false {
-}
-let __v12: *mut list_head = core::ptr::read_volatile(core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head);
-pos__ = __v12;
-if pos__ != head__ {
-__v11 = list_entry__9!(pos__, gpu_buddy_block);
-} else {
-__v11 = core::ptr::null_mut::<gpu_buddy_block>();
-}
-*__slate_slot_22 = __v11;
-if (*__slate_slot_22).is_null() {
-break '__join_7;
-} else {
-'__join_8: {
-list_del(core::ptr::addr_of_mut!((*(*__slate_slot_22)).tmp_link));
-*__slate_slot_17 = gpu_buddy_block_offset(*__slate_slot_22 as *const gpu_buddy_block);
-*__slate_slot_16 = (*__slate_slot_17).wrapping_add(gpu_buddy_block_size(mm, *__slate_slot_22)).wrapping_sub(1);
-if overlaps(start, *__slate_slot_19, *__slate_slot_17, *__slate_slot_16) {
-if gpu_buddy_block_is_allocated(*__slate_slot_22) {
-break '__join_19;
-} else {
-if contains(start, *__slate_slot_19, *__slate_slot_17, *__slate_slot_16) {
-if gpu_buddy_block_is_free(*__slate_slot_22) {
-mark_allocated(mm, *__slate_slot_22);
-let __v10: u64 = gpu_buddy_block_size(mm, *__slate_slot_22);
-total_allocated = total_allocated.wrapping_add(__v10);
-let __v7: u64 = gpu_buddy_block_size(mm, *__slate_slot_22);
-let __v5: u64 = (*mm).avail;
-(*mm).avail = __v5.wrapping_sub(__v7);
-if gpu_buddy_block_is_clear(*__slate_slot_22) {
-let __v3: u64 = gpu_buddy_block_size(mm, *__slate_slot_22);
-let __v1: u64 = (*mm).clear_avail;
-(*mm).clear_avail = __v1.wrapping_sub(__v3);
-}
-list_add_tail(core::ptr::addr_of_mut!((*(*__slate_slot_22)).__slate_anon_5.link), core::ptr::addr_of_mut!(*__slate_slot_20));
-break '__join_8;
-} else {
-if (*mm).clear_avail == 0 {
-break '__join_15;
-}
-}
-}
-if !gpu_buddy_block_is_split(*__slate_slot_22) {
-*__slate_slot_18 = split_block(mm, *__slate_slot_22);
-if unlikely__2!(*__slate_slot_18) != 0 {
-break '__loop_27;
-}
-}
-list_add(core::ptr::addr_of_mut!((*(*(*__slate_slot_22)).right).tmp_link), dfs);
-list_add(core::ptr::addr_of_mut!((*(*(*__slate_slot_22)).left).tmp_link), dfs);
-}
-}
-}
-if false {
-break '__join_7;
-}
-}
-}
-__gpu_buddy_undo_splits(mm, *__slate_slot_22);
-// We really don't want to leave around a bunch of split blocks, since
-// bigger is better, so make sure we merge everything back before we
-// free the allocated blocks.
-break '__join_3;
-}
-*__slate_slot_18 = 28i32.wrapping_neg();
-break '__join_3;
-}
-*__slate_slot_18 = 28i32.wrapping_neg();
-break '__join_3;
-}
-if total_allocated < size {
-*__slate_slot_18 = 28i32.wrapping_neg();
-} else {
-list_splice_tail(core::ptr::addr_of_mut!(*__slate_slot_20), blocks);
-return 0;
-}
-}
-if *__slate_slot_18 == 28i32.wrapping_neg() && !total_allocated_on_err.is_null() {
-list_splice_tail(core::ptr::addr_of_mut!(*__slate_slot_20), blocks);
-*total_allocated_on_err = total_allocated;
-} else {
-gpu_buddy_free_list_internal(mm, core::ptr::addr_of_mut!(*__slate_slot_20));
-}
-return *__slate_slot_18;
-}
+fn gpu_buddy_offset_aligned_allocation(
+    mm: *mut gpu_buddy,
+    size: u64,
+    min_block_size: u64,
+    flags: u64,
+) -> *mut gpu_buddy_block {
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut::<gpu_buddy_block>();
+    let mut order: u32 = 0;
+    let mut tmp: u32 = 0;
+    let mut alignment: u32 = 0;
+    let mut tree: u32 = 0;
+    let mut pages: u64 = 0;
+    let mut err: i32 = 0;
+    alignment = ilog2!(min_block_size) as u32;
+    pages = size >> unsafe { ilog2!((*mm).chunk_size) };
+    order = fls(pages as u32).wrapping_sub(1) as u32;
+    tree = ((flags & GPU_BUDDY_CLEAR_ALLOCATION!() == 0) as i32) as u32;
+    tmp = order;
+    while tmp <= unsafe { (*mm).max_order } {
+        block = gpu_buddy_find_block_aligned(mm, tree, tmp, alignment, flags);
+        if ::slate_support::opaque_is_null(block) {
+            tree = ((tree == GPU_BUDDY_CLEAR_TREE) as i32) as u32;
+            block = gpu_buddy_find_block_aligned(mm, tree, tmp, alignment, flags);
+        }
+        if !::slate_support::opaque_is_null(block) {
+            break;
+        }
+        tmp = tmp.wrapping_add(1);
+    }
+    if ::slate_support::opaque_is_null(block) {
+        return ERR_PTR(ENOSPC.wrapping_neg() as i64) as *mut gpu_buddy_block;
+    }
+    while gpu_buddy_block_order(block) > order {
+        let mut left: *mut gpu_buddy_block = core::ptr::null_mut();
+        let mut right: *mut gpu_buddy_block = core::ptr::null_mut();
+        err = split_block(mm, block);
+        if unlikely__2!(err) != 0 {
+            __gpu_buddy_undo_splits(mm, block);
+            // We really don't want to leave around a bunch of split blocks, since
+            // bigger is better, so make sure we merge everything back before we
+            // free the allocated blocks.
+            return ERR_PTR(err as i64) as *mut gpu_buddy_block;
+        }
+        left = unsafe { (*block).left };
+        right = unsafe { (*block).right };
+        if gpu_buddy_block_offset_alignment(right) >= alignment {
+            block = right;
+        } else {
+            block = left;
+        }
+    }
+    block
 }
 
-fn __gpu_buddy_alloc_range(mm: *mut gpu_buddy, start: u64, size: u64, total_allocated_on_err: *mut u64, blocks: *mut list_head) -> i32 {
-let mut dfs: list_head = unsafe { core::mem::zeroed() };
-dfs = list_head { next: core::ptr::addr_of_mut!(dfs), prev: core::ptr::addr_of_mut!(dfs) };
-let mut i: i32 = 0;
-while (i as u32) < unsafe { (*mm).n_roots } {
-list_add_tail(unsafe { core::ptr::addr_of_mut!((*(*unsafe { (*mm).roots }.wrapping_offset(i as isize))).tmp_link) }, core::ptr::addr_of_mut!(dfs));
-i = i.wrapping_add(1);
-}
-__alloc_range(mm, core::ptr::addr_of_mut!(dfs), start, size, blocks, total_allocated_on_err)
+fn __alloc_range(
+    mm: *mut gpu_buddy,
+    dfs: *mut list_head,
+    start: u64,
+    size: u64,
+    blocks: *mut list_head,
+    total_allocated_on_err: Option<&mut u64>,
+) -> i32 {
+    let mut total_allocated_on_err = total_allocated_on_err;
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut total_allocated: u64 = 0;
+    let mut allocated: list_head = list_head::ZERO;
+    allocated = list_head {
+        next: core::ptr::addr_of_mut!(allocated),
+        prev: core::ptr::addr_of_mut!(allocated),
+    };
+    let mut end: u64 = 0;
+    let mut err: i32 = 0;
+    end = start.wrapping_add(size).wrapping_sub(1);
+    '__slate_break_0: {
+        '__slate_break_5: loop {
+            '__slate_continue_5: {
+                let mut block_start: u64 = 0;
+                let mut block_end: u64 = 0;
+                let mut __v1: *mut gpu_buddy_block;
+                let head__: *mut list_head = dfs;
+                let mut __v2: *mut list_head;
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_490() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v2 = unsafe {
+                    core::ptr::read_volatile(
+                        core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head,
+                    )
+                };
+                let pos__: *mut list_head = __v2;
+                let __v3: *mut gpu_buddy_block = if pos__ != head__ {
+                    list_entry__9!(pos__, gpu_buddy_block)
+                } else {
+                    core::ptr::null_mut::<gpu_buddy_block>()
+                };
+                __v1 = __v3;
+                block = __v1;
+                if ::slate_support::opaque_is_null(block) {
+                    break '__slate_break_5;
+                }
+                list_del(unsafe { core::ptr::addr_of_mut!((*block).tmp_link) });
+                block_start = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+                block_end = block_start
+                    .wrapping_add(gpu_buddy_block_size(mm, block))
+                    .wrapping_sub(1);
+                if overlaps(start, end, block_start, block_end) {
+                    if gpu_buddy_block_is_allocated(block) {
+                        err = ENOSPC.wrapping_neg();
+                        break '__slate_break_0;
+                    }
+                    if contains(start, end, block_start, block_end) {
+                        if gpu_buddy_block_is_free(block) {
+                            mark_allocated(mm, block);
+                            total_allocated = total_allocated
+                                .wrapping_add(gpu_buddy_block_size(mm, block));
+                            let __v6: u64 = gpu_buddy_block_size(mm, block);
+                            unsafe {
+                                (*mm).avail = (*mm).avail.wrapping_sub(__v6);
+                            }
+                            if gpu_buddy_block_is_clear(block) {
+                                let __v7: u64 = gpu_buddy_block_size(mm, block);
+                                unsafe {
+                                    (*mm).clear_avail = (*mm).clear_avail.wrapping_sub(__v7);
+                                }
+                            }
+                            list_add_tail(
+                                unsafe {
+                                    core::ptr::addr_of_mut!((*block).__slate_anon_5.link)
+                                },
+                                core::ptr::addr_of_mut!(allocated),
+                            );
+                            break '__slate_continue_5;
+                        } else {
+                            if (unsafe { (*mm).clear_avail }) == 0 {
+                                err = ENOSPC.wrapping_neg();
+                                break '__slate_break_0;
+                            }
+                        }
+                    }
+                    if !gpu_buddy_block_is_split(block) {
+                        err = split_block(mm, block);
+                        if unlikely__2!(err) != 0 {
+                            __gpu_buddy_undo_splits(mm, block);
+                            // We really don't want to leave around a bunch of split blocks, since
+                            // bigger is better, so make sure we merge everything back before we
+                            // free the allocated blocks.
+                            break '__slate_break_0;
+                        }
+                    }
+                    list_add(
+                        unsafe { core::ptr::addr_of_mut!((*(*block).right).tmp_link) },
+                        dfs,
+                    );
+                    list_add(
+                        unsafe { core::ptr::addr_of_mut!((*(*block).left).tmp_link) },
+                        dfs,
+                    );
+                }
+            }
+            if false {
+                break;
+            }
+        }
+        if total_allocated < size {
+            err = ENOSPC.wrapping_neg();
+        } else {
+            list_splice_tail(core::ptr::addr_of_mut!(allocated), blocks);
+            return 0;
+        }
+    }
+    if err == ENOSPC.wrapping_neg() && total_allocated_on_err.is_some() {
+        list_splice_tail(core::ptr::addr_of_mut!(allocated), blocks);
+        *total_allocated_on_err.as_deref_mut().unwrap() = total_allocated;
+    } else {
+        gpu_buddy_free_list_internal(mm, core::ptr::addr_of_mut!(allocated));
+    }
+    err
 }
 
-fn __alloc_contig_aligned_retry(mm: *mut gpu_buddy, unaligned_offset: u64, size: u64, min_block_size: u64, blocks: *mut list_head) -> i32 {
-let aligned_offset: u64 = round_down!(unaligned_offset, min_block_size);
-__gpu_buddy_alloc_range(mm, aligned_offset, size, core::ptr::null_mut::<u64>(), blocks)
+fn __gpu_buddy_alloc_range(
+    mm: *mut gpu_buddy,
+    start: u64,
+    size: u64,
+    total_allocated_on_err: Option<&mut u64>,
+    blocks: *mut list_head,
+) -> i32 {
+    let mut total_allocated_on_err = total_allocated_on_err;
+    let mut dfs: list_head = list_head::ZERO;
+    dfs = list_head {
+        next: core::ptr::addr_of_mut!(dfs),
+        prev: core::ptr::addr_of_mut!(dfs),
+    };
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u32) < unsafe { (*mm).n_roots } {
+        list_add_tail(
+            unsafe {
+                core::ptr::addr_of_mut!((*(*(*mm).roots
+                    .wrapping_offset(i as isize))).tmp_link)
+            },
+            core::ptr::addr_of_mut!(dfs),
+        );
+        i = i.wrapping_add(1);
+    }
+    __alloc_range(
+        mm,
+        core::ptr::addr_of_mut!(dfs),
+        start,
+        size,
+        blocks,
+        total_allocated_on_err.as_deref_mut(),
+    )
 }
 
-fn __alloc_contig_try_harder(mm: *mut gpu_buddy, size: u64, min_block_size: u64, blocks: *mut list_head) -> i32 {
-let mut iter: core::mem::MaybeUninit<*mut rb_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut rb_node = core::ptr::addr_of_mut!(iter) as *mut *mut rb_node;
-let mut root: core::mem::MaybeUninit<*mut rb_root> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut rb_root = core::ptr::addr_of_mut!(root) as *mut *mut rb_root;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut modify_size: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(modify_size) as *mut u64;
-let mut order: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u32 = core::ptr::addr_of_mut!(order) as *mut u32;
-let mut tree: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u32 = core::ptr::addr_of_mut!(tree) as *mut u32;
-let mut block: core::mem::MaybeUninit<*mut gpu_buddy_block> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut gpu_buddy_block = core::ptr::addr_of_mut!(block) as *mut *mut gpu_buddy_block;
-let mut filled: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u64 = core::ptr::addr_of_mut!(filled) as *mut u64;
-let mut lhs_offset: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(lhs_offset) as *mut u64;
-let mut rhs_offset: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u64 = core::ptr::addr_of_mut!(rhs_offset) as *mut u64;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-*__slate_slot_5 = rounddown_pow_of_two__2!(size);
-*__slate_slot_6 = ilog2!(*__slate_slot_5).wrapping_sub(ilog2!(unsafe { (*mm).chunk_size })) as u32;
-if *__slate_slot_6 == 0 {
-return 28i32.wrapping_neg();
-} else {
-*__slate_slot_7 = 0;
-while *__slate_slot_7 < 2 {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_3 = unsafe { *unsafe { (*mm).free_trees }.wrapping_offset(*__slate_slot_7 as isize) }.wrapping_offset(*__slate_slot_6 as isize);
-if !rbtree_is_empty(*__slate_slot_3) {
-*__slate_slot_2 = rb_last(*__slate_slot_3 as *const rb_root);
-while !(*__slate_slot_2).is_null() {
-*__slate_slot_8 = rbtree_get_free_block(*__slate_slot_2 as *const rb_node);
-*__slate_slot_11 = gpu_buddy_block_offset(*__slate_slot_8 as *const gpu_buddy_block);
-// Allocate blocks traversing RHS
-*__slate_slot_4 = __gpu_buddy_alloc_range(mm, *__slate_slot_11, size, core::ptr::addr_of_mut!(*__slate_slot_9), blocks);
-if *__slate_slot_4 != 0 && *__slate_slot_4 != 28i32.wrapping_neg() {
-return *__slate_slot_4;
-} else {
-if *__slate_slot_4 == 0 && IS_ALIGNED!(*__slate_slot_11, min_block_size) {
-return 0;
-} else {
-if *__slate_slot_4 == 0 {
-// Allocate the unaligned RHS offset using round_down
-gpu_buddy_free_list_internal(mm, blocks);
-*__slate_slot_4 = __alloc_contig_aligned_retry(mm, *__slate_slot_11, size, min_block_size, blocks);
-if *__slate_slot_4 == 0 {
-return 0;
-} else {
-if *__slate_slot_4 != 28i32.wrapping_neg() {
-gpu_buddy_free_list_internal(mm, blocks);
-return *__slate_slot_4;
+fn __alloc_contig_aligned_retry(
+    mm: *mut gpu_buddy,
+    unaligned_offset: u64,
+    size: u64,
+    min_block_size: u64,
+    blocks: *mut list_head,
+) -> i32 {
+    let aligned_offset: u64 = round_down!(unaligned_offset, min_block_size);
+    __gpu_buddy_alloc_range(mm, aligned_offset, size, None, blocks)
 }
-}
-} else {
-if !(size.wrapping_sub(*__slate_slot_9) > *__slate_slot_11) {
-*__slate_slot_10 = (*__slate_slot_11).wrapping_sub(size.wrapping_sub(*__slate_slot_9));
-// Allocate the unaligned LHS offset using round_down
-gpu_buddy_free_list_internal(mm, blocks);
-*__slate_slot_4 = __alloc_contig_aligned_retry(mm, *__slate_slot_10, size, min_block_size, blocks);
-if *__slate_slot_4 == 0 {
-return 0;
-} else {
-if *__slate_slot_4 != 28i32.wrapping_neg() {
-gpu_buddy_free_list_internal(mm, blocks);
-return *__slate_slot_4;
-}
-}
-}
-}
-gpu_buddy_free_list_internal(mm, blocks);
-*__slate_slot_2 = rb_prev(*__slate_slot_2 as *const rb_node);
-}
-}
-}
-}
-let __v1: u32 = *__slate_slot_7;
-*__slate_slot_7 = __v1.wrapping_add(1);
-}
-return 28i32.wrapping_neg();
-}
-}
+
+fn __alloc_contig_try_harder(
+    mm: *mut gpu_buddy,
+    size: u64,
+    min_block_size: u64,
+    blocks: *mut list_head,
+) -> i32 {
+    let mut rhs_offset: u64 = 0;
+    let mut lhs_offset: u64 = 0;
+    let mut filled: u64 = 0;
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut order: u32 = 0;
+    let mut modify_size: u64 = 0;
+    let mut err: i32 = 0;
+    modify_size = rounddown_pow_of_two__2!(size);
+    order = ilog2!(modify_size).wrapping_sub(unsafe { ilog2!((*mm).chunk_size) }) as u32;
+    if order == 0 {
+        return ENOSPC.wrapping_neg();
+    }
+    for tree in 0..GPU_BUDDY_MAX_FREE_TREES {
+        let mut root: *mut rb_root = core::ptr::null_mut();
+        let mut iter: *mut rb_node = core::ptr::null_mut();
+        root = unsafe {
+            (*(*mm).free_trees.wrapping_offset(tree as isize))
+                .wrapping_offset(order as isize)
+        };
+        if rbtree_is_empty(root) {
+            continue;
+        }
+        iter = rb_last(root as *const rb_root);
+        while !::slate_support::opaque_is_null(iter) {
+            block = rbtree_get_free_block(iter as *const rb_node);
+            rhs_offset = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+            // Allocate blocks traversing RHS
+            err = __gpu_buddy_alloc_range(
+                mm,
+                rhs_offset,
+                size,
+                Some(&mut filled),
+                blocks,
+            );
+            if err != 0 && err != ENOSPC.wrapping_neg() {
+                return err;
+            }
+            if err == 0 && IS_ALIGNED!(rhs_offset, min_block_size) {
+                return 0;
+            }
+            if err == 0 {
+                // Allocate the unaligned RHS offset using round_down
+                gpu_buddy_free_list_internal(mm, blocks);
+                err = __alloc_contig_aligned_retry(
+                    mm,
+                    rhs_offset,
+                    size,
+                    min_block_size,
+                    blocks,
+                );
+                if err == 0 {
+                    return 0;
+                }
+                if err != ENOSPC.wrapping_neg() {
+                    gpu_buddy_free_list_internal(mm, blocks);
+                    return err;
+                }
+            } else {
+                if size.wrapping_sub(filled) <= rhs_offset {
+                    lhs_offset = rhs_offset.wrapping_sub(size.wrapping_sub(filled));
+                    // Allocate the unaligned LHS offset using round_down
+                    gpu_buddy_free_list_internal(mm, blocks);
+                    err = __alloc_contig_aligned_retry(
+                        mm,
+                        lhs_offset,
+                        size,
+                        min_block_size,
+                        blocks,
+                    );
+                    if err == 0 {
+                        return 0;
+                    }
+                    if err != ENOSPC.wrapping_neg() {
+                        gpu_buddy_free_list_internal(mm, blocks);
+                        return err;
+                    }
+                }
+            }
+            gpu_buddy_free_list_internal(mm, blocks);
+            iter = unsafe { rb_prev(iter as *const rb_node) };
+        }
+    }
+    ENOSPC.wrapping_neg()
 }
 
 /// gpu_buddy_block_trim - free unused pages
@@ -6479,131 +7271,162 @@ return 28i32.wrapping_neg();
 /// 0 on success, error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_block_trim")]
-extern "C" fn gpu_buddy_block_trim(mm: *mut gpu_buddy, start: *mut u64, new_size: u64, blocks: *mut list_head) -> i32 {
-let mut block: *mut gpu_buddy_block = unsafe { core::mem::zeroed() };
-let mut block_start: u64 = 0;
-let mut block_end: u64 = 0;
-let mut dfs: list_head = unsafe { core::mem::zeroed() };
-dfs = list_head { next: core::ptr::addr_of_mut!(dfs), prev: core::ptr::addr_of_mut!(dfs) };
-let mut new_start: u64 = 0;
-let mut err: i32 = 0;
-gpu_buddy_driver_lock_held(mm);
-if list_is_singular(blocks as *const list_head) == 0 {
-return 22i32.wrapping_neg();
-}
-block = list_first_entry__40!(blocks, gpu_buddy_block);
-block_start = gpu_buddy_block_offset(block as *const gpu_buddy_block);
-block_end = block_start.wrapping_add(gpu_buddy_block_size(mm, block));
-let mut __v1: i64;
-let __ret_warn_on: i32 = !(!(!gpu_buddy_block_is_allocated(block))) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("491: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 491b - ., 3; .popsection\n# {0}", const 491 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_gpu_buddy_block_trim_2, sym __slate_asm_string_gpu_buddy_block_trim_3, const 1300 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("492: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 492b - ., 4; .popsection\n# {0}", const 492 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-if __v1 != 0 {
-return 22i32.wrapping_neg();
-}
-if new_size > gpu_buddy_block_size(mm, block) {
-return 22i32.wrapping_neg();
-}
-if new_size == 0 || !IS_ALIGNED!(new_size, unsafe { (*mm).chunk_size }) {
-return 22i32.wrapping_neg();
-}
-if new_size == gpu_buddy_block_size(mm, block) {
-return 0;
-}
-new_start = block_start;
-if !start.is_null() {
-new_start = unsafe { *start };
-if new_start < block_start {
-return 22i32.wrapping_neg();
-}
-if !IS_ALIGNED!(new_start, unsafe { (*mm).chunk_size }) {
-return 22i32.wrapping_neg();
-}
-if range_overflows!(new_start, new_size, block_end) {
-return 22i32.wrapping_neg();
-}
-}
-list_del(unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.link) });
-mark_free(mm, block);
-let __v10: u64 = gpu_buddy_block_size(mm, block);
-let __v12: u64 = unsafe { (*mm).avail };
-unsafe {
-(*mm).avail = __v12.wrapping_add(__v10);
-}
-if gpu_buddy_block_is_clear(block) {
-let __v14: u64 = gpu_buddy_block_size(mm, block);
-let __v16: u64 = unsafe { (*mm).clear_avail };
-unsafe {
-(*mm).clear_avail = __v16.wrapping_add(__v14);
-}
-}
-// Prevent recursively freeing this node
-let parent: *mut gpu_buddy_block = unsafe { (*block).parent };
-unsafe {
-(*block).parent = core::ptr::null_mut::<gpu_buddy_block>();
-}
-list_add(unsafe { core::ptr::addr_of_mut!((*block).tmp_link) }, core::ptr::addr_of_mut!(dfs));
-err = __alloc_range(mm, core::ptr::addr_of_mut!(dfs), new_start, new_size, blocks, core::ptr::null_mut::<u64>());
-if err != 0 {
-mark_allocated(mm, block);
-let __v18: u64 = gpu_buddy_block_size(mm, block);
-let __v20: u64 = unsafe { (*mm).avail };
-unsafe {
-(*mm).avail = __v20.wrapping_sub(__v18);
-}
-if gpu_buddy_block_is_clear(block) {
-let __v22: u64 = gpu_buddy_block_size(mm, block);
-let __v24: u64 = unsafe { (*mm).clear_avail };
-unsafe {
-(*mm).clear_avail = __v24.wrapping_sub(__v22);
-}
-}
-list_add(unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.link) }, blocks);
-}
-unsafe {
-(*block).parent = parent;
-}
-err
+extern "C" fn gpu_buddy_block_trim(
+    mm: *mut gpu_buddy,
+    start: *mut u64,
+    new_size: u64,
+    blocks: *mut list_head,
+) -> i32 {
+    let mut parent: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut block: *mut gpu_buddy_block = core::ptr::null_mut();
+    let mut block_start: u64 = 0;
+    let mut block_end: u64 = 0;
+    let mut dfs: list_head = list_head::ZERO;
+    dfs = list_head {
+        next: core::ptr::addr_of_mut!(dfs),
+        prev: core::ptr::addr_of_mut!(dfs),
+    };
+    let mut new_start: u64 = 0;
+    let mut err: i32 = 0;
+    gpu_buddy_driver_lock_held(mm);
+    if list_is_singular(blocks as *const list_head) == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    block = list_first_entry__38!(blocks, gpu_buddy_block);
+    block_start = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+    block_end = block_start.wrapping_add(gpu_buddy_block_size(mm, block));
+    let mut __v1: i64;
+    let __ret_warn_on: i32 = !gpu_buddy_block_is_allocated(block) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "491: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 491b - ., 3; .popsection\n# {0}",
+                const 491i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_gpu_buddy_block_trim_2,
+                sym __slate_asm_string_gpu_buddy_block_trim_3,
+                const 1300i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "492: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 492b - ., 4; .popsection\n# {0}",
+                const 492i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v1 = (__ret_warn_on != 0) as i64;
+    if __v1 != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    if new_size > gpu_buddy_block_size(mm, block) {
+        return EINVAL.wrapping_neg();
+    }
+    if new_size == 0 || !unsafe { IS_ALIGNED!(new_size, (*mm).chunk_size) } {
+        return EINVAL.wrapping_neg();
+    }
+    if new_size == gpu_buddy_block_size(mm, block) {
+        return 0;
+    }
+    new_start = block_start;
+    if !::slate_support::opaque_is_null(start) {
+        new_start = unsafe { *start };
+        if new_start < block_start {
+            return EINVAL.wrapping_neg();
+        }
+        if !unsafe { IS_ALIGNED!(new_start, (*mm).chunk_size) } {
+            return EINVAL.wrapping_neg();
+        }
+        if range_overflows!(new_start, new_size, block_end) {
+            return EINVAL.wrapping_neg();
+        }
+    }
+    list_del(unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.link) });
+    mark_free(mm, block);
+    let __v5: u64 = gpu_buddy_block_size(mm, block);
+    unsafe {
+        (*mm).avail = (*mm).avail.wrapping_add(__v5);
+    }
+    if gpu_buddy_block_is_clear(block) {
+        let __v6: u64 = gpu_buddy_block_size(mm, block);
+        unsafe {
+            (*mm).clear_avail = (*mm).clear_avail.wrapping_add(__v6);
+        }
+    }
+    // Prevent recursively freeing this node
+    parent = unsafe { (*block).parent };
+    unsafe {
+        (*block).parent = core::ptr::null_mut::<gpu_buddy_block>();
+    }
+    list_add(
+        unsafe { core::ptr::addr_of_mut!((*block).tmp_link) },
+        core::ptr::addr_of_mut!(dfs),
+    );
+    err = __alloc_range(
+        mm,
+        core::ptr::addr_of_mut!(dfs),
+        new_start,
+        new_size,
+        blocks,
+        None,
+    );
+    if err != 0 {
+        mark_allocated(mm, block);
+        let __v7: u64 = gpu_buddy_block_size(mm, block);
+        unsafe {
+            (*mm).avail = (*mm).avail.wrapping_sub(__v7);
+        }
+        if gpu_buddy_block_is_clear(block) {
+            let __v8: u64 = gpu_buddy_block_size(mm, block);
+            unsafe {
+                (*mm).clear_avail = (*mm).clear_avail.wrapping_sub(__v8);
+            }
+        }
+        list_add(
+            unsafe { core::ptr::addr_of_mut!((*block).__slate_anon_5.link) },
+            blocks,
+        );
+    }
+    unsafe {
+        (*block).parent = parent;
+    }
+    err
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_block_trim_493: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut u64, u64, *mut list_head) -> i32>, *mut ()>(Some(gpu_buddy_block_trim)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_block_trim_493: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut u64, u64, *mut list_head) -> i32>, *mut ()>(
+        Some(gpu_buddy_block_trim),
+    )
+};
 
-fn __gpu_buddy_alloc_blocks(mm: *mut gpu_buddy, start: u64, end: u64, size: u64, min_block_size: u64, order: u32, flags: u64) -> *mut gpu_buddy_block {
-if flags & BIT!(0i32) != 0 {
-return __gpu_buddy_alloc_range_bias(mm, start, end, order, flags);
-} else {
-if size < min_block_size {
-return gpu_buddy_offset_aligned_allocation(mm, size, min_block_size, flags);
-} else {
-return alloc_from_freetree(mm, order, flags);
-}
-}
-// Allocate traversing within the range
-// Allocate from an offset-aligned region without size rounding
-// Allocate from freetree
+fn __gpu_buddy_alloc_blocks(
+    mm: *mut gpu_buddy,
+    start: u64,
+    end: u64,
+    size: u64,
+    min_block_size: u64,
+    order: u32,
+    flags: u64,
+) -> *mut gpu_buddy_block {
+    if flags & GPU_BUDDY_RANGE_ALLOCATION!() != 0 {
+        return __gpu_buddy_alloc_range_bias(mm, start, end, order, flags);
+    } else {
+        if size < min_block_size {
+            return gpu_buddy_offset_aligned_allocation(mm, size, min_block_size, flags);
+        } else {
+            return alloc_from_freetree(mm, order, flags);
+        }
+    } // Allocate traversing within the range
+    // Allocate from an offset-aligned region without size rounding
+    // Allocate from freetree
 }
 
 // gpu_buddy_alloc_blocks - allocate power-of-two blocks
@@ -6626,7 +7449,11 @@ return alloc_from_freetree(mm, order, flags);
 // 0 on success, error code on failure.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_alloc_blocks_499: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, u64, u64, u64, u64, *mut list_head, u64) -> i32>, *mut ()>(Some(gpu_buddy_alloc_blocks)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_alloc_blocks_499: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, u64, u64, u64, u64, *mut list_head, u64) -> i32>, *mut ()>(
+        Some(gpu_buddy_alloc_blocks),
+    )
+};
 
 /// gpu_buddy_block_print - print block information
 ///
@@ -6635,17 +7462,23 @@ static mut __UNIQUE_ID_addressable_gpu_buddy_alloc_blocks_499: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_block_print")]
 extern "C" fn gpu_buddy_block_print(mm: *mut gpu_buddy, block: *mut gpu_buddy_block) {
-let start: u64 = gpu_buddy_block_offset(block as *const gpu_buddy_block);
-let size: u64 = gpu_buddy_block_size(mm, block);
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016%#018llx-%#018llx: %llu\n".as_ptr() as *const u8, start, start.wrapping_add(size), size) };
+    let start: u64 = gpu_buddy_block_offset(block as *const gpu_buddy_block);
+    let size: u64 = gpu_buddy_block_size(mm, block);
+    printk__4!(
+        c"\x016%#018llx-%#018llx: %llu\n".as_ptr() as *mut u8,
+        start,
+        start.wrapping_add(size),
+        size
+    );
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_block_print_500: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut gpu_buddy_block)>, *mut ()>(Some(gpu_buddy_block_print)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_block_print_500: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy, *mut gpu_buddy_block)>, *mut ()>(
+        Some(gpu_buddy_block_print),
+    )
+};
 
 /// gpu_buddy_print - print allocator state
 ///
@@ -6654,149 +7487,182 @@ static mut __UNIQUE_ID_addressable_gpu_buddy_block_print_500: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_print")]
 extern "C" fn gpu_buddy_print(mm: *mut gpu_buddy) {
-let mut order: i32 = 0;
-gpu_buddy_driver_lock_held(mm);
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016chunk_size: %lluKiB, total: %lluMiB, free: %lluMiB, clear_free: %lluMiB\n".as_ptr() as *const u8, (*mm).chunk_size >> 10i32, (*mm).size >> 20i32, (*mm).avail >> 20i32, (*mm).clear_avail >> 20i32) };
-order = (unsafe { (*mm).max_order }) as i32;
-while order >= 0 {
-let free_count: u64 = unsafe { *unsafe { (*mm).free_scoreboard }.wrapping_offset(order as isize) };
-let used_count: u64 = unsafe { *unsafe { (*mm).used_scoreboard }.wrapping_offset(order as isize) };
-let block_size: u64 = (unsafe { (*mm).chunk_size }) << order;
-let free: u64 = free_count.wrapping_mul(block_size);
-let used: u64 = used_count.wrapping_mul(block_size);
-if block_size < 1048576 {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016order-%2d free: %8llu KiB, used: %8llu KiB, free_blocks: %llu, used_blocks: %llu\n".as_ptr() as *const u8, order, free >> 10i32, used >> 10i32, free_count, used_count) };
-} else {
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x016order-%2d free: %8llu MiB, used: %8llu MiB, free_blocks: %llu, used_blocks: %llu\n".as_ptr() as *const u8, order, free >> 20i32, used >> 20i32, free_count, used_count) };
-}
-order = order.wrapping_sub(1);
-}
+    let mut order: i32 = 0;
+    gpu_buddy_driver_lock_held(mm);
+    printk__5!(
+        c"\x016chunk_size: %lluKiB, total: %lluMiB, free: %lluMiB, clear_free: %lluMiB\n"
+            .as_ptr() as *mut u8,
+        (unsafe { (*mm).chunk_size }) >> 10i32,
+        (unsafe { (*mm).size }) >> 20i32,
+        (unsafe { (*mm).avail }) >> 20i32,
+        (unsafe { (*mm).clear_avail }) >> 20i32
+    );
+    order = unsafe { (*mm).max_order as i32 };
+    while order >= 0 {
+        let free_count: u64 = unsafe {
+            *(*mm).free_scoreboard.wrapping_offset(order as isize)
+        };
+        let used_count: u64 = unsafe {
+            *(*mm).used_scoreboard.wrapping_offset(order as isize)
+        };
+        let block_size: u64 = (unsafe { (*mm).chunk_size }) << order;
+        let free: u64 = free_count.wrapping_mul(block_size);
+        let used: u64 = used_count.wrapping_mul(block_size);
+        if block_size < (SZ_1M as u64) {
+            printk__6!(
+                c"\x016order-%2d free: %8llu KiB, used: %8llu KiB, free_blocks: %llu, used_blocks: %llu\n"
+                    .as_ptr() as *mut u8,
+                order,
+                free >> 10i32,
+                used >> 10i32,
+                free_count,
+                used_count
+            );
+        } else {
+            printk__6!(
+                c"\x016order-%2d free: %8llu MiB, used: %8llu MiB, free_blocks: %llu, used_blocks: %llu\n"
+                    .as_ptr() as *mut u8,
+                order,
+                free >> 20i32,
+                used >> 20i32,
+                free_count,
+                used_count
+            );
+        }
+        order = order.wrapping_sub(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_print_501: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy)>, *mut ()>(Some(gpu_buddy_print)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_print_501: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gpu_buddy)>, *mut ()>(
+        Some(gpu_buddy_print),
+    )
+};
 
 #[unsafe(link_section = ".text.slate_distinct.buddy.gpu_buddy_module_exit")]
 extern "C" fn gpu_buddy_module_exit() {
-unsafe { kmem_cache_destroy(slab_blocks) };
+    unsafe { kmem_cache_destroy(slab_blocks) };
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn gpu_buddy_module_init() -> i32 {
-let mut __slate_compound_0: kmem_cache_args = unsafe { core::mem::zeroed() };
-unsafe {
-slab_blocks = __kmem_cache_create_args(c"gpu_buddy_block".as_ptr() as *const u8, core::mem::size_of::<gpu_buddy_block>() as u32, core::ptr::addr_of_mut!(*{
-__slate_compound_0 = {
-let mut __t0: kmem_cache_args = core::mem::zeroed();
-__t0.align = core::mem::align_of::<gpu_buddy_block>() as u32;
-__t0
-};
-core::ptr::addr_of_mut!(__slate_compound_0)
-}), 0u32);
-}
-if unsafe { slab_blocks }.is_null() {
-return 12i32.wrapping_neg();
-}
-0
+    let mut __slate_compound_0: kmem_cache_args = unsafe { core::mem::zeroed() };
+    unsafe {
+        slab_blocks = __kmem_cache_create_args(
+            c"gpu_buddy_block".as_ptr() as *const u8,
+            core::mem::size_of::<gpu_buddy_block>() as u32,
+            core::ptr::addr_of_mut!(*{
+                __slate_compound_0 = {
+                    let mut __t0: kmem_cache_args = core::mem::zeroed();
+                    __t0.align = core::mem::align_of::<gpu_buddy_block>() as u32;
+                    __t0
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            }),
+            0u32,
+        );
+    }
+    if ::slate_support::opaque_is_null(unsafe { slab_blocks }) {
+        return ENOMEM.wrapping_neg();
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_gpu_buddy_module_init_503: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(gpu_buddy_module_init)) };
+static mut __UNIQUE_ID_addressable_gpu_buddy_module_init_503: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(gpu_buddy_module_init),
+    )
+};
 
 #[unsafe(link_section = ".exitcall.exit")]
-static mut __exitcall_gpu_buddy_module_exit: Option<unsafe extern "C" fn()> = Some(gpu_buddy_module_exit);
+static mut __exitcall_gpu_buddy_module_exit: Option<unsafe extern "C" fn()> = Some(
+    gpu_buddy_module_exit,
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_504: [u8; 38] = [98, 117, 100, 100, 121, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 71, 80, 85, 32, 66, 117, 100, 100, 121, 32, 65, 108, 108, 111, 99, 97, 116, 111, 114, 0];
+static __UNIQUE_ID_modinfo_504: [u8; 38] = *b"buddy.description=GPU Buddy Allocator\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_505: [u8; 29] = [98, 117, 100, 100, 121, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 103, 112, 117, 47, 98, 117, 100, 100, 121, 0];
+static __UNIQUE_ID_modinfo_505: [u8; 29] = *b"buddy.file=drivers/gpu/buddy\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_506: [u8; 27] = [98, 117, 100, 100, 121, 46, 108, 105, 99, 101, 110, 115, 101, 61, 68, 117, 97, 108, 32, 77, 73, 84, 47, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_506: [u8; 27] = *b"buddy.license=Dual MIT/GPL\0";
 
-static __slate_asm_string___force_merge_2: [u8; 1] = *b"\0";
+static __slate_asm_string___force_merge_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string___force_merge_3: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string___force_merge_2: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string___gpu_buddy_free_list_1: [u8; 1] = *b"\0";
+static __slate_asm_string___gpu_buddy_free_list_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___gpu_buddy_free_list_2: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string___gpu_buddy_free_list_1: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_alloc_from_freetree_11: [u8; 1] = *b"\0";
+static __slate_asm_string_alloc_from_freetree_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_alloc_from_freetree_12: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_alloc_from_freetree_3: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
 static __slate_asm_string_gpu_block_alloc_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_gpu_block_alloc_1: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_gpu_block_alloc_13: [u8; 1] = *b"\0";
+static __slate_asm_string_gpu_block_alloc_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_gpu_block_alloc_14: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_gpu_block_alloc_5: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_gpu_buddy_alloc_blocks_29: [u8; 1] = *b"\0";
+static __slate_asm_string_gpu_buddy_alloc_blocks_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_gpu_buddy_alloc_blocks_30: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_gpu_buddy_alloc_blocks_3: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_gpu_buddy_alloc_blocks_31: [u8; 1] = *b"\0";
+static __slate_asm_string_gpu_buddy_alloc_blocks_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_gpu_buddy_alloc_blocks_32: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_gpu_buddy_alloc_blocks_5: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
 static __slate_asm_string_gpu_buddy_block_trim_2: [u8; 1] = *b"\0";
 
 static __slate_asm_string_gpu_buddy_block_trim_3: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_gpu_buddy_fini_1: [u8; 1] = *b"\0";
+static __slate_asm_string_gpu_buddy_fini_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_gpu_buddy_fini_11: [u8; 1] = *b"\0";
+static __slate_asm_string_gpu_buddy_fini_1: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_gpu_buddy_fini_12: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_gpu_buddy_fini_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_gpu_buddy_fini_16: [u8; 1] = *b"\0";
+static __slate_asm_string_gpu_buddy_fini_4: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_gpu_buddy_fini_17: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_gpu_buddy_fini_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_gpu_buddy_fini_2: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_gpu_buddy_fini_6: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
 static __slate_asm_string_gpu_buddy_free_block_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_gpu_buddy_free_block_1: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_gpu_buddy_init_47: [u8; 1] = *b"\0";
+static __slate_asm_string_gpu_buddy_init_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_gpu_buddy_init_48: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_gpu_buddy_init_1: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_gpu_buddy_init_49: [u8; 1] = *b"\0";
+static __slate_asm_string_gpu_buddy_init_32: [u8; 1] = *b"\0";
 
-static __slate_asm_string_gpu_buddy_init_50: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_gpu_buddy_init_33: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_gpu_buddy_init_68: [u8; 1] = *b"\0";
+static __slate_asm_string_gpu_buddy_init_34: [u8; 1] = *b"\0";
 
-static __slate_asm_string_gpu_buddy_init_69: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_gpu_buddy_init_35: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
 static __slate_asm_string_split_block_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_split_block_1: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
 
-static __slate_asm_string_split_block_5: [u8; 1] = *b"\0";
+static __slate_asm_string_split_block_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_split_block_6: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";
+static __slate_asm_string_split_block_3: [u8; 49] = *b"/home/takashi/c-corpus/linux/drivers/gpu/buddy.c\0";

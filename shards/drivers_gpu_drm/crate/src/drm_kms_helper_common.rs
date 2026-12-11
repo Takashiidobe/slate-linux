@@ -2384,16 +2384,16 @@
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_441: [u8; 49] = [100, 114, 109, 95, 107, 109, 115, 95, 104, 101, 108, 112, 101, 114, 46, 97, 117, 116, 104, 111, 114, 61, 68, 97, 118, 105, 100, 32, 65, 105, 114, 108, 105, 101, 44, 32, 74, 101, 115, 115, 101, 32, 66, 97, 114, 110, 101, 115, 0];
+static __UNIQUE_ID_modinfo_441: [u8; 49] = *b"drm_kms_helper.author=David Airlie, Jesse Barnes\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_442: [u8; 42] = [100, 114, 109, 95, 107, 109, 115, 95, 104, 101, 108, 112, 101, 114, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 68, 82, 77, 32, 75, 77, 83, 32, 104, 101, 108, 112, 101, 114, 0];
+static __UNIQUE_ID_modinfo_442: [u8; 42] = *b"drm_kms_helper.description=DRM KMS helper\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 51] = [100, 114, 109, 95, 107, 109, 115, 95, 104, 101, 108, 112, 101, 114, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 103, 112, 117, 47, 100, 114, 109, 47, 100, 114, 109, 95, 107, 109, 115, 95, 104, 101, 108, 112, 101, 114, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 51] = *b"drm_kms_helper.file=drivers/gpu/drm/drm_kms_helper\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_444: [u8; 49] = [100, 114, 109, 95, 107, 109, 115, 95, 104, 101, 108, 112, 101, 114, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 32, 97, 110, 100, 32, 97, 100, 100, 105, 116, 105, 111, 110, 97, 108, 32, 114, 105, 103, 104, 116, 115, 0];
+static __UNIQUE_ID_modinfo_444: [u8; 49] = *b"drm_kms_helper.license=GPL and additional rights\0";

@@ -442,6 +442,8 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const BITS_PER_LONG: i32 = 64i32;
+
 unsafe extern "llvm-intrinsic" {
     #[link_name = "llvm.is.constant.i64"]
     fn __slate_intrinsic_f217c4720f04f6db(arg0: u64) -> bool;
@@ -457,18 +459,26 @@ unsafe extern "llvm-intrinsic" {
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[inline(always)]
 fn __fls(mut word: u64) -> u64 {
-if unsafe { __slate_intrinsic_f217c4720f04f6db(word) } {
-return 63i32.wrapping_sub(word.leading_zeros() as i32) as u64;
-}
-unsafe {
-let __t0: u64;
-core::arch::asm!("bsr {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(word) } {
+        return BITS_PER_LONG.wrapping_sub(1).wrapping_sub(word.leading_zeros() as i32)
+            as u64;
+    }
+    unsafe {
+        core::arch::asm!(
+            "bsr {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_int_sqrt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym int_sqrt, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_int_sqrt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym int_sqrt,
+    options(att_syntax),
+);
 
 /// int_sqrt - computes the integer square root
 /// @x: integer of which to calculate the sqrt
@@ -477,25 +487,29 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_int
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.int_sqrt.int_sqrt")]
 extern "C" fn int_sqrt(mut x: u64) -> u64 {
-let mut b: u64 = 0;
-let mut m: u64 = 0;
-let mut y: u64 = 0;
-if x <= 1 {
-return x;
-}
-m = 1u64 << (__fls(x) & !1);
-while m != 0 {
-b = y.wrapping_add(m);
-y >>= 1i32;
-if x >= b {
-x = x.wrapping_sub(b);
-y = y.wrapping_add(m);
-}
-m >>= 2i32;
-}
-y
+    let mut b: u64 = 0;
+    let mut m: u64 = 0;
+    let mut y: u64 = 0;
+    if x <= 1 {
+        return x;
+    }
+    m = 1u64 << (__fls(x) & !1);
+    while m != 0 {
+        b = y.wrapping_add(m);
+        y >>= 1i32;
+        if x >= b {
+            x = x.wrapping_sub(b);
+            y = y.wrapping_add(m);
+        }
+        m >>= 2i32;
+    }
+    y
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_int_sqrt_4: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u64>, *mut ()>(Some(int_sqrt)) };
+static mut __UNIQUE_ID_addressable_int_sqrt_4: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u64>, *mut ()>(
+        Some(int_sqrt),
+    )
+};

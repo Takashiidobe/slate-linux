@@ -29,7 +29,6 @@
 //! Also, this variant can only be used inside a function.
 //! UNUSED_ATTR tells the compiler it is okay if the function is unused.
 //! Compiler-specific
-//! *** Constants ***
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -316,7 +315,6 @@
 // We add this attribute to functions that rely on pointer overflow.
 //
 // older versions of clang [3.7, 5.0) will warn that pointer-overflow is ignored.
-// max runtime value of tableLog (due to static allocation); can be modified up to HUF_TABLELOG_ABSOLUTEMAX
 // HUF_readStats_wksp() :
 // Same as HUF_readStats() but takes an external workspace which must be
 // 4-byte aligned and its size must be >= HUF_READ_STATS_WORKSPACE_SIZE.
@@ -336,86 +334,144 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-macro_rules! ERROR__6 {
-() => {
-ZSTD_ERROR__7!()
-};
+macro_rules! ERROR__11 {
+    () => {
+        ZSTD_ERROR__13!()
+    };
+}
+
+macro_rules! ERROR__5 {
+    () => {
+        ZSTD_ERROR__7!()
+    };
 }
 
 macro_rules! ERROR {
-() => {
-ZSTD_ERROR__2!()
-};
+    () => {
+        ZSTD_ERROR__3!()
+    };
 }
 
 macro_rules! ERROR__2 {
-() => {
-ZSTD_ERROR__3!()
-};
+    () => {
+        ZSTD_ERROR__2!()
+    };
 }
 
-macro_rules! ERROR__8 {
-() => {
-ZSTD_ERROR!()
-};
+macro_rules! ERROR__6 {
+    () => {
+        ZSTD_ERROR!()
+    };
 }
 
-macro_rules! ERROR__21 {
-() => {
-ZSTD_ERROR__15!()
-};
+const FSE_MIN_TABLELOG: i32 = 5i32;
+
+const FSE_TABLELOG_ABSOLUTE_MAX: i32 = 15i32;
+
+macro_rules! FSE_VERSION_NUMBER {
+    () => {
+        0i32
+            .wrapping_mul(100i32)
+            .wrapping_mul(100)
+            .wrapping_add(9i32.wrapping_mul(100i32))
+            .wrapping_add(0)
+    };
 }
+
+const HUF_TABLELOG_MAX: i32 = 12i32;
 
 /// Tell the compiler that a branch is likely or unlikely.
 /// Only use these macros if it causes the compiler to generate better code.
 /// If you can remove a LIKELY/UNLIKELY annotation without speed changes in gcc
 /// and clang, please do.
 macro_rules! LIKELY {
-($x:expr) => {
-($x) as i64
-};
+    ($x:expr) => {
+        ($x) as i64
+    };
 }
 
-macro_rules! ZSTD_ERROR__2 {
-() => {
-20i32.wrapping_neg() as u64
-};
+macro_rules! PREFIX {
+    () => {
+        ZSTD_error_maxCode as i32
+    };
 }
 
-macro_rules! ZSTD_ERROR__7 {
-() => {
-44i32.wrapping_neg() as u64
-};
+macro_rules! PREFIX__6 {
+    () => {
+        ZSTD_error_tableLog_tooLarge as i32
+    };
 }
 
-macro_rules! ZSTD_ERROR__15 {
-() => {
-48i32.wrapping_neg() as u64
-};
+macro_rules! PREFIX__12 {
+    () => {
+        ZSTD_error_maxSymbolValue_tooSmall as i32
+    };
 }
 
-macro_rules! ZSTD_ERROR__3 {
-() => {
-72i32.wrapping_neg() as u64
-};
+macro_rules! PREFIX__2 {
+    () => {
+        ZSTD_error_corruption_detected as i32
+    };
+}
+
+macro_rules! PREFIX__3 {
+    () => {
+        ZSTD_error_srcSize_wrong as i32
+    };
 }
 
 macro_rules! ZSTD_ERROR {
-() => {
-120i32.wrapping_neg() as u64
-};
+    () => {
+        PREFIX!().wrapping_neg() as u64
+    };
+}
+
+macro_rules! ZSTD_ERROR__13 {
+    () => {
+        PREFIX__12!().wrapping_neg() as u64
+    };
+}
+
+macro_rules! ZSTD_ERROR__2 {
+    () => {
+        PREFIX__3!().wrapping_neg() as u64
+    };
+}
+
+macro_rules! ZSTD_ERROR__7 {
+    () => {
+        PREFIX__6!().wrapping_neg() as u64
+    };
+}
+
+macro_rules! ZSTD_ERROR__3 {
+    () => {
+        PREFIX__2!().wrapping_neg() as u64
+    };
 }
 
 macro_rules! ZSTD_memcpy__2 {
-($d:expr, $s:expr, $n:expr) => {
-unsafe { __builtin_memcpy(($d) as *mut (), $s, $n) };
-};
+    ($d:expr, $s:expr, $n:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                ($s) as *const u8,
+                (($d) as *mut ()) as *mut u8,
+                ($n) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! ZSTD_memset {
-($d:expr, $s:expr, $n:expr) => {
-unsafe { __builtin_memset(($d) as *mut (), $s, $n) };
-};
+    ($d:expr, $s:expr, $n:expr) => {
+        unsafe {
+            core::ptr::write_bytes(
+                (($d) as *mut ()) as *mut u8,
+                ($s) as u8,
+                ($n) as usize,
+            )
+        };
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -430,71 +486,100 @@ unsafe { __builtin_memset(($d) as *mut (), $s, $n) };
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u32>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: $type = 0u32;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 unsafe extern "C" {
     #[link_name = "memcpy"]
     fn __builtin_memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn ERR_getErrorString(arg0: u32) -> *const u8;
-    fn FSE_decompress_wksp_bmi2(arg0: *mut (), arg1: u64, arg2: *const (), arg3: u64, arg4: u32, arg5: *mut (), arg6: u64, arg7: i32) -> u64;
+    fn FSE_decompress_wksp_bmi2(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: *const (),
+        arg3: u64,
+        arg4: u32,
+        arg5: *mut (),
+        arg6: u64,
+        arg7: i32,
+    ) -> u64;
     #[link_name = "memset"]
     fn __builtin_memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
 }
 
+const ZSTD_error_corruption_detected: u32 = 20;
+
+const ZSTD_error_tableLog_tooLarge: u32 = 44;
+
+const ZSTD_error_maxSymbolValue_tooSmall: u32 = 48;
+
+const ZSTD_error_srcSize_wrong: u32 = 72;
+
+const ZSTD_error_maxCode: u32 = 120;
+
+const HUF_flags_bmi2: u32 = 1;
+
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // Optional: only supported since gcc >= 15, clang >= 19
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn get_unaligned_le32(p: *const ()) -> u32 {
-__get_unaligned_t!(u32, p)
+    (__get_unaligned_t!(u32, p) as u32) as u32
 }
 
 fn MEM_readLE32(memPtr: *const ()) -> u32 {
-get_unaligned_le32(memPtr)
+    get_unaligned_le32(memPtr)
 }
 
 fn ERR_isError(code: u64) -> u32 {
-(code > ERROR__8!()) as u32
+    (code > ERROR__6!()) as u32
 }
 
 fn ERR_getErrorCode(code: u64) -> u32 {
-if ERR_isError(code) == 0 {
-return 0;
-}
-0u64.wrapping_sub(code) as u32
+    if ERR_isError(code) == 0 {
+        return (0i32 as u32) as u32;
+    }
+    (0u64.wrapping_sub(code) as u32) as u32
 }
 
 fn ERR_getErrorName(code: u64) -> *const u8 {
-unsafe { ERR_getErrorString(ERR_getErrorCode(code)) }
+    unsafe { ERR_getErrorString(ERR_getErrorCode(code)) }
 }
 
 fn ZSTD_countTrailingZeros32(val: u32) -> u32 {
-(val.trailing_zeros() as i32) as u32
+    0i32;
+    (val.trailing_zeros() as i32) as u32
 }
 
 fn ZSTD_countLeadingZeros32(val: u32) -> u32 {
-(val.leading_zeros() as i32) as u32
+    0i32;
+    (val.leading_zeros() as i32) as u32
 }
 
 fn ZSTD_highbit32(val: u32) -> u32 {
-31u32.wrapping_sub(ZSTD_countLeadingZeros32(val))
+    0i32;
+    31u32.wrapping_sub(ZSTD_countLeadingZeros32(val))
 }
 
 // Dependencies
@@ -504,214 +589,315 @@ fn ZSTD_highbit32(val: u32) -> u32 {
 /// ===   Version   ===
 #[unsafe(no_mangle)]
 extern "C" fn FSE_versionNumber() -> u32 {
-900u32
+    FSE_VERSION_NUMBER!() as u32
 }
 
 /// ===   Error Management   ===
 #[unsafe(no_mangle)]
 extern "C" fn FSE_isError(code: u64) -> u32 {
-ERR_isError(code)
+    ERR_isError(code)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn FSE_getErrorName(code: u64) -> *const u8 {
-ERR_getErrorName(code)
+    ERR_getErrorName(code)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn HUF_isError(code: u64) -> u32 {
-ERR_isError(code)
+    ERR_isError(code)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn HUF_getErrorName(code: u64) -> *const u8 {
-ERR_getErrorName(code)
+    ERR_getErrorName(code)
 }
 
 // FSE NCount encoding-decoding
 #[inline(always)]
-fn FSE_readNCount_body(normalizedCounter: *mut i16, maxSVPtr: *mut u32, tableLogPtr: *mut u32, headerBuffer: *const (), hbSize: u64) -> u64 {
-let istart: *const u8 = headerBuffer as *const u8;
-let iend: *const u8 = istart.wrapping_offset(hbSize as isize);
-let mut ip: *const u8 = istart;
-let mut nbBits: i32 = 0;
-let mut remaining: i32 = 0;
-let mut threshold: i32 = 0;
-let mut bitStream: u32 = 0;
-let mut bitCount: i32 = 4;
-let mut charnum: u32 = 0;
-let maxSV1: u32 = unsafe { *maxSVPtr }.wrapping_add(1);
-let mut previous0: i32 = 0;
-if hbSize < 8 {
-// This function only works when hbSize >= 8
-let mut buffer: [u8; 8] = {
-let mut __t0: [u8; 8] = unsafe { core::mem::zeroed() };
-__t0[0] = 0u8;
-__t0
-};
-ZSTD_memcpy__2!(buffer.as_mut_ptr() as *mut u8, headerBuffer, hbSize);
-let countSize: u64 = FSE_readNCount(normalizedCounter, maxSVPtr, tableLogPtr, buffer.as_mut_ptr() as *const (), core::mem::size_of::<[u8; 8]>() as u64);
-if FSE_isError(countSize) != 0 {
-return countSize;
-}
-if countSize > hbSize {
-return ERROR!();
-}
-return countSize;
-}
-// init
-ZSTD_memset!(normalizedCounter, 0i32, (unsafe { *maxSVPtr }.wrapping_add(1) as u64).wrapping_mul(core::mem::size_of::<i16>() as u64)); // all symbols not present in NCount have a frequency of 0
-bitStream = MEM_readLE32(ip as *const ());
-nbBits = (bitStream & 15).wrapping_add(5) as i32; // extract tableLog
-if nbBits > 15 {
-return ERROR__6!();
-}
-bitStream >>= 4i32;
-unsafe {
-*tableLogPtr = nbBits as u32;
-}
-remaining = (1i32 << nbBits).wrapping_add(1);
-threshold = 1i32 << nbBits;
-nbBits = nbBits.wrapping_add(1);
-loop {
-if previous0 != 0 {
-// Count the number of repeats. Each time the
-// 2-bit repeat code is 0b11 there is another
-// repeat.
-// Avoid UB by setting the high bit to 1.
-let mut repeats: i32 = (ZSTD_countTrailingZeros32(!bitStream | 2147483648) >> 1i32) as i32;
-while repeats >= 12 {
-charnum = charnum.wrapping_add(36u32);
-if LIKELY!(ip <= iend.wrapping_offset(-(7 as isize))) != 0 {
-let __v6: *const u8 = ip;
-ip = __v6.wrapping_offset(3 as isize);
-} else {
-let __v8: i32 = bitCount;
-bitCount = __v8.wrapping_sub(8i64.wrapping_mul((unsafe { iend.wrapping_offset(-(7 as isize)).offset_from(ip as *const u8) }) as i64) as i32);
-bitCount &= 31;
-ip = iend.wrapping_offset(-(4 as isize));
-}
-bitStream = MEM_readLE32(ip as *const ()) >> bitCount;
-repeats = (ZSTD_countTrailingZeros32(!bitStream | 2147483648) >> 1i32) as i32;
-}
-charnum = charnum.wrapping_add(3i32.wrapping_mul(repeats) as u32);
-bitStream >>= 2i32.wrapping_mul(repeats);
-bitCount = bitCount.wrapping_add(2i32.wrapping_mul(repeats));
-// Add the final repeat which isn't 0b11.
-charnum = charnum.wrapping_add(bitStream & 3);
-bitCount = bitCount.wrapping_add(2);
-// This is an error, but break and return an error
-// at the end, because returning out of a loop makes
-// it harder for the compiler to optimize.
-if charnum >= maxSV1 {
-break;
-}
-// We don't need to set the normalized count to 0
-// because we already memset the whole buffer to 0.
-if LIKELY!(ip <= iend.wrapping_offset(-(7 as isize))) != 0 || ip.wrapping_offset((bitCount >> 3i32) as isize) <= iend.wrapping_offset(-(4 as isize)) {
-// For first condition to work
-let __v24: *const u8 = ip;
-ip = __v24.wrapping_offset((bitCount >> 3i32) as isize);
-bitCount &= 7;
-} else {
-let __v28: i32 = bitCount;
-bitCount = __v28.wrapping_sub(8i64.wrapping_mul((unsafe { iend.wrapping_offset(-(4 as isize)).offset_from(ip as *const u8) }) as i64) as i32);
-bitCount &= 31;
-ip = iend.wrapping_offset(-(4 as isize));
-}
-bitStream = MEM_readLE32(ip as *const ()) >> bitCount;
-}
-let max: i32 = 2i32.wrapping_mul(threshold).wrapping_sub(1).wrapping_sub(remaining);
-let mut count: i32 = 0;
-if bitStream & (threshold.wrapping_sub(1) as u32) < (max as u32) {
-count = (bitStream & (threshold.wrapping_sub(1) as u32)) as i32;
-bitCount = bitCount.wrapping_add(nbBits.wrapping_sub(1));
-} else {
-count = (bitStream & (2i32.wrapping_mul(threshold).wrapping_sub(1) as u32)) as i32;
-if count >= threshold {
-count = count.wrapping_sub(max);
-}
-bitCount = bitCount.wrapping_add(nbBits);
-}
-count = count.wrapping_sub(1); // extra accuracy
-// When it matters (small blocks), this is a
-// predictable branch, because we don't use -1.
-if count >= 0 {
-remaining = remaining.wrapping_sub(count);
-} else {
-remaining = remaining.wrapping_add(count);
-}
-let __v44: u32 = charnum;
-charnum = __v44.wrapping_add(1);
-unsafe {
-*normalizedCounter.wrapping_offset(__v44 as isize) = count as i16;
-}
-previous0 = (count == 0) as i32;
-if remaining < threshold {
-// This branch can be folded into the
-// threshold update condition because we
-// know that threshold > 1.
-if remaining <= 1 {
-break;
-}
-nbBits = ZSTD_highbit32(remaining as u32).wrapping_add(1) as i32;
-threshold = 1i32 << nbBits.wrapping_sub(1);
-}
-if charnum >= maxSV1 {
-break;
-}
-if LIKELY!(ip <= iend.wrapping_offset(-(7 as isize))) != 0 || ip.wrapping_offset((bitCount >> 3i32) as isize) <= iend.wrapping_offset(-(4 as isize)) {
-let __v46: *const u8 = ip;
-ip = __v46.wrapping_offset((bitCount >> 3i32) as isize);
-bitCount &= 7;
-} else {
-let __v50: i32 = bitCount;
-bitCount = __v50.wrapping_sub(8i64.wrapping_mul((unsafe { iend.wrapping_offset(-(4 as isize)).offset_from(ip as *const u8) }) as i64) as i32);
-bitCount &= 31;
-ip = iend.wrapping_offset(-(4 as isize));
-}
-bitStream = MEM_readLE32(ip as *const ()) >> bitCount;
-}
-if remaining != 1 {
-return ERROR!();
-}
-// Only possible when there are too many zeros.
-if charnum > maxSV1 {
-return ERROR__21!();
-}
-if bitCount > 32 {
-return ERROR!();
-}
-unsafe {
-*maxSVPtr = charnum.wrapping_sub(1);
-}
-let __v54: *const u8 = ip;
-ip = __v54.wrapping_offset((bitCount.wrapping_add(7) >> 3i32) as isize);
-((unsafe { ip.offset_from(istart as *const u8) }) as i64) as u64
+fn FSE_readNCount_body(
+    normalizedCounter: *mut i16,
+    maxSVPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    headerBuffer: *const (),
+    hbSize: u64,
+) -> u64 {
+    let istart: *const u8 = headerBuffer as *const u8;
+    let iend: *const u8 = istart.wrapping_offset(hbSize as isize);
+    let mut ip: *const u8 = istart;
+    let mut nbBits: i32 = 0;
+    let mut remaining: i32 = 0;
+    let mut threshold: i32 = 0;
+    let mut bitStream: u32 = 0;
+    let mut bitCount: i32 = 0;
+    let mut charnum: u32 = 0;
+    let maxSV1: u32 = unsafe { (*maxSVPtr).wrapping_add(1) };
+    let mut previous0: bool = false;
+    if hbSize < 8 {
+        // This function only works when hbSize >= 8
+        let mut buffer: [u8; 8] = [0u8; 8];
+        ZSTD_memcpy__2!(buffer.as_mut_ptr(), headerBuffer, hbSize);
+        let countSize: u64 = FSE_readNCount(
+            normalizedCounter,
+            maxSVPtr,
+            tableLogPtr,
+            buffer.as_mut_ptr() as *const (),
+            core::mem::size_of::<[u8; 8]>() as u64,
+        );
+        if FSE_isError(countSize) != 0 {
+            return countSize;
+        }
+        if countSize > hbSize {
+            return ERROR!();
+        }
+        return countSize;
+    }
+    0i32;
+    // init
+    unsafe {
+        ZSTD_memset!(
+            normalizedCounter,
+            0i32,
+            ((*maxSVPtr).wrapping_add(1) as u64)
+                .wrapping_mul(core::mem::size_of::<i16>() as u64)
+        );
+    } // all symbols not present in NCount have a frequency of 0
+    bitStream = MEM_readLE32(ip as *const ());
+    nbBits = (bitStream & 0xf).wrapping_add(FSE_MIN_TABLELOG as u32)
+        as i32; // extract tableLog
+    if nbBits > FSE_TABLELOG_ABSOLUTE_MAX {
+        return ERROR__5!();
+    }
+    bitStream >>= 4i32;
+    bitCount = 4;
+    unsafe {
+        *tableLogPtr = nbBits as u32;
+    }
+    remaining = (1i32 << nbBits).wrapping_add(1);
+    threshold = 1i32 << nbBits;
+    nbBits = nbBits.wrapping_add(1);
+    loop {
+        if previous0 {
+            // Count the number of repeats. Each time the
+            // 2-bit repeat code is 0b11 there is another
+            // repeat.
+            // Avoid UB by setting the high bit to 1.
+            let mut repeats: i32 = (ZSTD_countTrailingZeros32(!bitStream | 0x80000000)
+                >> 1i32) as i32;
+            while repeats >= 12 {
+                charnum = charnum.wrapping_add(3i32.wrapping_mul(12i32) as u32);
+                if LIKELY!(ip <= iend.wrapping_offset(-(7 as isize))) != 0 {
+                    ip = ip.wrapping_offset(3 as isize);
+                } else {
+                    bitCount = bitCount
+                        .wrapping_sub(
+                            8i64
+                                .wrapping_mul(
+                                    unsafe {
+                                        iend
+                                            .wrapping_offset(-(7 as isize))
+                                            .offset_from(ip as *const u8) as i64
+                                    },
+                                ) as i32,
+                        );
+                    bitCount &= 31;
+                    ip = iend.wrapping_offset(-(4 as isize));
+                }
+                bitStream = MEM_readLE32(ip as *const ()) >> bitCount;
+                repeats = (ZSTD_countTrailingZeros32(!bitStream | 0x80000000) >> 1i32)
+                    as i32;
+            }
+            charnum = charnum.wrapping_add(3i32.wrapping_mul(repeats) as u32);
+            bitStream >>= 2i32.wrapping_mul(repeats);
+            bitCount = bitCount.wrapping_add(2i32.wrapping_mul(repeats));
+            // Add the final repeat which isn't 0b11.
+            0i32;
+            charnum = charnum.wrapping_add(bitStream & 3);
+            bitCount = bitCount.wrapping_add(2);
+            // This is an error, but break and return an error
+            // at the end, because returning out of a loop makes
+            // it harder for the compiler to optimize.
+            if charnum >= maxSV1 {
+                break;
+            }
+            // We don't need to set the normalized count to 0
+            // because we already memset the whole buffer to 0.
+            if LIKELY!(ip <= iend.wrapping_offset(-(7 as isize))) != 0
+                || ip.wrapping_offset((bitCount >> 3i32) as isize)
+                    <= iend.wrapping_offset(-(4 as isize)) {
+                0i32; // For first condition to work
+                ip = ip.wrapping_offset((bitCount >> 3i32) as isize);
+                bitCount &= 7;
+            } else {
+                bitCount = bitCount
+                    .wrapping_sub(
+                        8i64
+                            .wrapping_mul(
+                                unsafe {
+                                    iend
+                                        .wrapping_offset(-(4 as isize))
+                                        .offset_from(ip as *const u8) as i64
+                                },
+                            ) as i32,
+                    );
+                bitCount &= 31;
+                ip = iend.wrapping_offset(-(4 as isize));
+            }
+            bitStream = MEM_readLE32(ip as *const ()) >> bitCount;
+        }
+        let max: i32 = 2i32
+            .wrapping_mul(threshold)
+            .wrapping_sub(1)
+            .wrapping_sub(remaining);
+        let mut count: i32 = 0;
+        if bitStream & (threshold.wrapping_sub(1) as u32) < (max as u32) {
+            count = (bitStream & (threshold.wrapping_sub(1) as u32)) as i32;
+            bitCount = bitCount.wrapping_add(nbBits.wrapping_sub(1));
+        } else {
+            count = (bitStream & (2i32.wrapping_mul(threshold).wrapping_sub(1) as u32))
+                as i32;
+            if count >= threshold {
+                count = count.wrapping_sub(max);
+            }
+            bitCount = bitCount.wrapping_add(nbBits);
+        }
+        count = count.wrapping_sub(1); // extra accuracy
+        // When it matters (small blocks), this is a
+        // predictable branch, because we don't use -1.
+        if count >= 0 {
+            remaining = remaining.wrapping_sub(count);
+        } else {
+            0i32;
+            remaining = remaining.wrapping_add(count);
+        }
+        let __v2: u32 = charnum;
+        charnum = __v2.wrapping_add(1);
+        unsafe {
+            *normalizedCounter.wrapping_offset(__v2 as isize) = count as i16;
+        }
+        previous0 = count == 0;
+        0i32;
+        if remaining < threshold {
+            // This branch can be folded into the
+            // threshold update condition because we
+            // know that threshold > 1.
+            if remaining <= 1 {
+                break;
+            }
+            nbBits = ZSTD_highbit32(remaining as u32).wrapping_add(1) as i32;
+            threshold = 1i32 << nbBits.wrapping_sub(1);
+        }
+        if charnum >= maxSV1 {
+            break;
+        }
+        if LIKELY!(ip <= iend.wrapping_offset(-(7 as isize))) != 0
+            || ip.wrapping_offset((bitCount >> 3i32) as isize)
+                <= iend.wrapping_offset(-(4 as isize)) {
+            ip = ip.wrapping_offset((bitCount >> 3i32) as isize);
+            bitCount &= 7;
+        } else {
+            bitCount = bitCount
+                .wrapping_sub(
+                    8i64
+                        .wrapping_mul(
+                            unsafe {
+                                iend
+                                    .wrapping_offset(-(4 as isize))
+                                    .offset_from(ip as *const u8) as i64
+                            },
+                        ) as i32,
+                );
+            bitCount &= 31;
+            ip = iend.wrapping_offset(-(4 as isize));
+        }
+        bitStream = MEM_readLE32(ip as *const ()) >> bitCount;
+    }
+    if remaining != 1 {
+        return ERROR!();
+    }
+    // Only possible when there are too many zeros.
+    if charnum > maxSV1 {
+        return ERROR__11!();
+    }
+    if bitCount > 32 {
+        return ERROR!();
+    }
+    unsafe {
+        *maxSVPtr = charnum.wrapping_sub(1);
+    }
+    ip = ip.wrapping_offset((bitCount.wrapping_add(7) >> 3i32) as isize);
+    unsafe { (ip.offset_from(istart as *const u8) as i64) as u64 }
 }
 
 /// Avoids the FORCE_INLINE of the _body() function.
-fn FSE_readNCount_body_default(normalizedCounter: *mut i16, maxSVPtr: *mut u32, tableLogPtr: *mut u32, headerBuffer: *const (), hbSize: u64) -> u64 {
-FSE_readNCount_body(normalizedCounter, maxSVPtr, tableLogPtr, headerBuffer, hbSize)
+fn FSE_readNCount_body_default(
+    normalizedCounter: *mut i16,
+    maxSVPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    headerBuffer: *const (),
+    hbSize: u64,
+) -> u64 {
+    FSE_readNCount_body(normalizedCounter, maxSVPtr, tableLogPtr, headerBuffer, hbSize)
 }
 
 #[target_feature(enable = "lzcnt,bmi1,bmi2")]
-unsafe fn FSE_readNCount_body_bmi2(normalizedCounter: *mut i16, maxSVPtr: *mut u32, tableLogPtr: *mut u32, headerBuffer: *const (), hbSize: u64) -> u64 {
-FSE_readNCount_body(normalizedCounter, maxSVPtr, tableLogPtr, headerBuffer, hbSize)
+unsafe fn FSE_readNCount_body_bmi2(
+    normalizedCounter: *mut i16,
+    maxSVPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    headerBuffer: *const (),
+    hbSize: u64,
+) -> u64 {
+    FSE_readNCount_body(normalizedCounter, maxSVPtr, tableLogPtr, headerBuffer, hbSize)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn FSE_readNCount_bmi2(normalizedCounter: *mut i16, maxSVPtr: *mut u32, tableLogPtr: *mut u32, headerBuffer: *const (), hbSize: u64, bmi2: i32) -> u64 {
-if bmi2 != 0 {
-return unsafe { FSE_readNCount_body_bmi2(normalizedCounter, maxSVPtr, tableLogPtr, headerBuffer, hbSize) };
-}
-FSE_readNCount_body_default(normalizedCounter, maxSVPtr, tableLogPtr, headerBuffer, hbSize)
+extern "C" fn FSE_readNCount_bmi2(
+    normalizedCounter: *mut i16,
+    maxSVPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    headerBuffer: *const (),
+    hbSize: u64,
+    bmi2: i32,
+) -> u64 {
+    if bmi2 != 0 {
+        return unsafe {
+            FSE_readNCount_body_bmi2(
+                normalizedCounter,
+                maxSVPtr,
+                tableLogPtr,
+                headerBuffer,
+                hbSize,
+            )
+        };
+    }
+    bmi2;
+    FSE_readNCount_body_default(
+        normalizedCounter,
+        maxSVPtr,
+        tableLogPtr,
+        headerBuffer,
+        hbSize,
+    )
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.entropy_common.FSE_readNCount")]
-extern "C" fn FSE_readNCount(normalizedCounter: *mut i16, maxSVPtr: *mut u32, tableLogPtr: *mut u32, headerBuffer: *const (), hbSize: u64) -> u64 {
-return FSE_readNCount_bmi2(normalizedCounter, maxSVPtr, tableLogPtr, headerBuffer, hbSize, 0i32); // bmi2
+extern "C" fn FSE_readNCount(
+    normalizedCounter: *mut i16,
+    maxSVPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    headerBuffer: *const (),
+    hbSize: u64,
+) -> u64 {
+    return FSE_readNCount_bmi2(
+        normalizedCounter,
+        maxSVPtr,
+        tableLogPtr,
+        headerBuffer,
+        hbSize,
+        0i32,
+    ); // bmi2
 }
 
 /// HUF_readStats() :
@@ -722,127 +908,254 @@ return FSE_readNCount_bmi2(normalizedCounter, maxSVPtr, tableLogPtr, headerBuffe
 /// Note : Needed by HUF_readCTable() and HUF_readDTableX?() .
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.entropy_common.HUF_readStats")]
-extern "C" fn HUF_readStats(huffWeight: *mut u8, hwSize: u64, rankStats: *mut u32, nbSymbolsPtr: *mut u32, tableLogPtr: *mut u32, src: *const (), srcSize: u64) -> u64 {
-let mut wksp: __SlateAlign16<[u32; 219]> = __SlateAlign16([0u32; 219]);
-return HUF_readStats_wksp(huffWeight, hwSize, rankStats, nbSymbolsPtr, tableLogPtr, src, srcSize, wksp.0.as_mut_ptr() as *mut (), core::mem::size_of::<[u32; 219]>() as u64, 0i32); // flags
+extern "C" fn HUF_readStats(
+    huffWeight: *mut u8,
+    hwSize: u64,
+    rankStats: *mut u32,
+    nbSymbolsPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    src: *const (),
+    srcSize: u64,
+) -> u64 {
+    let mut wksp: __SlateAlign16<[u32; 219]> = __SlateAlign16([0u32; 219]);
+    return HUF_readStats_wksp(
+        huffWeight,
+        hwSize,
+        rankStats,
+        nbSymbolsPtr,
+        tableLogPtr,
+        src,
+        srcSize,
+        wksp.0.as_mut_ptr() as *mut (),
+        core::mem::size_of::<[u32; 219]>() as u64,
+        0i32,
+    ); // flags
 }
 
 #[inline(always)]
-fn HUF_readStats_body(huffWeight: *mut u8, hwSize: u64, rankStats: *mut u32, nbSymbolsPtr: *mut u32, tableLogPtr: *mut u32, src: *const (), srcSize: u64, workSpace: *mut (), wkspSize: u64, bmi2: i32) -> u64 {
-let mut weightTotal: u32 = 0;
-let mut ip: *const u8 = src as *const u8;
-let mut iSize: u64 = 0;
-let mut oSize: u64 = 0;
-if srcSize == 0 {
-return ERROR__2!();
-}
-iSize = (unsafe { *ip.wrapping_offset(0 as isize) }) as u64;
-// ZSTD_memset(huffWeight, 0, hwSize);
-//
-// is not necessary, even though some analyzer complain ...
-if iSize >= 128 {
-// special header
-oSize = iSize.wrapping_sub(127);
-iSize = oSize.wrapping_add(1) / 2;
-if iSize.wrapping_add(1) > srcSize {
-return ERROR__2!();
-}
-if oSize >= hwSize {
-return ERROR!();
-}
-let __v0: *const u8 = ip;
-ip = __v0.wrapping_offset(1 as isize);
-let mut n: u32 = 0;
-while (n as u64) < oSize {
-unsafe {
-*huffWeight.wrapping_offset(n as isize) = ((*ip.wrapping_offset((n / 2) as isize) as i32) >> 4i32) as u8;
-}
-unsafe {
-*huffWeight.wrapping_offset(n.wrapping_add(1) as isize) = ((*ip.wrapping_offset((n / 2) as isize) as i32) & 15) as u8;
-}
-n = n.wrapping_add(2);
-}
-} else {
-// header compressed with FSE (normal case)
-if iSize.wrapping_add(1) > srcSize {
-return ERROR__2!();
-}
-// max (hwSize-1) values decoded, as last one is implied
-oSize = unsafe { FSE_decompress_wksp_bmi2(huffWeight as *mut (), hwSize.wrapping_sub(1), ip.wrapping_offset(1 as isize) as *const (), iSize, 6u32, workSpace, wkspSize, bmi2) };
-if FSE_isError(oSize) != 0 {
-return oSize;
-}
-}
-// collect weight stats
-ZSTD_memset!(rankStats, 0i32, 13u64.wrapping_mul(core::mem::size_of::<u32>() as u64));
-let mut n: u32 = 0;
-while (n as u64) < oSize {
-if ((unsafe { *huffWeight.wrapping_offset(n as isize) }) as i32) > 12 {
-return ERROR!();
-}
-let __v5: *mut u32 = rankStats.wrapping_offset(((unsafe { *huffWeight.wrapping_offset(n as isize) }) as i32) as isize);
-let __v6: u32 = unsafe { *__v5 };
-unsafe {
-*__v5 = __v6.wrapping_add(1);
-}
-weightTotal = weightTotal.wrapping_add((1i32 << ((unsafe { *huffWeight.wrapping_offset(n as isize) }) as i32) >> 1i32) as u32);
-n = n.wrapping_add(1);
-}
-if weightTotal == 0 {
-return ERROR!();
-}
-// get last non-null symbol weight (implied, total must be 2^n)
-let tableLog: u32 = ZSTD_highbit32(weightTotal).wrapping_add(1);
-if tableLog > 12 {
-return ERROR!();
-}
-unsafe {
-*tableLogPtr = tableLog;
-}
-// determine last weight
-let total: u32 = (1i32 << tableLog) as u32;
-let rest: u32 = total.wrapping_sub(weightTotal);
-let verif: u32 = (1i32 << ZSTD_highbit32(rest)) as u32;
-let lastWeight: u32 = ZSTD_highbit32(rest).wrapping_add(1);
-if verif != rest {
-return ERROR!();
-}
-// last value must be a clean power of 2
-unsafe {
-*huffWeight.wrapping_offset(oSize as isize) = lastWeight as u8;
-}
-let __v13: *mut u32 = rankStats.wrapping_offset(lastWeight as isize);
-let __v14: u32 = unsafe { *__v13 };
-unsafe {
-*__v13 = __v14.wrapping_add(1);
-}
-// check tree construction validity
-if (unsafe { *rankStats.wrapping_offset(1 as isize) }) < 2 || (unsafe { *rankStats.wrapping_offset(1 as isize) }) & 1 != 0 {
-return ERROR!();
-}
-// by construction : at least 2 elts of rank 1, must be even
-// results
-unsafe {
-*nbSymbolsPtr = oSize.wrapping_add(1) as u32;
-}
-iSize.wrapping_add(1)
+fn HUF_readStats_body(
+    huffWeight: *mut u8,
+    hwSize: u64,
+    rankStats: *mut u32,
+    nbSymbolsPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    src: *const (),
+    srcSize: u64,
+    workSpace: *mut (),
+    wkspSize: u64,
+    bmi2: i32,
+) -> u64 {
+    let mut weightTotal: u32 = 0;
+    let mut ip: *const u8 = src as *const u8;
+    let mut iSize: u64 = 0;
+    let mut oSize: u64 = 0;
+    if srcSize == 0 {
+        return ERROR__2!();
+    }
+    iSize = unsafe { *ip.wrapping_offset(0 as isize) as u64 };
+    // ZSTD_memset(huffWeight, 0, hwSize);
+    //
+    // is not necessary, even though some analyzer complain ...
+    if iSize >= 128 {
+        // special header
+        oSize = iSize.wrapping_sub(127);
+        iSize = oSize.wrapping_add(1) / 2;
+        if iSize.wrapping_add(1) > srcSize {
+            return ERROR__2!();
+        }
+        if oSize >= hwSize {
+            return ERROR!();
+        }
+        ip = ip.wrapping_offset(1 as isize);
+        let mut n: u32 = 0;
+        n = 0;
+        while (n as u64) < oSize {
+            unsafe {
+                *huffWeight.wrapping_offset(n as isize) = ((*ip
+                    .wrapping_offset((n / 2) as isize) as i32) >> 4i32) as u8;
+                *huffWeight.wrapping_offset(n.wrapping_add(1) as isize) = ((*ip
+                    .wrapping_offset((n / 2) as isize) as i32) & 15) as u8;
+            }
+            n = n.wrapping_add(2);
+        }
+    } else {
+        // header compressed with FSE (normal case)
+        if iSize.wrapping_add(1) > srcSize {
+            return ERROR__2!();
+        }
+        // max (hwSize-1) values decoded, as last one is implied
+        oSize = unsafe {
+            FSE_decompress_wksp_bmi2(
+                huffWeight as *mut (),
+                hwSize.wrapping_sub(1),
+                ip.wrapping_offset(1 as isize) as *const (),
+                iSize,
+                6u32,
+                workSpace,
+                wkspSize,
+                bmi2,
+            )
+        };
+        if FSE_isError(oSize) != 0 {
+            return oSize;
+        }
+    }
+    // collect weight stats
+    ZSTD_memset!(
+        rankStats,
+        0i32,
+        (HUF_TABLELOG_MAX.wrapping_add(1) as u64)
+            .wrapping_mul(core::mem::size_of::<u32>() as u64)
+    );
+    weightTotal = 0;
+    let mut n: u32 = 0;
+    n = 0;
+    while (n as u64) < oSize {
+        if (unsafe { *huffWeight.wrapping_offset(n as isize) as i32 })
+            > HUF_TABLELOG_MAX {
+            return ERROR!();
+        }
+        unsafe {
+            *rankStats
+                .wrapping_offset(*huffWeight.wrapping_offset(n as isize) as isize) = (*rankStats
+                    .wrapping_offset(*huffWeight.wrapping_offset(n as isize) as isize))
+                .wrapping_add(1);
+        }
+        weightTotal = weightTotal
+            .wrapping_add(
+                (1i32 << unsafe { *huffWeight.wrapping_offset(n as isize) as i32 }
+                    >> 1i32) as u32,
+            );
+        n = n.wrapping_add(1);
+    }
+    if weightTotal == 0 {
+        return ERROR!();
+    }
+    // get last non-null symbol weight (implied, total must be 2^n)
+    let tableLog: u32 = ZSTD_highbit32(weightTotal).wrapping_add(1);
+    if tableLog > (HUF_TABLELOG_MAX as u32) {
+        return ERROR!();
+    }
+    unsafe {
+        *tableLogPtr = tableLog;
+    }
+    // determine last weight
+    let total: u32 = (1i32 << tableLog) as u32;
+    let rest: u32 = total.wrapping_sub(weightTotal);
+    let verif: u32 = (1i32 << ZSTD_highbit32(rest)) as u32;
+    let lastWeight: u32 = ZSTD_highbit32(rest).wrapping_add(1);
+    if verif != rest {
+        return ERROR!();
+    } // last value must be a clean power of 2
+    unsafe {
+        *huffWeight.wrapping_offset(oSize as isize) = lastWeight as u8;
+        *rankStats.wrapping_offset(lastWeight as isize) = (*rankStats
+                .wrapping_offset(lastWeight as isize))
+            .wrapping_add(1);
+    }
+    // check tree construction validity
+    if (unsafe { *rankStats.wrapping_offset(1 as isize) }) < 2
+        || (unsafe { *rankStats.wrapping_offset(1 as isize) }) & 1 != 0 {
+        return ERROR!();
+    } // by construction : at least 2 elts of rank 1, must be even
+    // results
+    unsafe {
+        *nbSymbolsPtr = oSize.wrapping_add(1) as u32;
+    }
+    iSize.wrapping_add(1)
 }
 
 /// Avoids the FORCE_INLINE of the _body() function.
-fn HUF_readStats_body_default(huffWeight: *mut u8, hwSize: u64, rankStats: *mut u32, nbSymbolsPtr: *mut u32, tableLogPtr: *mut u32, src: *const (), srcSize: u64, workSpace: *mut (), wkspSize: u64) -> u64 {
-HUF_readStats_body(huffWeight, hwSize, rankStats, nbSymbolsPtr, tableLogPtr, src, srcSize, workSpace, wkspSize, 0i32)
+fn HUF_readStats_body_default(
+    huffWeight: *mut u8,
+    hwSize: u64,
+    rankStats: *mut u32,
+    nbSymbolsPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    src: *const (),
+    srcSize: u64,
+    workSpace: *mut (),
+    wkspSize: u64,
+) -> u64 {
+    HUF_readStats_body(
+        huffWeight,
+        hwSize,
+        rankStats,
+        nbSymbolsPtr,
+        tableLogPtr,
+        src,
+        srcSize,
+        workSpace,
+        wkspSize,
+        0i32,
+    )
 }
 
 #[target_feature(enable = "lzcnt,bmi1,bmi2")]
-unsafe fn HUF_readStats_body_bmi2(huffWeight: *mut u8, hwSize: u64, rankStats: *mut u32, nbSymbolsPtr: *mut u32, tableLogPtr: *mut u32, src: *const (), srcSize: u64, workSpace: *mut (), wkspSize: u64) -> u64 {
-HUF_readStats_body(huffWeight, hwSize, rankStats, nbSymbolsPtr, tableLogPtr, src, srcSize, workSpace, wkspSize, 1i32)
+unsafe fn HUF_readStats_body_bmi2(
+    huffWeight: *mut u8,
+    hwSize: u64,
+    rankStats: *mut u32,
+    nbSymbolsPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    src: *const (),
+    srcSize: u64,
+    workSpace: *mut (),
+    wkspSize: u64,
+) -> u64 {
+    HUF_readStats_body(
+        huffWeight,
+        hwSize,
+        rankStats,
+        nbSymbolsPtr,
+        tableLogPtr,
+        src,
+        srcSize,
+        workSpace,
+        wkspSize,
+        1i32,
+    )
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.entropy_common.HUF_readStats_wksp")]
-extern "C" fn HUF_readStats_wksp(huffWeight: *mut u8, hwSize: u64, rankStats: *mut u32, nbSymbolsPtr: *mut u32, tableLogPtr: *mut u32, src: *const (), srcSize: u64, workSpace: *mut (), wkspSize: u64, flags: i32) -> u64 {
-if flags & 1 != 0 {
-return unsafe { HUF_readStats_body_bmi2(huffWeight, hwSize, rankStats, nbSymbolsPtr, tableLogPtr, src, srcSize, workSpace, wkspSize) };
-}
-HUF_readStats_body_default(huffWeight, hwSize, rankStats, nbSymbolsPtr, tableLogPtr, src, srcSize, workSpace, wkspSize)
+extern "C" fn HUF_readStats_wksp(
+    huffWeight: *mut u8,
+    hwSize: u64,
+    rankStats: *mut u32,
+    nbSymbolsPtr: *mut u32,
+    tableLogPtr: *mut u32,
+    src: *const (),
+    srcSize: u64,
+    workSpace: *mut (),
+    wkspSize: u64,
+    flags: i32,
+) -> u64 {
+    if flags & (HUF_flags_bmi2 as i32) != 0 {
+        return unsafe {
+            HUF_readStats_body_bmi2(
+                huffWeight,
+                hwSize,
+                rankStats,
+                nbSymbolsPtr,
+                tableLogPtr,
+                src,
+                srcSize,
+                workSpace,
+                wkspSize,
+            )
+        };
+    }
+    flags;
+    HUF_readStats_body_default(
+        huffWeight,
+        hwSize,
+        rankStats,
+        nbSymbolsPtr,
+        tableLogPtr,
+        src,
+        srcSize,
+        workSpace,
+        wkspSize,
+    )
 }

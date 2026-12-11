@@ -293,30 +293,31 @@ unsafe extern "C" {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn selinux_initcall() -> i32 {
-let mut rc: i32 = 0;
-let mut rc_tmp: i32 = unsafe { init_sel_fs() };
-if rc == 0 && rc_tmp != 0 {
-rc = rc_tmp;
-}
-rc_tmp = unsafe { sel_netport_init() };
-if rc == 0 && rc_tmp != 0 {
-rc = rc_tmp;
-}
-rc_tmp = unsafe { sel_netnode_init() };
-if rc == 0 && rc_tmp != 0 {
-rc = rc_tmp;
-}
-rc_tmp = unsafe { sel_netif_init() };
-if rc == 0 && rc_tmp != 0 {
-rc = rc_tmp;
-}
-rc_tmp = unsafe { sel_netlink_init() };
-if rc == 0 && rc_tmp != 0 {
-rc = rc_tmp;
-}
-rc_tmp = unsafe { selinux_nf_ip_init() };
-if rc == 0 && rc_tmp != 0 {
-rc = rc_tmp;
-}
-rc
+    let mut rc: i32 = 0;
+    let mut rc_tmp: i32 = 0;
+    rc_tmp = unsafe { init_sel_fs() };
+    if rc == 0 && rc_tmp != 0 {
+        rc = rc_tmp;
+    }
+    rc_tmp = unsafe { sel_netport_init() };
+    if rc == 0 && rc_tmp != 0 {
+        rc = rc_tmp;
+    }
+    rc_tmp = unsafe { sel_netnode_init() };
+    if rc == 0 && rc_tmp != 0 {
+        rc = rc_tmp;
+    }
+    rc_tmp = unsafe { sel_netif_init() };
+    if rc == 0 && rc_tmp != 0 {
+        rc = rc_tmp;
+    }
+    rc_tmp = unsafe { sel_netlink_init() };
+    if rc == 0 && rc_tmp != 0 {
+        rc = rc_tmp;
+    }
+    rc_tmp = unsafe { selinux_nf_ip_init() };
+    if rc == 0 && rc_tmp != 0 {
+        rc = rc_tmp;
+    }
+    rc
 }

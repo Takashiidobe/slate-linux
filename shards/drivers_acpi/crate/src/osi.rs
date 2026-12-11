@@ -1329,28 +1329,6 @@
 // suspicious, but generally harmless related to the firmware.
 //
 // Use it for information or very low priority BIOS bugs.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1634,26 +1612,6 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// strscpy - Copy a C-string into a sized buffer
-// @dst: Where to copy the string to
-// @src: Where to copy the string from
-// @...: Size of destination buffer (optional)
-//
-// Copy the source string @src, or as much of it as fits, into the
-// destination @dst buffer. The behavior is undefined if the string
-// buffers overlap. The destination @dst buffer is always NUL terminated,
-// unless it's zero-sized.
-//
-// The size argument @... is only required when @dst is not an array, or
-// when the copy needs to be smaller than sizeof(@dst).
-//
-// Preferred to strncpy() since it always returns a valid string, and
-// doesn't unnecessarily force the tail of the destination buffer to be
-// zero padded. If padding is desired please use strscpy_pad().
-//
-// Returns the number of characters copied in @dst (not including the
-// trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
-// truncated.
 // ZONE_MOVABLE allowed
 // DOC: Page mobility and placement hints
 //
@@ -2402,31 +2360,151 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ACPI_DISABLE_ALL_STRINGS: i32 = 0x04i32 | 0x01i32 | 0x02i32;
+
+const ACPI_DISABLE_ALL_VENDOR_STRINGS: i32 = 0x04i32 | 0x01i32;
+
+const ACPI_OSI_WIN_8: i32 = 0x0ci32;
+
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
+}
+
+const OSI_STRING_ENTRIES_MAX: i32 = 16i32;
+
+const OSI_STRING_LENGTH_MAX: i32 = 64i32;
+
+/// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
+macro_rules! __must_be_cstr__16 {
+    () => {
+        core::mem::size_of::<__SlateRecord_osi_c_112_2>() as i32
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr__8 {
-() => {
-core::mem::size_of::<__SlateRecord_osi_c_112>() as i32
-};
+macro_rules! __must_be_cstr__46 {
+    () => {
+        core::mem::size_of::<__SlateRecord_osi_c_112>() as i32
+    };
 }
 
-/// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr__20 {
-() => {
-core::mem::size_of::<__SlateRecord_osi_c_112_2>() as i32
-};
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
+/// strscpy - Copy a C-string into a sized buffer
+/// @dst: Where to copy the string to
+/// @src: Where to copy the string from
+/// @...: Size of destination buffer (optional)
+///
+/// Copy the source string @src, or as much of it as fits, into the
+/// destination @dst buffer. The behavior is undefined if the string
+/// buffers overlap. The destination @dst buffer is always NUL terminated,
+/// unless it's zero-sized.
+///
+/// The size argument @... is only required when @dst is not an array, or
+/// when the copy needs to be smaller than sizeof(@dst).
+///
+/// Preferred to strncpy() since it always returns a valid string, and
+/// doesn't unnecessarily force the tail of the destination buffer to be
+/// zero padded. If padding is desired please use strscpy_pad().
+///
+/// Returns the number of characters copied in @dst (not including the
+/// trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
+/// truncated.
+macro_rules! strscpy__8 {
+    ($dst:expr, $src:expr, $__VA_ARGS__:expr) => {
+        unsafe {
+            sized_strscpy(
+                $dst,
+                ($src) as *const u8,
+                $__VA_ARGS__
+                    .wrapping_add(__must_be_cstr__46!())
+                    .wrapping_add(__must_be_cstr__16!()) as u64,
+            )
+        };
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2439,7 +2517,9 @@ unsafe extern "C" {
     fn acpi_install_interface(arg0: *mut u8) -> u32;
     fn acpi_remove_interface(arg0: *mut u8) -> u32;
     fn acpi_update_interfaces(arg0: u8) -> u32;
-    fn acpi_install_interface_handler(arg0: Option<unsafe extern "C" fn(*mut u8, u32) -> u32>) -> u32;
+    fn acpi_install_interface_handler(
+        arg0: Option<unsafe extern "C" fn(*mut u8, u32) -> u32>,
+    ) -> u32;
     fn dmi_check_system(arg0: *const dmi_system_id) -> i32;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
 }
@@ -2467,7 +2547,6 @@ struct obs_kernel_param {
     early: i32,
 }
 
-
 // Only for really core code.  See moduleparam.h for the normal way.
 //
 // Force the alignment so the compiler doesn't space elements of the
@@ -2482,7 +2561,6 @@ struct dmi_strmatch {
     substr: [u8; 79],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dmi_system_id {
@@ -2491,7 +2569,6 @@ struct dmi_system_id {
     matches: [dmi_strmatch; 4],
     driver_data: *mut (),
 }
-
 
 // Uncomment next line to get verbose printout
 //
@@ -2503,7 +2580,6 @@ struct acpi_osi_entry {
     enable: bool,
 }
 
-
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
 struct acpi_osi_config {
@@ -2511,24 +2587,24 @@ struct acpi_osi_config {
     __slate_bits_0: __slate_bits::__SlateBits26U0,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_osi_c_112 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_osi_c_112 {
-}
+struct __SlateRecord_osi_c_112_2 {}
 
+const DMI_SYS_VENDOR: u32 = 6;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_osi_c_112_2 {
-}
+const DMI_PRODUCT_NAME: u32 = 7;
 
+const DMI_PRODUCT_VERSION: u32 = 8;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2560,59 +2636,110 @@ mod __slate_bits {
 static mut osi_config: acpi_osi_config = unsafe { core::mem::zeroed() };
 
 #[unsafe(link_section = ".init.data")]
-static mut osi_setup_entries: __SlateAlign16<[acpi_osi_entry; 16]> = __SlateAlign16({
-let mut __t0: [acpi_osi_entry; 16] = unsafe { core::mem::zeroed() };
-__t0[0] = acpi_osi_entry { string: [77u8, 111u8, 100u8, 117u8, 108u8, 101u8, 32u8, 68u8, 101u8, 118u8, 105u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], enable: 1i32 != 0i32 };
-__t0[1] = acpi_osi_entry { string: [80u8, 114u8, 111u8, 99u8, 101u8, 115u8, 115u8, 111u8, 114u8, 32u8, 68u8, 101u8, 118u8, 105u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], enable: 1i32 != 0i32 };
-__t0[2] = acpi_osi_entry { string: [80u8, 114u8, 111u8, 99u8, 101u8, 115u8, 115u8, 111u8, 114u8, 32u8, 65u8, 103u8, 103u8, 114u8, 101u8, 103u8, 97u8, 116u8, 111u8, 114u8, 32u8, 68u8, 101u8, 118u8, 105u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], enable: 1i32 != 0i32 };
-__t0
-});
+static mut osi_setup_entries: __SlateAlign16<[acpi_osi_entry; 16]> = __SlateAlign16(
+    {
+        let mut __t0: [acpi_osi_entry; 16] = unsafe { core::mem::zeroed() };
+        __t0[0] = acpi_osi_entry {
+            string: *b"Module Device\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            enable: true,
+        };
+        __t0[1] = acpi_osi_entry {
+            string: *b"Processor Device\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            enable: true,
+        };
+        __t0[2] = acpi_osi_entry {
+            string: *b"Processor Aggregator Device\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            enable: true,
+        };
+        __t0
+    },
+);
 
 #[unsafe(link_section = ".text.slate_distinct.osi.acpi_osi_handler")]
 extern "C" fn acpi_osi_handler(interface: *mut u8, supported: u32) -> u32 {
-if (unsafe { strcmp(c"Linux".as_ptr() as *const u8, interface as *const u8) }) == 0 {
-let mut __v0: i64;
-let __ret_do_once: bool = true;
-let mut __v1: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely!(__ret_cond) != 0 && unlikely!(!unsafe { __already_done__51 }) != 0 {
-unsafe {
-__already_done__51 = true;
-}
-__ret_once = true;
-}
-__v1 = __ret_once as i64;
-if __v1 != 0 {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x015ACPI: [Firmware Bug]: BIOS _OSI(Linux) query %s%s\n".as_ptr() as *const u8, if ((*core::ptr::addr_of!(osi_config.__slate_bits_0)).__get_linux_enable() as i32) != 0 { c"honored".as_ptr() as *mut u8 } else { c"ignored".as_ptr() as *mut u8 }, if ((*core::ptr::addr_of!(osi_config.__slate_bits_0)).__get_linux_cmdline() as i32) != 0 { c" via cmdline".as_ptr() as *mut u8 } else { if ((*core::ptr::addr_of!(osi_config.__slate_bits_0)).__get_linux_dmi() as i32) != 0 { c" via DMI".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 } }) };
-}
-__v0 = __ret_do_once as i64;
-}
-if (unsafe { strcmp(c"Darwin".as_ptr() as *const u8, interface as *const u8) }) == 0 {
-let mut __v4: i64;
-let __ret_do_once: bool = true;
-let mut __v5: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely!(__ret_cond) != 0 && unlikely!(!unsafe { __already_done__58 }) != 0 {
-unsafe {
-__already_done__58 = true;
-}
-__ret_once = true;
-}
-__v5 = __ret_once as i64;
-if __v5 != 0 {
-let mut __v6: i32;
-while false {
-}
-__v6 = unsafe { _printk(c"\x015ACPI: BIOS _OSI(Darwin) query %s%s\n".as_ptr() as *const u8, if ((*core::ptr::addr_of!(osi_config.__slate_bits_0)).__get_darwin_enable() as i32) != 0 { c"honored".as_ptr() as *mut u8 } else { c"ignored".as_ptr() as *mut u8 }, if ((*core::ptr::addr_of!(osi_config.__slate_bits_0)).__get_darwin_cmdline() as i32) != 0 { c" via cmdline".as_ptr() as *mut u8 } else { if ((*core::ptr::addr_of!(osi_config.__slate_bits_0)).__get_darwin_dmi() as i32) != 0 { c" via DMI".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 } }) };
-}
-__v4 = __ret_do_once as i64;
-}
-supported
+    if (unsafe { strcmp(c"Linux".as_ptr() as *const u8, interface as *const u8) }) == 0 {
+        let __ret_do_once: bool = true;
+        let mut __v0: i64;
+        let __ret_cond: bool = __ret_do_once;
+        let mut __ret_once: bool = false;
+        if unlikely!(__ret_cond) != 0 && unlikely!(!unsafe { __already_done__51 }) != 0 {
+            unsafe {
+                __already_done__51 = true;
+            }
+            __ret_once = true;
+        }
+        __v0 = __ret_once as i64;
+        if __v0 != 0 {
+            printk_index_wrap!(
+                c"\x015ACPI: [Firmware Bug]: BIOS _OSI(Linux) query %s%s\n".as_ptr()
+                    as *mut u8,
+                if (unsafe {
+                    (*core::ptr::addr_of!(osi_config.__slate_bits_0))
+                        .__get_linux_enable() as i32
+                }) != 0 {
+                    c"honored".as_ptr() as *mut u8
+                } else {
+                    c"ignored".as_ptr() as *mut u8
+                },
+                if (unsafe {
+                    (*core::ptr::addr_of!(osi_config.__slate_bits_0))
+                        .__get_linux_cmdline() as i32
+                }) != 0 {
+                    c" via cmdline".as_ptr() as *mut u8
+                } else if (unsafe {
+                    (*core::ptr::addr_of!(osi_config.__slate_bits_0)).__get_linux_dmi()
+                        as i32
+                }) != 0 {
+                    c" via DMI".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                }
+            );
+        }
+        __ret_do_once as i64;
+    }
+    if (unsafe { strcmp(c"Darwin".as_ptr() as *const u8, interface as *const u8) })
+        == 0 {
+        let __ret_do_once: bool = true;
+        let mut __v2: i64;
+        let __ret_cond: bool = __ret_do_once;
+        let mut __ret_once: bool = false;
+        if unlikely!(__ret_cond) != 0 && unlikely!(!unsafe { __already_done__58 }) != 0 {
+            unsafe {
+                __already_done__58 = true;
+            }
+            __ret_once = true;
+        }
+        __v2 = __ret_once as i64;
+        if __v2 != 0 {
+            printk_index_wrap!(
+                c"\x015ACPI: BIOS _OSI(Darwin) query %s%s\n".as_ptr() as *mut u8,
+                if (unsafe {
+                    (*core::ptr::addr_of!(osi_config.__slate_bits_0))
+                        .__get_darwin_enable() as i32
+                }) != 0 {
+                    c"honored".as_ptr() as *mut u8
+                } else {
+                    c"ignored".as_ptr() as *mut u8
+                },
+                if (unsafe {
+                    (*core::ptr::addr_of!(osi_config.__slate_bits_0))
+                        .__get_darwin_cmdline() as i32
+                }) != 0 {
+                    c" via cmdline".as_ptr() as *mut u8
+                } else if (unsafe {
+                    (*core::ptr::addr_of!(osi_config.__slate_bits_0)).__get_darwin_dmi()
+                        as i32
+                }) != 0 {
+                    c" via DMI".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                }
+            );
+        }
+        __ret_do_once as i64;
+    }
+    supported
 }
 
 #[unsafe(link_section = ".data..once")]
@@ -2624,106 +2751,113 @@ static mut __already_done__58: bool = unsafe { core::mem::zeroed() };
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_osi_setup(mut str: *mut u8) {
-let mut osi: *mut acpi_osi_entry = unsafe { core::mem::zeroed() };
-let mut enable: bool = true;
-let mut i: i32 = 0;
-if (unsafe { acpi_gbl_create_osi_method }) == 0 {
-return;
-}
-if str.is_null() || ((unsafe { *str }) as i32) == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016ACPI: _OSI method disabled\n".as_ptr() as *const u8) };
-unsafe {
-acpi_gbl_create_osi_method = false as u8;
-}
-return;
-}
-if ((unsafe { *str }) as i32) == 33 {
-let __v2: *mut u8 = str;
-str = __v2.wrapping_offset(1 as isize);
-if ((unsafe { *str }) as i32) == 0 {
-// Do not override acpi_osi=!*
-if (unsafe { osi_config.default_disabling }) == 0 {
-unsafe {
-osi_config.default_disabling = 5u8;
-}
-}
-return;
-} else {
-if ((unsafe { *str }) as i32) == 42 {
-unsafe {
-osi_config.default_disabling = 7u8;
-}
-i = 0;
-while i < 16 {
-osi = unsafe { core::ptr::addr_of_mut!(osi_setup_entries.0) as *mut acpi_osi_entry }.wrapping_offset(i as isize);
-unsafe {
-(*osi).enable = false;
-}
-i = i.wrapping_add(1);
-}
-return;
-} else {
-if ((unsafe { *str }) as i32) == 33 {
-unsafe {
-osi_config.default_disabling = 0;
-}
-return;
-}
-}
-}
-enable = false;
-}
-i = 0;
-while i < 16 {
-osi = unsafe { core::ptr::addr_of_mut!(osi_setup_entries.0) as *mut acpi_osi_entry }.wrapping_offset(i as isize);
-if (unsafe { strcmp(((*osi).string.as_mut_ptr() as *mut u8) as *const u8, str as *const u8) }) == 0 {
-unsafe {
-(*osi).enable = enable;
-}
-break;
-} else {
-if ((unsafe { *((*osi).string.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) == 0 {
-unsafe {
-(*osi).enable = enable;
-}
-unsafe { sized_strscpy((*osi).string.as_mut_ptr() as *mut u8, str as *const u8, 64i32.wrapping_add(__must_be_cstr__8!()).wrapping_add(__must_be_cstr__20!()) as u64) };
-break;
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut osi: *mut acpi_osi_entry = core::ptr::null_mut();
+    let mut enable: bool = true;
+    if (unsafe { acpi_gbl_create_osi_method }) == 0 {
+        return;
+    }
+    if ::slate_support::opaque_is_null(str)
+        || (unsafe { *str as i32 }) == (b'\0' as i32) {
+        printk!(c"\x016ACPI: _OSI method disabled\n".as_ptr() as *mut u8);
+        unsafe {
+            acpi_gbl_create_osi_method = false as u8;
+        }
+        return;
+    }
+    if (unsafe { *str as i32 }) == (b'!' as i32) {
+        str = str.wrapping_offset(1 as isize);
+        if (unsafe { *str as i32 }) == (b'\0' as i32) {
+            // Do not override acpi_osi=!*
+            if (unsafe { osi_config.default_disabling }) == 0 {
+                unsafe {
+                    osi_config.default_disabling = ACPI_DISABLE_ALL_VENDOR_STRINGS as u8;
+                }
+            }
+            return;
+        } else {
+            if (unsafe { *str as i32 }) == (b'*' as i32) {
+                unsafe {
+                    osi_config.default_disabling = ACPI_DISABLE_ALL_STRINGS as u8;
+                }
+                for i in 0..OSI_STRING_ENTRIES_MAX {
+                    osi = unsafe {
+                        (core::ptr::addr_of_mut!(osi_setup_entries.0)
+                                as *mut acpi_osi_entry)
+                            .wrapping_offset(i as isize)
+                    };
+                    unsafe {
+                        (*osi).enable = false;
+                    }
+                }
+                return;
+            } else {
+                if (unsafe { *str as i32 }) == (b'!' as i32) {
+                    unsafe {
+                        osi_config.default_disabling = 0;
+                    }
+                    return;
+                }
+            }
+        }
+        enable = false;
+    }
+    for i in 0..OSI_STRING_ENTRIES_MAX {
+        osi = unsafe {
+            (core::ptr::addr_of_mut!(osi_setup_entries.0) as *mut acpi_osi_entry)
+                .wrapping_offset(i as isize)
+        };
+        if (unsafe { strcmp((*osi).string.as_mut_ptr() as *const u8, str as *const u8) })
+            == 0 {
+            unsafe {
+                (*osi).enable = enable;
+            }
+            break;
+        } else {
+            if (unsafe {
+                *(*osi).string.as_mut_ptr().wrapping_offset(0 as isize) as i32
+            }) == (b'\0' as i32) {
+                unsafe {
+                    (*osi).enable = enable;
+                    strscpy__8!((*osi).string.as_mut_ptr(), str, OSI_STRING_LENGTH_MAX);
+                }
+                break;
+            }
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn __acpi_osi_setup_darwin(enable: bool) {
-unsafe {
-(*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_darwin_enable(enable as u32);
-}
-if enable {
-acpi_osi_setup(c"!".as_ptr() as *mut u8);
-acpi_osi_setup(c"Darwin".as_ptr() as *mut u8);
-} else {
-acpi_osi_setup(c"!!".as_ptr() as *mut u8);
-acpi_osi_setup(c"!Darwin".as_ptr() as *mut u8);
-}
+    unsafe {
+        (*core::ptr::addr_of_mut!(osi_config.__slate_bits_0))
+            .__set_darwin_enable(enable as u32)
+    };
+    if enable {
+        acpi_osi_setup(c"!".as_ptr() as *mut u8);
+        acpi_osi_setup(c"Darwin".as_ptr() as *mut u8);
+    } else {
+        acpi_osi_setup(c"!!".as_ptr() as *mut u8);
+        acpi_osi_setup(c"!Darwin".as_ptr() as *mut u8);
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_osi_setup_darwin(enable: bool) {
-// Override acpi_osi_dmi_blacklisted()
-unsafe {
-(*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_darwin_dmi(0u32);
-}
-unsafe {
-(*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_darwin_cmdline(1u32);
-}
-__acpi_osi_setup_darwin(enable);
+    // Override acpi_osi_dmi_blacklisted()
+    unsafe {
+        (*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_darwin_dmi(0u32)
+    };
+    unsafe {
+        (*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_darwin_cmdline(1u32)
+    };
+    __acpi_osi_setup_darwin(enable);
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_osi_is_win8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym acpi_osi_is_win8, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_osi_is_win8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym acpi_osi_is_win8,
+    options(att_syntax),
+);
 
 /// The story of _OSI(Linux)
 ///
@@ -2754,26 +2888,27 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acp
 /// add a DMI entry, or boot with "acpi_osi=Linux"
 #[unsafe(link_section = ".init.text")]
 fn __acpi_osi_setup_linux(enable: bool) {
-unsafe {
-(*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_linux_enable(enable as u32);
-}
-if enable {
-acpi_osi_setup(c"Linux".as_ptr() as *mut u8);
-} else {
-acpi_osi_setup(c"!Linux".as_ptr() as *mut u8);
-}
+    unsafe {
+        (*core::ptr::addr_of_mut!(osi_config.__slate_bits_0))
+            .__set_linux_enable(enable as u32)
+    };
+    if enable {
+        acpi_osi_setup(c"Linux".as_ptr() as *mut u8);
+    } else {
+        acpi_osi_setup(c"!Linux".as_ptr() as *mut u8);
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_osi_setup_linux(enable: bool) {
-// Override acpi_osi_dmi_blacklisted()
-unsafe {
-(*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_linux_dmi(0u32);
-}
-unsafe {
-(*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_linux_cmdline(1u32);
-}
-__acpi_osi_setup_linux(enable);
+    // Override acpi_osi_dmi_blacklisted()
+    unsafe {
+        (*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_linux_dmi(0u32)
+    };
+    unsafe {
+        (*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_linux_cmdline(1u32)
+    };
+    __acpi_osi_setup_linux(enable);
 }
 
 /// Modify the list of "OS Interfaces" reported to BIOS via _OSI
@@ -2783,151 +2918,163 @@ __acpi_osi_setup_linux(enable);
 /// otherwise string is added to list, augmenting built-in strings
 #[unsafe(link_section = ".init.text")]
 fn acpi_osi_setup_late() {
-let mut status: u32 = 0;
-if (unsafe { osi_config.default_disabling }) != 0 {
-status = unsafe { acpi_update_interfaces(osi_config.default_disabling) };
-if ACPI_SUCCESS!(status) {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016ACPI: Disabled all _OSI OS vendors%s\n".as_ptr() as *const u8, if (osi_config.default_disabling as i32) == 4 | 1 | 2 { c" and feature groups".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
-}
-}
-for i in 0i32..16i32 {
-let osi: *mut acpi_osi_entry = unsafe { core::ptr::addr_of_mut!(osi_setup_entries.0) as *mut acpi_osi_entry }.wrapping_offset(i as isize);
-let str: *mut u8 = unsafe { (*osi).string.as_mut_ptr() as *mut u8 };
-if ((unsafe { *str }) as i32) == 0 {
-break;
-}
-if unsafe { (*osi).enable } {
-status = unsafe { acpi_install_interface(str) };
-if ACPI_SUCCESS!(status) {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x016ACPI: Added _OSI(%s)\n".as_ptr() as *const u8, str) };
-}
-} else {
-status = unsafe { acpi_remove_interface(str) };
-if ACPI_SUCCESS!(status) {
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x016ACPI: Deleted _OSI(%s)\n".as_ptr() as *const u8, str) };
-}
-}
-}
+    let mut osi: *mut acpi_osi_entry = core::ptr::null_mut();
+    let mut str: *mut u8 = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    if (unsafe { osi_config.default_disabling }) != 0 {
+        status = unsafe { acpi_update_interfaces(osi_config.default_disabling) };
+        if ACPI_SUCCESS!(status) {
+            printk__2!(
+                c"\x016ACPI: Disabled all _OSI OS vendors%s\n".as_ptr() as *mut u8,
+                if (unsafe { osi_config.default_disabling as i32 })
+                    == ACPI_DISABLE_ALL_STRINGS {
+                    c" and feature groups".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                }
+            );
+        }
+    }
+    for i in 0..OSI_STRING_ENTRIES_MAX {
+        osi = unsafe {
+            (core::ptr::addr_of_mut!(osi_setup_entries.0) as *mut acpi_osi_entry)
+                .wrapping_offset(i as isize)
+        };
+        str = unsafe { (*osi).string.as_mut_ptr() };
+        if (unsafe { *str as i32 }) == (b'\0' as i32) {
+            break;
+        }
+        if unsafe { (*osi).enable } {
+            status = unsafe { acpi_install_interface(str) };
+            if ACPI_SUCCESS!(status) {
+                printk__2!(c"\x016ACPI: Added _OSI(%s)\n".as_ptr() as *mut u8, str);
+            }
+        } else {
+            status = unsafe { acpi_remove_interface(str) };
+            if ACPI_SUCCESS!(status) {
+                printk__2!(c"\x016ACPI: Deleted _OSI(%s)\n".as_ptr() as *mut u8, str);
+            }
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn osi_setup(str: *mut u8) -> i32 {
-let __v0: bool = !str.is_null() && (unsafe { strcmp(c"Linux".as_ptr() as *const u8, str as *const u8) }) == 0;
-if __v0 {
-acpi_osi_setup_linux(true);
-} else {
-let __v1: bool = !str.is_null() && (unsafe { strcmp(c"!Linux".as_ptr() as *const u8, str as *const u8) }) == 0;
-if __v1 {
-acpi_osi_setup_linux(false);
-} else {
-let __v2: bool = !str.is_null() && (unsafe { strcmp(c"Darwin".as_ptr() as *const u8, str as *const u8) }) == 0;
-if __v2 {
-acpi_osi_setup_darwin(true);
-} else {
-let __v3: bool = !str.is_null() && (unsafe { strcmp(c"!Darwin".as_ptr() as *const u8, str as *const u8) }) == 0;
-if __v3 {
-acpi_osi_setup_darwin(false);
-} else {
-acpi_osi_setup(str);
-}
-}
-}
-}
-1
+    if !::slate_support::opaque_is_null(str)
+        && (unsafe { strcmp(c"Linux".as_ptr() as *const u8, str as *const u8) }) == 0 {
+        acpi_osi_setup_linux(true);
+    } else {
+        if !::slate_support::opaque_is_null(str)
+            && (unsafe { strcmp(c"!Linux".as_ptr() as *const u8, str as *const u8) })
+                == 0 {
+            acpi_osi_setup_linux(false);
+        } else {
+            if !::slate_support::opaque_is_null(str)
+                && (unsafe { strcmp(c"Darwin".as_ptr() as *const u8, str as *const u8) })
+                    == 0 {
+                acpi_osi_setup_darwin(true);
+            } else {
+                if !::slate_support::opaque_is_null(str)
+                    && (unsafe {
+                        strcmp(c"!Darwin".as_ptr() as *const u8, str as *const u8)
+                    }) == 0 {
+                    acpi_osi_setup_darwin(false);
+                } else {
+                    acpi_osi_setup(str);
+                }
+            }
+        }
+    }
+    1
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_osi_setup: [u8; 10] = [97, 99, 112, 105, 95, 111, 115, 105, 61, 0];
+static __setup_str_osi_setup: [u8; 10] = *b"acpi_osi=\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_osi_setup: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_osi_setup) as *const u8 };
-__t0.setup_func = Some(osi_setup);
-__t0.early = 0i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_osi_setup) as *const u8;
+    __t0.setup_func = Some(osi_setup);
+    __t0.early = 0i32;
+    __t0
 };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.osi.acpi_osi_is_win8")]
 extern "C" fn acpi_osi_is_win8() -> bool {
-((unsafe { acpi_gbl_osi_data }) as i32) >= 12
+    (unsafe { acpi_gbl_osi_data as i32 }) >= ACPI_OSI_WIN_8
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_osi_is_win8_463: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> bool>, *mut ()>(Some(acpi_osi_is_win8)) };
+static mut __UNIQUE_ID_addressable_acpi_osi_is_win8_463: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> bool>, *mut ()>(
+        Some(acpi_osi_is_win8),
+    )
+};
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_osi_dmi_darwin() {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: DMI detected to setup _OSI(\"Darwin\"): Apple hardware\n".as_ptr() as *const u8) };
-unsafe {
-(*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_darwin_dmi(1u32);
-}
-__acpi_osi_setup_darwin(true);
+    printk!(
+        c"\x015ACPI: DMI detected to setup _OSI(\"Darwin\"): Apple hardware\n".as_ptr()
+            as *mut u8
+    );
+    unsafe {
+        (*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_darwin_dmi(1u32)
+    };
+    __acpi_osi_setup_darwin(true);
 }
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_osi_dmi_linux(enable: bool, d: *const dmi_system_id) {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: DMI detected to setup _OSI(\"Linux\"): %s\n".as_ptr() as *const u8, (*d).ident) };
-unsafe {
-(*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_linux_dmi(1u32);
-}
-__acpi_osi_setup_linux(enable);
+    unsafe {
+        printk__2!(
+            c"\x015ACPI: DMI detected to setup _OSI(\"Linux\"): %s\n".as_ptr()
+                as *mut u8,
+            (*d).ident
+        );
+    }
+    unsafe {
+        (*core::ptr::addr_of_mut!(osi_config.__slate_bits_0)).__set_linux_dmi(1u32)
+    };
+    __acpi_osi_setup_linux(enable);
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn dmi_enable_osi_linux(d: *const dmi_system_id) -> i32 {
-acpi_osi_dmi_linux(true, d);
-0
+    acpi_osi_dmi_linux(true, d);
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn dmi_disable_osi_vista(d: *const dmi_system_id) -> i32 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: DMI detected: %s\n".as_ptr() as *const u8, (*d).ident) };
-acpi_osi_setup(c"!Windows 2006".as_ptr() as *mut u8);
-acpi_osi_setup(c"!Windows 2006 SP1".as_ptr() as *mut u8);
-acpi_osi_setup(c"!Windows 2006 SP2".as_ptr() as *mut u8);
-0
+    unsafe {
+        printk__2!(c"\x015ACPI: DMI detected: %s\n".as_ptr() as *mut u8, (*d).ident);
+    }
+    acpi_osi_setup(c"!Windows 2006".as_ptr() as *mut u8);
+    acpi_osi_setup(c"!Windows 2006 SP1".as_ptr() as *mut u8);
+    acpi_osi_setup(c"!Windows 2006 SP2".as_ptr() as *mut u8);
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn dmi_disable_osi_win7(d: *const dmi_system_id) -> i32 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: DMI detected: %s\n".as_ptr() as *const u8, (*d).ident) };
-acpi_osi_setup(c"!Windows 2009".as_ptr() as *mut u8);
-0
+    unsafe {
+        printk__2!(c"\x015ACPI: DMI detected: %s\n".as_ptr() as *mut u8, (*d).ident);
+    }
+    acpi_osi_setup(c"!Windows 2009".as_ptr() as *mut u8);
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn dmi_disable_osi_win8(d: *const dmi_system_id) -> i32 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: DMI detected: %s\n".as_ptr() as *const u8, (*d).ident) };
-acpi_osi_setup(c"!Windows 2012".as_ptr() as *mut u8);
-0
+    unsafe {
+        printk__2!(c"\x015ACPI: DMI detected: %s\n".as_ptr() as *mut u8, (*d).ident);
+    }
+    acpi_osi_setup(c"!Windows 2012".as_ptr() as *mut u8);
+    0
 }
 
 // Linux default _OSI response behavior is determined by this DMI table.
@@ -2951,409 +3098,417 @@ acpi_osi_setup(c"!Windows 2012".as_ptr() as *mut u8);
 /// this it exports a working "good old" eeepc_laptop interface,
 /// fixing both brightness control, and rfkill not working.
 #[unsafe(link_section = ".init.rodata")]
-static acpi_osi_dmi_table: __SlateAlign16<[dmi_system_id; 19]> = __SlateAlign16([{
-let mut __t0: dmi_system_id = unsafe { core::mem::zeroed() };
-__t0.callback = Some(dmi_disable_osi_vista);
-__t0.ident = (b"Fujitsu Siemens\0".as_ptr() as *mut u8) as *const u8;
-__t0.matches = {
-let mut __t1: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t1[0] = {
-let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t2.__slate_bits_0.__set_slot(6u8);
-__t2.substr = [70u8, 85u8, 74u8, 73u8, 84u8, 83u8, 85u8, 32u8, 83u8, 73u8, 69u8, 77u8, 69u8, 78u8, 83u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t2
-};
-__t1[1] = {
-let mut __t3: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t3.__slate_bits_0.__set_slot(7u8);
-__t3.substr = [69u8, 83u8, 80u8, 82u8, 73u8, 77u8, 79u8, 32u8, 77u8, 111u8, 98u8, 105u8, 108u8, 101u8, 32u8, 86u8, 53u8, 53u8, 48u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t3
-};
-__t1
-};
-__t0
-}, {
-let mut __t4: dmi_system_id = unsafe { core::mem::zeroed() };
-__t4.callback = Some(dmi_disable_osi_vista);
-__t4.ident = (b"MSI GX723\0".as_ptr() as *mut u8) as *const u8;
-__t4.matches = {
-let mut __t5: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t5[0] = {
-let mut __t6: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t6.__slate_bits_0.__set_slot(6u8);
-__t6.substr = [77u8, 105u8, 99u8, 114u8, 111u8, 45u8, 83u8, 116u8, 97u8, 114u8, 32u8, 73u8, 110u8, 116u8, 101u8, 114u8, 110u8, 97u8, 116u8, 105u8, 111u8, 110u8, 97u8, 108u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t6
-};
-__t5[1] = {
-let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t7.__slate_bits_0.__set_slot(7u8);
-__t7.substr = [71u8, 88u8, 55u8, 50u8, 51u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t7
-};
-__t5
-};
-__t4
-}, {
-let mut __t8: dmi_system_id = unsafe { core::mem::zeroed() };
-__t8.callback = Some(dmi_disable_osi_vista);
-__t8.ident = (b"Sony VGN-NS10J_S\0".as_ptr() as *mut u8) as *const u8;
-__t8.matches = {
-let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t9[0] = {
-let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t10.__slate_bits_0.__set_slot(6u8);
-__t10.substr = [83u8, 111u8, 110u8, 121u8, 32u8, 67u8, 111u8, 114u8, 112u8, 111u8, 114u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t10
-};
-__t9[1] = {
-let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t11.__slate_bits_0.__set_slot(7u8);
-__t11.substr = [86u8, 71u8, 78u8, 45u8, 78u8, 83u8, 49u8, 48u8, 74u8, 95u8, 83u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t11
-};
-__t9
-};
-__t8
-}, {
-let mut __t12: dmi_system_id = unsafe { core::mem::zeroed() };
-__t12.callback = Some(dmi_disable_osi_vista);
-__t12.ident = (b"Sony VGN-SR290J\0".as_ptr() as *mut u8) as *const u8;
-__t12.matches = {
-let mut __t13: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t13[0] = {
-let mut __t14: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t14.__slate_bits_0.__set_slot(6u8);
-__t14.substr = [83u8, 111u8, 110u8, 121u8, 32u8, 67u8, 111u8, 114u8, 112u8, 111u8, 114u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t14
-};
-__t13[1] = {
-let mut __t15: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t15.__slate_bits_0.__set_slot(7u8);
-__t15.substr = [86u8, 71u8, 78u8, 45u8, 83u8, 82u8, 50u8, 57u8, 48u8, 74u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t15
-};
-__t13
-};
-__t12
-}, {
-let mut __t16: dmi_system_id = unsafe { core::mem::zeroed() };
-__t16.callback = Some(dmi_disable_osi_vista);
-__t16.ident = (b"VGN-NS50B_L\0".as_ptr() as *mut u8) as *const u8;
-__t16.matches = {
-let mut __t17: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t17[0] = {
-let mut __t18: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t18.__slate_bits_0.__set_slot(6u8);
-__t18.substr = [83u8, 111u8, 110u8, 121u8, 32u8, 67u8, 111u8, 114u8, 112u8, 111u8, 114u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t18
-};
-__t17[1] = {
-let mut __t19: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t19.__slate_bits_0.__set_slot(7u8);
-__t19.substr = [86u8, 71u8, 78u8, 45u8, 78u8, 83u8, 53u8, 48u8, 66u8, 95u8, 76u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t19
-};
-__t17
-};
-__t16
-}, {
-let mut __t20: dmi_system_id = unsafe { core::mem::zeroed() };
-__t20.callback = Some(dmi_disable_osi_vista);
-__t20.ident = (b"VGN-SR19XN\0".as_ptr() as *mut u8) as *const u8;
-__t20.matches = {
-let mut __t21: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t21[0] = {
-let mut __t22: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t22.__slate_bits_0.__set_slot(6u8);
-__t22.substr = [83u8, 111u8, 110u8, 121u8, 32u8, 67u8, 111u8, 114u8, 112u8, 111u8, 114u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t22
-};
-__t21[1] = {
-let mut __t23: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t23.__slate_bits_0.__set_slot(7u8);
-__t23.substr = [86u8, 71u8, 78u8, 45u8, 83u8, 82u8, 49u8, 57u8, 88u8, 78u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t23
-};
-__t21
-};
-__t20
-}, {
-let mut __t24: dmi_system_id = unsafe { core::mem::zeroed() };
-__t24.callback = Some(dmi_disable_osi_vista);
-__t24.ident = (b"Toshiba Satellite L355\0".as_ptr() as *mut u8) as *const u8;
-__t24.matches = {
-let mut __t25: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t25[0] = {
-let mut __t26: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t26.__slate_bits_0.__set_slot(6u8);
-__t26.substr = [84u8, 79u8, 83u8, 72u8, 73u8, 66u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t26
-};
-__t25[1] = {
-let mut __t27: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t27.__slate_bits_0.__set_slot(8u8);
-__t27.substr = [83u8, 97u8, 116u8, 101u8, 108u8, 108u8, 105u8, 116u8, 101u8, 32u8, 76u8, 51u8, 53u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t27
-};
-__t25
-};
-__t24
-}, {
-let mut __t28: dmi_system_id = unsafe { core::mem::zeroed() };
-__t28.callback = Some(dmi_disable_osi_win7);
-__t28.ident = (b"ASUS K50IJ\0".as_ptr() as *mut u8) as *const u8;
-__t28.matches = {
-let mut __t29: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t29[0] = {
-let mut __t30: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t30.__slate_bits_0.__set_slot(6u8);
-__t30.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 111u8, 109u8, 112u8, 117u8, 116u8, 101u8, 114u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t30
-};
-__t29[1] = {
-let mut __t31: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t31.__slate_bits_0.__set_slot(7u8);
-__t31.substr = [75u8, 53u8, 48u8, 73u8, 74u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t31
-};
-__t29
-};
-__t28
-}, {
-let mut __t32: dmi_system_id = unsafe { core::mem::zeroed() };
-__t32.callback = Some(dmi_disable_osi_vista);
-__t32.ident = (b"Toshiba P305D\0".as_ptr() as *mut u8) as *const u8;
-__t32.matches = {
-let mut __t33: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t33[0] = {
-let mut __t34: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t34.__slate_bits_0.__set_slot(6u8);
-__t34.substr = [84u8, 79u8, 83u8, 72u8, 73u8, 66u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t34
-};
-__t33[1] = {
-let mut __t35: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t35.__slate_bits_0.__set_slot(7u8);
-__t35.substr = [83u8, 97u8, 116u8, 101u8, 108u8, 108u8, 105u8, 116u8, 101u8, 32u8, 80u8, 51u8, 48u8, 53u8, 68u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t35
-};
-__t33
-};
-__t32
-}, {
-let mut __t36: dmi_system_id = unsafe { core::mem::zeroed() };
-__t36.callback = Some(dmi_disable_osi_vista);
-__t36.ident = (b"Toshiba NB100\0".as_ptr() as *mut u8) as *const u8;
-__t36.matches = {
-let mut __t37: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t37[0] = {
-let mut __t38: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t38.__slate_bits_0.__set_slot(6u8);
-__t38.substr = [84u8, 79u8, 83u8, 72u8, 73u8, 66u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t38
-};
-__t37[1] = {
-let mut __t39: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t39.__slate_bits_0.__set_slot(7u8);
-__t39.substr = [78u8, 66u8, 49u8, 48u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t39
-};
-__t37
-};
-__t36
-}, {
-let mut __t40: dmi_system_id = unsafe { core::mem::zeroed() };
-__t40.callback = Some(dmi_disable_osi_win7);
-__t40.ident = (b"Acer Aspire One D255\0".as_ptr() as *mut u8) as *const u8;
-__t40.matches = {
-let mut __t41: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t41[0] = {
-let mut __t42: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t42.__slate_bits_0.__set_slot(6u8);
-__t42.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t42
-};
-__t41[1] = {
-let mut __t43: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t43.__slate_bits_0.__set_slot(7u8);
-__t43.substr = [65u8, 79u8, 68u8, 50u8, 53u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t43
-};
-__t41
-};
-__t40
-}, {
-let mut __t44: dmi_system_id = unsafe { core::mem::zeroed() };
-__t44.callback = Some(dmi_disable_osi_win8);
-__t44.ident = (b"Dell Inspiron 7737\0".as_ptr() as *mut u8) as *const u8;
-__t44.matches = {
-let mut __t45: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t45[0] = {
-let mut __t46: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t46.__slate_bits_0.__set_slot(6u8);
-__t46.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t46
-};
-__t45[1] = {
-let mut __t47: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t47.__slate_bits_0.__set_slot(7u8);
-__t47.substr = [73u8, 110u8, 115u8, 112u8, 105u8, 114u8, 111u8, 110u8, 32u8, 55u8, 55u8, 51u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t47
-};
-__t45
-};
-__t44
-}, {
-let mut __t48: dmi_system_id = unsafe { core::mem::zeroed() };
-__t48.callback = Some(dmi_disable_osi_win8);
-__t48.ident = (b"Dell Inspiron 7537\0".as_ptr() as *mut u8) as *const u8;
-__t48.matches = {
-let mut __t49: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t49[0] = {
-let mut __t50: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t50.__slate_bits_0.__set_slot(6u8);
-__t50.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t50
-};
-__t49[1] = {
-let mut __t51: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t51.__slate_bits_0.__set_slot(7u8);
-__t51.substr = [73u8, 110u8, 115u8, 112u8, 105u8, 114u8, 111u8, 110u8, 32u8, 55u8, 53u8, 51u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t51
-};
-__t49
-};
-__t48
-}, {
-let mut __t52: dmi_system_id = unsafe { core::mem::zeroed() };
-__t52.callback = Some(dmi_disable_osi_win8);
-__t52.ident = (b"Dell Inspiron 5437\0".as_ptr() as *mut u8) as *const u8;
-__t52.matches = {
-let mut __t53: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t53[0] = {
-let mut __t54: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t54.__slate_bits_0.__set_slot(6u8);
-__t54.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t54
-};
-__t53[1] = {
-let mut __t55: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t55.__slate_bits_0.__set_slot(7u8);
-__t55.substr = [73u8, 110u8, 115u8, 112u8, 105u8, 114u8, 111u8, 110u8, 32u8, 53u8, 52u8, 51u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t55
-};
-__t53
-};
-__t52
-}, {
-let mut __t56: dmi_system_id = unsafe { core::mem::zeroed() };
-__t56.callback = Some(dmi_disable_osi_win8);
-__t56.ident = (b"Dell Inspiron 3437\0".as_ptr() as *mut u8) as *const u8;
-__t56.matches = {
-let mut __t57: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t57[0] = {
-let mut __t58: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t58.__slate_bits_0.__set_slot(6u8);
-__t58.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t58
-};
-__t57[1] = {
-let mut __t59: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t59.__slate_bits_0.__set_slot(7u8);
-__t59.substr = [73u8, 110u8, 115u8, 112u8, 105u8, 114u8, 111u8, 110u8, 32u8, 51u8, 52u8, 51u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t59
-};
-__t57
-};
-__t56
-}, {
-let mut __t60: dmi_system_id = unsafe { core::mem::zeroed() };
-__t60.callback = Some(dmi_disable_osi_win8);
-__t60.ident = (b"Dell Vostro 3446\0".as_ptr() as *mut u8) as *const u8;
-__t60.matches = {
-let mut __t61: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t61[0] = {
-let mut __t62: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t62.__slate_bits_0.__set_slot(6u8);
-__t62.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t62
-};
-__t61[1] = {
-let mut __t63: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t63.__slate_bits_0.__set_slot(7u8);
-__t63.substr = [86u8, 111u8, 115u8, 116u8, 114u8, 111u8, 32u8, 51u8, 52u8, 52u8, 54u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t63
-};
-__t61
-};
-__t60
-}, {
-let mut __t64: dmi_system_id = unsafe { core::mem::zeroed() };
-__t64.callback = Some(dmi_disable_osi_win8);
-__t64.ident = (b"Dell Vostro 3546\0".as_ptr() as *mut u8) as *const u8;
-__t64.matches = {
-let mut __t65: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t65[0] = {
-let mut __t66: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t66.__slate_bits_0.__set_slot(6u8);
-__t66.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t66
-};
-__t65[1] = {
-let mut __t67: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t67.__slate_bits_0.__set_slot(7u8);
-__t67.substr = [86u8, 111u8, 115u8, 116u8, 114u8, 111u8, 32u8, 51u8, 53u8, 52u8, 54u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t67
-};
-__t65
-};
-__t64
-}, {
-let mut __t68: dmi_system_id = unsafe { core::mem::zeroed() };
-__t68.callback = Some(dmi_enable_osi_linux);
-__t68.ident = (b"Asus EEE PC 1015PX\0".as_ptr() as *mut u8) as *const u8;
-__t68.matches = {
-let mut __t69: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t69[0] = {
-let mut __t70: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t70.__slate_bits_0.__set_slot(6u8);
-__t70.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 111u8, 109u8, 112u8, 117u8, 116u8, 101u8, 114u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t70
-};
-__t69[1] = {
-let mut __t71: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t71.__slate_bits_0.__set_slot(7u8);
-__t71.substr = [49u8, 48u8, 49u8, 53u8, 80u8, 88u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t71
-};
-__t69
-};
-__t68
-}, {
-let mut __t72: dmi_system_id = unsafe { core::mem::zeroed() };
-__t72
-}]);
+static acpi_osi_dmi_table: __SlateAlign16<[dmi_system_id; 19]> = __SlateAlign16(
+    [
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_vista),
+            ident: c"Fujitsu Siemens".as_ptr() as *const u8,
+            matches: {
+                let mut __t0: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t0[0] = {
+                    let mut __t1: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t1.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t1.substr = *b"FUJITSU SIEMENS\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t1
+                };
+                __t0[1] = {
+                    let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t2.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t2.substr = *b"ESPRIMO Mobile V5505\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t2
+                };
+                __t0
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_vista),
+            ident: c"MSI GX723".as_ptr() as *const u8,
+            matches: {
+                let mut __t3: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t3[0] = {
+                    let mut __t4: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t4.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t4.substr = *b"Micro-Star International\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t4
+                };
+                __t3[1] = {
+                    let mut __t5: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t5.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t5.substr = *b"GX723\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t5
+                };
+                __t3
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_vista),
+            ident: c"Sony VGN-NS10J_S".as_ptr() as *const u8,
+            matches: {
+                let mut __t6: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t6[0] = {
+                    let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t7.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t7.substr = *b"Sony Corporation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t7
+                };
+                __t6[1] = {
+                    let mut __t8: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t8.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t8.substr = *b"VGN-NS10J_S\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t8
+                };
+                __t6
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_vista),
+            ident: c"Sony VGN-SR290J".as_ptr() as *const u8,
+            matches: {
+                let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t9[0] = {
+                    let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t10.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t10.substr = *b"Sony Corporation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t10
+                };
+                __t9[1] = {
+                    let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t11.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t11.substr = *b"VGN-SR290J\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t11
+                };
+                __t9
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_vista),
+            ident: c"VGN-NS50B_L".as_ptr() as *const u8,
+            matches: {
+                let mut __t12: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t12[0] = {
+                    let mut __t13: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t13.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t13.substr = *b"Sony Corporation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t13
+                };
+                __t12[1] = {
+                    let mut __t14: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t14.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t14.substr = *b"VGN-NS50B_L\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t14
+                };
+                __t12
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_vista),
+            ident: c"VGN-SR19XN".as_ptr() as *const u8,
+            matches: {
+                let mut __t15: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t15[0] = {
+                    let mut __t16: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t16.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t16.substr = *b"Sony Corporation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t16
+                };
+                __t15[1] = {
+                    let mut __t17: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t17.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t17.substr = *b"VGN-SR19XN\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t17
+                };
+                __t15
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_vista),
+            ident: c"Toshiba Satellite L355".as_ptr() as *const u8,
+            matches: {
+                let mut __t18: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t18[0] = {
+                    let mut __t19: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t19.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t19.substr = *b"TOSHIBA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t19
+                };
+                __t18[1] = {
+                    let mut __t20: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t20.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t20.substr = *b"Satellite L355\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t20
+                };
+                __t18
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_win7),
+            ident: c"ASUS K50IJ".as_ptr() as *const u8,
+            matches: {
+                let mut __t21: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t21[0] = {
+                    let mut __t22: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t22.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t22.substr = *b"ASUSTeK Computer Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t22
+                };
+                __t21[1] = {
+                    let mut __t23: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t23.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t23.substr = *b"K50IJ\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t23
+                };
+                __t21
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_vista),
+            ident: c"Toshiba P305D".as_ptr() as *const u8,
+            matches: {
+                let mut __t24: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t24[0] = {
+                    let mut __t25: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t25.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t25.substr = *b"TOSHIBA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t25
+                };
+                __t24[1] = {
+                    let mut __t26: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t26.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t26.substr = *b"Satellite P305D\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t26
+                };
+                __t24
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_vista),
+            ident: c"Toshiba NB100".as_ptr() as *const u8,
+            matches: {
+                let mut __t27: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t27[0] = {
+                    let mut __t28: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t28.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t28.substr = *b"TOSHIBA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t28
+                };
+                __t27[1] = {
+                    let mut __t29: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t29.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t29.substr = *b"NB100\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t29
+                };
+                __t27
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_win7),
+            ident: c"Acer Aspire One D255".as_ptr() as *const u8,
+            matches: {
+                let mut __t30: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t30[0] = {
+                    let mut __t31: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t31.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t31.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t31
+                };
+                __t30[1] = {
+                    let mut __t32: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t32.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t32.substr = *b"AOD255\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t32
+                };
+                __t30
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_win8),
+            ident: c"Dell Inspiron 7737".as_ptr() as *const u8,
+            matches: {
+                let mut __t33: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t33[0] = {
+                    let mut __t34: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t34.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t34.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t34
+                };
+                __t33[1] = {
+                    let mut __t35: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t35.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t35.substr = *b"Inspiron 7737\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t35
+                };
+                __t33
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_win8),
+            ident: c"Dell Inspiron 7537".as_ptr() as *const u8,
+            matches: {
+                let mut __t36: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t36[0] = {
+                    let mut __t37: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t37.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t37.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t37
+                };
+                __t36[1] = {
+                    let mut __t38: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t38.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t38.substr = *b"Inspiron 7537\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t38
+                };
+                __t36
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_win8),
+            ident: c"Dell Inspiron 5437".as_ptr() as *const u8,
+            matches: {
+                let mut __t39: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t39[0] = {
+                    let mut __t40: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t40.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t40.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t40
+                };
+                __t39[1] = {
+                    let mut __t41: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t41.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t41.substr = *b"Inspiron 5437\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t41
+                };
+                __t39
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_win8),
+            ident: c"Dell Inspiron 3437".as_ptr() as *const u8,
+            matches: {
+                let mut __t42: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t42[0] = {
+                    let mut __t43: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t43.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t43.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t43
+                };
+                __t42[1] = {
+                    let mut __t44: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t44.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t44.substr = *b"Inspiron 3437\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t44
+                };
+                __t42
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_win8),
+            ident: c"Dell Vostro 3446".as_ptr() as *const u8,
+            matches: {
+                let mut __t45: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t45[0] = {
+                    let mut __t46: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t46.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t46.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t46
+                };
+                __t45[1] = {
+                    let mut __t47: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t47.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t47.substr = *b"Vostro 3446\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t47
+                };
+                __t45
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_disable_osi_win8),
+            ident: c"Dell Vostro 3546".as_ptr() as *const u8,
+            matches: {
+                let mut __t48: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t48[0] = {
+                    let mut __t49: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t49.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t49.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t49
+                };
+                __t48[1] = {
+                    let mut __t50: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t50.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t50.substr = *b"Vostro 3546\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t50
+                };
+                __t48
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_enable_osi_linux),
+            ident: c"Asus EEE PC 1015PX".as_ptr() as *const u8,
+            matches: {
+                let mut __t51: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t51[0] = {
+                    let mut __t52: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t52.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t52.substr = *b"ASUSTeK Computer INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t52
+                };
+                __t51[1] = {
+                    let mut __t53: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t53.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t53.substr = *b"1015PX\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t53
+                };
+                __t51
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        {
+            let mut __t54: dmi_system_id = unsafe { core::mem::zeroed() };
+            __t54
+        },
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_osi_dmi_blacklisted() {
-unsafe { dmi_check_system(core::ptr::addr_of!(acpi_osi_dmi_table.0) as *const dmi_system_id) };
-// Enable _OSI("Darwin") for Apple platforms.
-if unsafe { x86_apple_machine } {
-acpi_osi_dmi_darwin();
-}
+    unsafe {
+        dmi_check_system(
+            core::ptr::addr_of!(acpi_osi_dmi_table.0) as *const dmi_system_id,
+        )
+    };
+    // Enable _OSI("Darwin") for Apple platforms.
+    if unsafe { x86_apple_machine } {
+        acpi_osi_dmi_darwin();
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_acpi_osi_init() -> i32 {
-acpi_osi_dmi_blacklisted();
-0
+    acpi_osi_dmi_blacklisted();
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_osi_init() -> i32 {
-unsafe { acpi_install_interface_handler(Some(acpi_osi_handler)) };
-acpi_osi_setup_late();
-0
+    unsafe { acpi_install_interface_handler(Some(acpi_osi_handler)) };
+    acpi_osi_setup_late();
+    0
 }

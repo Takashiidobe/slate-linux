@@ -472,69 +472,38 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
-}
+const ULLONG_MAX: u64 = !0u64;
 
-/// check_shl_overflow() - Calculate a left-shifted value and check overflow
-/// @a: Value to be shifted
-/// @s: How many bits left to shift
-/// @d: Pointer to where to store the result
-///
-/// Computes *@d = (@a << @s)
-///
-/// Returns true if '*@d' cannot hold the result or when '@a << @s' doesn't
-/// make sense. Example conditions:
-///
-/// - '@a << @s' causes bits to be lost when stored in *@d.
-/// - '@s' is garbage (e.g. negative) or so large that the result of
-///   '@a << @s' is guaranteed to be 0.
-/// - '@a' is negative.
-/// - '@a << @s' sets the sign bit, if any, in '*@d'.
-///
-/// '*@d' will hold the results of the attempted shift, but is not
-/// considered "safe for use" if true is returned.
-macro_rules! check_shl_overflow {
-($a:expr, $s:expr, $d:expr) => {
-{
-let mut __v: bool;
-let __v2: u64 = $a;
-let __v3: u32 = $s;
-let __v4: *mut u64 = $d;
-let __v5: u64 = __v2;
-let __v6: u32 = if __v3 >= 0 && (__v3 as u64) < 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64) { __v3 } else { 0 };
-unsafe {
-*__v4 = __v5 << __v6;
-}
-__v = __v6 != __v3 || (unsafe { *__v4 }) < 0 || __v2 < 0 || (unsafe { *__v4 }) >> __v6 != __v2;
-__must_check_overflow(__v)
-}
-};
+macro_rules! __ismask {
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 /// Note: isspace() must return false for %NUL-terminator
 macro_rules! isspace {
-($c:expr) => {
-(__ismask!($c) as i32) & 32 != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & 0x20 != 0
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn simple_strtol(arg0: *const u8, arg1: *mut *mut u8, arg2: u32) -> i64;
     fn simple_strtoull(arg0: *const u8, arg1: *mut *mut u8, arg2: u32) -> u64;
@@ -545,7 +514,7 @@ unsafe extern "C" {
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -575,30 +544,49 @@ unlikely!(overflow) != 0
 //
 // *@d holds the results of the attempted multiplication, regardless of whether
 // wrap-around occurred.
+// check_shl_overflow() - Calculate a left-shifted value and check overflow
+// @a: Value to be shifted
+// @s: How many bits left to shift
+// @d: Pointer to where to store the result
+//
+// Computes *@d = (@a << @s)
+//
+// Returns true if '*@d' cannot hold the result or when '@a << @s' doesn't
+// make sense. Example conditions:
+//
+// - '@a << @s' causes bits to be lost when stored in *@d.
+// - '@s' is garbage (e.g. negative) or so large that the result of
+//   '@a << @s' is guaranteed to be 0.
+// - '@a' is negative.
+// - '@a << @s' sets the sign bit, if any, in '*@d'.
+//
+// '*@d' will hold the results of the attempted shift, but is not
+// considered "safe for use" if true is returned.
 // If a hyphen was found in get_option, this will handle the
 // range of numbers, M-N.  This will expand the range and insert
 // the values[M, M+1, ..., N] into the ints array in get_options.
-fn get_range(str: &mut *mut u8, mut pint: *mut i32, mut n: i32) -> i32 {
-let mut x: i32 = 0;
-let mut inc_counter: i32 = 0;
-let mut upper_range: i32 = 0;
-let __v1: *mut u8 = unsafe { *str };
-unsafe {
-*str = __v1.wrapping_offset(1 as isize);
-}
-upper_range = (unsafe { simple_strtol(*(str as *mut *mut u8) as *const u8, core::ptr::null_mut::<*mut u8>(), 0u32) }) as i32;
-inc_counter = upper_range.wrapping_sub(unsafe { *pint });
-x = unsafe { *pint };
-while n != 0 && x < upper_range {
-let __v3: *mut i32 = pint;
-pint = __v3.wrapping_offset(1 as isize);
-unsafe {
-*__v3 = x;
-}
-x = x.wrapping_add(1);
-n = n.wrapping_sub(1);
-}
-inc_counter
+fn get_range(str: *mut *mut u8, mut pint: *mut i32, mut n: i32) -> i32 {
+    let mut x: i32 = 0;
+    let mut inc_counter: i32 = 0;
+    let mut upper_range: i32 = 0;
+    unsafe {
+        *str = (*str).wrapping_offset(1 as isize);
+    }
+    upper_range = unsafe {
+        simple_strtol(*str as *const u8, core::ptr::null_mut::<*mut u8>(), 0u32) as i32
+    };
+    inc_counter = upper_range.wrapping_sub(unsafe { *pint });
+    x = unsafe { *pint };
+    while n != 0 && x < upper_range {
+        let __v0: *mut i32 = pint;
+        pint = __v0.wrapping_offset(1 as isize);
+        unsafe {
+            *__v0 = x;
+        }
+        x = x.wrapping_add(1);
+        n = n.wrapping_sub(1);
+    }
+    inc_counter
 }
 
 // get_option - Parse integer from an option string
@@ -622,45 +610,56 @@ inc_counter
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.cmdline.get_option")]
 extern "C" fn get_option(str: *mut *mut u8, pint: *mut i32) -> i32 {
-let mut cur: *mut u8 = unsafe { *str };
-let mut value: i32 = 0;
-if cur.is_null() || (unsafe { *cur }) == 0 {
-return 0;
-}
-if ((unsafe { *cur }) as i32) == 45 {
-let __v0: *mut u8 = cur;
-let __v1: *mut u8 = __v0.wrapping_offset(1 as isize);
-cur = __v1;
-value = unsafe { simple_strtoull(__v1 as *const u8, str, 0u32) }.wrapping_neg() as i32;
-} else {
-value = (unsafe { simple_strtoull(cur as *const u8, str, 0u32) }) as i32;
-}
-if !pint.is_null() {
-unsafe {
-*pint = value;
-}
-}
-if cur == unsafe { *str } {
-return 0;
-}
-if ((unsafe { *(*str) }) as i32) == 44 {
-let __v3: *mut u8 = unsafe { *str };
-unsafe {
-*str = __v3.wrapping_offset(1 as isize);
-}
-return 2;
-}
-if ((unsafe { *(*str) }) as i32) == 45 {
-return 3;
-}
-1
+    let mut cur: *mut u8 = unsafe { *str };
+    let mut value: i32 = 0;
+    if ::slate_support::opaque_is_null(cur) || (unsafe { *cur }) == 0 {
+        return 0;
+    }
+    if (unsafe { *cur as i32 }) == (b'-' as i32) {
+        let __v0: *mut u8 = cur.wrapping_offset(1 as isize);
+        cur = __v0;
+        value = unsafe {
+            simple_strtoull(__v0 as *const u8, str, 0u32).wrapping_neg() as i32
+        };
+    } else {
+        value = unsafe { simple_strtoull(cur as *const u8, str, 0u32) as i32 };
+    }
+    if !::slate_support::opaque_is_null(pint) {
+        unsafe {
+            *pint = value;
+        }
+    }
+    if cur == unsafe { *str } {
+        return 0;
+    }
+    if (unsafe { *(*str) as i32 }) == (b',' as i32) {
+        unsafe {
+            *str = (*str).wrapping_offset(1 as isize);
+        }
+        return 2;
+    }
+    if (unsafe { *(*str) as i32 }) == (b'-' as i32) {
+        return 3;
+    }
+    1
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_get_option_5: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut *mut u8, *mut i32) -> i32>, *mut ()>(Some(get_option)) };
+static mut __UNIQUE_ID_addressable_get_option_5: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut *mut u8, *mut i32) -> i32>, *mut ()>(
+        Some(get_option),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_get_option: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_get_options: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_memparse: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_next_arg: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym get_option, sym get_options, sym memparse, sym next_arg, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_get_option: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_get_options: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_memparse: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_next_arg: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym get_option,
+    sym get_options,
+    sym memparse,
+    sym next_arg,
+    options(att_syntax),
+);
 
 // get_options - Parse a string into a list of integers
 // @str: String to be parsed
@@ -687,40 +686,53 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_get
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.cmdline.get_options")]
 extern "C" fn get_options(mut str: *const u8, nints: i32, ints: *mut i32) -> *mut u8 {
-let validate: bool = nints == 0;
-let mut res: i32 = 0;
-let mut i: i32 = 1;
-while i < nints || validate {
-let pint: *mut i32 = if validate { ints } else { ints.wrapping_offset(i as isize) };
-res = get_option(core::ptr::addr_of_mut!(str) as *mut *mut u8, pint);
-if res == 0 {
-break;
-}
-if res == 3 {
-let n: i32 = if validate { 0 } else { nints.wrapping_sub(i) };
-let range_nums: i32 = get_range(unsafe { &mut (*(core::ptr::addr_of_mut!(str) as *mut *mut u8)) }, pint, n);
-if range_nums < 0 {
-break;
-}
-// Decrement the result by one to leave out the
-// last number in the range.  The next iteration
-// will handle the upper number in the range
-i = i.wrapping_add(range_nums.wrapping_sub(1));
-}
-i = i.wrapping_add(1);
-if res == 1 {
-break;
-}
-}
-unsafe {
-*ints.wrapping_offset(0 as isize) = i.wrapping_sub(1);
-}
-str as *mut u8
+    let validate: bool = nints == 0;
+    let mut res: i32 = 0;
+    let mut i: i32 = 1;
+    while i < nints || validate {
+        let pint: *mut i32 = if validate {
+            ints
+        } else {
+            ints.wrapping_offset(i as isize)
+        };
+        res = get_option(core::ptr::addr_of_mut!(str) as *mut *mut u8, pint);
+        if res == 0 {
+            break;
+        }
+        if res == 3 {
+            let n: i32 = if validate { 0 } else { nints.wrapping_sub(i) };
+            let mut range_nums: i32 = 0;
+            range_nums = get_range(
+                core::ptr::addr_of_mut!(str) as *mut *mut u8,
+                pint,
+                n,
+            );
+            if range_nums < 0 {
+                break;
+            }
+            // Decrement the result by one to leave out the
+            // last number in the range.  The next iteration
+            // will handle the upper number in the range
+            i = i.wrapping_add(range_nums.wrapping_sub(1));
+        }
+        i = i.wrapping_add(1);
+        if res == 1 {
+            break;
+        }
+    }
+    unsafe {
+        *ints.wrapping_offset(0 as isize) = i.wrapping_sub(1);
+    }
+    str as *mut u8
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_get_options_6: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, *mut i32) -> *mut u8>, *mut ()>(Some(get_options)) };
+static mut __UNIQUE_ID_addressable_get_options_6: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, *mut i32) -> *mut u8>, *mut ()>(
+        Some(get_options),
+    )
+};
 
 // memparse - parse a string with mem suffixes into a number
 // @ptr: Where parse begins
@@ -734,70 +746,86 @@ static mut __UNIQUE_ID_addressable_get_options_6: *mut () = unsafe { core::mem::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.cmdline.memparse")]
 extern "C" fn memparse(ptr: *const u8, retptr: *mut *mut u8) -> u64 {
-let mut endptr: *mut u8 = unsafe { core::mem::zeroed() }; // local pointer to end of parsed string
-let mut ret: u64 = unsafe { simple_strtoull(ptr, core::ptr::addr_of_mut!(endptr), 0u32) };
-let mut shl: u32 = 0;
-// Consume valid suffix even in case of overflow.
-let mut __t0: i64 = match (unsafe { *endptr }) as i32 { 69 | 101 => 0, 80 | 112 => 1, 84 | 116 => 2, 71 | 103 => 3, 77 | 109 => 4, 75 | 107 => 5, _ => 6 };
-loop {
-match __t0 {
-0 => {
-shl = shl.wrapping_add(10);
-__t0 = 1;
-continue;
-}
-1 => {
-shl = shl.wrapping_add(10);
-__t0 = 2;
-continue;
-}
-2 => {
-shl = shl.wrapping_add(10);
-__t0 = 3;
-continue;
-}
-3 => {
-shl = shl.wrapping_add(10);
-__t0 = 4;
-continue;
-}
-4 => {
-shl = shl.wrapping_add(10);
-__t0 = 5;
-continue;
-}
-5 => {
-shl = shl.wrapping_add(10);
-__t0 = 6;
-continue;
-}
-6 => {
-break;
-}
-_ => {
-break;
-}
-}
-}
-if shl != 0 && likely!(ptr != (endptr as *const u8)) != 0 {
-// Have valid suffix with preceding number.
-if unlikely!(check_shl_overflow!(ret, shl, core::ptr::addr_of_mut!(ret))) != 0 {
-ret = !0;
-}
-let __v19: *mut u8 = endptr;
-endptr = __v19.wrapping_offset(1 as isize);
-}
-if !retptr.is_null() {
-unsafe {
-*retptr = endptr;
-}
-}
-ret
+    let mut endptr: *mut u8 = core::ptr::null_mut(); // local pointer to end of parsed string
+    let mut ret: u64 = unsafe {
+        simple_strtoull(ptr, core::ptr::addr_of_mut!(endptr), 0u32)
+    };
+    let mut shl: u32 = 0;
+    // Consume valid suffix even in case of overflow.
+    match unsafe { *endptr as i32 } {
+        69 | 101 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        80 | 112 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        84 | 116 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        71 | 103 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        77 | 109 => {
+            shl = shl.wrapping_add(10);
+            shl = shl.wrapping_add(10);
+        }
+        75 | 107 => {
+            shl = shl.wrapping_add(10);
+        }
+        _ => {}
+    }
+    if shl != 0 && likely!(ptr != (endptr as *const u8)) != 0 {
+        // Have valid suffix with preceding number.
+        let mut __v1: bool;
+        let _a: u64 = ret;
+        let _s: u32 = shl;
+        let _d: *mut u64 = core::ptr::addr_of_mut!(ret);
+        let _a_full: u64 = _a;
+        let _to_shift: u32 = if _s >= 0
+            && (_s as u64) < 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64) {
+            _s
+        } else {
+            0
+        };
+        unsafe {
+            *_d = _a_full << _to_shift;
+        }
+        __v1 = _to_shift != _s || (unsafe { *_d }) < 0 || _a < 0
+            || (unsafe { *_d }) >> _to_shift != _a;
+        if (__must_check_overflow(__v1) as i64) != 0 {
+            ret = ULLONG_MAX;
+        }
+        endptr = endptr.wrapping_offset(1 as isize);
+    }
+    if !::slate_support::opaque_is_null(retptr) {
+        unsafe {
+            *retptr = endptr;
+        }
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_memparse_7: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut *mut u8) -> u64>, *mut ()>(Some(memparse)) };
+static mut __UNIQUE_ID_addressable_memparse_7: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut *mut u8) -> u64>, *mut ()>(
+        Some(memparse),
+    )
+};
 
 /// parse_option_str - Parse a string and check an option is set or not
 /// @str: String to be parsed
@@ -809,25 +837,21 @@ static mut __UNIQUE_ID_addressable_memparse_7: *mut () = unsafe { core::mem::tra
 /// Return: True if there's such option in the string or false otherwise.
 #[unsafe(no_mangle)]
 extern "C" fn parse_option_str(mut str: *const u8, option: *const u8) -> bool {
-while (unsafe { *str }) != 0 {
-if (unsafe { strncmp(str, option, strlen(option)) }) == 0 {
-let __v0: u64 = unsafe { strlen(option) };
-let __v1: *const u8 = str;
-str = __v1.wrapping_offset(__v0 as isize);
-if (unsafe { *str }) == 0 || ((unsafe { *str }) as i32) == 44 {
-return true;
-}
-}
-while (unsafe { *str }) != 0 && ((unsafe { *str }) as i32) != 44 {
-let __v3: *const u8 = str;
-str = __v3.wrapping_offset(1 as isize);
-}
-if ((unsafe { *str }) as i32) == 44 {
-let __v6: *const u8 = str;
-str = __v6.wrapping_offset(1 as isize);
-}
-}
-false
+    while (unsafe { *str }) != 0 {
+        if (unsafe { strncmp(str, option, strlen(option)) }) == 0 {
+            str = str.wrapping_offset(unsafe { strlen(option) as isize });
+            if (unsafe { *str }) == 0 || (unsafe { *str as i32 }) == (b',' as i32) {
+                return true;
+            }
+        }
+        while (unsafe { *str }) != 0 && (unsafe { *str as i32 }) != (b',' as i32) {
+            str = str.wrapping_offset(1 as isize);
+        }
+        if (unsafe { *str as i32 }) == (b',' as i32) {
+            str = str.wrapping_offset(1 as isize);
+        }
+    }
+    false
 }
 
 /// Parse a string to get a param value pair.
@@ -835,77 +859,83 @@ false
 /// Hyphens and underscores equivalent in parameter names.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.cmdline.next_arg")]
-extern "C" fn next_arg(mut args: *mut u8, param: *mut *mut u8, val: *mut *mut u8) -> *mut u8 {
-let mut i: u32 = 0;
-let mut equals: u32 = 0;
-let mut in_quote: i32 = 0;
-let mut quoted: i32 = 0;
-if ((unsafe { *args }) as i32) == 34 {
-let __v0: *mut u8 = args;
-args = __v0.wrapping_offset(1 as isize);
-in_quote = 1;
-quoted = 1;
-}
-while (unsafe { *args.wrapping_offset(i as isize) }) != 0 {
-if isspace!(unsafe { *args.wrapping_offset(i as isize) }) && in_quote == 0 {
-break;
-}
-if equals == 0 {
-if ((unsafe { *args.wrapping_offset(i as isize) }) as i32) == 61 {
-equals = i;
-}
-}
-if ((unsafe { *args.wrapping_offset(i as isize) }) as i32) == 34 {
-in_quote = (in_quote == 0) as i32;
-}
-i = i.wrapping_add(1);
-}
-unsafe {
-*param = args;
-}
-if equals == 0 {
-unsafe {
-*val = core::ptr::null_mut::<u8>();
-}
-} else {
-unsafe {
-*args.wrapping_offset(equals as isize) = 0;
-}
-unsafe {
-*val = args.wrapping_offset(equals as isize).wrapping_offset(1 as isize);
-}
-// Don't include quotes in value.
-if ((unsafe { *(*val) }) as i32) == 34 {
-let __v6: *mut u8 = unsafe { *val };
-unsafe {
-*val = __v6.wrapping_offset(1 as isize);
-}
-if ((unsafe { *args.wrapping_offset(i.wrapping_sub(1) as isize) }) as i32) == 34 {
-unsafe {
-*args.wrapping_offset(i.wrapping_sub(1) as isize) = 0;
-}
-}
-}
-}
-if quoted != 0 && i > 0 && ((unsafe { *args.wrapping_offset(i.wrapping_sub(1) as isize) }) as i32) == 34 {
-unsafe {
-*args.wrapping_offset(i.wrapping_sub(1) as isize) = 0;
-}
-}
-if (unsafe { *args.wrapping_offset(i as isize) }) != 0 {
-unsafe {
-*args.wrapping_offset(i as isize) = 0;
-}
-let __v8: *mut u8 = args;
-args = __v8.wrapping_offset(i.wrapping_add(1) as isize);
-} else {
-let __v10: *mut u8 = args;
-args = __v10.wrapping_offset(i as isize);
-}
-// Chew up trailing spaces.
-unsafe { skip_spaces(args as *const u8) }
+extern "C" fn next_arg(
+    mut args: *mut u8,
+    param: *mut *mut u8,
+    val: *mut *mut u8,
+) -> *mut u8 {
+    let mut i: u32 = 0;
+    let mut equals: u32 = 0;
+    let mut in_quote: bool = false;
+    let mut quoted: bool = false;
+    if (unsafe { *args as i32 }) == (b'"' as i32) {
+        args = args.wrapping_offset(1 as isize);
+        in_quote = true;
+        quoted = true;
+    }
+    i = 0;
+    while (unsafe { *args.wrapping_offset(i as isize) }) != 0 {
+        if (unsafe { isspace!(*args.wrapping_offset(i as isize)) }) && !in_quote {
+            break;
+        }
+        if equals == 0 {
+            if (unsafe { *args.wrapping_offset(i as isize) as i32 }) == (b'=' as i32) {
+                equals = i;
+            }
+        }
+        if (unsafe { *args.wrapping_offset(i as isize) as i32 }) == (b'"' as i32) {
+            in_quote = !in_quote;
+        }
+        i = i.wrapping_add(1);
+    }
+    unsafe {
+        *param = args;
+    }
+    if equals == 0 {
+        unsafe {
+            *val = core::ptr::null_mut::<u8>();
+        }
+    } else {
+        unsafe {
+            *args.wrapping_offset(equals as isize) = b'\0';
+            *val = args.wrapping_offset(equals as isize).wrapping_offset(1 as isize);
+        }
+        // Don't include quotes in value.
+        if (unsafe { *(*val) as i32 }) == (b'"' as i32) {
+            unsafe {
+                *val = (*val).wrapping_offset(1 as isize);
+            }
+            if (unsafe { *args.wrapping_offset(i.wrapping_sub(1) as isize) as i32 })
+                == (b'"' as i32) {
+                unsafe {
+                    *args.wrapping_offset(i.wrapping_sub(1) as isize) = b'\0';
+                }
+            }
+        }
+    }
+    if quoted && i > 0
+        && (unsafe { *args.wrapping_offset(i.wrapping_sub(1) as isize) as i32 })
+            == (b'"' as i32) {
+        unsafe {
+            *args.wrapping_offset(i.wrapping_sub(1) as isize) = b'\0';
+        }
+    }
+    if (unsafe { *args.wrapping_offset(i as isize) }) != 0 {
+        unsafe {
+            *args.wrapping_offset(i as isize) = b'\0';
+        }
+        args = args.wrapping_offset(i.wrapping_add(1) as isize);
+    } else {
+        args = args.wrapping_offset(i as isize);
+    }
+    // Chew up trailing spaces.
+    unsafe { skip_spaces(args as *const u8) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_next_arg_8: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *mut *mut u8, *mut *mut u8) -> *mut u8>, *mut ()>(Some(next_arg)) };
+static mut __UNIQUE_ID_addressable_next_arg_8: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *mut *mut u8, *mut *mut u8) -> *mut u8>, *mut ()>(
+        Some(next_arg),
+    )
+};

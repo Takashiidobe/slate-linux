@@ -469,7 +469,6 @@
 //! kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 //! kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 //! and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
-//! 0xFFFFFFFF
 //! For values, see Producer/Consumer above
 //! The module name is used primarily for error and debug messages.
 //! The __FILE__ macro is not very useful for this, because it
@@ -1751,7 +1750,6 @@
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
 // Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
-// 0xFFFFFFFFFFFFFFFF
 // Value returned by acpi_os_get_thread_id. There is no standard "thread_id"
 // across operating systems or even the various UNIX systems. Since ACPICA
 // only needs the thread ID as a unique thread identifier, we use a u64
@@ -1822,58 +1820,102 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ACPI_ASCII_ZERO: i32 = 0x30i32;
+
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_IS_OCTAL_DIGIT {
-($d:expr) => {
-((($d) as u8) as i32) >= 48 && ((($d) as u8) as i32) <= 55
-};
+    ($d:expr) => {
+        ((($d) as u8) as i32) >= (b'0' as i32) && ((($d) as u8) as i32) <= (b'7' as i32)
+    };
 }
+
+const ACPI_UINT32_MAX: u32 = !(0i32 as u32);
+
+const ACPI_UINT64_MAX: u64 = !(0i32 as u64);
+
+macro_rules! AE_DECIMAL_OVERFLOW {
+    () => {
+        EXCEP_ENV!(0x0021i32)
+    };
+}
+
+macro_rules! AE_HEX_OVERFLOW {
+    () => {
+        EXCEP_ENV!(0x0020i32)
+    };
+}
+
+macro_rules! AE_NUMERIC_OVERFLOW {
+    () => {
+        EXCEP_ENV!(0x001fi32)
+    };
+}
+
+macro_rules! AE_OCTAL_OVERFLOW {
+    () => {
+        EXCEP_ENV!(0x0022i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
+}
+
+macro_rules! __ismask__2 {
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset((($x) as i32) as isize)
+        }
+    };
 }
 
 /// Note: isspace() must return false for %NUL-terminator
 macro_rules! isspace {
-($c:expr) => {
-(__ismask!($c) as i32) & 32 != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & 0x20 != 0
+    };
 }
 
 macro_rules! isupper {
-($c:expr) => {
-(__ismask!($c) as i32) & 1 != 0
-};
+    ($c:expr) => {
+        (__ismask__2!($c) as i32) & 0x01 != 0
+    };
 }
 
 macro_rules! isxdigit {
-($c:expr) => {
-(__ismask!($c) as i32) & (4 | 64) != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x04 | 0x40) != 0
+    };
 }
 
 macro_rules! tolower {
-($c:expr) => {
-__tolower(($c) as u8)
-};
+    ($c:expr) => {
+        __tolower(($c) as u8)
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     static mut acpi_gbl_integer_bit_width: u8;
     fn acpi_ut_ascii_char_to_hex(arg0: i32) -> u8;
     fn acpi_ut_short_divide(arg0: u64, arg1: u32, arg2: *mut u64, arg3: *mut u32) -> u32;
@@ -1884,17 +1926,17 @@ unsafe extern "C" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn isdigit(c: i32) -> i32 {
-(48 <= c && c <= 57) as i32
+    ((b'0' as i32) <= c && c <= (b'9' as i32)) as i32
 }
 
 fn __tolower(mut c: u8) -> u8 {
-if isupper!(c) {
-c = (c as i32).wrapping_sub(-32i32) as u8;
-}
-c
+    if isupper!(c) {
+        c = (c as i32).wrapping_sub((b'A' as i32).wrapping_sub(b'a' as i32)) as u8;
+    }
+    c
 }
 
-static _acpi_module_name: [u8; 11] = [117, 116, 115, 116, 114, 115, 117, 112, 112, 116, 0];
+static _acpi_module_name: [u8; 11] = *b"utstrsuppt\0";
 
 // FUNCTION:    acpi_ut_convert_octal_string
 //
@@ -1909,31 +1951,36 @@ static _acpi_module_name: [u8; 11] = [117, 116, 115, 116, 114, 115, 117, 112, 11
 // NOTE:        Maximum 64-bit unsigned octal value is 01777777777777777777777
 //              Maximum 32-bit unsigned octal value is 037777777777
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_convert_octal_string(mut string: *mut u8, return_value_ptr: *mut u64) -> u32 {
-let mut accumulated_value: u64 = 0;
-let mut status: u32 = 0;
-// Convert each ASCII byte in the input string
-while (unsafe { *string }) != 0 {
-// Character must be ASCII 0-7, otherwise:
-// 1) Runtime: terminate with no error, per the ACPI spec
-// 2) Compiler: return an error
-if !ACPI_IS_OCTAL_DIGIT!(unsafe { *string }) {
-break;
-}
-// Convert and insert this octal digit into the accumulator
-status = acpi_ut_insert_digit(unsafe { &mut (*core::ptr::addr_of_mut!(accumulated_value)) }, 8u32, (unsafe { *string }) as i32);
-if ACPI_FAILURE!(status) != 0 {
-status = EXCEP_ENV!(34i32);
-break;
-}
-let __v1: *mut u8 = string;
-string = __v1.wrapping_offset(1 as isize);
-}
-// Always return the value that has been accumulated
-unsafe {
-*return_value_ptr = accumulated_value;
-}
-status
+extern "C" fn acpi_ut_convert_octal_string(
+    mut string: *mut u8,
+    return_value_ptr: *mut u64,
+) -> u32 {
+    let mut accumulated_value: u64 = 0;
+    let mut status: u32 = AE_OK;
+    // Convert each ASCII byte in the input string
+    while (unsafe { *string }) != 0 {
+        // Character must be ASCII 0-7, otherwise:
+        // 1) Runtime: terminate with no error, per the ACPI spec
+        // 2) Compiler: return an error
+        if !unsafe { ACPI_IS_OCTAL_DIGIT!(*string) } {
+            break;
+        }
+        // Convert and insert this octal digit into the accumulator
+        status = {
+            let __t0 = unsafe { *string as i32 };
+            acpi_ut_insert_digit(&mut accumulated_value, 8u32, __t0)
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            status = AE_OCTAL_OVERFLOW!();
+            break;
+        }
+        string = string.wrapping_offset(1 as isize);
+    }
+    // Always return the value that has been accumulated
+    unsafe {
+        *return_value_ptr = accumulated_value;
+    }
+    status
 }
 
 // FUNCTION:    acpi_ut_convert_decimal_string
@@ -1949,31 +1996,36 @@ status
 // NOTE:        Maximum 64-bit unsigned decimal value is 18446744073709551615
 //              Maximum 32-bit unsigned decimal value is 4294967295
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_convert_decimal_string(mut string: *mut u8, return_value_ptr: *mut u64) -> u32 {
-let mut accumulated_value: u64 = 0;
-let mut status: u32 = 0;
-// Convert each ASCII byte in the input string
-while (unsafe { *string }) != 0 {
-// Character must be ASCII 0-9, otherwise:
-// 1) Runtime: terminate with no error, per the ACPI spec
-// 2) Compiler: return an error
-if isdigit((unsafe { *string }) as i32) == 0 {
-break;
-}
-// Convert and insert this decimal digit into the accumulator
-status = acpi_ut_insert_digit(unsafe { &mut (*core::ptr::addr_of_mut!(accumulated_value)) }, 10u32, (unsafe { *string }) as i32);
-if ACPI_FAILURE!(status) != 0 {
-status = EXCEP_ENV!(33i32);
-break;
-}
-let __v1: *mut u8 = string;
-string = __v1.wrapping_offset(1 as isize);
-}
-// Always return the value that has been accumulated
-unsafe {
-*return_value_ptr = accumulated_value;
-}
-status
+extern "C" fn acpi_ut_convert_decimal_string(
+    mut string: *mut u8,
+    return_value_ptr: *mut u64,
+) -> u32 {
+    let mut accumulated_value: u64 = 0;
+    let mut status: u32 = AE_OK;
+    // Convert each ASCII byte in the input string
+    while (unsafe { *string }) != 0 {
+        // Character must be ASCII 0-9, otherwise:
+        // 1) Runtime: terminate with no error, per the ACPI spec
+        // 2) Compiler: return an error
+        if isdigit(unsafe { *string as i32 }) == 0 {
+            break;
+        }
+        // Convert and insert this decimal digit into the accumulator
+        status = {
+            let __t0 = unsafe { *string as i32 };
+            acpi_ut_insert_digit(&mut accumulated_value, 10u32, __t0)
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            status = AE_DECIMAL_OVERFLOW!();
+            break;
+        }
+        string = string.wrapping_offset(1 as isize);
+    }
+    // Always return the value that has been accumulated
+    unsafe {
+        *return_value_ptr = accumulated_value;
+    }
+    status
 }
 
 // FUNCTION:    acpi_ut_convert_hex_string
@@ -1989,31 +2041,36 @@ status
 // NOTE:        Maximum 64-bit unsigned hex value is 0xFFFFFFFFFFFFFFFF
 //              Maximum 32-bit unsigned hex value is 0xFFFFFFFF
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_convert_hex_string(mut string: *mut u8, return_value_ptr: *mut u64) -> u32 {
-let mut accumulated_value: u64 = 0;
-let mut status: u32 = 0;
-// Convert each ASCII byte in the input string
-while (unsafe { *string }) != 0 {
-// Character must be ASCII A-F, a-f, or 0-9, otherwise:
-// 1) Runtime: terminate with no error, per the ACPI spec
-// 2) Compiler: return an error
-if !isxdigit!((unsafe { *string }) as i32) {
-break;
-}
-// Convert and insert this hex digit into the accumulator
-status = acpi_ut_insert_digit(unsafe { &mut (*core::ptr::addr_of_mut!(accumulated_value)) }, 16u32, (unsafe { *string }) as i32);
-if ACPI_FAILURE!(status) != 0 {
-status = EXCEP_ENV!(32i32);
-break;
-}
-let __v1: *mut u8 = string;
-string = __v1.wrapping_offset(1 as isize);
-}
-// Always return the value that has been accumulated
-unsafe {
-*return_value_ptr = accumulated_value;
-}
-status
+extern "C" fn acpi_ut_convert_hex_string(
+    mut string: *mut u8,
+    return_value_ptr: *mut u64,
+) -> u32 {
+    let mut accumulated_value: u64 = 0;
+    let mut status: u32 = AE_OK;
+    // Convert each ASCII byte in the input string
+    while (unsafe { *string }) != 0 {
+        // Character must be ASCII A-F, a-f, or 0-9, otherwise:
+        // 1) Runtime: terminate with no error, per the ACPI spec
+        // 2) Compiler: return an error
+        if !unsafe { isxdigit!(*string as i32) } {
+            break;
+        }
+        // Convert and insert this hex digit into the accumulator
+        status = {
+            let __t0 = unsafe { *string as i32 };
+            acpi_ut_insert_digit(&mut accumulated_value, 16u32, __t0)
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            status = AE_HEX_OVERFLOW!();
+            break;
+        }
+        string = string.wrapping_offset(1 as isize);
+    }
+    // Always return the value that has been accumulated
+    unsafe {
+        *return_value_ptr = accumulated_value;
+    }
+    status
 }
 
 // FUNCTION:    acpi_ut_remove_leading_zeros
@@ -2028,13 +2085,12 @@ status
 //              to check for the end of the string (NULL terminator).
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_remove_leading_zeros(string: *mut *mut u8) -> u8 {
-while ((unsafe { *(*string) }) as i32) == 48 {
-let __v1: *mut u8 = unsafe { *string };
-unsafe {
-*string = __v1.wrapping_offset(1 as isize);
-}
-}
-unsafe { *(*string) }
+    while (unsafe { *(*string) as i32 }) == ACPI_ASCII_ZERO {
+        unsafe {
+            *string = (*string).wrapping_offset(1 as isize);
+        }
+    }
+    unsafe { *(*string) }
 }
 
 // FUNCTION:    acpi_ut_remove_whitespace
@@ -2049,13 +2105,12 @@ unsafe { *(*string) }
 //              to check for the end of the string (NULL terminator).
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_remove_whitespace(string: *mut *mut u8) -> u8 {
-while isspace!(unsafe { *(*string) }) {
-let __v1: *mut u8 = unsafe { *string };
-unsafe {
-*string = __v1.wrapping_offset(1 as isize);
-}
-}
-unsafe { *(*string) }
+    while unsafe { isspace!(*(*string) as u8) } {
+        unsafe {
+            *string = (*string).wrapping_offset(1 as isize);
+        }
+    }
+    unsafe { *(*string) }
 }
 
 // FUNCTION:    acpi_ut_detect_hex_prefix
@@ -2067,12 +2122,12 @@ unsafe { *(*string) }
 // DESCRIPTION: Detect and remove a hex "0x" prefix
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_detect_hex_prefix(string: *mut *mut u8) -> u8 {
-let initial_position: *mut u8 = unsafe { *string };
-acpi_ut_remove_hex_prefix(string);
-if (unsafe { *string }) != initial_position {
-return true as u8; // String is past leading 0x
-}
-return false as u8; // Not a hex string
+    let initial_position: *mut u8 = unsafe { *string };
+    acpi_ut_remove_hex_prefix(string);
+    if (unsafe { *string }) != initial_position {
+        return true as u8; // String is past leading 0x
+    }
+    return false as u8; // Not a hex string
 }
 
 // FUNCTION:    acpi_ut_remove_hex_prefix
@@ -2084,14 +2139,13 @@ return false as u8; // Not a hex string
 // DESCRIPTION: Remove a hex "0x" prefix
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_remove_hex_prefix(string: *mut *mut u8) {
-let __v0: bool = ((unsafe { *(*string) }) as i32) == 48 && (tolower!((unsafe { *unsafe { *string }.wrapping_offset(1 as isize) }) as i32) as i32) == 120;
-if __v0 {
-let __v2: *mut u8 = unsafe { *string };
-unsafe {
-*string = __v2.wrapping_offset(2 as isize);
-}
-// Go past the leading 0x
-}
+    if (unsafe { *(*string) as i32 }) == ACPI_ASCII_ZERO
+        && (unsafe { tolower!(*(*string).wrapping_offset(1 as isize) as i32) as i32 })
+            == (b'x' as i32) {
+        unsafe {
+            *string = (*string).wrapping_offset(2 as isize);
+        } // Go past the leading 0x
+    }
 }
 
 // FUNCTION:    acpi_ut_detect_octal_prefix
@@ -2104,15 +2158,13 @@ unsafe {
 // DESCRIPTION: Detect and remove an octal prefix (zero)
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_detect_octal_prefix(string: *mut *mut u8) -> u8 {
-if ((unsafe { *(*string) }) as i32) == 48 {
-let __v1: *mut u8 = unsafe { *string };
-unsafe {
-*string = __v1.wrapping_offset(1 as isize);
-}
-// Go past the leading 0
-return true as u8;
-}
-return false as u8; // Not an octal string
+    if (unsafe { *(*string) as i32 }) == ACPI_ASCII_ZERO {
+        unsafe {
+            *string = (*string).wrapping_offset(1 as isize);
+        } // Go past the leading 0
+        return true as u8;
+    }
+    return false as u8; // Not an octal string
 }
 
 // FUNCTION:    acpi_ut_insert_digit
@@ -2138,17 +2190,25 @@ return false as u8; // Not an octal string
 //              Note: The only possible exception indicates an integer
 //              overflow (AE_NUMERIC_OVERFLOW)
 /// Local prototypes
-fn acpi_ut_insert_digit(accumulated_value: &mut u64, base: u32, ascii_digit: i32) -> u32 {
-let mut status: u32 = 0;
-let mut product: u64 = 0;
-// Make room in the accumulated value for the incoming digit
-status = acpi_ut_strtoul_multiply64(unsafe { *(accumulated_value as *mut u64) }, base, unsafe { &mut (*core::ptr::addr_of_mut!(product)) });
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-// Add in the new digit, and store the sum to the accumulated value
-status = acpi_ut_strtoul_add64(product, (unsafe { acpi_ut_ascii_char_to_hex(ascii_digit) }) as u32, accumulated_value);
-status
+fn acpi_ut_insert_digit(
+    accumulated_value: &mut u64,
+    base: u32,
+    ascii_digit: i32,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut product: u64 = 0;
+    // Make room in the accumulated value for the incoming digit
+    status = acpi_ut_strtoul_multiply64(*accumulated_value, base, &mut product);
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // Add in the new digit, and store the sum to the accumulated value
+    status = acpi_ut_strtoul_add64(
+        product,
+        unsafe { acpi_ut_ascii_char_to_hex(ascii_digit) as u32 },
+        accumulated_value,
+    );
+    status
 }
 
 // FUNCTION:    acpi_ut_strtoul_multiply64
@@ -2162,35 +2222,43 @@ status
 // DESCRIPTION: Multiply two 64-bit values, with checking for 64-bit overflow as
 //              well as 32-bit overflow if necessary (if the current global
 //              integer width is 32).
-fn acpi_ut_strtoul_multiply64(multiplicand: u64, base: u32, out_product: &mut u64) -> u32 {
-let mut product: u64 = 0;
-let mut quotient: u64 = 0;
-// Exit if either operand is zero
-unsafe {
-*(out_product as *mut u64) = 0;
-}
-if multiplicand == 0 || base == 0 {
-return 0;
-}
-// Check for 64-bit overflow before the actual multiplication.
-//
-// Notes: 64-bit division is often not supported on 32-bit platforms
-// (it requires a library function), Therefore ACPICA has a local
-// 64-bit divide function. Also, Multiplier is currently only used
-// as the radix (8/10/16), to the 64/32 divide will always work.
-unsafe { acpi_ut_short_divide(18446744073709551615u64, base, core::ptr::addr_of_mut!(quotient), core::ptr::null_mut::<u32>()) };
-if multiplicand > quotient {
-return EXCEP_ENV!(31i32);
-}
-product = multiplicand.wrapping_mul(base as u64);
-// Check for 32-bit overflow if necessary
-if ((unsafe { acpi_gbl_integer_bit_width }) as i32) == 32 && product > 4294967295u64 {
-return EXCEP_ENV!(31i32);
-}
-unsafe {
-*(out_product as *mut u64) = product;
-}
-0
+fn acpi_ut_strtoul_multiply64(
+    multiplicand: u64,
+    base: u32,
+    out_product: &mut u64,
+) -> u32 {
+    let mut product: u64 = 0;
+    let mut quotient: u64 = 0;
+    // Exit if either operand is zero
+    *out_product = 0;
+    if multiplicand == 0 || base == 0 {
+        return AE_OK;
+    }
+    // Check for 64-bit overflow before the actual multiplication.
+    //
+    // Notes: 64-bit division is often not supported on 32-bit platforms
+    // (it requires a library function), Therefore ACPICA has a local
+    // 64-bit divide function. Also, Multiplier is currently only used
+    // as the radix (8/10/16), to the 64/32 divide will always work.
+    unsafe {
+        acpi_ut_short_divide(
+            ACPI_UINT64_MAX,
+            base,
+            core::ptr::addr_of_mut!(quotient),
+            core::ptr::null_mut::<u32>(),
+        )
+    };
+    if multiplicand > quotient {
+        return AE_NUMERIC_OVERFLOW!();
+    }
+    product = multiplicand.wrapping_mul(base as u64);
+    // Check for 32-bit overflow if necessary
+    if (unsafe { acpi_gbl_integer_bit_width as i32 }) == 32
+        && product > (ACPI_UINT32_MAX as u64) {
+        return AE_NUMERIC_OVERFLOW!();
+    }
+    *out_product = product;
+    AE_OK
 }
 
 // FUNCTION:    acpi_ut_strtoul_add64
@@ -2205,18 +2273,17 @@ unsafe {
 //              well as 32-bit overflow if necessary (if the current global
 //              integer width is 32).
 fn acpi_ut_strtoul_add64(addend1: u64, digit: u32, out_sum: &mut u64) -> u32 {
-let mut sum: u64 = 0;
-// Check for 64-bit overflow before the actual addition
-if addend1 > 0 && (digit as u64) > 18446744073709551615u64.wrapping_sub(addend1) {
-return EXCEP_ENV!(31i32);
-}
-sum = addend1.wrapping_add(digit as u64);
-// Check for 32-bit overflow if necessary
-if ((unsafe { acpi_gbl_integer_bit_width }) as i32) == 32 && sum > 4294967295u64 {
-return EXCEP_ENV!(31i32);
-}
-unsafe {
-*(out_sum as *mut u64) = sum;
-}
-0
+    let mut sum: u64 = 0;
+    // Check for 64-bit overflow before the actual addition
+    if addend1 > 0 && (digit as u64) > ACPI_UINT64_MAX.wrapping_sub(addend1) {
+        return AE_NUMERIC_OVERFLOW!();
+    }
+    sum = addend1.wrapping_add(digit as u64);
+    // Check for 32-bit overflow if necessary
+    if (unsafe { acpi_gbl_integer_bit_width as i32 }) == 32
+        && sum > (ACPI_UINT32_MAX as u64) {
+        return AE_NUMERIC_OVERFLOW!();
+    }
+    *out_sum = sum;
+    AE_OK
 }

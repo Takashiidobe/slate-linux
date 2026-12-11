@@ -337,9 +337,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1040,30 +1037,51 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+macro_rules! __LOCKREF_DEAD_VAL {
+    () => {
+        128i32.wrapping_neg()
+    };
 }
 
 macro_rules! __READ_ONCE {
-($x:expr) => {
-unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i32) }
-};
+    ($x:expr) => {
+        unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i32) }
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1073,42 +1091,49 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Remapping spinlock architecture specific functions to the corresponding
 /// queued spinlock functions.
 macro_rules! arch_spin_is_locked {
-($l:expr) => {
-queued_spin_is_locked($l)
-};
+    ($l:expr) => {
+        queued_spin_is_locked($l)
+    };
 }
 
 macro_rules! arch_spin_value_unlocked {
-($l:expr) => {
-queued_spin_value_unlocked($l)
-};
+    ($l:expr) => {
+        queued_spin_value_unlocked($l)
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 /// kcsan_check_read_write - check regular read-write access for races
@@ -1116,45 +1141,45 @@ kcsan_check_access($ptr, $size, 7i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 3i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 1i32 | 1i32 << 0i32);
+    };
 }
 
-macro_rules! likely__3 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+macro_rules! likely__2 {
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! raw_spin_is_locked {
-($lock:expr) => {
-arch_spin_is_locked!(unsafe { core::ptr::addr_of_mut!((*$lock).raw_lock) })
-};
+    ($lock:expr) => {
+        unsafe { arch_spin_is_locked!(core::ptr::addr_of_mut!((*$lock).raw_lock)) }
+    };
 }
 
 macro_rules! raw_spin_lock {
-($lock:expr) => {
-unsafe { _raw_spin_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock {
-($lock:expr) => {
-unsafe { _raw_spin_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock($lock) };
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1182,42 +1207,38 @@ unsafe extern "C" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 #[repr(C, align(16))]
@@ -1226,9 +1247,7 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -1244,13 +1263,11 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -1272,6 +1289,11 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
+impl __SlateRecord_lockref_h_26 {
+    const ZERO: Self = Self {
+        lock_count: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1280,87 +1302,100 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[inline(always)]
-fn arch_atomic_read(v: *const __SlateRecord_types_h_190) -> i32 {
-// Note for KASAN: we deliberately don't use READ_ONCE_NOCHECK() here,
-// it's non-inlined function that increases binary size and stack usage.
-__READ_ONCE!((*v).counter)
+fn arch_atomic_read(v: *const __SlateRecord_types_h_188) -> i32 {
+    // Note for KASAN: we deliberately don't use READ_ONCE_NOCHECK() here,
+    // it's non-inlined function that increases binary size and stack usage.
+    unsafe { __READ_ONCE!((*v).counter) }
 }
 
 #[inline(always)]
-fn raw_atomic_read(v: *const __SlateRecord_types_h_190) -> i32 {
-arch_atomic_read(v)
+fn raw_atomic_read(v: *const __SlateRecord_types_h_188) -> i32 {
+    arch_atomic_read(v)
 }
 
 #[inline(always)]
 fn instrument_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_read_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_read_write!(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("11: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 11b - ., 3; .popsection\n# {0}", const 11 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("12: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 12b - ., 4; .popsection\n# {0}", const 12 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "11: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 11b - ., 3; .popsection\n# {0}",
+                    const 11i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "12: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 12b - ., 4; .popsection\n# {0}",
+                    const 12i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_lockref_get: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_get_not_zero: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_put_return: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_put_or_lock: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_mark_dead: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_get_not_dead: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous", sym lockref_get, sym lockref_get_not_zero, sym lockref_put_return, sym lockref_put_or_lock, sym lockref_mark_dead, sym lockref_get_not_dead, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_lockref_get: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_get_not_zero: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_put_return: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_put_or_lock: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_mark_dead: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lockref_get_not_dead: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous",
+    sym lockref_get,
+    sym lockref_get_not_zero,
+    sym lockref_put_return,
+    sym lockref_put_or_lock,
+    sym lockref_mark_dead,
+    sym lockref_get_not_dead,
+    options(att_syntax),
+);
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
-fn atomic_read(v: *const __SlateRecord_types_h_190) -> i32 {
-instrument_atomic_read(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_read(v)
+fn atomic_read(v: *const __SlateRecord_types_h_188) -> i32 {
+    instrument_atomic_read(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_read(v)
 }
 
 #[repr(C)]
@@ -1369,17 +1404,21 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[inline(always)]
 fn queued_spin_is_locked(lock: *mut qspinlock) -> i32 {
-// Any !0 state indicates it is locked, even if _Q_LOCKED_VAL
-// isn't immediately observable.
-atomic_read((unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.val) }) as *const __SlateRecord_types_h_190)
+    // Any !0 state indicates it is locked, even if _Q_LOCKED_VAL
+    // isn't immediately observable.
+    atomic_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.val)
+                as *const __SlateRecord_types_h_188
+        },
+    )
 }
 
 #[inline(always)]
 fn queued_spin_value_unlocked(lock: qspinlock) -> i32 {
-((unsafe { lock.__slate_anon_0.val.counter }) == 0) as i32
+    ((unsafe { lock.__slate_anon_0.val.counter }) == 0) as i32
 }
 
 // Always evaluate the 'subclass' argument to avoid that the compiler
@@ -1387,12 +1426,16 @@ fn queued_spin_value_unlocked(lock: qspinlock) -> i32 {
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spin_lock(lock: *mut spinlock) {
-raw_spin_lock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock(lock: *mut spinlock) {
-raw_spin_unlock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[repr(C)]
@@ -1401,718 +1444,830 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
+impl lockref {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_lockref_h_26::ZERO,
+    };
+}
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lockref.lockref_get")]
 extern "C" fn lockref_get(lockref: *mut lockref) {
-loop {
-let mut retry: i32 = 100;
-let mut old: lockref = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-}
-loop {
-if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
-unsafe { __compiletime_assert_87() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v1: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_88() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64) };
-unsafe {
-old.__slate_anon_0.lock_count = __v1;
-}
-while likely__3!(arch_spin_value_unlocked!(unsafe { old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock })) != 0 {
-let mut new: lockref = old;
-let __v3: i32 = unsafe { new.__slate_anon_0.__slate_anon_1.count };
-unsafe {
-new.__slate_anon_0.__slate_anon_1.count = __v3.wrapping_add(1);
-}
-let mut __v5: i64;
-let __ai_ptr: *mut u64 = unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) };
-let __ai_oldp: *mut u64 = unsafe { core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count) };
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u64>() as u64);
-instrument_read_write(__ai_oldp as *const (), core::mem::size_of::<u64>() as u64);
-let mut __v6: i64;
-loop {
-if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
-unsafe { __compiletime_assert_89() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v8: i64;
-let mut success: bool = false;
-let mut __old: u64 = unsafe { *__ai_oldp };
-let mut __new: u64 = unsafe { new.__slate_anon_0.lock_count };
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = __ai_ptr as *mut u8;
-unsafe {
-let __t0: u8;
-let __t1: u64;
-core::arch::asm!("lock cmpxchgb {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t0, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t1, options(nostack, att_syntax));
-success = (__t0 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = __ai_ptr as *mut u16;
-unsafe {
-let __t2: u8;
-let __t3: u64;
-core::arch::asm!("lock cmpxchgw {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t2, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t3, options(nostack, att_syntax));
-success = (__t2 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = __ai_ptr as *mut u32;
-unsafe {
-let __t4: u8;
-let __t5: u64;
-core::arch::asm!("lock cmpxchgl {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t4, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t5, options(nostack, att_syntax));
-success = (__t4 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t5 as u64) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = __ai_ptr as *mut u64;
-unsafe {
-let __t6: u8;
-let __t7: u64;
-core::arch::asm!("lock cmpxchgq {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t6, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t7, options(nostack, att_syntax));
-success = (__t6 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t7 as u64) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-if unlikely!(!success) != 0 {
-unsafe {
-*__ai_oldp = __old;
-}
-}
-__v8 = success as i64;
-__v6 = __v8;
-__v5 = __v6;
-if __v5 != 0 {
-return;
-}
-let __v11: i32 = retry.wrapping_sub(1);
-retry = __v11;
-if __v11 == 0 {
-break;
-}
-}
-if true {
-break;
-}
-}
-spin_lock(unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) });
-let __v15: i32 = unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count };
-unsafe {
-(*lockref).__slate_anon_0.__slate_anon_1.count = __v15.wrapping_add(1);
-}
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) });
+    let mut retry: i32 = 100;
+    let mut old: lockref = lockref::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize) };
+    }
+    if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
+        unsafe { __compiletime_assert_87() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_88() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64,
+        )
+    };
+    old.__slate_anon_0.lock_count = __v0;
+    while (unsafe {
+        likely__2!(
+            arch_spin_value_unlocked!(
+                old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock
+            )
+        )
+    }) != 0 {
+        let mut new: lockref = old;
+        new.__slate_anon_0.__slate_anon_1.count = unsafe {
+            new.__slate_anon_0.__slate_anon_1.count.wrapping_add(1)
+        };
+        let mut __v1: i64;
+        let __ai_ptr: *mut u64 = unsafe {
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count)
+        };
+        let __ai_oldp: *mut u64 = core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count);
+        instrument_atomic_read_write(
+            __ai_ptr as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        instrument_read_write(
+            __ai_oldp as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let mut __v2: i64;
+        if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
+            unsafe { __compiletime_assert_89() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        let mut __v3: i64;
+        let mut success: bool = false;
+        let _old: *mut u64 = __ai_oldp;
+        let mut __old: u64 = unsafe { *_old };
+        let __new: u64 = unsafe { new.__slate_anon_0.lock_count };
+        match (const { core::mem::size_of::<u64>() }) as u64 {
+            1 => {
+                let __ptr: *mut u8 = __ai_ptr as *mut u8;
+                let __t0: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgb {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t0,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t0 != 0;
+            }
+            2 => {
+                let __ptr: *mut u16 = __ai_ptr as *mut u16;
+                let __t1: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgw {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t1,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t1 != 0;
+            }
+            4 => {
+                let __ptr: *mut u32 = __ai_ptr as *mut u32;
+                let __t2: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgl {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t2,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t2 != 0;
+            }
+            8 => {
+                let __ptr: *mut u64 = __ai_ptr as *mut u64;
+                let __t3: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgq {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t3,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t3 != 0;
+            }
+            _ => {
+                unsafe { __cmpxchg_wrong_size() };
+            }
+        }
+        if unlikely!(!success) != 0 {
+            unsafe {
+                *_old = __old;
+            }
+        }
+        __v3 = success as i64;
+        __v2 = __v3;
+        __v1 = __v2;
+        if ((__v1 != 0) as i64) != 0 {
+            return;
+        }
+        let __v5: i32 = retry.wrapping_sub(1);
+        retry = __v5;
+        if __v5 == 0 {
+            break;
+        }
+    }
+    spin_lock(
+        unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) },
+    );
+    unsafe {
+        (*lockref).__slate_anon_0.__slate_anon_1.count = (*lockref).__slate_anon_0.__slate_anon_1.count
+            .wrapping_add(1);
+    }
+    spin_unlock(
+        unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) },
+    );
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lockref.lockref_put_return")]
 extern "C" fn lockref_put_return(lockref: *mut lockref) -> i32 {
-loop {
-let mut retry: i32 = 100;
-let mut old: lockref = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-}
-loop {
-if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
-unsafe { __compiletime_assert_95() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v1: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_96() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64) };
-unsafe {
-old.__slate_anon_0.lock_count = __v1;
-}
-while likely__3!(arch_spin_value_unlocked!(unsafe { old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock })) != 0 {
-let mut new: lockref = old;
-let __v3: i32 = unsafe { new.__slate_anon_0.__slate_anon_1.count };
-unsafe {
-new.__slate_anon_0.__slate_anon_1.count = __v3.wrapping_sub(1);
-}
-if (unsafe { old.__slate_anon_0.__slate_anon_1.count }) <= 0 {
-return 1i32.wrapping_neg();
-}
-let mut __v5: i64;
-let __ai_ptr: *mut u64 = unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) };
-let __ai_oldp: *mut u64 = unsafe { core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count) };
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u64>() as u64);
-instrument_read_write(__ai_oldp as *const (), core::mem::size_of::<u64>() as u64);
-let mut __v6: i64;
-loop {
-if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
-unsafe { __compiletime_assert_97() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v8: i64;
-let mut success: bool = false;
-let mut __old: u64 = unsafe { *__ai_oldp };
-let mut __new: u64 = unsafe { new.__slate_anon_0.lock_count };
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = __ai_ptr as *mut u8;
-unsafe {
-let __t0: u8;
-let __t1: u64;
-core::arch::asm!("lock cmpxchgb {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t0, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t1, options(nostack, att_syntax));
-success = (__t0 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = __ai_ptr as *mut u16;
-unsafe {
-let __t2: u8;
-let __t3: u64;
-core::arch::asm!("lock cmpxchgw {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t2, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t3, options(nostack, att_syntax));
-success = (__t2 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = __ai_ptr as *mut u32;
-unsafe {
-let __t4: u8;
-let __t5: u64;
-core::arch::asm!("lock cmpxchgl {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t4, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t5, options(nostack, att_syntax));
-success = (__t4 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t5 as u64) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = __ai_ptr as *mut u64;
-unsafe {
-let __t6: u8;
-let __t7: u64;
-core::arch::asm!("lock cmpxchgq {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t6, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t7, options(nostack, att_syntax));
-success = (__t6 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t7 as u64) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-if unlikely!(!success) != 0 {
-unsafe {
-*__ai_oldp = __old;
-}
-}
-__v8 = success as i64;
-__v6 = __v8;
-__v5 = __v6;
-if __v5 != 0 {
-return unsafe { new.__slate_anon_0.__slate_anon_1.count };
-}
-let __v11: i32 = retry.wrapping_sub(1);
-retry = __v11;
-if __v11 == 0 {
-break;
-}
-}
-if true {
-break;
-}
-}
-1i32.wrapping_neg()
+    let mut retry: i32 = 100;
+    let mut old: lockref = lockref::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize) };
+    }
+    if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
+        unsafe { __compiletime_assert_95() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_96() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64,
+        )
+    };
+    old.__slate_anon_0.lock_count = __v0;
+    while (unsafe {
+        likely__2!(
+            arch_spin_value_unlocked!(
+                old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock
+            )
+        )
+    }) != 0 {
+        let mut new: lockref = old;
+        new.__slate_anon_0.__slate_anon_1.count = unsafe {
+            new.__slate_anon_0.__slate_anon_1.count.wrapping_sub(1)
+        };
+        if (unsafe { old.__slate_anon_0.__slate_anon_1.count }) <= 0 {
+            return -1;
+        }
+        let mut __v1: i64;
+        let __ai_ptr: *mut u64 = unsafe {
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count)
+        };
+        let __ai_oldp: *mut u64 = core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count);
+        instrument_atomic_read_write(
+            __ai_ptr as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        instrument_read_write(
+            __ai_oldp as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let mut __v2: i64;
+        if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
+            unsafe { __compiletime_assert_97() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        let mut __v3: i64;
+        let mut success: bool = false;
+        let _old: *mut u64 = __ai_oldp;
+        let mut __old: u64 = unsafe { *_old };
+        let __new: u64 = unsafe { new.__slate_anon_0.lock_count };
+        match (const { core::mem::size_of::<u64>() }) as u64 {
+            1 => {
+                let __ptr: *mut u8 = __ai_ptr as *mut u8;
+                let __t0: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgb {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t0,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t0 != 0;
+            }
+            2 => {
+                let __ptr: *mut u16 = __ai_ptr as *mut u16;
+                let __t1: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgw {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t1,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t1 != 0;
+            }
+            4 => {
+                let __ptr: *mut u32 = __ai_ptr as *mut u32;
+                let __t2: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgl {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t2,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t2 != 0;
+            }
+            8 => {
+                let __ptr: *mut u64 = __ai_ptr as *mut u64;
+                let __t3: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgq {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t3,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t3 != 0;
+            }
+            _ => {
+                unsafe { __cmpxchg_wrong_size() };
+            }
+        }
+        if unlikely!(!success) != 0 {
+            unsafe {
+                *_old = __old;
+            }
+        }
+        __v3 = success as i64;
+        __v2 = __v3;
+        __v1 = __v2;
+        if ((__v1 != 0) as i64) != 0 {
+            return unsafe { new.__slate_anon_0.__slate_anon_1.count };
+        }
+        let __v5: i32 = retry.wrapping_sub(1);
+        retry = __v5;
+        if __v5 == 0 {
+            break;
+        }
+    }
+    -1
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lockref.lockref_get_not_zero")]
 extern "C" fn lockref_get_not_zero(lockref: *mut lockref) -> bool {
-let mut retval: bool = false;
-loop {
-let mut retry: i32 = 100;
-let mut old: lockref = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-}
-loop {
-if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
-unsafe { __compiletime_assert_91() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v1: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_92() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64) };
-unsafe {
-old.__slate_anon_0.lock_count = __v1;
-}
-while likely__3!(arch_spin_value_unlocked!(unsafe { old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock })) != 0 {
-let mut new: lockref = old;
-let __v3: i32 = unsafe { new.__slate_anon_0.__slate_anon_1.count };
-unsafe {
-new.__slate_anon_0.__slate_anon_1.count = __v3.wrapping_add(1);
-}
-if (unsafe { old.__slate_anon_0.__slate_anon_1.count }) <= 0 {
-return false;
-}
-let mut __v5: i64;
-let __ai_ptr: *mut u64 = unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) };
-let __ai_oldp: *mut u64 = unsafe { core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count) };
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u64>() as u64);
-instrument_read_write(__ai_oldp as *const (), core::mem::size_of::<u64>() as u64);
-let mut __v6: i64;
-loop {
-if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
-unsafe { __compiletime_assert_93() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v8: i64;
-let mut success: bool = false;
-let mut __old: u64 = unsafe { *__ai_oldp };
-let mut __new: u64 = unsafe { new.__slate_anon_0.lock_count };
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = __ai_ptr as *mut u8;
-unsafe {
-let __t0: u8;
-let __t1: u64;
-core::arch::asm!("lock cmpxchgb {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t0, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t1, options(nostack, att_syntax));
-success = (__t0 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = __ai_ptr as *mut u16;
-unsafe {
-let __t2: u8;
-let __t3: u64;
-core::arch::asm!("lock cmpxchgw {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t2, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t3, options(nostack, att_syntax));
-success = (__t2 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = __ai_ptr as *mut u32;
-unsafe {
-let __t4: u8;
-let __t5: u64;
-core::arch::asm!("lock cmpxchgl {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t4, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t5, options(nostack, att_syntax));
-success = (__t4 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t5 as u64) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = __ai_ptr as *mut u64;
-unsafe {
-let __t6: u8;
-let __t7: u64;
-core::arch::asm!("lock cmpxchgq {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t6, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t7, options(nostack, att_syntax));
-success = (__t6 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t7 as u64) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-if unlikely!(!success) != 0 {
-unsafe {
-*__ai_oldp = __old;
-}
-}
-__v8 = success as i64;
-__v6 = __v8;
-__v5 = __v6;
-if __v5 != 0 {
-return true;
-}
-let __v11: i32 = retry.wrapping_sub(1);
-retry = __v11;
-if __v11 == 0 {
-break;
-}
-}
-if true {
-break;
-}
-}
-spin_lock(unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) });
-if (unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count }) > 0 {
-let __v15: i32 = unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count };
-unsafe {
-(*lockref).__slate_anon_0.__slate_anon_1.count = __v15.wrapping_add(1);
-}
-retval = true;
-}
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) });
-retval
+    let mut retval: bool = false;
+    let mut retry: i32 = 100;
+    let mut old: lockref = lockref::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize) };
+    }
+    if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
+        unsafe { __compiletime_assert_91() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_92() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64,
+        )
+    };
+    old.__slate_anon_0.lock_count = __v0;
+    while (unsafe {
+        likely__2!(
+            arch_spin_value_unlocked!(
+                old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock
+            )
+        )
+    }) != 0 {
+        let mut new: lockref = old;
+        new.__slate_anon_0.__slate_anon_1.count = unsafe {
+            new.__slate_anon_0.__slate_anon_1.count.wrapping_add(1)
+        };
+        if (unsafe { old.__slate_anon_0.__slate_anon_1.count }) <= 0 {
+            return false;
+        }
+        let mut __v1: i64;
+        let __ai_ptr: *mut u64 = unsafe {
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count)
+        };
+        let __ai_oldp: *mut u64 = core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count);
+        instrument_atomic_read_write(
+            __ai_ptr as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        instrument_read_write(
+            __ai_oldp as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let mut __v2: i64;
+        if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
+            unsafe { __compiletime_assert_93() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        let mut __v3: i64;
+        let mut success: bool = false;
+        let _old: *mut u64 = __ai_oldp;
+        let mut __old: u64 = unsafe { *_old };
+        let __new: u64 = unsafe { new.__slate_anon_0.lock_count };
+        match (const { core::mem::size_of::<u64>() }) as u64 {
+            1 => {
+                let __ptr: *mut u8 = __ai_ptr as *mut u8;
+                let __t0: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgb {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t0,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t0 != 0;
+            }
+            2 => {
+                let __ptr: *mut u16 = __ai_ptr as *mut u16;
+                let __t1: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgw {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t1,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t1 != 0;
+            }
+            4 => {
+                let __ptr: *mut u32 = __ai_ptr as *mut u32;
+                let __t2: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgl {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t2,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t2 != 0;
+            }
+            8 => {
+                let __ptr: *mut u64 = __ai_ptr as *mut u64;
+                let __t3: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgq {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t3,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t3 != 0;
+            }
+            _ => {
+                unsafe { __cmpxchg_wrong_size() };
+            }
+        }
+        if unlikely!(!success) != 0 {
+            unsafe {
+                *_old = __old;
+            }
+        }
+        __v3 = success as i64;
+        __v2 = __v3;
+        __v1 = __v2;
+        if ((__v1 != 0) as i64) != 0 {
+            return true;
+        }
+        let __v5: i32 = retry.wrapping_sub(1);
+        retry = __v5;
+        if __v5 == 0 {
+            break;
+        }
+    }
+    spin_lock(
+        unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) },
+    );
+    if (unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count }) > 0 {
+        unsafe {
+            (*lockref).__slate_anon_0.__slate_anon_1.count = (*lockref).__slate_anon_0.__slate_anon_1.count
+                .wrapping_add(1);
+        }
+        retval = true;
+    }
+    spin_unlock(
+        unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) },
+    );
+    retval
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lockref.lockref_put_or_lock")]
 extern "C" fn lockref_put_or_lock(lockref: *mut lockref) -> bool {
-loop {
-let mut retry: i32 = 100;
-let mut old: lockref = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-}
-loop {
-if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
-unsafe { __compiletime_assert_99() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v1: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_100() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64) };
-unsafe {
-old.__slate_anon_0.lock_count = __v1;
-}
-while likely__3!(arch_spin_value_unlocked!(unsafe { old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock })) != 0 {
-let mut new: lockref = old;
-let __v3: i32 = unsafe { new.__slate_anon_0.__slate_anon_1.count };
-unsafe {
-new.__slate_anon_0.__slate_anon_1.count = __v3.wrapping_sub(1);
-}
-if (unsafe { old.__slate_anon_0.__slate_anon_1.count }) <= 1 {
-break;
-}
-let mut __v6: i64;
-let __ai_ptr: *mut u64 = unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) };
-let __ai_oldp: *mut u64 = unsafe { core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count) };
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u64>() as u64);
-instrument_read_write(__ai_oldp as *const (), core::mem::size_of::<u64>() as u64);
-let mut __v7: i64;
-loop {
-if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
-unsafe { __compiletime_assert_101() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v9: i64;
-let mut success: bool = false;
-let mut __old: u64 = unsafe { *__ai_oldp };
-let mut __new: u64 = unsafe { new.__slate_anon_0.lock_count };
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = __ai_ptr as *mut u8;
-unsafe {
-let __t0: u8;
-let __t1: u64;
-core::arch::asm!("lock cmpxchgb {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t0, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t1, options(nostack, att_syntax));
-success = (__t0 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = __ai_ptr as *mut u16;
-unsafe {
-let __t2: u8;
-let __t3: u64;
-core::arch::asm!("lock cmpxchgw {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t2, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t3, options(nostack, att_syntax));
-success = (__t2 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = __ai_ptr as *mut u32;
-unsafe {
-let __t4: u8;
-let __t5: u64;
-core::arch::asm!("lock cmpxchgl {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t4, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t5, options(nostack, att_syntax));
-success = (__t4 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t5 as u64) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = __ai_ptr as *mut u64;
-unsafe {
-let __t6: u8;
-let __t7: u64;
-core::arch::asm!("lock cmpxchgq {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t6, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t7, options(nostack, att_syntax));
-success = (__t6 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t7 as u64) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-if unlikely!(!success) != 0 {
-unsafe {
-*__ai_oldp = __old;
-}
-}
-__v9 = success as i64;
-__v7 = __v9;
-__v6 = __v7;
-if __v6 != 0 {
-return true;
-}
-let __v12: i32 = retry.wrapping_sub(1);
-retry = __v12;
-if __v12 == 0 {
-break;
-}
-}
-if true {
-break;
-}
-}
-spin_lock(unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) });
-if (unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count }) <= 1 {
-return false;
-}
-let __v15: i32 = unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count };
-unsafe {
-(*lockref).__slate_anon_0.__slate_anon_1.count = __v15.wrapping_sub(1);
-}
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) });
-true
+    let mut retry: i32 = 100;
+    let mut old: lockref = lockref::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize) };
+    }
+    if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
+        unsafe { __compiletime_assert_99() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_100() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64,
+        )
+    };
+    old.__slate_anon_0.lock_count = __v0;
+    while (unsafe {
+        likely__2!(
+            arch_spin_value_unlocked!(
+                old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock
+            )
+        )
+    }) != 0 {
+        let mut new: lockref = old;
+        new.__slate_anon_0.__slate_anon_1.count = unsafe {
+            new.__slate_anon_0.__slate_anon_1.count.wrapping_sub(1)
+        };
+        if (unsafe { old.__slate_anon_0.__slate_anon_1.count }) <= 1 {
+            break;
+        }
+        let mut __v2: i64;
+        let __ai_ptr: *mut u64 = unsafe {
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count)
+        };
+        let __ai_oldp: *mut u64 = core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count);
+        instrument_atomic_read_write(
+            __ai_ptr as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        instrument_read_write(
+            __ai_oldp as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let mut __v3: i64;
+        if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
+            unsafe { __compiletime_assert_101() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        let mut __v4: i64;
+        let mut success: bool = false;
+        let _old: *mut u64 = __ai_oldp;
+        let mut __old: u64 = unsafe { *_old };
+        let __new: u64 = unsafe { new.__slate_anon_0.lock_count };
+        match (const { core::mem::size_of::<u64>() }) as u64 {
+            1 => {
+                let __ptr: *mut u8 = __ai_ptr as *mut u8;
+                let __t0: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgb {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t0,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t0 != 0;
+            }
+            2 => {
+                let __ptr: *mut u16 = __ai_ptr as *mut u16;
+                let __t1: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgw {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t1,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t1 != 0;
+            }
+            4 => {
+                let __ptr: *mut u32 = __ai_ptr as *mut u32;
+                let __t2: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgl {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t2,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t2 != 0;
+            }
+            8 => {
+                let __ptr: *mut u64 = __ai_ptr as *mut u64;
+                let __t3: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgq {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t3,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t3 != 0;
+            }
+            _ => {
+                unsafe { __cmpxchg_wrong_size() };
+            }
+        }
+        if unlikely!(!success) != 0 {
+            unsafe {
+                *_old = __old;
+            }
+        }
+        __v4 = success as i64;
+        __v3 = __v4;
+        __v2 = __v3;
+        if ((__v2 != 0) as i64) != 0 {
+            return true;
+        }
+        let __v6: i32 = retry.wrapping_sub(1);
+        retry = __v6;
+        if __v6 == 0 {
+            break;
+        }
+    }
+    spin_lock(
+        unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) },
+    );
+    if (unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count }) <= 1 {
+        return false;
+    }
+    unsafe {
+        (*lockref).__slate_anon_0.__slate_anon_1.count = (*lockref).__slate_anon_0.__slate_anon_1.count
+            .wrapping_sub(1);
+    }
+    spin_unlock(
+        unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) },
+    );
+    true
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lockref.lockref_mark_dead")]
 extern "C" fn lockref_mark_dead(lockref: *mut lockref) {
-loop {
-if unlikely!(raw_spin_is_locked!(unsafe { core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock)).__slate_anon_0.rlock) }) == 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("103: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 103b - ., 3; .popsection\n# {0}", const 103 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_lockref_mark_dead_0, sym __slate_asm_string_lockref_mark_dead_1, const 133 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-(*lockref).__slate_anon_0.__slate_anon_1.count = 128i32.wrapping_neg();
-}
+    if unlikely!(
+        !((unsafe {
+            raw_spin_is_locked!(
+                core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock)).__slate_anon_0.rlock)
+            )
+        }) != 0)
+    ) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "103: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 103b - ., 3; .popsection\n# {0}",
+                const 103i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_lockref_mark_dead_0,
+                sym __slate_asm_string_lockref_mark_dead_1,
+                const 133i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        (*lockref).__slate_anon_0.__slate_anon_1.count = __LOCKREF_DEAD_VAL!();
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lockref.lockref_get_not_dead")]
 extern "C" fn lockref_get_not_dead(lockref: *mut lockref) -> bool {
-let mut retval: bool = false;
-loop {
-let mut retry: i32 = 100;
-let mut old: lockref = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-}
-loop {
-if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
-unsafe { __compiletime_assert_105() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v1: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_106() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64) };
-unsafe {
-old.__slate_anon_0.lock_count = __v1;
-}
-while likely__3!(arch_spin_value_unlocked!(unsafe { old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock })) != 0 {
-let mut new: lockref = old;
-let __v3: i32 = unsafe { new.__slate_anon_0.__slate_anon_1.count };
-unsafe {
-new.__slate_anon_0.__slate_anon_1.count = __v3.wrapping_add(1);
-}
-if (unsafe { old.__slate_anon_0.__slate_anon_1.count }) < 0 {
-return false;
-}
-let mut __v5: i64;
-let __ai_ptr: *mut u64 = unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) };
-let __ai_oldp: *mut u64 = unsafe { core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count) };
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u64>() as u64);
-instrument_read_write(__ai_oldp as *const (), core::mem::size_of::<u64>() as u64);
-let mut __v6: i64;
-loop {
-if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
-unsafe { __compiletime_assert_107() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v8: i64;
-let mut success: bool = false;
-let mut __old: u64 = unsafe { *__ai_oldp };
-let mut __new: u64 = unsafe { new.__slate_anon_0.lock_count };
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = __ai_ptr as *mut u8;
-unsafe {
-let __t0: u8;
-let __t1: u64;
-core::arch::asm!("lock cmpxchgb {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t0, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t1, options(nostack, att_syntax));
-success = (__t0 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = __ai_ptr as *mut u16;
-unsafe {
-let __t2: u8;
-let __t3: u64;
-core::arch::asm!("lock cmpxchgw {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t2, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t3, options(nostack, att_syntax));
-success = (__t2 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = __ai_ptr as *mut u32;
-unsafe {
-let __t4: u8;
-let __t5: u64;
-core::arch::asm!("lock cmpxchgl {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t4, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t5, options(nostack, att_syntax));
-success = (__t4 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t5 as u64) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = __ai_ptr as *mut u64;
-unsafe {
-let __t6: u8;
-let __t7: u64;
-core::arch::asm!("lock cmpxchgq {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t6, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t7, options(nostack, att_syntax));
-success = (__t6 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, u64>(__t7 as u64) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-if unlikely!(!success) != 0 {
-unsafe {
-*__ai_oldp = __old;
-}
-}
-__v8 = success as i64;
-__v6 = __v8;
-__v5 = __v6;
-if __v5 != 0 {
-return true;
-}
-let __v11: i32 = retry.wrapping_sub(1);
-retry = __v11;
-if __v11 == 0 {
-break;
-}
-}
-if true {
-break;
-}
-}
-spin_lock(unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) });
-if (unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count }) >= 0 {
-let __v15: i32 = unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count };
-unsafe {
-(*lockref).__slate_anon_0.__slate_anon_1.count = __v15.wrapping_add(1);
-}
-retval = true;
-}
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) });
-retval
+    let mut retval: bool = false;
+    let mut retry: i32 = 100;
+    let mut old: lockref = lockref::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(old) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize) };
+    }
+    if ((const { core::mem::size_of::<lockref>() }) as u64) != 8 {
+        unsafe { __compiletime_assert_105() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_106() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count) as *const u64,
+        )
+    };
+    old.__slate_anon_0.lock_count = __v0;
+    while (unsafe {
+        likely__2!(
+            arch_spin_value_unlocked!(
+                old.__slate_anon_0.__slate_anon_1.lock.__slate_anon_0.rlock.raw_lock
+            )
+        )
+    }) != 0 {
+        let mut new: lockref = old;
+        new.__slate_anon_0.__slate_anon_1.count = unsafe {
+            new.__slate_anon_0.__slate_anon_1.count.wrapping_add(1)
+        };
+        if (unsafe { old.__slate_anon_0.__slate_anon_1.count }) < 0 {
+            return false;
+        }
+        let mut __v1: i64;
+        let __ai_ptr: *mut u64 = unsafe {
+            core::ptr::addr_of_mut!((*lockref).__slate_anon_0.lock_count)
+        };
+        let __ai_oldp: *mut u64 = core::ptr::addr_of_mut!(old.__slate_anon_0.lock_count);
+        instrument_atomic_read_write(
+            __ai_ptr as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        instrument_read_write(
+            __ai_oldp as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let mut __v2: i64;
+        if ((const { core::mem::size_of::<u64>() }) as u64) != 8 {
+            unsafe { __compiletime_assert_107() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        let mut __v3: i64;
+        let mut success: bool = false;
+        let _old: *mut u64 = __ai_oldp;
+        let mut __old: u64 = unsafe { *_old };
+        let __new: u64 = unsafe { new.__slate_anon_0.lock_count };
+        match (const { core::mem::size_of::<u64>() }) as u64 {
+            1 => {
+                let __ptr: *mut u8 = __ai_ptr as *mut u8;
+                let __t0: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgb {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t0,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t0 != 0;
+            }
+            2 => {
+                let __ptr: *mut u16 = __ai_ptr as *mut u16;
+                let __t1: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgw {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t1,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t1 != 0;
+            }
+            4 => {
+                let __ptr: *mut u32 = __ai_ptr as *mut u32;
+                let __t2: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgl {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t2,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t2 != 0;
+            }
+            8 => {
+                let __ptr: *mut u64 = __ai_ptr as *mut u64;
+                let __t3: u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgq {2:r}, ({1:r})\nsetz {0}",
+                        lateout(reg_byte) __t3,
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __old,
+                        options(nostack, att_syntax),
+                    );
+                }
+                success = __t3 != 0;
+            }
+            _ => {
+                unsafe { __cmpxchg_wrong_size() };
+            }
+        }
+        if unlikely!(!success) != 0 {
+            unsafe {
+                *_old = __old;
+            }
+        }
+        __v3 = success as i64;
+        __v2 = __v3;
+        __v1 = __v2;
+        if ((__v1 != 0) as i64) != 0 {
+            return true;
+        }
+        let __v5: i32 = retry.wrapping_sub(1);
+        retry = __v5;
+        if __v5 == 0 {
+            break;
+        }
+    }
+    spin_lock(
+        unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) },
+    );
+    if (unsafe { (*lockref).__slate_anon_0.__slate_anon_1.count }) >= 0 {
+        unsafe {
+            (*lockref).__slate_anon_0.__slate_anon_1.count = (*lockref).__slate_anon_0.__slate_anon_1.count
+                .wrapping_add(1);
+        }
+        retval = true;
+    }
+    spin_unlock(
+        unsafe { core::ptr::addr_of_mut!((*lockref).__slate_anon_0.__slate_anon_1.lock) },
+    );
+    retval
 }
 
 // Note that the "cmpxchg()" reloads the "old" value for the
@@ -2124,14 +2279,22 @@ retval
 // to the object, so you know the count cannot be zero.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_lockref_get_90: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref)>, *mut ()>(Some(lockref_get)) };
+static mut __UNIQUE_ID_addressable_lockref_get_90: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref)>, *mut ()>(
+        Some(lockref_get),
+    )
+};
 
 // lockref_get_not_zero - Increments count unless the count is 0 or dead
 // @lockref: pointer to lockref structure
 // Return: 1 if count updated successfully or 0 if count was zero
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_lockref_get_not_zero_94: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref) -> bool>, *mut ()>(Some(lockref_get_not_zero)) };
+static mut __UNIQUE_ID_addressable_lockref_get_not_zero_94: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref) -> bool>, *mut ()>(
+        Some(lockref_get_not_zero),
+    )
+};
 
 // lockref_put_return - Decrement reference count if possible
 // @lockref: pointer to lockref structure
@@ -2140,31 +2303,47 @@ static mut __UNIQUE_ID_addressable_lockref_get_not_zero_94: *mut () = unsafe { c
 // If the lockref was dead or locked, return -1.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_lockref_put_return_98: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref) -> i32>, *mut ()>(Some(lockref_put_return)) };
+static mut __UNIQUE_ID_addressable_lockref_put_return_98: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref) -> i32>, *mut ()>(
+        Some(lockref_put_return),
+    )
+};
 
 // lockref_put_or_lock - decrements count unless count <= 1 before decrement
 // @lockref: pointer to lockref structure
 // Return: 1 if count updated successfully or 0 if count <= 1 and lock taken
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_lockref_put_or_lock_102: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref) -> bool>, *mut ()>(Some(lockref_put_or_lock)) };
+static mut __UNIQUE_ID_addressable_lockref_put_or_lock_102: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref) -> bool>, *mut ()>(
+        Some(lockref_put_or_lock),
+    )
+};
 
 // lockref_mark_dead - mark lockref dead
 // @lockref: pointer to lockref structure
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_lockref_mark_dead_104: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref)>, *mut ()>(Some(lockref_mark_dead)) };
+static mut __UNIQUE_ID_addressable_lockref_mark_dead_104: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref)>, *mut ()>(
+        Some(lockref_mark_dead),
+    )
+};
 
 // lockref_get_not_dead - Increments count unless the ref is dead
 // @lockref: pointer to lockref structure
 // Return: 1 if count updated successfully or 0 if lockref was dead
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_lockref_get_not_dead_108: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref) -> bool>, *mut ()>(Some(lockref_get_not_dead)) };
+static mut __UNIQUE_ID_addressable_lockref_get_not_dead_108: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut lockref) -> bool>, *mut ()>(
+        Some(lockref_get_not_dead),
+    )
+};
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
 static __slate_asm_string_lockref_mark_dead_0: [u8; 1] = *b"\0";
 

@@ -466,7 +466,6 @@
 //! native thread ID type to a u64 (in acpi_os_get_thread_id).
 //! For values, see Producer/Consumer above
 //! Debug level macros that are used in the DEBUG_PRINT macros
-//! 2000 millisec == two seconds
 //! Common area for all objects.
 //!
 //! descriptor_type is used to differentiate between internal descriptors, and
@@ -1783,192 +1782,313 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+const ACPI_DO_NOT_WAIT: i32 = 0i32;
+
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__22 {
-() => {
-unsafe { acpi_ut_trace(35u32, c"acpi_ex_system_wait_semaphore".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__49 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                35u32,
+                c"acpi_ex_system_wait_semaphore".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__89 {
-() => {
-unsafe { acpi_ut_trace(80u32, c"acpi_ex_system_wait_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__73 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                206u32,
+                c"acpi_ex_system_signal_event".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__95 {
-() => {
-unsafe { acpi_ut_trace(237u32, c"acpi_ex_system_wait_event".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__87 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                80u32,
+                c"acpi_ex_system_wait_mutex".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__177 {
-() => {
-unsafe { acpi_ut_trace(206u32, c"acpi_ex_system_signal_event".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__144 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                237u32,
+                c"acpi_ex_system_wait_event".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
+}
+
+const ACPI_MAX_SLEEP: i32 = 2000i32;
+
+macro_rules! ACPI_NO_UNIT_LIMIT {
+    () => {
+        1i32.wrapping_neg() as u32
+    };
 }
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__80 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(58i32 as $type, c"acpi_ex_system_wait_semaphore".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__339 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(213i32 as $type, c"acpi_ex_system_signal_event".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__421 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    246u32,
+                    c"acpi_ex_system_wait_event".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__523 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(39i32 as $type, c"acpi_ex_system_wait_semaphore".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__563 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(84i32 as $type, c"acpi_ex_system_wait_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__461 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    84u32,
+                    c"acpi_ex_system_wait_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__974 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(103i32 as $type, c"acpi_ex_system_wait_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__594 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    58u32,
+                    c"acpi_ex_system_wait_semaphore".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1110 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(246i32 as $type, c"acpi_ex_system_wait_event".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__1044 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    103u32,
+                    c"acpi_ex_system_wait_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__1087 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    213u32,
+                    c"acpi_ex_system_signal_event".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__1118 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    39u32,
+                    c"acpi_ex_system_wait_semaphore".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! AE_AML_OPERAND_VALUE {
+    () => {
+        EXCEP_AML!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! AE_TIME {
+    () => {
+        EXCEP_ENV!(0x0011i32)
+    };
 }
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
-}
-
-macro_rules! acpi_os_acquire_mutex__2 {
-($handle:expr, $time:expr) => {
-unsafe { acpi_os_wait_semaphore($handle, 1u32, $time) }
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! acpi_os_acquire_mutex {
-($handle:expr, $time:expr) => {
-unsafe { acpi_os_wait_semaphore($handle, 1u32, ($time) as u16) }
-};
+    ($handle:expr, $time:expr) => {
+        unsafe { acpi_os_wait_semaphore($handle, 1u32, ($time) as u16) }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__236 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__974!(u32, $status);
-}
-};
+macro_rules! acpi_os_acquire_mutex__2 {
+    ($handle:expr, $time:expr) => {
+        unsafe { acpi_os_wait_semaphore($handle, 1u32, $time) }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__372 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__563!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__914 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1110!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__234 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__594!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__987 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__339!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__1022 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__80!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__529 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__461!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1101 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__523!(u32, $status);
+macro_rules! return_ACPI_STATUS__658 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__421!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__690 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1118!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__777 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1087!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__979 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1044!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -1983,10 +2103,24 @@ unsafe extern "C" {
     fn acpi_format_exception(arg0: u32) -> *const u8;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_warning(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_track_stack_ptr();
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ex_enter_interpreter();
     fn acpi_ex_exit_interpreter();
 }
@@ -1997,7 +2131,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2013,7 +2146,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -2024,14 +2156,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2040,7 +2170,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2053,14 +2182,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2073,7 +2200,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2092,7 +2218,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2101,7 +2226,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2114,7 +2238,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2125,7 +2248,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2143,7 +2265,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2159,7 +2280,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2170,7 +2290,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2187,7 +2306,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2202,7 +2320,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2214,14 +2331,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2237,7 +2352,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2252,7 +2366,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2265,7 +2378,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2276,7 +2388,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2317,7 +2428,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2339,7 +2449,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2385,7 +2494,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2393,7 +2501,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2410,7 +2517,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2425,7 +2531,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2437,7 +2542,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2455,7 +2559,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2470,7 +2573,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2487,7 +2589,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2498,7 +2599,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2519,7 +2619,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2536,7 +2635,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2558,7 +2656,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2574,7 +2671,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2588,14 +2684,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2610,7 +2704,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2627,7 +2720,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2639,7 +2731,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2673,7 +2764,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2698,7 +2788,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2719,7 +2808,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2742,7 +2830,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2764,7 +2851,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2779,7 +2865,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2800,7 +2885,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2820,7 +2904,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2836,7 +2919,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2849,7 +2931,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2860,7 +2941,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2892,7 +2972,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2951,8 +3030,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 9] = [101, 120, 115, 121, 115, 116, 101, 109, 0];
+static _acpi_module_name: [u8; 9] = *b"exsystem\0";
 
 /// FUNCTION:    acpi_ex_system_wait_semaphore
 ///
@@ -2966,29 +3044,31 @@ static _acpi_module_name: [u8; 9] = [101, 120, 115, 121, 115, 116, 101, 109, 0];
 ///              interpreter is released before waiting.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_system_wait_semaphore(semaphore: *mut (), timeout: u16) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__22!();
-status = unsafe { acpi_os_wait_semaphore(semaphore, 1u32, 0u16) };
-if ACPI_SUCCESS!(status) {
-return_ACPI_STATUS__1101!(status);
-}
-if status == EXCEP_ENV!(17i32) {
-// We must wait, so unlock the interpreter
-unsafe { acpi_ex_exit_interpreter() };
-status = unsafe { acpi_os_wait_semaphore(semaphore, 1u32, timeout) };
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 49u32, c"acpi_ex_system_wait_semaphore".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"*** Thread awake after blocking, %s\n".as_ptr() as *const u8, acpi_format_exception(status)) };
-}
-if true {
-break;
-}
-}
-// Reacquire the interpreter
-unsafe { acpi_ex_enter_interpreter() };
-}
-return_ACPI_STATUS__1022!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__49!();
+    status = unsafe { acpi_os_wait_semaphore(semaphore, 1u32, ACPI_DO_NOT_WAIT as u16) };
+    if ACPI_SUCCESS!(status) {
+        return_ACPI_STATUS__690!(status);
+    }
+    if status == AE_TIME!() {
+        // We must wait, so unlock the interpreter
+        unsafe { acpi_ex_exit_interpreter() };
+        status = unsafe { acpi_os_wait_semaphore(semaphore, 1u32, timeout) };
+        unsafe {
+            ACPI_DEBUG_PRINT!(
+                0x00000200i32 as u32,
+                0x00000080i32,
+                49i32,
+                c"acpi_ex_system_wait_semaphore".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"*** Thread awake after blocking, %s\n".as_ptr() as *mut u8,
+                acpi_format_exception(status)
+            );
+        }
+        // Reacquire the interpreter
+        unsafe { acpi_ex_enter_interpreter() };
+    }
+    return_ACPI_STATUS__234!(status);
 }
 
 // FUNCTION:    acpi_ex_system_wait_mutex
@@ -3003,29 +3083,31 @@ unsafe { core::mem::zeroed() }
 //              interpreter is released before waiting.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_system_wait_mutex(mutex: *mut (), timeout: u16) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__89!();
-status = acpi_os_acquire_mutex!(mutex, 0i32);
-if ACPI_SUCCESS!(status) {
-return_ACPI_STATUS__372!(status);
-}
-if status == EXCEP_ENV!(17i32) {
-// We must wait, so unlock the interpreter
-unsafe { acpi_ex_exit_interpreter() };
-status = acpi_os_acquire_mutex__2!(mutex, timeout);
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 94u32, c"acpi_ex_system_wait_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"*** Thread awake after blocking, %s\n".as_ptr() as *const u8, acpi_format_exception(status)) };
-}
-if true {
-break;
-}
-}
-// Reacquire the interpreter
-unsafe { acpi_ex_enter_interpreter() };
-}
-return_ACPI_STATUS__236!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__87!();
+    status = acpi_os_acquire_mutex!(mutex, ACPI_DO_NOT_WAIT);
+    if ACPI_SUCCESS!(status) {
+        return_ACPI_STATUS__529!(status);
+    }
+    if status == AE_TIME!() {
+        // We must wait, so unlock the interpreter
+        unsafe { acpi_ex_exit_interpreter() };
+        status = acpi_os_acquire_mutex__2!(mutex, timeout);
+        unsafe {
+            ACPI_DEBUG_PRINT!(
+                0x00000200i32 as u32,
+                0x00000080i32,
+                94i32,
+                c"acpi_ex_system_wait_mutex".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"*** Thread awake after blocking, %s\n".as_ptr() as *mut u8,
+                acpi_format_exception(status)
+            );
+        }
+        // Reacquire the interpreter
+        unsafe { acpi_ex_enter_interpreter() };
+    }
+    return_ACPI_STATUS__979!(status);
 }
 
 // FUNCTION:    acpi_ex_system_do_stall
@@ -3042,32 +3124,47 @@ unsafe { core::mem::zeroed() }
 //              for compatibility with other interpreters and existing BIOSs.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_system_do_stall(how_long_us: u32) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_ENTRY!();
-if how_long_us > 255 {
-// Longer than 255 microseconds, this is an error
-//
-// (ACPI specifies 100 usec as max, but this gives some slack in
-// order to support existing BIOSs)
-if (unsafe { _done__136 }) == 0 {
-unsafe {
-_done__136 = 1;
-}
-unsafe { acpi_error(core::ptr::addr_of!(_acpi_module_name) as *const u8, 136u32, c"Time parameter is too large (%u)".as_ptr() as *const u8, how_long_us) };
-}
-status = EXCEP_AML!(4i32);
-} else {
-if how_long_us > 100 {
-if (unsafe { _done__142 }) == 0 {
-unsafe {
-_done__142 = 1;
-}
-unsafe { acpi_warning(core::ptr::addr_of!(_acpi_module_name) as *const u8, 142u32, c"Time parameter %u us > 100 us violating ACPI spec, please fix the firmware.".as_ptr() as *const u8, how_long_us) };
-}
-}
-unsafe { acpi_os_stall(how_long_us) };
-}
-status
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_ENTRY!();
+    if how_long_us > 255 {
+        // Longer than 255 microseconds, this is an error
+        //
+        // (ACPI specifies 100 usec as max, but this gives some slack in
+        // order to support existing BIOSs)
+        if (unsafe { _done__136 }) == 0 {
+            unsafe {
+                _done__136 = 1;
+            }
+            unsafe {
+                acpi_error(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    136u32,
+                    c"Time parameter is too large (%u)".as_ptr() as *const u8,
+                    how_long_us,
+                )
+            };
+        }
+        status = AE_AML_OPERAND_VALUE!();
+    } else {
+        if how_long_us > 100 {
+            if (unsafe { _done__142 }) == 0 {
+                unsafe {
+                    _done__142 = 1;
+                }
+                unsafe {
+                    acpi_warning(
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        142u32,
+                        c"Time parameter %u us > 100 us violating ACPI spec, please fix the firmware."
+                            .as_ptr() as *const u8,
+                        how_long_us,
+                    )
+                };
+            }
+        }
+        unsafe { acpi_os_stall(how_long_us) };
+    }
+    status
 }
 
 static mut _done__136: u8 = unsafe { core::mem::zeroed() };
@@ -3084,18 +3181,18 @@ static mut _done__142: u8 = unsafe { core::mem::zeroed() };
 // DESCRIPTION: Sleep the running thread for specified amount of time.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_system_do_sleep(mut how_long_ms: u64) -> u32 {
-ACPI_FUNCTION_ENTRY!();
-// Since this thread will sleep, we must release the interpreter
-unsafe { acpi_ex_exit_interpreter() };
-// For compatibility with other ACPI implementations and to prevent
-// accidental deep sleeps, limit the sleep time to something reasonable.
-if how_long_ms > 2000 {
-how_long_ms = 2000;
-}
-unsafe { acpi_os_sleep(how_long_ms) };
-// And now we must get the interpreter again
-unsafe { acpi_ex_enter_interpreter() };
-0
+    ACPI_FUNCTION_ENTRY!();
+    // Since this thread will sleep, we must release the interpreter
+    unsafe { acpi_ex_exit_interpreter() };
+    // For compatibility with other ACPI implementations and to prevent
+    // accidental deep sleeps, limit the sleep time to something reasonable.
+    if how_long_ms > (ACPI_MAX_SLEEP as u64) {
+        how_long_ms = ACPI_MAX_SLEEP as u64;
+    }
+    unsafe { acpi_os_sleep(how_long_ms) };
+    // And now we must get the interpreter again
+    unsafe { acpi_ex_enter_interpreter() };
+    AE_OK
 }
 
 // FUNCTION:    acpi_ex_system_signal_event
@@ -3108,13 +3205,14 @@ unsafe { acpi_ex_enter_interpreter() };
 //              within the AML.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_system_signal_event(obj_desc: *mut acpi_operand_object) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__177!();
-if !obj_desc.is_null() {
-status = unsafe { acpi_os_signal_semaphore((*obj_desc).event.os_semaphore, 1u32) };
-}
-return_ACPI_STATUS__987!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE__73!();
+    if !::slate_support::opaque_is_null(obj_desc) {
+        status = unsafe {
+            acpi_os_signal_semaphore((*obj_desc).event.os_semaphore, 1u32)
+        };
+    }
+    return_ACPI_STATUS__777!(status);
 }
 
 // FUNCTION:    acpi_ex_system_wait_event
@@ -3128,14 +3226,21 @@ unsafe { core::mem::zeroed() }
 //              within the AML. This operation is a request to wait for an
 //              event.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_system_wait_event(time_desc: *mut acpi_operand_object, obj_desc: *mut acpi_operand_object) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__95!();
-if !obj_desc.is_null() {
-status = acpi_ex_system_wait_semaphore(unsafe { (*obj_desc).event.os_semaphore }, (unsafe { (*time_desc).integer.value }) as u16);
-}
-return_ACPI_STATUS__914!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_system_wait_event(
+    time_desc: *mut acpi_operand_object,
+    obj_desc: *mut acpi_operand_object,
+) -> u32 {
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE__144!();
+    if !::slate_support::opaque_is_null(obj_desc) {
+        status = unsafe {
+            acpi_ex_system_wait_semaphore(
+                (*obj_desc).event.os_semaphore,
+                (*time_desc).integer.value as u16,
+            )
+        };
+    }
+    return_ACPI_STATUS__658!(status);
 }
 
 // FUNCTION:    acpi_ex_system_reset_event
@@ -3147,17 +3252,23 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Reset an event to a known state.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_system_reset_event(obj_desc: *mut acpi_operand_object) -> u32 {
-let mut status: u32 = 0;
-let mut temp_semaphore: *mut () = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_ENTRY!();
-// We are going to simply delete the existing semaphore and
-// create a new one!
-status = unsafe { acpi_os_create_semaphore(1i32.wrapping_neg() as u32, 0u32, core::ptr::addr_of_mut!(temp_semaphore)) };
-if ACPI_SUCCESS!(status) {
-unsafe { acpi_os_delete_semaphore((*obj_desc).event.os_semaphore) };
-unsafe {
-(*obj_desc).event.os_semaphore = temp_semaphore;
-}
-}
-status
+    let mut status: u32 = AE_OK;
+    let mut temp_semaphore: *mut () = core::ptr::null_mut();
+    ACPI_FUNCTION_ENTRY!();
+    // We are going to simply delete the existing semaphore and
+    // create a new one!
+    status = unsafe {
+        acpi_os_create_semaphore(
+            ACPI_NO_UNIT_LIMIT!(),
+            0u32,
+            core::ptr::addr_of_mut!(temp_semaphore),
+        )
+    };
+    if ACPI_SUCCESS!(status) {
+        unsafe { acpi_os_delete_semaphore((*obj_desc).event.os_semaphore) };
+        unsafe {
+            (*obj_desc).event.os_semaphore = temp_semaphore;
+        }
+    }
+    status
 }

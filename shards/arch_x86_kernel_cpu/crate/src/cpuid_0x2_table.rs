@@ -2314,7 +2314,6 @@ struct leaf_0x2_table {
     __slate_anon_1: __SlateRecord_types_h_117,
 }
 
-
 // __CPUID_LEAF() - Define a CPUID output and parse info entry
 // @_name:	Struct type name of the CPUID leaf/subleaf (e.g. 'leaf_0x7_0'). Such
 // 		types are defined at <cpuid/leaf_types.h> and follow the leaf_0xM_N
@@ -2339,7 +2338,6 @@ union __SlateRecord_types_h_113 {
     t_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_types_h_117 {
@@ -2347,12 +2345,48 @@ union __SlateRecord_types_h_117 {
     entries: i16,
 }
 
+const CACHE_L1_INST: u8 = 1;
+
+const CACHE_L1_DATA: u8 = 2;
+
+const CACHE_L2: u8 = 3;
+
+const CACHE_L3: u8 = 4;
+
+const TLB_INST_4K: u8 = 5;
+
+const TLB_INST_4M: u8 = 6;
+
+const TLB_INST_2M_4M: u8 = 7;
+
+const TLB_INST_ALL: u8 = 8;
+
+const TLB_DATA_4K: u8 = 9;
+
+const TLB_DATA_4M: u8 = 10;
+
+const TLB_DATA_2M_4M: u8 = 11;
+
+const TLB_DATA_4K_4M: u8 = 12;
+
+const TLB_DATA_1G: u8 = 13;
+
+const TLB_DATA_1G_2M_4M: u8 = 14;
+
+const TLB_DATA0_4K: u8 = 15;
+
+const TLB_DATA0_4M: u8 = 16;
+
+const TLB_DATA0_2M_4M: u8 = 17;
+
+const STLB_4K: u8 = 18;
+
+const STLB_4K_2M: u8 = 19;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// 4-way set assoc, 32 byte line size
 /// 4-way set assoc, 32 byte line size
@@ -2460,631 +2494,1049 @@ unsafe impl<T> Sync for __SlateAlign16<T> {
 /// TLB_DATA 2 MByte/4MByte pages, 4-way associative
 /// STLB 4 KByte pages, 4-way associative
 #[unsafe(no_mangle)]
-static cpuid_0x2_table: __SlateAlign16<[leaf_0x2_table; 256]> = __SlateAlign16({
-let mut __t0: [leaf_0x2_table; 256] = unsafe { core::mem::zeroed() };
-__t0[1] = {
-let mut __t1: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t1.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 5u8 };
-__t1.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 32i16 };
-__t1
-};
-__t0[2] = {
-let mut __t2: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t2.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 6u8 };
-__t2.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 2i16 };
-__t2
-};
-__t0[3] = {
-let mut __t3: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t3.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 9u8 };
-__t3.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 64i16 };
-__t3
-};
-__t0[4] = {
-let mut __t4: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t4.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 10u8 };
-__t4.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 8i16 };
-__t4
-};
-__t0[5] = {
-let mut __t5: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t5.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 10u8 };
-__t5.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 32i16 };
-__t5
-};
-__t0[6] = {
-let mut __t6: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t6.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 1u8 };
-__t6.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 8i16 };
-__t6
-};
-__t0[8] = {
-let mut __t7: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t7.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 1u8 };
-__t7.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 16i16 };
-__t7
-};
-__t0[9] = {
-let mut __t8: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t8.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 1u8 };
-__t8.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 32i16 };
-__t8
-};
-__t0[10] = {
-let mut __t9: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t9.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 2u8 };
-__t9.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 8i16 };
-__t9
-};
-__t0[11] = {
-let mut __t10: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t10.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 6u8 };
-__t10.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 4i16 };
-__t10
-};
-__t0[12] = {
-let mut __t11: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t11.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 2u8 };
-__t11.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 16i16 };
-__t11
-};
-__t0[13] = {
-let mut __t12: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t12.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 2u8 };
-__t12.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 16i16 };
-__t12
-};
-__t0[14] = {
-let mut __t13: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t13.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 2u8 };
-__t13.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 24i16 };
-__t13
-};
-__t0[33] = {
-let mut __t14: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t14.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t14.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 256i16 };
-__t14
-};
-__t0[34] = {
-let mut __t15: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t15.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t15.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 512i16 };
-__t15
-};
-__t0[35] = {
-let mut __t16: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t16.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t16.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 1024i16 };
-__t16
-};
-__t0[37] = {
-let mut __t17: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t17.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t17.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 2048i16 };
-__t17
-};
-__t0[41] = {
-let mut __t18: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t18.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t18.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 4096i16 };
-__t18
-};
-__t0[44] = {
-let mut __t19: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t19.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 2u8 };
-__t19.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 32i16 };
-__t19
-};
-__t0[48] = {
-let mut __t20: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t20.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 1u8 };
-__t20.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 32i16 };
-__t20
-};
-__t0[57] = {
-let mut __t21: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t21.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t21.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 128i16 };
-__t21
-};
-__t0[58] = {
-let mut __t22: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t22.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t22.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 192i16 };
-__t22
-};
-__t0[59] = {
-let mut __t23: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t23.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t23.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 128i16 };
-__t23
-};
-__t0[60] = {
-let mut __t24: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t24.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t24.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 256i16 };
-__t24
-};
-__t0[61] = {
-let mut __t25: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t25.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t25.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 384i16 };
-__t25
-};
-__t0[62] = {
-let mut __t26: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t26.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t26.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 512i16 };
-__t26
-};
-__t0[63] = {
-let mut __t27: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t27.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t27.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 256i16 };
-__t27
-};
-__t0[65] = {
-let mut __t28: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t28.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t28.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 128i16 };
-__t28
-};
-__t0[66] = {
-let mut __t29: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t29.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t29.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 256i16 };
-__t29
-};
-__t0[67] = {
-let mut __t30: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t30.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t30.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 512i16 };
-__t30
-};
-__t0[68] = {
-let mut __t31: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t31.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t31.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 1024i16 };
-__t31
-};
-__t0[69] = {
-let mut __t32: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t32.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t32.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 2048i16 };
-__t32
-};
-__t0[70] = {
-let mut __t33: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t33.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t33.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 4096i16 };
-__t33
-};
-__t0[71] = {
-let mut __t34: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t34.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t34.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 8192i16 };
-__t34
-};
-__t0[72] = {
-let mut __t35: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t35.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t35.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 3072i16 };
-__t35
-};
-__t0[73] = {
-let mut __t36: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t36.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t36.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 4096i16 };
-__t36
-};
-__t0[74] = {
-let mut __t37: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t37.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t37.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 6144i16 };
-__t37
-};
-__t0[75] = {
-let mut __t38: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t38.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t38.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 8192i16 };
-__t38
-};
-__t0[76] = {
-let mut __t39: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t39.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t39.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 12288i16 };
-__t39
-};
-__t0[77] = {
-let mut __t40: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t40.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t40.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 16384i16 };
-__t40
-};
-__t0[78] = {
-let mut __t41: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t41.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t41.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 6144i16 };
-__t41
-};
-__t0[79] = {
-let mut __t42: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t42.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 5u8 };
-__t42.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 32i16 };
-__t42
-};
-__t0[80] = {
-let mut __t43: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t43.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 8u8 };
-__t43.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 64i16 };
-__t43
-};
-__t0[81] = {
-let mut __t44: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t44.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 8u8 };
-__t44.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 128i16 };
-__t44
-};
-__t0[82] = {
-let mut __t45: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t45.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 8u8 };
-__t45.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 256i16 };
-__t45
-};
-__t0[85] = {
-let mut __t46: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t46.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 7u8 };
-__t46.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 7i16 };
-__t46
-};
-__t0[86] = {
-let mut __t47: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t47.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 16u8 };
-__t47.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 16i16 };
-__t47
-};
-__t0[87] = {
-let mut __t48: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t48.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 15u8 };
-__t48.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 16i16 };
-__t48
-};
-__t0[89] = {
-let mut __t49: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t49.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 15u8 };
-__t49.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 16i16 };
-__t49
-};
-__t0[90] = {
-let mut __t50: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t50.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 17u8 };
-__t50.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 32i16 };
-__t50
-};
-__t0[91] = {
-let mut __t51: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t51.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 12u8 };
-__t51.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 64i16 };
-__t51
-};
-__t0[92] = {
-let mut __t52: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t52.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 12u8 };
-__t52.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 128i16 };
-__t52
-};
-__t0[93] = {
-let mut __t53: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t53.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 12u8 };
-__t53.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 256i16 };
-__t53
-};
-__t0[96] = {
-let mut __t54: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t54.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 2u8 };
-__t54.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 16i16 };
-__t54
-};
-__t0[97] = {
-let mut __t55: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t55.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 5u8 };
-__t55.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 48i16 };
-__t55
-};
-__t0[99] = {
-let mut __t56: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t56.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 14u8 };
-__t56.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 4i16 };
-__t56
-};
-__t0[102] = {
-let mut __t57: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t57.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 2u8 };
-__t57.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 8i16 };
-__t57
-};
-__t0[103] = {
-let mut __t58: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t58.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 2u8 };
-__t58.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 16i16 };
-__t58
-};
-__t0[104] = {
-let mut __t59: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t59.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 2u8 };
-__t59.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 32i16 };
-__t59
-};
-__t0[107] = {
-let mut __t60: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t60.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 9u8 };
-__t60.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 256i16 };
-__t60
-};
-__t0[108] = {
-let mut __t61: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t61.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 11u8 };
-__t61.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 128i16 };
-__t61
-};
-__t0[109] = {
-let mut __t62: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t62.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 13u8 };
-__t62.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 16i16 };
-__t62
-};
-__t0[118] = {
-let mut __t63: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t63.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 7u8 };
-__t63.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 8i16 };
-__t63
-};
-__t0[120] = {
-let mut __t64: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t64.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t64.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 1024i16 };
-__t64
-};
-__t0[121] = {
-let mut __t65: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t65.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t65.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 128i16 };
-__t65
-};
-__t0[122] = {
-let mut __t66: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t66.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t66.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 256i16 };
-__t66
-};
-__t0[123] = {
-let mut __t67: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t67.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t67.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 512i16 };
-__t67
-};
-__t0[124] = {
-let mut __t68: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t68.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t68.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 1024i16 };
-__t68
-};
-__t0[125] = {
-let mut __t69: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t69.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t69.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 2048i16 };
-__t69
-};
-__t0[127] = {
-let mut __t70: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t70.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t70.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 512i16 };
-__t70
-};
-__t0[128] = {
-let mut __t71: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t71.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t71.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 512i16 };
-__t71
-};
-__t0[130] = {
-let mut __t72: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t72.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t72.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 256i16 };
-__t72
-};
-__t0[131] = {
-let mut __t73: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t73.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t73.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 512i16 };
-__t73
-};
-__t0[132] = {
-let mut __t74: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t74.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t74.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 1024i16 };
-__t74
-};
-__t0[133] = {
-let mut __t75: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t75.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t75.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 2048i16 };
-__t75
-};
-__t0[134] = {
-let mut __t76: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t76.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t76.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 512i16 };
-__t76
-};
-__t0[135] = {
-let mut __t77: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t77.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 3u8 };
-__t77.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 1024i16 };
-__t77
-};
-__t0[176] = {
-let mut __t78: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t78.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 5u8 };
-__t78.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 128i16 };
-__t78
-};
-__t0[177] = {
-let mut __t79: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t79.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 7u8 };
-__t79.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 4i16 };
-__t79
-};
-__t0[178] = {
-let mut __t80: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t80.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 5u8 };
-__t80.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 64i16 };
-__t80
-};
-__t0[179] = {
-let mut __t81: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t81.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 9u8 };
-__t81.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 128i16 };
-__t81
-};
-__t0[180] = {
-let mut __t82: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t82.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 9u8 };
-__t82.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 256i16 };
-__t82
-};
-__t0[181] = {
-let mut __t83: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t83.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 5u8 };
-__t83.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 64i16 };
-__t83
-};
-__t0[182] = {
-let mut __t84: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t84.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 5u8 };
-__t84.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 128i16 };
-__t84
-};
-__t0[186] = {
-let mut __t85: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t85.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 9u8 };
-__t85.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 64i16 };
-__t85
-};
-__t0[192] = {
-let mut __t86: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t86.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 12u8 };
-__t86.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 8i16 };
-__t86
-};
-__t0[193] = {
-let mut __t87: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t87.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 19u8 };
-__t87.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 1024i16 };
-__t87
-};
-__t0[194] = {
-let mut __t88: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t88.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 11u8 };
-__t88.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 16i16 };
-__t88
-};
-__t0[202] = {
-let mut __t89: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t89.__slate_anon_0 = __SlateRecord_types_h_113 { t_type: 18u8 };
-__t89.__slate_anon_1 = __SlateRecord_types_h_117 { entries: 512i16 };
-__t89
-};
-__t0[208] = {
-let mut __t90: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t90.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t90.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 512i16 };
-__t90
-};
-__t0[209] = {
-let mut __t91: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t91.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t91.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 1024i16 };
-__t91
-};
-__t0[210] = {
-let mut __t92: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t92.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t92.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 2048i16 };
-__t92
-};
-__t0[214] = {
-let mut __t93: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t93.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t93.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 1024i16 };
-__t93
-};
-__t0[215] = {
-let mut __t94: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t94.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t94.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 2048i16 };
-__t94
-};
-__t0[216] = {
-let mut __t95: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t95.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t95.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 4096i16 };
-__t95
-};
-__t0[220] = {
-let mut __t96: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t96.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t96.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 2048i16 };
-__t96
-};
-__t0[221] = {
-let mut __t97: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t97.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t97.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 4096i16 };
-__t97
-};
-__t0[222] = {
-let mut __t98: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t98.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t98.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 8192i16 };
-__t98
-};
-__t0[226] = {
-let mut __t99: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t99.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t99.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 2048i16 };
-__t99
-};
-__t0[227] = {
-let mut __t100: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t100.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t100.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 4096i16 };
-__t100
-};
-__t0[228] = {
-let mut __t101: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t101.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t101.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 8192i16 };
-__t101
-};
-__t0[234] = {
-let mut __t102: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t102.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t102.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 12288i16 };
-__t102
-};
-__t0[235] = {
-let mut __t103: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t103.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t103.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 18432i16 };
-__t103
-};
-__t0[236] = {
-let mut __t104: leaf_0x2_table = unsafe { core::mem::zeroed() };
-__t104.__slate_anon_0 = __SlateRecord_types_h_113 { c_type: 4u8 };
-__t104.__slate_anon_1 = __SlateRecord_types_h_117 { c_size: 24576i16 };
-__t104
-};
-__t0
-});
+static cpuid_0x2_table: __SlateAlign16<[leaf_0x2_table; 256]> = __SlateAlign16(
+    {
+        let mut __t0: [leaf_0x2_table; 256] = unsafe { core::mem::zeroed() };
+        __t0[1] = {
+            let mut __t1: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t1.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_4K,
+            };
+            __t1.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 32i16,
+            };
+            __t1
+        };
+        __t0[2] = {
+            let mut __t2: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t2.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_4M,
+            };
+            __t2.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 2i16,
+            };
+            __t2
+        };
+        __t0[3] = {
+            let mut __t3: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t3.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4K,
+            };
+            __t3.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 64i16,
+            };
+            __t3
+        };
+        __t0[4] = {
+            let mut __t4: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t4.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4M,
+            };
+            __t4.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 8i16,
+            };
+            __t4
+        };
+        __t0[5] = {
+            let mut __t5: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t5.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4M,
+            };
+            __t5.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 32i16,
+            };
+            __t5
+        };
+        __t0[6] = {
+            let mut __t6: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t6.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_INST,
+            };
+            __t6.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00002000i32 / 0x00000400i32) as i16,
+            };
+            __t6
+        };
+        __t0[8] = {
+            let mut __t7: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t7.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_INST,
+            };
+            __t7.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00004000i32 / 0x00000400i32) as i16,
+            };
+            __t7
+        };
+        __t0[9] = {
+            let mut __t8: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t8.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_INST,
+            };
+            __t8.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00008000i32 / 0x00000400i32) as i16,
+            };
+            __t8
+        };
+        __t0[10] = {
+            let mut __t9: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t9.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_DATA,
+            };
+            __t9.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00002000i32 / 0x00000400i32) as i16,
+            };
+            __t9
+        };
+        __t0[11] = {
+            let mut __t10: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t10.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_4M,
+            };
+            __t10.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 4i16,
+            };
+            __t10
+        };
+        __t0[12] = {
+            let mut __t11: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t11.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_DATA,
+            };
+            __t11.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00004000i32 / 0x00000400i32) as i16,
+            };
+            __t11
+        };
+        __t0[13] = {
+            let mut __t12: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t12.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_DATA,
+            };
+            __t12.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00004000i32 / 0x00000400i32) as i16,
+            };
+            __t12
+        };
+        __t0[14] = {
+            let mut __t13: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t13.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_DATA,
+            };
+            __t13.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00006000i32 / 0x00000400i32) as i16,
+            };
+            __t13
+        };
+        __t0[33] = {
+            let mut __t14: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t14.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t14.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00040000i32 / 0x00000400i32) as i16,
+            };
+            __t14
+        };
+        __t0[34] = {
+            let mut __t15: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t15.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t15.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00080000i32 / 0x00000400i32) as i16,
+            };
+            __t15
+        };
+        __t0[35] = {
+            let mut __t16: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t16.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t16.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00100000i32 / 0x00000400i32) as i16,
+            };
+            __t16
+        };
+        __t0[37] = {
+            let mut __t17: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t17.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t17.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00200000i32 / 0x00000400i32) as i16,
+            };
+            __t17
+        };
+        __t0[41] = {
+            let mut __t18: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t18.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t18.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00400000i32 / 0x00000400i32) as i16,
+            };
+            __t18
+        };
+        __t0[44] = {
+            let mut __t19: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t19.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_DATA,
+            };
+            __t19.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00008000i32 / 0x00000400i32) as i16,
+            };
+            __t19
+        };
+        __t0[48] = {
+            let mut __t20: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t20.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_INST,
+            };
+            __t20.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00008000i32 / 0x00000400i32) as i16,
+            };
+            __t20
+        };
+        __t0[57] = {
+            let mut __t21: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t21.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t21.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00020000i32 / 0x00000400i32) as i16,
+            };
+            __t21
+        };
+        __t0[58] = {
+            let mut __t22: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t22.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t22.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00030000i32 / 0x00000400i32) as i16,
+            };
+            __t22
+        };
+        __t0[59] = {
+            let mut __t23: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t23.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t23.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00020000i32 / 0x00000400i32) as i16,
+            };
+            __t23
+        };
+        __t0[60] = {
+            let mut __t24: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t24.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t24.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00040000i32 / 0x00000400i32) as i16,
+            };
+            __t24
+        };
+        __t0[61] = {
+            let mut __t25: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t25.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t25.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00060000i32 / 0x00000400i32) as i16,
+            };
+            __t25
+        };
+        __t0[62] = {
+            let mut __t26: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t26.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t26.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00080000i32 / 0x00000400i32) as i16,
+            };
+            __t26
+        };
+        __t0[63] = {
+            let mut __t27: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t27.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t27.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00040000i32 / 0x00000400i32) as i16,
+            };
+            __t27
+        };
+        __t0[65] = {
+            let mut __t28: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t28.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t28.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00020000i32 / 0x00000400i32) as i16,
+            };
+            __t28
+        };
+        __t0[66] = {
+            let mut __t29: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t29.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t29.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00040000i32 / 0x00000400i32) as i16,
+            };
+            __t29
+        };
+        __t0[67] = {
+            let mut __t30: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t30.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t30.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00080000i32 / 0x00000400i32) as i16,
+            };
+            __t30
+        };
+        __t0[68] = {
+            let mut __t31: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t31.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t31.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00100000i32 / 0x00000400i32) as i16,
+            };
+            __t31
+        };
+        __t0[69] = {
+            let mut __t32: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t32.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t32.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00200000i32 / 0x00000400i32) as i16,
+            };
+            __t32
+        };
+        __t0[70] = {
+            let mut __t33: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t33.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t33.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00400000i32 / 0x00000400i32) as i16,
+            };
+            __t33
+        };
+        __t0[71] = {
+            let mut __t34: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t34.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t34.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00800000i32 / 0x00000400i32) as i16,
+            };
+            __t34
+        };
+        __t0[72] = {
+            let mut __t35: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t35.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t35.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00300000i32 / 0x00000400i32) as i16,
+            };
+            __t35
+        };
+        __t0[73] = {
+            let mut __t36: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t36.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t36.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00400000i32 / 0x00000400i32) as i16,
+            };
+            __t36
+        };
+        __t0[74] = {
+            let mut __t37: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t37.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t37.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00600000i32 / 0x00000400i32) as i16,
+            };
+            __t37
+        };
+        __t0[75] = {
+            let mut __t38: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t38.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t38.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00800000i32 / 0x00000400i32) as i16,
+            };
+            __t38
+        };
+        __t0[76] = {
+            let mut __t39: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t39.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t39.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00c00000i32 / 0x00000400i32) as i16,
+            };
+            __t39
+        };
+        __t0[77] = {
+            let mut __t40: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t40.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t40.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x01000000i32 / 0x00000400i32) as i16,
+            };
+            __t40
+        };
+        __t0[78] = {
+            let mut __t41: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t41.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t41.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00600000i32 / 0x00000400i32) as i16,
+            };
+            __t41
+        };
+        __t0[79] = {
+            let mut __t42: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t42.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_4K,
+            };
+            __t42.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 32i16,
+            };
+            __t42
+        };
+        __t0[80] = {
+            let mut __t43: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t43.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_ALL,
+            };
+            __t43.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 64i16,
+            };
+            __t43
+        };
+        __t0[81] = {
+            let mut __t44: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t44.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_ALL,
+            };
+            __t44.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 128i16,
+            };
+            __t44
+        };
+        __t0[82] = {
+            let mut __t45: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t45.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_ALL,
+            };
+            __t45.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 256i16,
+            };
+            __t45
+        };
+        __t0[85] = {
+            let mut __t46: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t46.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_2M_4M,
+            };
+            __t46.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 7i16,
+            };
+            __t46
+        };
+        __t0[86] = {
+            let mut __t47: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t47.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA0_4M,
+            };
+            __t47.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 16i16,
+            };
+            __t47
+        };
+        __t0[87] = {
+            let mut __t48: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t48.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA0_4K,
+            };
+            __t48.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 16i16,
+            };
+            __t48
+        };
+        __t0[89] = {
+            let mut __t49: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t49.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA0_4K,
+            };
+            __t49.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 16i16,
+            };
+            __t49
+        };
+        __t0[90] = {
+            let mut __t50: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t50.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA0_2M_4M,
+            };
+            __t50.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 32i16,
+            };
+            __t50
+        };
+        __t0[91] = {
+            let mut __t51: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t51.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4K_4M,
+            };
+            __t51.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 64i16,
+            };
+            __t51
+        };
+        __t0[92] = {
+            let mut __t52: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t52.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4K_4M,
+            };
+            __t52.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 128i16,
+            };
+            __t52
+        };
+        __t0[93] = {
+            let mut __t53: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t53.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4K_4M,
+            };
+            __t53.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 256i16,
+            };
+            __t53
+        };
+        __t0[96] = {
+            let mut __t54: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t54.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_DATA,
+            };
+            __t54.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00004000i32 / 0x00000400i32) as i16,
+            };
+            __t54
+        };
+        __t0[97] = {
+            let mut __t55: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t55.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_4K,
+            };
+            __t55.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 48i16,
+            };
+            __t55
+        };
+        __t0[99] = {
+            let mut __t56: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t56.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_1G_2M_4M,
+            };
+            __t56.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 4i16,
+            };
+            __t56
+        };
+        __t0[102] = {
+            let mut __t57: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t57.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_DATA,
+            };
+            __t57.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00002000i32 / 0x00000400i32) as i16,
+            };
+            __t57
+        };
+        __t0[103] = {
+            let mut __t58: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t58.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_DATA,
+            };
+            __t58.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00004000i32 / 0x00000400i32) as i16,
+            };
+            __t58
+        };
+        __t0[104] = {
+            let mut __t59: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t59.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L1_DATA,
+            };
+            __t59.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00008000i32 / 0x00000400i32) as i16,
+            };
+            __t59
+        };
+        __t0[107] = {
+            let mut __t60: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t60.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4K,
+            };
+            __t60.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 256i16,
+            };
+            __t60
+        };
+        __t0[108] = {
+            let mut __t61: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t61.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_2M_4M,
+            };
+            __t61.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 128i16,
+            };
+            __t61
+        };
+        __t0[109] = {
+            let mut __t62: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t62.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_1G,
+            };
+            __t62.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 16i16,
+            };
+            __t62
+        };
+        __t0[118] = {
+            let mut __t63: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t63.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_2M_4M,
+            };
+            __t63.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 8i16,
+            };
+            __t63
+        };
+        __t0[120] = {
+            let mut __t64: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t64.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t64.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00100000i32 / 0x00000400i32) as i16,
+            };
+            __t64
+        };
+        __t0[121] = {
+            let mut __t65: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t65.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t65.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00020000i32 / 0x00000400i32) as i16,
+            };
+            __t65
+        };
+        __t0[122] = {
+            let mut __t66: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t66.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t66.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00040000i32 / 0x00000400i32) as i16,
+            };
+            __t66
+        };
+        __t0[123] = {
+            let mut __t67: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t67.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t67.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00080000i32 / 0x00000400i32) as i16,
+            };
+            __t67
+        };
+        __t0[124] = {
+            let mut __t68: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t68.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t68.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00100000i32 / 0x00000400i32) as i16,
+            };
+            __t68
+        };
+        __t0[125] = {
+            let mut __t69: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t69.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t69.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00200000i32 / 0x00000400i32) as i16,
+            };
+            __t69
+        };
+        __t0[127] = {
+            let mut __t70: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t70.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t70.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00080000i32 / 0x00000400i32) as i16,
+            };
+            __t70
+        };
+        __t0[128] = {
+            let mut __t71: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t71.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t71.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00080000i32 / 0x00000400i32) as i16,
+            };
+            __t71
+        };
+        __t0[130] = {
+            let mut __t72: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t72.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t72.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00040000i32 / 0x00000400i32) as i16,
+            };
+            __t72
+        };
+        __t0[131] = {
+            let mut __t73: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t73.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t73.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00080000i32 / 0x00000400i32) as i16,
+            };
+            __t73
+        };
+        __t0[132] = {
+            let mut __t74: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t74.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t74.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00100000i32 / 0x00000400i32) as i16,
+            };
+            __t74
+        };
+        __t0[133] = {
+            let mut __t75: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t75.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t75.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00200000i32 / 0x00000400i32) as i16,
+            };
+            __t75
+        };
+        __t0[134] = {
+            let mut __t76: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t76.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t76.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00080000i32 / 0x00000400i32) as i16,
+            };
+            __t76
+        };
+        __t0[135] = {
+            let mut __t77: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t77.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L2,
+            };
+            __t77.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00100000i32 / 0x00000400i32) as i16,
+            };
+            __t77
+        };
+        __t0[176] = {
+            let mut __t78: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t78.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_4K,
+            };
+            __t78.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 128i16,
+            };
+            __t78
+        };
+        __t0[177] = {
+            let mut __t79: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t79.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_2M_4M,
+            };
+            __t79.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 4i16,
+            };
+            __t79
+        };
+        __t0[178] = {
+            let mut __t80: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t80.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_4K,
+            };
+            __t80.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 64i16,
+            };
+            __t80
+        };
+        __t0[179] = {
+            let mut __t81: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t81.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4K,
+            };
+            __t81.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 128i16,
+            };
+            __t81
+        };
+        __t0[180] = {
+            let mut __t82: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t82.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4K,
+            };
+            __t82.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 256i16,
+            };
+            __t82
+        };
+        __t0[181] = {
+            let mut __t83: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t83.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_4K,
+            };
+            __t83.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 64i16,
+            };
+            __t83
+        };
+        __t0[182] = {
+            let mut __t84: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t84.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_INST_4K,
+            };
+            __t84.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 128i16,
+            };
+            __t84
+        };
+        __t0[186] = {
+            let mut __t85: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t85.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4K,
+            };
+            __t85.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 64i16,
+            };
+            __t85
+        };
+        __t0[192] = {
+            let mut __t86: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t86.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_4K_4M,
+            };
+            __t86.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 8i16,
+            };
+            __t86
+        };
+        __t0[193] = {
+            let mut __t87: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t87.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: STLB_4K_2M,
+            };
+            __t87.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 1024i16,
+            };
+            __t87
+        };
+        __t0[194] = {
+            let mut __t88: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t88.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: TLB_DATA_2M_4M,
+            };
+            __t88.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 16i16,
+            };
+            __t88
+        };
+        __t0[202] = {
+            let mut __t89: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t89.__slate_anon_0 = __SlateRecord_types_h_113 {
+                t_type: STLB_4K,
+            };
+            __t89.__slate_anon_1 = __SlateRecord_types_h_117 {
+                entries: 512i16,
+            };
+            __t89
+        };
+        __t0[208] = {
+            let mut __t90: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t90.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t90.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00080000i32 / 0x00000400i32) as i16,
+            };
+            __t90
+        };
+        __t0[209] = {
+            let mut __t91: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t91.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t91.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00100000i32 / 0x00000400i32) as i16,
+            };
+            __t91
+        };
+        __t0[210] = {
+            let mut __t92: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t92.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t92.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00200000i32 / 0x00000400i32) as i16,
+            };
+            __t92
+        };
+        __t0[214] = {
+            let mut __t93: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t93.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t93.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00100000i32 / 0x00000400i32) as i16,
+            };
+            __t93
+        };
+        __t0[215] = {
+            let mut __t94: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t94.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t94.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00200000i32 / 0x00000400i32) as i16,
+            };
+            __t94
+        };
+        __t0[216] = {
+            let mut __t95: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t95.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t95.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00400000i32 / 0x00000400i32) as i16,
+            };
+            __t95
+        };
+        __t0[220] = {
+            let mut __t96: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t96.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t96.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00200000i32 / 0x00000400i32) as i16,
+            };
+            __t96
+        };
+        __t0[221] = {
+            let mut __t97: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t97.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t97.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00400000i32 / 0x00000400i32) as i16,
+            };
+            __t97
+        };
+        __t0[222] = {
+            let mut __t98: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t98.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t98.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00800000i32 / 0x00000400i32) as i16,
+            };
+            __t98
+        };
+        __t0[226] = {
+            let mut __t99: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t99.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t99.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00200000i32 / 0x00000400i32) as i16,
+            };
+            __t99
+        };
+        __t0[227] = {
+            let mut __t100: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t100.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t100.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00400000i32 / 0x00000400i32) as i16,
+            };
+            __t100
+        };
+        __t0[228] = {
+            let mut __t101: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t101.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t101.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00800000i32 / 0x00000400i32) as i16,
+            };
+            __t101
+        };
+        __t0[234] = {
+            let mut __t102: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t102.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t102.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x00c00000i32 / 0x00000400i32) as i16,
+            };
+            __t102
+        };
+        __t0[235] = {
+            let mut __t103: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t103.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t103.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x01200000i32 / 0x00000400i32) as i16,
+            };
+            __t103
+        };
+        __t0[236] = {
+            let mut __t104: leaf_0x2_table = unsafe { core::mem::zeroed() };
+            __t104.__slate_anon_0 = __SlateRecord_types_h_113 {
+                c_type: CACHE_L3,
+            };
+            __t104.__slate_anon_1 = __SlateRecord_types_h_117 {
+                c_size: (0x01800000i32 / 0x00000400i32) as i16,
+            };
+            __t104
+        };
+        __t0
+    },
+);

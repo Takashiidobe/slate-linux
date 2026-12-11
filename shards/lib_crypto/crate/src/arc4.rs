@@ -2376,121 +2376,132 @@ struct arc4_ctx {
     y: u32,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.arc4.arc4_setkey")]
 extern "C" fn arc4_setkey(ctx: *mut arc4_ctx, in_key: *const u8, key_len: u32) -> i32 {
-let mut i: i32 = 0;
-let mut j: i32 = 0;
-let mut k: i32 = 0;
-unsafe {
-(*ctx).x = 1;
-}
-unsafe {
-(*ctx).y = 0;
-}
-while i < 256 {
-unsafe {
-*((*ctx).S.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) = i as u32;
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < 256 {
-let a: u32 = unsafe { *((*ctx).S.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) };
-j = ((j.wrapping_add((unsafe { *in_key.wrapping_offset(k as isize) }) as i32) as u32).wrapping_add(a) & 255) as i32;
-unsafe {
-*((*ctx).S.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) = *((*ctx).S.as_mut_ptr() as *mut u32).wrapping_offset(j as isize);
-}
-unsafe {
-*((*ctx).S.as_mut_ptr() as *mut u32).wrapping_offset(j as isize) = a;
-}
-let __v4: i32 = k.wrapping_add(1);
-k = __v4;
-if (__v4 as u32) >= key_len {
-k = 0;
-}
-i = i.wrapping_add(1);
-}
-0
+    let mut j: i32 = 0;
+    let mut k: i32 = 0;
+    unsafe {
+        (*ctx).x = 1;
+        (*ctx).y = 0;
+    }
+    for i in 0i32..256i32 {
+        unsafe {
+            *(*ctx).S.as_mut_ptr().wrapping_offset(i as isize) = i as u32;
+        }
+    }
+    for i in 0i32..256i32 {
+        let a: u32 = unsafe { *(*ctx).S.as_mut_ptr().wrapping_offset(i as isize) };
+        j = ((j.wrapping_add(unsafe { *in_key.wrapping_offset(k as isize) as i32 })
+                as u32)
+            .wrapping_add(a) & 0xff) as i32;
+        unsafe {
+            *(*ctx).S.as_mut_ptr().wrapping_offset(i as isize) = *(*ctx).S
+                .as_mut_ptr()
+                .wrapping_offset(j as isize);
+            *(*ctx).S.as_mut_ptr().wrapping_offset(j as isize) = a;
+        }
+        let __v1: i32 = k.wrapping_add(1);
+        k = __v1;
+        if (__v1 as u32) >= key_len {
+            k = 0;
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_arc4_setkey_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut arc4_ctx, *const u8, u32) -> i32>, *mut ()>(Some(arc4_setkey)) };
+static mut __UNIQUE_ID_addressable_arc4_setkey_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut arc4_ctx, *const u8, u32) -> i32>, *mut ()>(
+        Some(arc4_setkey),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.arc4.arc4_crypt")]
-extern "C" fn arc4_crypt(ctx: *mut arc4_ctx, mut out: *mut u8, mut r#in: *const u8, mut len: u32) {
-let S: *mut u32 = unsafe { (*ctx).S.as_mut_ptr() as *mut u32 };
-let mut x: u32 = 0;
-let mut y: u32 = 0;
-let mut a: u32 = 0;
-let mut b: u32 = 0;
-let mut ty: u32 = 0;
-let mut ta: u32 = 0;
-let mut tb: u32 = 0;
-if len == 0 {
-return;
-}
-x = unsafe { (*ctx).x };
-y = unsafe { (*ctx).y };
-a = unsafe { *S.wrapping_offset(x as isize) };
-y = y.wrapping_add(a) & 255;
-b = unsafe { *S.wrapping_offset(y as isize) };
-loop {
-unsafe {
-*S.wrapping_offset(y as isize) = a;
-}
-a = a.wrapping_add(b) & 255;
-unsafe {
-*S.wrapping_offset(x as isize) = b;
-}
-x = x.wrapping_add(1) & 255;
-ta = unsafe { *S.wrapping_offset(x as isize) };
-ty = y.wrapping_add(ta) & 255;
-tb = unsafe { *S.wrapping_offset(ty as isize) };
-let __v0: *const u8 = r#in;
-r#in = __v0.wrapping_offset(1 as isize);
-let __v2: *mut u8 = out;
-out = __v2.wrapping_offset(1 as isize);
-unsafe {
-*__v2 = (((*__v0 as i32) as u32) ^ *S.wrapping_offset(a as isize)) as u8;
-}
-let __v5: u32 = len.wrapping_sub(1);
-len = __v5;
-if __v5 == 0 {
-break;
-}
-y = ty;
-a = ta;
-b = tb;
-if false {
-break;
-}
-}
-unsafe {
-(*ctx).x = x;
-}
-unsafe {
-(*ctx).y = y;
-}
+extern "C" fn arc4_crypt(
+    ctx: *mut arc4_ctx,
+    mut out: *mut u8,
+    mut r#in: *const u8,
+    mut len: u32,
+) {
+    let S: *mut u32 = unsafe { (*ctx).S.as_mut_ptr() };
+    let mut x: u32 = 0;
+    let mut y: u32 = 0;
+    let mut a: u32 = 0;
+    let mut b: u32 = 0;
+    let mut ty: u32 = 0;
+    let mut ta: u32 = 0;
+    let mut tb: u32 = 0;
+    if len == 0 {
+        return;
+    }
+    x = unsafe { (*ctx).x };
+    y = unsafe { (*ctx).y };
+    a = unsafe { *S.wrapping_offset(x as isize) };
+    y = y.wrapping_add(a) & 0xff;
+    b = unsafe { *S.wrapping_offset(y as isize) };
+    loop {
+        unsafe {
+            *S.wrapping_offset(y as isize) = a;
+        }
+        a = a.wrapping_add(b) & 0xff;
+        unsafe {
+            *S.wrapping_offset(x as isize) = b;
+        }
+        x = x.wrapping_add(1) & 0xff;
+        ta = unsafe { *S.wrapping_offset(x as isize) };
+        ty = y.wrapping_add(ta) & 0xff;
+        tb = unsafe { *S.wrapping_offset(ty as isize) };
+        let __v0: *const u8 = r#in;
+        r#in = __v0.wrapping_offset(1 as isize);
+        let __v1: *mut u8 = out;
+        out = __v1.wrapping_offset(1 as isize);
+        unsafe {
+            *__v1 = ((*__v0 as u32) ^ *S.wrapping_offset(a as isize)) as u8;
+        }
+        let __v2: u32 = len.wrapping_sub(1);
+        len = __v2;
+        if __v2 == 0 {
+            break;
+        }
+        y = ty;
+        a = ta;
+        b = tb;
+        if false {
+            break;
+        }
+    }
+    unsafe {
+        (*ctx).x = x;
+        (*ctx).y = y;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_arc4_crypt_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut arc4_ctx, *mut u8, *const u8, u32)>, *mut ()>(Some(arc4_crypt)) };
+static mut __UNIQUE_ID_addressable_arc4_crypt_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut arc4_ctx, *mut u8, *const u8, u32)>, *mut ()>(
+        Some(arc4_crypt),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 42] = [108, 105, 98, 97, 114, 99, 52, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 65, 82, 67, 52, 32, 67, 105, 112, 104, 101, 114, 32, 65, 108, 103, 111, 114, 105, 116, 104, 109, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 42] = *b"libarc4.description=ARC4 Cipher Algorithm\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_arc4_setkey: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_arc4_crypt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym arc4_setkey, sym arc4_crypt, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_arc4_setkey: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_arc4_crypt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym arc4_setkey,
+    sym arc4_crypt,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_444: [u8; 32] = [108, 105, 98, 97, 114, 99, 52, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 99, 114, 121, 112, 116, 111, 47, 108, 105, 98, 97, 114, 99, 52, 0];
+static __UNIQUE_ID_modinfo_444: [u8; 32] = *b"libarc4.file=lib/crypto/libarc4\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_445: [u8; 20] = [108, 105, 98, 97, 114, 99, 52, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_445: [u8; 20] = *b"libarc4.license=GPL\0";

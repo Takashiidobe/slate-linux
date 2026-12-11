@@ -2389,7 +2389,6 @@ struct z_stream_s {
     reserved: u64,
 }
 
-
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
@@ -2400,45 +2399,89 @@ struct internal_state {
     dummy: i32,
 }
 
+#[used(compiler)]
+#[unsafe(link_section = ".discard.addressable")]
+static mut __UNIQUE_ID_addressable_zlib_inflate_workspacesize_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            zlib_inflate_workspacesize as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_inflate_workspacesize_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(zlib_inflate_workspacesize as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_inflate_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>>(
+            zlib_inflate as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_inflate_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>>(zlib_inflate as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_inflateInit2_443: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>>(
+            zlib_inflateInit2 as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_inflateInit2_443: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s, i32) -> i32>>(zlib_inflateInit2 as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_inflateEnd_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(
+            zlib_inflateEnd as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_inflateEnd_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(zlib_inflateEnd as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_inflateReset_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(
+            zlib_inflateReset as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_inflateReset_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(zlib_inflateReset as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_inflateIncomp_446: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(
+            zlib_inflateIncomp as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_inflateIncomp_446: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut z_stream_s) -> i32>>(zlib_inflateIncomp as *const ()) }) };
-
-#[used(compiler)]
-#[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zlib_inflate_blob_447: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, *const (), u32) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *const (), u32) -> i32>>(zlib_inflate_blob as *const ()) }) };
+static mut __UNIQUE_ID_addressable_zlib_inflate_blob_447: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, *const (), u32) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *const (), u32) -> i32>>(
+            zlib_inflate_blob as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_448: [u8; 74] = [122, 108, 105, 98, 95, 105, 110, 102, 108, 97, 116, 101, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 68, 97, 116, 97, 32, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 105, 111, 110, 32, 117, 115, 105, 110, 103, 32, 116, 104, 101, 32, 100, 101, 102, 108, 97, 116, 105, 111, 110, 32, 97, 108, 103, 111, 114, 105, 116, 104, 109, 0];
+static __UNIQUE_ID_modinfo_448: [u8; 74] = *b"zlib_inflate.description=Data decompression using the deflation algorithm\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_449: [u8; 48] = [122, 108, 105, 98, 95, 105, 110, 102, 108, 97, 116, 101, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 122, 108, 105, 98, 95, 105, 110, 102, 108, 97, 116, 101, 47, 122, 108, 105, 98, 95, 105, 110, 102, 108, 97, 116, 101, 0];
+static __UNIQUE_ID_modinfo_449: [u8; 48] = *b"zlib_inflate.file=lib/zlib_inflate/zlib_inflate\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_450: [u8; 25] = [122, 108, 105, 98, 95, 105, 110, 102, 108, 97, 116, 101, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_450: [u8; 25] = *b"zlib_inflate.license=GPL\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflate_workspacesize: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflate_workspacesize ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflate ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflateInit2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflateInit2 ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflateEnd: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflateEnd ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflateReset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflateReset ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflateIncomp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflateIncomp ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflate_blob: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflate_blob ; .previous", options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflate_workspacesize: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflate_workspacesize ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflate ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflateInit2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflateInit2 ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflateEnd: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflateEnd ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflateReset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflateReset ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflateIncomp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflateIncomp ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zlib_inflate_blob: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad zlib_inflate_blob ; .previous",
+    options(att_syntax),
+);

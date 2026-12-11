@@ -1,7 +1,7 @@
 {
   "units": [
     {
-      "file": "kernel/sched/rq-offsets.c",
+      "file": "../kernel/sched/rq-offsets.c",
       "module": null
     }
   ],

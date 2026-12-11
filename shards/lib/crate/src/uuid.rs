@@ -83,7 +83,6 @@
 //! the massive ternary operator construction
 //!
 //! selects the appropriately-sized optimised version depending on sizeof(n)
-//! Invalid argument
 //! Value too large for defined data type
 //! IS_ERR_VALUE - Detect an error pointer.
 //! @x: The pointer to check.
@@ -514,65 +513,79 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EINVAL: i32 = 22i32;
+
+const UUID_STRING_LEN: i32 = 36i32;
+
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! isxdigit {
-($c:expr) => {
-(__ismask!($c) as i32) & (4 | 64) != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x04 | 0x40) != 0
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     fn hex_to_bin(arg0: u8) -> i32;
     fn get_random_bytes(arg0: *mut (), arg1: u64);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
-
-// The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
-// not including trailing NUL.
-#[unsafe(no_mangle)]
-static guid_null: __SlateRecord_uuid_h_17 = unsafe { core::mem::zeroed() };
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[unsafe(no_mangle)]
-static uuid_null: __SlateRecord_uuid_h_21 = unsafe { core::mem::zeroed() };
+static guid_null: __SlateRecord_uuid_h_15 = unsafe { core::mem::zeroed() };
+
+#[unsafe(no_mangle)]
+static uuid_null: __SlateRecord_uuid_h_19 = unsafe { core::mem::zeroed() };
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_guid_null_37: *mut () = (unsafe { core::ptr::addr_of!(guid_null) }) as *mut ();
+static mut __UNIQUE_ID_addressable_guid_null_37: *mut () = core::ptr::addr_of!(guid_null)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_uuid_null_38: *mut () = (unsafe { core::ptr::addr_of!(uuid_null) }) as *mut ();
+static mut __UNIQUE_ID_addressable_uuid_null_38: *mut () = core::ptr::addr_of!(uuid_null)
+    as *mut ();
 
 #[unsafe(no_mangle)]
-static guid_index: __SlateAlign16<[u8; 16]> = __SlateAlign16([3u8, 2u8, 1u8, 0u8, 5u8, 4u8, 7u8, 6u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8]);
+static guid_index: __SlateAlign16<[u8; 16]> = __SlateAlign16(
+    [
+        3u8, 2u8, 1u8, 0u8, 5u8, 4u8, 7u8, 6u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8,
+        15u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static uuid_index: __SlateAlign16<[u8; 16]> = __SlateAlign16([0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8]);
+static uuid_index: __SlateAlign16<[u8; 16]> = __SlateAlign16(
+    [
+        0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8,
+        15u8,
+    ],
+);
 
 /// generate_random_uuid - generate a random UUID
 /// @uuid: where to put the generated UUID
@@ -584,76 +597,113 @@ static uuid_index: __SlateAlign16<[u8; 16]> = __SlateAlign16([0u8, 1u8, 2u8, 3u8
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.uuid.generate_random_uuid")]
 extern "C" fn generate_random_uuid(uuid: *mut u8) {
-unsafe { get_random_bytes(uuid as *mut (), 16u64) };
-// Set UUID version to 4 --- truly random generation
-unsafe {
-*uuid.wrapping_offset(6 as isize) = ((*uuid.wrapping_offset(6 as isize) as i32) & 15 | 64) as u8;
-}
-// Set the UUID variant to DCE
-unsafe {
-*uuid.wrapping_offset(8 as isize) = ((*uuid.wrapping_offset(8 as isize) as i32) & 63 | 128) as u8;
-}
+    unsafe { get_random_bytes(uuid as *mut (), 16u64) };
+    // Set UUID version to 4 --- truly random generation
+    unsafe {
+        *uuid.wrapping_offset(6 as isize) = ((*uuid.wrapping_offset(6 as isize) as i32)
+            & 0x0f | 0x40) as u8;
+    }
+    // Set the UUID variant to DCE
+    unsafe {
+        *uuid.wrapping_offset(8 as isize) = ((*uuid.wrapping_offset(8 as isize) as i32)
+            & 0x3f | 0x80) as u8;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_generate_random_uuid_39: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8)>, *mut ()>(Some(generate_random_uuid)) };
+static mut __UNIQUE_ID_addressable_generate_random_uuid_39: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8)>, *mut ()>(
+        Some(generate_random_uuid),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.uuid.generate_random_guid")]
 extern "C" fn generate_random_guid(guid: *mut u8) {
-unsafe { get_random_bytes(guid as *mut (), 16u64) };
-// Set GUID version to 4 --- truly random generation
-unsafe {
-*guid.wrapping_offset(7 as isize) = ((*guid.wrapping_offset(7 as isize) as i32) & 15 | 64) as u8;
-}
-// Set the GUID variant to DCE
-unsafe {
-*guid.wrapping_offset(8 as isize) = ((*guid.wrapping_offset(8 as isize) as i32) & 63 | 128) as u8;
-}
+    unsafe { get_random_bytes(guid as *mut (), 16u64) };
+    // Set GUID version to 4 --- truly random generation
+    unsafe {
+        *guid.wrapping_offset(7 as isize) = ((*guid.wrapping_offset(7 as isize) as i32)
+            & 0x0f | 0x40) as u8;
+    }
+    // Set the GUID variant to DCE
+    unsafe {
+        *guid.wrapping_offset(8 as isize) = ((*guid.wrapping_offset(8 as isize) as i32)
+            & 0x3f | 0x80) as u8;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_generate_random_guid_40: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8)>, *mut ()>(Some(generate_random_guid)) };
+static mut __UNIQUE_ID_addressable_generate_random_guid_40: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8)>, *mut ()>(
+        Some(generate_random_guid),
+    )
+};
 
 fn __uuid_gen_common(b: *mut u8) {
-unsafe { get_random_bytes(b as *mut (), 16u64) };
-// revision 0b10
-unsafe {
-*b.wrapping_offset(8 as isize) = ((*b.wrapping_offset(8 as isize) as i32) & 63 | 128) as u8;
-}
+    unsafe { get_random_bytes(b as *mut (), 16u64) };
+    // revision 0b10
+    unsafe {
+        *b.wrapping_offset(8 as isize) = ((*b.wrapping_offset(8 as isize) as i32) & 0x3f
+            | 0x80) as u8;
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.uuid.guid_gen")]
-extern "C" fn guid_gen(lu: *mut __SlateRecord_uuid_h_17) {
-__uuid_gen_common(unsafe { (*lu).b.as_mut_ptr() as *mut u8 });
-// version 4 : random generation
-unsafe {
-*((*lu).b.as_mut_ptr() as *mut u8).wrapping_offset(7 as isize) = ((*((*lu).b.as_mut_ptr() as *mut u8).wrapping_offset(7 as isize) as i32) & 15 | 64) as u8;
-}
+extern "C" fn guid_gen(lu: *mut __SlateRecord_uuid_h_15) {
+    __uuid_gen_common(unsafe { (*lu).b.as_mut_ptr() });
+    // version 4 : random generation
+    unsafe {
+        *(*lu).b.as_mut_ptr().wrapping_offset(7 as isize) = ((*(*lu).b
+            .as_mut_ptr()
+            .wrapping_offset(7 as isize) as i32) & 0x0f | 0x40) as u8;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_guid_gen_41: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_uuid_h_17)>, *mut ()>(Some(guid_gen)) };
+static mut __UNIQUE_ID_addressable_guid_gen_41: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_uuid_h_15)>, *mut ()>(
+        Some(guid_gen),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.uuid.uuid_gen")]
-extern "C" fn uuid_gen(bu: *mut __SlateRecord_uuid_h_21) {
-__uuid_gen_common(unsafe { (*bu).b.as_mut_ptr() as *mut u8 });
-// version 4 : random generation
-unsafe {
-*((*bu).b.as_mut_ptr() as *mut u8).wrapping_offset(6 as isize) = ((*((*bu).b.as_mut_ptr() as *mut u8).wrapping_offset(6 as isize) as i32) & 15 | 64) as u8;
-}
+extern "C" fn uuid_gen(bu: *mut __SlateRecord_uuid_h_19) {
+    __uuid_gen_common(unsafe { (*bu).b.as_mut_ptr() });
+    // version 4 : random generation
+    unsafe {
+        *(*bu).b.as_mut_ptr().wrapping_offset(6 as isize) = ((*(*bu).b
+            .as_mut_ptr()
+            .wrapping_offset(6 as isize) as i32) & 0x0f | 0x40) as u8;
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_guid_null: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_uuid_null: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_generate_random_uuid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_generate_random_guid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_guid_gen: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_uuid_gen: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_uuid_is_valid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_guid_parse: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_uuid_parse: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous", sym guid_null, sym uuid_null, sym generate_random_uuid, sym generate_random_guid, sym guid_gen, sym uuid_gen, sym uuid_is_valid, sym guid_parse, sym uuid_parse, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_guid_null: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_uuid_null: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_generate_random_uuid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_generate_random_guid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_guid_gen: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_uuid_gen: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_uuid_is_valid: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_guid_parse: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_uuid_parse: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous",
+    sym guid_null,
+    sym uuid_null,
+    sym generate_random_uuid,
+    sym generate_random_guid,
+    sym guid_gen,
+    sym uuid_gen,
+    sym uuid_is_valid,
+    sym guid_parse,
+    sym uuid_parse,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_uuid_gen_42: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_uuid_h_21)>, *mut ()>(Some(uuid_gen)) };
+static mut __UNIQUE_ID_addressable_uuid_gen_42: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_uuid_h_19)>, *mut ()>(
+        Some(uuid_gen),
+    )
+};
 
 /// uuid_is_valid - checks if a UUID string is valid
 /// @uuid:	UUID string to check
@@ -668,56 +718,81 @@ static mut __UNIQUE_ID_addressable_uuid_gen_42: *mut () = unsafe { core::mem::tr
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.uuid.uuid_is_valid")]
 extern "C" fn uuid_is_valid(uuid: *const u8) -> bool {
-for i in 0u32..36u32 {
-if i == 8 || i == 13 || i == 18 || i == 23 {
-if ((unsafe { *uuid.wrapping_offset(i as isize) }) as i32) != 45 {
-return false;
-}
-} else {
-if !isxdigit!(unsafe { *uuid.wrapping_offset(i as isize) }) {
-return false;
-}
-}
-}
-true
+    for i in 0..UUID_STRING_LEN as u32 {
+        if i == 8 || i == 13 || i == 18 || i == 23 {
+            if (unsafe { *uuid.wrapping_offset(i as isize) as i32 }) != (b'-' as i32) {
+                return false;
+            }
+        } else {
+            if !unsafe { isxdigit!(*uuid.wrapping_offset(i as isize)) } {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_uuid_is_valid_43: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(Some(uuid_is_valid)) };
+static mut __UNIQUE_ID_addressable_uuid_is_valid_43: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(
+        Some(uuid_is_valid),
+    )
+};
 
-fn __uuid_parse(uuid: *const u8, b: *mut u8, ei: *const u8) -> i32 {
-if !uuid_is_valid(uuid) {
-return 22i32.wrapping_neg();
-}
-for i in 0u32..16u32 {
-let hi: i32 = unsafe { hex_to_bin(*uuid.wrapping_offset((si.0[i as usize] as i32).wrapping_add(0) as isize)) };
-let lo: i32 = unsafe { hex_to_bin(*uuid.wrapping_offset((si.0[i as usize] as i32).wrapping_add(1) as isize)) };
-unsafe {
-*b.wrapping_offset((*ei.wrapping_offset(i as isize) as i32) as isize) = (hi << 4i32 | lo) as u8;
-}
-}
-0
+fn __uuid_parse(uuid: *const u8, b: *mut u8, ei: &[u8]) -> i32 {
+    if !uuid_is_valid(uuid) {
+        return EINVAL.wrapping_neg();
+    }
+    for i in 0u32..16u32 {
+        let hi: i32 = unsafe {
+            hex_to_bin(
+                *uuid.wrapping_offset((si.0[i as usize] as i32).wrapping_add(0) as isize),
+            )
+        };
+        let lo: i32 = unsafe {
+            hex_to_bin(
+                *uuid.wrapping_offset((si.0[i as usize] as i32).wrapping_add(1) as isize),
+            )
+        };
+        unsafe {
+            *b.wrapping_offset(ei[i as usize] as isize) = (hi << 4i32 | lo) as u8;
+        }
+    }
+    0
 }
 
-static si: __SlateAlign16<[u8; 16]> = __SlateAlign16([0u8, 2u8, 4u8, 6u8, 9u8, 11u8, 14u8, 16u8, 19u8, 21u8, 24u8, 26u8, 28u8, 30u8, 32u8, 34u8]);
+static si: __SlateAlign16<[u8; 16]> = __SlateAlign16(
+    [
+        0u8, 2u8, 4u8, 6u8, 9u8, 11u8, 14u8, 16u8, 19u8, 21u8, 24u8, 26u8, 28u8, 30u8,
+        32u8, 34u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.uuid.guid_parse")]
-extern "C" fn guid_parse(uuid: *const u8, u: *mut __SlateRecord_uuid_h_17) -> i32 {
-__uuid_parse(uuid, unsafe { (*u).b.as_mut_ptr() as *mut u8 }, unsafe { core::ptr::addr_of!(guid_index.0) as *const u8 })
+extern "C" fn guid_parse(uuid: *const u8, u: *mut __SlateRecord_uuid_h_15) -> i32 {
+    __uuid_parse(uuid, unsafe { (*u).b.as_mut_ptr() }, guid_index.0.as_slice())
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_guid_parse_44: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut __SlateRecord_uuid_h_17) -> i32>, *mut ()>(Some(guid_parse)) };
+static mut __UNIQUE_ID_addressable_guid_parse_44: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut __SlateRecord_uuid_h_15) -> i32>, *mut ()>(
+        Some(guid_parse),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.uuid.uuid_parse")]
-extern "C" fn uuid_parse(uuid: *const u8, u: *mut __SlateRecord_uuid_h_21) -> i32 {
-__uuid_parse(uuid, unsafe { (*u).b.as_mut_ptr() as *mut u8 }, unsafe { core::ptr::addr_of!(uuid_index.0) as *const u8 })
+extern "C" fn uuid_parse(uuid: *const u8, u: *mut __SlateRecord_uuid_h_19) -> i32 {
+    __uuid_parse(uuid, unsafe { (*u).b.as_mut_ptr() }, uuid_index.0.as_slice())
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_uuid_parse_45: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut __SlateRecord_uuid_h_21) -> i32>, *mut ()>(Some(uuid_parse)) };
+static mut __UNIQUE_ID_addressable_uuid_parse_45: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut __SlateRecord_uuid_h_19) -> i32>, *mut ()>(
+        Some(uuid_parse),
+    )
+};

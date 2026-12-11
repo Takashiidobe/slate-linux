@@ -6579,9 +6579,19 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 unsafe extern "C" {
-    fn blocking_notifier_chain_register(arg0: *mut blocking_notifier_head, arg1: *mut notifier_block) -> i32;
-    fn blocking_notifier_chain_unregister(arg0: *mut blocking_notifier_head, arg1: *mut notifier_block) -> i32;
-    fn blocking_notifier_call_chain(arg0: *mut blocking_notifier_head, arg1: u64, arg2: *mut ()) -> i32;
+    fn blocking_notifier_chain_register(
+        arg0: *mut blocking_notifier_head,
+        arg1: *mut notifier_block,
+    ) -> i32;
+    fn blocking_notifier_chain_unregister(
+        arg0: *mut blocking_notifier_head,
+        arg1: *mut notifier_block,
+    ) -> i32;
+    fn blocking_notifier_call_chain(
+        arg0: *mut blocking_notifier_head,
+        arg1: u64,
+        arg2: *mut (),
+    ) -> i32;
 }
 
 // generic data direction definitions
@@ -6592,24 +6602,21 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -6626,28 +6633,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6655,24 +6659,21 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6682,12 +6683,9 @@ struct notifier_block {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6696,43 +6694,101 @@ struct blocking_notifier_head {
     head: *mut notifier_block,
 }
 
-
 // Suits me
 // Don't call further
-static mut blocking_lsm_notifier_chain: blocking_notifier_head = blocking_notifier_head { rwsem: rw_semaphore { count: __SlateRecord_types_h_197 { counter: 0i64 }, owner: __SlateRecord_types_h_197 { counter: 0i64 }, osq: optimistic_spin_queue { tail: __SlateRecord_types_h_190 { counter: 0i32 } }, wait_lock: raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t0: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t0.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t0
-} } }, first_waiter: core::ptr::null_mut::<rwsem_waiter>() }, head: core::ptr::null_mut::<notifier_block>() };
+static mut blocking_lsm_notifier_chain: blocking_notifier_head = blocking_notifier_head {
+    rwsem: rw_semaphore {
+        count: __SlateRecord_types_h_195 {
+            counter: 0i64,
+        },
+        owner: __SlateRecord_types_h_195 {
+            counter: 0i64,
+        },
+        osq: optimistic_spin_queue {
+            tail: __SlateRecord_types_h_188 {
+                counter: 0i32,
+            },
+        },
+        wait_lock: raw_spinlock {
+            raw_lock: qspinlock {
+                __slate_anon_0: {
+                    let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                        core::mem::zeroed()
+                    };
+                    __t0.val = __SlateRecord_types_h_188 {
+                        counter: 0i32,
+                    };
+                    __t0
+                },
+            },
+        },
+        first_waiter: core::ptr::null_mut::<rwsem_waiter>(),
+    },
+    head: core::ptr::null_mut::<notifier_block>(),
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lsm_notifier.call_blocking_lsm_notifier")]
 extern "C" fn call_blocking_lsm_notifier(event: u32, data: *mut ()) -> i32 {
-unsafe { blocking_notifier_call_chain(core::ptr::addr_of_mut!(blocking_lsm_notifier_chain), (event as u32) as u64, data) }
+    unsafe {
+        blocking_notifier_call_chain(
+            core::ptr::addr_of_mut!(blocking_lsm_notifier_chain),
+            event as u64,
+            data,
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_call_blocking_lsm_notifier_632: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut ()) -> i32>, *mut ()>(Some(call_blocking_lsm_notifier)) };
+static mut __UNIQUE_ID_addressable_call_blocking_lsm_notifier_632: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut ()) -> i32>, *mut ()>(
+        Some(call_blocking_lsm_notifier),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lsm_notifier.register_blocking_lsm_notifier")]
 extern "C" fn register_blocking_lsm_notifier(nb: *mut notifier_block) -> i32 {
-unsafe { blocking_notifier_chain_register(core::ptr::addr_of_mut!(blocking_lsm_notifier_chain), nb) }
+    unsafe {
+        blocking_notifier_chain_register(
+            core::ptr::addr_of_mut!(blocking_lsm_notifier_chain),
+            nb,
+        )
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_call_blocking_lsm_notifier: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_register_blocking_lsm_notifier: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_unregister_blocking_lsm_notifier: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym call_blocking_lsm_notifier, sym register_blocking_lsm_notifier, sym unregister_blocking_lsm_notifier, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_call_blocking_lsm_notifier: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_register_blocking_lsm_notifier: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_unregister_blocking_lsm_notifier: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym call_blocking_lsm_notifier,
+    sym register_blocking_lsm_notifier,
+    sym unregister_blocking_lsm_notifier,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_register_blocking_lsm_notifier_633: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut notifier_block) -> i32>, *mut ()>(Some(register_blocking_lsm_notifier)) };
+static mut __UNIQUE_ID_addressable_register_blocking_lsm_notifier_633: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut notifier_block) -> i32>, *mut ()>(
+        Some(register_blocking_lsm_notifier),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lsm_notifier.unregister_blocking_lsm_notifier")]
 extern "C" fn unregister_blocking_lsm_notifier(nb: *mut notifier_block) -> i32 {
-unsafe { blocking_notifier_chain_unregister(core::ptr::addr_of_mut!(blocking_lsm_notifier_chain), nb) }
+    unsafe {
+        blocking_notifier_chain_unregister(
+            core::ptr::addr_of_mut!(blocking_lsm_notifier_chain),
+            nb,
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_unregister_blocking_lsm_notifier_634: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut notifier_block) -> i32>, *mut ()>(Some(unregister_blocking_lsm_notifier)) };
+static mut __UNIQUE_ID_addressable_unregister_blocking_lsm_notifier_634: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut notifier_block) -> i32>, *mut ()>(
+        Some(unregister_blocking_lsm_notifier),
+    )
+};

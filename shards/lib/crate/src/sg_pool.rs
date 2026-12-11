@@ -1217,10 +1217,8 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // No space left on device
 // Operation not supported on transport endpoint
@@ -1299,28 +1297,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1453,77 +1429,6 @@
 // is skipped too. For userspace pages, results in poisoning being skipped as
 // well, see should_skip_kasan_poison for details. Only effective in HW_TAGS mode.
 // Disable lockdep for GFP context tracking
-// DOC: Useful GFP flag combinations
-//
-// Useful GFP flag combinations
-//
-// Useful GFP flag combinations that are commonly used. It is recommended
-// that subsystems start with one of these combinations and then set/clear
-// %__GFP_FOO flags as necessary.
-//
-// %GFP_ATOMIC users can not sleep and need the allocation to succeed. A lower
-// watermark is applied to allow access to "atomic reserves".
-// The current implementation doesn't support NMI, nor contexts that disable
-// preemption under PREEMPT_RT. This includes raw_spin_lock() and plain
-// preempt_disable() - see "Memory allocation" in
-// Documentation/core-api/real-time/differences.rst for more info.
-//
-// %GFP_KERNEL is typical for kernel-internal allocations. The caller requires
-// %ZONE_NORMAL or a lower zone for direct access but can direct reclaim.
-//
-// %GFP_KERNEL_ACCOUNT is the same as GFP_KERNEL, except the allocation is
-// accounted to the active cgroup context.
-//
-// %GFP_NOWAIT is for kernel allocations that should not stall for direct
-// reclaim, start physical IO or use any filesystem callback.  It is very
-// likely to fail to allocate memory, even for very small allocations.
-// The same restrictions on calling contexts apply as for %GFP_ATOMIC.
-//
-// %GFP_NOIO will use direct reclaim to discard clean pages or slab pages
-// that do not require the starting of any physical IO.
-// Please try to avoid using this flag directly and instead use
-// memalloc_noio_{save,restore} to mark the whole scope which cannot
-// perform any IO with a short explanation why. All allocation requests
-// will inherit GFP_NOIO implicitly.
-//
-// %GFP_NOFS will use direct reclaim but will not use any filesystem interfaces.
-// Please try to avoid using this flag directly and instead use
-// memalloc_nofs_{save,restore} to mark the whole scope which cannot/shouldn't
-// recurse into the FS layer with a short explanation why. All allocation
-// requests will inherit GFP_NOFS implicitly.
-//
-// %GFP_USER is for userspace allocations that also need to be directly
-// accessibly by the kernel or hardware. It is typically used by hardware
-// for buffers that are mapped to userspace (e.g. graphics) that hardware
-// still must DMA to. cpuset limits are enforced for these allocations.
-//
-// %GFP_DMA exists for historical reasons and should be avoided where possible.
-// The flags indicates that the caller requires that the lowest zone be
-// used (%ZONE_DMA or 16M on x86-64). Ideally, this would be removed but
-// it would require careful auditing as some users really require it and
-// others use the flag to avoid lowmem reserves in %ZONE_DMA and treat the
-// lowest zone as a type of emergency reserve.
-//
-// %GFP_DMA32 is similar to %GFP_DMA except that the caller requires a 32-bit
-// address. Note that kmalloc(..., GFP_DMA32) does not return DMA32 memory
-// because the DMA32 kmalloc cache array is not implemented.
-// (Reason: there is no such user in kernel).
-//
-// %GFP_HIGHUSER is for userspace allocations that may be mapped to userspace,
-// do not need to be directly accessible by the kernel but that cannot
-// move once in use. An example may be a hardware allocation that maps
-// data directly into userspace but has no addressing limitations.
-//
-// %GFP_HIGHUSER_MOVABLE is for userspace allocations that the kernel does not
-// need direct access to but can use kmap() when access is required. They
-// are expected to be movable via page reclaim or page migration. Typically,
-// pages on the LRU would also be allocated with %GFP_HIGHUSER_MOVABLE.
-//
-// %GFP_TRANSHUGE and %GFP_TRANSHUGE_LIGHT are used for THP allocations. They
-// are compound allocations that will generally fail quickly if memory is not
-// available and will not wake kswapd/kcompactd on failure. The _LIGHT
-// version does not attempt reclaim/compaction at all and is by default used
-// in page fault path, while the non-light is used by khugepaged.
 // Generate a per-CPU add to memory instruction and optimize code
 // if one is added or subtracted.
 // Add return operation
@@ -2353,148 +2258,303 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__7 {
-() => {
-((core::mem::size_of::<[sg_pool; 5]>() as u64) / (core::mem::size_of::<sg_pool>() as u64)).wrapping_add(__must_be_array__8!() as u64)
-};
+macro_rules! ARRAY_SIZE__10 {
+    () => {
+        ((core::mem::size_of::<[sg_pool; 5]>() as u64)
+                / (core::mem::size_of::<sg_pool>() as u64))
+            .wrapping_add(__must_be_array__8!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__11 {
-() => {
-((core::mem::size_of::<[sg_pool; 5]>() as u64) / (core::mem::size_of::<sg_pool>() as u64)).wrapping_add(__must_be_array__23!() as u64)
-};
+macro_rules! ARRAY_SIZE__16 {
+    () => {
+        ((core::mem::size_of::<[sg_pool; 5]>() as u64)
+                / (core::mem::size_of::<sg_pool>() as u64))
+            .wrapping_add(__must_be_array__20!() as u64)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
+}
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
+/// DOC: Useful GFP flag combinations
+///
+/// Useful GFP flag combinations
+///
+/// Useful GFP flag combinations that are commonly used. It is recommended
+/// that subsystems start with one of these combinations and then set/clear
+/// %__GFP_FOO flags as necessary.
+///
+/// %GFP_ATOMIC users can not sleep and need the allocation to succeed. A lower
+/// watermark is applied to allow access to "atomic reserves".
+/// The current implementation doesn't support NMI, nor contexts that disable
+/// preemption under PREEMPT_RT. This includes raw_spin_lock() and plain
+/// preempt_disable() - see "Memory allocation" in
+/// Documentation/core-api/real-time/differences.rst for more info.
+///
+/// %GFP_KERNEL is typical for kernel-internal allocations. The caller requires
+/// %ZONE_NORMAL or a lower zone for direct access but can direct reclaim.
+///
+/// %GFP_KERNEL_ACCOUNT is the same as GFP_KERNEL, except the allocation is
+/// accounted to the active cgroup context.
+///
+/// %GFP_NOWAIT is for kernel allocations that should not stall for direct
+/// reclaim, start physical IO or use any filesystem callback.  It is very
+/// likely to fail to allocate memory, even for very small allocations.
+/// The same restrictions on calling contexts apply as for %GFP_ATOMIC.
+///
+/// %GFP_NOIO will use direct reclaim to discard clean pages or slab pages
+/// that do not require the starting of any physical IO.
+/// Please try to avoid using this flag directly and instead use
+/// memalloc_noio_{save,restore} to mark the whole scope which cannot
+/// perform any IO with a short explanation why. All allocation requests
+/// will inherit GFP_NOIO implicitly.
+///
+/// %GFP_NOFS will use direct reclaim but will not use any filesystem interfaces.
+/// Please try to avoid using this flag directly and instead use
+/// memalloc_nofs_{save,restore} to mark the whole scope which cannot/shouldn't
+/// recurse into the FS layer with a short explanation why. All allocation
+/// requests will inherit GFP_NOFS implicitly.
+///
+/// %GFP_USER is for userspace allocations that also need to be directly
+/// accessibly by the kernel or hardware. It is typically used by hardware
+/// for buffers that are mapped to userspace (e.g. graphics) that hardware
+/// still must DMA to. cpuset limits are enforced for these allocations.
+///
+/// %GFP_DMA exists for historical reasons and should be avoided where possible.
+/// The flags indicates that the caller requires that the lowest zone be
+/// used (%ZONE_DMA or 16M on x86-64). Ideally, this would be removed but
+/// it would require careful auditing as some users really require it and
+/// others use the flag to avoid lowmem reserves in %ZONE_DMA and treat the
+/// lowest zone as a type of emergency reserve.
+///
+/// %GFP_DMA32 is similar to %GFP_DMA except that the caller requires a 32-bit
+/// address. Note that kmalloc(..., GFP_DMA32) does not return DMA32 memory
+/// because the DMA32 kmalloc cache array is not implemented.
+/// (Reason: there is no such user in kernel).
+///
+/// %GFP_HIGHUSER is for userspace allocations that may be mapped to userspace,
+/// do not need to be directly accessible by the kernel but that cannot
+/// move once in use. An example may be a hardware allocation that maps
+/// data directly into userspace but has no addressing limitations.
+///
+/// %GFP_HIGHUSER_MOVABLE is for userspace allocations that the kernel does not
+/// need direct access to but can use kmap() when access is required. They
+/// are expected to be movable via page reclaim or page migration. Typically,
+/// pages on the LRU would also be allocated with %GFP_HIGHUSER_MOVABLE.
+///
+/// %GFP_TRANSHUGE and %GFP_TRANSHUGE_LIGHT are used for THP allocations. They
+/// are compound allocations that will generally fail quickly if memory is not
+/// available and will not wake kswapd/kcompactd on failure. The _LIGHT
+/// version does not attempt reclaim/compaction at all and is by default used
+/// in page fault path, while the non-light is used by khugepaged.
+macro_rules! GFP_ATOMIC {
+    () => {
+        (BIT!(___GFP_HIGH_BIT as i32) as u32)
+            | (BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32) as u32)
+    };
+}
+
+const SG_CHUNK_SIZE: i32 = 128i32;
+
+/// define SLAB_HWCACHE_ALIGN - Align objects on cache line boundaries.
+///
+/// Sufficiently large objects are aligned on cache line boundary. For object
+/// size smaller than a half of cache line size, the alignment is on the half of
+/// cache line size. In general, if object size is smaller than 1/2^n of cache
+/// line size, the alignment is adjusted to 1/2^n.
+///
+/// If explicit alignment is also requested by the respective
+/// &struct kmem_cache_args field, the greater of both is alignments is applied.
+macro_rules! SLAB_HWCACHE_ALIGN {
+    () => {
+        __SLAB_FLAG_BIT!(_SLAB_HWCACHE_ALIGN as i32)
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __SLAB_FLAG_BIT {
-($nr:expr) => {
-1u32 << $nr
-};
+    ($nr:expr) => {
+        (1u32 << $nr) as u32
+    };
 }
 
 macro_rules! __must_be_array__8 {
-() => {
-core::mem::size_of::<__SlateRecord_sg_pool_c_146>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_sg_pool_c_170>() as i32
+    };
 }
 
-macro_rules! __must_be_array__23 {
-() => {
-core::mem::size_of::<__SlateRecord_sg_pool_c_170>() as i32
-};
+macro_rules! __must_be_array__20 {
+    () => {
+        core::mem::size_of::<__SlateRecord_sg_pool_c_146>() as i32
+    };
 }
 
-macro_rules! alloc_hooks__3 {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut mempool;
-let mut __v2: *mut mempool;
-let mut __v3: *mut mempool = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
-macro_rules! mempool_create {
-($_min_nr:expr, $_alloc_fn:expr, $_free_fn:expr, $_pool_data:expr) => {
-alloc_hooks__3!(unsafe { mempool_create_node_noprof($_min_nr, $_alloc_fn, $_free_fn, $_pool_data, 3264u32, 1i32.wrapping_neg()) })
-};
+/// kmem_cache_create - Create a kmem cache.
+/// @__name: A string which is used in /proc/slabinfo to identify this cache.
+/// @__object_size: The size of objects to be created in this cache.
+/// @__args: Optional arguments, see &struct kmem_cache_args. Passing %NULL
+/// 	    means defaults will be used for all the arguments.
+///
+/// This is currently implemented as a macro using ``_Generic()`` to call
+/// either the new variant of the function, or a legacy one.
+///
+/// The new variant has 4 parameters:
+/// ``kmem_cache_create(name, object_size, args, flags)``
+///
+/// See __kmem_cache_create_args() which implements this.
+///
+/// The legacy variant has 5 parameters:
+/// ``kmem_cache_create(name, object_size, align, flags, ctor)``
+///
+/// The align and ctor parameters map to the respective fields of
+/// &struct kmem_cache_args
+///
+/// Context: Cannot be called within a interrupt, but can be interrupted.
+///
+/// Return: a pointer to the cache on success, NULL on failure.
+macro_rules! kmem_cache_create__3 {
+    ($__name:expr, $__object_size:expr, $__args:expr, $__VA_ARGS____0:expr) => {
+        __kmem_cache_create(
+            ($__name) as *const u8,
+            ($__object_size) as u32,
+            ($__args) as u32,
+            $__VA_ARGS____0,
+            None,
+        )
+    };
 }
 
-macro_rules! mempool_create_slab_pool {
-($_min_nr:expr, $_kc:expr) => {
-mempool_create!($_min_nr, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, *mut ()) -> *mut ()>>(mempool_alloc_slab as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), *mut ())>>(mempool_free_slab as *const ()) }, ($_kc) as *mut ())
-};
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     fn _printk(arg0: *const u8, ...) -> i32;
-    fn __kmem_cache_create_args(arg0: *const u8, arg1: u32, arg2: *mut kmem_cache_args, arg3: u32) -> *mut kmem_cache;
+    fn __kmem_cache_create_args(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut kmem_cache_args,
+        arg3: u32,
+    ) -> *mut kmem_cache;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn kmem_cache_destroy(arg0: *mut kmem_cache);
     fn sg_init_table(arg0: *mut scatterlist, arg1: u32);
-    fn __sg_free_table(arg0: *mut sg_table, arg1: u32, arg2: u32, arg3: Option<unsafe extern "C" fn(*mut scatterlist, u32)>, arg4: u32);
-    fn __sg_alloc_table(arg0: *mut sg_table, arg1: u32, arg2: u32, arg3: *mut scatterlist, arg4: u32, arg5: u32, arg6: Option<unsafe extern "C" fn(u32, u32) -> *mut scatterlist>) -> i32;
-    fn mempool_create_node_noprof(arg0: i32, arg1: Option<unsafe extern "C" fn(u32, *mut ()) -> *mut ()>, arg2: Option<unsafe extern "C" fn(*mut (), *mut ())>, arg3: *mut (), arg4: u32, arg5: i32) -> *mut mempool;
+    fn __sg_free_table(
+        arg0: *mut sg_table,
+        arg1: u32,
+        arg2: u32,
+        arg3: Option<unsafe extern "C" fn(*mut scatterlist, u32)>,
+        arg4: u32,
+    );
+    fn __sg_alloc_table(
+        arg0: *mut sg_table,
+        arg1: u32,
+        arg2: u32,
+        arg3: *mut scatterlist,
+        arg4: u32,
+        arg5: u32,
+        arg6: Option<unsafe extern "C" fn(u32, u32) -> *mut scatterlist>,
+    ) -> i32;
+    fn mempool_create_node_noprof(
+        arg0: i32,
+        arg1: Option<unsafe extern "C" fn(u32, *mut ()) -> *mut ()>,
+        arg2: Option<unsafe extern "C" fn(*mut (), *mut ())>,
+        arg3: *mut (),
+        arg4: u32,
+        arg5: i32,
+    ) -> *mut mempool;
     fn mempool_destroy(arg0: *mut mempool);
     fn mempool_alloc_noprof(arg0: *mut mempool, arg1: u32) -> *mut ();
     fn mempool_free(arg0: *mut (), arg1: *mut mempool);
@@ -2511,10 +2571,9 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2523,47 +2582,42 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
 //
 // Like IS_ERR(), but does not generate a compiler warning if result is unused.
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2584,13 +2638,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 // __ffs - find first set bit in word
 // @word: The word to search
@@ -2601,36 +2653,39 @@ union __SlateRecord_spinlock_types_h_18 {
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
 // Check that the bitops prototypes are sane
 fn get_count_order(mut count: u32) -> i32 {
-if count == 0 {
-return 1i32.wrapping_neg();
-}
-let __v1: u32 = count.wrapping_sub(1);
-count = __v1;
-fls(__v1)
+    if count == 0 {
+        return -1;
+    }
+    let __v0: u32 = count.wrapping_sub(1);
+    count = __v0;
+    fls(__v0)
 }
 
 // assign_bit - Assign value to a bit in memory
@@ -2643,7 +2698,6 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -2651,12 +2705,9 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2668,14 +2719,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2684,20 +2733,10 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
-// define SLAB_HWCACHE_ALIGN - Align objects on cache line boundaries.
-//
-// Sufficiently large objects are aligned on cache line boundary. For object
-// size smaller than a half of cache line size, the alignment is on the half of
-// cache line size. In general, if object size is smaller than 1/2^n of cache
-// line size, the alignment is adjusted to 1/2^n.
-//
-// If explicit alignment is also requested by the respective
-// &struct kmem_cache_args field, the greater of both is alignments is applied.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kmem_cache_args {
@@ -2710,95 +2749,100 @@ struct kmem_cache_args {
     sheaf_capacity: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_sg_pool_c_146 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_sg_pool_c_146 {
-}
+struct __SlateRecord_sg_pool_c_170 {}
 
+const ___GFP_HIGH_BIT: u32 = 5;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_sg_pool_c_170 {
-}
+const ___GFP_IO_BIT: u32 = 6;
 
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const _SLAB_HWCACHE_ALIGN: u32 = 4;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
+unsafe impl<T> Sync for __SlateAlign16<T> {}
+
+fn __kmem_cache_create(
+    name: *const u8,
+    size: u32,
+    align: u32,
+    flags: u32,
+    ctor: Option<unsafe extern "C" fn(*mut ())>,
+) -> *mut kmem_cache {
+    let mut kmem_args: kmem_cache_args = {
+        let mut __t0: kmem_cache_args = unsafe { core::mem::zeroed() };
+        __t0.align = align;
+        __t0.ctor = ctor;
+        __t0
+    };
+    unsafe {
+        __kmem_cache_create_args(name, size, core::ptr::addr_of_mut!(kmem_args), flags)
+    }
 }
 
-fn __kmem_cache_create(name: *const u8, size: u32, align: u32, flags: u32, ctor: Option<unsafe extern "C" fn(*mut ())>) -> *mut kmem_cache {
-let mut kmem_args: kmem_cache_args = {
-let mut __t0: kmem_cache_args = unsafe { core::mem::zeroed() };
-__t0.align = align;
-__t0.ctor = ctor;
-__t0
-};
-unsafe { __kmem_cache_create_args(name, size, core::ptr::addr_of_mut!(kmem_args), flags) }
+fn __kmem_cache_default_args(
+    name: *const u8,
+    size: u32,
+    args: &kmem_cache_args,
+    flags: u32,
+) -> *mut kmem_cache {
+    let mut kmem_default_args: kmem_cache_args = {
+        let mut __t0: kmem_cache_args = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    // Make sure we don't get passed garbage.
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = true as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "255: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 255b - ., 3; .popsection\n# {0}",
+                const 255i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___kmem_cache_default_args_1,
+                sym __slate_asm_string___kmem_cache_default_args_2,
+                const 448i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "256: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 256b - ., 4; .popsection\n# {0}",
+                const 256i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return ERR_PTR(EINVAL.wrapping_neg() as i64) as *mut kmem_cache;
+    }
+    unsafe {
+        __kmem_cache_create_args(
+            name,
+            size,
+            core::ptr::addr_of_mut!(kmem_default_args),
+            flags,
+        )
+    }
 }
 
-fn __kmem_cache_default_args(name: *const u8, size: u32, args: *mut kmem_cache_args, flags: u32) -> *mut kmem_cache {
-let mut kmem_default_args: kmem_cache_args = {
-let mut __t0: kmem_cache_args = unsafe { core::mem::zeroed() };
-__t0
-};
-// Make sure we don't get passed garbage.
-let mut __v0: i64;
-let __ret_warn_on: i32 = !args.is_null() as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("255: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 255b - ., 3; .popsection\n# {0}", const 255 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___kmem_cache_default_args_1, sym __slate_asm_string___kmem_cache_default_args_2, const 448 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("256: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 256b - ., 4; .popsection\n# {0}", const 256 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *mut kmem_cache;
-}
-unsafe { __kmem_cache_create_args(name, size, core::ptr::addr_of_mut!(kmem_default_args), flags) }
-}
-
-// kmem_cache_create - Create a kmem cache.
-// @__name: A string which is used in /proc/slabinfo to identify this cache.
-// @__object_size: The size of objects to be created in this cache.
-// @__args: Optional arguments, see &struct kmem_cache_args. Passing %NULL
-// 	    means defaults will be used for all the arguments.
-//
-// This is currently implemented as a macro using ``_Generic()`` to call
-// either the new variant of the function, or a legacy one.
-//
-// The new variant has 4 parameters:
-// ``kmem_cache_create(name, object_size, args, flags)``
-//
-// See __kmem_cache_create_args() which implements this.
-//
-// The legacy variant has 5 parameters:
-// ``kmem_cache_create(name, object_size, align, flags, ctor)``
-//
-// The align and ctor parameters map to the respective fields of
-// &struct kmem_cache_args
-//
-// Context: Cannot be called within a interrupt, but can be interrupted.
-//
-// Return: a pointer to the cache on success, NULL on failure.
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 // kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
@@ -2817,7 +2861,6 @@ struct scatterlist {
     dma_flags: u32,
 }
 
-
 // These macros should be used after a dma_map_sg call has been done
 // to get bus addresses of each of the SG entries and their lengths.
 // You should only work with the number of sg entries dma_map_sg
@@ -2831,16 +2874,16 @@ struct sg_table {
     orig_nents: u32,
 }
 
-
 // We overload the LSB of the page pointer to indicate whether it's
 // a valid sg entry, or whether it points to the start of a new scatterlist.
 // Those low bits are there for everyone! (thanks mason :-)
-// The maximum number of SG segments that we will put inside a
-// scatterlist (unless chaining is used). Should ideally fit inside a
-// single page, to avoid a higher order allocation.  We could define this
-// to SG_MAX_SINGLE_ALLOC to pack correctly at the highest order.  The
-// minimum value is 32
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_sg_free_table_chained: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sg_alloc_table_chained: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section\t\".initcall4.init\", \"a\"\t\t\n__initcall__kmod_sg_pool__495_180_sg_pool_init4:\t\t\t\n.long\t{2} - .\t\n.previous\t\t\t\t\t\n", sym sg_free_table_chained, sym sg_alloc_table_chained, sym sg_pool_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_sg_free_table_chained: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sg_alloc_table_chained: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section\t\".initcall4.init\", \"a\"\t\t\n__initcall__kmod_sg_pool__495_180_sg_pool_init4:\t\t\t\n.long\t{2} - .\t\n.previous\t\t\t\t\t\n",
+    sym sg_free_table_chained,
+    sym sg_alloc_table_chained,
+    sym sg_pool_init,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2855,7 +2898,6 @@ struct mempool {
     wait: wait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sg_pool {
@@ -2865,78 +2907,105 @@ struct sg_pool {
     pool: *mut mempool,
 }
 
+impl sg_pool {
+    const ZERO: Self = Self {
+        size: 0u64,
+        name: core::ptr::null_mut(),
+        slab: core::ptr::null_mut(),
+        pool: core::ptr::null_mut(),
+    };
+}
 
-static mut sg_pools: __SlateAlign16<[sg_pool; 5]> = __SlateAlign16([{
-let mut __t0: sg_pool = unsafe { core::mem::zeroed() };
-__t0.size = 8u64;
-__t0.name = b"sgpool-8\0".as_ptr() as *mut u8;
-__t0
-}, {
-let mut __t1: sg_pool = unsafe { core::mem::zeroed() };
-__t1.size = 16u64;
-__t1.name = b"sgpool-16\0".as_ptr() as *mut u8;
-__t1
-}, {
-let mut __t2: sg_pool = unsafe { core::mem::zeroed() };
-__t2.size = 32u64;
-__t2.name = b"sgpool-32\0".as_ptr() as *mut u8;
-__t2
-}, {
-let mut __t3: sg_pool = unsafe { core::mem::zeroed() };
-__t3.size = 64u64;
-__t3.name = b"sgpool-64\0".as_ptr() as *mut u8;
-__t3
-}, {
-let mut __t4: sg_pool = unsafe { core::mem::zeroed() };
-__t4.size = 128u64;
-__t4.name = b"sgpool-128\0".as_ptr() as *mut u8;
-__t4
-}]);
+static mut sg_pools: __SlateAlign16<[sg_pool; 5]> = __SlateAlign16(
+    [
+        sg_pool {
+            size: 8u64,
+            name: c"sgpool-8".as_ptr() as *mut u8,
+            ..sg_pool::ZERO
+        },
+        sg_pool {
+            size: 16u64,
+            name: c"sgpool-16".as_ptr() as *mut u8,
+            ..sg_pool::ZERO
+        },
+        sg_pool {
+            size: 32u64,
+            name: c"sgpool-32".as_ptr() as *mut u8,
+            ..sg_pool::ZERO
+        },
+        sg_pool {
+            size: 64u64,
+            name: c"sgpool-64".as_ptr() as *mut u8,
+            ..sg_pool::ZERO
+        },
+        sg_pool {
+            size: 128u64,
+            name: c"sgpool-128".as_ptr() as *mut u8,
+            ..sg_pool::ZERO
+        },
+    ],
+);
 
 fn sg_pool_index(nents: u16) -> u32 {
-let mut index: u32 = 0;
-loop {
-if unlikely!((nents as i32) > 128) != 0 {
-loop {
-unsafe {
-core::arch::asm!("491: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 491b - ., 3; .popsection\n# {0}", const 491 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_sg_pool_index_0, sym __slate_asm_string_sg_pool_index_1, const 44 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if (nents as i32) <= 8 {
-index = 0;
-} else {
-index = get_count_order(nents as u32).wrapping_sub(3) as u32;
-}
-index
+    let mut index: u32 = 0;
+    if unlikely!((nents as i32) > SG_CHUNK_SIZE) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "491: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 491b - ., 3; .popsection\n# {0}",
+                const 491i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_sg_pool_index_0,
+                sym __slate_asm_string_sg_pool_index_1,
+                const 44i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (nents as i32) <= 8 {
+        index = 0;
+    } else {
+        index = get_count_order(nents as u32).wrapping_sub(3) as u32;
+    }
+    index
 }
 
 #[unsafe(link_section = ".text.slate_distinct.sg_pool.sg_pool_free")]
 extern "C" fn sg_pool_free(sgl: *mut scatterlist, nents: u32) {
-let sgp: *mut sg_pool = unsafe { core::ptr::addr_of_mut!(sg_pools.0) as *mut sg_pool }.wrapping_offset(sg_pool_index(nents as u16) as isize);
-unsafe { mempool_free(sgl as *mut (), (*sgp).pool) };
+    let mut sgp: *mut sg_pool = core::ptr::null_mut();
+    sgp = unsafe {
+        (core::ptr::addr_of_mut!(sg_pools.0) as *mut sg_pool)
+            .wrapping_offset(sg_pool_index(nents as u16) as isize)
+    };
+    unsafe { mempool_free(sgl as *mut (), (*sgp).pool) };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.sg_pool.sg_pool_alloc")]
 extern "C" fn sg_pool_alloc(nents: u32, gfp_mask: u32) -> *mut scatterlist {
-let sgp: *mut sg_pool = unsafe { core::ptr::addr_of_mut!(sg_pools.0) as *mut sg_pool }.wrapping_offset(sg_pool_index(nents as u16) as isize);
-alloc_hooks!(unsafe { mempool_alloc_noprof((*sgp).pool, gfp_mask) }) as *mut scatterlist
+    let mut sgp: *mut sg_pool = core::ptr::null_mut();
+    sgp = unsafe {
+        (core::ptr::addr_of_mut!(sg_pools.0) as *mut sg_pool)
+            .wrapping_offset(sg_pool_index(nents as u16) as isize)
+    };
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe { mempool_alloc_noprof((*sgp).pool, gfp_mask) };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe { mempool_alloc_noprof((*sgp).pool, gfp_mask) };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    __v0 as *mut scatterlist
 }
 
 /// sg_free_table_chained - Free a previously mapped sg table
@@ -2953,18 +3022,30 @@ alloc_hooks!(unsafe { mempool_alloc_noprof((*sgp).pool, gfp_mask) }) as *mut sca
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.sg_pool.sg_free_table_chained")]
 extern "C" fn sg_free_table_chained(table: *mut sg_table, mut nents_first_chunk: u32) {
-if (unsafe { (*table).orig_nents }) <= nents_first_chunk {
-return;
-}
-if nents_first_chunk == 1 {
-nents_first_chunk = 0;
-}
-unsafe { __sg_free_table(table, 128u32, nents_first_chunk, Some(sg_pool_free), (*table).orig_nents) };
+    if (unsafe { (*table).orig_nents }) <= nents_first_chunk {
+        return;
+    }
+    if nents_first_chunk == 1 {
+        nents_first_chunk = 0;
+    }
+    unsafe {
+        __sg_free_table(
+            table,
+            SG_CHUNK_SIZE as u32,
+            nents_first_chunk,
+            Some(sg_pool_free),
+            (*table).orig_nents,
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sg_free_table_chained_492: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut sg_table, u32)>, *mut ()>(Some(sg_free_table_chained)) };
+static mut __UNIQUE_ID_addressable_sg_free_table_chained_492: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut sg_table, u32)>, *mut ()>(
+        Some(sg_free_table_chained),
+    )
+};
 
 /// sg_alloc_table_chained - Allocate and chain SGLs in an sg table
 /// @table:	The sg table header to use
@@ -2979,115 +3060,185 @@ static mut __UNIQUE_ID_addressable_sg_free_table_chained_492: *mut () = unsafe {
 ///    non-chain SGL.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.sg_pool.sg_alloc_table_chained")]
-extern "C" fn sg_alloc_table_chained(table: *mut sg_table, nents: i32, mut first_chunk: *mut scatterlist, mut nents_first_chunk: u32) -> i32 {
-let mut ret: i32 = 0;
-loop {
-if unlikely!(nents == 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("493: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 493b - ., 3; .popsection\n# {0}", const 493 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_sg_alloc_table_chained_0, sym __slate_asm_string_sg_alloc_table_chained_1, const 117 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if !first_chunk.is_null() && nents_first_chunk != 0 {
-if (nents as u32) <= nents_first_chunk {
-let __v5: u32 = nents as u32;
-unsafe {
-(*table).orig_nents = __v5;
-}
-unsafe {
-(*table).nents = __v5;
-}
-unsafe { sg_init_table((*table).sgl, nents as u32) };
-return 0;
-}
-}
-// User supposes that the 1st SGL includes real entry
-if nents_first_chunk <= 1 {
-first_chunk = core::ptr::null_mut::<scatterlist>();
-nents_first_chunk = 0;
-}
-ret = unsafe { __sg_alloc_table(table, nents as u32, 128u32, first_chunk, nents_first_chunk, (BIT!(5i32) as u32) | (BIT!(11i32) as u32), Some(sg_pool_alloc)) };
-if unlikely__2!(ret) != 0 {
-sg_free_table_chained(table, nents_first_chunk);
-}
-ret
+extern "C" fn sg_alloc_table_chained(
+    table: *mut sg_table,
+    nents: i32,
+    mut first_chunk: *mut scatterlist,
+    mut nents_first_chunk: u32,
+) -> i32 {
+    let mut ret: i32 = 0;
+    if unlikely!(!(nents != 0)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "493: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 493b - ., 3; .popsection\n# {0}",
+                const 493i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_sg_alloc_table_chained_0,
+                sym __slate_asm_string_sg_alloc_table_chained_1,
+                const 117i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if !::slate_support::opaque_is_null(first_chunk) && nents_first_chunk != 0 {
+        if (nents as u32) <= nents_first_chunk {
+            let __v2: u32 = nents as u32;
+            unsafe {
+                (*table).orig_nents = __v2;
+                (*table).nents = __v2;
+            }
+            unsafe { sg_init_table((*table).sgl, nents as u32) };
+            return 0;
+        }
+    }
+    // User supposes that the 1st SGL includes real entry
+    if nents_first_chunk <= 1 {
+        first_chunk = core::ptr::null_mut::<scatterlist>();
+        nents_first_chunk = 0;
+    }
+    ret = unsafe {
+        __sg_alloc_table(
+            table,
+            nents as u32,
+            SG_CHUNK_SIZE as u32,
+            first_chunk,
+            nents_first_chunk,
+            GFP_ATOMIC!(),
+            Some(sg_pool_alloc),
+        )
+    };
+    if unlikely__2!(ret) != 0 {
+        sg_free_table_chained(table, nents_first_chunk);
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sg_alloc_table_chained_494: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut sg_table, i32, *mut scatterlist, u32) -> i32>, *mut ()>(Some(sg_alloc_table_chained)) };
+static mut __UNIQUE_ID_addressable_sg_alloc_table_chained_494: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut sg_table, i32, *mut scatterlist, u32) -> i32>, *mut ()>(
+        Some(sg_alloc_table_chained),
+    )
+};
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn sg_pool_init() -> i32 {
-let mut sgp_1: *mut sg_pool = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_9 = 0;
-'__join_3: {
-'__join_11: {
-'__join_8: {
-while (*__slate_slot_9 as u64) < ARRAY_SIZE__7!() {
-sgp_1 = (core::ptr::addr_of_mut!(sg_pools.0) as *mut sg_pool).wrapping_offset(*__slate_slot_9 as isize);
-let size: i32 = unsafe { (*sgp_1).size }.wrapping_mul(core::mem::size_of::<scatterlist>() as u64) as i32;
-(*sgp_1).slab = __kmem_cache_create((*sgp_1).name as *const u8, size as u32, 0u32, __SLAB_FLAG_BIT!(4i32), None);
-if unsafe { (*sgp_1).slab }.is_null() {
-break '__join_11;
-} else {
-(*sgp_1).pool = mempool_create_slab_pool!(2i32, unsafe { (*sgp_1).slab });
-if unsafe { (*sgp_1).pool }.is_null() {
-break '__join_8;
-} else {
-let __v4: i32 = *__slate_slot_9;
-*__slate_slot_9 = __v4.wrapping_add(1);
-}
-}
-}
-return 0;
-}
-while false {
-}
-_printk(c"\x013SG_POOL: can't init sg mempool %s\n".as_ptr() as *const u8, (*sgp_1).name);
-break '__join_3;
-}
-while false {
-}
-_printk(c"\x013SG_POOL: can't init sg slab %s\n".as_ptr() as *const u8, (*sgp_1).name);
-}
-*__slate_slot_9 = 0;
-while (*__slate_slot_9 as u64) < ARRAY_SIZE__11!() {
-let sgp: *mut sg_pool = (core::ptr::addr_of_mut!(sg_pools.0) as *mut sg_pool).wrapping_offset(*__slate_slot_9 as isize);
-mempool_destroy((*sgp).pool);
-kmem_cache_destroy((*sgp).slab);
-let __v1: i32 = *__slate_slot_9;
-*__slate_slot_9 = __v1.wrapping_add(1);
-}
-return 12i32.wrapping_neg();
-}
+    let mut i: i32 = 0;
+    '__slate_break_0: {
+        i = 0;
+        while (i as u64) < ARRAY_SIZE__16!() {
+            let sgp: *mut sg_pool = unsafe {
+                (core::ptr::addr_of_mut!(sg_pools.0) as *mut sg_pool)
+                    .wrapping_offset(i as isize)
+            };
+            let size: i32 = unsafe {
+                (*sgp).size.wrapping_mul(core::mem::size_of::<scatterlist>() as u64)
+                    as i32
+            };
+            unsafe {
+                (*sgp).slab = kmem_cache_create__3!(
+                    (*sgp).name,
+                    size,
+                    0i32,
+                    SLAB_HWCACHE_ALIGN!()
+                );
+            }
+            if ::slate_support::opaque_is_null(unsafe { (*sgp).slab }) {
+                unsafe {
+                    printk__3!(
+                        c"\x013SG_POOL: can't init sg slab %s\n".as_ptr() as *mut u8,
+                        (*sgp).name
+                    );
+                }
+                break '__slate_break_0;
+            }
+            let mut __v2: *mut mempool;
+            let mut __v3: *mut mempool;
+            let mut _res: *mut mempool = core::ptr::null_mut();
+            if mem_alloc_profiling_enabled() {
+                let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                _old = core::ptr::null_mut::<alloc_tag>();
+                _res = unsafe {
+                    mempool_create_node_noprof(
+                        2i32,
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, *mut ()) -> *mut ()>>(
+                            mempool_alloc_slab as *const (),
+                        ),
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), *mut ())>>(
+                            mempool_free_slab as *const (),
+                        ),
+                        (*sgp).slab as *mut (),
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        -1i32,
+                    )
+                };
+                alloc_tag_restore!();
+            } else {
+                _res = unsafe {
+                    mempool_create_node_noprof(
+                        2i32,
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, *mut ()) -> *mut ()>>(
+                            mempool_alloc_slab as *const (),
+                        ),
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), *mut ())>>(
+                            mempool_free_slab as *const (),
+                        ),
+                        (*sgp).slab as *mut (),
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        -1i32,
+                    )
+                };
+            }
+            __v3 = _res;
+            __v2 = __v3;
+            unsafe {
+                (*sgp).pool = __v2;
+            }
+            if ::slate_support::opaque_is_null(unsafe { (*sgp).pool }) {
+                unsafe {
+                    printk__3!(
+                        c"\x013SG_POOL: can't init sg mempool %s\n".as_ptr() as *mut u8,
+                        (*sgp).name
+                    );
+                }
+                break '__slate_break_0;
+            }
+            i = i.wrapping_add(1);
+        }
+        return 0;
+    }
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__10!() {
+        let sgp: *mut sg_pool = unsafe {
+            (core::ptr::addr_of_mut!(sg_pools.0) as *mut sg_pool)
+                .wrapping_offset(i as isize)
+        };
+        unsafe { mempool_destroy((*sgp).pool) };
+        unsafe { kmem_cache_destroy((*sgp).slab) };
+        i = i.wrapping_add(1);
+    }
+    ENOMEM.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sg_pool_init_496: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(sg_pool_init)) };
+static mut __UNIQUE_ID_addressable_sg_pool_init_496: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(sg_pool_init),
+    )
+};
 
 static __slate_asm_string___kmem_cache_default_args_1: [u8; 1] = *b"\0";
 

@@ -277,7 +277,13 @@ unsafe extern "C" {
     fn rsa_get_n(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
     fn rsa_get_p(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
     fn rsa_get_q(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn rsa_get_qinv(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
+    fn rsa_get_qinv(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
 }
 
 #[repr(C)]
@@ -288,20 +294,80 @@ struct asn1_decoder {
     actions: *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
 }
 
+const ASN1_UNIV: u32 = 0;
+
+const ASN1_PRIM: u32 = 0;
+
+const ASN1_CONS: u32 = 1;
+
+const ASN1_INT: u32 = 2;
+
+const ASN1_SEQ: u32 = 16;
+
+const ASN1_OP_MATCH: u32 = 0;
+
+const ASN1_OP_MATCH_ACT: u32 = 2;
+
+const ASN1_OP_COMPLETE: u32 = 29;
+
+const ASN1_OP_END_SEQ: u32 = 32;
+
+const ACT_rsa_get_d: u32 = 0;
+
+const ACT_rsa_get_dp: u32 = 1;
+
+const ACT_rsa_get_dq: u32 = 2;
+
+const ACT_rsa_get_e: u32 = 3;
+
+const ACT_rsa_get_n: u32 = 4;
+
+const ACT_rsa_get_p: u32 = 5;
+
+const ACT_rsa_get_q: u32 = 6;
+
+const ACT_rsa_get_qinv: u32 = 7;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
-static rsaprivkey_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 8]> = __SlateAlign16([unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_d as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_dp as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_dq as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_e as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_n as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_p as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_q as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_qinv as *const ()) }]);
+static rsaprivkey_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 8]> = __SlateAlign16(
+    unsafe {
+        [
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_d as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_dp as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_dq as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_e as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_n as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_p as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_q as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_qinv as *const (),
+            ),
+        ]
+    },
+);
 
 /// RsaPrivKey
 /// version
@@ -313,7 +379,57 @@ static rsaprivkey_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut
 /// exponent1
 /// exponent2
 /// coefficient
-static rsaprivkey_machine: __SlateAlign16<[u8; 30]> = __SlateAlign16([0u8, 48u8, 0u8, 2u8, 2u8, 2u8, 4u8, 2u8, 2u8, 3u8, 2u8, 2u8, 0u8, 2u8, 2u8, 5u8, 2u8, 2u8, 6u8, 2u8, 2u8, 1u8, 2u8, 2u8, 2u8, 2u8, 2u8, 7u8, 32u8, 29u8]);
+static rsaprivkey_machine: __SlateAlign16<[u8; 30]> = __SlateAlign16(
+    [
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_rsa_get_n as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_rsa_get_e as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_rsa_get_d as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_rsa_get_p as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_rsa_get_q as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_rsa_get_dp as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_rsa_get_dq as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_rsa_get_qinv as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_COMPLETE as u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static rsaprivkey_decoder: __SlateConst<asn1_decoder> = __SlateConst(asn1_decoder { machine: unsafe { core::ptr::addr_of!(rsaprivkey_machine.0) as *const u8 }, machlen: core::mem::size_of::<[u8; 30]>() as u64, actions: unsafe { core::ptr::addr_of!(rsaprivkey_action_table.0) as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32> } });
+static rsaprivkey_decoder: __SlateConst<asn1_decoder> = __SlateConst(
+    asn1_decoder {
+        machine: core::ptr::addr_of!(rsaprivkey_machine.0) as *const u8,
+        machlen: core::mem::size_of::<[u8; 30]>() as u64,
+        actions: core::ptr::addr_of!(rsaprivkey_action_table.0)
+            as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
+    },
+);

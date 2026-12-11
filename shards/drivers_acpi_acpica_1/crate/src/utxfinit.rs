@@ -1760,7 +1760,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Initialization state
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1829,311 +1828,462 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_DEBUG_EXEC {
-($a:expr) => {
-$a;
-};
+    ($a:expr) => {
+        $a;
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_EXCEPTION {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
-unsafe { acpi_exception($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_exception(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__9 {
-() => {
-unsafe { acpi_ut_trace(114u32, c"acpi_enable_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__16 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                42u32,
+                c"acpi_initialize_subsystem".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__24 {
-() => {
-unsafe { acpi_ut_trace(42u32, c"acpi_initialize_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__25 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                212u32,
+                c"acpi_initialize_objects".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__32 {
-() => {
-unsafe { acpi_ut_trace(212u32, c"acpi_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__34 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                114u32,
+                c"acpi_enable_subsystem".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
 }
+
+const ACPI_INITIALIZED_OK: i32 = 0x02i32;
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__4 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(61i32 as $type, c"acpi_initialize_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_NO_ACPI_ENABLE: i32 = 0x0002i32;
+
+const ACPI_NO_ADDRESS_SPACE_INIT: i32 = 0x0080i32;
+
+const ACPI_NO_DEVICE_INIT: i32 = 0x0040i32;
+
+const ACPI_NO_EVENT_INIT: i32 = 0x0008i32;
+
+const ACPI_NO_FACS_INIT: i32 = 0x0001i32;
+
+const ACPI_NO_HANDLER_INIT: i32 = 0x0010i32;
+
+const ACPI_SUBSYSTEM_INITIALIZE: i32 = 0x01i32;
+
+macro_rules! ACPI_TRACE_EXIT__13 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    191u32,
+                    c"acpi_enable_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__47 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(131i32 as $type, c"acpi_enable_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__48 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(241i32 as $type, c"acpi_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__17 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    90u32,
+                    c"acpi_initialize_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__49 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(70i32 as $type, c"acpi_initialize_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__56 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(172i32 as $type, c"acpi_enable_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__68 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    148u32,
+                    c"acpi_enable_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__59 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(186i32 as $type, c"acpi_enable_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__70 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(81i32 as $type, c"acpi_initialize_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__76 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    61u32,
+                    c"acpi_initialize_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__80 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(93i32 as $type, c"acpi_initialize_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__85 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(148i32 as $type, c"acpi_enable_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__77 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    186u32,
+                    c"acpi_enable_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__87 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(90i32 as $type, c"acpi_initialize_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__78 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    172u32,
+                    c"acpi_enable_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__98 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(52i32 as $type, c"acpi_initialize_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__91 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    70u32,
+                    c"acpi_initialize_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__94 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    93u32,
+                    c"acpi_initialize_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__99 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    81u32,
+                    c"acpi_initialize_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__105 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    241u32,
+                    c"acpi_initialize_objects".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__106 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    253u32,
+                    c"acpi_initialize_objects".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__110 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(191i32 as $type, c"acpi_enable_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    52u32,
+                    c"acpi_initialize_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__112 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(253i32 as $type, c"acpi_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    131u32,
+                    c"acpi_enable_subsystem".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_WARNING {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_warning($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
-macro_rules! return_ACPI_STATUS__6 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__49!(u32, $status);
-}
-};
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! return_ACPI_STATUS__3 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__91!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__11 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__47!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__105!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__29 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__70!(u32, $status);
+macro_rules! return_ACPI_STATUS__12 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__76!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__19 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__110!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__27 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__68!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__35 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__59!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__106!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__46 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__110!(u32, $status);
+macro_rules! return_ACPI_STATUS__41 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__78!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__47 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__112!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__50 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__99!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__53 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__98!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__58 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__4!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__17!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__63 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__85!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__65 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__112!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__87 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__77!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__68 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__87!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__95 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__80!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__108 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__56!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__104 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__13!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__109 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__48!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__94!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2147,12 +2297,26 @@ unsafe extern "C" {
     fn acpi_purge_cached_objects() -> u32;
     fn acpi_exception(arg0: *const u8, arg1: u32, arg2: u32, arg3: *const u8, ...);
     fn acpi_warning(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_hw_get_mode() -> u32;
     fn acpi_ut_init_globals() -> u32;
     fn acpi_ut_init_stack_ptr_trace();
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_initialize_interfaces() -> u32;
     fn acpi_ut_mutex_initialize() -> u32;
     fn acpi_ev_initialize_events() -> u32;
@@ -2163,7 +2327,7 @@ unsafe extern "C" {
     fn ae_do_object_overrides();
 }
 
-static _acpi_module_name: [u8; 9] = [117, 116, 120, 102, 105, 110, 105, 116, 0];
+static _acpi_module_name: [u8; 9] = *b"utxfinit\0";
 
 // FUNCTION:    acpi_initialize_subsystem
 //
@@ -2177,45 +2341,69 @@ static _acpi_module_name: [u8; 9] = [117, 116, 120, 102, 105, 110, 105, 116, 0];
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_initialize_subsystem() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__24!();
-unsafe {
-acpi_gbl_startup_flags = 1;
-}
-ACPI_DEBUG_EXEC!(unsafe { acpi_ut_init_stack_ptr_trace() });
-// Initialize the OS-Dependent layer
-status = unsafe { acpi_os_initialize() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 51i32, status, c"During OSL initialization".as_ptr() as *mut u8);
-return_ACPI_STATUS__53!(status);
-}
-// Initialize all globals used by the subsystem
-status = unsafe { acpi_ut_init_globals() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 59i32, status, c"During initialization of globals".as_ptr() as *mut u8);
-return_ACPI_STATUS__58!(status);
-}
-// Create the default mutex objects
-status = unsafe { acpi_ut_mutex_initialize() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 68i32, status, c"During Global Mutex creation".as_ptr() as *mut u8);
-return_ACPI_STATUS__6!(status);
-}
-// Initialize the namespace manager and
-// the root of the namespace tree
-status = unsafe { acpi_ns_root_initialize() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 79i32, status, c"During Namespace initialization".as_ptr() as *mut u8);
-return_ACPI_STATUS__29!(status);
-}
-// Initialize the global OSI interfaces list with the static names
-status = unsafe { acpi_ut_initialize_interfaces() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 88i32, status, c"During OSI interfaces initialization".as_ptr() as *mut u8);
-return_ACPI_STATUS__68!(status);
-}
-return_ACPI_STATUS__95!(0u32);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__16!();
+    unsafe {
+        acpi_gbl_startup_flags = ACPI_SUBSYSTEM_INITIALIZE as u32;
+        ACPI_DEBUG_EXEC!(acpi_ut_init_stack_ptr_trace());
+    }
+    // Initialize the OS-Dependent layer
+    status = unsafe { acpi_os_initialize() };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            51i32,
+            status,
+            c"During OSL initialization".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__19!(status);
+    }
+    // Initialize all globals used by the subsystem
+    status = unsafe { acpi_ut_init_globals() };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            59i32,
+            status,
+            c"During initialization of globals".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__12!(status);
+    }
+    // Create the default mutex objects
+    status = unsafe { acpi_ut_mutex_initialize() };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            68i32,
+            status,
+            c"During Global Mutex creation".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__3!(status);
+    }
+    // Initialize the namespace manager and
+    // the root of the namespace tree
+    status = unsafe { acpi_ns_root_initialize() };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            79i32,
+            status,
+            c"During Namespace initialization".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__50!(status);
+    }
+    // Initialize the global OSI interfaces list with the static names
+    status = unsafe { acpi_ut_initialize_interfaces() };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            88i32,
+            status,
+            c"During OSI interfaces initialization".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__53!(status);
+    }
+    return_ACPI_STATUS__109!(AE_OK);
 }
 
 /// FUNCTION:    acpi_enable_subsystem
@@ -2229,86 +2417,93 @@ unsafe { core::mem::zeroed() }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_enable_subsystem(flags: u32) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__9!();
-// The early initialization phase is complete. The namespace is loaded,
-// and we can now support address spaces other than Memory, I/O, and
-// PCI_Config.
-unsafe {
-acpi_gbl_early_initialization = false as u8;
-}
-// Obtain a permanent mapping for the FACS. This is required for the
-// Global Lock and the Firmware Waking Vector
-if flags & 1 == 0 {
-status = unsafe { acpi_tb_initialize_facs() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 130i32, c"Could not map the FACS table".as_ptr() as *mut u8);
-return_ACPI_STATUS__11!(status);
-}
-}
-// Enable ACPI mode
-if flags & 2 == 0 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 1i32) {
-unsafe { acpi_debug_print(512u32, 140u32, c"acpi_enable_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"[Init] Going into ACPI mode\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-unsafe {
-acpi_gbl_original_mode = acpi_hw_get_mode();
-}
-status = unsafe { acpi_enable() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 147i32, c"AcpiEnable failed".as_ptr() as *mut u8);
-return_ACPI_STATUS__63!(status);
-}
-}
-// Initialize ACPI Event handling (Fixed and General Purpose)
-//
-// Note1: We must have the hardware and events initialized before we can
-// execute any control methods safely. Any control method can require
-// ACPI hardware support, so the hardware must be fully initialized before
-// any method execution!
-//
-// Note2: Fixed events are initialized and enabled here. GPEs are
-// initialized, but cannot be enabled until after the hardware is
-// completely initialized (SCI and global_lock activated) and the various
-// initialization control methods are run (_REG, _STA, _INI) on the
-// entire namespace.
-if flags & 8 == 0 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 1i32) {
-unsafe { acpi_debug_print(512u32, 167u32, c"acpi_enable_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"[Init] Initializing ACPI events\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-status = unsafe { acpi_ev_initialize_events() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__108!(status);
-}
-}
-// Install the SCI handler and Global Lock handler. This completes the
-// hardware initialization.
-if flags & 16 == 0 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 1i32) {
-unsafe { acpi_debug_print(512u32, 181u32, c"acpi_enable_subsystem".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"[Init] Installing SCI/GL handlers\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-status = unsafe { acpi_ev_install_xrupt_handlers() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__35!(status);
-}
-}
-return_ACPI_STATUS__46!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE__34!();
+    // The early initialization phase is complete. The namespace is loaded,
+    // and we can now support address spaces other than Memory, I/O, and
+    // PCI_Config.
+    unsafe {
+        acpi_gbl_early_initialization = false as u8;
+    }
+    // Obtain a permanent mapping for the FACS. This is required for the
+    // Global Lock and the Firmware Waking Vector
+    if flags & (ACPI_NO_FACS_INIT as u32) == 0 {
+        status = unsafe { acpi_tb_initialize_facs() };
+        if ACPI_FAILURE!(status) != 0 {
+            ACPI_WARNING!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                130i32,
+                c"Could not map the FACS table".as_ptr() as *mut u8
+            );
+            return_ACPI_STATUS__47!(status);
+        }
+    }
+    // Enable ACPI mode
+    if flags & (ACPI_NO_ACPI_ENABLE as u32) == 0 {
+        ACPI_DO_DEBUG_PRINT!(
+            0x00000200i32 as u32,
+            140i32,
+            c"acpi_enable_subsystem".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000001i32,
+            c"[Init] Going into ACPI mode\n".as_ptr() as *mut u8
+        );
+        unsafe {
+            acpi_gbl_original_mode = acpi_hw_get_mode();
+        }
+        status = unsafe { acpi_enable() };
+        if ACPI_FAILURE!(status) != 0 {
+            ACPI_WARNING!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                147i32,
+                c"AcpiEnable failed".as_ptr() as *mut u8
+            );
+            return_ACPI_STATUS__27!(status);
+        }
+    }
+    // Initialize ACPI Event handling (Fixed and General Purpose)
+    //
+    // Note1: We must have the hardware and events initialized before we can
+    // execute any control methods safely. Any control method can require
+    // ACPI hardware support, so the hardware must be fully initialized before
+    // any method execution!
+    //
+    // Note2: Fixed events are initialized and enabled here. GPEs are
+    // initialized, but cannot be enabled until after the hardware is
+    // completely initialized (SCI and global_lock activated) and the various
+    // initialization control methods are run (_REG, _STA, _INI) on the
+    // entire namespace.
+    if flags & (ACPI_NO_EVENT_INIT as u32) == 0 {
+        ACPI_DO_DEBUG_PRINT!(
+            0x00000200i32 as u32,
+            167i32,
+            c"acpi_enable_subsystem".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000001i32,
+            c"[Init] Initializing ACPI events\n".as_ptr() as *mut u8
+        );
+        status = unsafe { acpi_ev_initialize_events() };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__41!(status);
+        }
+    }
+    // Install the SCI handler and Global Lock handler. This completes the
+    // hardware initialization.
+    if flags & (ACPI_NO_HANDLER_INIT as u32) == 0 {
+        ACPI_DO_DEBUG_PRINT!(
+            0x00000200i32 as u32,
+            181i32,
+            c"acpi_enable_subsystem".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000001i32,
+            c"[Init] Installing SCI/GL handlers\n".as_ptr() as *mut u8
+        );
+        status = unsafe { acpi_ev_install_xrupt_handlers() };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__87!(status);
+        }
+    }
+    return_ACPI_STATUS__104!(status);
 }
 
 /// FUNCTION:    acpi_initialize_objects
@@ -2322,23 +2517,22 @@ unsafe { core::mem::zeroed() }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_initialize_objects(flags: u32) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__32!();
-// Initialize all device/region objects in the namespace. This runs
-// the device _STA and _INI methods and region _REG methods.
-if flags & 192u32 == 0 {
-status = unsafe { acpi_ns_initialize_devices(flags) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__109!(status);
-}
-}
-// Empty the caches (delete the cached objects) on the assumption that
-// the table load filled them up more than they will be at runtime --
-// thus wasting non-paged memory.
-status = unsafe { acpi_purge_cached_objects() };
-unsafe {
-acpi_gbl_startup_flags = acpi_gbl_startup_flags | 2;
-}
-return_ACPI_STATUS__65!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE__25!();
+    // Initialize all device/region objects in the namespace. This runs
+    // the device _STA and _INI methods and region _REG methods.
+    if flags & ((ACPI_NO_DEVICE_INIT | ACPI_NO_ADDRESS_SPACE_INIT) as u32) == 0 {
+        status = unsafe { acpi_ns_initialize_devices(flags) };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__11!(status);
+        }
+    }
+    // Empty the caches (delete the cached objects) on the assumption that
+    // the table load filled them up more than they will be at runtime --
+    // thus wasting non-paged memory.
+    status = unsafe { acpi_purge_cached_objects() };
+    unsafe {
+        acpi_gbl_startup_flags |= ACPI_INITIALIZED_OK as u32;
+    }
+    return_ACPI_STATUS__35!(status);
 }

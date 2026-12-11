@@ -447,28 +447,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -500,26 +478,6 @@
 //  ob2(4) = 2
 //  ob2(5) = 3
 //  ... and so on.
-// strscpy - Copy a C-string into a sized buffer
-// @dst: Where to copy the string to
-// @src: Where to copy the string from
-// @...: Size of destination buffer (optional)
-//
-// Copy the source string @src, or as much of it as fits, into the
-// destination @dst buffer. The behavior is undefined if the string
-// buffers overlap. The destination @dst buffer is always NUL terminated,
-// unless it's zero-sized.
-//
-// The size argument @... is only required when @dst is not an array, or
-// when the copy needs to be smaller than sizeof(@dst).
-//
-// Preferred to strncpy() since it always returns a valid string, and
-// doesn't unnecessarily force the tail of the destination buffer to be
-// zero padded. If padding is desired please use strscpy_pad().
-//
-// Returns the number of characters copied in @dst (not including the
-// trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
-// truncated.
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -540,42 +498,118 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// @a is a power of 2 value
-macro_rules! ALIGN {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL__2!($x, $a)
-};
+macro_rules! ALIGN__2 {
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL__2!($x, $a)
+    };
 }
 
-macro_rules! PTR_ALIGN__2 {
-($p:expr, $a:expr) => {
-ALIGN!(($p) as u64, $a) as *const u8
-};
+const MAX_CPIO_FILE_NAME: i32 = 18i32;
+
+macro_rules! PTR_ALIGN {
+    ($p:expr, $a:expr) => {
+        ALIGN__2!(($p) as u64, $a) as *const u8
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
 macro_rules! __must_be_cstr {
-() => {
-core::mem::size_of::<__SlateRecord_earlycpio_c_129>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_earlycpio_c_129>() as i32
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
 macro_rules! __must_be_cstr__2 {
-() => {
-core::mem::size_of::<__SlateRecord_earlycpio_c_129_2>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_earlycpio_c_129_2>() as i32
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
+/// strscpy - Copy a C-string into a sized buffer
+/// @dst: Where to copy the string to
+/// @src: Where to copy the string from
+/// @...: Size of destination buffer (optional)
+///
+/// Copy the source string @src, or as much of it as fits, into the
+/// destination @dst buffer. The behavior is undefined if the string
+/// buffers overlap. The destination @dst buffer is always NUL terminated,
+/// unless it's zero-sized.
+///
+/// The size argument @... is only required when @dst is not an array, or
+/// when the copy needs to be smaller than sizeof(@dst).
+///
+/// Preferred to strncpy() since it always returns a valid string, and
+/// doesn't unnecessarily force the tail of the destination buffer to be
+/// zero padded. If padding is desired please use strscpy_pad().
+///
+/// Returns the number of characters copied in @dst (not including the
+/// trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
+/// truncated.
+macro_rules! strscpy {
+    ($dst:expr, $src:expr, $__VA_ARGS__:expr) => {
+        unsafe {
+            sized_strscpy(
+                $dst,
+                $src,
+                $__VA_ARGS__
+                    .wrapping_add(__must_be_cstr!())
+                    .wrapping_add(__must_be_cstr__2!()) as u64,
+            )
+        };
+    };
 }
 
 unsafe extern "C" {
@@ -593,24 +627,20 @@ struct cpio_data {
     name: [u8; 18],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_earlycpio_c_129 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_earlycpio_c_129 {
-}
+struct __SlateRecord_earlycpio_c_129_2 {}
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_earlycpio_c_129_2 {
-}
-
+const C_NFIELDS: u32 = 14;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // earlycpio.c
 //
@@ -636,154 +666,112 @@ unsafe impl<T> Sync for __SlateAlign16<T> {
 //              pass the absolute path of the filename in the cpio and make sure
 //              the match returned an empty filename string.
 #[unsafe(no_mangle)]
-extern "C" fn find_cpio_data(path: *const u8, data: *mut (), mut len: u64, nextoff: *mut i64) -> cpio_data {
-let mut __v3: bool = unsafe { core::mem::zeroed() };
-let mut j: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut i32 = core::ptr::addr_of_mut!(j) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut mypathsize: u64 = unsafe { core::mem::zeroed() };
-let mut x: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u8 = core::ptr::addr_of_mut!(x) as *mut u8;
-let mut c: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut u8 = core::ptr::addr_of_mut!(c) as *mut u8;
-let mut v: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut u32 = core::ptr::addr_of_mut!(v) as *mut u32;
-let mut chp: core::mem::MaybeUninit<*mut u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut *mut u32 = core::ptr::addr_of_mut!(chp) as *mut *mut u32;
-let mut ch: core::mem::MaybeUninit<__SlateAlign16<[u32; 14]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut [u32; 14] = core::ptr::addr_of_mut!(ch) as *mut [u32; 14];
-let mut nptr: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut *const u8 = core::ptr::addr_of_mut!(nptr) as *mut *const u8;
-let mut dptr: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut *const u8 = core::ptr::addr_of_mut!(dptr) as *mut *const u8;
-let mut p: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut *const u8 = core::ptr::addr_of_mut!(p) as *mut *const u8;
-let mut cd: core::mem::MaybeUninit<cpio_data> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut cpio_data = core::ptr::addr_of_mut!(cd) as *mut cpio_data;
-let mut cpio_header_len: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-cpio_header_len = 110u64;
-core::ptr::write(__slate_slot_35, {
-let mut __t0: cpio_data = core::mem::zeroed();
-__t0.data = core::ptr::null_mut::<()>();
-__t0.size = 0u64;
-__t0.name = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t0
-});
-let __slate_auto_bytes = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 56usize);
-let __slate_auto_bytes_4 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_7 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 1usize);
-mypathsize = strlen(path);
-let __slate_auto_bytes_8 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_34 = data as *const u8;
-'__join_0: {
-loop {
-if len > cpio_header_len {
-if *(*__slate_slot_34) == 0 {
-// All cpio headers need to be 4-byte aligned
-let __v23: *const u8 = *__slate_slot_34;
-*__slate_slot_34 = __v23.wrapping_offset(4 as isize);
-len = len.wrapping_sub(4);
-} else {
-*__slate_slot_24 = 6; // The magic field is only 6 characters
-*__slate_slot_30 = (*__slate_slot_31).as_mut_ptr() as *mut u32;
-*__slate_slot_25 = 14;
-while *__slate_slot_25 != 0 {
-*__slate_slot_29 = 0;
-loop {
-let __v11: i32 = *__slate_slot_24;
-*__slate_slot_24 = __v11.wrapping_sub(1);
-if __v11 != 0 {
-*__slate_slot_29 <<= 4i32;
-let __v17: *const u8 = *__slate_slot_34;
-*__slate_slot_34 = __v17.wrapping_offset(1 as isize);
-*__slate_slot_28 = *__v17;
-*__slate_slot_27 = (*__slate_slot_28 as i32).wrapping_sub(48) as u8;
-if (*__slate_slot_27 as i32) < 10 {
-let __v15: u32 = *__slate_slot_29;
-*__slate_slot_29 = __v15.wrapping_add((*__slate_slot_27 as i32) as u32);
-} else {
-*__slate_slot_27 = ((*__slate_slot_28 as i32) | 32).wrapping_sub(97) as u8;
-if (*__slate_slot_27 as i32) < 6 {
-let __v13: u32 = *__slate_slot_29;
-*__slate_slot_29 = __v13.wrapping_add((*__slate_slot_27 as i32).wrapping_add(10) as u32);
-} else {
-break '__join_0;
-}
-}
-} else {
-break;
-}
-}
-let __v9: *mut u32 = *__slate_slot_30;
-*__slate_slot_30 = __v9.wrapping_offset(1 as isize);
-*__v9 = *__slate_slot_29;
-*__slate_slot_24 = 8; // All other fields are 8 characters
-let __v7: i32 = *__slate_slot_25;
-*__slate_slot_25 = __v7.wrapping_sub(1);
-}
-if (*__slate_slot_31)[0].wrapping_sub(460545) > 1 {
-break '__join_0;
-} else {
-// Invalid magic
-len = len.wrapping_sub(cpio_header_len);
-*__slate_slot_33 = PTR_ALIGN__2!((*__slate_slot_34).wrapping_offset((*__slate_slot_31)[12] as isize), 4i32);
-*__slate_slot_32 = PTR_ALIGN__2!((*__slate_slot_33).wrapping_offset((*__slate_slot_31)[7] as isize), 4i32);
-if *__slate_slot_32 > (*__slate_slot_34).wrapping_offset(len as isize) || *__slate_slot_33 < *__slate_slot_34 || *__slate_slot_32 < *__slate_slot_33 {
-break '__join_0;
-} else {
-// Buffer overrun
-if (*__slate_slot_31)[2] & 61440 == 32768 && ((*__slate_slot_31)[12] as u64) >= mypathsize {
-__v3 = memcmp(*__slate_slot_34 as *const (), path as *const (), mypathsize) == 0;
-} else {
-__v3 = false;
-}
-if __v3 {
-break;
-} else {
-let __v1: u64 = len;
-len = __v1.wrapping_sub(((*__slate_slot_32).offset_from(*__slate_slot_34 as *const u8) as i64) as u64);
-*__slate_slot_34 = *__slate_slot_32;
-}
-}
-}
-}
-} else {
-break '__join_0;
-}
-}
-if !nextoff.is_null() {
-*nextoff = (*__slate_slot_32 as i64).wrapping_sub(data as i64);
-}
-if ((*__slate_slot_31)[12] as u64).wrapping_sub(mypathsize) >= 18 {
-while false {
-}
-_printk(c"\x014File %s exceeding MAX_CPIO_FILE_NAME [%d]\n".as_ptr() as *const u8, *__slate_slot_34, 18i32);
-}
-sized_strscpy((*__slate_slot_35).name.as_mut_ptr() as *mut u8, (*__slate_slot_34).wrapping_offset(mypathsize as isize), 18i32.wrapping_add(__must_be_cstr!()).wrapping_add(__must_be_cstr__2!()) as u64);
-(*__slate_slot_35).data = *__slate_slot_33 as *mut ();
-(*__slate_slot_35).size = (*__slate_slot_31)[7] as u64;
-return *__slate_slot_35;
-}
-return *__slate_slot_35;
-}
-// Invalid hexadecimal
-// Found it!
+extern "C" fn find_cpio_data(
+    path: *const u8,
+    data: *mut (),
+    mut len: u64,
+    nextoff: *mut i64,
+) -> cpio_data {
+    let cpio_header_len: u64 = 8i32.wrapping_mul(C_NFIELDS as i32).wrapping_sub(2)
+        as u64;
+    let mut cd: cpio_data = {
+        let mut __t0: cpio_data = unsafe { core::mem::zeroed() };
+        __t0.data = core::ptr::null_mut::<()>();
+        __t0.size = 0u64;
+        __t0.name = *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+        __t0
+    };
+    let mut p: *const u8 = core::ptr::null();
+    let mut dptr: *const u8 = core::ptr::null();
+    let mut nptr: *const u8 = core::ptr::null();
+    let mut ch: __SlateAlign16<[u32; 14]> = __SlateAlign16([0u32; 14]);
+    let mut chp: *mut u32 = core::ptr::null_mut();
+    let mut v: u32 = 0;
+    let mut c: u8 = 0;
+    let mut x: u8 = 0;
+    let mypathsize: u64 = unsafe { strlen(path) };
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    p = data as *const u8;
+    '__slate_break_0: while len > cpio_header_len {
+        if (unsafe { *p }) == 0 {
+            // All cpio headers need to be 4-byte aligned
+            p = p.wrapping_offset(4 as isize);
+            len = len.wrapping_sub(4);
+            continue '__slate_break_0;
+        }
+        j = 6; // The magic field is only 6 characters
+        chp = ch.0.as_mut_ptr();
+        i = C_NFIELDS as i32;
+        while i != 0 {
+            v = 0;
+            loop {
+                let __v3: i32 = j;
+                j = __v3.wrapping_sub(1);
+                if __v3 == 0 {
+                    break;
+                }
+                v <<= 4i32;
+                let __v1: *const u8 = p;
+                p = __v1.wrapping_offset(1 as isize);
+                c = unsafe { *__v1 };
+                x = (c as i32).wrapping_sub(b'0' as i32) as u8;
+                if (x as i32) < 10 {
+                    v = v.wrapping_add(x as u32);
+                    continue;
+                }
+                x = ((c as i32) | 0x20).wrapping_sub(b'a' as i32) as u8;
+                if (x as i32) < 6 {
+                    v = v.wrapping_add((x as i32).wrapping_add(10) as u32);
+                    continue;
+                }
+                break '__slate_break_0; // Invalid hexadecimal
+            }
+            let __v4: *mut u32 = chp;
+            chp = __v4.wrapping_offset(1 as isize);
+            unsafe {
+                *__v4 = v;
+            }
+            j = 8; // All other fields are 8 characters
+            i = i.wrapping_sub(1);
+        }
+        if ch.0[0].wrapping_sub(0x070701) > 1 {
+            break '__slate_break_0;
+        } // Invalid magic
+        len = len.wrapping_sub(cpio_header_len);
+        dptr = PTR_ALIGN!(p.wrapping_offset(ch.0[12] as isize), 4i32);
+        nptr = PTR_ALIGN!(dptr.wrapping_offset(ch.0[7] as isize), 4i32);
+        if nptr > p.wrapping_offset(len as isize) || dptr < p || nptr < dptr {
+            break '__slate_break_0;
+        } // Buffer overrun
+        if ch.0[2] & 0o170000 == 0o100000 && (ch.0[12] as u64) >= mypathsize
+            && (unsafe { memcmp(p as *const (), path as *const (), mypathsize) }) == 0 {
+            if !::slate_support::opaque_is_null(nextoff) {
+                unsafe {
+                    *nextoff = (nptr as i64).wrapping_sub(data as i64);
+                }
+            }
+            if (ch.0[12] as u64).wrapping_sub(mypathsize)
+                >= (MAX_CPIO_FILE_NAME as u64) {
+                printk__2!(
+                    c"\x014File %s exceeding MAX_CPIO_FILE_NAME [%d]\n".as_ptr()
+                        as *mut u8,
+                    p,
+                    MAX_CPIO_FILE_NAME
+                );
+            }
+            strscpy!(
+                cd.name.as_mut_ptr(),
+                p.wrapping_offset(mypathsize as isize),
+                MAX_CPIO_FILE_NAME
+            );
+            cd.data = dptr as *mut ();
+            cd.size = ch.0[7] as u64;
+            return cd; // Found it!
+        }
+        len = len
+            .wrapping_sub(unsafe { (nptr.offset_from(p as *const u8) as i64) as u64 });
+        p = nptr;
+    }
+    return cd;
 }

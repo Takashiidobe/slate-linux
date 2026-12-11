@@ -472,48 +472,52 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE {
-() => {
-((core::mem::size_of::<[u16; 256]>() as u64) / (core::mem::size_of::<u16>() as u64)).wrapping_add(__must_be_array__5!() as u64)
-};
+macro_rules! ARRAY_SIZE__4 {
+    () => {
+        ((core::mem::size_of::<[u16; 256]>() as u64)
+                / (core::mem::size_of::<u16>() as u64))
+            .wrapping_add(__must_be_array__2!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__5 {
-() => {
-((core::mem::size_of::<[u16; 256]>() as u64) / (core::mem::size_of::<u16>() as u64)).wrapping_add(__must_be_array__3!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[u16; 256]>() as u64)
+                / (core::mem::size_of::<u16>() as u64))
+            .wrapping_add(__must_be_array__3!() as u64)
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
+}
+
+macro_rules! __must_be_array__2 {
+    () => {
+        core::mem::size_of::<__SlateRecord_int_log_c_85>() as i32
+    };
 }
 
 macro_rules! __must_be_array__3 {
-() => {
-core::mem::size_of::<__SlateRecord_int_log_c_103>() as i32
-};
-}
-
-macro_rules! __must_be_array__5 {
-() => {
-core::mem::size_of::<__SlateRecord_int_log_c_85>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_int_log_c_103>() as i32
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -527,174 +531,231 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_int_log_c_85 {
-}
-
+struct __SlateRecord_int_log_c_85 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_int_log_c_103 {
-}
-
+struct __SlateRecord_int_log_c_103 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // __ffs - find first set bit in word
 // @word: The word to search
 //
 // Undefined if no bit exists, so code should check against 0 first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.int_log.intlog2")]
 extern "C" fn intlog2(value: u32) -> u32 {
-// returns: log2(value) * 2^24
-// wrong result if value = 0 (log2(0) is undefined)
-let mut msb: u32 = 0;
-let mut logentry: u32 = 0;
-let mut significand: u32 = 0;
-let mut interpolation: u32 = 0;
-if unlikely!(value == 0) != 0 {
-let mut __v0: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("5: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 5b - ., 3; .popsection\n# {0}", const 5 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_intlog2_1, sym __slate_asm_string_intlog2_2, const 63 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("6: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 6b - ., 4; .popsection\n# {0}", const 6 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-return 0;
-}
-// first detect the msb (count begins at 0)
-msb = fls(value).wrapping_sub(1) as u32;
-// now we use a logtable after the following method:
-//
-// log2(2^x * y) * 2^24 = x * 2^24 + log2(y) * 2^24
-// where x = msb and therefore 1 <= y < 2
-// first y is determined by shifting the value left
-// so that msb is bit 31
-// 	0x00231f56 -> 0x8C7D5800
-// the result is y * 2^31 -> "significand"
-// then the highest 9 bits are used for a table lookup
-// the highest bit is discarded because it's always set
-// the highest nine bits in our example are 100011000
-// so we would use the entry 0x18
-significand = value << 31u32.wrapping_sub(msb);
-logentry = (((significand >> 23i32) as u64) % ARRAY_SIZE!()) as u32;
-// last step we do is interpolation because of the
-// limitations of the log table the error is that part of
-// the significand which isn't used for lookup then we
-// compute the ratio between the error and the next table entry
-// and interpolate it between the log table entry used and the
-// next one the biggest error possible is 0x7fffff
-// (in our example it's 0x7D5800)
-// needed value for next table entry is 0x800000
-// so the interpolation is
-// (error / 0x800000) * (logtable_next - logtable_current)
-// in the implementation the division is moved to the end for
-// better accuracy there is also an overflow correction if
-// logtable_next is 256
-interpolation = (significand & 8388607).wrapping_mul((((unsafe { logtable.0[((logentry.wrapping_add(1) as u64) % ARRAY_SIZE__5!()) as usize] }) as i32).wrapping_sub((unsafe { logtable.0[logentry as usize] }) as i32) & 65535) as u32) >> 15i32;
-// now we return the result
-(msb << 24i32).wrapping_add((((unsafe { logtable.0[logentry as usize] }) as i32) << 8i32) as u32).wrapping_add(interpolation)
+    // returns: log2(value) * 2^24
+    // wrong result if value = 0 (log2(0) is undefined)
+    let mut msb: u32 = 0;
+    let mut logentry: u32 = 0;
+    let mut significand: u32 = 0;
+    let mut interpolation: u32 = 0;
+    if unlikely!(value == 0) != 0 {
+        let __ret_warn_on: i32 = true as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "5: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 5b - ., 3; .popsection\n# {0}",
+                    const 5i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_intlog2_0,
+                    sym __slate_asm_string_intlog2_1,
+                    const 63i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "6: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 6b - ., 4; .popsection\n# {0}",
+                    const 6i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        return 0;
+    }
+    // first detect the msb (count begins at 0)
+    msb = fls(value).wrapping_sub(1) as u32;
+    // now we use a logtable after the following method:
+    //
+    // log2(2^x * y) * 2^24 = x * 2^24 + log2(y) * 2^24
+    // where x = msb and therefore 1 <= y < 2
+    // first y is determined by shifting the value left
+    // so that msb is bit 31
+    // 	0x00231f56 -> 0x8C7D5800
+    // the result is y * 2^31 -> "significand"
+    // then the highest 9 bits are used for a table lookup
+    // the highest bit is discarded because it's always set
+    // the highest nine bits in our example are 100011000
+    // so we would use the entry 0x18
+    significand = value << 31u32.wrapping_sub(msb);
+    logentry = (((significand >> 23i32) as u64) % ARRAY_SIZE__4!()) as u32;
+    // last step we do is interpolation because of the
+    // limitations of the log table the error is that part of
+    // the significand which isn't used for lookup then we
+    // compute the ratio between the error and the next table entry
+    // and interpolate it between the log table entry used and the
+    // next one the biggest error possible is 0x7fffff
+    // (in our example it's 0x7D5800)
+    // needed value for next table entry is 0x800000
+    // so the interpolation is
+    // (error / 0x800000) * (logtable_next - logtable_current)
+    // in the implementation the division is moved to the end for
+    // better accuracy there is also an overflow correction if
+    // logtable_next is 256
+    interpolation = (significand & 0x7fffff)
+        .wrapping_mul(
+            ((logtable.0[((logentry.wrapping_add(1) as u64) % ARRAY_SIZE__5!()) as usize]
+                    as i32)
+                .wrapping_sub(logtable.0[logentry as usize] as i32) & 0xffff) as u32,
+        ) >> 15i32;
+    // now we return the result
+    (msb << 24i32)
+        .wrapping_add(((logtable.0[logentry as usize] as i32) << 8i32) as u32)
+        .wrapping_add(interpolation)
 }
 
-static logtable: __SlateAlign16<[u16; 256]> = __SlateAlign16([0u16, 369u16, 736u16, 1102u16, 1466u16, 1829u16, 2190u16, 2551u16, 2909u16, 3267u16, 3623u16, 3978u16, 4331u16, 4683u16, 5034u16, 5384u16, 5732u16, 6079u16, 6425u16, 6769u16, 7112u16, 7454u16, 7795u16, 8134u16, 8473u16, 8810u16, 9146u16, 9480u16, 9814u16, 10146u16, 10477u16, 10807u16, 11136u16, 11464u16, 11791u16, 12116u16, 12440u16, 12764u16, 13086u16, 13407u16, 13727u16, 14046u16, 14363u16, 14680u16, 14996u16, 15310u16, 15624u16, 15937u16, 16248u16, 16559u16, 16868u16, 17177u16, 17484u16, 17791u16, 18096u16, 18401u16, 18704u16, 19007u16, 19308u16, 19609u16, 19909u16, 20207u16, 20505u16, 20802u16, 21098u16, 21393u16, 21687u16, 21980u16, 22272u16, 22564u16, 22854u16, 23144u16, 23433u16, 23720u16, 24007u16, 24293u16, 24579u16, 24863u16, 25146u16, 25429u16, 25711u16, 25992u16, 26272u16, 26551u16, 26830u16, 27108u16, 27384u16, 27660u16, 27936u16, 28210u16, 28484u16, 28757u16, 29029u16, 29300u16, 29571u16, 29840u16, 30109u16, 30378u16, 30645u16, 30912u16, 31178u16, 31443u16, 31707u16, 31971u16, 32234u16, 32496u16, 32758u16, 33019u16, 33279u16, 33538u16, 33797u16, 34055u16, 34312u16, 34569u16, 34825u16, 35080u16, 35334u16, 35588u16, 35841u16, 36094u16, 36346u16, 36597u16, 36847u16, 37097u16, 37346u16, 37595u16, 37842u16, 38090u16, 38336u16, 38582u16, 38827u16, 39072u16, 39316u16, 39559u16, 39802u16, 40044u16, 40286u16, 40527u16, 40767u16, 41006u16, 41246u16, 41484u16, 41722u16, 41959u16, 42196u16, 42432u16, 42667u16, 42902u16, 43137u16, 43370u16, 43603u16, 43836u16, 44068u16, 44300u16, 44530u16, 44761u16, 44990u16, 45220u16, 45448u16, 45676u16, 45904u16, 46131u16, 46357u16, 46583u16, 46809u16, 47034u16, 47258u16, 47482u16, 47705u16, 47928u16, 48150u16, 48372u16, 48593u16, 48813u16, 49034u16, 49253u16, 49472u16, 49691u16, 49909u16, 50127u16, 50344u16, 50560u16, 50776u16, 50992u16, 51207u16, 51422u16, 51636u16, 51850u16, 52063u16, 52276u16, 52488u16, 52700u16, 52911u16, 53122u16, 53332u16, 53542u16, 53751u16, 53960u16, 54169u16, 54377u16, 54584u16, 54791u16, 54998u16, 55204u16, 55410u16, 55615u16, 55820u16, 56025u16, 56229u16, 56432u16, 56635u16, 56838u16, 57040u16, 57242u16, 57443u16, 57644u16, 57845u16, 58045u16, 58245u16, 58444u16, 58643u16, 58841u16, 59039u16, 59237u16, 59434u16, 59631u16, 59827u16, 60023u16, 60219u16, 60414u16, 60609u16, 60803u16, 60997u16, 61190u16, 61384u16, 61576u16, 61769u16, 61961u16, 62152u16, 62343u16, 62534u16, 62725u16, 62915u16, 63104u16, 63294u16, 63483u16, 63671u16, 63859u16, 64047u16, 64234u16, 64421u16, 64608u16, 64794u16, 64980u16, 65166u16, 65351u16]);
+static logtable: __SlateAlign16<[u16; 256]> = __SlateAlign16(
+    [
+        0x0000u16, 0x0171u16, 0x02e0u16, 0x044eu16, 0x05bau16, 0x0725u16, 0x088eu16,
+        0x09f7u16, 0x0b5du16, 0x0cc3u16, 0x0e27u16, 0x0f8au16, 0x10ebu16, 0x124bu16,
+        0x13aau16, 0x1508u16, 0x1664u16, 0x17bfu16, 0x1919u16, 0x1a71u16, 0x1bc8u16,
+        0x1d1eu16, 0x1e73u16, 0x1fc6u16, 0x2119u16, 0x226au16, 0x23bau16, 0x2508u16,
+        0x2656u16, 0x27a2u16, 0x28edu16, 0x2a37u16, 0x2b80u16, 0x2cc8u16, 0x2e0fu16,
+        0x2f54u16, 0x3098u16, 0x31dcu16, 0x331eu16, 0x345fu16, 0x359fu16, 0x36deu16,
+        0x381bu16, 0x3958u16, 0x3a94u16, 0x3bceu16, 0x3d08u16, 0x3e41u16, 0x3f78u16,
+        0x40afu16, 0x41e4u16, 0x4319u16, 0x444cu16, 0x457fu16, 0x46b0u16, 0x47e1u16,
+        0x4910u16, 0x4a3fu16, 0x4b6cu16, 0x4c99u16, 0x4dc5u16, 0x4eefu16, 0x5019u16,
+        0x5142u16, 0x526au16, 0x5391u16, 0x54b7u16, 0x55dcu16, 0x5700u16, 0x5824u16,
+        0x5946u16, 0x5a68u16, 0x5b89u16, 0x5ca8u16, 0x5dc7u16, 0x5ee5u16, 0x6003u16,
+        0x611fu16, 0x623au16, 0x6355u16, 0x646fu16, 0x6588u16, 0x66a0u16, 0x67b7u16,
+        0x68ceu16, 0x69e4u16, 0x6af8u16, 0x6c0cu16, 0x6d20u16, 0x6e32u16, 0x6f44u16,
+        0x7055u16, 0x7165u16, 0x7274u16, 0x7383u16, 0x7490u16, 0x759du16, 0x76aau16,
+        0x77b5u16, 0x78c0u16, 0x79cau16, 0x7ad3u16, 0x7bdbu16, 0x7ce3u16, 0x7deau16,
+        0x7ef0u16, 0x7ff6u16, 33019u16, 33279u16, 33538u16, 33797u16, 34055u16, 34312u16,
+        34569u16, 34825u16, 35080u16, 35334u16, 35588u16, 35841u16, 36094u16, 36346u16,
+        36597u16, 36847u16, 37097u16, 37346u16, 37595u16, 37842u16, 38090u16, 38336u16,
+        38582u16, 38827u16, 39072u16, 39316u16, 39559u16, 39802u16, 40044u16, 40286u16,
+        40527u16, 40767u16, 41006u16, 41246u16, 41484u16, 41722u16, 41959u16, 42196u16,
+        42432u16, 42667u16, 42902u16, 43137u16, 43370u16, 43603u16, 43836u16, 44068u16,
+        44300u16, 44530u16, 44761u16, 44990u16, 45220u16, 45448u16, 45676u16, 45904u16,
+        46131u16, 46357u16, 46583u16, 46809u16, 47034u16, 47258u16, 47482u16, 47705u16,
+        47928u16, 48150u16, 48372u16, 48593u16, 48813u16, 49034u16, 49253u16, 49472u16,
+        49691u16, 49909u16, 50127u16, 50344u16, 50560u16, 50776u16, 50992u16, 51207u16,
+        51422u16, 51636u16, 51850u16, 52063u16, 52276u16, 52488u16, 52700u16, 52911u16,
+        53122u16, 53332u16, 53542u16, 53751u16, 53960u16, 54169u16, 54377u16, 54584u16,
+        54791u16, 54998u16, 55204u16, 55410u16, 55615u16, 55820u16, 56025u16, 56229u16,
+        56432u16, 56635u16, 56838u16, 57040u16, 57242u16, 57443u16, 57644u16, 57845u16,
+        58045u16, 58245u16, 58444u16, 58643u16, 58841u16, 59039u16, 59237u16, 59434u16,
+        59631u16, 59827u16, 60023u16, 60219u16, 60414u16, 60609u16, 60803u16, 60997u16,
+        61190u16, 61384u16, 61576u16, 61769u16, 61961u16, 62152u16, 62343u16, 62534u16,
+        62725u16, 62915u16, 63104u16, 63294u16, 63483u16, 63671u16, 63859u16, 64047u16,
+        64234u16, 64421u16, 64608u16, 64794u16, 64980u16, 65166u16, 65351u16,
+    ],
+);
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_intlog2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_intlog10: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym intlog2, sym intlog10, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_intlog2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_intlog10: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym intlog2,
+    sym intlog10,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_intlog2_7: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u32>, *mut ()>(Some(intlog2)) };
+static mut __UNIQUE_ID_addressable_intlog2_7: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u32>, *mut ()>(
+        Some(intlog2),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.int_log.intlog10")]
 extern "C" fn intlog10(value: u32) -> u32 {
-// returns: log10(value) * 2^24
-// wrong result if value = 0 (log10(0) is undefined)
-let mut log: u64 = 0;
-if unlikely!(value == 0) != 0 {
-let mut __v0: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("8: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 8b - ., 3; .popsection\n# {0}", const 8 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_intlog10_1, sym __slate_asm_string_intlog10_2, const 120 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("9: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 9b - ., 4; .popsection\n# {0}", const 9 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-return 0;
-}
-log = intlog2(value) as u64;
-// we use the following method:
-// log10(x) = log2(x) * log10(2)
-(log.wrapping_mul(646456993) >> 31i32) as u32
+    // returns: log10(value) * 2^24
+    // wrong result if value = 0 (log10(0) is undefined)
+    let mut log: u64 = 0;
+    if unlikely!(value == 0) != 0 {
+        let __ret_warn_on: i32 = true as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "8: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 8b - ., 3; .popsection\n# {0}",
+                    const 8i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_intlog10_0,
+                    sym __slate_asm_string_intlog10_1,
+                    const 120i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "9: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 9b - ., 4; .popsection\n# {0}",
+                    const 9i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        return 0;
+    }
+    log = intlog2(value) as u64;
+    // we use the following method:
+    // log10(x) = log2(x) * log10(2)
+    (log.wrapping_mul(646456993) >> 31i32) as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_intlog10_10: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u32>, *mut ()>(Some(intlog10)) };
+static mut __UNIQUE_ID_addressable_intlog10_10: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u32>, *mut ()>(
+        Some(intlog10),
+    )
+};
 
-static __slate_asm_string_intlog10_1: [u8; 1] = *b"\0";
+static __slate_asm_string_intlog10_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_intlog10_2: [u8; 48] = *b"/home/takashi/c-corpus/linux/lib/math/int_log.c\0";
+static __slate_asm_string_intlog10_1: [u8; 48] = *b"/home/takashi/c-corpus/linux/lib/math/int_log.c\0";
 
-static __slate_asm_string_intlog2_1: [u8; 1] = *b"\0";
+static __slate_asm_string_intlog2_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_intlog2_2: [u8; 48] = *b"/home/takashi/c-corpus/linux/lib/math/int_log.c\0";
+static __slate_asm_string_intlog2_1: [u8; 48] = *b"/home/takashi/c-corpus/linux/lib/math/int_log.c\0";

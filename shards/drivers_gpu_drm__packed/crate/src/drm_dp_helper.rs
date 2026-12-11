@@ -583,7 +583,6 @@
 //!
 //! Returns: 0 on success and -ETIMEDOUT upon a timeout. Must not
 //! be called from atomic context if sleep_us or timeout_us are used.
-//! Receiver Capability
 //! modes for vm.memfd_noexec sysctl
 //! These values are stored in task->ptrace_message
 //! by ptrace_stop to describe the current syscall-stop.
@@ -629,9 +628,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1475,25 +1471,14 @@
 // @nr: the bit to set
 // @addr: the address to start counting from
 // @value: the value to assign
-// No such file or directory
-// I/O error
 // No such device or address
 // Argument list too long
-// Try again
-// Out of memory
 // Bad address
-// Device or resource busy
-// No such device
-// Invalid argument
 // Text file busy
 // No space left on device
-// Math result not representable
 // Invalid system call number
-// Protocol error
 // Value too large for defined data type
 // Operation not supported on transport endpoint
-// Connection timed out
-// Remote I/O error
 // Memory page has hardware error
 // Operation is not supported
 // Note: no "lock" prefix even on SMP: xchg always implies lock anyway.
@@ -1837,8 +1822,6 @@
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
 // SEQCOUNT_LOCKNAME()	- Instantiate seqcount_LOCKNAME_t and helpers
 // seqprop_LOCKNAME_*()	- Property accessors for seqcount_LOCKNAME_t
 //
@@ -2220,127 +2203,748 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// @a is a power of 2 value
 macro_rules! ALIGN__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL__2!($x, $a)
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL__2!($x, $a)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__5 {
-() => {
-((core::mem::size_of::<[u16; 7]>() as u64) / (core::mem::size_of::<u16>() as u64)).wrapping_add(__must_be_array__23!() as u64)
-};
+macro_rules! ARRAY_SIZE__6 {
+    () => {
+        ((core::mem::size_of::<[dpcd_quirk; 12]>() as u64)
+                / (core::mem::size_of::<dpcd_quirk>() as u64))
+            .wrapping_add(__must_be_array__17!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__7 {
-() => {
-((core::mem::size_of::<[*const u8; 9]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__16!() as u64)
-};
+macro_rules! ARRAY_SIZE__9 {
+    () => {
+        ((core::mem::size_of::<[*const u8; 9]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__8!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__22 {
-() => {
-((core::mem::size_of::<[dpcd_quirk; 12]>() as u64) / (core::mem::size_of::<dpcd_quirk>() as u64)).wrapping_add(__must_be_array__12!() as u64)
-};
+macro_rules! ARRAY_SIZE__29 {
+    () => {
+        ((core::mem::size_of::<[u16; 7]>() as u64)
+                / (core::mem::size_of::<u16>() as u64))
+            .wrapping_add(__must_be_array__9!() as u64)
+    };
 }
+
+const AUX_ADDRESS_LEN: i32 = 20i32;
+
+const AUX_CMD_LEN: i32 = 4i32;
+
+const AUX_LENGTH_LEN: i32 = 8i32;
+
+const AUX_PRECHARGE_LEN: i32 = 10i32;
+
+const AUX_REPLY_PAD_LEN: i32 = 4i32;
+
+const AUX_RETRY_INTERVAL: i32 = 500i32;
+
+const AUX_STOP_LEN: i32 = 4i32;
+
+/// preamble + AUX_SYNC_END
+macro_rules! AUX_SYNC_LEN {
+    () => {
+        16i32.wrapping_add(4i32)
+    };
+}
+
+const BACKLIGHT_POWER_OFF: i32 = 4i32;
+
+const BACKLIGHT_POWER_ON: i32 = 0i32;
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
-macro_rules! BIT__2 {
-($nr:expr) => {
-UL!() << (($nr) as u32)
-};
-}
+const BL_CORE_FBBLANK: i32 = 1i32 << 1i32;
+
+const BL_CORE_SUSPENDED: i32 = 1i32 << 0i32;
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
-macro_rules! DIV_ROUND_DOWN_ULL {
-($ll:expr, $d:expr) => {
-{
-let mut __v: u64;
-let mut __v2: u64 = $ll;
-do_div!(__v2, $d);
-__v = __v2;
-__v
-}
-};
-}
+const DP_128B132B_DPRX_CDS_INTERLANE_ALIGN_DONE: i32 = 1i32 << 3i32;
 
-macro_rules! DIV_ROUND_UP_ULL {
-($ll:expr, $d:expr) => {
-DIV_ROUND_DOWN_ULL!((($ll) as u64).wrapping_add(($d) as u64).wrapping_sub(1), $d)
-};
-}
+const DP_128B132B_DPRX_EQ_INTERLANE_ALIGN_DONE: i32 = 1i32 << 2i32;
+
+const DP_128B132B_LT_FAILED: i32 = 1i32 << 4i32;
+
+const DP_128B132B_TRAINING_AUX_RD_INTERVAL_1MS_UNIT: i32 = 1i32 << 7i32;
+
+const DP_128B132B_TRAINING_AUX_RD_INTERVAL_MASK: i32 = 0x7fi32;
 
 macro_rules! DP_128B132B_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER {
-($dp_phy:expr) => {
-DP_LTTPR_REG!($dp_phy, 983074i32)
-};
+    ($dp_phy:expr) => {
+        DP_LTTPR_REG!($dp_phy, 0xf0022i32)
+    };
 }
+
+const DP_128B132B_TRAINING_AUX_RD_INTERVAL: i32 = 0x2216i32;
+
+macro_rules! DP_ADAPTIVE_SYNC_SDP_SUPPORTED {
+    () => {
+        BIT!(0i32)
+    };
+}
+
+const DP_ADJUST_PRE_EMPHASIS_LANE0_SHIFT: i32 = 2i32;
+
+const DP_ADJUST_PRE_EMPHASIS_LANE1_SHIFT: i32 = 6i32;
+
+const DP_ADJUST_REQUEST_LANE0_1: i32 = 0x206i32;
+
+const DP_ADJUST_TX_FFE_PRESET_LANE0_SHIFT: i32 = 0i32;
+
+const DP_ADJUST_TX_FFE_PRESET_LANE1_SHIFT: i32 = 4i32;
+
+const DP_ADJUST_VOLTAGE_SWING_LANE0_SHIFT: i32 = 0i32;
+
+const DP_ADJUST_VOLTAGE_SWING_LANE1_SHIFT: i32 = 4i32;
+
+const DP_AUTOMATED_TEST_REQUEST: i32 = 1i32 << 1i32;
+
+const DP_AUX_I2C_MOT: i32 = 0x4i32;
+
+const DP_AUX_I2C_READ: i32 = 0x1i32;
+
+const DP_AUX_I2C_REPLY_MASK: i32 = 0x3i32 << 2i32;
+
+const DP_AUX_I2C_WRITE_STATUS_UPDATE: i32 = 0x2i32;
+
+const DP_AUX_I2C_WRITE: i32 = 0x0i32;
+
+const DP_AUX_MAX_PAYLOAD_BYTES: i32 = 16i32;
+
+const DP_AUX_NATIVE_READ: i32 = 0x9i32;
+
+const DP_AUX_NATIVE_REPLY_ACK: i32 = 0x0i32 << 0i32;
+
+const DP_AUX_NATIVE_REPLY_MASK: i32 = 0x3i32 << 0i32;
+
+const DP_AUX_NATIVE_WRITE: i32 = 0x8i32;
+
+const DP_BRANCH_HW_REV: i32 = 0x509i32;
+
+const DP_BRANCH_ID: i32 = 0x503i32;
+
+const DP_BRANCH_OUI: i32 = 0x500i32;
+
+const DP_BRANCH_SW_REV: i32 = 0x50ai32;
+
+const DP_CHANNEL_EQ_BITS: i32 = 1i32 << 0i32 | 1i32 << 1i32 | 1i32 << 2i32;
+
+const DP_CONVERSION_RGB_YCBCR_MASK: i32 = 7i32 << 4i32;
+
+const DP_DETAILED_CAP_INFO_AVAILABLE: i32 = 1i32 << 4i32;
+
+const DP_DEVICE_SERVICE_IRQ_VECTOR: i32 = 0x201i32;
+
+const DP_DOWNSTREAMPORT_PRESENT: i32 = 0x005i32;
+
+const DP_DOWNSTREAM_PORT_0: i32 = 0x80i32;
+
+const DP_DOWN_STREAM_PORT_COUNT: i32 = 0x007i32;
+
+const DP_DP13_DPCD_REV: i32 = 0x2200i32;
+
+const DP_DPCD_REV_10: i32 = 0x10i32;
+
+const DP_DPCD_REV_11: i32 = 0x11i32;
+
+const DP_DPCD_REV_13: i32 = 0x13i32;
+
+const DP_DPCD_REV_14: i32 = 0x14i32;
+
+const DP_DPCD_REV: i32 = 0x000i32;
+
+const DP_DPRX_FEATURE_ENUMERATION_LIST_CONT_1: i32 = 0x2214i32;
+
+const DP_DPRX_FEATURE_ENUMERATION_LIST: i32 = 0x2210i32;
+
+const DP_DPRX_SLEEP_WAKE_TIMEOUT_PERIOD_GRANTED: i32 = 1i32 << 0i32;
+
+const DP_DSC_10_BPC: i32 = 1i32 << 2i32;
+
+const DP_DSC_10_PER_DP_DSC_SINK: i32 = 1i32 << 6i32;
+
+const DP_DSC_12_BPC: i32 = 1i32 << 3i32;
+
+const DP_DSC_12_PER_DP_DSC_SINK: i32 = 1i32 << 7i32;
+
+const DP_DSC_16_PER_DP_DSC_SINK: i32 = 1i32 << 0i32;
+
+const DP_DSC_1_PER_DP_DSC_SINK: i32 = 1i32 << 0i32;
+
+const DP_DSC_20_PER_DP_DSC_SINK: i32 = 1i32 << 1i32;
+
+const DP_DSC_24_PER_DP_DSC_SINK: i32 = 1i32 << 2i32;
+
+const DP_DSC_2_PER_DP_DSC_SINK: i32 = 1i32 << 1i32;
+
+const DP_DSC_4_PER_DP_DSC_SINK: i32 = 1i32 << 3i32;
+
+const DP_DSC_6_PER_DP_DSC_SINK: i32 = 1i32 << 4i32;
+
+const DP_DSC_8_PER_DP_DSC_SINK: i32 = 1i32 << 5i32;
+
+const DP_DSC_BITS_PER_PIXEL_INC: i32 = 0x06fi32;
+
+const DP_DSC_BITS_PER_PIXEL_MASK: i32 = 0x7i32;
+
+const DP_DSC_BRANCH_MAX_LINE_WIDTH: i32 = 0x0a2i32;
+
+const DP_DSC_BRANCH_OVERALL_THROUGHPUT_0: i32 = 0x0a0i32;
+
+const DP_DSC_BRANCH_OVERALL_THROUGHPUT_1: i32 = 0x0a1i32;
+
+const DP_DSC_DECOMPRESSION_IS_SUPPORTED: i32 = 1i32 << 0i32;
+
+const DP_DSC_DEC_COLOR_DEPTH_CAP: i32 = 0x06ai32;
+
+const DP_DSC_LINE_BUF_BIT_DEPTH_MASK: i32 = 0xfi32 << 0i32;
+
+const DP_DSC_LINE_BUF_BIT_DEPTH: i32 = 0x065i32;
+
+const DP_DSC_PEAK_THROUGHPUT: i32 = 0x06bi32;
+
+const DP_DSC_RC_BUF_BLK_SIZE: i32 = 0x062i32;
+
+const DP_DSC_SLICE_CAP_1: i32 = 0x064i32;
+
+const DP_DSC_SLICE_CAP_2: i32 = 0x06di32;
+
+const DP_DSC_SLICE_WIDTH_MULTIPLIER: i32 = 320i32;
+
+const DP_DSC_SUPPORT: i32 = 0x060i32;
+
+const DP_DSC_THROUGHPUT_MODE_0_DELTA_MASK: i32 = 0x1fi32 << 3i32;
+
+const DP_DSC_THROUGHPUT_MODE_0_DELTA_SHIFT: i32 = 3i32;
+
+const DP_DSC_THROUGHPUT_MODE_0_MASK: i32 = 0xfi32 << 0i32;
+
+const DP_DSC_THROUGHPUT_MODE_0_SHIFT: i32 = 0i32;
+
+const DP_DSC_THROUGHPUT_MODE_1_MASK: i32 = 0xfi32 << 4i32;
+
+const DP_DSC_THROUGHPUT_MODE_1_SHIFT: i32 = 4i32;
+
+const DP_DS_HDMI_YCBCR420_PASS_THROUGH: i32 = 1i32 << 2i32;
+
+const DP_DS_HDMI_YCBCR444_TO_420_CONV: i32 = 1i32 << 4i32;
+
+const DP_DS_MAX_BPC_MASK: i32 = 3i32 << 0i32;
+
+const DP_DS_NON_EDID_MASK: i32 = 0xfi32 << 4i32;
+
+const DP_DS_PORT_TYPE_HDMI: i32 = 3i32;
+
+const DP_DS_PORT_TYPE_MASK: i32 = 7i32 << 0i32;
+
+const DP_DWN_STRM_PORT_PRESENT: i32 = 1i32 << 0i32;
+
+const DP_DWN_STRM_PORT_TYPE_MASK: i32 = 0x06i32;
+
+const DP_EDP_15: i32 = 0x06i32;
+
+const DP_EDP_BACKLIGHT_AUX_ENABLE_CAP: i32 = 1i32 << 2i32;
+
+const DP_EDP_BACKLIGHT_BRIGHTNESS_AUX_SET_CAP: i32 = 1i32 << 1i32;
+
+const DP_EDP_BACKLIGHT_BRIGHTNESS_BYTE_COUNT: i32 = 1i32 << 2i32;
+
+const DP_EDP_BACKLIGHT_BRIGHTNESS_MSB: i32 = 0x722i32;
+
+const DP_EDP_BACKLIGHT_BRIGHTNESS_PWM_PIN_CAP: i32 = 1i32 << 0i32;
+
+const DP_EDP_BACKLIGHT_CONTROL_MODE_DPCD: i32 = 2i32 << 0i32;
+
+const DP_EDP_BACKLIGHT_CONTROL_MODE_MASK: i32 = 3i32 << 0i32;
+
+const DP_EDP_BACKLIGHT_CONTROL_MODE_PWM: i32 = 0i32 << 0i32;
+
+const DP_EDP_BACKLIGHT_ENABLE: i32 = 1i32 << 0i32;
+
+const DP_EDP_BACKLIGHT_FREQ_AUX_SET_CAP: i32 = 1i32 << 5i32;
+
+const DP_EDP_BACKLIGHT_FREQ_AUX_SET_ENABLE: i32 = 1i32 << 3i32;
+
+const DP_EDP_BACKLIGHT_FREQ_SET: i32 = 0x728i32;
+
+const DP_EDP_BACKLIGHT_MODE_SET_REGISTER: i32 = 0x721i32;
+
+const DP_EDP_DISPLAY_CONTROL_REGISTER: i32 = 0x720i32;
+
+const DP_EDP_DPCD_REV: i32 = 0x700i32;
+
+const DP_EDP_PANEL_LUMINANCE_CONTROL_CAPABLE: i32 = 1i32 << 4i32;
+
+const DP_EDP_PANEL_LUMINANCE_CONTROL_ENABLE: i32 = 1i32 << 7i32;
+
+const DP_EDP_PANEL_TARGET_LUMINANCE_VALUE: i32 = 0x734i32;
+
+const DP_EDP_PWMGEN_BIT_COUNT_CAP_MAX: i32 = 0x726i32;
+
+const DP_EDP_PWMGEN_BIT_COUNT_CAP_MIN: i32 = 0x725i32;
+
+const DP_EDP_PWMGEN_BIT_COUNT_MASK: i32 = 0x1fi32 << 0i32;
+
+const DP_EDP_PWMGEN_BIT_COUNT: i32 = 0x724i32;
+
+const DP_EDP_TCON_BACKLIGHT_ADJUSTMENT_CAP: i32 = 1i32 << 0i32;
+
+const DP_ENHANCED_FRAME_CAP: i32 = 1i32 << 7i32;
+
+const DP_EXTENDED_DPRX_SLEEP_WAKE_TIMEOUT_GRANT: i32 = 0x119i32;
+
+const DP_EXTENDED_DPRX_SLEEP_WAKE_TIMEOUT_REQUEST: i32 = 0x2211i32;
+
+const DP_EXTENDED_RECEIVER_CAP_FIELD_PRESENT: i32 = 1i32 << 7i32;
+
+const DP_EXTENDED_WAKE_TIMEOUT_GRANT: i32 = 1i32 << 7i32;
+
+const DP_EXTENDED_WAKE_TIMEOUT_REQUEST_MASK: i32 = 0x7fi32;
 
 /// prior to 1.2 bit 7 was reserved mbz
 macro_rules! DP_GET_SINK_COUNT {
-($x:expr) => {
-((($x) as i32) & 128) >> 1i32 | (($x) as i32) & 63
-};
+    ($x:expr) => {
+        ((($x) as i32) & 0x80) >> 1i32 | (($x) as i32) & 0x3f
+    };
 }
+
+const DP_INTERLANE_ALIGN_DONE: i32 = 1i32 << 0i32;
 
 macro_rules! DP_LANE0_1_STATUS_PHY_REPEATER {
-($dp_phy:expr) => {
-DP_LTTPR_REG!($dp_phy, 983088i32)
-};
+    ($dp_phy:expr) => {
+        DP_LTTPR_REG!($dp_phy, 0xf0030i32)
+    };
 }
 
+const DP_LANE0_1_STATUS: i32 = 0x202i32;
+
+const DP_LANE_ALIGN_STATUS_UPDATED: i32 = 0x204i32;
+
+const DP_LANE_CHANNEL_EQ_DONE: i32 = 1i32 << 1i32;
+
+const DP_LANE_CR_DONE: i32 = 1i32 << 0i32;
+
+const DP_LANE_SYMBOL_LOCKED: i32 = 1i32 << 2i32;
+
+const DP_LINK_BW_10: i32 = 0x01i32;
+
+const DP_LINK_BW_13_5: i32 = 0x04i32;
+
+const DP_LINK_BW_20: i32 = 0x02i32;
+
+const DP_LINK_QUAL_LANE0_SET: i32 = 0x10bi32;
+
+const DP_LINK_QUAL_PATTERN_11_MASK: i32 = 3i32 << 2i32;
+
+const DP_LINK_STATUS_SIZE: i32 = 6i32;
+
 macro_rules! DP_LTTPR_BASE {
-($dp_phy:expr) => {
-983056i32.wrapping_add(80i32.wrapping_mul($dp_phy.wrapping_sub(1)))
-};
+    ($dp_phy:expr) => {
+        0xf0010i32
+            .wrapping_add(
+                0xf0060i32
+                    .wrapping_sub(0xf0010i32)
+                    .wrapping_mul($dp_phy.wrapping_sub(DP_PHY_LTTPR1 as i32)),
+            )
+    };
 }
 
 macro_rules! DP_LTTPR_BASE__2 {
-($dp_phy:expr) => {
-983056u32.wrapping_add(80u32.wrapping_mul((($dp_phy) as u32).wrapping_sub(1)))
-};
+    ($dp_phy:expr) => {
+        0xf0010u32
+            .wrapping_add(
+                (0xf0060i32.wrapping_sub(0xf0010i32) as u32)
+                    .wrapping_mul($dp_phy.wrapping_sub(DP_PHY_LTTPR1)),
+            )
+    };
 }
+
+const DP_LTTPR_COMMON_CAP_SIZE: i32 = 8i32;
+
+const DP_LTTPR_PHY_CAP_SIZE: i32 = 3i32;
 
 macro_rules! DP_LTTPR_REG {
-($dp_phy:expr, $lttpr1_reg:expr) => {
-DP_LTTPR_BASE__2!($dp_phy).wrapping_sub(DP_LTTPR_BASE!(1i32) as u32).wrapping_add(($lttpr1_reg) as u32)
-};
+    ($dp_phy:expr, $lttpr1_reg:expr) => {
+        DP_LTTPR_BASE__2!($dp_phy)
+            .wrapping_sub(DP_LTTPR_BASE!(DP_PHY_LTTPR1 as i32) as u32)
+            .wrapping_add(($lttpr1_reg) as u32)
+    };
 }
+
+const DP_LT_TUNABLE_PHY_REPEATER_FIELD_DATA_STRUCTURE_REV: i32 = 0xf0000i32;
+
+const DP_MAX_DOWNSTREAM_PORTS: i32 = 0x10i32;
+
+const DP_MAX_LANE_COUNT_MASK: i32 = 0x1fi32;
+
+const DP_MAX_LANE_COUNT_PHY_REPEATER: i32 = 0xf0004i32;
+
+const DP_MAX_LINK_RATE_PHY_REPEATER: i32 = 0xf0001i32;
 
 macro_rules! DP_OUI_PHY_REPEATER {
-($dp_phy:expr) => {
-DP_LTTPR_REG!($dp_phy, 983101i32)
-};
+    ($dp_phy:expr) => {
+        DP_LTTPR_REG!($dp_phy, 0xf003di32)
+    };
 }
 
-macro_rules! DP_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER {
-($dp_phy:expr) => {
-DP_LTTPR_REG!($dp_phy, 983072i32)
-};
+const DP_PAYLOAD_ACT_HANDLED: i32 = 1i32 << 1i32;
+
+const DP_PAYLOAD_ALLOCATE_SET: i32 = 0x1c0i32;
+
+const DP_PAYLOAD_TABLE_UPDATED: i32 = 1i32 << 0i32;
+
+const DP_PAYLOAD_TABLE_UPDATE_STATUS: i32 = 0x2c0i32;
+
+const DP_PCON_DSC_10_PER_DSC_ENC: i32 = 0x1i32 << 6i32;
+
+const DP_PCON_DSC_12_PER_DSC_ENC: i32 = 0x1i32 << 7i32;
+
+const DP_PCON_DSC_16_PER_DSC_ENC: i32 = 0x1i32 << 0i32;
+
+const DP_PCON_DSC_1_PER_DSC_ENC: i32 = 0x1i32 << 0i32;
+
+const DP_PCON_DSC_20_PER_DSC_ENC: i32 = 0x1i32 << 1i32;
+
+const DP_PCON_DSC_24_PER_DSC_ENC: i32 = 0x1i32 << 2i32;
+
+const DP_PCON_DSC_2_PER_DSC_ENC: i32 = 0x1i32 << 1i32;
+
+const DP_PCON_DSC_4_PER_DSC_ENC: i32 = 0x1i32 << 3i32;
+
+const DP_PCON_DSC_6_PER_DSC_ENC: i32 = 0x1i32 << 4i32;
+
+const DP_PCON_DSC_8_PER_DSC_ENC: i32 = 0x1i32 << 5i32;
+
+const DP_PCON_DSC_BPP_INCR_MASK: i32 = 0x7i32 << 0i32;
+
+const DP_PCON_DSC_BPP_INCR: i32 = 0x09ei32;
+
+const DP_PCON_DSC_ENCODER: i32 = 0x092i32;
+
+const DP_PCON_DSC_MAJOR_MASK: i32 = 0xfi32 << 0i32;
+
+const DP_PCON_DSC_MAJOR_SHIFT: i32 = 0i32;
+
+const DP_PCON_DSC_MAX_SLICE_WIDTH: i32 = 0x09bi32;
+
+const DP_PCON_DSC_MINOR_MASK: i32 = 0xfi32 << 4i32;
+
+const DP_PCON_DSC_MINOR_SHIFT: i32 = 4i32;
+
+const DP_PCON_DSC_SLICE_CAP_1: i32 = 0x096i32;
+
+const DP_PCON_DSC_SLICE_CAP_2: i32 = 0x09ci32;
+
+const DP_PCON_DSC_VERSION: i32 = 0x093i32;
+
+const DP_PCON_ENABLE_CONCURRENT_LINK: i32 = 1i32 << 4i32;
+
+const DP_PCON_ENABLE_DSC_ENCODER: i32 = 1i32 << 1i32;
+
+const DP_PCON_ENABLE_HDMI_LINK: i32 = 1i32 << 7i32;
+
+const DP_PCON_ENABLE_HPD_READY: i32 = 1i32 << 6i32;
+
+const DP_PCON_ENABLE_LINK_FRL_MODE: i32 = 1i32 << 5i32;
+
+const DP_PCON_ENABLE_MAX_BW_0GBPS: i32 = 0i32;
+
+const DP_PCON_ENABLE_MAX_BW_18GBPS: i32 = 2i32;
+
+const DP_PCON_ENABLE_MAX_BW_24GBPS: i32 = 3i32;
+
+const DP_PCON_ENABLE_MAX_BW_32GBPS: i32 = 4i32;
+
+const DP_PCON_ENABLE_MAX_BW_40GBPS: i32 = 5i32;
+
+const DP_PCON_ENABLE_MAX_BW_48GBPS: i32 = 6i32;
+
+const DP_PCON_ENABLE_MAX_BW_9GBPS: i32 = 1i32;
+
+const DP_PCON_ENABLE_SOURCE_CTL_MODE: i32 = 1i32 << 3i32;
+
+const DP_PCON_ENCODER_PPS_OVERRIDE_MASK: i32 = 0x3i32 << 2i32;
+
+const DP_PCON_ENC_PPS_OVERRIDE_DISABLED: i32 = 0i32;
+
+const DP_PCON_ENC_PPS_OVERRIDE_EN_BUFFER: i32 = 2i32;
+
+const DP_PCON_FRL_LINK_TRAIN_EXTENDED: i32 = 1i32 << 6i32;
+
+const DP_PCON_FRL_READY: i32 = 1i32 << 1i32;
+
+const DP_PCON_HDMI_ERROR_COUNT_MASK: i32 = 0x7i32 << 0i32;
+
+const DP_PCON_HDMI_ERROR_STATUS_LN0: i32 = 0x3037i32;
+
+const DP_PCON_HDMI_FRL_TRAINED_BW: i32 = 0x3fi32 << 1i32;
+
+const DP_PCON_HDMI_LINK_CONFIG_1: i32 = 0x305ai32;
+
+const DP_PCON_HDMI_LINK_CONFIG_2: i32 = 0x305bi32;
+
+const DP_PCON_HDMI_LINK_MODE: i32 = 1i32 << 0i32;
+
+const DP_PCON_HDMI_MODE_FRL: i32 = 1i32;
+
+const DP_PCON_HDMI_POST_FRL_STATUS: i32 = 0x3036i32;
+
+const DP_PCON_HDMI_PPS_OVERRIDE_BASE: i32 = 0x3100i32;
+
+const DP_PCON_HDMI_PPS_OVRD_BPP: i32 = 0x3184i32;
+
+const DP_PCON_HDMI_PPS_OVRD_SLICE_HEIGHT: i32 = 0x3180i32;
+
+const DP_PCON_HDMI_PPS_OVRD_SLICE_WIDTH: i32 = 0x3182i32;
+
+const DP_PCON_HDMI_TX_LINK_ACTIVE: i32 = 1i32 << 0i32;
+
+const DP_PCON_HDMI_TX_LINK_STATUS: i32 = 0x303bi32;
+
+const DP_PCON_MAX_FRL_BW: i32 = 7i32 << 2i32;
+
+const DP_PHY_REPEATER_CNT: i32 = 0xf0002i32;
+
+const DP_PHY_REPEATER_EXTENDED_WAIT_TIMEOUT: i32 = 0xf0005i32;
+
+const DP_PHY_REPEATER_MODE_NON_TRANSPARENT: i32 = 0xaai32;
+
+const DP_PHY_REPEATER_MODE_TRANSPARENT: i32 = 0x55i32;
+
+const DP_PHY_REPEATER_MODE: i32 = 0xf0003i32;
+
+const DP_PHY_TEST_PATTERN: i32 = 0x248i32;
+
+const DP_PORT_COUNT_MASK: i32 = 0x0fi32;
+
+const DP_POST_LT_ADJ_REQ_IN_PROGRESS: i32 = 1i32 << 1i32;
+
+macro_rules! DP_PRE_EMPHASIS_LEVEL_3_SUPPORTED {
+    () => {
+        BIT!(1i32)
+    };
 }
+
+const DP_PROTOCOL_CONVERTER_CONTROL_2: i32 = 0x3052i32;
+
+const DP_PSR_SETUP_TIME_MASK: i32 = 7i32 << 1i32;
+
+const DP_PSR_SETUP_TIME_SHIFT: i32 = 1i32;
+
+const DP_RECEIVER_CAP_SIZE: i32 = 0xfi32;
+
+const DP_SET_POWER_D0: i32 = 0x1i32;
+
+const DP_SET_POWER_D3: i32 = 0x2i32;
+
+const DP_SET_POWER_MASK: i32 = 0x3i32;
+
+const DP_SET_POWER: i32 = 0x600i32;
+
+const DP_SINK_COUNT: i32 = 0x200i32;
+
+const DP_SINK_OUI: i32 = 0x400i32;
+
+const DP_SINK_STATUS: i32 = 0x205i32;
+
+const DP_TEST_80BIT_CUSTOM_PATTERN_7_0: i32 = 0x250i32;
+
+const DP_TEST_COUNT_MASK: i32 = 0xfi32;
+
+const DP_TEST_CRC_R_CR: i32 = 0x240i32;
+
+const DP_TEST_EDID_CHECKSUM_WRITE: i32 = 1i32 << 2i32;
+
+const DP_TEST_EDID_CHECKSUM: i32 = 0x261i32;
+
+const DP_TEST_HBR2_SCRAMBLER_RESET: i32 = 0x24ai32;
+
+const DP_TEST_LANE_COUNT: i32 = 0x220i32;
+
+const DP_TEST_LINK_EDID_READ: i32 = 1i32 << 2i32;
+
+const DP_TEST_LINK_RATE: i32 = 0x219i32;
+
+const DP_TEST_REQUEST: i32 = 0x218i32;
+
+const DP_TEST_RESPONSE: i32 = 0x260i32;
+
+const DP_TEST_SINK_MISC: i32 = 0x246i32;
+
+const DP_TEST_SINK_START: i32 = 1i32 << 0i32;
+
+const DP_TEST_SINK: i32 = 0x270i32;
+
+const DP_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER1: i32 = 0xf0020i32;
+
+macro_rules! DP_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER {
+    ($dp_phy:expr) => {
+        DP_LTTPR_REG!($dp_phy, 0xf0020i32)
+    };
+}
+
+const DP_TRAINING_AUX_RD_INTERVAL: i32 = 0x00ei32;
+
+const DP_TRAINING_AUX_RD_MASK: i32 = 0x7fi32;
+
+const DP_TRAINING_PATTERN_SET: i32 = 0x102i32;
+
+const DP_TRAIN_PRE_EMPHASIS_SHIFT: i32 = 3i32;
+
+const DP_TRAIN_VOLTAGE_SWING_SHIFT: i32 = 0i32;
+
+const DP_TRANSMITTER_CAPABILITY_PHY_REPEATER1: i32 = 0xf0021i32;
+
+macro_rules! DP_VOLTAGE_SWING_LEVEL_3_SUPPORTED {
+    () => {
+        BIT!(0i32)
+    };
+}
+
+const DP_VSC_SDP_EXT_FOR_COLORIMETRY_SUPPORTED: i32 = 1i32 << 3i32;
+
+/// NOTE: this is deprecated in favor of drm_dbg_kms(NULL, ...).
+macro_rules! DRM_DEBUG_KMS__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        __drm_dbg!(
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+/// NOTE: this is deprecated in favor of drm_info() or dev_info().
+macro_rules! DRM_DEV_INFO {
+    ($dev:expr, $fmt:expr) => {
+        unsafe {
+            drm_dev_printk(
+                ($dev) as *const device,
+                c"\x016".as_ptr() as *const u8,
+                ($fmt) as *const u8,
+            )
+        };
+    };
+}
+
+macro_rules! DRM_DP_BW_OVERHEAD_FEC {
+    () => {
+        BIT!(3i32)
+    };
+}
+
+macro_rules! DRM_DP_BW_OVERHEAD_MST {
+    () => {
+        BIT!(0i32)
+    };
+}
+
+macro_rules! DRM_DP_BW_OVERHEAD_SSC_REF_CLK {
+    () => {
+        BIT!(2i32)
+    };
+}
+
+macro_rules! DRM_DP_BW_OVERHEAD_UHBR {
+    () => {
+        BIT!(1i32)
+    };
+}
+
+const DRM_EDID_DIGITAL_TYPE_DP: i32 = 5i32 << 0i32;
+
+const DRM_EDID_DIGITAL_TYPE_MASK: i32 = 7i32 << 0i32;
+
+const DRM_EDID_INPUT_DIGITAL: i32 = 1i32 << 7i32;
+
+const DRM_MODE_CONNECTOR_eDP: i32 = 14i32;
+
+const EAGAIN: i32 = 11i32;
+
+const EBUSY: i32 = 16i32;
+
+const EDP_DISPLAY_CTL_CAP_SIZE: i32 = 5i32;
+
+const EINVAL: i32 = 22i32;
+
+const EIO: i32 = 5i32;
+
+const ENODEV: i32 = 19i32;
+
+const ENOENT: i32 = 2i32;
+
+const ENOMEM: i32 = 12i32;
+
+const EPROTO: i32 = 71i32;
+
+const ERANGE: i32 = 34i32;
+
+const EREMOTEIO: i32 = 121i32;
+
+const ETIMEDOUT: i32 = 110i32;
+
+macro_rules! GFP_KERNEL {
+    () => {
+        ((BIT!(___GFP_DIRECT_RECLAIM_BIT as i32)
+            | BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            | (BIT!(___GFP_IO_BIT as i32) as u32) | (BIT!(___GFP_FS_BIT as i32) as u32)
+    };
+}
+
+const I2C_ADDR_LEN: i32 = 9i32;
+
+const I2C_DATA_LEN: i32 = 9i32;
+
+const I2C_FUNC_10BIT_ADDR: i32 = 0x00000002i32;
+
+const I2C_FUNC_I2C: i32 = 0x00000001i32;
+
+const I2C_FUNC_SMBUS_BLOCK_PROC_CALL: i32 = 0x00008000i32;
+
+const I2C_FUNC_SMBUS_EMUL: i32 = 0x00010000i32 | (0x00020000i32 | 0x00040000i32)
+    | (0x00080000i32 | 0x00100000i32) | (0x00200000i32 | 0x00400000i32) | 0x00800000i32
+    | 0x02000000i32 | (0x04000000i32 | 0x08000000i32) | 0x00000008i32;
+
+const I2C_FUNC_SMBUS_READ_BLOCK_DATA: i32 = 0x01000000i32;
+
+const I2C_M_RD: i32 = 0x0001i32;
+
+const I2C_M_STOP: i32 = 0x8000i32;
+
+const I2C_START_LEN: i32 = 1i32;
+
+const I2C_STOP_LEN: i32 = 1i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -2348,74 +2952,125 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely__2!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely__2!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const NSEC_PER_USEC: i64 = 1000i64;
+
+const TASK_UNINTERRUPTIBLE: i32 = 0x00000002i32;
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
+const USEC_PER_MSEC: i64 = 1000i64;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as i32).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as i32).wrapping_sub(1))
+    };
 }
 
-macro_rules! __WRITE_ONCE__3 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut bool, $val) };
-if true {
-break;
-}
-}
-};
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE__3 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut bool, $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Compile time versions of __arch_hweightN()
 macro_rules! __const_hweight8__2 {
-($w:expr) => {
-((((($w) as i32) as u64) & 1u64 != 0) as i32).wrapping_add((((($w) as i32) as u64) & 2u64 != 0) as i32).wrapping_add((((($w) as i32) as u64) & 4u64 != 0) as i32).wrapping_add((((($w) as i32) as u64) & 8u64 != 0) as i32).wrapping_add((((($w) as i32) as u64) & 16u64 != 0) as i32).wrapping_add((((($w) as i32) as u64) & 32u64 != 0) as i32).wrapping_add((((($w) as i32) as u64) & 64u64 != 0) as i32).wrapping_add((((($w) as i32) as u64) & 128u64 != 0) as i32) as u32
-};
+    ($w:expr) => {
+        (!(!(((($w) as i32) as u64) & 1u64 << 0i32 != 0)) as i32)
+            .wrapping_add(!(!(((($w) as i32) as u64) & 1u64 << 1i32 != 0)) as i32)
+            .wrapping_add(!(!(((($w) as i32) as u64) & 1u64 << 2i32 != 0)) as i32)
+            .wrapping_add(!(!(((($w) as i32) as u64) & 1u64 << 3i32 != 0)) as i32)
+            .wrapping_add(!(!(((($w) as i32) as u64) & 1u64 << 4i32 != 0)) as i32)
+            .wrapping_add(!(!(((($w) as i32) as u64) & 1u64 << 5i32 != 0)) as i32)
+            .wrapping_add(!(!(((($w) as i32) as u64) & 1u64 << 6i32 != 0)) as i32)
+            .wrapping_add(!(!(((($w) as i32) as u64) & 1u64 << 7i32 != 0)) as i32) as u32
+    };
+}
+
+macro_rules! __drm_dbg {
+    ($cat:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                core::ptr::null::<device>(),
+                ($cat) as u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2425,81 +3080,113 @@ macro_rules! __const_hweight8__2 {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
-macro_rules! __must_be_array__12 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2581>() as i32
-};
+macro_rules! __must_be_array__8 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_dp_helper_c_442>() as i32
+    };
 }
 
-macro_rules! __must_be_array__16 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_dp_helper_c_442>() as i32
-};
+macro_rules! __must_be_array__9 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2462>() as i32
+    };
 }
 
-macro_rules! __must_be_array__23 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2462>() as i32
-};
-}
-
-/// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr {
-() => {
-core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2410>() as i32
-};
+macro_rules! __must_be_array__17 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2581>() as i32
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr__3 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2410_2>() as i32
-};
+macro_rules! __must_be_cstr__4 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2410_2>() as i32
+    };
+}
+
+/// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
+macro_rules! __must_be_cstr__5 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2410>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__5 {
-() => {
-((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<bool>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
-macro_rules! __ratelimit__2 {
-($state:expr) => {
-unsafe { ___ratelimit($state, c"drm_dp_i2c_do_msg".as_ptr() as *const u8) }
-};
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+macro_rules! __ratelimit {
+    ($state:expr) => {
+        unsafe { ___ratelimit($state, c"drm_dp_i2c_do_msg".as_ptr() as *const u8) }
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2524,9 +3211,53 @@ unsafe { ___ratelimit($state, c"drm_dp_i2c_do_msg".as_ptr() as *const u8) }
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
+}
+
+/// __sign_use for integer expressions:
+///   bit #0 set if ok for unsigned comparisons
+///   bit #1 set if ok for signed comparisons
+///
+/// In particular, statically non-negative signed integer expressions
+/// are ok for both.
+///
+/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
+/// in expressions, and are accepted for signed conversions for now.
+/// This is debatable.
+///
+/// Note that 'x' is the original expression, and 'ux' is the unique variable
+/// that contains the value.
+///
+/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
+/// value (but without evaluating it for side effects!
+/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
+///
+/// Pointers end up being checked by the normal C type rules at the actual
+/// comparison, and these expressions only need to be careful to not cause
+/// warnings for pointer use.
+macro_rules! __sign_use__4 {
+    ($ux:expr) => {
+        if is_signed_type__4!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u8>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2551,27 +3282,43 @@ if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__3 {
-($ux:expr) => {
-if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u32>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u32>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok3 {
-($ux:expr, $uy:expr, $uz:expr) => {
-__sign_use!($ux) & __sign_use!($uy) & __sign_use!($uz)
-};
+    ($ux:expr, $uy:expr, $uz:expr) => {
+        __sign_use!($ux) & __sign_use!($uy) & __sign_use!($uz)
+    };
 }
 
-macro_rules! __types_ok__3 {
-($ux:expr, $uy:expr) => {
-__sign_use__3!($ux) & __sign_use__3!($uy)
-};
+macro_rules! __types_ok3__2 {
+    ($ux:expr, $uy:expr, $uz:expr) => {
+        __sign_use__4!($ux) & __sign_use__4!($uy) & __sign_use__4!($uz)
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
+}
+
+macro_rules! __types_ok__3 {
+    ($ux:expr, $uy:expr) => {
+        __sign_use__3!($ux) & __sign_use__3!($uy)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2584,14 +3331,11 @@ __sign_use!($ux) & __sign_use!($uy)
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2601,14 +3345,18 @@ break;
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__32 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__46!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+macro_rules! container_of__14 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__25!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2618,14 +3366,35 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__39 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__23!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+macro_rules! container_of__17 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__47!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_err(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -2641,33 +3410,181 @@ __v
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __v2: u32 = ($base) as u32;
-let __v3: u32 = ((($n) as u64) % (__v2 as u64)) as u32;
-$n = (($n) as u64) / (__v2 as u64);
-__v = __v3;
-};
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = ($base) as u32;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
+}
+
+macro_rules! drm_dbg_dp {
+    ($drm:expr, $fmt:expr) => {
+        drm_dev_dbg__2!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_DP as i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! drm_dbg_dp__2 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_DP as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__3 {
+    ($drm:expr, $fmt:expr) => {
+        drm_dev_dbg__2!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__8 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__2 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__6 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__4 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__13 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9,
+            $__VA_ARGS____10
+        );
+    };
 }
 
 macro_rules! drm_debug_enabled {
-($category:expr) => {
-drm_debug_enabled_raw(($category) as u32)
-};
+    ($category:expr) => {
+        drm_debug_enabled_raw(($category) as u32)
+    };
+}
+
+macro_rules! drm_dev_dbg {
+    ($dev:expr, $cat:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                ($dev) as *const device,
+                ($cat) as u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! drm_dev_dbg__2 {
+    ($dev:expr, $cat:expr, $fmt:expr) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                ($dev) as *const device,
+                ($cat) as u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
 }
 
 /// Generic interface.
 macro_rules! hweight8 {
-($w:expr) => {
-{
-let __v: u32 = if unsafe { __slate_intrinsic_70b71f185ebb8c4a($w) } {
-__const_hweight8__2!($w)
-} else {
-__arch_hweight8(($w) as u32)
-};
-__v
-}
-};
+    ($w:expr) => {
+        {
+            let __v: u32 = if unsafe { __slate_intrinsic_70b71f185ebb8c4a($w) } {
+                __const_hweight8__2!($w)
+            } else {
+                __arch_hweight8(($w) as u32)
+            };
+            __v
+        }
+    };
 }
 
 /// ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -2679,76 +3596,105 @@ __v
 ///
 /// selects the appropriately-sized optimised version depending on sizeof(n)
 macro_rules! ilog2 {
-($n:expr) => {
-if unsafe { __slate_intrinsic_70b71f185ebb8c4a($n) } { if (($n) as i32) < 2 { 0i32 } else { 63i32.wrapping_sub((($n) as u64).leading_zeros() as i32) } } else { if (core::mem::size_of::<u8>() as u64) <= 4 { __ilog2_u32(($n) as u32) } else { __ilog2_u64(($n) as u64) } }
-};
-}
-
-/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-/// bool and also pointer types.
-macro_rules! is_signed_type__3 {
-() => {
-(1i32.wrapping_neg() as u32) < 1
-};
+    ($n:expr) => {
+        if unsafe { __slate_intrinsic_70b71f185ebb8c4a($n) } {
+            if (($n) as i32) < 2 {
+                0i32
+            } else {
+                63i32.wrapping_sub((($n) as u64).leading_zeros() as i32)
+            }
+        } else if (core::mem::size_of::<u8>() as u64) <= 4 {
+            __ilog2_u32(($n) as u32)
+        } else {
+            __ilog2_u64(($n) as u64)
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__2 {
-() => {
-1i32.wrapping_neg() < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u32) < (1i32 as u32)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__4 {
+    () => {
+        ((1i32.wrapping_neg() as u8) as i32) < ((1i32 as u8) as i32)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__3 {
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 /// Add a ktime_t variable and a scalar nanosecond value.
 /// res = kt + nsval:
 macro_rules! ktime_add_ns {
-($kt:expr, $nsval:expr) => {
-(($kt) as u64).wrapping_add($nsval)
-};
+    ($kt:expr, $nsval:expr) => {
+        (($kt) as u64).wrapping_add($nsval)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! might_sleep {
-() => {
-loop {
-might_resched();
-if true {
-break;
-}
-}
-};
+    () => {
+        might_resched();
+    };
 }
 
 macro_rules! might_sleep_if {
-($cond:expr) => {
-loop {
-if $cond {
-might_sleep!();
-}
-if true {
-break;
-}
-}
-};
+    ($cond:expr) => {
+        if $cond {
+            might_sleep!();
+        }
+    };
 }
 
-macro_rules! offsetof__23 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, ddc) as u64
-};
+macro_rules! offsetof__25 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, ddc) as u64
+    };
 }
 
-macro_rules! offsetof__46 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, crc_work) as u64
-};
+macro_rules! offsetof__47 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, crc_work) as u64
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2757,39 +3703,33 @@ core::mem::offset_of!($TYPE, crc_work) as u64
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-macro_rules! unlikely__3 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut __SCK__WARN_trap: static_call_key;
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut __SCK__might_resched: static_call_key;
-    static mut cpuinfo_op: seq_operations;
+    static cpuinfo_op: seq_operations;
     static mut system_percpu_wq: *mut workqueue_struct;
     static mut sighand_cachep: *mut kmem_cache;
-    static mut param_ops_int: kernel_param_ops;
+    static param_ops_int: kernel_param_ops;
     static mut kstat: kernel_stat;
     static mut __drm_debug: u64;
     fn ___ratelimit(arg0: *mut ratelimit_state, arg1: *const u8) -> i32;
@@ -2814,16 +3754,30 @@ unsafe extern "C" {
     fn mutex_trylock(arg0: *mut mutex) -> i32;
     fn mutex_unlock(arg0: *mut mutex);
     fn ktime_get() -> i64;
-    fn queue_work_on(arg0: i32, arg1: *mut workqueue_struct, arg2: *mut work_struct) -> bool;
+    fn queue_work_on(
+        arg0: i32,
+        arg1: *mut workqueue_struct,
+        arg2: *mut work_struct,
+    ) -> bool;
     fn flush_work(arg0: *mut work_struct) -> bool;
     fn devm_kmalloc(arg0: *mut device, arg1: u64, arg2: u32) -> *mut ();
     fn hrtimer_start_range_ns(arg0: *mut hrtimer, arg1: i64, arg2: u64, arg3: u32);
     fn __compiletime_assert_388();
     fn __compiletime_assert_409();
     fn dev_driver_string(arg0: *const device) -> *const u8;
-    fn devm_backlight_device_register(arg0: *mut device, arg1: *const u8, arg2: *mut device, arg3: *mut (), arg4: *const backlight_ops, arg5: *const backlight_properties) -> *mut backlight_device;
+    fn devm_backlight_device_register(
+        arg0: *mut device,
+        arg1: *const u8,
+        arg2: *mut device,
+        arg3: *mut (),
+        arg4: *const backlight_ops,
+        arg5: *const backlight_properties,
+    ) -> *mut backlight_device;
     fn usleep_range_state(arg0: u64, arg1: u64, arg2: u32);
-    fn acpi_create_platform_device(arg0: *mut acpi_device, arg1: *const property_entry) -> *mut platform_device;
+    fn acpi_create_platform_device(
+        arg0: *mut acpi_device,
+        arg1: *const property_entry,
+    ) -> *mut platform_device;
     fn seq_write(arg0: *mut seq_file, arg1: *const (), arg2: u64) -> i32;
     fn seq_printf(arg0: *mut seq_file, arg1: *const u8, ...);
     fn seq_putc(arg0: *mut seq_file, arg1: u8);
@@ -2832,17 +3786,48 @@ unsafe extern "C" {
     fn __builtin_strlen(arg0: *const u8) -> u64;
     fn i2c_add_adapter(arg0: *mut i2c_adapter) -> i32;
     fn i2c_del_adapter(arg0: *mut i2c_adapter);
-    fn drm_object_property_set_value(arg0: *mut drm_mode_object, arg1: *mut drm_property, arg2: u64) -> i32;
-    fn drm_modeset_lock(arg0: *mut drm_modeset_lock, arg1: *mut drm_modeset_acquire_ctx) -> i32;
-    fn drm_crtc_add_crc_entry(arg0: *mut drm_crtc, arg1: bool, arg2: u32, arg3: *mut u32) -> i32;
+    fn drm_object_property_set_value(
+        arg0: *mut drm_mode_object,
+        arg1: *mut drm_property,
+        arg2: u64,
+    ) -> i32;
+    fn drm_modeset_lock(
+        arg0: *mut drm_modeset_lock,
+        arg1: *mut drm_modeset_acquire_ctx,
+    ) -> i32;
+    fn drm_crtc_add_crc_entry(
+        arg0: *mut drm_crtc,
+        arg1: bool,
+        arg2: u32,
+        arg3: *mut u32,
+    ) -> i32;
     fn drm_atomic_commit(arg0: *mut drm_atomic_commit) -> i32;
-    fn drm_dp_mst_dpcd_read(arg0: *mut drm_dp_aux, arg1: u32, arg2: *mut (), arg3: u64) -> i64;
-    fn drm_dp_mst_dpcd_write(arg0: *mut drm_dp_aux, arg1: u32, arg2: *mut (), arg3: u64) -> i64;
-    fn drm_display_mode_from_cea_vic(arg0: *mut drm_device, arg1: u8) -> *mut drm_display_mode;
+    fn drm_dp_mst_dpcd_read(
+        arg0: *mut drm_dp_aux,
+        arg1: u32,
+        arg2: *mut (),
+        arg3: u64,
+    ) -> i64;
+    fn drm_dp_mst_dpcd_write(
+        arg0: *mut drm_dp_aux,
+        arg1: u32,
+        arg2: *mut (),
+        arg3: u64,
+    ) -> i64;
+    fn drm_display_mode_from_cea_vic(
+        arg0: *mut drm_device,
+        arg1: u8,
+    ) -> *mut drm_display_mode;
     fn drm_edid_raw(arg0: *const drm_edid) -> *const edid;
     fn drm_printf(arg0: *mut drm_printer, arg1: *const u8, ...);
     fn drm_dev_printk(arg0: *const device, arg1: *const u8, arg2: *const u8, ...);
-    fn __drm_dev_dbg(arg0: *mut _ddebug, arg1: *const device, arg2: u32, arg3: *const u8, ...);
+    fn __drm_dev_dbg(
+        arg0: *mut _ddebug,
+        arg1: *const device,
+        arg2: u32,
+        arg3: *const u8,
+        ...
+    );
     fn drm_crtc_wait_one_vblank(arg0: *mut drm_crtc) -> i32;
     fn __compiletime_assert_687();
     fn __compiletime_assert_692();
@@ -2872,24 +3857,27 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2898,13 +3886,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2913,7 +3899,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2921,20 +3906,23 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -2952,63 +3940,63 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
+struct lock_class_key {}
+
+impl lock_class_key {
+    const ZERO: Self = Self {};
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3016,6 +4004,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3023,12 +4016,23 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
 
+impl ratelimit_state {
+    const ZERO: Self = Self {
+        lock: raw_spinlock::ZERO,
+        interval: 0i32,
+        burst: 0i32,
+        rs_n_left: __SlateRecord_types_h_188::ZERO,
+        missed: __SlateRecord_types_h_188::ZERO,
+        flags: 0u32,
+        begin: 0u64,
+    };
+}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3036,77 +4040,87 @@ struct cacheline_padding {
     x: [u8; 0],
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_0() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -3115,7 +4129,6 @@ struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -3127,16 +4140,12 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -3146,22 +4155,6 @@ struct va_format {
     va: *mut core::ffi::VaList<'static>,
 }
 
-
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -3200,7 +4193,6 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -3209,12 +4201,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3222,7 +4211,6 @@ struct range {
     start: u64,
     end: u64,
 }
-
 
 // __ffs - find first set bit in word
 // @word: The word to search
@@ -3233,66 +4221,75 @@ struct range {
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
-}
-
-#[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn __arch_hweight32(mut w: u32) -> u32 {
-let mut res: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n", lateout("ax") __t0, in("di") w as u32, options(pure, nomem, att_syntax));
-res = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
-res
+
+#[inline(always)]
+fn __arch_hweight32(w: u32) -> u32 {
+    let mut res: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n",
+            lateout("ax") res,
+            in("di") w,
+            options(pure, nomem, att_syntax),
+        );
+    }
+    res
 }
 
 fn __arch_hweight8(w: u32) -> u32 {
-__arch_hweight32(w & 255)
+    __arch_hweight32(w & 0xff)
 }
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 // order_base_2 - calculate the (rounded up) base 2 order of the argument
@@ -3325,13 +4322,11 @@ struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -3359,13 +4354,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -3373,7 +4366,6 @@ struct __SlateRecord_pgtable_types_h_295 {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3383,10 +4375,9 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits123U0,
 }
 
-
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[repr(C)]
@@ -3397,25 +4388,21 @@ union __SlateRecord_jump_label_h_95 {
     next: *mut static_key_mod,
 }
 
-
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_key_mod {
-}
-
+struct static_key_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key {
-    enabled: __SlateRecord_types_h_190,
+    enabled: __SlateRecord_types_h_188,
     __slate_anon_1: __SlateRecord_jump_label_h_95,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3425,20 +4412,17 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_true {
     key: static_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_false {
     key: static_key,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3448,13 +4432,11 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits130U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -3467,49 +4449,41 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn might_resched() {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__might_resched as *const ()) };
-unsafe { __v0.unwrap()() };
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__might_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__might_resched_13: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__might_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__might_resched_13: *mut () = core::ptr::addr_of_mut!(__SCK__might_resched)
+    as *mut ();
 
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_14() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_15() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_14() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_15() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
 // list_entry - get the struct for this entry
@@ -3538,24 +4512,22 @@ break;
 // @member:	the name of the list_head within the struct.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[inline(always)]
 fn native_pause() {
-unsafe {
-core::arch::asm!("pause", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!("pause", options(nostack, att_syntax));
+    }
 }
 
 #[inline(always)]
 fn cpu_relax() {
-native_pause();
+    native_pause();
 }
 
 fn mul_u32_u32(a: u32, b: u32) -> u64 {
-(a as u64).wrapping_mul(b as u64)
+    (a as u64).wrapping_mul(b as u64)
 }
 
 // DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
@@ -3589,14 +4561,12 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3605,7 +4575,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3618,7 +4587,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3628,14 +4596,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3646,14 +4612,12 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3662,7 +4626,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3673,7 +4636,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3681,13 +4643,11 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3695,12 +4655,9 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3708,28 +4665,22 @@ struct rwlock {
     raw_lock: qrwlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3742,12 +4693,9 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3757,10 +4705,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3770,13 +4717,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3785,13 +4730,11 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3799,14 +4742,12 @@ struct llist_node {
     next: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3817,12 +4758,9 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3830,13 +4768,11 @@ struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3846,7 +4782,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -3854,7 +4789,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3864,13 +4798,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3879,13 +4811,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3894,12 +4824,9 @@ struct timerqueue_linked_node {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3915,7 +4842,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -3925,28 +4851,23 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3954,7 +4875,6 @@ struct rlimit {
     rlim_cur: u64,
     rlim_max: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3964,13 +4884,11 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3978,7 +4896,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3992,14 +4909,12 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4010,7 +4925,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4018,7 +4932,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4030,14 +4943,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4049,7 +4960,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4058,14 +4968,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4075,14 +4983,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4092,31 +4998,27 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4124,16 +5026,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4144,14 +5044,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4161,7 +5059,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -4169,7 +5066,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4183,14 +5079,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4200,7 +5094,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -4208,7 +5101,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4218,21 +5110,17 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4240,12 +5128,9 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4254,14 +5139,12 @@ struct rseq_ids {
     node_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4272,14 +5155,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4289,7 +5170,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -4297,14 +5177,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4316,7 +5194,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_74 {
@@ -4324,14 +5201,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4341,13 +5216,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4366,20 +5239,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4388,20 +5258,17 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4411,7 +5278,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -4419,16 +5285,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4436,7 +5300,6 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -4487,48 +5350,33 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4542,24 +5390,17 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4568,30 +5409,21 @@ struct load_weight {
     inv_weight: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct rcu_node {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4607,12 +5439,9 @@ struct sched_avg {
     util_est: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4643,7 +5472,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4676,7 +5504,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -4688,7 +5515,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4710,24 +5536,17 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4735,7 +5554,6 @@ union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -4745,19 +5563,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4876,16 +5690,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4969,7 +5783,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -4998,7 +5811,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -5013,15 +5825,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 fn __mutex_init(lock: *mut mutex, name: *const u8, key: *mut lock_class_key) {
-unsafe { mutex_init_generic(lock) };
+    unsafe { mutex_init_generic(lock) };
 }
 
 #[repr(C)]
@@ -5033,14 +5842,12 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -5167,7 +5974,6 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_entry {
@@ -5177,7 +5983,6 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -5185,12 +5990,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5199,13 +6001,11 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -5218,35 +6018,27 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5255,7 +6047,6 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
@@ -5263,12 +6054,9 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5277,32 +6065,29 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 fn ktime_compare(cmp1: i64, cmp2: i64) -> i32 {
-if cmp1 < cmp2 {
-return 1i32.wrapping_neg();
-}
-if cmp1 > cmp2 {
-return 1;
-}
-0
+    if cmp1 < cmp2 {
+        return -1;
+    }
+    if cmp1 > cmp2 {
+        return 1;
+    }
+    0
 }
 
 fn ktime_add_us(kt: i64, usec: u64) -> i64 {
-ktime_add_ns!(kt, usec.wrapping_mul(1000)) as i64
+    ktime_add_ns!(kt, usec.wrapping_mul(NSEC_PER_USEC as u64)) as i64
 }
 
 #[repr(C)]
@@ -5314,7 +6099,6 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_work {
@@ -5323,12 +6107,10 @@ struct rcu_work {
     wq: *mut workqueue_struct,
 }
 
-
-fn __init_work(work: *mut work_struct, onstack: i32) {
-}
+fn __init_work(work: *mut work_struct, onstack: i32) {}
 
 fn queue_work(wq: *mut workqueue_struct, work: *mut work_struct) -> bool {
-unsafe { queue_work_on(64i32, wq, work) }
+    unsafe { queue_work_on(WORK_CPU_UNBOUND as i32, wq, work) }
 }
 
 #[repr(C)]
@@ -5337,16 +6119,13 @@ union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
 
-
 fn schedule_work(work: *mut work_struct) -> bool {
-queue_work(unsafe { system_percpu_wq }, work)
+    queue_work(unsafe { system_percpu_wq }, work)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5359,20 +6138,16 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5396,7 +6171,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -5408,7 +6182,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5431,14 +6204,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5450,7 +6222,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct notifier_block {
@@ -5458,7 +6229,6 @@ struct notifier_block {
     next: *mut notifier_block,
     priority: i32,
 }
-
 
 // Suits me
 // Don't call further
@@ -5471,7 +6241,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -5479,7 +6248,6 @@ struct arch_uprobe_task {
     saved_trap_nr: u32,
     saved_tf: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5489,12 +6257,9 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5512,14 +6277,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5529,7 +6292,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5538,14 +6300,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5554,14 +6314,12 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5578,13 +6336,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5593,7 +6349,6 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
@@ -5601,14 +6356,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5619,18 +6372,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -5638,43 +6388,37 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5685,19 +6429,15 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5709,7 +6449,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5718,7 +6457,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5729,14 +6467,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5745,22 +6481,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5769,20 +6501,16 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5792,7 +6520,6 @@ struct pfnmap_track_ctx {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -5800,19 +6527,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5822,14 +6547,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5840,7 +6563,6 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits415U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -5848,15 +6570,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5865,17 +6585,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5884,18 +6602,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5904,14 +6620,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5921,14 +6635,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5941,15 +6653,13 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5960,13 +6670,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5983,7 +6692,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -5993,15 +6702,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6010,7 +6717,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6021,14 +6727,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6039,14 +6743,12 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -6063,7 +6765,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -6092,14 +6793,12 @@ struct idr {
     idr_next: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6108,20 +6807,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6129,7 +6824,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
@@ -6140,18 +6834,13 @@ struct ida {
     xa: xarray,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6164,11 +6853,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -6180,7 +6869,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -6201,47 +6890,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6252,13 +6934,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6269,12 +6949,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -6288,7 +6967,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6306,7 +6984,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits465U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6326,7 +7003,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -6337,7 +7013,6 @@ struct kobj_ns_type_operations {
     initial_ns: Option<unsafe extern "C" fn() -> *const ns_common>,
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6351,8 +7026,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -6371,14 +7046,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6390,7 +7063,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6405,14 +7077,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // Permissions on a sysfs file: you didn't miss the 0 prefix did you?
 // USER_READABLE >= GROUP_READABLE >= OTHER_READABLE
@@ -6432,9 +7102,8 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits467U0,
 }
 
-
 fn kobject_name(kobj: *const kobject) -> *const u8 {
-unsafe { (*kobj).name }
+    unsafe { (*kobj).name }
 }
 
 #[repr(C)]
@@ -6445,27 +7114,20 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6477,12 +7139,9 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6491,7 +7150,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6502,13 +7160,11 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6538,7 +7194,6 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -6547,7 +7202,6 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
@@ -6555,12 +7209,9 @@ struct pm_subsys_data {
     refcount: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6579,8 +7230,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits492U2,
     links_count: u32,
     request: u32,
@@ -6598,7 +7249,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits492U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -6610,7 +7260,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6639,7 +7288,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -6653,22 +7301,20 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
 
-
 fn devm_kzalloc(dev: *mut device, size: u64, gfp: u32) -> *mut () {
-unsafe { devm_kmalloc(dev, size, gfp | (BIT!(8i32) as u32)) }
+    unsafe { devm_kmalloc(dev, size, gfp | __GFP_ZERO!()) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6677,14 +7323,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6699,14 +7343,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6722,14 +7364,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6738,23 +7378,20 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6763,12 +7400,9 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6776,7 +7410,6 @@ struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6789,12 +7422,9 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6805,7 +7435,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6820,9 +7449,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6832,21 +7460,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6855,13 +7480,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -6873,13 +7496,11 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6888,7 +7509,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -6896,7 +7516,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6908,14 +7527,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6927,14 +7544,12 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6943,7 +7558,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6956,8 +7570,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -6968,12 +7582,9 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6981,22 +7592,20 @@ struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7005,14 +7614,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7025,19 +7632,18 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -7057,7 +7663,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -7070,14 +7675,12 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7093,31 +7696,31 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7127,7 +7730,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7141,7 +7743,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -7149,33 +7750,25 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7183,12 +7776,9 @@ struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7197,15 +7787,13 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7214,7 +7802,6 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
@@ -7222,12 +7809,11 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -7242,7 +7828,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits290U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -7292,21 +7878,23 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_388() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_388() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
@@ -7316,12 +7904,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7330,14 +7915,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7349,14 +7932,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7365,9 +7946,8 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -7377,12 +7957,9 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7393,7 +7970,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pid_h_62 {
@@ -7403,7 +7979,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -7411,16 +7986,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7428,7 +8001,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7444,7 +8016,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -7459,7 +8030,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -7469,7 +8039,7 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
@@ -7477,12 +8047,9 @@ struct dquot {
     dq_dqb: mem_dqblk,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7497,12 +8064,9 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7515,11 +8079,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7542,7 +8105,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -7558,14 +8120,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7580,15 +8140,13 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7606,7 +8164,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -7615,7 +8172,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7627,7 +8183,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -7637,7 +8192,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7672,7 +8226,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -7693,7 +8246,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -7714,7 +8267,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -7723,7 +8276,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -7744,7 +8297,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -7755,14 +8307,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -7771,7 +8321,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7794,7 +8343,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -7815,14 +8363,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7831,15 +8377,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7850,84 +8394,67 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_409() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_409() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -7936,14 +8463,13 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits637U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7952,14 +8478,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7968,13 +8492,11 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7983,14 +8505,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -8017,12 +8537,9 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8030,7 +8547,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8040,7 +8556,6 @@ union __SlateRecord_dcache_h_126 {
     d_rcu: callback_head,
     waiters: *mut completion_list,
 }
-
 
 // non-RWF related bits - start at 16
 #[repr(C)]
@@ -8056,12 +8571,9 @@ struct kiocb {
     ki_waitq: *mut wait_page_queue,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8086,7 +8598,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -8094,7 +8605,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -8105,14 +8616,12 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8122,8 +8631,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -8154,12 +8663,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -8170,7 +8679,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -8180,11 +8688,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8198,18 +8705,13 @@ struct file_ra_state {
     prev_pos: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8232,9 +8734,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -8252,40 +8753,31 @@ struct dir_context {
     dt_flags_mask: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8326,7 +8818,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8358,7 +8849,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -8393,12 +8883,9 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8407,13 +8894,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8422,14 +8907,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8438,12 +8921,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8451,7 +8931,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8462,12 +8941,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8476,7 +8952,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8500,7 +8975,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -8508,14 +8982,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8526,18 +8998,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8550,12 +9017,9 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 // One for each parameter, describing how to use it.  Some files do
 // multiple of these per line, so can't just use MODULE_INFO.
@@ -8567,7 +9031,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8581,14 +9044,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8599,7 +9060,6 @@ struct kparam_array {
     ops: *const kernel_param_ops,
     elem: *mut (),
 }
-
 
 // module_param_unsafe - same as module_param but taints kernel
 // @name: the variable to alter, and exposed parameter name.
@@ -8621,7 +9081,6 @@ struct latch_tree_node {
     node: [rb_node; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -8629,7 +9088,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8641,7 +9099,6 @@ struct _ddebug {
     __slate_bits_0: __slate_bits::__SlateBits695U0,
     key: __SlateRecord_dynamic_debug_h_55,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8655,7 +9112,6 @@ struct ddebug_class_map {
     map_type: u32,
 }
 
-
 // DECLARE_DYNDBG_CLASSMAP - declare classnames known by a module
 // @_var:   a struct ddebug_class_map, passed to module_param_cb
 // @_type:  enum class_map_type, chooses bits/verbose, numeric/symbolic
@@ -8668,7 +9124,6 @@ struct its_array {
     num: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_arch_specific {
@@ -8678,14 +9133,12 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dynamic_debug_h_55 {
     dd_key_true: static_key_true,
     dd_key_false: static_key_false,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8696,7 +9149,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8709,14 +9161,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8727,12 +9177,9 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -8743,7 +9190,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8805,9 +9251,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8818,7 +9263,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -8828,36 +9272,25 @@ struct of_device_id {
     data: *const (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8884,18 +9317,13 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8903,42 +9331,32 @@ struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8948,14 +9366,12 @@ struct device_attribute {
     __slate_anon_2: __SlateRecord_device_h_114,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_108 {
     show: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>,
     show_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *mut u8) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8964,7 +9380,6 @@ union __SlateRecord_device_h_114 {
     store_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *const u8, u64) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_dma_parameters {
@@ -8972,7 +9387,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8983,14 +9397,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9002,7 +9414,6 @@ struct device_physical_location {
     lid: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -9010,18 +9421,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9066,7 +9472,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -9091,17 +9496,16 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits489U0,
 }
 
-
 fn dev_name(dev: *const device) -> *const u8 {
-// Use the init name until the kobject becomes available
-if !unsafe { (*dev).init_name }.is_null() {
-return unsafe { (*dev).init_name };
-}
-kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
+    // Use the init name until the kobject becomes available
+    if !::slate_support::opaque_is_null(unsafe { (*dev).init_name }) {
+        return unsafe { (*dev).init_name };
+    }
+    kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
 }
 
 fn dev_get_drvdata(dev: *const device) -> *mut () {
-unsafe { (*dev).driver_data }
+    unsafe { (*dev).driver_data }
 }
 
 #[repr(C)]
@@ -9112,7 +9516,6 @@ struct backlight_ops {
     get_brightness: Option<unsafe extern "C" fn(*mut backlight_device) -> i32>,
     controls_device: Option<unsafe extern "C" fn(*mut backlight_device, *mut device) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9125,6 +9528,16 @@ struct backlight_properties {
     scale: u32,
 }
 
+impl backlight_properties {
+    const ZERO: Self = Self {
+        brightness: 0i32,
+        max_brightness: 0i32,
+        power: 0i32,
+        r#type: 0u32,
+        state: 0u32,
+        scale: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9138,28 +9551,26 @@ struct backlight_device {
     use_count: i32,
 }
 
-
 fn backlight_update_status(bd: *mut backlight_device) -> i32 {
-let mut ret: i32 = 2i32.wrapping_neg();
-unsafe { mutex_lock(core::ptr::addr_of_mut!((*bd).update_lock)) };
-if !unsafe { (*bd).ops }.is_null() && (unsafe { (*(*bd).ops).update_status }) != None {
-ret = unsafe { unsafe { (*(*bd).ops).update_status }.unwrap()(bd) };
-}
-unsafe { mutex_unlock(core::ptr::addr_of_mut!((*bd).update_lock)) };
-ret
+    let mut ret: i32 = ENOENT.wrapping_neg();
+    unsafe { mutex_lock(core::ptr::addr_of_mut!((*bd).update_lock)) };
+    if !::slate_support::opaque_is_null(unsafe { (*bd).ops })
+        && (unsafe { (*(*bd).ops).update_status }) != None {
+        ret = unsafe { (*(*bd).ops).update_status.unwrap()(bd) };
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!((*bd).update_lock)) };
+    ret
 }
 
 fn backlight_disable(bd: *mut backlight_device) -> i32 {
-if bd.is_null() {
-return 0;
-}
-unsafe {
-(*bd).props.power = 4;
-}
-unsafe {
-(*bd).props.state = (*bd).props.state | 2u32;
-}
-backlight_update_status(bd)
+    if ::slate_support::opaque_is_null(bd) {
+        return 0;
+    }
+    unsafe {
+        (*bd).props.power = BACKLIGHT_POWER_OFF;
+        (*bd).props.state |= BL_CORE_FBBLANK as u32;
+    }
+    backlight_update_status(bd)
 }
 
 #[repr(C)]
@@ -9168,7 +9579,6 @@ union __SlateRecord_property_h_397 {
     pointer: *const (),
     value: __SlateRecord_property_h_399,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9180,17 +9590,18 @@ union __SlateRecord_property_h_399 {
     str: [*const u8; 1],
 }
 
-
 fn backlight_is_blank(bd: *const backlight_device) -> bool {
-(unsafe { (*bd).props.power }) != 0 || (unsafe { (*bd).props.state }) & 3u32 != 0
+    (unsafe { (*bd).props.power }) != BACKLIGHT_POWER_ON
+        || (unsafe { (*bd).props.state })
+            & ((BL_CORE_SUSPENDED | BL_CORE_FBBLANK) as u32) != 0
 }
 
 fn backlight_get_brightness(bd: *const backlight_device) -> i32 {
-if backlight_is_blank(bd) {
-return 0;
-} else {
-return unsafe { (*bd).props.brightness };
-}
+    if backlight_is_blank(bd) {
+        return 0;
+    } else {
+        return unsafe { (*bd).props.brightness };
+    }
 }
 
 #[repr(C)]
@@ -9200,7 +9611,6 @@ struct __SlateRecord_actypes_h_910 {
     value: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_915 {
@@ -9208,7 +9618,6 @@ struct __SlateRecord_actypes_h_915 {
     length: u32,
     pointer: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9218,7 +9627,6 @@ struct __SlateRecord_actypes_h_921 {
     pointer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_927 {
@@ -9227,7 +9635,6 @@ struct __SlateRecord_actypes_h_927 {
     elements: *mut acpi_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_933 {
@@ -9235,7 +9642,6 @@ struct __SlateRecord_actypes_h_933 {
     actual_type: u32,
     handle: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9246,7 +9652,6 @@ struct __SlateRecord_actypes_h_939 {
     pblk_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_946 {
@@ -9255,19 +9660,16 @@ struct __SlateRecord_actypes_h_946 {
     resource_order: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 fn bl_get_data(bl_dev: *mut backlight_device) -> *mut () {
-dev_get_drvdata((unsafe { core::ptr::addr_of_mut!((*bl_dev).dev) }) as *const device)
+    dev_get_drvdata(unsafe { core::ptr::addr_of_mut!((*bl_dev).dev) as *const device })
 }
 
 fn usleep_range(min: u64, max: u64) {
-unsafe { usleep_range_state(min, max, 2u32) };
+    unsafe { usleep_range_state(min, max, TASK_UNINTERRUPTIBLE as u32) };
 }
 
 #[repr(C)]
@@ -9281,7 +9683,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -9290,7 +9691,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -9298,7 +9698,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9328,7 +9727,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node_ref_args {
@@ -9337,7 +9735,6 @@ struct software_node_ref_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9349,7 +9746,6 @@ struct property_entry {
     __slate_anon_4: __SlateRecord_property_h_397,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node {
@@ -9357,7 +9753,6 @@ struct software_node {
     parent: *const software_node,
     properties: *const property_entry,
 }
-
 
 // Fixed by ACPI spec
 #[repr(C)]
@@ -9373,13 +9768,11 @@ union acpi_object {
     power_resource: __SlateRecord_actypes_h_946,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_249 {
     __slate_bits_0: __slate_bits::__SlateBits784U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9389,7 +9782,6 @@ struct acpi_hotplug_profile {
     notify_online: Option<unsafe extern "C" fn(*mut acpi_device)>,
     __slate_bits_0: __slate_bits::__SlateBits769U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9405,7 +9797,6 @@ struct acpi_scan_handler {
     hotplug: acpi_hotplug_profile,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_hotplug_context {
@@ -9415,13 +9806,11 @@ struct acpi_hotplug_context {
     fixup: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_281 {
     __slate_bits_0: __slate_bits::__SlateBits788U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9429,13 +9818,11 @@ struct acpi_device_status {
     __slate_bits_0: __slate_bits::__SlateBits775U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_flags {
     __slate_bits_0: __slate_bits::__SlateBits776U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9443,13 +9830,11 @@ struct acpi_device_dir {
     entry: *mut proc_dir_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_pnp_type {
     __slate_bits_0: __slate_bits::__SlateBits780U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9462,19 +9847,15 @@ struct acpi_device_pnp {
     ids: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct acpi_gpio_mapping {
-}
-
+struct acpi_gpio_mapping {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power_flags {
     __slate_bits_0: __slate_bits::__SlateBits782U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9485,12 +9866,9 @@ struct acpi_device_power_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct platform_device {
-}
-
+struct platform_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9501,13 +9879,11 @@ struct acpi_device_power {
     state_for_enumeration: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf_flags {
     __slate_bits_0: __slate_bits::__SlateBits786U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9518,7 +9894,6 @@ struct acpi_device_perf_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf {
@@ -9528,36 +9903,25 @@ struct acpi_device_perf {
     states: *mut acpi_device_perf_state,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9565,13 +9929,11 @@ struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_wakeup_flags {
     __slate_bits_0: __slate_bits::__SlateBits790U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9580,14 +9942,12 @@ union __SlateRecord_user_namespace_h_26 {
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_27 {
     extent: [uid_gid_extent; 5],
     nr_extents: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9596,12 +9956,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9609,7 +9966,6 @@ struct acpi_device_wakeup_context {
     func: Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>,
     dev: *mut device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9625,7 +9981,6 @@ struct acpi_device_wakeup {
     enable_count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_data {
@@ -9634,7 +9989,6 @@ struct acpi_device_data {
     of_compatible: *const acpi_object,
     subnodes: list_head,
 }
-
 
 // The maximum expected number of CSI-2 data lanes.
 //
@@ -9655,7 +10009,6 @@ struct acpi_device_software_node_port {
     remote_ep: [software_node_ref_args; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_software_nodes {
@@ -9665,7 +10018,6 @@ struct acpi_device_software_nodes {
     ports: *mut acpi_device_software_node_port,
     num_ports: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9696,7 +10048,6 @@ struct acpi_device {
     physical_node_lock: mutex,
     remove: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9784,9 +10135,8 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 fn str_yes_no(v: bool) -> *const u8 {
-(if v { c"yes".as_ptr() as *mut u8 } else { c"no".as_ptr() as *mut u8 }) as *const u8
+    (if v { c"yes".as_ptr() as *mut u8 } else { c"no".as_ptr() as *mut u8 }) as *const u8
 }
 
 #[repr(C)]
@@ -9806,12 +10156,9 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9822,18 +10169,18 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[inline(always)]
 fn seq_puts(m: *mut seq_file, s: *const u8) {
-if !unsafe { __slate_intrinsic_70b71f185ebb8c4a(*s) } {
-unsafe { __seq_puts(m, s) };
-} else {
-if (unsafe { *s.wrapping_offset(0 as isize) }) != 0 && (unsafe { *s.wrapping_offset(1 as isize) }) == 0 {
-unsafe { seq_putc(m, *s.wrapping_offset(0 as isize)) };
-} else {
-unsafe { seq_write(m, s as *const (), __builtin_strlen(s)) };
-}
-}
+    if !unsafe { __slate_intrinsic_70b71f185ebb8c4a(*s) } {
+        unsafe { __seq_puts(m, s) };
+    } else {
+        if (unsafe { *s.wrapping_offset(0 as isize) }) != 0
+            && (unsafe { *s.wrapping_offset(1 as isize) }) == 0 {
+            unsafe { seq_putc(m, *s.wrapping_offset(0 as isize)) };
+        } else {
+            unsafe { seq_write(m, s as *const (), __builtin_strlen(s)) };
+        }
+    }
 }
 
 #[repr(C)]
@@ -9843,7 +10190,6 @@ struct ns_tree_root {
     ns_list_head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_node {
@@ -9851,18 +10197,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9871,7 +10215,6 @@ union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_645 {
@@ -9879,12 +10222,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9893,7 +10233,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -9901,12 +10240,9 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9919,7 +10255,6 @@ struct ns_common {
     __slate_anon_5: ns_tree,
     ns_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9935,14 +10270,12 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9951,12 +10284,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9965,7 +10295,6 @@ struct uid_gid_extent {
     lower_first: u32,
     count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9977,7 +10306,6 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
@@ -9985,37 +10313,27 @@ union __SlateRecord_mm_h_768 {
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct swap_cluster_info {
-}
-
+struct swap_cluster_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10025,8 +10343,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -10042,31 +10360,25 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct regulator {
-}
-
+struct regulator {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10075,30 +10387,21 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
+struct irq_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_data {
-}
-
+struct msi_parent_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_parent_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10111,12 +10414,9 @@ struct kthread_worker {
     current_work: *mut kthread_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain_chip_generic {
-}
-
+struct irq_domain_chip_generic {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10127,12 +10427,9 @@ struct kthread_work {
     canceling: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10142,7 +10439,6 @@ struct cgroup_file {
     notify_timer: timer_list,
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10156,7 +10452,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -10167,7 +10463,6 @@ struct cgroup_subsys_state {
     rstat_flush_next: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i2c_h_551 {
@@ -10175,14 +10470,12 @@ union __SlateRecord_i2c_h_551 {
     master_xfer: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i2c_h_557 {
     xfer_atomic: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
     master_xfer_atomic: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10211,7 +10504,6 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
@@ -10219,24 +10511,17 @@ struct cgroup_base_stat {
     ntime: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct gpio_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gpio_desc {
-}
-
+struct pinctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pinctrl {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct pinctrl_state {
-}
-
+struct pinctrl_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10247,7 +10532,6 @@ struct css_rstat_cpu {
     owner: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_rstat_base_cpu {
@@ -10257,7 +10541,6 @@ struct cgroup_rstat_base_cpu {
     subtree_bstat: cgroup_base_stat,
     last_subtree_bstat: cgroup_base_stat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10270,7 +10553,6 @@ struct cgroup_freezer_state {
     freeze_start_nsec: u64,
     frozen_nsec: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10316,7 +10598,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -10325,13 +10606,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10359,7 +10639,6 @@ struct cftype {
     lockdep_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_214 {
@@ -10367,14 +10646,12 @@ struct __SlateRecord_hdmi_h_214 {
     y: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_217 {
     x: u16,
     y: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10412,7 +10689,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -10421,7 +10697,6 @@ struct cgroup_namespace {
     ucounts: *mut ucounts,
     root_cset: *mut css_set,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10434,7 +10709,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -10443,7 +10717,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10460,13 +10733,11 @@ struct dev_pagemap {
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_hdmi_h_406 {
     hdmi_type1: hdr_static_metadata,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -10485,7 +10756,6 @@ struct vm_fault {
     prealloc_pte: *mut page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_419 {
@@ -10494,7 +10764,6 @@ struct __SlateRecord_hdmi_h_419 {
     length: u8,
     oui: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10516,7 +10785,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -10571,7 +10839,6 @@ struct fprop_local_percpu {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdi_writeback {
@@ -10583,7 +10850,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -10602,12 +10869,9 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_master {
-}
-
+struct drm_master {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10622,7 +10886,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -10633,7 +10897,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -10641,7 +10904,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10652,10 +10914,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -10663,7 +10925,7 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
@@ -10671,12 +10933,9 @@ struct block_device {
     bd_device: device,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct fs_pin {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10686,7 +10945,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10702,7 +10960,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_page_queue {
@@ -10710,7 +10967,6 @@ struct wait_page_queue {
     bit_nr: i32,
     wait: wait_queue_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10726,26 +10982,21 @@ struct readahead_control {
     _pflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct reclaim_state {
     reclaimed: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_connector_helper_funcs {
-}
-
+struct drm_connector_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct swap_sequential_cluster {
     next: [u32; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10762,7 +11013,7 @@ struct swap_info_struct {
     nonfull_clusters: [list_head; 1],
     frag_clusters: [list_head; 1],
     pages: u32,
-    inuse_pages: __SlateRecord_types_h_197,
+    inuse_pages: __SlateRecord_types_h_195,
     global_cluster: *mut swap_sequential_cluster,
     global_cluster_lock: spinlock,
     swap_extent_root: rb_root,
@@ -10777,7 +11028,6 @@ struct swap_info_struct {
     ops: *const swap_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rt_mutex_base {
@@ -10786,19 +11036,15 @@ struct rt_mutex_base {
     owner: *mut task_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_encoder {
-}
-
+struct drm_encoder {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rt_mutex {
     rtmutex: rt_mutex_base,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10809,18 +11055,13 @@ struct property {
     next: *mut property,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_privacy_screen {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_privacy_screen {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_edid {
-}
-
+struct drm_edid {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10838,18 +11079,13 @@ struct device_node {
     data: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct hdmi_codec_daifmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hdmi_codec_daifmt {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct hdmi_codec_params {
-}
-
+struct hdmi_codec_params {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10859,14 +11095,12 @@ struct irq_fwspec {
     param: [u32; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_fwspec_info {
     flags: u64,
     affinity: *const cpumask,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10883,7 +11117,6 @@ struct irq_domain_ops {
     translate: Option<unsafe extern "C" fn(*mut irq_domain, *mut irq_fwspec, *mut u64, *mut u32) -> i32>,
     get_fwspec_info: Option<unsafe extern "C" fn(*mut irq_fwspec, *mut irq_fwspec_info) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10910,7 +11143,6 @@ struct irq_domain {
     revmap: [*mut irq_data; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_msg {
@@ -10920,10 +11152,6 @@ struct i2c_msg {
     buf: *mut u8,
 }
 
-
-// required for I2C_M_TEN
-// SMBus 2.0 or later
-// required for I2C_M_RECV_LEN
 // Data for SMBus Messages
 // As specified in SMBus standard
 #[repr(C)]
@@ -10933,7 +11161,6 @@ union i2c_smbus_data {
     word: u16,
     block: [u8; 34],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10945,7 +11172,6 @@ struct i2c_algorithm {
     functionality: Option<unsafe extern "C" fn(*mut i2c_adapter) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_lock_operations {
@@ -10953,7 +11179,6 @@ struct i2c_lock_operations {
     trylock_bus: Option<unsafe extern "C" fn(*mut i2c_adapter, u32) -> i32>,
     unlock_bus: Option<unsafe extern "C" fn(*mut i2c_adapter, u32)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10973,7 +11198,6 @@ struct i2c_bus_recovery_info {
     pins_gpio: *mut pinctrl_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_adapter_quirks {
@@ -10984,7 +11208,6 @@ struct i2c_adapter_quirks {
     max_comb_1st_msg_len: u16,
     max_comb_2nd_msg_len: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11013,88 +11236,16 @@ struct i2c_adapter {
     addrs_in_instantiation: [u64; 2],
 }
 
-
 // Adapter locking functions, exported for shared pin cases
 // 1.3
 // 1.2
-// DPI
 // 2.0
 // eDP
 // XXX 1.2?
-// XXX 1.2?
-// DP 1.3
-// DP 1.3
-// DP 1.4
-// DP 2.1a, in units of 2 MPixels/sec
 // eDP 1.4
 // eDP 1.4
-// offset 0
-// offset 1 for VGA is maximum megapixels per second / 8
-//
-// offset 1 for DVI/HDMI is maximum TMDS clock in Mbps / 2.5
-//
-// offset 2 for VGA/DVI/HDMI
-// HDMI2.1 PCON FRL CONFIGURATION
 // DP-HDMI2.1 PCON DSC ENCODER SUPPORT
 // 0x92 through 0x9E
-// DP-HDMI2.1 PCON DSC Version
-// DP-HDMI2.1 PCON DSC Slice capabilities-1
-// DP-HDMI2.1 PCON DSC Slice capabilities-2
-// DP-HDMI2.1 PCON HDMI TX Encoder Bits/pixel increment
-// DP Extended DSC Capabilities
-// DP 1.4a SCR
-// 2.0 128b/132b Link Layer
-// 2.0 128b/132b Link Layer
-// 2.0 128b/132b Link Layer
-// DPCD >= 1.2
-// 1.4a
-// Link/Sink Device Status
-// 1.3
-// 2.0 E11
-// 2.0 E11
-// 2.0 E11
-// 1.2 MST
-// Sink Device-specific
-// Branch Device-specific
-// Link/Sink Device Power Control
-// eDP-specific
-// eDP 1.2
-// eDP 1.5
-// Extended Receiver Capability: See DP_DPCD_REV for definitions
-// DP 1.3
-// DP 1.3
-// 1.4a
-// 2.0 E11
-// 2.0
-// PCON CONFIGURE-1 FRL FOR HDMI SINK
-// PCON CONFIGURE-2 FRL FOR HDMI SINK
-// PCON HDMI LINK STATUS
-// PCON HDMI POST FRL STATUS
-// DP 1.3
-// PCON Downstream HDMI ERROR Status per Lane
-// PCON HDMI CONFIG PPS Override Buffer
-// Valid Offsets to be added to Base : 0-127
-// PCON HDMI CONFIG PPS Override Parameter: Slice height
-// Offset-0 8LSBs of the Slice height.
-// Offset-1 8MSBs of the Slice height.
-// PCON HDMI CONFIG PPS Override Parameter: Slice width
-// Offset-0 8LSBs of the Slice width.
-// Offset-1 8MSBs of the Slice width.
-// PCON HDMI CONFIG PPS Override Parameter: bits_per_pixel
-// Offset-0 8LSBs of the bits_per_pixel.
-// Offset-1 2MSBs of the bits_per_pixel.
-// LTTPR: Link Training (LT)-tunable PHY Repeaters
-// 1.3
-// 1.4a
-// 1.3
-// 1.3
-// 1.4a
-// 1.4a
-// 1.4a
-// 1.4a
-// Repeater modes
-// 1.3
-// 1.3
 // DSC Capabilities 0x60 through 0x6F
 // DP 1.1
 // DP 1.2
@@ -11113,7 +11264,6 @@ struct dp_sdp_header {
     HB3: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_connector_h_1088 {
@@ -11123,14 +11273,12 @@ struct __SlateRecord_drm_connector_h_1088 {
     hdmi: drm_connector_hdmi_infoframe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dp_sdp {
     sdp_header: dp_sdp_header,
     db: [u8; 32],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11139,7 +11287,6 @@ struct hdmi_any_infoframe {
     version: u8,
     length: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11166,7 +11313,6 @@ struct hdmi_avi_infoframe {
     right_bar: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_drm_infoframe {
@@ -11183,12 +11329,9 @@ struct hdmi_drm_infoframe {
     max_fall: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_writeback_job {
-}
-
+struct drm_writeback_job {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11200,7 +11343,6 @@ struct hdmi_spd_infoframe {
     product: [u8; 16],
     sdi: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11218,7 +11360,6 @@ struct hdmi_audio_infoframe {
     downmix_inhibit: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_vendor_infoframe {
@@ -11231,7 +11372,6 @@ struct hdmi_vendor_infoframe {
     s3d_ext_data: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdr_static_metadata {
@@ -11242,7 +11382,6 @@ struct hdr_static_metadata {
     min_cll: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdr_sink_metadata {
@@ -11250,14 +11389,12 @@ struct hdr_sink_metadata {
     __slate_anon_1: __SlateRecord_hdmi_h_406,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union hdmi_vendor_any_infoframe {
     any: __SlateRecord_hdmi_h_419,
     hdmi: hdmi_vendor_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11270,7 +11407,6 @@ union hdmi_infoframe {
     drm: hdmi_drm_infoframe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_object {
@@ -11281,14 +11417,12 @@ struct drm_mode_object {
     free_cb: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_connector_h_2062 {
     lock: mutex,
     audio: drm_connector_hdmi_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11297,7 +11431,6 @@ struct drm_object_properties {
     properties: [*mut drm_property; 64],
     values: [u64; 64],
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -11322,14 +11455,12 @@ struct pid_namespace {
     work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_event {
     r#type: u32,
     length: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11342,7 +11473,6 @@ struct drm_event_vblank {
     crtc_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_event_crtc_sequence {
@@ -11351,7 +11481,6 @@ struct drm_event_crtc_sequence {
     time_ns: i64,
     sequence: u64,
 }
-
 
 // Link Status options
 // extended-types: rather than continue to consume a bit per type,
@@ -11370,12 +11499,9 @@ struct drm_mode_fb_cmd2 {
     modifier: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cec_adapter {
-}
-
+struct cec_adapter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11390,7 +11516,6 @@ struct drm_property {
     enum_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_property_blob {
@@ -11402,14 +11527,12 @@ struct drm_property_blob {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_scrambling {
     supported: bool,
     low_rates: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11418,7 +11541,6 @@ struct drm_scdc {
     read_request: bool,
     scrambling: drm_scrambling,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11434,7 +11556,6 @@ struct drm_hdmi_dsc_cap {
     total_chunk_kbytes: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_hdmi_info {
@@ -11447,7 +11568,6 @@ struct drm_hdmi_info {
     dsc_cap: drm_hdmi_dsc_cap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_monitor_range_info {
@@ -11455,14 +11575,12 @@ struct drm_monitor_range_info {
     max_vfreq: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_luminance_range_info {
     min_luminance: u32,
     max_luminance: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11474,12 +11592,9 @@ struct drm_amd_vsdb_info {
     luminance_range2: drm_luminance_range_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_format_info {
-}
-
+struct drm_format_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11518,12 +11633,9 @@ struct drm_display_info {
     panel_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_framebuffer {
-}
-
+struct drm_framebuffer {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11534,18 +11646,13 @@ struct drm_connector_tv_margins {
     top: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_mode_config_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_mode_config_helper_funcs {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_driver {
-}
-
+struct drm_driver {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11563,7 +11670,6 @@ struct drm_tv_connector_state {
     hue: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_infoframe {
@@ -11571,24 +11677,17 @@ struct drm_connector_hdmi_infoframe {
     set: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_vma_offset_manager {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vma_offset_manager {
-}
-
+struct drm_vram_mm {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vram_mm {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_fb_helper {
-}
-
+struct drm_fb_helper {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11597,7 +11696,6 @@ struct __SlateRecord_drm_device_h_113 {
     final_kfree: *mut (),
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11609,7 +11707,6 @@ struct drm_connector_hdmi_state {
     output_format: u32,
     tmds_char_rate: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11637,7 +11734,6 @@ struct drm_connector_state {
     hdmi: drm_connector_hdmi_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_audio_funcs {
@@ -11647,7 +11743,6 @@ struct drm_connector_hdmi_audio_funcs {
     mute_stream: Option<unsafe extern "C" fn(*mut drm_connector, bool, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_cec_funcs {
@@ -11655,18 +11750,13 @@ struct drm_connector_cec_funcs {
     phys_addr_set: Option<unsafe extern "C" fn(*mut drm_connector, u16)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dma_fence {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dma_fence {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_colorop {
-}
-
+struct drm_colorop {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11675,12 +11765,9 @@ struct drm_connector_infoframe_funcs {
     write_infoframe: Option<unsafe extern "C" fn(*mut drm_connector, *const u8, u64) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_plane_helper_funcs {
-}
-
+struct drm_plane_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11693,7 +11780,6 @@ struct drm_connector_hdmi_funcs {
     hdr_drm: drm_connector_infoframe_funcs,
     spd: drm_connector_infoframe_funcs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11717,7 +11803,6 @@ struct drm_connector_funcs {
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_connector, *mut dentry)>,
     color_format: Option<unsafe extern "C" fn(*const drm_connector_state) -> u32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11743,12 +11828,9 @@ struct drm_cmdline_mode {
     tv_mode_specified: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_self_refresh_data {
-}
-
+struct drm_self_refresh_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11762,12 +11844,9 @@ struct drm_connector_hdmi_audio {
     dai_port: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_crtc_helper_funcs {
-}
-
+struct drm_crtc_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11779,7 +11858,6 @@ struct drm_connector_hdmi {
     infoframes: __SlateRecord_drm_connector_h_2062,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_cec {
@@ -11787,7 +11865,6 @@ struct drm_connector_cec {
     funcs: *const drm_connector_cec_funcs,
     data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11866,12 +11943,9 @@ struct drm_connector {
     cec: drm_connector_cec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_colorop_state {
-}
-
+struct drm_colorop_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11881,7 +11955,6 @@ struct drm_tile_group {
     id: i32,
     group_data: [u8; 9],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11895,7 +11968,6 @@ struct drm_dp_vsc_sdp {
     dynamic_range: u32,
     content_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11912,21 +11984,25 @@ struct drm_dp_as_sdp {
     coasting_vtotal: i32,
 }
 
-
 fn drm_dp_is_branch(dpcd: *const u8) -> bool {
-((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 1i32 != 0
+    (unsafe { *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32 })
+        & DP_DWN_STRM_PORT_PRESENT != 0
 }
 
 fn drm_dp_sink_supports_dsc(dsc_dpcd: *const u8) -> bool {
-((unsafe { *dsc_dpcd.wrapping_offset(0i32 as isize) }) as i32) & 1i32 != 0
+    (unsafe {
+        *dsc_dpcd.wrapping_offset(DP_DSC_SUPPORT.wrapping_sub(DP_DSC_SUPPORT) as isize)
+            as i32
+    }) & DP_DSC_DECOMPRESSION_IS_SUPPORTED != 0
 }
 
 fn drm_edp_backlight_supported(edp_dpcd: *const u8) -> bool {
-((unsafe { *edp_dpcd.wrapping_offset(1 as isize) }) as i32) & 1i32 != 0
+    (unsafe { *edp_dpcd.wrapping_offset(1 as isize) as i32 })
+        & DP_EDP_TCON_BACKLIGHT_ADJUSTMENT_CAP != 0
 }
 
 fn drm_dp_is_uhbr_rate(link_rate: i32) -> bool {
-link_rate >= 1000000
+    link_rate >= 1000000
 }
 
 #[repr(C)]
@@ -11939,6 +12015,15 @@ struct drm_dp_aux_msg {
     size: u64,
 }
 
+impl drm_dp_aux_msg {
+    const ZERO: Self = Self {
+        address: 0u32,
+        request: 0u8,
+        reply: 0u8,
+        buffer: core::ptr::null_mut(),
+        size: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11948,7 +12033,6 @@ struct drm_dp_aux_cec {
     connector: *mut drm_connector,
     unregister_work: delayed_work,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11972,29 +12056,22 @@ struct drm_dp_aux {
     dpcd_probe_disabled: bool,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_set_probe")]
 extern "C" fn drm_dp_dpcd_set_probe(aux: *mut drm_dp_aux, enable: bool) {
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_692() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*aux).dpcd_probe_disabled, !enable);
-if true {
-break;
-}
-}
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<bool>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_692() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__3!((*aux).dpcd_probe_disabled, !enable);
+    }
 }
 
 fn drm_dp_dpcd_readb(aux: *mut drm_dp_aux, offset: u32, valuep: *mut u8) -> i64 {
-drm_dp_dpcd_read(aux, offset, valuep as *mut (), 1u64)
+    drm_dp_dpcd_read(aux, offset, valuep as *mut (), 1u64)
 }
 
 #[repr(C)]
@@ -12003,7 +12080,6 @@ union __SlateRecord_drm_edid_h_126 {
     gtf2: __SlateRecord_drm_edid_h_127,
     cvt: __SlateRecord_drm_edid_h_135,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -12015,7 +12091,6 @@ struct __SlateRecord_drm_edid_h_127 {
     k: u8,
     j: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12029,45 +12104,59 @@ struct __SlateRecord_drm_edid_h_135 {
     preferred_refresh: u8,
 }
 
+fn drm_dp_dpcd_read_data(
+    aux: *mut drm_dp_aux,
+    offset: u32,
+    buffer: *mut (),
+    size: u64,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let buf: *mut u8 = buffer as *mut u8;
+    ret = drm_dp_dpcd_read(aux, offset, buffer, size) as i32;
+    if ret >= 0 {
+        if (ret as u64) < size {
+            return EPROTO.wrapping_neg();
+        }
+        return 0;
+    }
+    // Workaround for USB-C hubs/adapters with buggy firmware that fail
+    // multi-byte AUX reads but work with single-byte reads.
+    // Known affected devices:
+    // - Lenovo USB-C to VGA adapter (VIA VL817, idVendor=17ef, idProduct=7217)
+    // - Dell DA310 USB-C hub (idVendor=413c, idProduct=c010)
+    // Attempt byte-by-byte reading as a fallback.
+    for i in 0..size {
+        ret = drm_dp_dpcd_readb(
+            aux,
+            (offset as u64).wrapping_add(i) as u32,
+            buf.wrapping_offset(i as isize),
+        ) as i32;
+        if ret < 0 {
+            return ret;
+        }
+    }
+    0
+}
 
-fn drm_dp_dpcd_read_data(aux: *mut drm_dp_aux, offset: u32, buffer: *mut (), size: u64) -> i32 {
-let mut ret: i32 = 0;
-let buf: *mut u8 = buffer as *mut u8;
-ret = drm_dp_dpcd_read(aux, offset, buffer, size) as i32;
-if ret >= 0 {
-if (ret as u64) < size {
-return 71i32.wrapping_neg();
-}
-return 0;
-}
-// Workaround for USB-C hubs/adapters with buggy firmware that fail
-// multi-byte AUX reads but work with single-byte reads.
-// Known affected devices:
-// - Lenovo USB-C to VGA adapter (VIA VL817, idVendor=17ef, idProduct=7217)
-// - Dell DA310 USB-C hub (idVendor=413c, idProduct=c010)
-// Attempt byte-by-byte reading as a fallback.
-for i in 0..size {
-ret = drm_dp_dpcd_readb(aux, (offset as u64).wrapping_add(i) as u32, buf.wrapping_offset(i as isize)) as i32;
-if ret < 0 {
-return ret;
-}
-}
-0
-}
-
-fn drm_dp_dpcd_write_data(aux: *mut drm_dp_aux, offset: u32, buffer: *mut (), size: u64) -> i32 {
-let ret: i32 = drm_dp_dpcd_write(aux, offset, buffer, size) as i32;
-if ret < 0 {
-return ret;
-}
-if (ret as u64) < size {
-return 71i32.wrapping_neg();
-}
-0
+fn drm_dp_dpcd_write_data(
+    aux: *mut drm_dp_aux,
+    offset: u32,
+    buffer: *mut (),
+    size: u64,
+) -> i32 {
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_write(aux, offset, buffer, size) as i32;
+    if ret < 0 {
+        return ret;
+    }
+    if (ret as u64) < size {
+        return EPROTO.wrapping_neg();
+    }
+    0
 }
 
 fn drm_dp_dpcd_writeb(aux: *mut drm_dp_aux, offset: u32, mut value: u8) -> i64 {
-drm_dp_dpcd_write(aux, offset, core::ptr::addr_of_mut!(value) as *mut (), 1u64)
+    drm_dp_dpcd_write(aux, offset, core::ptr::addr_of_mut!(value) as *mut (), 1u64)
 }
 
 #[repr(C)]
@@ -12080,9 +12169,8 @@ union __SlateRecord_drm_edid_h_171 {
     cvt: [cvt_timing; 4],
 }
 
-
 fn drm_dp_dpcd_read_byte(aux: *mut drm_dp_aux, offset: u32, valuep: *mut u8) -> i32 {
-drm_dp_dpcd_read_data(aux, offset, valuep as *mut (), 1u64)
+    drm_dp_dpcd_read_data(aux, offset, valuep as *mut (), 1u64)
 }
 
 #[repr(C)]
@@ -12092,9 +12180,8 @@ union __SlateRecord_drm_edid_h_192 {
     other_data: detailed_non_pixel,
 }
 
-
 fn drm_dp_dpcd_write_byte(aux: *mut drm_dp_aux, offset: u32, mut value: u8) -> i32 {
-drm_dp_dpcd_write_data(aux, offset, core::ptr::addr_of_mut!(value) as *mut (), 1u64)
+    drm_dp_dpcd_write_data(aux, offset, core::ptr::addr_of_mut!(value) as *mut (), 1u64)
 }
 
 #[repr(C)]
@@ -12103,7 +12190,6 @@ union __SlateRecord_drm_edid_h_294 {
     product_id: drm_edid_product_id,
     __slate_anon_1: __SlateRecord_drm_edid_h_296,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -12115,14 +12201,12 @@ struct __SlateRecord_drm_edid_h_296 {
     mfg_year: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_print_h_181 {
     series: u32,
     counter: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12134,14 +12218,12 @@ struct drm_dp_dpcd_ident {
     sw_minor_rev: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_desc {
     ident: drm_dp_dpcd_ident,
     quirks: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12151,9 +12233,8 @@ union __SlateRecord_drm_vblank_h_59 {
     seq: drm_event_crtc_sequence,
 }
 
-
 fn drm_dp_has_quirk(desc: *const drm_dp_desc, quirk: u32) -> bool {
-((unsafe { (*desc).quirks }) as u64) & BIT__2!(quirk) != 0
+    (unsafe { (*desc).quirks as u64 }) & BIT!(quirk) != 0
 }
 
 #[repr(C)]
@@ -12165,12 +12246,9 @@ struct drm_edp_backlight_info {
     __slate_bits_0: __slate_bits::__SlateBits1003U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct display_timing {
-}
-
+struct display_timing {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12183,7 +12261,6 @@ struct drm_dp_phy_test_params {
     enhanced_frame_cap: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ww_mutex {
@@ -12191,102 +12268,69 @@ struct ww_mutex {
     ctx: *mut ww_acquire_ctx,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_drm_dp_helper_c_442 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_442 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_1979 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_1979 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_1979_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_1979_2 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_1979_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_1979_3 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_1979_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_1979_4 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_1979_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_1979_5 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_1979_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_1979_6 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_2144 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2144 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_2144_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2144_2 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_2144_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2144_3 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_2144_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2144_4 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_2144_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2144_5 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_2144_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2144_6 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_2410 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2410 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_2410_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2410_2 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2462 {
-}
-
+struct __SlateRecord_drm_dp_helper_c_2462 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12298,24 +12342,127 @@ struct ww_acquire_ctx {
     is_wait_die: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_dp_helper_c_2581 {
-}
+struct __SlateRecord_drm_dp_helper_c_2581 {}
 
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const WORK_OFFQ_POOL_SHIFT: u32 = 21;
+
+const WORK_OFFQ_POOL_BITS: u32 = 31;
+
+const WORK_CPU_UNBOUND: u32 = 64;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const KERNEL_PARAM_FL_UNSAFE: u32 = 1;
+
+const DD_CLASS_TYPE_DISJOINT_BITS: u32 = 0;
+
+const BACKLIGHT_RAW: u32 = 1;
+
+const DP_PHY_DPRX: u32 = 0;
+
+const DP_PHY_LTTPR1: u32 = 1;
+
+const DP_MAX_LTTPR_COUNT: u32 = 8;
+
+const DP_PIXELFORMAT_RGB: u32 = 0;
+
+const DP_PIXELFORMAT_YUV444: u32 = 1;
+
+const DP_PIXELFORMAT_YUV422: u32 = 2;
+
+const DP_PIXELFORMAT_YUV420: u32 = 3;
+
+const DP_PIXELFORMAT_Y_ONLY: u32 = 4;
+
+const DP_PIXELFORMAT_RAW: u32 = 5;
+
+const DP_PIXELFORMAT_RESERVED: u32 = 6;
+
+const DP_COLORIMETRY_DEFAULT: u32 = 0;
+
+const DP_COLORIMETRY_RGB_WIDE_FIXED: u32 = 1;
+
+const DP_COLORIMETRY_RGB_WIDE_FLOAT: u32 = 2;
+
+const DP_COLORIMETRY_OPRGB: u32 = 3;
+
+const DP_COLORIMETRY_DCI_P3_RGB: u32 = 4;
+
+const DP_COLORIMETRY_RGB_CUSTOM: u32 = 5;
+
+const DP_COLORIMETRY_BT2020_RGB: u32 = 6;
+
+const DP_COLORIMETRY_BT2020_YCC: u32 = 7;
+
+const DP_DYNAMIC_RANGE_VESA: u32 = 0;
+
+const DP_DYNAMIC_RANGE_CTA: u32 = 1;
+
+const DP_CONTENT_TYPE_NOT_DEFINED: u32 = 0;
+
+const DP_CONTENT_TYPE_GRAPHICS: u32 = 1;
+
+const DP_CONTENT_TYPE_PHOTO: u32 = 2;
+
+const DP_CONTENT_TYPE_VIDEO: u32 = 3;
+
+const DP_CONTENT_TYPE_GAME: u32 = 4;
+
+const DRM_MODE_SUBCONNECTOR_Unknown: u32 = 0;
+
+const DRM_MODE_SUBCONNECTOR_VGA: u32 = 1;
+
+const DRM_MODE_SUBCONNECTOR_DVID: u32 = 3;
+
+const DRM_MODE_SUBCONNECTOR_DisplayPort: u32 = 10;
+
+const DRM_MODE_SUBCONNECTOR_HDMIA: u32 = 11;
+
+const DRM_MODE_SUBCONNECTOR_Native: u32 = 15;
+
+const DRM_MODE_SUBCONNECTOR_Wireless: u32 = 18;
+
+const connector_status_connected: u32 = 1;
+
+const DP_DPCD_QUIRK_CONSTANT_N: u32 = 0;
+
+const DP_DPCD_QUIRK_NO_PSR: u32 = 1;
+
+const DP_DPCD_QUIRK_NO_SINK_COUNT: u32 = 2;
+
+const DP_DPCD_QUIRK_DSC_WITHOUT_VIRTUAL_DPCD: u32 = 3;
+
+const DP_DPCD_QUIRK_CAN_DO_MAX_LINK_RATE_3_24_GBPS: u32 = 4;
+
+const DP_DPCD_QUIRK_HBLANK_EXPANSION_REQUIRES_DSC: u32 = 5;
+
+const DP_DPCD_QUIRK_DSC_THROUGHPUT_BPP_LIMIT: u32 = 6;
+
+const DRM_UT_KMS: u32 = 2;
+
+const DRM_UT_DP: u32 = 8;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -12486,18 +12633,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits130U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits415U0 {
@@ -12583,30 +12721,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits123U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits131U0 {
@@ -12795,6 +12912,102 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits130U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits123U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_modeset_acquire_ctx {
@@ -12806,14 +13019,12 @@ struct drm_modeset_acquire_ctx {
     interruptible: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_modeset_lock {
     mutex: ww_mutex,
     head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12854,7 +13065,6 @@ struct drm_display_mode {
     picture_aspect_ratio: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_config_funcs {
@@ -12867,7 +13077,6 @@ struct drm_mode_config_funcs {
     atomic_state_clear: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
     atomic_state_free: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12984,7 +13193,6 @@ struct drm_mode_config {
     helper_private: *const drm_mode_config_helper_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_device {
@@ -13005,7 +13213,7 @@ struct drm_device {
     anon_inode: *mut inode,
     unique: *mut u8,
     master_mutex: mutex,
-    open_count: __SlateRecord_types_h_190,
+    open_count: __SlateRecord_types_h_188,
     filelist_mutex: mutex,
     filelist: list_head,
     filelist_internal: list_head,
@@ -13031,14 +13239,12 @@ struct drm_device {
     gem_lru_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kmsg_dump_detail {
     reason: u32,
     description: *const u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13049,7 +13255,6 @@ struct kmsg_dumper {
     registered: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_rect {
@@ -13058,7 +13263,6 @@ struct drm_rect {
     x2: i32,
     y2: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13096,7 +13300,6 @@ struct drm_plane_state {
     __slate_bits_0: __slate_bits::__SlateBits1030U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_plane_funcs {
@@ -13116,7 +13319,6 @@ struct drm_plane_funcs {
     format_mod_supported: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
     format_mod_supported_async: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13154,7 +13356,6 @@ struct drm_plane {
     kmsg_panic: kmsg_dumper,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_crtc_crc_entry {
@@ -13162,7 +13363,6 @@ struct drm_crtc_crc_entry {
     frame: u32,
     crcs: [u32; 10],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13177,7 +13377,6 @@ struct drm_crtc_crc {
     values_cnt: u64,
     wq: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13208,7 +13407,6 @@ struct drm_crtc_state {
     state: *mut drm_atomic_commit,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_crtc_funcs {
@@ -13238,7 +13436,6 @@ struct drm_crtc_funcs {
     disable_vblank: Option<unsafe extern "C" fn(*mut drm_crtc)>,
     get_vblank_timestamp: Option<unsafe extern "C" fn(*mut drm_crtc, *mut i32, *mut i64, bool) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13278,7 +13475,6 @@ struct drm_crtc {
     self_refresh_data: *mut drm_self_refresh_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_set {
@@ -13290,7 +13486,6 @@ struct drm_mode_set {
     connectors: *mut *mut drm_connector,
     num_connectors: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13305,7 +13500,6 @@ struct drm_crtc_commit {
     abort_completion: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_colorops_state {
@@ -13315,7 +13509,6 @@ struct __drm_colorops_state {
     new_state: *mut drm_colorop_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_planes_state {
@@ -13324,7 +13517,6 @@ struct __drm_planes_state {
     old_state: *mut drm_plane_state,
     new_state: *mut drm_plane_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13338,7 +13530,6 @@ struct __drm_crtcs_state {
     last_vblank_count: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_connnectors_state {
@@ -13349,7 +13540,6 @@ struct __drm_connnectors_state {
     out_fence_ptr: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_private_state_funcs {
@@ -13358,7 +13548,6 @@ struct drm_private_state_funcs {
     atomic_destroy_state: Option<unsafe extern "C" fn(*mut drm_private_obj, *mut drm_private_state)>,
     atomic_print_state: Option<unsafe extern "C" fn(*mut drm_printer, *const drm_private_state)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13370,14 +13559,12 @@ struct drm_private_obj {
     funcs: *const drm_private_state_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_private_state {
     state: *mut drm_atomic_commit,
     obj: *mut drm_private_obj,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13387,7 +13574,6 @@ struct __drm_private_objs_state {
     old_state: *mut drm_private_state,
     new_state: *mut drm_private_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13407,13 +13593,12 @@ struct drm_atomic_commit {
     commit_work: work_struct,
 }
 
-
 fn fxp_q4_to_int(val_q4: i32) -> i32 {
-val_q4 >> 4i32
+    val_q4 >> 4i32
 }
 
 fn fxp_q4_to_frac(val_q4: i32) -> i32 {
-val_q4 & 15
+    val_q4 & 0xf
 }
 
 #[repr(C)]
@@ -13424,14 +13609,12 @@ struct est_timings {
     mfg_rsvd: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct std_timing {
     hsize: u8,
     vfreq_aspect: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13454,13 +13637,11 @@ struct detailed_pixel_timing {
     misc: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct detailed_data_string {
     str: [u8; 13],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13474,7 +13655,6 @@ struct detailed_data_monitor_range {
     formula: __SlateRecord_drm_edid_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct detailed_data_wpindex {
@@ -13484,13 +13664,11 @@ struct detailed_data_wpindex {
     gamma: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cvt_timing {
     code: [u8; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13501,7 +13679,6 @@ struct detailed_non_pixel {
     data: __SlateRecord_drm_edid_h_171,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct detailed_timing {
@@ -13509,9 +13686,6 @@ struct detailed_timing {
     data: __SlateRecord_drm_edid_h_192,
 }
 
-
-// 1.4
-// 1.4
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct drm_edid_product_id {
@@ -13521,7 +13695,6 @@ struct drm_edid_product_id {
     week_of_manufacture: u8,
     year_of_manufacture: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13552,9 +13725,8 @@ struct edid {
     checksum: u8,
 }
 
-
 fn drm_debug_enabled_raw(category: u32) -> bool {
-unlikely__3!((unsafe { __drm_debug }) & BIT__2!(category)) != 0
+    unlikely!((unsafe { __drm_debug }) & BIT!(category)) != 0
 }
 
 #[repr(C)]
@@ -13569,18 +13741,19 @@ struct drm_printer {
     category: u32,
 }
 
-
 // drm_printf_indent - Print to a &drm_printer stream with indentation
 // @printer: DRM printer
 // @indent: Tab indentation level (max 5)
 // @fmt: Format string
-// NOTE: this is deprecated in favor of drm_info() or dev_info().
 fn __drm_to_dev(drm: *const drm_device) -> *mut device {
-if !drm.is_null() { unsafe { (*drm).dev } } else { core::ptr::null_mut::<device>() }
+    if !::slate_support::opaque_is_null(drm) {
+        unsafe { (*drm).dev }
+    } else {
+        core::ptr::null_mut::<device>()
+    }
 }
 
 // Helper for struct drm_device based logging.
-// NOTE: this is deprecated in favor of drm_dbg_kms(NULL, ...).
 // Helper for struct drm_device based WARNs
 // The rest seem to be more-or-less nonstandard. Check them!
 #[repr(C)]
@@ -13591,14 +13764,12 @@ struct pollfd {
     revents: i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct poll_table_struct {
     _qproc: Option<unsafe extern "C" fn(*mut file, *mut wait_queue_head, *mut poll_table_struct)>,
     _key: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13607,7 +13778,6 @@ struct drm_prime_file_private {
     dmabufs: rb_root,
     handles: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13620,7 +13790,6 @@ struct drm_minor {
     debugfs_root: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_pending_event {
@@ -13632,7 +13801,6 @@ struct drm_pending_event {
     link: list_head,
     pending_link: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13673,7 +13841,6 @@ struct drm_file {
     debugfs_client: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_pending_vblank_event {
@@ -13683,14 +13850,12 @@ struct drm_pending_vblank_event {
     event: __SlateRecord_drm_vblank_h_59,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_vblank_crtc_config {
     offdelay_ms: i32,
     disable_immediate: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13701,7 +13866,6 @@ struct drm_vblank_crtc_timer {
     crtc: *mut drm_crtc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_vblank_crtc {
@@ -13709,9 +13873,9 @@ struct drm_vblank_crtc {
     queue: wait_queue_head,
     disable_timer: timer_list,
     seqlock: seqlock,
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     time: i64,
-    refcount: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_188,
     last: u32,
     max_vblank_count: u32,
     inmodeset: u32,
@@ -13727,7 +13891,6 @@ struct drm_vblank_crtc {
     vblank_timer: drm_vblank_crtc_timer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_panel_funcs {
@@ -13740,7 +13903,6 @@ struct drm_panel_funcs {
     get_timings: Option<unsafe extern "C" fn(*mut drm_panel, u32, *mut display_timing) -> i32>,
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_panel, *mut dentry)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13759,27 +13921,41 @@ struct drm_panel {
     refcount: kref,
 }
 
-
 fn drm_dp_aux_register_devnode(aux: *mut drm_dp_aux) -> i32 {
-0
+    0
 }
 
-fn drm_dp_aux_unregister_devnode(aux: *mut drm_dp_aux) {
-}
+fn drm_dp_aux_unregister_devnode(aux: *mut drm_dp_aux) {}
 
-static mut drm_debug_classes_classnames: __SlateAlign16<[*const u8; 10]> = __SlateAlign16([(b"DRM_UT_CORE\0".as_ptr() as *mut u8) as *const u8, (b"DRM_UT_DRIVER\0".as_ptr() as *mut u8) as *const u8, (b"DRM_UT_KMS\0".as_ptr() as *mut u8) as *const u8, (b"DRM_UT_PRIME\0".as_ptr() as *mut u8) as *const u8, (b"DRM_UT_ATOMIC\0".as_ptr() as *mut u8) as *const u8, (b"DRM_UT_VBL\0".as_ptr() as *mut u8) as *const u8, (b"DRM_UT_STATE\0".as_ptr() as *mut u8) as *const u8, (b"DRM_UT_LEASE\0".as_ptr() as *mut u8) as *const u8, (b"DRM_UT_DP\0".as_ptr() as *mut u8) as *const u8, (b"DRM_UT_DRMRES\0".as_ptr() as *mut u8) as *const u8]);
+static mut drm_debug_classes_classnames: __SlateAlign16<[*const u8; 10]> = __SlateAlign16(
+    [
+        c"DRM_UT_CORE".as_ptr() as *const u8,
+        c"DRM_UT_DRIVER".as_ptr() as *const u8,
+        c"DRM_UT_KMS".as_ptr() as *const u8,
+        c"DRM_UT_PRIME".as_ptr() as *const u8,
+        c"DRM_UT_ATOMIC".as_ptr() as *const u8,
+        c"DRM_UT_VBL".as_ptr() as *const u8,
+        c"DRM_UT_STATE".as_ptr() as *const u8,
+        c"DRM_UT_LEASE".as_ptr() as *const u8,
+        c"DRM_UT_DP".as_ptr() as *const u8,
+        c"DRM_UT_DRMRES".as_ptr() as *const u8,
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = "__dyndbg_classes")]
 static mut drm_debug_classes: ddebug_class_map = {
-let mut __t0: ddebug_class_map = unsafe { core::mem::zeroed() };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.mod_name = (b"drm_display_helper\0".as_ptr() as *mut u8) as *const u8;
-__t0.class_names = unsafe { core::ptr::addr_of_mut!(drm_debug_classes_classnames.0) as *mut *const u8 };
-__t0.length = ((core::mem::size_of::<[*mut u8; 10]>() as u64) / (core::mem::size_of::<*mut u8>() as u64)) as i32;
-__t0.base = 0i32;
-__t0.map_type = 0u32;
-__t0
+    let mut __t0: ddebug_class_map = unsafe { core::mem::zeroed() };
+    __t0.r#mod = core::ptr::null_mut::<module>();
+    __t0.mod_name = c"drm_display_helper".as_ptr() as *const u8;
+    __t0.class_names = unsafe {
+        core::ptr::addr_of_mut!(drm_debug_classes_classnames.0) as *mut *const u8
+    };
+    __t0.length = ((core::mem::size_of::<[*mut u8; 10]>() as u64)
+        / (core::mem::size_of::<*mut u8>() as u64)) as i32;
+    __t0.base = 0i32;
+    __t0.map_type = DD_CLASS_TYPE_DISJOINT_BITS;
+    __t0
 };
 
 #[repr(C)]
@@ -13791,7 +13967,6 @@ struct dp_aux_backlight {
     enabled: bool,
 }
 
-
 // DOC: dp helpers
 //
 // These functions contain some common logic and helpers at various abstraction
@@ -13800,233 +13975,333 @@ struct dp_aux_backlight {
 // blocks, ...
 /// Helpers for DP link training
 fn dp_link_status(link_status: *const u8, r: i32) -> u8 {
-unsafe { *link_status.wrapping_offset(r.wrapping_sub(514) as isize) }
+    unsafe { *link_status.wrapping_offset(r.wrapping_sub(DP_LANE0_1_STATUS) as isize) }
 }
 
 fn dp_get_lane_status(link_status: *const u8, lane: i32) -> u8 {
-let i: i32 = 514i32.wrapping_add(lane >> 1i32);
-let s: i32 = (lane & 1).wrapping_mul(4);
-let l: u8 = dp_link_status(link_status, i);
-((l as i32) >> s & 15) as u8
+    let i: i32 = DP_LANE0_1_STATUS.wrapping_add(lane >> 1i32);
+    let s: i32 = (lane & 1).wrapping_mul(4);
+    let l: u8 = dp_link_status(link_status, i);
+    ((l as i32) >> s & 0xf) as u8
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_channel_eq_ok")]
 extern "C" fn drm_dp_channel_eq_ok(link_status: *const u8, lane_count: i32) -> bool {
-let lane_align: u8 = dp_link_status(link_status, 516i32);
-let mut lane_status: u8 = 0;
-if (lane_align as i32) & 1i32 == 0 {
-return false;
-}
-for lane in 0..lane_count {
-lane_status = dp_get_lane_status(link_status, lane);
-if (lane_status as i32) & 7i32 != 7i32 {
-return false;
-}
-}
-true
+    let mut lane_align: u8 = 0;
+    let mut lane_status: u8 = 0;
+    lane_align = dp_link_status(link_status, DP_LANE_ALIGN_STATUS_UPDATED);
+    if (lane_align as i32) & DP_INTERLANE_ALIGN_DONE == 0 {
+        return false;
+    }
+    for lane in 0..lane_count {
+        lane_status = dp_get_lane_status(link_status, lane);
+        if (lane_status as i32) & DP_CHANNEL_EQ_BITS != DP_CHANNEL_EQ_BITS {
+            return false;
+        }
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_channel_eq_ok_661: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> bool>, *mut ()>(Some(drm_dp_channel_eq_ok)) };
+static mut __UNIQUE_ID_addressable_drm_dp_channel_eq_ok_661: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> bool>, *mut ()>(
+        Some(drm_dp_channel_eq_ok),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_clock_recovery_ok")]
 extern "C" fn drm_dp_clock_recovery_ok(link_status: *const u8, lane_count: i32) -> bool {
-let mut lane_status: u8 = 0;
-for lane in 0..lane_count {
-lane_status = dp_get_lane_status(link_status, lane);
-if (lane_status as i32) & 1i32 == 0 {
-return false;
-}
-}
-true
+    let mut lane_status: u8 = 0;
+    for lane in 0..lane_count {
+        lane_status = dp_get_lane_status(link_status, lane);
+        if (lane_status as i32) & DP_LANE_CR_DONE == 0 {
+            return false;
+        }
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_clock_recovery_ok_662: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> bool>, *mut ()>(Some(drm_dp_clock_recovery_ok)) };
+static mut __UNIQUE_ID_addressable_drm_dp_clock_recovery_ok_662: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> bool>, *mut ()>(
+        Some(drm_dp_clock_recovery_ok),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_post_lt_adj_req_in_progress")]
 extern "C" fn drm_dp_post_lt_adj_req_in_progress(link_status: *const u8) -> bool {
-let lane_align: u8 = dp_link_status(link_status, 516i32);
-(lane_align as i32) & 2i32 != 0
+    let lane_align: u8 = dp_link_status(link_status, DP_LANE_ALIGN_STATUS_UPDATED);
+    (lane_align as i32) & DP_POST_LT_ADJ_REQ_IN_PROGRESS != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_post_lt_adj_req_in_progress_663: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(Some(drm_dp_post_lt_adj_req_in_progress)) };
+static mut __UNIQUE_ID_addressable_drm_dp_post_lt_adj_req_in_progress_663: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(
+        Some(drm_dp_post_lt_adj_req_in_progress),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_get_adjust_request_voltage")]
-extern "C" fn drm_dp_get_adjust_request_voltage(link_status: *const u8, lane: i32) -> u8 {
-let i: i32 = 518i32.wrapping_add(lane >> 1i32);
-let s: i32 = if lane & 1 != 0 { 4 } else { 0 };
-let l: u8 = dp_link_status(link_status, i);
-(((l as i32) >> s & 3) << 0i32) as u8
+extern "C" fn drm_dp_get_adjust_request_voltage(
+    link_status: *const u8,
+    lane: i32,
+) -> u8 {
+    let i: i32 = DP_ADJUST_REQUEST_LANE0_1.wrapping_add(lane >> 1i32);
+    let s: i32 = if lane & 1 != 0 {
+        DP_ADJUST_VOLTAGE_SWING_LANE1_SHIFT
+    } else {
+        DP_ADJUST_VOLTAGE_SWING_LANE0_SHIFT
+    };
+    let l: u8 = dp_link_status(link_status, i);
+    (((l as i32) >> s & 0x3) << DP_TRAIN_VOLTAGE_SWING_SHIFT) as u8
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_get_adjust_request_voltage_664: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> u8>, *mut ()>(Some(drm_dp_get_adjust_request_voltage)) };
+static mut __UNIQUE_ID_addressable_drm_dp_get_adjust_request_voltage_664: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> u8>, *mut ()>(
+        Some(drm_dp_get_adjust_request_voltage),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_get_adjust_request_pre_emphasis")]
-extern "C" fn drm_dp_get_adjust_request_pre_emphasis(link_status: *const u8, lane: i32) -> u8 {
-let i: i32 = 518i32.wrapping_add(lane >> 1i32);
-let s: i32 = if lane & 1 != 0 { 6 } else { 2 };
-let l: u8 = dp_link_status(link_status, i);
-(((l as i32) >> s & 3) << 3i32) as u8
+extern "C" fn drm_dp_get_adjust_request_pre_emphasis(
+    link_status: *const u8,
+    lane: i32,
+) -> u8 {
+    let i: i32 = DP_ADJUST_REQUEST_LANE0_1.wrapping_add(lane >> 1i32);
+    let s: i32 = if lane & 1 != 0 {
+        DP_ADJUST_PRE_EMPHASIS_LANE1_SHIFT
+    } else {
+        DP_ADJUST_PRE_EMPHASIS_LANE0_SHIFT
+    };
+    let l: u8 = dp_link_status(link_status, i);
+    (((l as i32) >> s & 0x3) << DP_TRAIN_PRE_EMPHASIS_SHIFT) as u8
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_get_adjust_request_pre_emphasis_665: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> u8>, *mut ()>(Some(drm_dp_get_adjust_request_pre_emphasis)) };
+static mut __UNIQUE_ID_addressable_drm_dp_get_adjust_request_pre_emphasis_665: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> u8>, *mut ()>(
+        Some(drm_dp_get_adjust_request_pre_emphasis),
+    )
+};
 
 /// DP 2.0 128b/132b
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_get_adjust_tx_ffe_preset")]
 extern "C" fn drm_dp_get_adjust_tx_ffe_preset(link_status: *const u8, lane: i32) -> u8 {
-let i: i32 = 518i32.wrapping_add(lane >> 1i32);
-let s: i32 = if lane & 1 != 0 { 4 } else { 0 };
-let l: u8 = dp_link_status(link_status, i);
-((l as i32) >> s & 15) as u8
+    let i: i32 = DP_ADJUST_REQUEST_LANE0_1.wrapping_add(lane >> 1i32);
+    let s: i32 = if lane & 1 != 0 {
+        DP_ADJUST_TX_FFE_PRESET_LANE1_SHIFT
+    } else {
+        DP_ADJUST_TX_FFE_PRESET_LANE0_SHIFT
+    };
+    let l: u8 = dp_link_status(link_status, i);
+    ((l as i32) >> s & 0xf) as u8
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_get_adjust_tx_ffe_preset_666: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> u8>, *mut ()>(Some(drm_dp_get_adjust_tx_ffe_preset)) };
+static mut __UNIQUE_ID_addressable_drm_dp_get_adjust_tx_ffe_preset_666: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> u8>, *mut ()>(
+        Some(drm_dp_get_adjust_tx_ffe_preset),
+    )
+};
 
 /// DP 2.0 errata for 128b/132b
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_128b132b_lane_channel_eq_done")]
-extern "C" fn drm_dp_128b132b_lane_channel_eq_done(link_status: *const u8, lane_count: i32) -> bool {
-let lane_align: u8 = dp_link_status(link_status, 516i32);
-let mut lane_status: u8 = 0;
-if (lane_align as i32) & 1i32 == 0 {
-return false;
-}
-for lane in 0..lane_count {
-lane_status = dp_get_lane_status(link_status, lane);
-if (lane_status as i32) & 2i32 == 0 {
-return false;
-}
-}
-true
+extern "C" fn drm_dp_128b132b_lane_channel_eq_done(
+    link_status: *const u8,
+    lane_count: i32,
+) -> bool {
+    let mut lane_align: u8 = 0;
+    let mut lane_status: u8 = 0;
+    lane_align = dp_link_status(link_status, DP_LANE_ALIGN_STATUS_UPDATED);
+    if (lane_align as i32) & DP_INTERLANE_ALIGN_DONE == 0 {
+        return false;
+    }
+    for lane in 0..lane_count {
+        lane_status = dp_get_lane_status(link_status, lane);
+        if (lane_status as i32) & DP_LANE_CHANNEL_EQ_DONE == 0 {
+            return false;
+        }
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_128b132b_lane_channel_eq_done_667: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> bool>, *mut ()>(Some(drm_dp_128b132b_lane_channel_eq_done)) };
+static mut __UNIQUE_ID_addressable_drm_dp_128b132b_lane_channel_eq_done_667: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> bool>, *mut ()>(
+        Some(drm_dp_128b132b_lane_channel_eq_done),
+    )
+};
 
 /// DP 2.0 errata for 128b/132b
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_128b132b_lane_symbol_locked")]
-extern "C" fn drm_dp_128b132b_lane_symbol_locked(link_status: *const u8, lane_count: i32) -> bool {
-let mut lane_status: u8 = 0;
-for lane in 0..lane_count {
-lane_status = dp_get_lane_status(link_status, lane);
-if (lane_status as i32) & 4i32 == 0 {
-return false;
-}
-}
-true
+extern "C" fn drm_dp_128b132b_lane_symbol_locked(
+    link_status: *const u8,
+    lane_count: i32,
+) -> bool {
+    let mut lane_status: u8 = 0;
+    for lane in 0..lane_count {
+        lane_status = dp_get_lane_status(link_status, lane);
+        if (lane_status as i32) & DP_LANE_SYMBOL_LOCKED == 0 {
+            return false;
+        }
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_128b132b_lane_symbol_locked_668: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> bool>, *mut ()>(Some(drm_dp_128b132b_lane_symbol_locked)) };
+static mut __UNIQUE_ID_addressable_drm_dp_128b132b_lane_symbol_locked_668: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32) -> bool>, *mut ()>(
+        Some(drm_dp_128b132b_lane_symbol_locked),
+    )
+};
 
 /// DP 2.0 errata for 128b/132b
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_128b132b_eq_interlane_align_done")]
 extern "C" fn drm_dp_128b132b_eq_interlane_align_done(link_status: *const u8) -> bool {
-let status: u8 = dp_link_status(link_status, 516i32);
-(status as i32) & 4i32 != 0
+    let status: u8 = dp_link_status(link_status, DP_LANE_ALIGN_STATUS_UPDATED);
+    (status as i32) & DP_128B132B_DPRX_EQ_INTERLANE_ALIGN_DONE != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_128b132b_eq_interlane_align_done_669: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(Some(drm_dp_128b132b_eq_interlane_align_done)) };
+static mut __UNIQUE_ID_addressable_drm_dp_128b132b_eq_interlane_align_done_669: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(
+        Some(drm_dp_128b132b_eq_interlane_align_done),
+    )
+};
 
 /// DP 2.0 errata for 128b/132b
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_128b132b_cds_interlane_align_done")]
 extern "C" fn drm_dp_128b132b_cds_interlane_align_done(link_status: *const u8) -> bool {
-let status: u8 = dp_link_status(link_status, 516i32);
-(status as i32) & 8i32 != 0
+    let status: u8 = dp_link_status(link_status, DP_LANE_ALIGN_STATUS_UPDATED);
+    (status as i32) & DP_128B132B_DPRX_CDS_INTERLANE_ALIGN_DONE != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_128b132b_cds_interlane_align_done_670: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(Some(drm_dp_128b132b_cds_interlane_align_done)) };
+static mut __UNIQUE_ID_addressable_drm_dp_128b132b_cds_interlane_align_done_670: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(
+        Some(drm_dp_128b132b_cds_interlane_align_done),
+    )
+};
 
 /// DP 2.0 errata for 128b/132b
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_128b132b_link_training_failed")]
 extern "C" fn drm_dp_128b132b_link_training_failed(link_status: *const u8) -> bool {
-let status: u8 = dp_link_status(link_status, 516i32);
-(status as i32) & 16i32 != 0
+    let status: u8 = dp_link_status(link_status, DP_LANE_ALIGN_STATUS_UPDATED);
+    (status as i32) & DP_128B132B_LT_FAILED != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_128b132b_link_training_failed_671: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(Some(drm_dp_128b132b_link_training_failed)) };
+static mut __UNIQUE_ID_addressable_drm_dp_128b132b_link_training_failed_671: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(
+        Some(drm_dp_128b132b_link_training_failed),
+    )
+};
 
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.__8b10b_clock_recovery_delay_us")]
-extern "C" fn __8b10b_clock_recovery_delay_us(aux: *const drm_dp_aux, rd_interval: u8) -> i32 {
-if (rd_interval as i32) > 4 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: invalid AUX interval 0x%02x (max 4)\n".as_ptr() as *const u8, (*aux).name, rd_interval as i32) };
-}
-if (rd_interval as i32) == 0 {
-return 100;
-}
-((rd_interval as i32).wrapping_mul(4) as i64).wrapping_mul(1000) as i32
+extern "C" fn __8b10b_clock_recovery_delay_us(
+    aux: *const drm_dp_aux,
+    rd_interval: u8,
+) -> i32 {
+    if (rd_interval as i32) > 4 {
+        unsafe {
+            drm_dbg_kms!(
+                (*aux).drm_dev,
+                c"%s: invalid AUX interval 0x%02x (max 4)\n".as_ptr() as *mut u8,
+                (*aux).name,
+                rd_interval as i32
+            );
+        }
+    }
+    if (rd_interval as i32) == 0 {
+        return 100;
+    }
+    ((rd_interval as i32).wrapping_mul(4) as i64).wrapping_mul(USEC_PER_MSEC) as i32
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.__8b10b_channel_eq_delay_us")]
-extern "C" fn __8b10b_channel_eq_delay_us(aux: *const drm_dp_aux, rd_interval: u8) -> i32 {
-if (rd_interval as i32) > 4 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: invalid AUX interval 0x%02x (max 4)\n".as_ptr() as *const u8, (*aux).name, rd_interval as i32) };
-}
-if (rd_interval as i32) == 0 {
-return 400;
-}
-((rd_interval as i32).wrapping_mul(4) as i64).wrapping_mul(1000) as i32
+extern "C" fn __8b10b_channel_eq_delay_us(
+    aux: *const drm_dp_aux,
+    rd_interval: u8,
+) -> i32 {
+    if (rd_interval as i32) > 4 {
+        unsafe {
+            drm_dbg_kms!(
+                (*aux).drm_dev,
+                c"%s: invalid AUX interval 0x%02x (max 4)\n".as_ptr() as *mut u8,
+                (*aux).name,
+                rd_interval as i32
+            );
+        }
+    }
+    if (rd_interval as i32) == 0 {
+        return 400;
+    }
+    ((rd_interval as i32).wrapping_mul(4) as i64).wrapping_mul(USEC_PER_MSEC) as i32
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.__128b132b_channel_eq_delay_us")]
-extern "C" fn __128b132b_channel_eq_delay_us(aux: *const drm_dp_aux, rd_interval: u8) -> i32 {
-match rd_interval as i32 {
-0 => {
-return 400;
-}
-1 => {
-return 4000;
-}
-2 => {
-return 8000;
-}
-3 => {
-return 12000;
-}
-4 => {
-return 16000;
-}
-5 => {
-return 32000;
-}
-6 => {
-return 64000;
-}
-_ => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: invalid AUX interval 0x%02x\n".as_ptr() as *const u8, (*aux).name, rd_interval as i32) };
-return 400;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn __128b132b_channel_eq_delay_us(
+    aux: *const drm_dp_aux,
+    rd_interval: u8,
+) -> i32 {
+    match rd_interval as i32 {
+        0x00 => {
+            return 400;
+        }
+        0x01 => {
+            return 4000;
+        }
+        0x02 => {
+            return 8000;
+        }
+        0x03 => {
+            return 12000;
+        }
+        0x04 => {
+            return 16000;
+        }
+        0x05 => {
+            return 32000;
+        }
+        0x06 => {
+            return 64000;
+        }
+        _ => {
+            unsafe {
+                drm_dbg_kms!(
+                    (*aux).drm_dev,
+                    c"%s: invalid AUX interval 0x%02x\n".as_ptr() as *mut u8,
+                    (*aux).name,
+                    rd_interval as i32
+                );
+            }
+            return 400;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 /// The link training delays are different for:
@@ -14037,129 +14312,205 @@ unsafe { core::mem::zeroed() }
 ///  - DPCD rev 1.3 vs. later
 ///
 /// Get the correct delay in us, reading DPCD if necessary.
-fn __read_delay(aux: *mut drm_dp_aux, dpcd: *const u8, dp_phy: u32, uhbr: bool, cr: bool) -> i32 {
-let mut parse: Option<unsafe extern "C" fn(*const drm_dp_aux, u8) -> i32> = unsafe { core::mem::zeroed() };
-let mut offset: u32 = 0;
-let mut rd_interval: u8 = 0;
-let mut mask: u8 = 0;
-if (dp_phy as u32) == 0 {
-if uhbr {
-if cr {
-return 100;
-}
-offset = 8726;
-mask = 127;
-parse = Some(__128b132b_channel_eq_delay_us);
-} else {
-if cr && ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) >= 20 {
-return 100;
-}
-offset = 14;
-mask = 127;
-if cr {
-parse = Some(__8b10b_clock_recovery_delay_us);
-} else {
-parse = Some(__8b10b_channel_eq_delay_us);
-}
-}
-} else {
-if uhbr {
-offset = DP_128B132B_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER!(dp_phy);
-mask = 127;
-parse = Some(__128b132b_channel_eq_delay_us);
-} else {
-if cr {
-return 100;
-}
-offset = DP_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER!(dp_phy);
-mask = 127;
-parse = Some(__8b10b_channel_eq_delay_us);
-}
-}
-if offset < 15 {
-rd_interval = unsafe { *dpcd.wrapping_offset(offset as isize) };
-} else {
-if drm_dp_dpcd_read_byte(aux, offset, core::ptr::addr_of_mut!(rd_interval)) < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: failed rd interval read\n".as_ptr() as *const u8, (*aux).name) };
-// arbitrary default delay
-return 400;
-}
-}
-unsafe { parse.unwrap()(aux as *const drm_dp_aux, ((rd_interval as i32) & (mask as i32)) as u8) }
+fn __read_delay(
+    aux: *mut drm_dp_aux,
+    dpcd: *const u8,
+    dp_phy: u32,
+    uhbr: bool,
+    cr: bool,
+) -> i32 {
+    let mut parse: Option<unsafe extern "C" fn(*const drm_dp_aux, u8) -> i32> = None;
+    let mut offset: u32 = 0;
+    let mut rd_interval: u8 = 0;
+    let mut mask: u8 = 0;
+    if dp_phy == DP_PHY_DPRX {
+        if uhbr {
+            if cr {
+                return 100;
+            }
+            offset = DP_128B132B_TRAINING_AUX_RD_INTERVAL as u32;
+            mask = DP_128B132B_TRAINING_AUX_RD_INTERVAL_MASK as u8;
+            parse = Some(__128b132b_channel_eq_delay_us);
+        } else {
+            if cr
+                && (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 })
+                    >= DP_DPCD_REV_14 {
+                return 100;
+            }
+            offset = DP_TRAINING_AUX_RD_INTERVAL as u32;
+            mask = DP_TRAINING_AUX_RD_MASK as u8;
+            if cr {
+                parse = Some(__8b10b_clock_recovery_delay_us);
+            } else {
+                parse = Some(__8b10b_channel_eq_delay_us);
+            }
+        }
+    } else {
+        if uhbr {
+            offset = DP_128B132B_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER!(dp_phy);
+            mask = DP_128B132B_TRAINING_AUX_RD_INTERVAL_MASK as u8;
+            parse = Some(__128b132b_channel_eq_delay_us);
+        } else {
+            if cr {
+                return 100;
+            }
+            offset = DP_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER!(dp_phy);
+            mask = DP_TRAINING_AUX_RD_MASK as u8;
+            parse = Some(__8b10b_channel_eq_delay_us);
+        }
+    }
+    if offset < (DP_RECEIVER_CAP_SIZE as u32) {
+        rd_interval = unsafe { *dpcd.wrapping_offset(offset as isize) };
+    } else {
+        if drm_dp_dpcd_read_byte(aux, offset, core::ptr::addr_of_mut!(rd_interval)) < 0 {
+            unsafe {
+                drm_dbg_kms__2!(
+                    (*aux).drm_dev,
+                    c"%s: failed rd interval read\n".as_ptr() as *mut u8,
+                    (*aux).name
+                );
+            }
+            // arbitrary default delay
+            return 400;
+        }
+    }
+    unsafe {
+        parse
+            .unwrap()(
+            aux as *const drm_dp_aux,
+            ((rd_interval as i32) & (mask as i32)) as u8,
+        )
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_read_clock_recovery_delay")]
-extern "C" fn drm_dp_read_clock_recovery_delay(aux: *mut drm_dp_aux, dpcd: *const u8, dp_phy: u32, uhbr: bool) -> i32 {
-__read_delay(aux, dpcd, dp_phy, uhbr, true)
+extern "C" fn drm_dp_read_clock_recovery_delay(
+    aux: *mut drm_dp_aux,
+    dpcd: *const u8,
+    dp_phy: u32,
+    uhbr: bool,
+) -> i32 {
+    __read_delay(aux, dpcd, dp_phy, uhbr, true)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_read_clock_recovery_delay_672: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, u32, bool) -> i32>, *mut ()>(Some(drm_dp_read_clock_recovery_delay)) };
+static mut __UNIQUE_ID_addressable_drm_dp_read_clock_recovery_delay_672: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, u32, bool) -> i32>, *mut ()>(
+        Some(drm_dp_read_clock_recovery_delay),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_read_channel_eq_delay")]
-extern "C" fn drm_dp_read_channel_eq_delay(aux: *mut drm_dp_aux, dpcd: *const u8, dp_phy: u32, uhbr: bool) -> i32 {
-__read_delay(aux, dpcd, dp_phy, uhbr, false)
+extern "C" fn drm_dp_read_channel_eq_delay(
+    aux: *mut drm_dp_aux,
+    dpcd: *const u8,
+    dp_phy: u32,
+    uhbr: bool,
+) -> i32 {
+    __read_delay(aux, dpcd, dp_phy, uhbr, false)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_read_channel_eq_delay_673: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, u32, bool) -> i32>, *mut ()>(Some(drm_dp_read_channel_eq_delay)) };
+static mut __UNIQUE_ID_addressable_drm_dp_read_channel_eq_delay_673: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, u32, bool) -> i32>, *mut ()>(
+        Some(drm_dp_read_channel_eq_delay),
+    )
+};
 
 /// Per DP 2.0 Errata
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_128b132b_read_aux_rd_interval")]
 extern "C" fn drm_dp_128b132b_read_aux_rd_interval(aux: *mut drm_dp_aux) -> i32 {
-let mut unit: i32 = 0;
-let mut val: u8 = 0;
-if drm_dp_dpcd_read_byte(aux, 8726u32, core::ptr::addr_of_mut!(val)) < 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: failed rd interval read\n".as_ptr() as *const u8, (*aux).name) };
-// default to max
-val = 127;
-}
-unit = if (val as i32) & 128i32 != 0 { 1 } else { 2 };
-val = ((val as i32) & 127) as u8;
-(val as i32).wrapping_add(1).wrapping_mul(unit).wrapping_mul(1000)
+    let mut unit: i32 = 0;
+    let mut val: u8 = 0;
+    if drm_dp_dpcd_read_byte(
+        aux,
+        DP_128B132B_TRAINING_AUX_RD_INTERVAL as u32,
+        core::ptr::addr_of_mut!(val),
+    ) < 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: failed rd interval read\n".as_ptr() as *mut u8,
+                (*aux).name
+            );
+        }
+        // default to max
+        val = DP_128B132B_TRAINING_AUX_RD_INTERVAL_MASK as u8;
+    }
+    unit = if (val as i32) & DP_128B132B_TRAINING_AUX_RD_INTERVAL_1MS_UNIT != 0 {
+        1
+    } else {
+        2
+    };
+    val = ((val as i32) & DP_128B132B_TRAINING_AUX_RD_INTERVAL_MASK) as u8;
+    (val as i32).wrapping_add(1).wrapping_mul(unit).wrapping_mul(1000)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_128b132b_read_aux_rd_interval_674: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(Some(drm_dp_128b132b_read_aux_rd_interval)) };
+static mut __UNIQUE_ID_addressable_drm_dp_128b132b_read_aux_rd_interval_674: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(
+        Some(drm_dp_128b132b_read_aux_rd_interval),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_link_train_clock_recovery_delay")]
-extern "C" fn drm_dp_link_train_clock_recovery_delay(aux: *const drm_dp_aux, dpcd: *const u8) {
-let rd_interval: u8 = (((unsafe { *dpcd.wrapping_offset(14 as isize) }) as i32) & 127) as u8;
-let delay_us: i32 = if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) >= 20 {
-100
-} else {
-__8b10b_clock_recovery_delay_us(aux, rd_interval)
-};
-usleep_range(delay_us as u64, delay_us.wrapping_mul(2) as u64);
+extern "C" fn drm_dp_link_train_clock_recovery_delay(
+    aux: *const drm_dp_aux,
+    dpcd: *const u8,
+) {
+    let rd_interval: u8 = ((unsafe {
+        *dpcd.wrapping_offset(DP_TRAINING_AUX_RD_INTERVAL as isize) as i32
+    }) & DP_TRAINING_AUX_RD_MASK) as u8;
+    let delay_us: i32 = if (unsafe {
+        *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32
+    }) >= DP_DPCD_REV_14 {
+        100
+    } else {
+        __8b10b_clock_recovery_delay_us(aux, rd_interval)
+    };
+    usleep_range(delay_us as u64, delay_us.wrapping_mul(2) as u64);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_link_train_clock_recovery_delay_675: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_dp_aux, *const u8)>, *mut ()>(Some(drm_dp_link_train_clock_recovery_delay)) };
+static mut __UNIQUE_ID_addressable_drm_dp_link_train_clock_recovery_delay_675: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_dp_aux, *const u8)>, *mut ()>(
+        Some(drm_dp_link_train_clock_recovery_delay),
+    )
+};
 
 fn __drm_dp_link_train_channel_eq_delay(aux: *const drm_dp_aux, rd_interval: u8) {
-let delay_us: i32 = __8b10b_channel_eq_delay_us(aux, rd_interval);
-usleep_range(delay_us as u64, delay_us.wrapping_mul(2) as u64);
+    let delay_us: i32 = __8b10b_channel_eq_delay_us(aux, rd_interval);
+    usleep_range(delay_us as u64, delay_us.wrapping_mul(2) as u64);
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_link_train_channel_eq_delay")]
-extern "C" fn drm_dp_link_train_channel_eq_delay(aux: *const drm_dp_aux, dpcd: *const u8) {
-__drm_dp_link_train_channel_eq_delay(aux, (((unsafe { *dpcd.wrapping_offset(14 as isize) }) as i32) & 127) as u8);
+extern "C" fn drm_dp_link_train_channel_eq_delay(
+    aux: *const drm_dp_aux,
+    dpcd: *const u8,
+) {
+    __drm_dp_link_train_channel_eq_delay(
+        aux,
+        ((unsafe { *dpcd.wrapping_offset(DP_TRAINING_AUX_RD_INTERVAL as isize) as i32 })
+            & DP_TRAINING_AUX_RD_MASK) as u8,
+    );
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_link_train_channel_eq_delay_676: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_dp_aux, *const u8)>, *mut ()>(Some(drm_dp_link_train_channel_eq_delay)) };
+static mut __UNIQUE_ID_addressable_drm_dp_link_train_channel_eq_delay_676: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_dp_aux, *const u8)>, *mut ()>(
+        Some(drm_dp_link_train_channel_eq_delay),
+    )
+};
 
 /// drm_dp_phy_name() - Get the name of the given DP PHY
 /// @dp_phy: The DP PHY identifier
@@ -14172,72 +14523,111 @@ static mut __UNIQUE_ID_addressable_drm_dp_link_train_channel_eq_delay_676: *mut 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_phy_name")]
 extern "C" fn drm_dp_phy_name(dp_phy: u32) -> *const u8 {
-let __v0: bool = if (dp_phy as u32) < 0 || ((dp_phy as u32) as u64) >= ARRAY_SIZE__7!() {
-true
-} else {
-let mut __v1: i64;
-let __ret_warn_on: i32 = unsafe { phy_names.0[(dp_phy as u32) as usize] }.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("677: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 677b - ., 3; .popsection\n# {0}", const 677 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_dp_phy_name_2, sym __slate_asm_string_drm_dp_phy_name_3, const 443 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("678: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 678b - ., 4; .popsection\n# {0}", const 678 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-__v1 != 0
-};
-if __v0 {
-return c"<INVALID DP PHY>".as_ptr() as *const u8;
-}
-unsafe { phy_names.0[(dp_phy as u32) as usize] }
+    let __v0: bool = if dp_phy < 0 || (dp_phy as u64) >= ARRAY_SIZE__9!() {
+        true
+    } else {
+        let mut __v1: i64;
+        let __ret_warn_on: i32 = ::slate_support::opaque_is_null(
+            phy_names.0[dp_phy as usize],
+        ) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "677: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 677b - ., 3; .popsection\n# {0}",
+                    const 677i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_drm_dp_phy_name_2,
+                    sym __slate_asm_string_drm_dp_phy_name_3,
+                    const 443i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "678: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 678b - ., 4; .popsection\n# {0}",
+                    const 678i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v1 = (__ret_warn_on != 0) as i64;
+        __v1 != 0
+    };
+    if __v0 {
+        return c"<INVALID DP PHY>".as_ptr() as *const u8;
+    }
+    phy_names.0[dp_phy as usize]
 }
 
-static phy_names: __SlateAlign16<[*const u8; 9]> = __SlateAlign16([(b"DPRX\0".as_ptr() as *mut u8) as *const u8, (b"LTTPR 1\0".as_ptr() as *mut u8) as *const u8, (b"LTTPR 2\0".as_ptr() as *mut u8) as *const u8, (b"LTTPR 3\0".as_ptr() as *mut u8) as *const u8, (b"LTTPR 4\0".as_ptr() as *mut u8) as *const u8, (b"LTTPR 5\0".as_ptr() as *mut u8) as *const u8, (b"LTTPR 6\0".as_ptr() as *mut u8) as *const u8, (b"LTTPR 7\0".as_ptr() as *mut u8) as *const u8, (b"LTTPR 8\0".as_ptr() as *mut u8) as *const u8]);
+static phy_names: __SlateAlign16<[*const u8; 9]> = __SlateAlign16(
+    [
+        c"DPRX".as_ptr() as *const u8,
+        c"LTTPR 1".as_ptr() as *const u8,
+        c"LTTPR 2".as_ptr() as *const u8,
+        c"LTTPR 3".as_ptr() as *const u8,
+        c"LTTPR 4".as_ptr() as *const u8,
+        c"LTTPR 5".as_ptr() as *const u8,
+        c"LTTPR 6".as_ptr() as *const u8,
+        c"LTTPR 7".as_ptr() as *const u8,
+        c"LTTPR 8".as_ptr() as *const u8,
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_phy_name_679: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *const u8>, *mut ()>(Some(drm_dp_phy_name)) };
+static mut __UNIQUE_ID_addressable_drm_dp_phy_name_679: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *const u8>, *mut ()>(
+        Some(drm_dp_phy_name),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_link_train_clock_recovery_delay")]
 extern "C" fn drm_dp_lttpr_link_train_clock_recovery_delay() {
-usleep_range(100u64, 200u64);
+    usleep_range(100u64, 200u64);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_link_train_clock_recovery_delay_680: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(Some(drm_dp_lttpr_link_train_clock_recovery_delay)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_link_train_clock_recovery_delay_680: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+        Some(drm_dp_lttpr_link_train_clock_recovery_delay),
+    )
+};
 
 fn dp_lttpr_phy_cap(phy_cap: *const u8, r: i32) -> u8 {
-unsafe { *phy_cap.wrapping_offset(r.wrapping_sub(983072) as isize) }
+    unsafe {
+        *phy_cap
+            .wrapping_offset(
+                r.wrapping_sub(DP_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER1) as isize,
+            )
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_link_train_channel_eq_delay")]
-extern "C" fn drm_dp_lttpr_link_train_channel_eq_delay(aux: *const drm_dp_aux, phy_cap: *const u8) {
-let interval: u8 = ((dp_lttpr_phy_cap(phy_cap, 983072i32) as i32) & 127) as u8;
-__drm_dp_link_train_channel_eq_delay(aux, interval);
+extern "C" fn drm_dp_lttpr_link_train_channel_eq_delay(
+    aux: *const drm_dp_aux,
+    phy_cap: *const u8,
+) {
+    let interval: u8 = ((dp_lttpr_phy_cap(
+        phy_cap,
+        DP_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER1,
+    ) as i32) & DP_TRAINING_AUX_RD_MASK) as u8;
+    __drm_dp_link_train_channel_eq_delay(aux, interval);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_link_train_channel_eq_delay_681: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_dp_aux, *const u8)>, *mut ()>(Some(drm_dp_lttpr_link_train_channel_eq_delay)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_link_train_channel_eq_delay_681: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_dp_aux, *const u8)>, *mut ()>(
+        Some(drm_dp_lttpr_link_train_channel_eq_delay),
+    )
+};
 
 /// drm_dp_lttpr_wake_timeout_setup() - Grant extended time for sink to wake up
 /// @aux: The DP AUX channel to use
@@ -14250,107 +14640,194 @@ static mut __UNIQUE_ID_addressable_drm_dp_lttpr_link_train_channel_eq_delay_681:
 /// a default of 1ms before they throw an error.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_wake_timeout_setup")]
-extern "C" fn drm_dp_lttpr_wake_timeout_setup(aux: *mut drm_dp_aux, transparent_mode: bool) {
-let mut val: u8 = 1;
-let mut ret: i32 = 0;
-if transparent_mode {
-ret = drm_dp_dpcd_readb(aux, 8721u32, core::ptr::addr_of_mut!(val)) as i32;
-if ret != 1 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"Failed to read Extended sleep wake timeout request\n".as_ptr() as *const u8) };
-return;
-}
-val = (if ((val as i32) as u64) < (core::mem::size_of::<[u8; 6]>() as u64) && (unsafe { timeout_mapping[(val as i32) as usize] }) != 0 { (unsafe { timeout_mapping[(val as i32) as usize] }) as i32 } else { 1i32 }) as u8;
-if (val as i32) > 1 {
-drm_dp_dpcd_writeb(aux, 281u32, 1u8);
-}
-} else {
-ret = drm_dp_dpcd_readb(aux, 983045u32, core::ptr::addr_of_mut!(val)) as i32;
-if ret != 1 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"Failed to read Extended sleep wake timeout request\n".as_ptr() as *const u8) };
-return;
-}
-val = (if (val as i32) & 127 != 0 { ((val as i32) & 127).wrapping_mul(10) } else { 1i32 }) as u8;
-if (val as i32) > 1 {
-drm_dp_dpcd_writeb(aux, 983045u32, 128u8);
-}
-}
+extern "C" fn drm_dp_lttpr_wake_timeout_setup(
+    aux: *mut drm_dp_aux,
+    transparent_mode: bool,
+) {
+    let mut val: u8 = 1;
+    let mut ret: i32 = 0;
+    if transparent_mode {
+        ret = drm_dp_dpcd_readb(
+            aux,
+            DP_EXTENDED_DPRX_SLEEP_WAKE_TIMEOUT_REQUEST as u32,
+            core::ptr::addr_of_mut!(val),
+        ) as i32;
+        if ret != 1 {
+            unsafe {
+                drm_dbg_kms__3!(
+                    (*aux).drm_dev,
+                    c"Failed to read Extended sleep wake timeout request\n".as_ptr()
+                        as *mut u8
+                );
+            }
+            return;
+        }
+        val = (if (val as u64) < (core::mem::size_of::<[u8; 6]>() as u64)
+            && timeout_mapping[val as usize] != 0 {
+            timeout_mapping[val as usize] as i32
+        } else {
+            1i32
+        }) as u8;
+        if (val as i32) > 1 {
+            drm_dp_dpcd_writeb(
+                aux,
+                DP_EXTENDED_DPRX_SLEEP_WAKE_TIMEOUT_GRANT as u32,
+                DP_DPRX_SLEEP_WAKE_TIMEOUT_PERIOD_GRANTED as u8,
+            );
+        }
+    } else {
+        ret = drm_dp_dpcd_readb(
+            aux,
+            DP_PHY_REPEATER_EXTENDED_WAIT_TIMEOUT as u32,
+            core::ptr::addr_of_mut!(val),
+        ) as i32;
+        if ret != 1 {
+            unsafe {
+                drm_dbg_kms__3!(
+                    (*aux).drm_dev,
+                    c"Failed to read Extended sleep wake timeout request\n".as_ptr()
+                        as *mut u8
+                );
+            }
+            return;
+        }
+        val = (if (val as i32) & DP_EXTENDED_WAKE_TIMEOUT_REQUEST_MASK != 0 {
+            ((val as i32) & DP_EXTENDED_WAKE_TIMEOUT_REQUEST_MASK).wrapping_mul(10)
+        } else {
+            1i32
+        }) as u8;
+        if (val as i32) > 1 {
+            drm_dp_dpcd_writeb(
+                aux,
+                DP_PHY_REPEATER_EXTENDED_WAIT_TIMEOUT as u32,
+                DP_EXTENDED_WAKE_TIMEOUT_GRANT as u8,
+            );
+        }
+    }
 }
 
 static timeout_mapping: [u8; 6] = [1, 20, 40, 60, 80, 100];
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_wake_timeout_setup_682: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool)>, *mut ()>(Some(drm_dp_lttpr_wake_timeout_setup)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_wake_timeout_setup_682: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool)>, *mut ()>(
+        Some(drm_dp_lttpr_wake_timeout_setup),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_link_rate_to_bw_code")]
 extern "C" fn drm_dp_link_rate_to_bw_code(link_rate: i32) -> u8 {
-match link_rate {
-1000000 => {
-return 1;
-}
-1350000 => {
-return 4;
-}
-2000000 => {
-return 2;
-}
-_ => {
-return (link_rate / 27000) as u8; // Spec says link_bw = link_rate / 0.27Gbps
-}
-}
-unsafe { core::mem::zeroed() }
+    match link_rate {
+        1000000 => {
+            return DP_LINK_BW_10 as u8;
+        }
+        1350000 => {
+            return DP_LINK_BW_13_5 as u8;
+        }
+        2000000 => {
+            return DP_LINK_BW_20 as u8;
+        }
+        _ => {
+            return (link_rate / 27000) as u8; // Spec says link_bw = link_rate / 0.27Gbps
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_link_rate_to_bw_code_683: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> u8>, *mut ()>(Some(drm_dp_link_rate_to_bw_code)) };
+static mut __UNIQUE_ID_addressable_drm_dp_link_rate_to_bw_code_683: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> u8>, *mut ()>(
+        Some(drm_dp_link_rate_to_bw_code),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_bw_code_to_link_rate")]
 extern "C" fn drm_dp_bw_code_to_link_rate(link_bw: u8) -> i32 {
-match link_bw as i32 {
-1 => {
-return 1000000;
-}
-4 => {
-return 1350000;
-}
-2 => {
-return 2000000;
-}
-_ => {
-return (link_bw as i32).wrapping_mul(27000); // Spec says link_rate = link_bw * 0.27Gbps
-}
-}
-unsafe { core::mem::zeroed() }
+    match link_bw as i32 {
+        0x01 => {
+            return 1000000;
+        }
+        0x04 => {
+            return 1350000;
+        }
+        0x02 => {
+            return 2000000;
+        }
+        _ => {
+            return (link_bw as i32)
+                .wrapping_mul(27000); // Spec says link_rate = link_bw * 0.27Gbps
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_bw_code_to_link_rate_684: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> i32>, *mut ()>(Some(drm_dp_bw_code_to_link_rate)) };
+static mut __UNIQUE_ID_addressable_drm_dp_bw_code_to_link_rate_684: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> i32>, *mut ()>(
+        Some(drm_dp_bw_code_to_link_rate),
+    )
+};
 
-// us
-fn drm_dp_dump_access(aux: *const drm_dp_aux, request: u8, offset: u32, buffer: *mut (), ret: i32) {
-let arrow: *const u8 = (if (request as i32) == 9 { c"->".as_ptr() as *mut u8 } else { c"<-".as_ptr() as *mut u8 }) as *const u8;
-if ret > 0 {
-let mut __v0: i32;
-let __UNIQUE_ID_x__685: i32 = ret;
-let __UNIQUE_ID_y__686: i32 = 20;
-loop {
-if __types_ok!(__UNIQUE_ID_x__685, __UNIQUE_ID_y__686) == 0 {
-unsafe { __compiletime_assert_687() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__685 < __UNIQUE_ID_y__686 { __UNIQUE_ID_x__685 } else { __UNIQUE_ID_y__686 };
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 8u32, c"%s: 0x%05x AUX %s (ret=%3d) %*ph\n".as_ptr() as *const u8, (*aux).name, offset, arrow, ret, __v0, buffer) };
-} else {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 8u32, c"%s: 0x%05x AUX %s (ret=%3d)\n".as_ptr() as *const u8, (*aux).name, offset, arrow, ret) };
-}
+fn drm_dp_dump_access(
+    aux: *const drm_dp_aux,
+    request: u8,
+    offset: u32,
+    buffer: *mut (),
+    ret: i32,
+) {
+    let arrow: *const u8 = (if (request as i32) == DP_AUX_NATIVE_READ {
+        c"->".as_ptr() as *mut u8
+    } else {
+        c"<-".as_ptr() as *mut u8
+    }) as *const u8;
+    if ret > 0 {
+        let __v0: *const device = __drm_to_dev(
+            unsafe { (*aux).drm_dev as *const drm_device },
+        ) as *const device;
+        let __v1: *const u8 = unsafe { (*aux).name };
+        let mut __v2: i32;
+        let __UNIQUE_ID_x__685: i32 = ret;
+        let __UNIQUE_ID_y__686: i32 = 20;
+        if __types_ok!(__UNIQUE_ID_x__685, __UNIQUE_ID_y__686) == 0 {
+            unsafe { __compiletime_assert_687() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v2 = if __UNIQUE_ID_x__685 < __UNIQUE_ID_y__686 {
+            __UNIQUE_ID_x__685
+        } else {
+            __UNIQUE_ID_y__686
+        };
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                __v0,
+                DRM_UT_DP,
+                c"%s: 0x%05x AUX %s (ret=%3d) %*ph\n".as_ptr() as *const u8,
+                __v1,
+                offset,
+                arrow,
+                ret,
+                __v2,
+                buffer,
+            )
+        };
+    } else {
+        unsafe {
+            drm_dbg_dp__2!(
+                (*aux).drm_dev,
+                c"%s: 0x%05x AUX %s (ret=%3d)\n".as_ptr() as *mut u8,
+                (*aux).name,
+                offset,
+                arrow,
+                ret
+            );
+        }
+    }
 }
 
 // DOC: dp helpers
@@ -14362,74 +14839,86 @@ unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm
 // Transactions are described using a hardware-independent drm_dp_aux_msg
 // structure, which is passed into a driver's .transfer() implementation.
 // Both native and I2C-over-AUX transactions are supported.
-fn drm_dp_dpcd_access(aux: *mut drm_dp_aux, request: u8, offset: u32, buffer: *mut (), size: u64) -> i32 {
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut native_reply: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u32 = core::ptr::addr_of_mut!(native_reply) as *mut u32;
-let mut retry: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u32 = core::ptr::addr_of_mut!(retry) as *mut u32;
-let mut msg: core::mem::MaybeUninit<drm_dp_aux_msg> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut drm_dp_aux_msg = core::ptr::addr_of_mut!(msg) as *mut drm_dp_aux_msg;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-err = 0;
-ret = 0;
-memset(core::ptr::addr_of_mut!(*__slate_slot_6) as *mut (), 0i32, core::mem::size_of::<drm_dp_aux_msg>() as u64);
-(*__slate_slot_6).address = offset;
-(*__slate_slot_6).request = request;
-(*__slate_slot_6).buffer = buffer;
-(*__slate_slot_6).size = size;
-mutex_lock(core::ptr::addr_of_mut!((*aux).hw_mutex));
-// If the device attached to the aux bus is powered down then there's
-// no reason to attempt a transfer. Error out immediately.
-if (*aux).powered_down {
-ret = 16i32.wrapping_neg();
-} else {
-// The specification doesn't give any recommendation on how often to
-// retry native transactions. We used to retry 7 times like for
-// aux i2c transactions but real world devices this wasn't
-// sufficient, bump to 32 which makes Dell 4k monitors happier.
-*__slate_slot_5 = 0;
-while *__slate_slot_5 < 32 {
-if ret != 0 && ret != 110i32.wrapping_neg() {
-usleep_range(500u64, 600u64);
-}
-ret = unsafe { (*aux).transfer }.unwrap()(aux, core::ptr::addr_of_mut!(*__slate_slot_6)) as i32;
-if ret >= 0 {
-*__slate_slot_4 = (((*__slate_slot_6).reply as i32) & 3i32) as u32;
-if *__slate_slot_4 == 0u32 {
-if (ret as u64) == size {
-break '__join_0;
-} else {
-ret = 71i32.wrapping_neg();
-}
-} else {
-ret = 5i32.wrapping_neg();
-}
-}
-// We want the error we return to be the error we received on
-// the first transaction, since we may get a different error the
-// next time we retry
-if err == 0 {
-err = ret;
-}
-let __v1: u32 = *__slate_slot_5;
-*__slate_slot_5 = __v1.wrapping_add(1);
-}
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Too many retries, giving up. First error: %d\n".as_ptr() as *const u8, (*aux).name, err);
-ret = err;
-}
-}
-mutex_unlock(core::ptr::addr_of_mut!((*aux).hw_mutex));
-return ret;
-}
+fn drm_dp_dpcd_access(
+    aux: *mut drm_dp_aux,
+    request: u8,
+    offset: u32,
+    buffer: *mut (),
+    size: u64,
+) -> i32 {
+    let mut msg: drm_dp_aux_msg = drm_dp_aux_msg::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(msg) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut native_reply: u32 = 0;
+    let mut err: i32 = 0;
+    let mut ret: i32 = 0;
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!(msg) as *mut (),
+            0i32,
+            core::mem::size_of::<drm_dp_aux_msg>() as u64,
+        )
+    };
+    msg.address = offset;
+    msg.request = request;
+    msg.buffer = buffer;
+    msg.size = size;
+    unsafe { mutex_lock(core::ptr::addr_of_mut!((*aux).hw_mutex)) };
+    // If the device attached to the aux bus is powered down then there's
+    // no reason to attempt a transfer. Error out immediately.
+    '__slate_break_0: {
+        if unsafe { (*aux).powered_down } {
+            ret = EBUSY.wrapping_neg();
+        } else {
+            // The specification doesn't give any recommendation on how often to
+            // retry native transactions. We used to retry 7 times like for
+            // aux i2c transactions but real world devices this wasn't
+            // sufficient, bump to 32 which makes Dell 4k monitors happier.
+            for retry in 0u32..32u32 {
+                if ret != 0 && ret != ETIMEDOUT.wrapping_neg() {
+                    usleep_range(
+                        AUX_RETRY_INTERVAL as u64,
+                        AUX_RETRY_INTERVAL.wrapping_add(100) as u64,
+                    );
+                }
+                ret = unsafe {
+                    (*aux).transfer.unwrap()(aux, core::ptr::addr_of_mut!(msg)) as i32
+                };
+                if ret >= 0 {
+                    native_reply = ((msg.reply as i32) & DP_AUX_NATIVE_REPLY_MASK)
+                        as u32;
+                    if native_reply == (DP_AUX_NATIVE_REPLY_ACK as u32) {
+                        if (ret as u64) == size {
+                            break '__slate_break_0;
+                        }
+                        ret = EPROTO.wrapping_neg();
+                    } else {
+                        ret = EIO.wrapping_neg();
+                    }
+                }
+                // We want the error we return to be the error we received on
+                // the first transaction, since we may get a different error the
+                // next time we retry
+                if err == 0 {
+                    err = ret;
+                }
+            }
+            unsafe {
+                drm_dbg_kms!(
+                    (*aux).drm_dev,
+                    c"%s: Too many retries, giving up. First error: %d\n".as_ptr()
+                        as *mut u8,
+                    (*aux).name,
+                    err
+                );
+            }
+            ret = err;
+        }
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!((*aux).hw_mutex)) };
+    ret
 }
 
 /// drm_dp_dpcd_probe() - probe a given DPCD address with a 1-byte read access
@@ -14444,40 +14933,58 @@ return ret;
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_probe")]
 extern "C" fn drm_dp_dpcd_probe(aux: *mut drm_dp_aux, offset: u32) -> i32 {
-let mut buffer: u8 = 0;
-let ret: i32 = drm_dp_dpcd_access(aux, 9u8, offset, core::ptr::addr_of_mut!(buffer) as *mut (), 1u64);
-let mut __v0: i64;
-let __ret_warn_on: i32 = (ret == 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("688: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 688b - ., 3; .popsection\n# {0}", const 688 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_dp_dpcd_probe_1, sym __slate_asm_string_drm_dp_dpcd_probe_2, const 673 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("689: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 689b - ., 4; .popsection\n# {0}", const 689 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-drm_dp_dump_access(aux as *const drm_dp_aux, 9u8, offset, core::ptr::addr_of_mut!(buffer) as *mut (), ret);
-if ret < 0 { ret } else { 0 }
+    let mut buffer: u8 = 0;
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_access(
+        aux,
+        DP_AUX_NATIVE_READ as u8,
+        offset,
+        core::ptr::addr_of_mut!(buffer) as *mut (),
+        1u64,
+    );
+    let __ret_warn_on: i32 = (ret == 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "688: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 688b - ., 3; .popsection\n# {0}",
+                const 688i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_dp_dpcd_probe_0,
+                sym __slate_asm_string_drm_dp_dpcd_probe_1,
+                const 673i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "689: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 689b - ., 4; .popsection\n# {0}",
+                const 689i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    drm_dp_dump_access(
+        aux as *const drm_dp_aux,
+        DP_AUX_NATIVE_READ as u8,
+        offset,
+        core::ptr::addr_of_mut!(buffer) as *mut (),
+        ret,
+    );
+    if ret < 0 { ret } else { 0 }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_probe_690: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32) -> i32>, *mut ()>(Some(drm_dp_dpcd_probe)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_probe_690: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32) -> i32>, *mut ()>(
+        Some(drm_dp_dpcd_probe),
+    )
+};
 
 /// drm_dp_dpcd_set_powered() - Set whether the DP device is powered
 /// @aux: DisplayPort AUX channel; for convenience it's OK to pass NULL here
@@ -14492,55 +14999,64 @@ static mut __UNIQUE_ID_addressable_drm_dp_dpcd_probe_690: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_set_powered")]
 extern "C" fn drm_dp_dpcd_set_powered(aux: *mut drm_dp_aux, powered: bool) {
-if aux.is_null() {
-return;
-}
-unsafe { mutex_lock(core::ptr::addr_of_mut!((*aux).hw_mutex)) };
-unsafe {
-(*aux).powered_down = !powered;
-}
-unsafe { mutex_unlock(core::ptr::addr_of_mut!((*aux).hw_mutex)) };
+    if ::slate_support::opaque_is_null(aux) {
+        return;
+    }
+    unsafe { mutex_lock(core::ptr::addr_of_mut!((*aux).hw_mutex)) };
+    unsafe {
+        (*aux).powered_down = !powered;
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!((*aux).hw_mutex)) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_set_powered_691: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool)>, *mut ()>(Some(drm_dp_dpcd_set_powered)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_set_powered_691: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool)>, *mut ()>(
+        Some(drm_dp_dpcd_set_powered),
+    )
+};
 
 // drm_dp_dpcd_set_probe() - Set whether a probing before DPCD access is done
 // @aux: DisplayPort AUX channel
 // @enable: Enable the probing if required
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_set_probe_693: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool)>, *mut ()>(Some(drm_dp_dpcd_set_probe)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_set_probe_693: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool)>, *mut ()>(
+        Some(drm_dp_dpcd_set_probe),
+    )
+};
 
 fn dpcd_access_needs_probe(aux: *mut drm_dp_aux) -> bool {
-// HP ZR24w corrupts the first DPCD access after entering power save
-// mode. Eg. on a read, the entire buffer will be filled with the same
-// byte. Do a throw away read to avoid corrupting anything we care
-// about. Afterwards things will work correctly until the monitor
-// gets woken up and subsequently re-enters power save mode.
-//
-// The user pressing any button on the monitor is enough to wake it
-// up, so there is no particularly good place to do the workaround.
-// We just have to do it before any DPCD access and hope that the
-// monitor doesn't power down exactly after the throw away read.
-let __v0: bool = if !unsafe { (*aux).is_remote } {
-let mut __v1: bool;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_694() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*aux).dpcd_probe_disabled) as *const bool) };
-!__v1
-} else {
-false
-};
-__v0
+    // HP ZR24w corrupts the first DPCD access after entering power save
+    // mode. Eg. on a read, the entire buffer will be filled with the same
+    // byte. Do a throw away read to avoid corrupting anything we care
+    // about. Afterwards things will work correctly until the monitor
+    // gets woken up and subsequently re-enters power save mode.
+    //
+    // The user pressing any button on the monitor is enough to wake it
+    // up, so there is no particularly good place to do the workaround.
+    // We just have to do it before any DPCD access and hope that the
+    // monitor doesn't power down exactly after the throw away read.
+    let __v0: bool = if !unsafe { (*aux).is_remote } {
+        let mut __v1: bool;
+        if !(__native_word__5!()
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_694() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*aux).dpcd_probe_disabled) as *const bool,
+            )
+        };
+        !__v1
+    } else {
+        false
+    };
+    __v0
 }
 
 /// drm_dp_dpcd_read() - read a series of bytes from the DPCD
@@ -14559,26 +15075,41 @@ __v0
 /// In most of the cases you want to use drm_dp_dpcd_read_data() instead.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_read")]
-extern "C" fn drm_dp_dpcd_read(aux: *mut drm_dp_aux, offset: u32, buffer: *mut (), size: u64) -> i64 {
-let mut ret: i32 = 0;
-if dpcd_access_needs_probe(aux) {
-ret = drm_dp_dpcd_probe(aux, 258u32);
-if ret < 0 {
-return ret as i64;
-}
-}
-if unsafe { (*aux).is_remote } {
-ret = (unsafe { drm_dp_mst_dpcd_read(aux, offset, buffer, size) }) as i32;
-} else {
-ret = drm_dp_dpcd_access(aux, 9u8, offset, buffer, size);
-}
-drm_dp_dump_access(aux as *const drm_dp_aux, 9u8, offset, buffer, ret);
-ret as i64
+extern "C" fn drm_dp_dpcd_read(
+    aux: *mut drm_dp_aux,
+    offset: u32,
+    buffer: *mut (),
+    size: u64,
+) -> i64 {
+    let mut ret: i32 = 0;
+    if dpcd_access_needs_probe(aux) {
+        ret = drm_dp_dpcd_probe(aux, DP_TRAINING_PATTERN_SET as u32);
+        if ret < 0 {
+            return ret as i64;
+        }
+    }
+    if unsafe { (*aux).is_remote } {
+        ret = unsafe { drm_dp_mst_dpcd_read(aux, offset, buffer, size) as i32 };
+    } else {
+        ret = drm_dp_dpcd_access(aux, DP_AUX_NATIVE_READ as u8, offset, buffer, size);
+    }
+    drm_dp_dump_access(
+        aux as *const drm_dp_aux,
+        DP_AUX_NATIVE_READ as u8,
+        offset,
+        buffer,
+        ret,
+    );
+    ret as i64
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_read_695: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32, *mut (), u64) -> i64>, *mut ()>(Some(drm_dp_dpcd_read)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_read_695: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32, *mut (), u64) -> i64>, *mut ()>(
+        Some(drm_dp_dpcd_read),
+    )
+};
 
 /// drm_dp_dpcd_write() - write a series of bytes to the DPCD
 /// @aux: DisplayPort AUX channel (SST or MST)
@@ -14596,19 +15127,34 @@ static mut __UNIQUE_ID_addressable_drm_dp_dpcd_read_695: *mut () = unsafe { core
 /// In most of the cases you want to use drm_dp_dpcd_write_data() instead.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_write")]
-extern "C" fn drm_dp_dpcd_write(aux: *mut drm_dp_aux, offset: u32, buffer: *mut (), size: u64) -> i64 {
-let ret: i32 = if unsafe { (*aux).is_remote } {
-(unsafe { drm_dp_mst_dpcd_write(aux, offset, buffer, size) }) as i32
-} else {
-drm_dp_dpcd_access(aux, 8u8, offset, buffer, size)
-};
-drm_dp_dump_access(aux as *const drm_dp_aux, 8u8, offset, buffer, ret);
-ret as i64
+extern "C" fn drm_dp_dpcd_write(
+    aux: *mut drm_dp_aux,
+    offset: u32,
+    buffer: *mut (),
+    size: u64,
+) -> i64 {
+    let ret: i32 = if unsafe { (*aux).is_remote } {
+        unsafe { drm_dp_mst_dpcd_write(aux, offset, buffer, size) as i32 }
+    } else {
+        drm_dp_dpcd_access(aux, DP_AUX_NATIVE_WRITE as u8, offset, buffer, size)
+    };
+    drm_dp_dump_access(
+        aux as *const drm_dp_aux,
+        DP_AUX_NATIVE_WRITE as u8,
+        offset,
+        buffer,
+        ret,
+    );
+    ret as i64
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_write_696: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32, *mut (), u64) -> i64>, *mut ()>(Some(drm_dp_dpcd_write)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_write_696: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32, *mut (), u64) -> i64>, *mut ()>(
+        Some(drm_dp_dpcd_write),
+    )
+};
 
 /// drm_dp_dpcd_read_link_status() - read DPCD link status (bytes 0x202-0x207)
 /// @aux: DisplayPort AUX channel
@@ -14617,13 +15163,25 @@ static mut __UNIQUE_ID_addressable_drm_dp_dpcd_write_696: *mut () = unsafe { cor
 /// Returns a negative error code on failure or 0 on success.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_read_link_status")]
-extern "C" fn drm_dp_dpcd_read_link_status(aux: *mut drm_dp_aux, status: *mut u8) -> i32 {
-drm_dp_dpcd_read_data(aux, 514u32, status as *mut (), 6u64)
+extern "C" fn drm_dp_dpcd_read_link_status(
+    aux: *mut drm_dp_aux,
+    status: *mut u8,
+) -> i32 {
+    drm_dp_dpcd_read_data(
+        aux,
+        DP_LANE0_1_STATUS as u32,
+        status as *mut (),
+        DP_LINK_STATUS_SIZE as u64,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_read_link_status_697: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(Some(drm_dp_dpcd_read_link_status)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_read_link_status_697: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_dpcd_read_link_status),
+    )
+};
 
 /// drm_dp_dpcd_read_phy_link_status - get the link status information for a DP PHY
 /// @aux: DisplayPort AUX channel
@@ -14638,26 +15196,59 @@ static mut __UNIQUE_ID_addressable_drm_dp_dpcd_read_link_status_697: *mut () = u
 /// on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_read_phy_link_status")]
-extern "C" fn drm_dp_dpcd_read_phy_link_status(aux: *mut drm_dp_aux, dp_phy: u32, link_status: *mut u8) -> i32 {
-let mut ret: i32 = 0;
-if (dp_phy as u32) == 0 {
-return drm_dp_dpcd_read_data(aux, 514u32, link_status as *mut (), 6u64);
-}
-ret = drm_dp_dpcd_read_data(aux, DP_LANE0_1_STATUS_PHY_REPEATER!(dp_phy), link_status as *mut (), 5u64);
-if ret < 0 {
-return ret;
-}
-// Convert the LTTPR to the sink PHY link status layout
-unsafe { memmove(link_status.wrapping_offset(4i32 as isize) as *mut (), link_status.wrapping_offset(3i32 as isize) as *const (), 2u64) };
-unsafe {
-*link_status.wrapping_offset(3i32 as isize) = 0;
-}
-0
+extern "C" fn drm_dp_dpcd_read_phy_link_status(
+    aux: *mut drm_dp_aux,
+    dp_phy: u32,
+    link_status: *mut u8,
+) -> i32 {
+    let mut ret: i32 = 0;
+    if dp_phy == DP_PHY_DPRX {
+        return drm_dp_dpcd_read_data(
+            aux,
+            DP_LANE0_1_STATUS as u32,
+            link_status as *mut (),
+            DP_LINK_STATUS_SIZE as u64,
+        );
+    }
+    ret = drm_dp_dpcd_read_data(
+        aux,
+        DP_LANE0_1_STATUS_PHY_REPEATER!(dp_phy),
+        link_status as *mut (),
+        DP_LINK_STATUS_SIZE.wrapping_sub(1) as u64,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    // Convert the LTTPR to the sink PHY link status layout
+    unsafe {
+        memmove(
+            link_status
+                .wrapping_offset(
+                    DP_SINK_STATUS.wrapping_sub(DP_LANE0_1_STATUS).wrapping_add(1)
+                        as isize,
+                ) as *mut (),
+            link_status
+                .wrapping_offset(DP_SINK_STATUS.wrapping_sub(DP_LANE0_1_STATUS) as isize)
+                as *const (),
+            DP_LINK_STATUS_SIZE
+                .wrapping_sub(DP_SINK_STATUS.wrapping_sub(DP_LANE0_1_STATUS))
+                .wrapping_sub(1) as u64,
+        )
+    };
+    unsafe {
+        *link_status
+            .wrapping_offset(DP_SINK_STATUS.wrapping_sub(DP_LANE0_1_STATUS) as isize) = 0;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_read_phy_link_status_698: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32, *mut u8) -> i32>, *mut ()>(Some(drm_dp_dpcd_read_phy_link_status)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_read_phy_link_status_698: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_dpcd_read_phy_link_status),
+    )
+};
 
 /// drm_dp_link_power_up() - power up a DisplayPort link
 /// @aux: DisplayPort AUX channel
@@ -14667,33 +15258,37 @@ static mut __UNIQUE_ID_addressable_drm_dp_dpcd_read_phy_link_status_698: *mut ()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_link_power_up")]
 extern "C" fn drm_dp_link_power_up(aux: *mut drm_dp_aux, revision: u8) -> i32 {
-let mut value: u8 = 0;
-let mut err: i32 = 0;
-// DP_SET_POWER register is only available on DPCD v1.1 and later
-if (revision as i32) < 17 {
-return 0;
-}
-err = drm_dp_dpcd_readb(aux, 1536u32, core::ptr::addr_of_mut!(value)) as i32;
-if err < 0 {
-return err;
-}
-let __v1: u8 = ((value as i32) & !3) as u8;
-value = __v1;
-value = ((value as i32) | 1) as u8;
-err = drm_dp_dpcd_writeb(aux, 1536u32, value) as i32;
-if err < 0 {
-return err;
-}
-// According to the DP 1.1 specification, a "Sink Device must exit the
-// power saving state within 1 ms" (Section 2.5.3.1, Table 5-52, "Sink
-// Control Field" (register 0x600).
-usleep_range(1000u64, 2000u64);
-0
+    let mut value: u8 = 0;
+    let mut err: i32 = 0;
+    // DP_SET_POWER register is only available on DPCD v1.1 and later
+    if (revision as i32) < DP_DPCD_REV_11 {
+        return 0;
+    }
+    err = drm_dp_dpcd_readb(aux, DP_SET_POWER as u32, core::ptr::addr_of_mut!(value))
+        as i32;
+    if err < 0 {
+        return err;
+    }
+    value = ((value as i32) & !DP_SET_POWER_MASK) as u8;
+    value = ((value as i32) | DP_SET_POWER_D0) as u8;
+    err = drm_dp_dpcd_writeb(aux, DP_SET_POWER as u32, value) as i32;
+    if err < 0 {
+        return err;
+    }
+    // According to the DP 1.1 specification, a "Sink Device must exit the
+    // power saving state within 1 ms" (Section 2.5.3.1, Table 5-52, "Sink
+    // Control Field" (register 0x600).
+    usleep_range(1000u64, 2000u64);
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_link_power_up_699: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u8) -> i32>, *mut ()>(Some(drm_dp_link_power_up)) };
+static mut __UNIQUE_ID_addressable_drm_dp_link_power_up_699: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u8) -> i32>, *mut ()>(
+        Some(drm_dp_link_power_up),
+    )
+};
 
 /// drm_dp_link_power_down() - power down a DisplayPort link
 /// @aux: DisplayPort AUX channel
@@ -14703,38 +15298,46 @@ static mut __UNIQUE_ID_addressable_drm_dp_link_power_up_699: *mut () = unsafe { 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_link_power_down")]
 extern "C" fn drm_dp_link_power_down(aux: *mut drm_dp_aux, revision: u8) -> i32 {
-let mut value: u8 = 0;
-let mut err: i32 = 0;
-// DP_SET_POWER register is only available on DPCD v1.1 and later
-if (revision as i32) < 17 {
-return 0;
-}
-err = drm_dp_dpcd_readb(aux, 1536u32, core::ptr::addr_of_mut!(value)) as i32;
-if err < 0 {
-return err;
-}
-let __v1: u8 = ((value as i32) & !3) as u8;
-value = __v1;
-value = ((value as i32) | 2) as u8;
-err = drm_dp_dpcd_writeb(aux, 1536u32, value) as i32;
-if err < 0 {
-return err;
-}
-0
+    let mut value: u8 = 0;
+    let mut err: i32 = 0;
+    // DP_SET_POWER register is only available on DPCD v1.1 and later
+    if (revision as i32) < DP_DPCD_REV_11 {
+        return 0;
+    }
+    err = drm_dp_dpcd_readb(aux, DP_SET_POWER as u32, core::ptr::addr_of_mut!(value))
+        as i32;
+    if err < 0 {
+        return err;
+    }
+    value = ((value as i32) & !DP_SET_POWER_MASK) as u8;
+    value = ((value as i32) | DP_SET_POWER_D3) as u8;
+    err = drm_dp_dpcd_writeb(aux, DP_SET_POWER as u32, value) as i32;
+    if err < 0 {
+        return err;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_link_power_down_700: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u8) -> i32>, *mut ()>(Some(drm_dp_link_power_down)) };
+static mut __UNIQUE_ID_addressable_drm_dp_link_power_down_700: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u8) -> i32>, *mut ()>(
+        Some(drm_dp_link_power_down),
+    )
+};
 
 fn read_payload_update_status(aux: *mut drm_dp_aux) -> i32 {
-let mut ret: i32 = 0;
-let mut status: u8 = 0;
-ret = drm_dp_dpcd_read_byte(aux, 704u32, core::ptr::addr_of_mut!(status));
-if ret < 0 {
-return ret;
-}
-status as i32
+    let mut ret: i32 = 0;
+    let mut status: u8 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_PAYLOAD_TABLE_UPDATE_STATUS as u32,
+        core::ptr::addr_of_mut!(status),
+    );
+    if ret < 0 {
+        return ret;
+    }
+    status as i32
 }
 
 /// drm_dp_dpcd_write_payload() - Write Virtual Channel information to payload table
@@ -14750,67 +15353,89 @@ status as i32
 /// 0 on success, negative error otherwise
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_write_payload")]
-extern "C" fn drm_dp_dpcd_write_payload(aux: *mut drm_dp_aux, vcpid: i32, start_time_slot: u8, time_slot_count: u8) -> i32 {
-let mut retries: i32 = unsafe { core::mem::zeroed() };
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut status: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u8 = core::ptr::addr_of_mut!(status) as *mut u8;
-let mut payload_alloc: core::mem::MaybeUninit<[u8; 3]> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut [u8; 3] = core::ptr::addr_of_mut!(payload_alloc) as *mut [u8; 3];
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 3usize);
-let __slate_auto_bytes_1 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-retries = 0;
-drm_dp_dpcd_write_byte(aux, 704u32, 1u8);
-(*__slate_slot_5)[0] = vcpid as u8;
-(*__slate_slot_5)[1] = start_time_slot;
-(*__slate_slot_5)[2] = time_slot_count;
-*__slate_slot_3 = drm_dp_dpcd_write_data(aux, 448u32, (*__slate_slot_5).as_mut_ptr() as *mut (), 3u64);
-if *__slate_slot_3 < 0 {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"failed to write payload allocation %d\n".as_ptr() as *const u8, *__slate_slot_3);
-} else {
-'__join_6: {
-'__join_2: {
-loop {
-*__slate_slot_3 = drm_dp_dpcd_read_byte(aux, 704u32, core::ptr::addr_of_mut!(*__slate_slot_4));
-if *__slate_slot_3 < 0 {
-break '__join_6;
-} else {
-if (*__slate_slot_4 as i32) & 1i32 == 0 {
-retries = retries.wrapping_add(1);
-if retries < 20 {
-usleep_range(10000u64, 20000u64);
-} else {
-break '__join_2;
-}
-} else {
-break;
-}
-}
-}
-*__slate_slot_3 = 0;
-break '__join_0;
-}
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"status not set after read payload table status %d\n".as_ptr() as *const u8, *__slate_slot_4 as i32);
-*__slate_slot_3 = 22i32.wrapping_neg();
-break '__join_0;
-}
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"failed to read payload table status %d\n".as_ptr() as *const u8, *__slate_slot_3);
-}
-}
-return *__slate_slot_3;
-}
+extern "C" fn drm_dp_dpcd_write_payload(
+    aux: *mut drm_dp_aux,
+    vcpid: i32,
+    start_time_slot: u8,
+    time_slot_count: u8,
+) -> i32 {
+    let mut payload_alloc: [u8; 3] = [0u8; 3];
+    let mut status: u8 = 0;
+    let mut ret: i32 = 0;
+    let mut retries: i32 = 0;
+    drm_dp_dpcd_write_byte(
+        aux,
+        DP_PAYLOAD_TABLE_UPDATE_STATUS as u32,
+        DP_PAYLOAD_TABLE_UPDATED as u8,
+    );
+    payload_alloc[0] = vcpid as u8;
+    payload_alloc[1] = start_time_slot;
+    payload_alloc[2] = time_slot_count;
+    ret = drm_dp_dpcd_write_data(
+        aux,
+        DP_PAYLOAD_ALLOCATE_SET as u32,
+        payload_alloc.as_mut_ptr() as *mut (),
+        3u64,
+    );
+    '__slate_break_0: {
+        if ret < 0 {
+            unsafe {
+                drm_dbg_kms__2!(
+                    (*aux).drm_dev,
+                    c"failed to write payload allocation %d\n".as_ptr() as *mut u8,
+                    ret
+                );
+            }
+        } else {
+            loop {
+                ret = drm_dp_dpcd_read_byte(
+                    aux,
+                    DP_PAYLOAD_TABLE_UPDATE_STATUS as u32,
+                    core::ptr::addr_of_mut!(status),
+                );
+                if ret < 0 {
+                    unsafe {
+                        drm_dbg_kms__2!(
+                            (*aux).drm_dev,
+                            c"failed to read payload table status %d\n".as_ptr()
+                                as *mut u8,
+                            ret
+                        );
+                    }
+                    break '__slate_break_0;
+                }
+                if (status as i32) & DP_PAYLOAD_TABLE_UPDATED == 0 {
+                    retries = retries.wrapping_add(1);
+                    if retries < 20 {
+                        usleep_range(10000u64, 20000u64);
+                        continue;
+                    }
+                    unsafe {
+                        drm_dbg_kms__2!(
+                            (*aux).drm_dev,
+                            c"status not set after read payload table status %d\n"
+                                .as_ptr() as *mut u8,
+                            status as i32
+                        );
+                    }
+                    ret = EINVAL.wrapping_neg();
+                    break '__slate_break_0;
+                }
+                break;
+            }
+            ret = 0;
+        }
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_write_payload_701: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32, u8, u8) -> i32>, *mut ()>(Some(drm_dp_dpcd_write_payload)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_write_payload_701: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32, u8, u8) -> i32>, *mut ()>(
+        Some(drm_dp_dpcd_write_payload),
+    )
+};
 
 /// drm_dp_dpcd_clear_payload() - Clear the entire VC Payload ID table
 /// @aux: DisplayPort AUX channel
@@ -14821,12 +15446,16 @@ static mut __UNIQUE_ID_addressable_drm_dp_dpcd_write_payload_701: *mut () = unsa
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_clear_payload")]
 extern "C" fn drm_dp_dpcd_clear_payload(aux: *mut drm_dp_aux) -> i32 {
-drm_dp_dpcd_write_payload(aux, 0i32, 0u8, 63u8)
+    drm_dp_dpcd_write_payload(aux, 0i32, 0u8, 0x3fu8)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_clear_payload_702: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(Some(drm_dp_dpcd_clear_payload)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_clear_payload_702: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(
+        Some(drm_dp_dpcd_clear_payload),
+    )
+};
 
 /// drm_dp_dpcd_poll_act_handled() - Poll for ACT handled status
 /// @aux: DisplayPort AUX channel
@@ -14840,69 +15469,206 @@ static mut __UNIQUE_ID_addressable_drm_dp_dpcd_clear_payload_702: *mut () = unsa
 /// 0 if the ACT was handled in time, negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dpcd_poll_act_handled")]
-extern "C" fn drm_dp_dpcd_poll_act_handled(aux: *mut drm_dp_aux, mut timeout_ms: i32) -> i32 {
-let mut ret: i32 = 0;
-let mut status: i32 = 0;
-// default to 3 seconds, this is arbitrary
-let __v0: i32 = timeout_ms;
-timeout_ms = if __v0 != 0 { __v0 } else { 3000 };
-let mut __v1: i32;
-let __timeout_us: u64 = (timeout_ms as i64).wrapping_mul(1000) as u64;
-let __sleep_us: u64 = 200;
-let __timeout: i64 = ktime_add_us(unsafe { ktime_get() }, __timeout_us);
-let mut ___ret: i32 = 0;
-might_sleep_if!(__sleep_us != 0);
-if false && __sleep_us != 0 {
-usleep_range((__sleep_us >> 2i32).wrapping_add(1), __sleep_us);
-}
-loop {
-let mut __expired: bool = false;
-__expired = __timeout_us != 0 && ktime_compare(unsafe { ktime_get() }, __timeout) > 0;
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-status = read_payload_update_status(aux);
-if status & 2i32 != 0 || status < 0 {
-___ret = 0;
-break;
-}
-if __expired {
-___ret = 110i32.wrapping_neg();
-break;
-}
-if __sleep_us != 0 {
-usleep_range((__sleep_us >> 2i32).wrapping_add(1), __sleep_us);
-}
-cpu_relax();
-}
-__v1 = ___ret;
-ret = __v1;
-if ret < 0 && status >= 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* Failed to get ACT after %d ms, last status: %02x\n".as_ptr() as *const u8, timeout_ms, status) };
-return 22i32.wrapping_neg();
-} else {
-if status < 0 {
-// Failure here isn't unexpected - the hub may have
-// just been unplugged
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"Failed to read payload table status: %d\n".as_ptr() as *const u8, status) };
-return status;
-}
-}
-0
+extern "C" fn drm_dp_dpcd_poll_act_handled(
+    aux: *mut drm_dp_aux,
+    mut timeout_ms: i32,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut status: i32 = 0;
+    // default to 3 seconds, this is arbitrary
+    let __v0: i32 = timeout_ms;
+    timeout_ms = if __v0 != 0 { __v0 } else { 3000 };
+    let mut __v1: i32;
+    let __timeout_us: u64 = (timeout_ms as i64).wrapping_mul(USEC_PER_MSEC) as u64;
+    let __sleep_us: u64 = 200;
+    let __timeout: i64 = ktime_add_us(unsafe { ktime_get() }, __timeout_us);
+    let mut ___ret: i32 = 0;
+    might_sleep_if!(__sleep_us != 0);
+    if false && __sleep_us != 0 {
+        usleep_range((__sleep_us >> 2i32).wrapping_add(1), __sleep_us);
+    }
+    loop {
+        let __expired: bool = __timeout_us != 0
+            && ktime_compare(unsafe { ktime_get() }, __timeout) > 0;
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        status = read_payload_update_status(aux);
+        if status & DP_PAYLOAD_ACT_HANDLED != 0 || status < 0 {
+            ___ret = 0;
+            break;
+        }
+        if __expired {
+            ___ret = -110;
+            break;
+        }
+        if __sleep_us != 0 {
+            usleep_range((__sleep_us >> 2i32).wrapping_add(1), __sleep_us);
+        }
+        cpu_relax();
+    }
+    __v1 = ___ret;
+    ret = __v1;
+    if ret < 0 && status >= 0 {
+        dev_printk_index_wrap!(
+            __drm_to_dev(unsafe { (*aux).drm_dev as *const drm_device }),
+            c"[drm] *ERROR* Failed to get ACT after %d ms, last status: %02x\n".as_ptr()
+                as *mut u8,
+            timeout_ms,
+            status
+        );
+        return EINVAL.wrapping_neg();
+    } else {
+        if status < 0 {
+            // Failure here isn't unexpected - the hub may have
+            // just been unplugged
+            unsafe {
+                drm_dbg_kms__2!(
+                    (*aux).drm_dev,
+                    c"Failed to read payload table status: %d\n".as_ptr() as *mut u8,
+                    status
+                );
+            }
+            return status;
+        }
+    }
+    0
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_channel_eq_ok: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_clock_recovery_ok: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_post_lt_adj_req_in_progress: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_adjust_request_voltage: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_adjust_request_pre_emphasis: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_adjust_tx_ffe_preset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_lane_channel_eq_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_lane_symbol_locked: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_eq_interlane_align_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_cds_interlane_align_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_link_training_failed: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_clock_recovery_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_channel_eq_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_read_aux_rd_interval: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_train_clock_recovery_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_train_channel_eq_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_phy_name: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_link_train_clock_recovery_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_link_train_channel_eq_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_wake_timeout_setup: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_rate_to_bw_code: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_bw_code_to_link_rate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_probe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_set_powered: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_set_probe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_read: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_write: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_read_link_status: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_read_phy_link_status: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_power_up: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_power_down: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_write_payload: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_clear_payload: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_poll_act_handled: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_is_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {34} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_is_tmds: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {35} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_send_real_edid_checksum: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {36} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_dpcd_caps: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {37} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_downstream_info: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {38} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_max_dotclock: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {39} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_max_tmds_clock: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {40} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_min_tmds_clock: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {41} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_max_bpc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {42} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_420_passthrough: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {43} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_444_to_420_conversion: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {44} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_rgb_to_ycbcr_conversion: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {45} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {46} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_id: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {47} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_debug: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {48} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_subconnector_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {49} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_set_subconnector_property: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {50} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_sink_count_cap: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {51} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_sink_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {52} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_remote_aux_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {53} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_aux_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {54} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_aux_register: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {55} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_aux_unregister: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {56} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_psr_setup_time: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {57} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_start_crc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {58} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_stop_crc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {59} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_desc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {60} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dump_lttpr_desc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {61} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_bpp_incr: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {62} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_slice_count_to_mask: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {63} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_slice_count_mask: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {64} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_max_slice_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {65} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_line_buf_depth: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {66} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_supported_input_bpcs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {67} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_max_slice_throughput: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {68} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_branch_max_overall_throughput: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {69} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_branch_max_line_width: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {70} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_lttpr_common_caps: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {71} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_lttpr_phy_caps: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {72} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {73} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_max_link_rate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {74} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_set_transparent_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {75} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {76} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_max_lane_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {77} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_voltage_swing_level_3_supported: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {78} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_pre_emphasis_level_3_supported: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {79} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_phy_test_pattern: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {80} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_set_phy_test_pattern: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {81} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_vsc_sdp_log: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {82} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_as_sdp_log: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {83} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_as_sdp_supported: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {84} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_vsc_sdp_supported: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {85} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_vsc_sdp_pack: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {86} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_pcon_max_frl_bw: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {87} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_frl_prepare: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {88} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_is_frl_ready: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {89} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_frl_configure_1: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {90} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_frl_configure_2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {91} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_reset_frl_config: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {92} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_frl_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {93} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_hdmi_link_active: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {94} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_hdmi_link_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {95} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_hdmi_frl_link_error_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {96} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_enc_is_dsc_1_2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {97} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_dsc_max_slices: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {98} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_dsc_max_slice_width: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {99} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_dsc_bpp_incr: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {100} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_pps_default: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {101} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_pps_override_buf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {102} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_pps_override_param: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {103} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_convert_rgb_to_ycbcr: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {104} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_edp_backlight_set_level: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {105} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_edp_backlight_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {106} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_edp_backlight_disable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {107} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_edp_backlight_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {108} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_panel_dp_aux_backlight: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {109} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_symbol_cycles: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {110} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_bw_overhead: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {111} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_bw_channel_coding_efficiency: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {112} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_max_dprx_data_rate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {113} ; .previous", sym drm_dp_channel_eq_ok, sym drm_dp_clock_recovery_ok, sym drm_dp_post_lt_adj_req_in_progress, sym drm_dp_get_adjust_request_voltage, sym drm_dp_get_adjust_request_pre_emphasis, sym drm_dp_get_adjust_tx_ffe_preset, sym drm_dp_128b132b_lane_channel_eq_done, sym drm_dp_128b132b_lane_symbol_locked, sym drm_dp_128b132b_eq_interlane_align_done, sym drm_dp_128b132b_cds_interlane_align_done, sym drm_dp_128b132b_link_training_failed, sym drm_dp_read_clock_recovery_delay, sym drm_dp_read_channel_eq_delay, sym drm_dp_128b132b_read_aux_rd_interval, sym drm_dp_link_train_clock_recovery_delay, sym drm_dp_link_train_channel_eq_delay, sym drm_dp_phy_name, sym drm_dp_lttpr_link_train_clock_recovery_delay, sym drm_dp_lttpr_link_train_channel_eq_delay, sym drm_dp_lttpr_wake_timeout_setup, sym drm_dp_link_rate_to_bw_code, sym drm_dp_bw_code_to_link_rate, sym drm_dp_dpcd_probe, sym drm_dp_dpcd_set_powered, sym drm_dp_dpcd_set_probe, sym drm_dp_dpcd_read, sym drm_dp_dpcd_write, sym drm_dp_dpcd_read_link_status, sym drm_dp_dpcd_read_phy_link_status, sym drm_dp_link_power_up, sym drm_dp_link_power_down, sym drm_dp_dpcd_write_payload, sym drm_dp_dpcd_clear_payload, sym drm_dp_dpcd_poll_act_handled, sym drm_dp_downstream_is_type, sym drm_dp_downstream_is_tmds, sym drm_dp_send_real_edid_checksum, sym drm_dp_read_dpcd_caps, sym drm_dp_read_downstream_info, sym drm_dp_downstream_max_dotclock, sym drm_dp_downstream_max_tmds_clock, sym drm_dp_downstream_min_tmds_clock, sym drm_dp_downstream_max_bpc, sym drm_dp_downstream_420_passthrough, sym drm_dp_downstream_444_to_420_conversion, sym drm_dp_downstream_rgb_to_ycbcr_conversion, sym drm_dp_downstream_mode, sym drm_dp_downstream_id, sym drm_dp_downstream_debug, sym drm_dp_subconnector_type, sym drm_dp_set_subconnector_property, sym drm_dp_read_sink_count_cap, sym drm_dp_read_sink_count, sym drm_dp_remote_aux_init, sym drm_dp_aux_init, sym drm_dp_aux_register, sym drm_dp_aux_unregister, sym drm_dp_psr_setup_time, sym drm_dp_start_crc, sym drm_dp_stop_crc, sym drm_dp_read_desc, sym drm_dp_dump_lttpr_desc, sym drm_dp_dsc_sink_bpp_incr, sym drm_dp_dsc_slice_count_to_mask, sym drm_dp_dsc_sink_slice_count_mask, sym drm_dp_dsc_sink_max_slice_count, sym drm_dp_dsc_sink_line_buf_depth, sym drm_dp_dsc_sink_supported_input_bpcs, sym drm_dp_dsc_sink_max_slice_throughput, sym drm_dp_dsc_branch_max_overall_throughput, sym drm_dp_dsc_branch_max_line_width, sym drm_dp_read_lttpr_common_caps, sym drm_dp_read_lttpr_phy_caps, sym drm_dp_lttpr_count, sym drm_dp_lttpr_max_link_rate, sym drm_dp_lttpr_set_transparent_mode, sym drm_dp_lttpr_init, sym drm_dp_lttpr_max_lane_count, sym drm_dp_lttpr_voltage_swing_level_3_supported, sym drm_dp_lttpr_pre_emphasis_level_3_supported, sym drm_dp_get_phy_test_pattern, sym drm_dp_set_phy_test_pattern, sym drm_dp_vsc_sdp_log, sym drm_dp_as_sdp_log, sym drm_dp_as_sdp_supported, sym drm_dp_vsc_sdp_supported, sym drm_dp_vsc_sdp_pack, sym drm_dp_get_pcon_max_frl_bw, sym drm_dp_pcon_frl_prepare, sym drm_dp_pcon_is_frl_ready, sym drm_dp_pcon_frl_configure_1, sym drm_dp_pcon_frl_configure_2, sym drm_dp_pcon_reset_frl_config, sym drm_dp_pcon_frl_enable, sym drm_dp_pcon_hdmi_link_active, sym drm_dp_pcon_hdmi_link_mode, sym drm_dp_pcon_hdmi_frl_link_error_count, sym drm_dp_pcon_enc_is_dsc_1_2, sym drm_dp_pcon_dsc_max_slices, sym drm_dp_pcon_dsc_max_slice_width, sym drm_dp_pcon_dsc_bpp_incr, sym drm_dp_pcon_pps_default, sym drm_dp_pcon_pps_override_buf, sym drm_dp_pcon_pps_override_param, sym drm_dp_pcon_convert_rgb_to_ycbcr, sym drm_edp_backlight_set_level, sym drm_edp_backlight_enable, sym drm_edp_backlight_disable, sym drm_edp_backlight_init, sym drm_panel_dp_aux_backlight, sym drm_dp_link_symbol_cycles, sym drm_dp_bw_overhead, sym drm_dp_bw_channel_coding_efficiency, sym drm_dp_max_dprx_data_rate, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_channel_eq_ok: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_clock_recovery_ok: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_post_lt_adj_req_in_progress: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_adjust_request_voltage: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_adjust_request_pre_emphasis: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_adjust_tx_ffe_preset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_lane_channel_eq_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_lane_symbol_locked: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_eq_interlane_align_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_cds_interlane_align_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_link_training_failed: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_clock_recovery_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_channel_eq_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_128b132b_read_aux_rd_interval: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_train_clock_recovery_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_train_channel_eq_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_phy_name: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_link_train_clock_recovery_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_link_train_channel_eq_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_wake_timeout_setup: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_rate_to_bw_code: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_bw_code_to_link_rate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_probe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_set_powered: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_set_probe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_read: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_write: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_read_link_status: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_read_phy_link_status: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_power_up: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_power_down: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_write_payload: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_clear_payload: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dpcd_poll_act_handled: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_is_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {34} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_is_tmds: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {35} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_send_real_edid_checksum: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {36} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_dpcd_caps: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {37} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_downstream_info: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {38} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_max_dotclock: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {39} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_max_tmds_clock: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {40} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_min_tmds_clock: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {41} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_max_bpc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {42} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_420_passthrough: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {43} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_444_to_420_conversion: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {44} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_rgb_to_ycbcr_conversion: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {45} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {46} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_id: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {47} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_downstream_debug: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {48} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_subconnector_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {49} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_set_subconnector_property: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {50} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_sink_count_cap: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {51} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_sink_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {52} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_remote_aux_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {53} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_aux_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {54} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_aux_register: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {55} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_aux_unregister: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {56} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_psr_setup_time: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {57} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_start_crc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {58} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_stop_crc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {59} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_desc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {60} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dump_lttpr_desc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {61} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_bpp_incr: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {62} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_slice_count_to_mask: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {63} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_slice_count_mask: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {64} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_max_slice_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {65} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_line_buf_depth: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {66} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_supported_input_bpcs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {67} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_sink_max_slice_throughput: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {68} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_branch_max_overall_throughput: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {69} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_dsc_branch_max_line_width: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {70} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_lttpr_common_caps: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {71} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_read_lttpr_phy_caps: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {72} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {73} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_max_link_rate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {74} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_set_transparent_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {75} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {76} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_max_lane_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {77} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_voltage_swing_level_3_supported: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {78} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_lttpr_pre_emphasis_level_3_supported: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {79} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_phy_test_pattern: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {80} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_set_phy_test_pattern: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {81} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_vsc_sdp_log: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {82} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_as_sdp_log: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {83} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_as_sdp_supported: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {84} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_vsc_sdp_supported: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {85} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_vsc_sdp_pack: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {86} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_get_pcon_max_frl_bw: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {87} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_frl_prepare: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {88} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_is_frl_ready: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {89} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_frl_configure_1: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {90} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_frl_configure_2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {91} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_reset_frl_config: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {92} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_frl_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {93} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_hdmi_link_active: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {94} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_hdmi_link_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {95} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_hdmi_frl_link_error_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {96} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_enc_is_dsc_1_2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {97} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_dsc_max_slices: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {98} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_dsc_max_slice_width: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {99} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_dsc_bpp_incr: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {100} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_pps_default: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {101} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_pps_override_buf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {102} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_pps_override_param: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {103} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_pcon_convert_rgb_to_ycbcr: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {104} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_edp_backlight_set_level: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {105} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_edp_backlight_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {106} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_edp_backlight_disable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {107} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_edp_backlight_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {108} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_panel_dp_aux_backlight: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {109} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_link_symbol_cycles: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {110} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_bw_overhead: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {111} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_bw_channel_coding_efficiency: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {112} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_dp_max_dprx_data_rate: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {113} ; .previous",
+    sym drm_dp_channel_eq_ok,
+    sym drm_dp_clock_recovery_ok,
+    sym drm_dp_post_lt_adj_req_in_progress,
+    sym drm_dp_get_adjust_request_voltage,
+    sym drm_dp_get_adjust_request_pre_emphasis,
+    sym drm_dp_get_adjust_tx_ffe_preset,
+    sym drm_dp_128b132b_lane_channel_eq_done,
+    sym drm_dp_128b132b_lane_symbol_locked,
+    sym drm_dp_128b132b_eq_interlane_align_done,
+    sym drm_dp_128b132b_cds_interlane_align_done,
+    sym drm_dp_128b132b_link_training_failed,
+    sym drm_dp_read_clock_recovery_delay,
+    sym drm_dp_read_channel_eq_delay,
+    sym drm_dp_128b132b_read_aux_rd_interval,
+    sym drm_dp_link_train_clock_recovery_delay,
+    sym drm_dp_link_train_channel_eq_delay,
+    sym drm_dp_phy_name,
+    sym drm_dp_lttpr_link_train_clock_recovery_delay,
+    sym drm_dp_lttpr_link_train_channel_eq_delay,
+    sym drm_dp_lttpr_wake_timeout_setup,
+    sym drm_dp_link_rate_to_bw_code,
+    sym drm_dp_bw_code_to_link_rate,
+    sym drm_dp_dpcd_probe,
+    sym drm_dp_dpcd_set_powered,
+    sym drm_dp_dpcd_set_probe,
+    sym drm_dp_dpcd_read,
+    sym drm_dp_dpcd_write,
+    sym drm_dp_dpcd_read_link_status,
+    sym drm_dp_dpcd_read_phy_link_status,
+    sym drm_dp_link_power_up,
+    sym drm_dp_link_power_down,
+    sym drm_dp_dpcd_write_payload,
+    sym drm_dp_dpcd_clear_payload,
+    sym drm_dp_dpcd_poll_act_handled,
+    sym drm_dp_downstream_is_type,
+    sym drm_dp_downstream_is_tmds,
+    sym drm_dp_send_real_edid_checksum,
+    sym drm_dp_read_dpcd_caps,
+    sym drm_dp_read_downstream_info,
+    sym drm_dp_downstream_max_dotclock,
+    sym drm_dp_downstream_max_tmds_clock,
+    sym drm_dp_downstream_min_tmds_clock,
+    sym drm_dp_downstream_max_bpc,
+    sym drm_dp_downstream_420_passthrough,
+    sym drm_dp_downstream_444_to_420_conversion,
+    sym drm_dp_downstream_rgb_to_ycbcr_conversion,
+    sym drm_dp_downstream_mode,
+    sym drm_dp_downstream_id,
+    sym drm_dp_downstream_debug,
+    sym drm_dp_subconnector_type,
+    sym drm_dp_set_subconnector_property,
+    sym drm_dp_read_sink_count_cap,
+    sym drm_dp_read_sink_count,
+    sym drm_dp_remote_aux_init,
+    sym drm_dp_aux_init,
+    sym drm_dp_aux_register,
+    sym drm_dp_aux_unregister,
+    sym drm_dp_psr_setup_time,
+    sym drm_dp_start_crc,
+    sym drm_dp_stop_crc,
+    sym drm_dp_read_desc,
+    sym drm_dp_dump_lttpr_desc,
+    sym drm_dp_dsc_sink_bpp_incr,
+    sym drm_dp_dsc_slice_count_to_mask,
+    sym drm_dp_dsc_sink_slice_count_mask,
+    sym drm_dp_dsc_sink_max_slice_count,
+    sym drm_dp_dsc_sink_line_buf_depth,
+    sym drm_dp_dsc_sink_supported_input_bpcs,
+    sym drm_dp_dsc_sink_max_slice_throughput,
+    sym drm_dp_dsc_branch_max_overall_throughput,
+    sym drm_dp_dsc_branch_max_line_width,
+    sym drm_dp_read_lttpr_common_caps,
+    sym drm_dp_read_lttpr_phy_caps,
+    sym drm_dp_lttpr_count,
+    sym drm_dp_lttpr_max_link_rate,
+    sym drm_dp_lttpr_set_transparent_mode,
+    sym drm_dp_lttpr_init,
+    sym drm_dp_lttpr_max_lane_count,
+    sym drm_dp_lttpr_voltage_swing_level_3_supported,
+    sym drm_dp_lttpr_pre_emphasis_level_3_supported,
+    sym drm_dp_get_phy_test_pattern,
+    sym drm_dp_set_phy_test_pattern,
+    sym drm_dp_vsc_sdp_log,
+    sym drm_dp_as_sdp_log,
+    sym drm_dp_as_sdp_supported,
+    sym drm_dp_vsc_sdp_supported,
+    sym drm_dp_vsc_sdp_pack,
+    sym drm_dp_get_pcon_max_frl_bw,
+    sym drm_dp_pcon_frl_prepare,
+    sym drm_dp_pcon_is_frl_ready,
+    sym drm_dp_pcon_frl_configure_1,
+    sym drm_dp_pcon_frl_configure_2,
+    sym drm_dp_pcon_reset_frl_config,
+    sym drm_dp_pcon_frl_enable,
+    sym drm_dp_pcon_hdmi_link_active,
+    sym drm_dp_pcon_hdmi_link_mode,
+    sym drm_dp_pcon_hdmi_frl_link_error_count,
+    sym drm_dp_pcon_enc_is_dsc_1_2,
+    sym drm_dp_pcon_dsc_max_slices,
+    sym drm_dp_pcon_dsc_max_slice_width,
+    sym drm_dp_pcon_dsc_bpp_incr,
+    sym drm_dp_pcon_pps_default,
+    sym drm_dp_pcon_pps_override_buf,
+    sym drm_dp_pcon_pps_override_param,
+    sym drm_dp_pcon_convert_rgb_to_ycbcr,
+    sym drm_edp_backlight_set_level,
+    sym drm_edp_backlight_enable,
+    sym drm_edp_backlight_disable,
+    sym drm_edp_backlight_init,
+    sym drm_panel_dp_aux_backlight,
+    sym drm_dp_link_symbol_cycles,
+    sym drm_dp_bw_overhead,
+    sym drm_dp_bw_channel_coding_efficiency,
+    sym drm_dp_max_dprx_data_rate,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dpcd_poll_act_handled_703: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32) -> i32>, *mut ()>(Some(drm_dp_dpcd_poll_act_handled)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dpcd_poll_act_handled_703: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32) -> i32>, *mut ()>(
+        Some(drm_dp_dpcd_poll_act_handled),
+    )
+};
 
 fn is_edid_digital_input_dp(drm_edid: *const drm_edid) -> bool {
-// FIXME: get rid of drm_edid_raw()
-let edid: *const edid = unsafe { drm_edid_raw(drm_edid) };
-!edid.is_null() && ((unsafe { (*edid).revision }) as i32) >= 4 && ((unsafe { (*edid).input }) as i32) & 128i32 != 0 && ((unsafe { (*edid).input }) as i32) & 7i32 == 5i32
+    // FIXME: get rid of drm_edid_raw()
+    let edid: *const edid = unsafe { drm_edid_raw(drm_edid) };
+    !::slate_support::opaque_is_null(edid) && (unsafe { (*edid).revision as i32 }) >= 4
+        && (unsafe { (*edid).input as i32 }) & DRM_EDID_INPUT_DIGITAL != 0
+        && (unsafe { (*edid).input as i32 }) & DRM_EDID_DIGITAL_TYPE_MASK
+            == DRM_EDID_DIGITAL_TYPE_DP
 }
 
 /// drm_dp_downstream_is_type() - is the downstream facing port of certain type?
@@ -14918,13 +15684,24 @@ let edid: *const edid = unsafe { drm_edid_raw(drm_edid) };
 /// Returns: whether the downstream facing port matches the type.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_is_type")]
-extern "C" fn drm_dp_downstream_is_type(dpcd: *const u8, port_cap: *const u8, r#type: u8) -> bool {
-drm_dp_is_branch(dpcd) && ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) >= 17 && ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 == (r#type as i32)
+extern "C" fn drm_dp_downstream_is_type(
+    dpcd: *const u8,
+    port_cap: *const u8,
+    r#type: u8,
+) -> bool {
+    drm_dp_is_branch(dpcd)
+        && (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) >= 0x11
+        && (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+            & DP_DS_PORT_TYPE_MASK == (r#type as i32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_is_type_704: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, u8) -> bool>, *mut ()>(Some(drm_dp_downstream_is_type)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_is_type_704: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, u8) -> bool>, *mut ()>(
+        Some(drm_dp_downstream_is_type),
+    )
+};
 
 /// drm_dp_downstream_is_tmds() - is the downstream facing port TMDS?
 /// @dpcd: DisplayPort configuration data
@@ -14934,37 +15711,48 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_is_type_704: *mut () = unsa
 /// Returns: whether the downstream facing port is TMDS (HDMI/DVI).
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_is_tmds")]
-extern "C" fn drm_dp_downstream_is_tmds(dpcd: *const u8, port_cap: *const u8, drm_edid: *const drm_edid) -> bool {
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 17 {
-match ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 6 {
-4 => {
-return true;
-}
-_ => {
-return false;
-}
-}
-}
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 {
-5 => {
-if is_edid_digital_input_dp(drm_edid) {
-return false;
-}
-return true;
-}
-2 | 3 => {
-return true;
-}
-_ => {
-return false;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_downstream_is_tmds(
+    dpcd: *const u8,
+    port_cap: *const u8,
+    drm_edid: *const drm_edid,
+) -> bool {
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x11 {
+        match (unsafe {
+            *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+        }) & DP_DWN_STRM_PORT_TYPE_MASK {
+            4 => {
+                return true;
+            }
+            _ => {
+                return false;
+            }
+        }
+    }
+    match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK {
+        5 => {
+            if is_edid_digital_input_dp(drm_edid) {
+                return false;
+            }
+            return true;
+        }
+        2 | 3 => {
+            return true;
+        }
+        _ => {
+            return false;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_is_tmds_705: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, *const drm_edid) -> bool>, *mut ()>(Some(drm_dp_downstream_is_tmds)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_is_tmds_705: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, *const drm_edid) -> bool>, *mut ()>(
+        Some(drm_dp_downstream_is_tmds),
+    )
+};
 
 /// drm_dp_send_real_edid_checksum() - send back real edid checksum value
 /// @aux: DisplayPort AUX channel
@@ -14974,88 +15762,180 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_is_tmds_705: *mut () = unsa
 /// True on success
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_send_real_edid_checksum")]
-extern "C" fn drm_dp_send_real_edid_checksum(aux: *mut drm_dp_aux, real_edid_checksum: u8) -> bool {
-let mut link_edid_read: u8 = 0;
-let mut auto_test_req: u8 = 0;
-let mut test_resp: u8 = 0;
-if drm_dp_dpcd_read_byte(aux, 513u32, core::ptr::addr_of_mut!(auto_test_req)) < 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: DPCD failed read at register 0x%x\n".as_ptr() as *const u8, (*aux).name, 513i32) };
-return false;
-}
-auto_test_req = ((auto_test_req as i32) & 2i32) as u8;
-if drm_dp_dpcd_read_byte(aux, 536u32, core::ptr::addr_of_mut!(link_edid_read)) < 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: DPCD failed read at register 0x%x\n".as_ptr() as *const u8, (*aux).name, 536i32) };
-return false;
-}
-link_edid_read = ((link_edid_read as i32) & 4i32) as u8;
-if auto_test_req == 0 || link_edid_read == 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Source DUT does not support TEST_EDID_READ\n".as_ptr() as *const u8, (*aux).name) };
-return false;
-}
-if drm_dp_dpcd_write_byte(aux, 513u32, auto_test_req) < 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: DPCD failed write at register 0x%x\n".as_ptr() as *const u8, (*aux).name, 513i32) };
-return false;
-}
-// send back checksum for the last edid extension block data
-if drm_dp_dpcd_write_byte(aux, 609u32, real_edid_checksum) < 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: DPCD failed write at register 0x%x\n".as_ptr() as *const u8, (*aux).name, 609i32) };
-return false;
-}
-test_resp = ((test_resp as i32) | 4i32) as u8;
-if drm_dp_dpcd_write_byte(aux, 608u32, test_resp) < 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: DPCD failed write at register 0x%x\n".as_ptr() as *const u8, (*aux).name, 608i32) };
-return false;
-}
-true
+extern "C" fn drm_dp_send_real_edid_checksum(
+    aux: *mut drm_dp_aux,
+    real_edid_checksum: u8,
+) -> bool {
+    let mut link_edid_read: u8 = 0;
+    let mut auto_test_req: u8 = 0;
+    let mut test_resp: u8 = 0;
+    if drm_dp_dpcd_read_byte(
+        aux,
+        DP_DEVICE_SERVICE_IRQ_VECTOR as u32,
+        core::ptr::addr_of_mut!(auto_test_req),
+    ) < 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: DPCD failed read at register 0x%x\n".as_ptr()
+                    as *mut u8,
+                (*aux).name,
+                DP_DEVICE_SERVICE_IRQ_VECTOR
+            );
+        }
+        return false;
+    }
+    auto_test_req = ((auto_test_req as i32) & DP_AUTOMATED_TEST_REQUEST) as u8;
+    if drm_dp_dpcd_read_byte(
+        aux,
+        DP_TEST_REQUEST as u32,
+        core::ptr::addr_of_mut!(link_edid_read),
+    ) < 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: DPCD failed read at register 0x%x\n".as_ptr()
+                    as *mut u8,
+                (*aux).name,
+                DP_TEST_REQUEST
+            );
+        }
+        return false;
+    }
+    link_edid_read = ((link_edid_read as i32) & DP_TEST_LINK_EDID_READ) as u8;
+    if auto_test_req == 0 || link_edid_read == 0 {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*aux).drm_dev,
+                c"%s: Source DUT does not support TEST_EDID_READ\n".as_ptr() as *mut u8,
+                (*aux).name
+            );
+        }
+        return false;
+    }
+    if drm_dp_dpcd_write_byte(aux, DP_DEVICE_SERVICE_IRQ_VECTOR as u32, auto_test_req)
+        < 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: DPCD failed write at register 0x%x\n".as_ptr()
+                    as *mut u8,
+                (*aux).name,
+                DP_DEVICE_SERVICE_IRQ_VECTOR
+            );
+        }
+        return false;
+    }
+    // send back checksum for the last edid extension block data
+    if drm_dp_dpcd_write_byte(aux, DP_TEST_EDID_CHECKSUM as u32, real_edid_checksum)
+        < 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: DPCD failed write at register 0x%x\n".as_ptr()
+                    as *mut u8,
+                (*aux).name,
+                DP_TEST_EDID_CHECKSUM
+            );
+        }
+        return false;
+    }
+    test_resp = ((test_resp as i32) | DP_TEST_EDID_CHECKSUM_WRITE) as u8;
+    if drm_dp_dpcd_write_byte(aux, DP_TEST_RESPONSE as u32, test_resp) < 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: DPCD failed write at register 0x%x\n".as_ptr()
+                    as *mut u8,
+                (*aux).name,
+                DP_TEST_RESPONSE
+            );
+        }
+        return false;
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_send_real_edid_checksum_706: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u8) -> bool>, *mut ()>(Some(drm_dp_send_real_edid_checksum)) };
+static mut __UNIQUE_ID_addressable_drm_dp_send_real_edid_checksum_706: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u8) -> bool>, *mut ()>(
+        Some(drm_dp_send_real_edid_checksum),
+    )
+};
 
 fn drm_dp_downstream_port_count(dpcd: *const u8) -> u8 {
-let mut port_count: u8 = (((unsafe { *dpcd.wrapping_offset(7 as isize) }) as i32) & 15) as u8;
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 != 0 && (port_count as i32) > 4 {
-port_count = 4;
-}
-port_count
+    let mut port_count: u8 = ((unsafe {
+        *dpcd.wrapping_offset(DP_DOWN_STREAM_PORT_COUNT as isize) as i32
+    }) & DP_PORT_COUNT_MASK) as u8;
+    if (unsafe { *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32 })
+        & DP_DETAILED_CAP_INFO_AVAILABLE != 0 && (port_count as i32) > 4 {
+        port_count = 4;
+    }
+    port_count
 }
 
 fn drm_dp_read_extended_dpcd_caps(aux: *mut drm_dp_aux, dpcd: *mut u8) -> i32 {
-let mut dpcd_ext: [u8; 15] = [0u8; 15];
-let mut ret: i32 = 0;
-// Prior to DP1.3 the bit represented by
-// DP_EXTENDED_RECEIVER_CAP_FIELD_PRESENT was reserved.
-// If it is set DP_DPCD_REV at 0000h could be at a value less than
-// the true capability of the panel. The only way to check is to
-// then compare 0000h and 2200h.
-if ((unsafe { *dpcd.wrapping_offset(14 as isize) }) as i32) & 128i32 == 0 {
-return 0;
-}
-ret = drm_dp_dpcd_read_data(aux, 8704u32, core::ptr::addr_of_mut!(dpcd_ext) as *mut (), core::mem::size_of::<[u8; 15]>() as u64);
-if ret < 0 {
-return ret;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) > (dpcd_ext[0] as i32) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Extended DPCD rev less than base DPCD rev (%d > %d)\n".as_ptr() as *const u8, (*aux).name, *dpcd.wrapping_offset(0 as isize) as i32, dpcd_ext[0] as i32) };
-return 0;
-}
-if (unsafe { memcmp(dpcd as *const (), dpcd_ext.as_mut_ptr() as *const (), core::mem::size_of::<[u8; 15]>() as u64) }) == 0 {
-return 0;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Base DPCD: %*ph\n".as_ptr() as *const u8, (*aux).name, 15i32, dpcd) };
-unsafe { memcpy(dpcd as *mut (), dpcd_ext.as_mut_ptr() as *const (), core::mem::size_of::<[u8; 15]>() as u64) };
-0
+    let mut dpcd_ext: [u8; 15] = [0u8; 15];
+    let mut ret: i32 = 0;
+    // Prior to DP1.3 the bit represented by
+    // DP_EXTENDED_RECEIVER_CAP_FIELD_PRESENT was reserved.
+    // If it is set DP_DPCD_REV at 0000h could be at a value less than
+    // the true capability of the panel. The only way to check is to
+    // then compare 0000h and 2200h.
+    if (unsafe { *dpcd.wrapping_offset(DP_TRAINING_AUX_RD_INTERVAL as isize) as i32 })
+        & DP_EXTENDED_RECEIVER_CAP_FIELD_PRESENT == 0 {
+        return 0;
+    }
+    ret = drm_dp_dpcd_read_data(
+        aux,
+        DP_DP13_DPCD_REV as u32,
+        core::ptr::addr_of_mut!(dpcd_ext) as *mut (),
+        core::mem::size_of::<[u8; 15]>() as u64,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 })
+        > (dpcd_ext[DP_DPCD_REV as usize] as i32) {
+        unsafe {
+            drm_dbg_kms__4!(
+                (*aux).drm_dev,
+                c"%s: Extended DPCD rev less than base DPCD rev (%d > %d)\n".as_ptr()
+                    as *mut u8,
+                (*aux).name,
+                *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32,
+                dpcd_ext[DP_DPCD_REV as usize] as i32
+            );
+        }
+        return 0;
+    }
+    if (unsafe {
+        memcmp(
+            dpcd as *const (),
+            dpcd_ext.as_mut_ptr() as *const (),
+            core::mem::size_of::<[u8; 15]>() as u64,
+        )
+    }) == 0 {
+        return 0;
+    }
+    unsafe {
+        drm_dbg_kms__4!(
+            (*aux).drm_dev,
+            c"%s: Base DPCD: %*ph\n".as_ptr() as *mut u8,
+            (*aux).name,
+            DP_RECEIVER_CAP_SIZE,
+            dpcd
+        );
+    }
+    unsafe {
+        memcpy(
+            dpcd as *mut (),
+            dpcd_ext.as_mut_ptr() as *const (),
+            core::mem::size_of::<[u8; 15]>() as u64,
+        )
+    };
+    0
 }
 
 /// drm_dp_read_dpcd_caps() - read DPCD caps and extended DPCD caps if
@@ -15072,24 +15952,42 @@ unsafe { memcpy(dpcd as *mut (), dpcd_ext.as_mut_ptr() as *const (), core::mem::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_read_dpcd_caps")]
 extern "C" fn drm_dp_read_dpcd_caps(aux: *mut drm_dp_aux, dpcd: *mut u8) -> i32 {
-let mut ret: i32 = drm_dp_dpcd_read_data(aux, 0u32, dpcd as *mut (), 15u64);
-if ret < 0 {
-return ret;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) == 0 {
-return 5i32.wrapping_neg();
-}
-ret = drm_dp_read_extended_dpcd_caps(aux, dpcd);
-if ret < 0 {
-return ret;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: DPCD: %*ph\n".as_ptr() as *const u8, (*aux).name, 15i32, dpcd) };
-ret
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_read_data(
+        aux,
+        DP_DPCD_REV as u32,
+        dpcd as *mut (),
+        DP_RECEIVER_CAP_SIZE as u64,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) == 0 {
+        return EIO.wrapping_neg();
+    }
+    ret = drm_dp_read_extended_dpcd_caps(aux, dpcd);
+    if ret < 0 {
+        return ret;
+    }
+    unsafe {
+        drm_dbg_kms__4!(
+            (*aux).drm_dev,
+            c"%s: DPCD: %*ph\n".as_ptr() as *mut u8,
+            (*aux).name,
+            DP_RECEIVER_CAP_SIZE,
+            dpcd
+        );
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_read_dpcd_caps_707: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(Some(drm_dp_read_dpcd_caps)) };
+static mut __UNIQUE_ID_addressable_drm_dp_read_dpcd_caps_707: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_read_dpcd_caps),
+    )
+};
 
 /// drm_dp_read_downstream_info() - read DPCD downstream port info if available
 /// @aux: DisplayPort AUX channel
@@ -15104,35 +16002,59 @@ static mut __UNIQUE_ID_addressable_drm_dp_read_dpcd_caps_707: *mut () = unsafe {
 /// there was no downstream info to read, or a negative error code otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_read_downstream_info")]
-extern "C" fn drm_dp_read_downstream_info(aux: *mut drm_dp_aux, dpcd: *const u8, downstream_ports: *mut u8) -> i32 {
-let mut ret: i32 = 0;
-let mut len: u8 = 0;
-unsafe { memset(downstream_ports as *mut (), 0i32, 16u64) };
-// No downstream info to read
-if !drm_dp_is_branch(dpcd) || ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) == 16 {
-return 0;
-}
-// Some branches advertise having 0 downstream ports, despite also advertising they have a
-// downstream port present. The DP spec isn't clear on if this is allowed or not, but since
-// some branches do it we need to handle it regardless.
-len = drm_dp_downstream_port_count(dpcd);
-if len == 0 {
-return 0;
-}
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 != 0 {
-len = (len as i32).wrapping_mul(4) as u8;
-}
-ret = drm_dp_dpcd_read_data(aux, 128u32, downstream_ports as *mut (), len as u64);
-if ret < 0 {
-return ret;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: DPCD DFP: %*ph\n".as_ptr() as *const u8, (*aux).name, len as i32, downstream_ports) };
-0
+extern "C" fn drm_dp_read_downstream_info(
+    aux: *mut drm_dp_aux,
+    dpcd: *const u8,
+    downstream_ports: *mut u8,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut len: u8 = 0;
+    unsafe { memset(downstream_ports as *mut (), 0i32, DP_MAX_DOWNSTREAM_PORTS as u64) };
+    // No downstream info to read
+    if !drm_dp_is_branch(dpcd)
+        || (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 })
+            == DP_DPCD_REV_10 {
+        return 0;
+    }
+    // Some branches advertise having 0 downstream ports, despite also advertising they have a
+    // downstream port present. The DP spec isn't clear on if this is allowed or not, but since
+    // some branches do it we need to handle it regardless.
+    len = drm_dp_downstream_port_count(dpcd);
+    if len == 0 {
+        return 0;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32 })
+        & DP_DETAILED_CAP_INFO_AVAILABLE != 0 {
+        len = (len as i32).wrapping_mul(4) as u8;
+    }
+    ret = drm_dp_dpcd_read_data(
+        aux,
+        DP_DOWNSTREAM_PORT_0 as u32,
+        downstream_ports as *mut (),
+        len as u64,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    unsafe {
+        drm_dbg_kms__4!(
+            (*aux).drm_dev,
+            c"%s: DPCD DFP: %*ph\n".as_ptr() as *mut u8,
+            (*aux).name,
+            len as i32,
+            downstream_ports
+        );
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_read_downstream_info_708: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, *mut u8) -> i32>, *mut ()>(Some(drm_dp_read_downstream_info)) };
+static mut __UNIQUE_ID_addressable_drm_dp_read_downstream_info_708: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_read_downstream_info),
+    )
+};
 
 /// drm_dp_downstream_max_dotclock() - extract downstream facing port max dot clock
 /// @dpcd: DisplayPort configuration data
@@ -15142,30 +16064,42 @@ static mut __UNIQUE_ID_addressable_drm_dp_read_downstream_info_708: *mut () = un
 /// or 0 if max clock not defined
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_max_dotclock")]
-extern "C" fn drm_dp_downstream_max_dotclock(dpcd: *const u8, port_cap: *const u8) -> i32 {
-if !drm_dp_is_branch(dpcd) {
-return 0;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 17 {
-return 0;
-}
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 {
-1 => {
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return 0;
-}
-return ((unsafe { *port_cap.wrapping_offset(1 as isize) }) as i32).wrapping_mul(8000);
-}
-_ => {
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_downstream_max_dotclock(
+    dpcd: *const u8,
+    port_cap: *const u8,
+) -> i32 {
+    if !drm_dp_is_branch(dpcd) {
+        return 0;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x11 {
+        return 0;
+    }
+    match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK {
+        1 => {
+            if (unsafe {
+                *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+            }) & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+                return 0;
+            }
+            return unsafe {
+                (*port_cap.wrapping_offset(1 as isize) as i32).wrapping_mul(8000)
+            };
+        }
+        _ => {
+            return 0;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_max_dotclock_709: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> i32>, *mut ()>(Some(drm_dp_downstream_max_dotclock)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_max_dotclock_709: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> i32>, *mut ()>(
+        Some(drm_dp_downstream_max_dotclock),
+    )
+};
 
 /// drm_dp_downstream_max_tmds_clock() - extract downstream facing port max TMDS clock
 /// @dpcd: DisplayPort configuration data
@@ -15176,96 +16110,102 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_max_dotclock_709: *mut () =
 /// or 0 if max TMDS clock not defined
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_max_tmds_clock")]
-extern "C" fn drm_dp_downstream_max_tmds_clock(dpcd: *const u8, port_cap: *const u8, drm_edid: *const drm_edid) -> i32 {
-if !drm_dp_is_branch(dpcd) {
-return 0;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 17 {
-match ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 6 {
-4 => {
-return 165000;
-}
-_ => {
-return 0;
-}
-}
-}
-// It's left up to the driver to check the
-// DP dual mode adapter's max TMDS clock.
-//
-// Unfortunately it looks like branch devices
-// may not fordward that the DP dual mode i2c
-// access so we just usually get i2c nak :(
-// We should perhaps assume 165 MHz when detailed cap
-// info is not available. But looks like many typical
-// branch devices fall into that category and so we'd
-// probably end up with users complaining that they can't
-// get high resolution modes with their favorite dongle.
-//
-// So let's limit to 300 MHz instead since DPCD 1.4
-// HDMI 2.0 DFPs are required to have the detailed cap
-// info. So it's more likely we're dealing with a HDMI 1.4
-// compatible* device here.
-// FIXME what to do about DVI dual link?
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 {
-5 => {
-if is_edid_digital_input_dp(drm_edid) {
-return 0;
-}
-// It's left up to the driver to check the
-// DP dual mode adapter's max TMDS clock.
-//
-// Unfortunately it looks like branch devices
-// may not fordward that the DP dual mode i2c
-// access so we just usually get i2c nak :(
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return 300000;
-}
-// We should perhaps assume 165 MHz when detailed cap
-// info is not available. But looks like many typical
-// branch devices fall into that category and so we'd
-// probably end up with users complaining that they can't
-// get high resolution modes with their favorite dongle.
-//
-// So let's limit to 300 MHz instead since DPCD 1.4
-// HDMI 2.0 DFPs are required to have the detailed cap
-// info. So it's more likely we're dealing with a HDMI 1.4
-// compatible* device here.
-return ((unsafe { *port_cap.wrapping_offset(1 as isize) }) as i32).wrapping_mul(2500);
-}
-3 => {
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return 300000;
-}
-// We should perhaps assume 165 MHz when detailed cap
-// info is not available. But looks like many typical
-// branch devices fall into that category and so we'd
-// probably end up with users complaining that they can't
-// get high resolution modes with their favorite dongle.
-//
-// So let's limit to 300 MHz instead since DPCD 1.4
-// HDMI 2.0 DFPs are required to have the detailed cap
-// info. So it's more likely we're dealing with a HDMI 1.4
-// compatible* device here.
-return ((unsafe { *port_cap.wrapping_offset(1 as isize) }) as i32).wrapping_mul(2500);
-}
-2 => {
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return 165000;
-}
-// FIXME what to do about DVI dual link?
-return ((unsafe { *port_cap.wrapping_offset(1 as isize) }) as i32).wrapping_mul(2500);
-}
-_ => {
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_downstream_max_tmds_clock(
+    dpcd: *const u8,
+    port_cap: *const u8,
+    drm_edid: *const drm_edid,
+) -> i32 {
+    if !drm_dp_is_branch(dpcd) {
+        return 0;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x11 {
+        match (unsafe {
+            *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+        }) & DP_DWN_STRM_PORT_TYPE_MASK {
+            4 => {
+                return 165000;
+            }
+            _ => {
+                return 0;
+            }
+        }
+    }
+    match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK {
+        5 => {
+            if is_edid_digital_input_dp(drm_edid) {
+                return 0;
+            }
+            // It's left up to the driver to check the
+            // DP dual mode adapter's max TMDS clock.
+            //
+            // Unfortunately it looks like branch devices
+            // may not fordward that the DP dual mode i2c
+            // access so we just usually get i2c nak :(
+            if (unsafe {
+                *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+            }) & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+                return 300000;
+            }
+            // We should perhaps assume 165 MHz when detailed cap
+            // info is not available. But looks like many typical
+            // branch devices fall into that category and so we'd
+            // probably end up with users complaining that they can't
+            // get high resolution modes with their favorite dongle.
+            //
+            // So let's limit to 300 MHz instead since DPCD 1.4
+            // HDMI 2.0 DFPs are required to have the detailed cap
+            // info. So it's more likely we're dealing with a HDMI 1.4
+            // compatible* device here.
+            return unsafe {
+                (*port_cap.wrapping_offset(1 as isize) as i32).wrapping_mul(2500)
+            };
+        }
+        3 => {
+            if (unsafe {
+                *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+            }) & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+                return 300000;
+            }
+            // We should perhaps assume 165 MHz when detailed cap
+            // info is not available. But looks like many typical
+            // branch devices fall into that category and so we'd
+            // probably end up with users complaining that they can't
+            // get high resolution modes with their favorite dongle.
+            //
+            // So let's limit to 300 MHz instead since DPCD 1.4
+            // HDMI 2.0 DFPs are required to have the detailed cap
+            // info. So it's more likely we're dealing with a HDMI 1.4
+            // compatible* device here.
+            return unsafe {
+                (*port_cap.wrapping_offset(1 as isize) as i32).wrapping_mul(2500)
+            };
+        }
+        2 => {
+            if (unsafe {
+                *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+            }) & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+                return 165000;
+            }
+            // FIXME what to do about DVI dual link?
+            return unsafe {
+                (*port_cap.wrapping_offset(1 as isize) as i32).wrapping_mul(2500)
+            };
+        }
+        _ => {
+            return 0;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_max_tmds_clock_710: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, *const drm_edid) -> i32>, *mut ()>(Some(drm_dp_downstream_max_tmds_clock)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_max_tmds_clock_710: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, *const drm_edid) -> i32>, *mut ()>(
+        Some(drm_dp_downstream_max_tmds_clock),
+    )
+};
 
 /// drm_dp_downstream_min_tmds_clock() - extract downstream facing port min TMDS clock
 /// @dpcd: DisplayPort configuration data
@@ -15276,46 +16216,55 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_max_tmds_clock_710: *mut ()
 /// or 0 if max TMDS clock not defined
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_min_tmds_clock")]
-extern "C" fn drm_dp_downstream_min_tmds_clock(dpcd: *const u8, port_cap: *const u8, drm_edid: *const drm_edid) -> i32 {
-if !drm_dp_is_branch(dpcd) {
-return 0;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 17 {
-match ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 6 {
-4 => {
-return 25000;
-}
-_ => {
-return 0;
-}
-}
-}
-// Unclear whether the protocol converter could
-// utilize pixel replication. Assume it won't.
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 {
-5 => {
-if is_edid_digital_input_dp(drm_edid) {
-return 0;
-}
-return 25000;
-// Unclear whether the protocol converter could
-// utilize pixel replication. Assume it won't.
-}
-2 | 3 => {
-return 25000;
-// Unclear whether the protocol converter could
-// utilize pixel replication. Assume it won't.
-}
-_ => {
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_downstream_min_tmds_clock(
+    dpcd: *const u8,
+    port_cap: *const u8,
+    drm_edid: *const drm_edid,
+) -> i32 {
+    if !drm_dp_is_branch(dpcd) {
+        return 0;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x11 {
+        match (unsafe {
+            *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+        }) & DP_DWN_STRM_PORT_TYPE_MASK {
+            4 => {
+                return 25000;
+            }
+            _ => {
+                return 0;
+            }
+        }
+    }
+    match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK {
+        5 => {
+            if is_edid_digital_input_dp(drm_edid) {
+                return 0;
+            }
+            return 25000;
+            // Unclear whether the protocol converter could
+            // utilize pixel replication. Assume it won't.
+        }
+        2 | 3 => {
+            return 25000;
+            // Unclear whether the protocol converter could
+            // utilize pixel replication. Assume it won't.
+        }
+        _ => {
+            return 0;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_min_tmds_clock_711: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, *const drm_edid) -> i32>, *mut ()>(Some(drm_dp_downstream_min_tmds_clock)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_min_tmds_clock_711: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, *const drm_edid) -> i32>, *mut ()>(
+        Some(drm_dp_downstream_min_tmds_clock),
+    )
+};
 
 /// drm_dp_downstream_max_bpc() - extract downstream facing port max
 ///                               bits per component
@@ -15326,81 +16275,98 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_min_tmds_clock_711: *mut ()
 /// Returns: Max bpc on success or 0 if max bpc not defined
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_max_bpc")]
-extern "C" fn drm_dp_downstream_max_bpc(dpcd: *const u8, port_cap: *const u8, drm_edid: *const drm_edid) -> i32 {
-if !drm_dp_is_branch(dpcd) {
-return 0;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 17 {
-match ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 6 {
-0 => {
-return 0;
-}
-_ => {
-return 8;
-}
-}
-}
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 {
-0 => {
-return 0;
-}
-5 => {
-if is_edid_digital_input_dp(drm_edid) {
-return 0;
-}
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return 8;
-}
-match ((unsafe { *port_cap.wrapping_offset(2 as isize) }) as i32) & 3i32 {
-0 => {
-return 8;
-}
-1 => {
-return 10;
-}
-2 => {
-return 12;
-}
-3 => {
-return 16;
-}
-_ => {
-return 8;
-}
-}
-}
-1..=3 => {
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return 8;
-}
-match ((unsafe { *port_cap.wrapping_offset(2 as isize) }) as i32) & 3i32 {
-0 => {
-return 8;
-}
-1 => {
-return 10;
-}
-2 => {
-return 12;
-}
-3 => {
-return 16;
-}
-_ => {
-return 8;
-}
-}
-}
-_ => {
-return 8;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_downstream_max_bpc(
+    dpcd: *const u8,
+    port_cap: *const u8,
+    drm_edid: *const drm_edid,
+) -> i32 {
+    if !drm_dp_is_branch(dpcd) {
+        return 0;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x11 {
+        match (unsafe {
+            *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+        }) & DP_DWN_STRM_PORT_TYPE_MASK {
+            0 => {
+                return 0;
+            }
+            _ => {
+                return 8;
+            }
+        }
+    }
+    match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK {
+        0 => {
+            return 0;
+        }
+        5 => {
+            if is_edid_digital_input_dp(drm_edid) {
+                return 0;
+            }
+            if (unsafe {
+                *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+            }) & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+                return 8;
+            }
+            match (unsafe { *port_cap.wrapping_offset(2 as isize) as i32 })
+                & DP_DS_MAX_BPC_MASK {
+                0 => {
+                    return 8;
+                }
+                1 => {
+                    return 10;
+                }
+                2 => {
+                    return 12;
+                }
+                3 => {
+                    return 16;
+                }
+                _ => {
+                    return 8;
+                }
+            }
+        }
+        1..=3 => {
+            if (unsafe {
+                *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+            }) & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+                return 8;
+            }
+            match (unsafe { *port_cap.wrapping_offset(2 as isize) as i32 })
+                & DP_DS_MAX_BPC_MASK {
+                0 => {
+                    return 8;
+                }
+                1 => {
+                    return 10;
+                }
+                2 => {
+                    return 12;
+                }
+                3 => {
+                    return 16;
+                }
+                _ => {
+                    return 8;
+                }
+            }
+        }
+        _ => {
+            return 8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_max_bpc_712: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, *const drm_edid) -> i32>, *mut ()>(Some(drm_dp_downstream_max_bpc)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_max_bpc_712: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, *const drm_edid) -> i32>, *mut ()>(
+        Some(drm_dp_downstream_max_bpc),
+    )
+};
 
 /// drm_dp_downstream_420_passthrough() - determine downstream facing port
 ///                                       YCbCr 4:2:0 pass-through capability
@@ -15410,33 +16376,44 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_max_bpc_712: *mut () = unsa
 /// Returns: whether the downstream facing port can pass through YCbCr 4:2:0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_420_passthrough")]
-extern "C" fn drm_dp_downstream_420_passthrough(dpcd: *const u8, port_cap: *const u8) -> bool {
-if !drm_dp_is_branch(dpcd) {
-return false;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 19 {
-return false;
-}
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 {
-0 => {
-return true;
-}
-3 => {
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return false;
-}
-return ((unsafe { *port_cap.wrapping_offset(3 as isize) }) as i32) & 4i32 != 0;
-}
-_ => {
-return false;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_downstream_420_passthrough(
+    dpcd: *const u8,
+    port_cap: *const u8,
+) -> bool {
+    if !drm_dp_is_branch(dpcd) {
+        return false;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x13 {
+        return false;
+    }
+    match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK {
+        0 => {
+            return true;
+        }
+        3 => {
+            if (unsafe {
+                *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+            }) & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+                return false;
+            }
+            return (unsafe { *port_cap.wrapping_offset(3 as isize) as i32 })
+                & DP_DS_HDMI_YCBCR420_PASS_THROUGH != 0;
+        }
+        _ => {
+            return false;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_420_passthrough_713: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(Some(drm_dp_downstream_420_passthrough)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_420_passthrough_713: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(
+        Some(drm_dp_downstream_420_passthrough),
+    )
+};
 
 /// drm_dp_downstream_444_to_420_conversion() - determine downstream facing port
 ///                                             YCbCr 4:4:4->4:2:0 conversion capability
@@ -15446,30 +16423,41 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_420_passthrough_713: *mut (
 /// Returns: whether the downstream facing port can convert YCbCr 4:4:4 to 4:2:0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_444_to_420_conversion")]
-extern "C" fn drm_dp_downstream_444_to_420_conversion(dpcd: *const u8, port_cap: *const u8) -> bool {
-if !drm_dp_is_branch(dpcd) {
-return false;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 19 {
-return false;
-}
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 {
-3 => {
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return false;
-}
-return ((unsafe { *port_cap.wrapping_offset(3 as isize) }) as i32) & 16i32 != 0;
-}
-_ => {
-return false;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_downstream_444_to_420_conversion(
+    dpcd: *const u8,
+    port_cap: *const u8,
+) -> bool {
+    if !drm_dp_is_branch(dpcd) {
+        return false;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x13 {
+        return false;
+    }
+    match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK {
+        3 => {
+            if (unsafe {
+                *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+            }) & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+                return false;
+            }
+            return (unsafe { *port_cap.wrapping_offset(3 as isize) as i32 })
+                & DP_DS_HDMI_YCBCR444_TO_420_CONV != 0;
+        }
+        _ => {
+            return false;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_444_to_420_conversion_714: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(Some(drm_dp_downstream_444_to_420_conversion)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_444_to_420_conversion_714: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(
+        Some(drm_dp_downstream_444_to_420_conversion),
+    )
+};
 
 /// drm_dp_downstream_rgb_to_ycbcr_conversion() - determine downstream facing port
 ///                                               RGB->YCbCr conversion capability
@@ -15481,30 +16469,42 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_444_to_420_conversion_714: 
 /// colorspace.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_rgb_to_ycbcr_conversion")]
-extern "C" fn drm_dp_downstream_rgb_to_ycbcr_conversion(dpcd: *const u8, port_cap: *const u8, color_spc: u8) -> bool {
-if !drm_dp_is_branch(dpcd) {
-return false;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 19 {
-return false;
-}
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 {
-3 => {
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return false;
-}
-return ((unsafe { *port_cap.wrapping_offset(3 as isize) }) as i32) & (color_spc as i32) != 0;
-}
-_ => {
-return false;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_downstream_rgb_to_ycbcr_conversion(
+    dpcd: *const u8,
+    port_cap: *const u8,
+    color_spc: u8,
+) -> bool {
+    if !drm_dp_is_branch(dpcd) {
+        return false;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x13 {
+        return false;
+    }
+    match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK {
+        3 => {
+            if (unsafe {
+                *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+            }) & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+                return false;
+            }
+            return (unsafe { *port_cap.wrapping_offset(3 as isize) as i32 })
+                & (color_spc as i32) != 0;
+        }
+        _ => {
+            return false;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_rgb_to_ycbcr_conversion_715: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, u8) -> bool>, *mut ()>(Some(drm_dp_downstream_rgb_to_ycbcr_conversion)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_rgb_to_ycbcr_conversion_715: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, u8) -> bool>, *mut ()>(
+        Some(drm_dp_downstream_rgb_to_ycbcr_conversion),
+    )
+};
 
 /// drm_dp_downstream_mode() - return a mode for downstream facing port
 /// @dev: DRM device
@@ -15516,51 +16516,61 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_rgb_to_ycbcr_conversion_715
 /// Returns: A new drm_display_mode on success or NULL on failure
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_mode")]
-extern "C" fn drm_dp_downstream_mode(dev: *mut drm_device, dpcd: *const u8, port_cap: *const u8) -> *mut drm_display_mode {
-let mut vic: u8 = 0;
-if !drm_dp_is_branch(dpcd) {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 17 {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 {
-4 => {
-match ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 240i32 {
-16 => {
-vic = 6;
-}
-32 => {
-vic = 21;
-}
-48 => {
-vic = 5;
-}
-64 => {
-vic = 20;
-}
-80 => {
-vic = 4;
-}
-112 => {
-vic = 19;
-}
-_ => {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-}
-return unsafe { drm_display_mode_from_cea_vic(dev, vic) };
-}
-_ => {
-return core::ptr::null_mut::<drm_display_mode>();
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_downstream_mode(
+    dev: *mut drm_device,
+    dpcd: *const u8,
+    port_cap: *const u8,
+) -> *mut drm_display_mode {
+    let mut vic: u8 = 0;
+    if !drm_dp_is_branch(dpcd) {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x11 {
+        return core::ptr::null_mut::<drm_display_mode>();
+    }
+    match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK {
+        4 => {
+            match (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+                & DP_DS_NON_EDID_MASK {
+                16 => {
+                    vic = 6;
+                }
+                32 => {
+                    vic = 21;
+                }
+                48 => {
+                    vic = 5;
+                }
+                64 => {
+                    vic = 20;
+                }
+                80 => {
+                    vic = 4;
+                }
+                112 => {
+                    vic = 19;
+                }
+                _ => {
+                    return core::ptr::null_mut::<drm_display_mode>();
+                }
+            }
+            return unsafe { drm_display_mode_from_cea_vic(dev, vic) };
+        }
+        _ => {
+            return core::ptr::null_mut::<drm_display_mode>();
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_mode_716: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *const u8, *const u8) -> *mut drm_display_mode>, *mut ()>(Some(drm_dp_downstream_mode)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_mode_716: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *const u8, *const u8) -> *mut drm_display_mode>, *mut ()>(
+        Some(drm_dp_downstream_mode),
+    )
+};
 
 /// drm_dp_downstream_id() - identify branch device
 /// @aux: DisplayPort AUX channel
@@ -15570,12 +16580,16 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_mode_716: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_id")]
 extern "C" fn drm_dp_downstream_id(aux: *mut drm_dp_aux, id: *mut u8) -> i32 {
-drm_dp_dpcd_read_data(aux, 1283u32, id as *mut (), 6u64)
+    drm_dp_dpcd_read_data(aux, DP_BRANCH_ID as u32, id as *mut (), 6u64)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_id_717: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(Some(drm_dp_downstream_id)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_id_717: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_downstream_id),
+    )
+};
 
 /// drm_dp_downstream_debug() - debug DP branch devices
 /// @m: pointer for debugfs file
@@ -15585,79 +16599,133 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_id_717: *mut () = unsafe { 
 /// @aux: DisplayPort AUX channel
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_downstream_debug")]
-extern "C" fn drm_dp_downstream_debug(m: *mut seq_file, dpcd: *const u8, port_cap: *const u8, drm_edid: *const drm_edid, aux: *mut drm_dp_aux) {
-let detailed_cap_info: bool = ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 != 0;
-let mut clk: i32 = 0;
-let mut bpc: i32 = 0;
-let mut id: [u8; 7] = [0u8; 7];
-let mut len: i32 = 0;
-let mut rev: [u8; 2] = [0u8; 2];
-let r#type: i32 = ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32;
-let branch_device: bool = drm_dp_is_branch(dpcd);
-unsafe { seq_printf(m, c"\tDP branch device present: %s\n".as_ptr() as *const u8, str_yes_no(branch_device)) };
-if !branch_device {
-return;
-}
-match r#type {
-0 => {
-seq_puts(m, c"\t\tType: DisplayPort\n".as_ptr() as *const u8);
-}
-1 => {
-seq_puts(m, c"\t\tType: VGA\n".as_ptr() as *const u8);
-}
-2 => {
-seq_puts(m, c"\t\tType: DVI\n".as_ptr() as *const u8);
-}
-3 => {
-seq_puts(m, c"\t\tType: HDMI\n".as_ptr() as *const u8);
-}
-4 => {
-seq_puts(m, c"\t\tType: others without EDID support\n".as_ptr() as *const u8);
-}
-5 => {
-seq_puts(m, c"\t\tType: DP++\n".as_ptr() as *const u8);
-}
-6 => {
-seq_puts(m, c"\t\tType: Wireless\n".as_ptr() as *const u8);
-}
-_ => {
-seq_puts(m, c"\t\tType: N/A\n".as_ptr() as *const u8);
-}
-}
-unsafe { memset(id.as_mut_ptr() as *mut (), 0i32, core::mem::size_of::<[u8; 7]>() as u64) };
-drm_dp_downstream_id(aux, id.as_mut_ptr() as *mut u8);
-unsafe { seq_printf(m, c"\t\tID: %s\n".as_ptr() as *const u8, id.as_mut_ptr() as *mut u8) };
-len = drm_dp_dpcd_read_data(aux, 1289u32, (rev.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) as *mut (), 1u64);
-if len == 0 {
-unsafe { seq_printf(m, c"\t\tHW: %d.%d\n".as_ptr() as *const u8, ((rev[0] as i32) & 240) >> 4i32, (rev[0] as i32) & 15) };
-}
-len = drm_dp_dpcd_read_data(aux, 1290u32, rev.as_mut_ptr() as *mut (), 2u64);
-if len == 0 {
-unsafe { seq_printf(m, c"\t\tSW: %d.%d\n".as_ptr() as *const u8, rev[0] as i32, rev[1] as i32) };
-}
-if detailed_cap_info {
-clk = drm_dp_downstream_max_dotclock(dpcd, port_cap);
-if clk > 0 {
-unsafe { seq_printf(m, c"\t\tMax dot clock: %d kHz\n".as_ptr() as *const u8, clk) };
-}
-clk = drm_dp_downstream_max_tmds_clock(dpcd, port_cap, drm_edid);
-if clk > 0 {
-unsafe { seq_printf(m, c"\t\tMax TMDS clock: %d kHz\n".as_ptr() as *const u8, clk) };
-}
-clk = drm_dp_downstream_min_tmds_clock(dpcd, port_cap, drm_edid);
-if clk > 0 {
-unsafe { seq_printf(m, c"\t\tMin TMDS clock: %d kHz\n".as_ptr() as *const u8, clk) };
-}
-bpc = drm_dp_downstream_max_bpc(dpcd, port_cap, drm_edid);
-if bpc > 0 {
-unsafe { seq_printf(m, c"\t\tMax bpc: %d\n".as_ptr() as *const u8, bpc) };
-}
-}
+extern "C" fn drm_dp_downstream_debug(
+    m: *mut seq_file,
+    dpcd: *const u8,
+    port_cap: *const u8,
+    drm_edid: *const drm_edid,
+    aux: *mut drm_dp_aux,
+) {
+    let detailed_cap_info: bool = (unsafe {
+        *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+    }) & DP_DETAILED_CAP_INFO_AVAILABLE != 0;
+    let mut clk: i32 = 0;
+    let mut bpc: i32 = 0;
+    let mut id: [u8; 7] = [0u8; 7];
+    let mut len: i32 = 0;
+    let mut rev: [u8; 2] = [0u8; 2];
+    let r#type: i32 = (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK;
+    let branch_device: bool = drm_dp_is_branch(dpcd);
+    unsafe {
+        seq_printf(
+            m,
+            c"\tDP branch device present: %s\n".as_ptr() as *const u8,
+            str_yes_no(branch_device),
+        )
+    };
+    if !branch_device {
+        return;
+    }
+    match r#type {
+        0 => {
+            seq_puts(m, c"\t\tType: DisplayPort\n".as_ptr() as *const u8);
+        }
+        1 => {
+            seq_puts(m, c"\t\tType: VGA\n".as_ptr() as *const u8);
+        }
+        2 => {
+            seq_puts(m, c"\t\tType: DVI\n".as_ptr() as *const u8);
+        }
+        3 => {
+            seq_puts(m, c"\t\tType: HDMI\n".as_ptr() as *const u8);
+        }
+        4 => {
+            seq_puts(
+                m,
+                c"\t\tType: others without EDID support\n".as_ptr() as *const u8,
+            );
+        }
+        5 => {
+            seq_puts(m, c"\t\tType: DP++\n".as_ptr() as *const u8);
+        }
+        6 => {
+            seq_puts(m, c"\t\tType: Wireless\n".as_ptr() as *const u8);
+        }
+        _ => {
+            seq_puts(m, c"\t\tType: N/A\n".as_ptr() as *const u8);
+        }
+    }
+    unsafe {
+        memset(id.as_mut_ptr() as *mut (), 0i32, core::mem::size_of::<[u8; 7]>() as u64)
+    };
+    drm_dp_downstream_id(aux, id.as_mut_ptr());
+    unsafe { seq_printf(m, c"\t\tID: %s\n".as_ptr() as *const u8, id.as_mut_ptr()) };
+    len = drm_dp_dpcd_read_data(
+        aux,
+        DP_BRANCH_HW_REV as u32,
+        rev.as_mut_ptr().wrapping_offset(0 as isize) as *mut (),
+        1u64,
+    );
+    if len == 0 {
+        unsafe {
+            seq_printf(
+                m,
+                c"\t\tHW: %d.%d\n".as_ptr() as *const u8,
+                ((rev[0] as i32) & 0xf0) >> 4i32,
+                (rev[0] as i32) & 0xf,
+            )
+        };
+    }
+    len = drm_dp_dpcd_read_data(
+        aux,
+        DP_BRANCH_SW_REV as u32,
+        rev.as_mut_ptr() as *mut (),
+        2u64,
+    );
+    if len == 0 {
+        unsafe {
+            seq_printf(
+                m,
+                c"\t\tSW: %d.%d\n".as_ptr() as *const u8,
+                rev[0] as i32,
+                rev[1] as i32,
+            )
+        };
+    }
+    if detailed_cap_info {
+        clk = drm_dp_downstream_max_dotclock(dpcd, port_cap);
+        if clk > 0 {
+            unsafe {
+                seq_printf(m, c"\t\tMax dot clock: %d kHz\n".as_ptr() as *const u8, clk)
+            };
+        }
+        clk = drm_dp_downstream_max_tmds_clock(dpcd, port_cap, drm_edid);
+        if clk > 0 {
+            unsafe {
+                seq_printf(m, c"\t\tMax TMDS clock: %d kHz\n".as_ptr() as *const u8, clk)
+            };
+        }
+        clk = drm_dp_downstream_min_tmds_clock(dpcd, port_cap, drm_edid);
+        if clk > 0 {
+            unsafe {
+                seq_printf(m, c"\t\tMin TMDS clock: %d kHz\n".as_ptr() as *const u8, clk)
+            };
+        }
+        bpc = drm_dp_downstream_max_bpc(dpcd, port_cap, drm_edid);
+        if bpc > 0 {
+            unsafe { seq_printf(m, c"\t\tMax bpc: %d\n".as_ptr() as *const u8, bpc) };
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_downstream_debug_718: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut seq_file, *const u8, *const u8, *const drm_edid, *mut drm_dp_aux)>, *mut ()>(Some(drm_dp_downstream_debug)) };
+static mut __UNIQUE_ID_addressable_drm_dp_downstream_debug_718: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut seq_file, *const u8, *const u8, *const drm_edid, *mut drm_dp_aux)>, *mut ()>(
+        Some(drm_dp_downstream_debug),
+    )
+};
 
 /// drm_dp_subconnector_type() - get DP branch device type
 /// @dpcd: DisplayPort configuration data
@@ -15665,55 +16733,63 @@ static mut __UNIQUE_ID_addressable_drm_dp_downstream_debug_718: *mut () = unsafe
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_subconnector_type")]
 extern "C" fn drm_dp_subconnector_type(dpcd: *const u8, port_cap: *const u8) -> u32 {
-let mut r#type: i32 = 0;
-if !drm_dp_is_branch(dpcd) {
-return 15;
-}
-// DP 1.0 approach
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) == 16 {
-r#type = ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 6;
-match r#type {
-4 => {
-return 3; // Can be HDMI or DVI-D, DVI-D is a safer option
-}
-2 => {
-return 1; // Can be VGA or DVI-A, VGA is more popular
-}
-0 => {
-return 10;
-}
-_ => {
-return 0;
-}
-}
-}
-r#type = ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32;
-match r#type {
-0 | 5 => {
-return 10;
-}
-1 => {
-return 1;
-}
-2 => {
-return 3;
-}
-3 => {
-return 11;
-}
-6 => {
-return 18;
-}
-_ => {
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
+    let mut r#type: i32 = 0;
+    if !drm_dp_is_branch(dpcd) {
+        return DRM_MODE_SUBCONNECTOR_Native;
+    }
+    // DP 1.0 approach
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 })
+        == DP_DPCD_REV_10 {
+        r#type = (unsafe {
+            *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32
+        }) & DP_DWN_STRM_PORT_TYPE_MASK;
+        match r#type {
+            4 => {
+                return DRM_MODE_SUBCONNECTOR_DVID; // Can be HDMI or DVI-D, DVI-D is a safer option
+            }
+            2 => {
+                return DRM_MODE_SUBCONNECTOR_VGA; // Can be VGA or DVI-A, VGA is more popular
+            }
+            0 => {
+                return DRM_MODE_SUBCONNECTOR_DisplayPort;
+            }
+            _ => {
+                return DRM_MODE_SUBCONNECTOR_Unknown;
+            }
+        }
+    }
+    r#type = (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 })
+        & DP_DS_PORT_TYPE_MASK;
+    match r#type {
+        0 | 5 => {
+            return DRM_MODE_SUBCONNECTOR_DisplayPort;
+        }
+        1 => {
+            return DRM_MODE_SUBCONNECTOR_VGA;
+        }
+        2 => {
+            return DRM_MODE_SUBCONNECTOR_DVID;
+        }
+        3 => {
+            return DRM_MODE_SUBCONNECTOR_HDMIA;
+        }
+        6 => {
+            return DRM_MODE_SUBCONNECTOR_Wireless;
+        }
+        _ => {
+            return DRM_MODE_SUBCONNECTOR_Unknown;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_subconnector_type_719: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> u32>, *mut ()>(Some(drm_dp_subconnector_type)) };
+static mut __UNIQUE_ID_addressable_drm_dp_subconnector_type_719: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> u32>, *mut ()>(
+        Some(drm_dp_subconnector_type),
+    )
+};
 
 /// drm_dp_set_subconnector_property - set subconnector for DP connector
 /// @connector: connector to set property on
@@ -15724,17 +16800,32 @@ static mut __UNIQUE_ID_addressable_drm_dp_subconnector_type_719: *mut () = unsaf
 /// Called by a driver on every detect event.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_set_subconnector_property")]
-extern "C" fn drm_dp_set_subconnector_property(connector: *mut drm_connector, status: u32, dpcd: *const u8, port_cap: *const u8) {
-let mut subconnector: u32 = 0;
-if (status as u32) == 1 {
-subconnector = drm_dp_subconnector_type(dpcd, port_cap);
-}
-unsafe { drm_object_property_set_value(core::ptr::addr_of_mut!((*connector).base), (*(*connector).dev).mode_config.dp_subconnector_property, (subconnector as u32) as u64) };
+extern "C" fn drm_dp_set_subconnector_property(
+    connector: *mut drm_connector,
+    status: u32,
+    dpcd: *const u8,
+    port_cap: *const u8,
+) {
+    let mut subconnector: u32 = DRM_MODE_SUBCONNECTOR_Unknown;
+    if status == connector_status_connected {
+        subconnector = drm_dp_subconnector_type(dpcd, port_cap);
+    }
+    unsafe {
+        drm_object_property_set_value(
+            core::ptr::addr_of_mut!((*connector).base),
+            (*(*connector).dev).mode_config.dp_subconnector_property,
+            subconnector as u64,
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_set_subconnector_property_720: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, u32, *const u8, *const u8)>, *mut ()>(Some(drm_dp_set_subconnector_property)) };
+static mut __UNIQUE_ID_addressable_drm_dp_set_subconnector_property_720: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, u32, *const u8, *const u8)>, *mut ()>(
+        Some(drm_dp_set_subconnector_property),
+    )
+};
 
 /// drm_dp_read_sink_count_cap() - Check whether a given connector has a valid sink
 /// count
@@ -15748,14 +16839,27 @@ static mut __UNIQUE_ID_addressable_drm_dp_set_subconnector_property_720: *mut ()
 /// be probed, %false otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_read_sink_count_cap")]
-extern "C" fn drm_dp_read_sink_count_cap(connector: *mut drm_connector, dpcd: *const u8, desc: *const drm_dp_desc) -> bool {
-// Some eDP panels don't set a valid value for the sink count
-(unsafe { (*connector).connector_type }) != 14 && ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) >= 17 && ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 1i32 != 0 && !drm_dp_has_quirk(desc, 2u32)
+extern "C" fn drm_dp_read_sink_count_cap(
+    connector: *mut drm_connector,
+    dpcd: *const u8,
+    desc: *const drm_dp_desc,
+) -> bool {
+    // Some eDP panels don't set a valid value for the sink count
+    (unsafe { (*connector).connector_type }) != DRM_MODE_CONNECTOR_eDP
+        && (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 })
+            >= DP_DPCD_REV_11
+        && (unsafe { *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32 })
+            & DP_DWN_STRM_PORT_PRESENT != 0
+        && !drm_dp_has_quirk(desc, DP_DPCD_QUIRK_NO_SINK_COUNT)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_read_sink_count_cap_721: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, *const u8, *const drm_dp_desc) -> bool>, *mut ()>(Some(drm_dp_read_sink_count_cap)) };
+static mut __UNIQUE_ID_addressable_drm_dp_read_sink_count_cap_721: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, *const u8, *const drm_dp_desc) -> bool>, *mut ()>(
+        Some(drm_dp_read_sink_count_cap),
+    )
+};
 
 /// drm_dp_read_sink_count() - Retrieve the sink count for a given sink
 /// @aux: The DP AUX channel to use
@@ -15767,62 +16871,76 @@ static mut __UNIQUE_ID_addressable_drm_dp_read_sink_count_cap_721: *mut () = uns
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_read_sink_count")]
 extern "C" fn drm_dp_read_sink_count(aux: *mut drm_dp_aux) -> i32 {
-let mut count: u8 = 0;
-let ret: i32 = drm_dp_dpcd_read_byte(aux, 512u32, core::ptr::addr_of_mut!(count));
-if ret < 0 {
-return ret;
-}
-DP_GET_SINK_COUNT!(count)
+    let mut count: u8 = 0;
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_SINK_COUNT as u32,
+        core::ptr::addr_of_mut!(count),
+    );
+    if ret < 0 {
+        return ret;
+    }
+    DP_GET_SINK_COUNT!(count)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_read_sink_count_722: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(Some(drm_dp_read_sink_count)) };
+static mut __UNIQUE_ID_addressable_drm_dp_read_sink_count_722: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(
+        Some(drm_dp_read_sink_count),
+    )
+};
 
 // I2C-over-AUX implementation
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_i2c_functionality")]
 extern "C" fn drm_dp_i2c_functionality(adapter: *mut i2c_adapter) -> u32 {
-(1 | (65536 | (131072 | 262144) | (524288 | 1048576) | (2097152 | 4194304) | 8388608 | 33554432 | (67108864 | 134217728) | 8) | 16777216 | 32768 | 2) as u32
+    (I2C_FUNC_I2C | I2C_FUNC_SMBUS_EMUL | I2C_FUNC_SMBUS_READ_BLOCK_DATA
+        | I2C_FUNC_SMBUS_BLOCK_PROC_CALL | I2C_FUNC_10BIT_ADDR) as u32
 }
 
 fn drm_dp_i2c_msg_write_status_update(msg: *mut drm_dp_aux_msg) {
-// In case of i2c defer or short i2c ack reply to a write,
-// we need to switch to WRITE_STATUS_UPDATE to drain the
-// rest of the message
-if ((unsafe { (*msg).request }) as i32) & !4 == 0 {
-unsafe {
-(*msg).request = (((*msg).request as i32) & 4) as u8;
-}
-unsafe {
-(*msg).request = (((*msg).request as i32) | 2) as u8;
-}
-}
+    // In case of i2c defer or short i2c ack reply to a write,
+    // we need to switch to WRITE_STATUS_UPDATE to drain the
+    // rest of the message
+    if (unsafe { (*msg).request as i32 }) & !DP_AUX_I2C_MOT == DP_AUX_I2C_WRITE {
+        unsafe {
+            (*msg).request = (((*msg).request as i32) & DP_AUX_I2C_MOT) as u8;
+            (*msg).request = (((*msg).request as i32) | DP_AUX_I2C_WRITE_STATUS_UPDATE)
+                as u8;
+        }
+    }
 }
 
-// 10 to 16
-// preamble + AUX_SYNC_END
 /// Calculate the duration of the AUX request/reply in usec. Gives the
 /// "best" case estimate, ie. successful while as short as possible.
 fn drm_dp_aux_req_duration(msg: *const drm_dp_aux_msg) -> i32 {
-let mut len: i32 = 66i32;
-if ((unsafe { (*msg).request }) as i32) & 1 == 0 {
-len = (len as u64).wrapping_add(unsafe { (*msg).size }.wrapping_mul(8)) as i32;
-}
-len
+    let mut len: i32 = AUX_PRECHARGE_LEN
+        .wrapping_add(AUX_SYNC_LEN!())
+        .wrapping_add(AUX_STOP_LEN)
+        .wrapping_add(AUX_CMD_LEN)
+        .wrapping_add(AUX_ADDRESS_LEN)
+        .wrapping_add(AUX_LENGTH_LEN);
+    if (unsafe { (*msg).request as i32 }) & DP_AUX_I2C_READ == 0 {
+        len = (len as u64).wrapping_add(unsafe { (*msg).size.wrapping_mul(8) }) as i32;
+    }
+    len
 }
 
 fn drm_dp_aux_reply_duration(msg: *const drm_dp_aux_msg) -> i32 {
-let mut len: i32 = 42i32;
-// For read we expect what was asked. For writes there will
-// be 0 or 1 data bytes. Assume 0 for the "best" case.
-if ((unsafe { (*msg).request }) as i32) & 1 != 0 {
-len = (len as u64).wrapping_add(unsafe { (*msg).size }.wrapping_mul(8)) as i32;
-}
-len
+    let mut len: i32 = AUX_PRECHARGE_LEN
+        .wrapping_add(AUX_SYNC_LEN!())
+        .wrapping_add(AUX_STOP_LEN)
+        .wrapping_add(AUX_CMD_LEN)
+        .wrapping_add(AUX_REPLY_PAD_LEN);
+    // For read we expect what was asked. For writes there will
+    // be 0 or 1 data bytes. Assume 0 for the "best" case.
+    if (unsafe { (*msg).request as i32 }) & DP_AUX_I2C_READ != 0 {
+        len = (len as u64).wrapping_add(unsafe { (*msg).size.wrapping_mul(8) }) as i32;
+    }
+    len
 }
 
-// ADDRESS + R/W + ACK/NACK
-// DATA + ACK/NACK
 /// Calculate the length of the i2c transfer in usec, assuming
 /// the i2c bus speed is as specified. Gives the "worst"
 /// case estimate, ie. successful while as long as possible.
@@ -15830,17 +16948,24 @@ len
 /// message includes a START, ADDRESS and STOP. Neither does it
 /// account for additional random variables such as clock stretching.
 fn drm_dp_i2c_msg_duration(msg: *const drm_dp_aux_msg, i2c_speed_khz: i32) -> i32 {
-// AUX bitrate is 1MHz, i2c bitrate as specified
-(10u64.wrapping_add(unsafe { (*msg).size }.wrapping_mul(9)).wrapping_add(1).wrapping_mul(1000).wrapping_add(i2c_speed_khz as u64).wrapping_sub(1) / (i2c_speed_khz as u64)) as i32
+    // AUX bitrate is 1MHz, i2c bitrate as specified
+    ((I2C_START_LEN.wrapping_add(I2C_ADDR_LEN) as u64)
+        .wrapping_add(unsafe { (*msg).size.wrapping_mul(I2C_DATA_LEN as u64) })
+        .wrapping_add(I2C_STOP_LEN as u64)
+        .wrapping_mul(1000)
+        .wrapping_add(i2c_speed_khz as u64)
+        .wrapping_sub(1) / (i2c_speed_khz as u64)) as i32
 }
 
 /// Determine how many retries should be attempted to successfully transfer
 /// the specified message, based on the estimated durations of the
 /// i2c and AUX transfers.
 fn drm_dp_i2c_retry_count(msg: *const drm_dp_aux_msg, i2c_speed_khz: i32) -> i32 {
-let aux_time_us: i32 = drm_dp_aux_req_duration(msg).wrapping_add(drm_dp_aux_reply_duration(msg));
-let i2c_time_us: i32 = drm_dp_i2c_msg_duration(msg, i2c_speed_khz);
-i2c_time_us.wrapping_add(aux_time_us.wrapping_add(500)).wrapping_sub(1) / aux_time_us.wrapping_add(500)
+    let aux_time_us: i32 = drm_dp_aux_req_duration(msg)
+        .wrapping_add(drm_dp_aux_reply_duration(msg));
+    let i2c_time_us: i32 = drm_dp_i2c_msg_duration(msg, i2c_speed_khz);
+    i2c_time_us.wrapping_add(aux_time_us.wrapping_add(500)).wrapping_sub(1)
+        / aux_time_us.wrapping_add(500)
 }
 
 /// FIXME currently assumes 10 kHz as some real world devices seem
@@ -15849,32 +16974,54 @@ i2c_time_us.wrapping_add(aux_time_us.wrapping_add(500)).wrapping_sub(1) / aux_ti
 static mut dp_aux_i2c_speed_khz: i32 = 10;
 
 fn __check_dp_aux_i2c_speed_khz() -> *mut i32 {
-unsafe { core::ptr::addr_of_mut!(dp_aux_i2c_speed_khz) }
+    core::ptr::addr_of_mut!(dp_aux_i2c_speed_khz)
 }
 
-static __param_str_dp_aux_i2c_speed_khz: __SlateAlign16<[u8; 40]> = __SlateAlign16([100u8, 114u8, 109u8, 95u8, 100u8, 105u8, 115u8, 112u8, 108u8, 97u8, 121u8, 95u8, 104u8, 101u8, 108u8, 112u8, 101u8, 114u8, 46u8, 100u8, 112u8, 95u8, 97u8, 117u8, 120u8, 95u8, 105u8, 50u8, 99u8, 95u8, 115u8, 112u8, 101u8, 101u8, 100u8, 95u8, 107u8, 104u8, 122u8, 0u8]);
+static __param_str_dp_aux_i2c_speed_khz: __SlateAlign16<[u8; 40]> = __SlateAlign16(
+    *b"drm_display_helper.dp_aux_i2c_speed_khz\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = "__param")]
-static __param_dp_aux_i2c_speed_khz: __SlateConst<kernel_param> = __SlateConst({
-let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
-__t0.name = unsafe { core::ptr::addr_of!(__param_str_dp_aux_i2c_speed_khz.0) as *const u8 };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.ops = unsafe { core::ptr::addr_of!(param_ops_int) };
-__t0.perm = ((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_6>() as u64) as i32).wrapping_add(420i32) as u16;
-__t0.level = 1i32.wrapping_neg() as i8;
-__t0.flags = 1u8;
-__t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 { arg: (unsafe { core::ptr::addr_of_mut!(dp_aux_i2c_speed_khz) }) as *mut () };
-__t0
-});
+static __param_dp_aux_i2c_speed_khz: __SlateConst<kernel_param> = __SlateConst(
+    {
+        let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
+        __t0.name = core::ptr::addr_of!(__param_str_dp_aux_i2c_speed_khz.0) as *const u8;
+        __t0.r#mod = core::ptr::null_mut::<module>();
+        __t0.ops = core::ptr::addr_of!(param_ops_int);
+        __t0.perm = (core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979>() as i32)
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_2>() as i32,
+            )
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_3>() as i32,
+            )
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_4>() as i32,
+            )
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_5>() as i32,
+            )
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_1979_6>() as i32,
+            )
+            .wrapping_add(0o644i32) as u16;
+        __t0.level = -1i8;
+        __t0.flags = KERNEL_PARAM_FL_UNSAFE as u8;
+        __t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 {
+            arg: core::ptr::addr_of_mut!(dp_aux_i2c_speed_khz) as *mut (),
+        };
+        __t0
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_723: [u8; 53] = [100, 114, 109, 95, 100, 105, 115, 112, 108, 97, 121, 95, 104, 101, 108, 112, 101, 114, 46, 112, 97, 114, 109, 116, 121, 112, 101, 61, 100, 112, 95, 97, 117, 120, 95, 105, 50, 99, 95, 115, 112, 101, 101, 100, 95, 107, 104, 122, 58, 105, 110, 116, 0];
+static __UNIQUE_ID_modinfo_723: [u8; 53] = *b"drm_display_helper.parmtype=dp_aux_i2c_speed_khz:int\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_724: [u8; 102] = [100, 114, 109, 95, 100, 105, 115, 112, 108, 97, 121, 95, 104, 101, 108, 112, 101, 114, 46, 112, 97, 114, 109, 61, 100, 112, 95, 97, 117, 120, 95, 105, 50, 99, 95, 115, 112, 101, 101, 100, 95, 107, 104, 122, 58, 65, 115, 115, 117, 109, 101, 100, 32, 115, 112, 101, 101, 100, 32, 111, 102, 32, 116, 104, 101, 32, 105, 50, 99, 32, 98, 117, 115, 32, 105, 110, 32, 107, 72, 122, 44, 32, 40, 49, 45, 52, 48, 48, 44, 32, 100, 101, 102, 97, 117, 108, 116, 32, 49, 48, 41, 0];
+static __UNIQUE_ID_modinfo_724: [u8; 102] = *b"drm_display_helper.parm=dp_aux_i2c_speed_khz:Assumed speed of the i2c bus in kHz, (1-400, default 10)\0";
 
 // Transfer a single I2C-over-AUX message and handle various error conditions,
 // retrying the transaction as appropriate.  It is assumed that the
@@ -15883,172 +17030,260 @@ static __UNIQUE_ID_modinfo_724: [u8; 102] = [100, 114, 109, 95, 100, 105, 115, 1
 //
 // Returns bytes transferred on success, or a negative error code on failure.
 fn drm_dp_i2c_do_msg(aux: *mut drm_dp_aux, msg: *mut drm_dp_aux_msg) -> i32 {
-let mut retry: u32 = 0;
-let mut defer_i2c: u32 = 0;
-let mut ret: i32 = 0;
-// DP1.2 sections 2.7.7.1.5.6.1 and 2.7.7.1.6.6.1: A DP Source device
-// is required to retry at least seven times upon receiving AUX_DEFER
-// before giving up the AUX transaction.
-//
-// We also try to account for the i2c bus speed.
-let mut max_retries: i32 = 0;
-let mut __v0: i32;
-let __UNIQUE_ID_x__725: i32 = 7;
-let __UNIQUE_ID_y__726: i32 = drm_dp_i2c_retry_count(msg as *const drm_dp_aux_msg, unsafe { dp_aux_i2c_speed_khz });
-loop {
-if __types_ok!(__UNIQUE_ID_x__725, __UNIQUE_ID_y__726) == 0 {
-unsafe { __compiletime_assert_727() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__725 > __UNIQUE_ID_y__726 { __UNIQUE_ID_x__725 } else { __UNIQUE_ID_y__726 };
-max_retries = __v0;
-while retry < (max_retries as u32).wrapping_add(defer_i2c) {
-'__slate_continue_2: {
-ret = (unsafe { unsafe { (*aux).transfer }.unwrap()(aux, msg) }) as i32;
-if ret < 0 {
-if ret == 16i32.wrapping_neg() {
-break '__slate_continue_2;
-}
-// While timeouts can be errors, they're usually normal
-// behavior (for instance, when a driver tries to
-// communicate with a non-existent DisplayPort device).
-// Avoid spamming the kernel log with timeout errors.
-if ret == 110i32.wrapping_neg() {
-let __v3: bool = drm_debug_enabled!(2i32) && __ratelimit__2!(unsafe { core::ptr::addr_of_mut!(rs_) }) != 0;
-if __v3 {
-unsafe { drm_dev_printk(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"\x017".as_ptr() as *const u8, c"%s: transaction timed out\n".as_ptr() as *const u8, (*aux).name) };
-}
-} else {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: transaction failed: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-}
-return ret;
-}
-'__slate_break_4: {
-match ((unsafe { (*msg).reply }) as i32) & 3i32 {
-0 => {
-break '__slate_break_4;
-// For I2C-over-AUX transactions this isn't enough, we
-// need to check for the I2C ACK reply.
-}
-1 => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: native nack (result=%d, size=%zu)\n".as_ptr() as *const u8, (*aux).name, ret, (*msg).size) };
-return 121i32.wrapping_neg();
-}
-2 => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: native defer\n".as_ptr() as *const u8, (*aux).name) };
-// We could check for I2C bit rate capabilities and if
-// available adjust this interval. We could also be
-// more careful with DP-to-legacy adapters where a
-// long legacy cable may force very low I2C bit rates.
-//
-// For now just defer for long enough to hopefully be
-// safe for all use-cases.
-usleep_range(500u64, 600u64);
-break '__slate_continue_2;
-}
-_ => {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: invalid native reply %#04x\n".as_ptr() as *const u8, (*aux).name, (*msg).reply as i32) };
-return 121i32.wrapping_neg();
-}
-}
-}
-match ((unsafe { (*msg).reply }) as i32) & 12i32 {
-0 => {
-if (ret as u64) != unsafe { (*msg).size } {
-drm_dp_i2c_msg_write_status_update(msg);
-}
-// Both native ACK and I2C ACK replies received. We
-// can assume the transfer was successful.
-return ret;
-}
-4 => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: I2C nack (result=%d, size=%zu)\n".as_ptr() as *const u8, (*aux).name, ret, (*msg).size) };
-let __v7: u32 = unsafe { (*aux).i2c_nack_count };
-unsafe {
-(*aux).i2c_nack_count = __v7.wrapping_add(1);
-}
-return 121i32.wrapping_neg();
-}
-8 => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: I2C defer\n".as_ptr() as *const u8, (*aux).name) };
-// DP Compliance Test 4.2.2.5 Requirement:
-// Must have at least 7 retries for I2C defers on the
-// transaction to pass this test
-let __v10: u32 = unsafe { (*aux).i2c_defer_count };
-unsafe {
-(*aux).i2c_defer_count = __v10.wrapping_add(1);
-}
-if defer_i2c < 7 {
-defer_i2c = defer_i2c.wrapping_add(1);
-}
-usleep_range(500u64, 600u64);
-drm_dp_i2c_msg_write_status_update(msg);
-}
-_ => {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: invalid I2C reply %#04x\n".as_ptr() as *const u8, (*aux).name, (*msg).reply as i32) };
-return 121i32.wrapping_neg();
-}
-}
-}
-retry = retry.wrapping_add(1);
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Too many retries, giving up\n".as_ptr() as *const u8, (*aux).name) };
-121i32.wrapping_neg()
+    let mut retry: u32 = 0;
+    let mut defer_i2c: u32 = 0;
+    let mut ret: i32 = 0;
+    // DP1.2 sections 2.7.7.1.5.6.1 and 2.7.7.1.6.6.1: A DP Source device
+    // is required to retry at least seven times upon receiving AUX_DEFER
+    // before giving up the AUX transaction.
+    //
+    // We also try to account for the i2c bus speed.
+    let mut __v0: i32;
+    let __UNIQUE_ID_x__725: i32 = 7;
+    let __UNIQUE_ID_y__726: i32 = drm_dp_i2c_retry_count(
+        msg as *const drm_dp_aux_msg,
+        unsafe { dp_aux_i2c_speed_khz },
+    );
+    if __types_ok!(__UNIQUE_ID_x__725, __UNIQUE_ID_y__726) == 0 {
+        unsafe { __compiletime_assert_727() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__725 > __UNIQUE_ID_y__726 {
+        __UNIQUE_ID_x__725
+    } else {
+        __UNIQUE_ID_y__726
+    };
+    let max_retries: i32 = __v0;
+    retry = 0;
+    defer_i2c = 0;
+    while retry < (max_retries as u32).wrapping_add(defer_i2c) {
+        '__slate_continue_1: {
+            ret = unsafe { (*aux).transfer.unwrap()(aux, msg) as i32 };
+            if ret < 0 {
+                if ret == EBUSY.wrapping_neg() {
+                    break '__slate_continue_1;
+                }
+                // While timeouts can be errors, they're usually normal
+                // behavior (for instance, when a driver tries to
+                // communicate with a non-existent DisplayPort device).
+                // Avoid spamming the kernel log with timeout errors.
+                if ret == ETIMEDOUT.wrapping_neg() {
+                    if drm_debug_enabled!(DRM_UT_KMS as i32)
+                        && __ratelimit!(core::ptr::addr_of_mut!(rs_)) != 0 {
+                        unsafe {
+                            drm_dev_printk(
+                                __drm_to_dev((*aux).drm_dev as *const drm_device)
+                                    as *const device,
+                                c"\x017".as_ptr() as *const u8,
+                                c"%s: transaction timed out\n".as_ptr() as *const u8,
+                                (*aux).name,
+                            )
+                        };
+                    }
+                } else {
+                    unsafe {
+                        drm_dbg_kms!(
+                            (*aux).drm_dev,
+                            c"%s: transaction failed: %d\n".as_ptr() as *mut u8,
+                            (*aux).name,
+                            ret
+                        );
+                    }
+                }
+                return ret;
+            }
+            '__slate_break_2: {
+                match (unsafe { (*msg).reply as i32 }) & DP_AUX_NATIVE_REPLY_MASK {
+                    0 => {
+                        break '__slate_break_2;
+                        // For I2C-over-AUX transactions this isn't enough, we
+                        // need to check for the I2C ACK reply.
+                    }
+                    1 => {
+                        unsafe {
+                            drm_dbg_kms__4!(
+                                (*aux).drm_dev,
+                                c"%s: native nack (result=%d, size=%zu)\n".as_ptr()
+                                    as *mut u8,
+                                (*aux).name,
+                                ret,
+                                (*msg).size
+                            );
+                        }
+                        return EREMOTEIO.wrapping_neg();
+                    }
+                    2 => {
+                        unsafe {
+                            drm_dbg_kms__2!(
+                                (*aux).drm_dev,
+                                c"%s: native defer\n".as_ptr() as *mut u8,
+                                (*aux).name
+                            );
+                        }
+                        // We could check for I2C bit rate capabilities and if
+                        // available adjust this interval. We could also be
+                        // more careful with DP-to-legacy adapters where a
+                        // long legacy cable may force very low I2C bit rates.
+                        //
+                        // For now just defer for long enough to hopefully be
+                        // safe for all use-cases.
+                        usleep_range(
+                            AUX_RETRY_INTERVAL as u64,
+                            AUX_RETRY_INTERVAL.wrapping_add(100) as u64,
+                        );
+                        break '__slate_continue_1;
+                    }
+                    _ => {
+                        unsafe {
+                            dev_printk_index_wrap!(
+                                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                                c"[drm] *ERROR* %s: invalid native reply %#04x\n".as_ptr()
+                                    as *mut u8,
+                                (*aux).name,
+                                (*msg).reply as i32
+                            );
+                        }
+                        return EREMOTEIO.wrapping_neg();
+                    }
+                }
+            }
+            match (unsafe { (*msg).reply as i32 }) & DP_AUX_I2C_REPLY_MASK {
+                0 => {
+                    if (ret as u64) != unsafe { (*msg).size } {
+                        drm_dp_i2c_msg_write_status_update(msg);
+                    }
+                    // Both native ACK and I2C ACK replies received. We
+                    // can assume the transfer was successful.
+                    return ret;
+                }
+                4 => {
+                    unsafe {
+                        drm_dbg_kms__4!(
+                            (*aux).drm_dev,
+                            c"%s: I2C nack (result=%d, size=%zu)\n".as_ptr() as *mut u8,
+                            (*aux).name,
+                            ret,
+                            (*msg).size
+                        );
+                        (*aux).i2c_nack_count = (*aux).i2c_nack_count.wrapping_add(1);
+                    }
+                    return EREMOTEIO.wrapping_neg();
+                }
+                8 => {
+                    unsafe {
+                        drm_dbg_kms__2!(
+                            (*aux).drm_dev,
+                            c"%s: I2C defer\n".as_ptr() as *mut u8,
+                            (*aux).name
+                        );
+                    }
+                    // DP Compliance Test 4.2.2.5 Requirement:
+                    // Must have at least 7 retries for I2C defers on the
+                    // transaction to pass this test
+                    unsafe {
+                        (*aux).i2c_defer_count = (*aux).i2c_defer_count.wrapping_add(1);
+                    }
+                    if defer_i2c < 7 {
+                        defer_i2c = defer_i2c.wrapping_add(1);
+                    }
+                    usleep_range(
+                        AUX_RETRY_INTERVAL as u64,
+                        AUX_RETRY_INTERVAL.wrapping_add(100) as u64,
+                    );
+                    drm_dp_i2c_msg_write_status_update(msg);
+                }
+                _ => {
+                    unsafe {
+                        dev_printk_index_wrap!(
+                            __drm_to_dev((*aux).drm_dev as *const drm_device),
+                            c"[drm] *ERROR* %s: invalid I2C reply %#04x\n".as_ptr()
+                                as *mut u8,
+                            (*aux).name,
+                            (*msg).reply as i32
+                        );
+                    }
+                    return EREMOTEIO.wrapping_neg();
+                }
+            }
+        }
+        retry = retry.wrapping_add(1);
+    }
+    unsafe {
+        drm_dbg_kms__2!(
+            (*aux).drm_dev,
+            c"%s: Too many retries, giving up\n".as_ptr() as *mut u8,
+            (*aux).name
+        );
+    }
+    EREMOTEIO.wrapping_neg()
 }
 
-static mut rs_: ratelimit_state = {
-let mut __t0: ratelimit_state = unsafe { core::mem::zeroed() };
-__t0.lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.interval = 5000i32;
-__t0.burst = 10i32;
-__t0.flags = 0u32;
-__t0
+static mut rs_: ratelimit_state = ratelimit_state {
+    lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    interval: 5i32.wrapping_mul(1000i32),
+    burst: 10i32,
+    flags: 0u32,
+    ..ratelimit_state::ZERO
 };
 
-fn drm_dp_i2c_msg_set_request(msg: &mut drm_dp_aux_msg, i2c_msg: *const i2c_msg) {
-unsafe {
-(*(msg as *mut drm_dp_aux_msg)).request = (if ((*i2c_msg).flags as i32) & 1 != 0 { 1i32 } else { 0i32 }) as u8;
-}
-if ((unsafe { (*i2c_msg).flags }) as i32) & 32768 == 0 {
-unsafe {
-(*msg).request = (((*msg).request as i32) | 4) as u8;
-}
-}
+fn drm_dp_i2c_msg_set_request(msg: *mut drm_dp_aux_msg, i2c_msg: *const i2c_msg) {
+    unsafe {
+        (*msg).request = (if ((*i2c_msg).flags as i32) & I2C_M_RD != 0 {
+            DP_AUX_I2C_READ
+        } else {
+            DP_AUX_I2C_WRITE
+        }) as u8;
+    }
+    if (unsafe { (*i2c_msg).flags as i32 }) & I2C_M_STOP == 0 {
+        unsafe {
+            (*msg).request = (((*msg).request as i32) | DP_AUX_I2C_MOT) as u8;
+        }
+    }
 }
 
 /// Keep retrying drm_dp_i2c_do_msg until all data has been transferred.
 ///
 /// Returns an error code on failure, or a recommended transfer size on success.
-fn drm_dp_i2c_drain_msg(aux: *mut drm_dp_aux, orig_msg: &drm_dp_aux_msg) -> i32 {
-let mut err: i32 = 0;
-let mut ret: i32 = (unsafe { (*(orig_msg as *const drm_dp_aux_msg)).size }) as i32;
-let mut msg: drm_dp_aux_msg = unsafe { *(orig_msg as *const drm_dp_aux_msg) };
-while msg.size > 0 {
-err = drm_dp_i2c_do_msg(aux, core::ptr::addr_of_mut!(msg));
-if err <= 0 {
-return if err == 0 { 71i32.wrapping_neg() } else { err };
-}
-if (err as u64) < msg.size && err < ret {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Partial I2C reply: requested %zu bytes got %d bytes\n".as_ptr() as *const u8, (*aux).name, msg.size, err) };
-ret = err;
-}
-let __v0: u64 = msg.size;
-msg.size = __v0.wrapping_sub(err as u64);
-msg.buffer = (unsafe { (msg.buffer as *const u8).wrapping_offset(err as isize) }) as *mut ();
-}
-ret
+fn drm_dp_i2c_drain_msg(aux: *mut drm_dp_aux, orig_msg: *mut drm_dp_aux_msg) -> i32 {
+    let mut err: i32 = 0;
+    let mut ret: i32 = unsafe { (*orig_msg).size as i32 };
+    let mut msg: drm_dp_aux_msg = unsafe { *orig_msg };
+    while msg.size > 0 {
+        err = drm_dp_i2c_do_msg(aux, core::ptr::addr_of_mut!(msg));
+        if err <= 0 {
+            return if err == 0 { EPROTO.wrapping_neg() } else { err };
+        }
+        if (err as u64) < msg.size && err < ret {
+            unsafe {
+                drm_dbg_kms__4!(
+                    (*aux).drm_dev,
+                    c"%s: Partial I2C reply: requested %zu bytes got %d bytes\n".as_ptr()
+                        as *mut u8,
+                    (*aux).name,
+                    msg.size,
+                    err
+                );
+            }
+            ret = err;
+        }
+        msg.size = msg.size.wrapping_sub(err as u64);
+        msg.buffer = unsafe {
+            (msg.buffer as *const u8).wrapping_offset(err as isize) as *mut ()
+        };
+    }
+    ret
 }
 
 /// Bizlink designed DP->DVI-D Dual Link adapters require the I2C over AUX
@@ -16058,284 +17293,357 @@ ret
 static mut dp_aux_i2c_transfer_size: i32 = 16;
 
 fn __check_dp_aux_i2c_transfer_size() -> *mut i32 {
-unsafe { core::ptr::addr_of_mut!(dp_aux_i2c_transfer_size) }
+    core::ptr::addr_of_mut!(dp_aux_i2c_transfer_size)
 }
 
-static __param_str_dp_aux_i2c_transfer_size: __SlateAlign16<[u8; 44]> = __SlateAlign16([100u8, 114u8, 109u8, 95u8, 100u8, 105u8, 115u8, 112u8, 108u8, 97u8, 121u8, 95u8, 104u8, 101u8, 108u8, 112u8, 101u8, 114u8, 46u8, 100u8, 112u8, 95u8, 97u8, 117u8, 120u8, 95u8, 105u8, 50u8, 99u8, 95u8, 116u8, 114u8, 97u8, 110u8, 115u8, 102u8, 101u8, 114u8, 95u8, 115u8, 105u8, 122u8, 101u8, 0u8]);
+static __param_str_dp_aux_i2c_transfer_size: __SlateAlign16<[u8; 44]> = __SlateAlign16(
+    *b"drm_display_helper.dp_aux_i2c_transfer_size\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = "__param")]
-static __param_dp_aux_i2c_transfer_size: __SlateConst<kernel_param> = __SlateConst({
-let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
-__t0.name = unsafe { core::ptr::addr_of!(__param_str_dp_aux_i2c_transfer_size.0) as *const u8 };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.ops = unsafe { core::ptr::addr_of!(param_ops_int) };
-__t0.perm = ((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_6>() as u64) as i32).wrapping_add(420i32) as u16;
-__t0.level = 1i32.wrapping_neg() as i8;
-__t0.flags = 1u8;
-__t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 { arg: (unsafe { core::ptr::addr_of_mut!(dp_aux_i2c_transfer_size) }) as *mut () };
-__t0
-});
+static __param_dp_aux_i2c_transfer_size: __SlateConst<kernel_param> = __SlateConst(
+    {
+        let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
+        __t0.name = core::ptr::addr_of!(__param_str_dp_aux_i2c_transfer_size.0)
+            as *const u8;
+        __t0.r#mod = core::ptr::null_mut::<module>();
+        __t0.ops = core::ptr::addr_of!(param_ops_int);
+        __t0.perm = (core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144>() as i32)
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_2>() as i32,
+            )
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_3>() as i32,
+            )
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_4>() as i32,
+            )
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_5>() as i32,
+            )
+            .wrapping_add(
+                core::mem::size_of::<__SlateRecord_drm_dp_helper_c_2144_6>() as i32,
+            )
+            .wrapping_add(0o644i32) as u16;
+        __t0.level = -1i8;
+        __t0.flags = KERNEL_PARAM_FL_UNSAFE as u8;
+        __t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 {
+            arg: core::ptr::addr_of_mut!(dp_aux_i2c_transfer_size) as *mut (),
+        };
+        __t0
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_728: [u8; 57] = [100, 114, 109, 95, 100, 105, 115, 112, 108, 97, 121, 95, 104, 101, 108, 112, 101, 114, 46, 112, 97, 114, 109, 116, 121, 112, 101, 61, 100, 112, 95, 97, 117, 120, 95, 105, 50, 99, 95, 116, 114, 97, 110, 115, 102, 101, 114, 95, 115, 105, 122, 101, 58, 105, 110, 116, 0];
+static __UNIQUE_ID_modinfo_728: [u8; 57] = *b"drm_display_helper.parmtype=dp_aux_i2c_transfer_size:int\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_729: [u8; 136] = [100, 114, 109, 95, 100, 105, 115, 112, 108, 97, 121, 95, 104, 101, 108, 112, 101, 114, 46, 112, 97, 114, 109, 61, 100, 112, 95, 97, 117, 120, 95, 105, 50, 99, 95, 116, 114, 97, 110, 115, 102, 101, 114, 95, 115, 105, 122, 101, 58, 78, 117, 109, 98, 101, 114, 32, 111, 102, 32, 98, 121, 116, 101, 115, 32, 116, 111, 32, 116, 114, 97, 110, 115, 102, 101, 114, 32, 105, 110, 32, 97, 32, 115, 105, 110, 103, 108, 101, 32, 73, 50, 67, 32, 111, 118, 101, 114, 32, 68, 80, 32, 65, 85, 88, 32, 67, 72, 32, 109, 101, 115, 115, 97, 103, 101, 44, 32, 40, 49, 45, 49, 54, 44, 32, 100, 101, 102, 97, 117, 108, 116, 32, 49, 54, 41, 0];
+static __UNIQUE_ID_modinfo_729: [u8; 136] = *b"drm_display_helper.parm=dp_aux_i2c_transfer_size:Number of bytes to transfer in a single I2C over DP AUX CH message, (1-16, default 16)\0";
 
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_i2c_xfer")]
-extern "C" fn drm_dp_i2c_xfer(adapter: *mut i2c_adapter, msgs: *mut i2c_msg, num: i32) -> i32 {
-let aux: *mut drm_dp_aux = (unsafe { (*adapter).algo_data }) as *mut drm_dp_aux;
-let mut j: u32 = 0;
-let mut transfer_size: u32 = 0;
-let mut msg: drm_dp_aux_msg = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(msg) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let mut err: i32 = 0;
-if unsafe { (*aux).powered_down } {
-return 16i32.wrapping_neg();
-}
-let mut __v0: i32;
-let __UNIQUE_ID_v__730: i32 = unsafe { dp_aux_i2c_transfer_size };
-let __UNIQUE_ID_l__731: i32 = 1;
-let __UNIQUE_ID_h__732: i32 = 16;
-loop {
-if !(!statically_true!(__UNIQUE_ID_l__731 > __UNIQUE_ID_h__732)) {
-unsafe { __compiletime_assert_733() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if __types_ok3!(__UNIQUE_ID_v__730, __UNIQUE_ID_l__731, __UNIQUE_ID_h__732) == 0 {
-unsafe { __compiletime_assert_734() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_v__730 >= __UNIQUE_ID_h__732 { __UNIQUE_ID_h__732 } else { if __UNIQUE_ID_v__730 <= __UNIQUE_ID_l__731 { __UNIQUE_ID_l__731 } else { __UNIQUE_ID_v__730 } };
-unsafe {
-dp_aux_i2c_transfer_size = __v0;
-}
-unsafe { memset(core::ptr::addr_of_mut!(msg) as *mut (), 0i32, core::mem::size_of::<drm_dp_aux_msg>() as u64) };
-for i in 0..num as u32 {
-msg.address = (unsafe { (*msgs.wrapping_offset(i as isize)).addr }) as u32;
-if !unsafe { (*aux).no_zero_sized } {
-drm_dp_i2c_msg_set_request(unsafe { &mut (*core::ptr::addr_of_mut!(msg)) }, msgs.wrapping_offset(i as isize) as *const i2c_msg);
-// Send a bare address packet to start the transaction.
-// Zero sized messages specify an address only (bare
-// address) transaction.
-msg.buffer = core::ptr::null_mut::<()>();
-msg.size = 0;
-err = drm_dp_i2c_do_msg(aux, core::ptr::addr_of_mut!(msg));
-}
-// Reset msg.request in case in case it got
-// changed into a WRITE_STATUS_UPDATE.
-drm_dp_i2c_msg_set_request(unsafe { &mut (*core::ptr::addr_of_mut!(msg)) }, msgs.wrapping_offset(i as isize) as *const i2c_msg);
-if err < 0 {
-break;
-}
-// We want each transaction to be as large as possible, but
-// we'll go to smaller sizes if the hardware gives us a
-// short reply.
-transfer_size = (unsafe { dp_aux_i2c_transfer_size }) as u32;
-j = 0;
-while j < (((unsafe { (*msgs.wrapping_offset(i as isize)).len }) as i32) as u32) {
-msg.buffer = unsafe { (*msgs.wrapping_offset(i as isize)).buf }.wrapping_offset(j as isize) as *mut ();
-let mut __v4: u32;
-let __UNIQUE_ID_x__735: u32 = transfer_size;
-let __UNIQUE_ID_y__736: u32 = (((unsafe { (*msgs.wrapping_offset(i as isize)).len }) as i32) as u32).wrapping_sub(j);
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__735, __UNIQUE_ID_y__736) == 0 {
-unsafe { __compiletime_assert_737() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v4 = if __UNIQUE_ID_x__735 < __UNIQUE_ID_y__736 { __UNIQUE_ID_x__735 } else { __UNIQUE_ID_y__736 };
-msg.size = __v4 as u64;
-if (j as u64).wrapping_add(msg.size) == (((unsafe { (*msgs.wrapping_offset(i as isize)).len }) as i32) as u64) && unsafe { (*aux).no_zero_sized } {
-let __v7: u8 = ((msg.request as i32) & !4) as u8;
-msg.request = __v7;
-}
-err = drm_dp_i2c_drain_msg(aux, unsafe { &(*core::ptr::addr_of_mut!(msg)) });
-// Reset msg.request in case in case it got
-// changed into a WRITE_STATUS_UPDATE.
-drm_dp_i2c_msg_set_request(unsafe { &mut (*core::ptr::addr_of_mut!(msg)) }, msgs.wrapping_offset(i as isize) as *const i2c_msg);
-if err < 0 {
-break;
-}
-transfer_size = err as u32;
-j = (j as u64).wrapping_add(msg.size) as u32;
-}
-if err < 0 {
-break;
-}
-}
-if err >= 0 {
-err = num;
-}
-if !unsafe { (*aux).no_zero_sized } {
-// Send a bare address packet to close out the transaction.
-// Zero sized messages specify an address only (bare
-// address) transaction.
-let __v14: u8 = ((msg.request as i32) & !4) as u8;
-msg.request = __v14;
-msg.buffer = core::ptr::null_mut::<()>();
-msg.size = 0;
-drm_dp_i2c_do_msg(aux, core::ptr::addr_of_mut!(msg));
-}
-err
+extern "C" fn drm_dp_i2c_xfer(
+    adapter: *mut i2c_adapter,
+    msgs: *mut i2c_msg,
+    num: i32,
+) -> i32 {
+    let aux: *mut drm_dp_aux = unsafe { (*adapter).algo_data as *mut drm_dp_aux };
+    let mut j: u32 = 0;
+    let mut transfer_size: u32 = 0;
+    let mut msg: drm_dp_aux_msg = drm_dp_aux_msg::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(msg) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut err: i32 = 0;
+    if unsafe { (*aux).powered_down } {
+        return EBUSY.wrapping_neg();
+    }
+    let mut __v0: i32;
+    let __UNIQUE_ID_v__730: i32 = unsafe { dp_aux_i2c_transfer_size };
+    let __UNIQUE_ID_l__731: i32 = 1;
+    let __UNIQUE_ID_h__732: i32 = DP_AUX_MAX_PAYLOAD_BYTES;
+    if statically_true!(__UNIQUE_ID_l__731 > __UNIQUE_ID_h__732) {
+        unsafe { __compiletime_assert_733() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if __types_ok3!(__UNIQUE_ID_v__730, __UNIQUE_ID_l__731, __UNIQUE_ID_h__732) == 0 {
+        unsafe { __compiletime_assert_734() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_v__730 >= __UNIQUE_ID_h__732 {
+        __UNIQUE_ID_h__732
+    } else if __UNIQUE_ID_v__730 <= __UNIQUE_ID_l__731 {
+        __UNIQUE_ID_l__731
+    } else {
+        __UNIQUE_ID_v__730
+    };
+    unsafe {
+        dp_aux_i2c_transfer_size = __v0;
+    }
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!(msg) as *mut (),
+            0i32,
+            core::mem::size_of::<drm_dp_aux_msg>() as u64,
+        )
+    };
+    for i in 0..num as u32 {
+        msg.address = unsafe { (*msgs.wrapping_offset(i as isize)).addr as u32 };
+        if !unsafe { (*aux).no_zero_sized } {
+            drm_dp_i2c_msg_set_request(
+                core::ptr::addr_of_mut!(msg),
+                msgs.wrapping_offset(i as isize) as *const i2c_msg,
+            );
+            // Send a bare address packet to start the transaction.
+            // Zero sized messages specify an address only (bare
+            // address) transaction.
+            msg.buffer = core::ptr::null_mut::<()>();
+            msg.size = 0;
+            err = drm_dp_i2c_do_msg(aux, core::ptr::addr_of_mut!(msg));
+        }
+        // Reset msg.request in case in case it got
+        // changed into a WRITE_STATUS_UPDATE.
+        drm_dp_i2c_msg_set_request(
+            core::ptr::addr_of_mut!(msg),
+            msgs.wrapping_offset(i as isize) as *const i2c_msg,
+        );
+        if err < 0 {
+            break;
+        }
+        // We want each transaction to be as large as possible, but
+        // we'll go to smaller sizes if the hardware gives us a
+        // short reply.
+        transfer_size = unsafe { dp_aux_i2c_transfer_size as u32 };
+        j = 0;
+        while j < unsafe { (*msgs.wrapping_offset(i as isize)).len as u32 } {
+            msg.buffer = unsafe {
+                (*msgs.wrapping_offset(i as isize)).buf.wrapping_offset(j as isize)
+                    as *mut ()
+            };
+            let mut __v2: u32;
+            let __UNIQUE_ID_x__735: u32 = transfer_size;
+            let __UNIQUE_ID_y__736: u32 = unsafe {
+                ((*msgs.wrapping_offset(i as isize)).len as u32).wrapping_sub(j)
+            };
+            if __types_ok__3!(__UNIQUE_ID_x__735, __UNIQUE_ID_y__736) == 0 {
+                unsafe { __compiletime_assert_737() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v2 = if __UNIQUE_ID_x__735 < __UNIQUE_ID_y__736 {
+                __UNIQUE_ID_x__735
+            } else {
+                __UNIQUE_ID_y__736
+            };
+            msg.size = __v2 as u64;
+            if (j as u64).wrapping_add(msg.size)
+                == unsafe { (*msgs.wrapping_offset(i as isize)).len as u64 }
+                && unsafe { (*aux).no_zero_sized } {
+                msg.request = ((msg.request as i32) & !DP_AUX_I2C_MOT) as u8;
+            }
+            err = drm_dp_i2c_drain_msg(aux, core::ptr::addr_of_mut!(msg));
+            // Reset msg.request in case in case it got
+            // changed into a WRITE_STATUS_UPDATE.
+            drm_dp_i2c_msg_set_request(
+                core::ptr::addr_of_mut!(msg),
+                msgs.wrapping_offset(i as isize) as *const i2c_msg,
+            );
+            if err < 0 {
+                break;
+            }
+            transfer_size = err as u32;
+            j = (j as u64).wrapping_add(msg.size) as u32;
+        }
+        if err < 0 {
+            break;
+        }
+    }
+    if err >= 0 {
+        err = num;
+    }
+    if !unsafe { (*aux).no_zero_sized } {
+        // Send a bare address packet to close out the transaction.
+        // Zero sized messages specify an address only (bare
+        // address) transaction.
+        msg.request = ((msg.request as i32) & !DP_AUX_I2C_MOT) as u8;
+        msg.buffer = core::ptr::null_mut::<()>();
+        msg.size = 0;
+        drm_dp_i2c_do_msg(aux, core::ptr::addr_of_mut!(msg));
+    }
+    err
 }
 
-static drm_dp_i2c_algo: __SlateConst<i2c_algorithm> = __SlateConst({
-let mut __t0: i2c_algorithm = unsafe { core::mem::zeroed() };
-__t0.__slate_anon_0 = __SlateRecord_i2c_h_551 { master_xfer: Some(drm_dp_i2c_xfer) };
-__t0.functionality = Some(drm_dp_i2c_functionality);
-__t0
-});
+static drm_dp_i2c_algo: __SlateConst<i2c_algorithm> = __SlateConst(
+    {
+        let mut __t0: i2c_algorithm = unsafe { core::mem::zeroed() };
+        __t0.__slate_anon_0 = __SlateRecord_i2c_h_551 {
+            master_xfer: Some(drm_dp_i2c_xfer),
+        };
+        __t0.functionality = Some(drm_dp_i2c_functionality);
+        __t0
+    },
+);
 
 fn i2c_to_aux(i2c: *mut i2c_adapter) -> *mut drm_dp_aux {
-container_of__39!(i2c, drm_dp_aux)
+    container_of__14!(i2c, drm_dp_aux)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.lock_bus")]
 extern "C" fn lock_bus(i2c: *mut i2c_adapter, flags: u32) {
-unsafe { mutex_lock(core::ptr::addr_of_mut!((*i2c_to_aux(i2c)).hw_mutex)) };
+    unsafe { mutex_lock(core::ptr::addr_of_mut!((*i2c_to_aux(i2c)).hw_mutex)) };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.trylock_bus")]
 extern "C" fn trylock_bus(i2c: *mut i2c_adapter, flags: u32) -> i32 {
-unsafe { mutex_trylock(core::ptr::addr_of_mut!((*i2c_to_aux(i2c)).hw_mutex)) }
+    unsafe { mutex_trylock(core::ptr::addr_of_mut!((*i2c_to_aux(i2c)).hw_mutex)) }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.unlock_bus")]
 extern "C" fn unlock_bus(i2c: *mut i2c_adapter, flags: u32) {
-unsafe { mutex_unlock(core::ptr::addr_of_mut!((*i2c_to_aux(i2c)).hw_mutex)) };
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!((*i2c_to_aux(i2c)).hw_mutex)) };
 }
 
-static drm_dp_i2c_lock_ops: __SlateConst<i2c_lock_operations> = __SlateConst(i2c_lock_operations { lock_bus: Some(lock_bus), trylock_bus: Some(trylock_bus), unlock_bus: Some(unlock_bus) });
+static drm_dp_i2c_lock_ops: __SlateConst<i2c_lock_operations> = __SlateConst(
+    i2c_lock_operations {
+        lock_bus: Some(lock_bus),
+        trylock_bus: Some(trylock_bus),
+        unlock_bus: Some(unlock_bus),
+    },
+);
 
 fn drm_dp_aux_get_crc(aux: *mut drm_dp_aux, crc: *mut u8) -> i32 {
-let mut buf: u8 = 0;
-let mut count: u8 = 0;
-let mut ret: i32 = drm_dp_dpcd_read_byte(aux, 624u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return ret;
-}
-let mut __v0: i64;
-let __ret_warn_on: i32 = ((buf as i32) & 1i32 == 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("738: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 738b - ., 3; .popsection\n# {0}", const 738 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_dp_aux_get_crc_1, sym __slate_asm_string_drm_dp_aux_get_crc_2, const 2268 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("739: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 739b - ., 4; .popsection\n# {0}", const 739 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-ret = drm_dp_dpcd_read_byte(aux, 582u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return ret;
-}
-count = ((buf as i32) & 15) as u8;
-if (count as i32) == ((unsafe { (*aux).crc_count }) as i32) {
-return 11i32.wrapping_neg();
-}
-// No CRC yet
-unsafe {
-(*aux).crc_count = count;
-}
-// At DP_TEST_CRC_R_CR, there's 6 bytes containing CRC data, 2 bytes
-// per component (RGB or CrYCb).
-drm_dp_dpcd_read_data(aux, 576u32, crc as *mut (), 6u64)
+    let mut buf: u8 = 0;
+    let mut count: u8 = 0;
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_read_byte(aux, DP_TEST_SINK as u32, core::ptr::addr_of_mut!(buf));
+    if ret < 0 {
+        return ret;
+    }
+    let __ret_warn_on: i32 = ((buf as i32) & DP_TEST_SINK_START == 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "738: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 738b - ., 3; .popsection\n# {0}",
+                const 738i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_dp_aux_get_crc_0,
+                sym __slate_asm_string_drm_dp_aux_get_crc_1,
+                const 2268i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "739: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 739b - ., 4; .popsection\n# {0}",
+                const 739i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_TEST_SINK_MISC as u32,
+        core::ptr::addr_of_mut!(buf),
+    );
+    if ret < 0 {
+        return ret;
+    }
+    count = ((buf as i32) & DP_TEST_COUNT_MASK) as u8;
+    if (count as i32) == unsafe { (*aux).crc_count as i32 } {
+        return EAGAIN.wrapping_neg();
+    } // No CRC yet
+    unsafe {
+        (*aux).crc_count = count;
+    }
+    // At DP_TEST_CRC_R_CR, there's 6 bytes containing CRC data, 2 bytes
+    // per component (RGB or CrYCb).
+    drm_dp_dpcd_read_data(aux, DP_TEST_CRC_R_CR as u32, crc as *mut (), 6u64)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_aux_crc_work")]
 extern "C" fn drm_dp_aux_crc_work(work: *mut work_struct) {
-let aux: *mut drm_dp_aux = container_of__32!(work, drm_dp_aux);
-let mut crc_bytes: [u8; 6] = [0u8; 6];
-let mut crcs: [u32; 3] = [0u32; 3];
-let mut ret: i32 = 0;
-let mut __v1: i64;
-let __ret_warn_on: i32 = unsafe { (*aux).crtc }.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("740: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 740b - ., 3; .popsection\n# {0}", const 740 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_dp_aux_crc_work_2, sym __slate_asm_string_drm_dp_aux_crc_work_3, const 2296 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("741: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 741b - ., 4; .popsection\n# {0}", const 741 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-if __v1 != 0 {
-return;
-}
-let crtc: *mut drm_crtc = unsafe { (*aux).crtc };
-'__slate_break_6: while unsafe { (*crtc).crc.opened } {
-'__slate_continue_6: {
-unsafe { drm_crtc_wait_one_vblank(crtc) };
-if !unsafe { (*crtc).crc.opened } {
-break '__slate_break_6;
-}
-ret = drm_dp_aux_get_crc(aux, crc_bytes.as_mut_ptr() as *mut u8);
-if ret == 11i32.wrapping_neg() {
-usleep_range(1000u64, 2000u64);
-ret = drm_dp_aux_get_crc(aux, crc_bytes.as_mut_ptr() as *mut u8);
-}
-if ret == 11i32.wrapping_neg() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Get CRC failed after retrying: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-break '__slate_continue_6;
-} else {
-if ret != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to get a CRC: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-break '__slate_continue_6;
-}
-}
-crcs[0] = ((crc_bytes[0] as i32) | (crc_bytes[1] as i32) << 8i32) as u32;
-crcs[1] = ((crc_bytes[2] as i32) | (crc_bytes[3] as i32) << 8i32) as u32;
-crcs[2] = ((crc_bytes[4] as i32) | (crc_bytes[5] as i32) << 8i32) as u32;
-unsafe { drm_crtc_add_crc_entry(crtc, false, 0u32, crcs.as_mut_ptr() as *mut u32) };
-}
-}
+    let aux: *mut drm_dp_aux = container_of__17!(work, drm_dp_aux);
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut crc_bytes: [u8; 6] = [0u8; 6];
+    let mut crcs: [u32; 3] = [0u32; 3];
+    let mut ret: i32 = 0;
+    let mut __v1: i64;
+    let __ret_warn_on: i32 = ::slate_support::opaque_is_null(unsafe { (*aux).crtc })
+        as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "740: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 740b - ., 3; .popsection\n# {0}",
+                const 740i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_dp_aux_crc_work_2,
+                sym __slate_asm_string_drm_dp_aux_crc_work_3,
+                const 2296i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "741: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 741b - ., 4; .popsection\n# {0}",
+                const 741i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v1 = (__ret_warn_on != 0) as i64;
+    if __v1 != 0 {
+        return;
+    }
+    crtc = unsafe { (*aux).crtc };
+    while unsafe { (*crtc).crc.opened } {
+        unsafe { drm_crtc_wait_one_vblank(crtc) };
+        if !unsafe { (*crtc).crc.opened } {
+            break;
+        }
+        ret = drm_dp_aux_get_crc(aux, crc_bytes.as_mut_ptr());
+        if ret == EAGAIN.wrapping_neg() {
+            usleep_range(1000u64, 2000u64);
+            ret = drm_dp_aux_get_crc(aux, crc_bytes.as_mut_ptr());
+        }
+        if ret == EAGAIN.wrapping_neg() {
+            unsafe {
+                drm_dbg_kms!(
+                    (*aux).drm_dev,
+                    c"%s: Get CRC failed after retrying: %d\n".as_ptr() as *mut u8,
+                    (*aux).name,
+                    ret
+                );
+            }
+            continue;
+        } else {
+            if ret != 0 {
+                unsafe {
+                    drm_dbg_kms!(
+                        (*aux).drm_dev,
+                        c"%s: Failed to get a CRC: %d\n".as_ptr() as *mut u8,
+                        (*aux).name,
+                        ret
+                    );
+                }
+                continue;
+            }
+        }
+        crcs[0] = ((crc_bytes[0] as i32) | (crc_bytes[1] as i32) << 8i32) as u32;
+        crcs[1] = ((crc_bytes[2] as i32) | (crc_bytes[3] as i32) << 8i32) as u32;
+        crcs[2] = ((crc_bytes[4] as i32) | (crc_bytes[5] as i32) << 8i32) as u32;
+        unsafe { drm_crtc_add_crc_entry(crtc, false, 0u32, crcs.as_mut_ptr()) };
+    }
 }
 
 /// drm_dp_remote_aux_init() - minimally initialise a remote aux channel
@@ -16346,35 +17654,38 @@ unsafe { drm_crtc_add_crc_entry(crtc, false, 0u32, crcs.as_mut_ptr() as *mut u32
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_remote_aux_init")]
 extern "C" fn drm_dp_remote_aux_init(aux: *mut drm_dp_aux) {
-let mut __slate_compound_0: __SlateRecord_types_h_197 = unsafe { core::mem::zeroed() };
-'__slate_break_2: loop {
-'__slate_break_1: loop {
-__init_work(unsafe { core::ptr::addr_of_mut!((*aux).crc_work) }, 0i32);
-unsafe {
-(*core::ptr::addr_of_mut!((*aux).crc_work)).data = *{
-__slate_compound_0 = __SlateRecord_types_h_197 { counter: 4503599625273344i64 };
-core::ptr::addr_of_mut!(__slate_compound_0)
-};
-}
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*aux).crc_work)).entry) });
-unsafe {
-(*core::ptr::addr_of_mut!((*aux).crc_work)).func = Some(drm_dp_aux_crc_work);
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
+    let mut __slate_compound_0: __SlateRecord_types_h_195 = unsafe {
+        core::mem::zeroed()
+    };
+    __init_work(unsafe { core::ptr::addr_of_mut!((*aux).crc_work) }, 0i32);
+    unsafe {
+        (*core::ptr::addr_of_mut!((*aux).crc_work)).data = *{
+            __slate_compound_0 = __SlateRecord_types_h_195 {
+                counter: ((1u64 << (WORK_OFFQ_POOL_BITS as i32)).wrapping_sub(1)
+                    << (WORK_OFFQ_POOL_SHIFT as i32)) as i64,
+            };
+            core::ptr::addr_of_mut!(__slate_compound_0)
+        };
+    }
+    INIT_LIST_HEAD(
+        unsafe {
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*aux).crc_work)).entry)
+        },
+    );
+    unsafe {
+        (*core::ptr::addr_of_mut!((*aux).crc_work)).func = Some(drm_dp_aux_crc_work);
+    }
 }
 
-static mut __key__2336: lock_class_key = unsafe { core::mem::zeroed() };
+static mut __key__2336: lock_class_key = lock_class_key::ZERO;
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_remote_aux_init_742: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux)>, *mut ()>(Some(drm_dp_remote_aux_init)) };
+static mut __UNIQUE_ID_addressable_drm_dp_remote_aux_init_742: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux)>, *mut ()>(
+        Some(drm_dp_remote_aux_init),
+    )
+};
 
 /// drm_dp_aux_init() - minimally initialise an aux channel
 /// @aux: DisplayPort AUX channel
@@ -16393,63 +17704,56 @@ static mut __UNIQUE_ID_addressable_drm_dp_remote_aux_init_742: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_aux_init")]
 extern "C" fn drm_dp_aux_init(aux: *mut drm_dp_aux) {
-let mut __slate_compound_2: __SlateRecord_types_h_197 = unsafe { core::mem::zeroed() };
-loop {
-__mutex_init(unsafe { core::ptr::addr_of_mut!((*aux).hw_mutex) }, c"&aux->hw_mutex".as_ptr() as *const u8, unsafe { core::ptr::addr_of_mut!(__key__2359) });
-if true {
-break;
-}
-}
-loop {
-__mutex_init(unsafe { core::ptr::addr_of_mut!((*aux).cec.lock) }, c"&aux->cec.lock".as_ptr() as *const u8, unsafe { core::ptr::addr_of_mut!(__key__2360) });
-if true {
-break;
-}
-}
-'__slate_break_4: loop {
-'__slate_break_3: loop {
-__init_work(unsafe { core::ptr::addr_of_mut!((*aux).crc_work) }, 0i32);
-unsafe {
-(*core::ptr::addr_of_mut!((*aux).crc_work)).data = *{
-__slate_compound_2 = __SlateRecord_types_h_197 { counter: 4503599625273344i64 };
-core::ptr::addr_of_mut!(__slate_compound_2)
-};
-}
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*aux).crc_work)).entry) });
-unsafe {
-(*core::ptr::addr_of_mut!((*aux).crc_work)).func = Some(drm_dp_aux_crc_work);
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-(*aux).ddc.algo = core::ptr::addr_of!(drm_dp_i2c_algo.0);
-}
-unsafe {
-(*aux).ddc.algo_data = aux as *mut ();
-}
-unsafe {
-(*aux).ddc.retries = 3;
-}
-unsafe {
-(*aux).ddc.lock_ops = core::ptr::addr_of!(drm_dp_i2c_lock_ops.0);
-}
+    let mut __slate_compound_0: __SlateRecord_types_h_195 = unsafe {
+        core::mem::zeroed()
+    };
+    __mutex_init(
+        unsafe { core::ptr::addr_of_mut!((*aux).hw_mutex) },
+        c"&aux->hw_mutex".as_ptr() as *const u8,
+        core::ptr::addr_of_mut!(__key__2359),
+    );
+    __mutex_init(
+        unsafe { core::ptr::addr_of_mut!((*aux).cec.lock) },
+        c"&aux->cec.lock".as_ptr() as *const u8,
+        core::ptr::addr_of_mut!(__key__2360),
+    );
+    __init_work(unsafe { core::ptr::addr_of_mut!((*aux).crc_work) }, 0i32);
+    unsafe {
+        (*core::ptr::addr_of_mut!((*aux).crc_work)).data = *{
+            __slate_compound_0 = __SlateRecord_types_h_195 {
+                counter: ((1u64 << (WORK_OFFQ_POOL_BITS as i32)).wrapping_sub(1)
+                    << (WORK_OFFQ_POOL_SHIFT as i32)) as i64,
+            };
+            core::ptr::addr_of_mut!(__slate_compound_0)
+        };
+    }
+    INIT_LIST_HEAD(
+        unsafe {
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*aux).crc_work)).entry)
+        },
+    );
+    unsafe {
+        (*core::ptr::addr_of_mut!((*aux).crc_work)).func = Some(drm_dp_aux_crc_work);
+        (*aux).ddc.algo = core::ptr::addr_of!(drm_dp_i2c_algo.0);
+        (*aux).ddc.algo_data = aux as *mut ();
+        (*aux).ddc.retries = 3;
+        (*aux).ddc.lock_ops = core::ptr::addr_of!(drm_dp_i2c_lock_ops.0);
+    }
 }
 
-static mut __key__2359: lock_class_key = unsafe { core::mem::zeroed() };
+static mut __key__2359: lock_class_key = lock_class_key::ZERO;
 
-static mut __key__2360: lock_class_key = unsafe { core::mem::zeroed() };
+static mut __key__2360: lock_class_key = lock_class_key::ZERO;
 
-static mut __key__2361: lock_class_key = unsafe { core::mem::zeroed() };
+static mut __key__2361: lock_class_key = lock_class_key::ZERO;
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_aux_init_743: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux)>, *mut ()>(Some(drm_dp_aux_init)) };
+static mut __UNIQUE_ID_addressable_drm_dp_aux_init_743: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux)>, *mut ()>(
+        Some(drm_dp_aux_init),
+    )
+};
 
 /// drm_dp_aux_register() - initialise and register aux channel
 /// @aux: DisplayPort AUX channel
@@ -16479,75 +17783,90 @@ static mut __UNIQUE_ID_addressable_drm_dp_aux_init_743: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_aux_register")]
 extern "C" fn drm_dp_aux_register(aux: *mut drm_dp_aux) -> i32 {
-let mut ret: i32 = 0;
-let mut __v0: i64;
-let __ret_warn_on: i32 = unsafe { (*aux).drm_dev }.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("744: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 744b - ., 3; .popsection\n# {0}", const 744 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_dp_aux_register_1, sym __slate_asm_string_drm_dp_aux_register_2, const 2402 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("745: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 745b - ., 4; .popsection\n# {0}", const 745 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if unsafe { (*aux).ddc.algo }.is_null() {
-drm_dp_aux_init(aux);
-}
-unsafe {
-(*aux).ddc.owner = core::ptr::null_mut::<module>();
-}
-unsafe {
-(*aux).ddc.dev.parent = (*aux).dev;
-}
-let __v5: *const u8 = if !unsafe { (*aux).name }.is_null() {
-unsafe { (*aux).name }
-} else {
-dev_name((unsafe { (*aux).dev }) as *const device)
-};
-unsafe { sized_strscpy((*aux).ddc.name.as_mut_ptr() as *mut u8, __v5, (core::mem::size_of::<[u8; 48]>() as u64).wrapping_add(__must_be_cstr!() as u64).wrapping_add(__must_be_cstr__3!() as u64)) };
-ret = drm_dp_aux_register_devnode(aux);
-if ret != 0 {
-return ret;
-}
-ret = unsafe { i2c_add_adapter(core::ptr::addr_of_mut!((*aux).ddc)) };
-if ret != 0 {
-drm_dp_aux_unregister_devnode(aux);
-return ret;
-}
-0
+    let mut ret: i32 = 0;
+    let __ret_warn_on: i32 = ::slate_support::opaque_is_null(unsafe { (*aux).drm_dev })
+        as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "744: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 744b - ., 3; .popsection\n# {0}",
+                const 744i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_dp_aux_register_0,
+                sym __slate_asm_string_drm_dp_aux_register_1,
+                const 2402i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "745: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 745b - ., 4; .popsection\n# {0}",
+                const 745i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    if ::slate_support::opaque_is_null(unsafe { (*aux).ddc.algo }) {
+        drm_dp_aux_init(aux);
+    }
+    unsafe {
+        (*aux).ddc.owner = core::ptr::null_mut::<module>();
+        (*aux).ddc.dev.parent = (*aux).dev;
+    }
+    unsafe {
+        sized_strscpy(
+            (*aux).ddc.name.as_mut_ptr(),
+            if !::slate_support::opaque_is_null((*aux).name) {
+                (*aux).name
+            } else {
+                dev_name((*aux).dev as *const device)
+            },
+            (core::mem::size_of::<[u8; 48]>() as u64)
+                .wrapping_add(__must_be_cstr__5!() as u64)
+                .wrapping_add(__must_be_cstr__4!() as u64),
+        )
+    };
+    ret = drm_dp_aux_register_devnode(aux);
+    if ret != 0 {
+        return ret;
+    }
+    ret = unsafe { i2c_add_adapter(core::ptr::addr_of_mut!((*aux).ddc)) };
+    if ret != 0 {
+        drm_dp_aux_unregister_devnode(aux);
+        return ret;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_aux_register_746: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(Some(drm_dp_aux_register)) };
+static mut __UNIQUE_ID_addressable_drm_dp_aux_register_746: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(
+        Some(drm_dp_aux_register),
+    )
+};
 
 /// drm_dp_aux_unregister() - unregister an AUX adapter
 /// @aux: DisplayPort AUX channel
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_aux_unregister")]
 extern "C" fn drm_dp_aux_unregister(aux: *mut drm_dp_aux) {
-drm_dp_aux_unregister_devnode(aux);
-unsafe { i2c_del_adapter(core::ptr::addr_of_mut!((*aux).ddc)) };
+    drm_dp_aux_unregister_devnode(aux);
+    unsafe { i2c_del_adapter(core::ptr::addr_of_mut!((*aux).ddc)) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_aux_unregister_747: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux)>, *mut ()>(Some(drm_dp_aux_unregister)) };
+static mut __UNIQUE_ID_addressable_drm_dp_aux_unregister_747: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux)>, *mut ()>(
+        Some(drm_dp_aux_unregister),
+    )
+};
 
 /// drm_dp_psr_setup_time() - PSR setup in time usec
 /// @psr_cap: PSR capabilities from DPCD
@@ -16558,18 +17877,24 @@ static mut __UNIQUE_ID_addressable_drm_dp_aux_unregister_747: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_psr_setup_time")]
 extern "C" fn drm_dp_psr_setup_time(psr_cap: *const u8) -> i32 {
-let i: i32 = (((unsafe { *psr_cap.wrapping_offset(1 as isize) }) as i32) & 14i32) >> 1i32;
-if (i as u64) >= ARRAY_SIZE__5!() {
-return 22i32.wrapping_neg();
-}
-(unsafe { psr_setup_time_us[i as usize] }) as i32
+    let mut i: i32 = 0;
+    i = ((unsafe { *psr_cap.wrapping_offset(1 as isize) as i32 })
+        & DP_PSR_SETUP_TIME_MASK) >> DP_PSR_SETUP_TIME_SHIFT;
+    if (i as u64) >= ARRAY_SIZE__29!() {
+        return EINVAL.wrapping_neg();
+    }
+    psr_setup_time_us[i as usize] as i32
 }
 
 static psr_setup_time_us: [u16; 7] = [330, 275, 220, 165, 110, 55, 0];
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_psr_setup_time_748: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(Some(drm_dp_psr_setup_time)) };
+static mut __UNIQUE_ID_addressable_drm_dp_psr_setup_time_748: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(
+        Some(drm_dp_psr_setup_time),
+    )
+};
 
 /// drm_dp_start_crc() - start capture of frame CRCs
 /// @aux: DisplayPort AUX channel
@@ -16579,28 +17904,35 @@ static mut __UNIQUE_ID_addressable_drm_dp_psr_setup_time_748: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_start_crc")]
 extern "C" fn drm_dp_start_crc(aux: *mut drm_dp_aux, crtc: *mut drm_crtc) -> i32 {
-let mut buf: u8 = 0;
-let mut ret: i32 = drm_dp_dpcd_read_byte(aux, 624u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return ret;
-}
-ret = drm_dp_dpcd_write_byte(aux, 624u32, ((buf as i32) | 1i32) as u8);
-if ret < 0 {
-return ret;
-}
-unsafe {
-(*aux).crc_count = 0;
-}
-unsafe {
-(*aux).crtc = crtc;
-}
-schedule_work(unsafe { core::ptr::addr_of_mut!((*aux).crc_work) });
-0
+    let mut buf: u8 = 0;
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_read_byte(aux, DP_TEST_SINK as u32, core::ptr::addr_of_mut!(buf));
+    if ret < 0 {
+        return ret;
+    }
+    ret = drm_dp_dpcd_write_byte(
+        aux,
+        DP_TEST_SINK as u32,
+        ((buf as i32) | DP_TEST_SINK_START) as u8,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    unsafe {
+        (*aux).crc_count = 0;
+        (*aux).crtc = crtc;
+    }
+    schedule_work(unsafe { core::ptr::addr_of_mut!((*aux).crc_work) });
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_start_crc_749: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_crtc) -> i32>, *mut ()>(Some(drm_dp_start_crc)) };
+static mut __UNIQUE_ID_addressable_drm_dp_start_crc_749: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_crtc) -> i32>, *mut ()>(
+        Some(drm_dp_start_crc),
+    )
+};
 
 /// drm_dp_stop_crc() - stop capture of frame CRCs
 /// @aux: DisplayPort AUX channel
@@ -16609,25 +17941,34 @@ static mut __UNIQUE_ID_addressable_drm_dp_start_crc_749: *mut () = unsafe { core
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_stop_crc")]
 extern "C" fn drm_dp_stop_crc(aux: *mut drm_dp_aux) -> i32 {
-let mut buf: u8 = 0;
-let mut ret: i32 = drm_dp_dpcd_read_byte(aux, 624u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return ret;
-}
-ret = drm_dp_dpcd_write_byte(aux, 624u32, ((buf as i32) & -2i32) as u8);
-if ret < 0 {
-return ret;
-}
-unsafe { flush_work(core::ptr::addr_of_mut!((*aux).crc_work)) };
-unsafe {
-(*aux).crtc = core::ptr::null_mut::<drm_crtc>();
-}
-0
+    let mut buf: u8 = 0;
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_read_byte(aux, DP_TEST_SINK as u32, core::ptr::addr_of_mut!(buf));
+    if ret < 0 {
+        return ret;
+    }
+    ret = drm_dp_dpcd_write_byte(
+        aux,
+        DP_TEST_SINK as u32,
+        ((buf as i32) & !DP_TEST_SINK_START) as u8,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    unsafe { flush_work(core::ptr::addr_of_mut!((*aux).crc_work)) };
+    unsafe {
+        (*aux).crtc = core::ptr::null_mut::<drm_crtc>();
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_stop_crc_750: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(Some(drm_dp_stop_crc)) };
+static mut __UNIQUE_ID_addressable_drm_dp_stop_crc_750: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(
+        Some(drm_dp_stop_crc),
+    )
+};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16637,7 +17978,6 @@ struct dpcd_quirk {
     is_branch: bool,
     quirks: u32,
 }
-
 
 /// Analogix 7737 needs reduced M and N at HBR2 link rates
 /// LG LP140WF6-SPM1 eDP panel
@@ -16649,91 +17989,114 @@ struct dpcd_quirk {
 /// MediaTek panels (at least in U3224KBA) require DSC for modes with a short HBLANK on UHBR links.
 /// Apple MacBookPro 2017 15 inch eDP Retina panel reports too low DP_MAX_LINK_RATE
 /// Synaptics Panamera supports only a compressed bpp of 12 above 50% of its max DSC pixel throughput
-static dpcd_quirk_list: __SlateAlign16<[dpcd_quirk; 12]> = __SlateAlign16([{
-let mut __t0: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t0.oui = [0u8, 34u8, 185u8];
-__t0.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t0.is_branch = 1i32 != 0i32;
-__t0.quirks = 1u32;
-__t0
-}, {
-let mut __t1: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t1.oui = [0u8, 34u8, 185u8];
-__t1.device_id = [115u8, 105u8, 118u8, 97u8, 114u8, 84u8];
-__t1.is_branch = 0i32 != 0i32;
-__t1.quirks = 1u32;
-__t1
-}, {
-let mut __t2: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t2.oui = [0u8, 16u8, 250u8];
-__t2.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t2.is_branch = 0i32 != 0i32;
-__t2.quirks = 2u32;
-__t2
-}, {
-let mut __t3: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t3.oui = [0u8, 0u8, 0u8];
-__t3.device_id = [67u8, 72u8, 55u8, 53u8, 49u8, 49u8];
-__t3.is_branch = 0i32 != 0i32;
-__t3.quirks = 4u32;
-__t3
-}, {
-let mut __t4: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t4.oui = [144u8, 204u8, 36u8];
-__t4.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t4.is_branch = 1i32 != 0i32;
-__t4.quirks = 8u32;
-__t4
-}, {
-let mut __t5: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t5.oui = [0u8, 224u8, 76u8];
-__t5.device_id = [68u8, 112u8, 49u8, 46u8, 52u8, 0u8];
-__t5.is_branch = 1i32 != 0i32;
-__t5.quirks = 8u32;
-__t5
-}, {
-let mut __t6: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t6.oui = [144u8, 204u8, 36u8];
-__t6.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t6.is_branch = 1i32 != 0i32;
-__t6.quirks = 32u32;
-__t6
-}, {
-let mut __t7: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t7.oui = [0u8, 12u8, 231u8];
-__t7.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t7.is_branch = 0i32 != 0i32;
-__t7.quirks = 32u32;
-__t7
-}, {
-let mut __t8: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t8.oui = [0u8, 16u8, 250u8];
-__t8.device_id = [101u8, 68u8, 21u8, 101u8, 98u8, 97u8];
-__t8.is_branch = 0i32 != 0i32;
-__t8.quirks = 16u32;
-__t8
-}, {
-let mut __t9: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t9.oui = [144u8, 204u8, 36u8];
-__t9.device_id = [83u8, 89u8, 78u8, 65u8, 83u8, 34u8];
-__t9.is_branch = 1i32 != 0i32;
-__t9.quirks = 64u32;
-__t9
-}, {
-let mut __t10: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t10.oui = [144u8, 204u8, 36u8];
-__t10.device_id = [83u8, 89u8, 78u8, 65u8, 83u8, 49u8];
-__t10.is_branch = 1i32 != 0i32;
-__t10.quirks = 64u32;
-__t10
-}, {
-let mut __t11: dpcd_quirk = unsafe { core::mem::zeroed() };
-__t11.oui = [144u8, 204u8, 36u8];
-__t11.device_id = [83u8, 89u8, 78u8, 65u8, 83u8, 51u8];
-__t11.is_branch = 1i32 != 0i32;
-__t11.quirks = 64u32;
-__t11
-}]);
+static dpcd_quirk_list: __SlateAlign16<[dpcd_quirk; 12]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t0.oui = [0x00u8, 0x22u8, 185u8];
+            __t0.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
+            __t0.is_branch = true;
+            __t0.quirks = (1u64 << (DP_DPCD_QUIRK_CONSTANT_N as i32)) as u32;
+            __t0
+        },
+        {
+            let mut __t1: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t1.oui = [0x00u8, 0x22u8, 185u8];
+            __t1.device_id = [b's', b'i', b'v', b'a', b'r', b'T'];
+            __t1.is_branch = false;
+            __t1.quirks = (1u64 << (DP_DPCD_QUIRK_CONSTANT_N as i32)) as u32;
+            __t1
+        },
+        {
+            let mut __t2: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t2.oui = [0x00u8, 0x10u8, 250u8];
+            __t2.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
+            __t2.is_branch = false;
+            __t2.quirks = (1u64 << (DP_DPCD_QUIRK_NO_PSR as i32)) as u32;
+            __t2
+        },
+        {
+            let mut __t3: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t3.oui = [0x00u8, 0x00u8, 0x00u8];
+            __t3.device_id = [b'C', b'H', b'7', b'5', b'1', b'1'];
+            __t3.is_branch = false;
+            __t3.quirks = (1u64 << (DP_DPCD_QUIRK_NO_SINK_COUNT as i32)) as u32;
+            __t3
+        },
+        {
+            let mut __t4: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t4.oui = [144u8, 204u8, 0x24u8];
+            __t4.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
+            __t4.is_branch = true;
+            __t4.quirks = (1u64 << (DP_DPCD_QUIRK_DSC_WITHOUT_VIRTUAL_DPCD as i32))
+                as u32;
+            __t4
+        },
+        {
+            let mut __t5: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t5.oui = [0x00u8, 224u8, 0x4cu8];
+            __t5.device_id = [b'D', b'p', b'1', b'.', b'4', 0u8];
+            __t5.is_branch = true;
+            __t5.quirks = (1u64 << (DP_DPCD_QUIRK_DSC_WITHOUT_VIRTUAL_DPCD as i32))
+                as u32;
+            __t5
+        },
+        {
+            let mut __t6: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t6.oui = [144u8, 204u8, 0x24u8];
+            __t6.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
+            __t6.is_branch = true;
+            __t6.quirks = (1u64 << (DP_DPCD_QUIRK_HBLANK_EXPANSION_REQUIRES_DSC as i32))
+                as u32;
+            __t6
+        },
+        {
+            let mut __t7: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t7.oui = [0x00u8, 0x0cu8, 231u8];
+            __t7.device_id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
+            __t7.is_branch = false;
+            __t7.quirks = (1u64 << (DP_DPCD_QUIRK_HBLANK_EXPANSION_REQUIRES_DSC as i32))
+                as u32;
+            __t7
+        },
+        {
+            let mut __t8: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t8.oui = [0x00u8, 0x10u8, 250u8];
+            __t8.device_id = [101u8, 68u8, 21u8, 101u8, 98u8, 97u8];
+            __t8.is_branch = false;
+            __t8.quirks = (1u64 << (DP_DPCD_QUIRK_CAN_DO_MAX_LINK_RATE_3_24_GBPS as i32))
+                as u32;
+            __t8
+        },
+        {
+            let mut __t9: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t9.oui = [144u8, 204u8, 0x24u8];
+            __t9.device_id = [b'S', b'Y', b'N', b'A', 0x53u8, 0x22u8];
+            __t9.is_branch = true;
+            __t9.quirks = (1u64 << (DP_DPCD_QUIRK_DSC_THROUGHPUT_BPP_LIMIT as i32))
+                as u32;
+            __t9
+        },
+        {
+            let mut __t10: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t10.oui = [144u8, 204u8, 0x24u8];
+            __t10.device_id = [b'S', b'Y', b'N', b'A', 0x53u8, 0x31u8];
+            __t10.is_branch = true;
+            __t10.quirks = (1u64 << (DP_DPCD_QUIRK_DSC_THROUGHPUT_BPP_LIMIT as i32))
+                as u32;
+            __t10
+        },
+        {
+            let mut __t11: dpcd_quirk = unsafe { core::mem::zeroed() };
+            __t11.oui = [144u8, 204u8, 0x24u8];
+            __t11.device_id = [b'S', b'Y', b'N', b'A', 0x53u8, 0x33u8];
+            __t11.is_branch = true;
+            __t11.quirks = (1u64 << (DP_DPCD_QUIRK_DSC_THROUGHPUT_BPP_LIMIT as i32))
+                as u32;
+            __t11
+        },
+    ],
+);
 
 /// Get a bit mask of DPCD quirks for the sink/branch device identified by
 /// ident. The quirk data is shared but it's up to the drivers to act on the
@@ -16742,31 +18105,83 @@ __t11
 /// For now, only the OUI (first three bytes) is used, but this may be extended
 /// to device identification string and hardware/firmware revisions later.
 fn drm_dp_get_quirks(ident: *const drm_dp_dpcd_ident, is_branch: bool) -> u32 {
-let mut quirks: u32 = 0;
-let mut i: i32 = 0;
-let mut any_device: [u8; 6] = [0, 0, 0, 0, 0, 0];
-while (i as u64) < ARRAY_SIZE__22!() {
-let quirk: *const dpcd_quirk = unsafe { core::ptr::addr_of!(dpcd_quirk_list.0) as *const dpcd_quirk }.wrapping_offset(i as isize);
-if ((unsafe { (*quirk).is_branch }) as i32) == (is_branch as i32) {
-if (unsafe { memcmp(((*quirk).oui.as_ptr() as *const u8) as *const (), ((*ident).oui.as_ptr() as *const u8) as *const (), core::mem::size_of::<[u8; 3]>() as u64) }) == 0 {
-let __v1: bool = (unsafe { memcmp(((*quirk).device_id.as_ptr() as *const u8) as *const (), any_device.as_mut_ptr() as *const (), core::mem::size_of::<[u8; 6]>() as u64) }) != 0 && (unsafe { memcmp(((*quirk).device_id.as_ptr() as *const u8) as *const (), ((*ident).device_id.as_ptr() as *const u8) as *const (), core::mem::size_of::<[u8; 6]>() as u64) }) != 0;
-if !__v1 {
-quirks |= unsafe { (*quirk).quirks };
-}
-}
-}
-i = i.wrapping_add(1);
-}
-quirks
+    let mut quirk: *const dpcd_quirk = core::ptr::null();
+    let mut quirks: u32 = 0;
+    let mut i: i32 = 0;
+    let mut any_device: [u8; 6] = [0, 0, 0, 0, 0, 0];
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__6!() {
+        quirk = (core::ptr::addr_of!(dpcd_quirk_list.0) as *const dpcd_quirk)
+            .wrapping_offset(i as isize);
+        if (unsafe { (*quirk).is_branch as i32 }) == (is_branch as i32) {
+            if (unsafe {
+                memcmp(
+                    (*quirk).oui.as_ptr() as *const (),
+                    (*ident).oui.as_ptr() as *const (),
+                    core::mem::size_of::<[u8; 3]>() as u64,
+                )
+            }) == 0 {
+                if !((unsafe {
+                    memcmp(
+                        (*quirk).device_id.as_ptr() as *const (),
+                        any_device.as_mut_ptr() as *const (),
+                        core::mem::size_of::<[u8; 6]>() as u64,
+                    )
+                }) != 0
+                    && (unsafe {
+                        memcmp(
+                            (*quirk).device_id.as_ptr() as *const (),
+                            (*ident).device_id.as_ptr() as *const (),
+                            core::mem::size_of::<[u8; 6]>() as u64,
+                        )
+                    }) != 0) {
+                    quirks |= unsafe { (*quirk).quirks };
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    quirks
 }
 
-fn drm_dp_read_ident(aux: *mut drm_dp_aux, offset: u32, ident: *mut drm_dp_dpcd_ident) -> i32 {
-drm_dp_dpcd_read_data(aux, offset, ident as *mut (), core::mem::size_of::<drm_dp_dpcd_ident>() as u64)
+fn drm_dp_read_ident(
+    aux: *mut drm_dp_aux,
+    offset: u32,
+    ident: *mut drm_dp_dpcd_ident,
+) -> i32 {
+    drm_dp_dpcd_read_data(
+        aux,
+        offset,
+        ident as *mut (),
+        core::mem::size_of::<drm_dp_dpcd_ident>() as u64,
+    )
 }
 
-fn drm_dp_dump_desc(aux: *mut drm_dp_aux, device_name: *const u8, desc: *const drm_dp_desc) {
-let ident: *const drm_dp_dpcd_ident = unsafe { core::ptr::addr_of!((*desc).ident) };
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: %s: OUI %*phD dev-ID %*pE HW-rev %d.%d SW-rev %d.%d quirks 0x%04x\n".as_ptr() as *const u8, (*aux).name, device_name, core::mem::size_of::<[u8; 3]>() as i32, (*ident).oui.as_ptr() as *const u8, strnlen(((*ident).device_id.as_ptr() as *const u8) as *const u8, core::mem::size_of::<[u8; 6]>() as u64) as i32, (*ident).device_id.as_ptr() as *const u8, ((*ident).hw_rev as i32) >> 4i32, ((*ident).hw_rev as i32) & 15, (*ident).sw_major_rev as i32, (*ident).sw_minor_rev as i32, (*desc).quirks) };
+fn drm_dp_dump_desc(
+    aux: *mut drm_dp_aux,
+    device_name: *const u8,
+    desc: *const drm_dp_desc,
+) {
+    let ident: *const drm_dp_dpcd_ident = unsafe { core::ptr::addr_of!((*desc).ident) };
+    unsafe {
+        drm_dbg_kms__13!(
+            (*aux).drm_dev,
+            c"%s: %s: OUI %*phD dev-ID %*pE HW-rev %d.%d SW-rev %d.%d quirks 0x%04x\n"
+                .as_ptr() as *mut u8,
+            (*aux).name,
+            device_name,
+            core::mem::size_of::<[u8; 3]>() as i32,
+            (*ident).oui.as_ptr(),
+            strnlen((*ident).device_id.as_ptr(), core::mem::size_of::<[u8; 6]>() as u64)
+                as i32,
+            (*ident).device_id.as_ptr(),
+            ((*ident).hw_rev as i32) >> 4i32,
+            ((*ident).hw_rev as i32) & 0xf,
+            (*ident).sw_major_rev as i32,
+            (*ident).sw_minor_rev as i32,
+            (*desc).quirks
+        );
+    }
 }
 
 /// drm_dp_read_desc - read sink/branch descriptor from DPCD
@@ -16780,23 +18195,42 @@ unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm
 /// Returns 0 on success or a negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_read_desc")]
-extern "C" fn drm_dp_read_desc(aux: *mut drm_dp_aux, desc: *mut drm_dp_desc, is_branch: bool) -> i32 {
-let ident: *mut drm_dp_dpcd_ident = unsafe { core::ptr::addr_of_mut!((*desc).ident) };
-let offset: u32 = (if is_branch { 1280i32 } else { 1024i32 }) as u32;
-let ret: i32 = drm_dp_read_ident(aux, offset, ident);
-if ret < 0 {
-return ret;
-}
-unsafe {
-(*desc).quirks = drm_dp_get_quirks(ident as *const drm_dp_dpcd_ident, is_branch);
-}
-drm_dp_dump_desc(aux, (if is_branch { c"DP branch".as_ptr() as *mut u8 } else { c"DP sink".as_ptr() as *mut u8 }) as *const u8, desc as *const drm_dp_desc);
-0
+extern "C" fn drm_dp_read_desc(
+    aux: *mut drm_dp_aux,
+    desc: *mut drm_dp_desc,
+    is_branch: bool,
+) -> i32 {
+    let ident: *mut drm_dp_dpcd_ident = unsafe {
+        core::ptr::addr_of_mut!((*desc).ident)
+    };
+    let offset: u32 = (if is_branch { DP_BRANCH_OUI } else { DP_SINK_OUI }) as u32;
+    let mut ret: i32 = 0;
+    ret = drm_dp_read_ident(aux, offset, ident);
+    if ret < 0 {
+        return ret;
+    }
+    unsafe {
+        (*desc).quirks = drm_dp_get_quirks(ident as *const drm_dp_dpcd_ident, is_branch);
+    }
+    drm_dp_dump_desc(
+        aux,
+        (if is_branch {
+            c"DP branch".as_ptr() as *mut u8
+        } else {
+            c"DP sink".as_ptr() as *mut u8
+        }) as *const u8,
+        desc as *const drm_dp_desc,
+    );
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_read_desc_751: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_dp_desc, bool) -> i32>, *mut ()>(Some(drm_dp_read_desc)) };
+static mut __UNIQUE_ID_addressable_drm_dp_read_desc_751: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_dp_desc, bool) -> i32>, *mut ()>(
+        Some(drm_dp_read_desc),
+    )
+};
 
 /// drm_dp_dump_lttpr_desc - read and dump the DPCD descriptor for an LTTPR PHY
 /// @aux: DisplayPort AUX channel
@@ -16809,55 +18243,100 @@ static mut __UNIQUE_ID_addressable_drm_dp_read_desc_751: *mut () = unsafe { core
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dump_lttpr_desc")]
 extern "C" fn drm_dp_dump_lttpr_desc(aux: *mut drm_dp_aux, dp_phy: u32) -> i32 {
-let mut desc: drm_dp_desc = {
-let mut __t0: drm_dp_desc = unsafe { core::mem::zeroed() };
-__t0
+    let mut desc: drm_dp_desc = {
+        let mut __t0: drm_dp_desc = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    let mut ret: i32 = 0;
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (dp_phy < DP_PHY_LTTPR1 || dp_phy > DP_MAX_LTTPR_COUNT)
+        as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s %s: [drm] %s".as_ptr() as *const u8,
+                dev_driver_string(
+                    __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device,
+                ),
+                c"drm_WARN_ON(dp_phy < DP_PHY_LTTPR1 || dp_phy > DP_MAX_LTTPR_COUNT)"
+                    .as_ptr() as *mut u8,
+            )
+        };
+        let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v1 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v2: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_drm_dp_dump_lttpr_desc_3,
+                sym __slate_asm_string_drm_dp_dump_lttpr_desc_4,
+                const 2669i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v2 = bug;
+        unsafe {
+            __v1
+                .unwrap()(
+                __v2,
+                dev_driver_string(
+                    __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device,
+                ),
+                c"drm_WARN_ON(dp_phy < DP_PHY_LTTPR1 || dp_phy > DP_MAX_LTTPR_COUNT)"
+                    .as_ptr() as *mut u8,
+            )
+        };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    ret = drm_dp_read_ident(
+        aux,
+        DP_OUI_PHY_REPEATER!(dp_phy),
+        core::ptr::addr_of_mut!(desc.ident),
+    );
+    if ret < 0 {
+        return ret;
+    }
+    drm_dp_dump_desc(
+        aux,
+        drm_dp_phy_name(dp_phy),
+        core::ptr::addr_of_mut!(desc) as *const drm_dp_desc,
+    );
+    0
+}
+
+#[used(compiler)]
+#[unsafe(link_section = ".discard.addressable")]
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_752: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
+
+#[used(compiler)]
+#[unsafe(link_section = ".discard.addressable")]
+static mut __UNIQUE_ID_addressable_drm_dp_dump_lttpr_desc_753: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32) -> i32>, *mut ()>(
+        Some(drm_dp_dump_lttpr_desc),
+    )
 };
-let mut ret: i32 = 0;
-let mut __v0: i64;
-let __ret_warn_on: i32 = ((dp_phy as u32) < 1 || (dp_phy as u32) > 8) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device), dev_name(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device), c"drm_WARN_ON(dp_phy < DP_PHY_LTTPR1 || dp_phy > DP_MAX_LTTPR_COUNT)".as_ptr() as *mut u8) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t1: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t1, sym __slate_asm_string_drm_dp_dump_lttpr_desc_3, sym __slate_asm_string_drm_dp_dump_lttpr_desc_4, const 2669 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t1 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2, dev_driver_string(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device), dev_name(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device), c"drm_WARN_ON(dp_phy < DP_PHY_LTTPR1 || dp_phy > DP_MAX_LTTPR_COUNT)".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return 22i32.wrapping_neg();
-}
-ret = drm_dp_read_ident(aux, DP_OUI_PHY_REPEATER!(dp_phy), core::ptr::addr_of_mut!(desc.ident));
-if ret < 0 {
-return ret;
-}
-drm_dp_dump_desc(aux, drm_dp_phy_name(dp_phy), core::ptr::addr_of_mut!(desc) as *const drm_dp_desc);
-0
-}
-
-#[used(compiler)]
-#[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_752: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
-
-#[used(compiler)]
-#[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dump_lttpr_desc_753: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u32) -> i32>, *mut ()>(Some(drm_dp_dump_lttpr_desc)) };
 
 /// drm_dp_dsc_sink_bpp_incr() - Get bits per pixel increment
 /// @dsc_dpcd: DSC capabilities from DPCD
@@ -16866,32 +18345,40 @@ static mut __UNIQUE_ID_addressable_drm_dp_dump_lttpr_desc_753: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dsc_sink_bpp_incr")]
 extern "C" fn drm_dp_dsc_sink_bpp_incr(dsc_dpcd: *const u8) -> u8 {
-let bpp_increment_dpcd: u8 = unsafe { *dsc_dpcd.wrapping_offset(15i32 as isize) };
-match (bpp_increment_dpcd as i32) & 7 {
-0 => {
-return 16;
-}
-1 => {
-return 8;
-}
-2 => {
-return 4;
-}
-3 => {
-return 2;
-}
-4 => {
-return 1;
-}
-_ => {
-}
-}
-0
+    let bpp_increment_dpcd: u8 = unsafe {
+        *dsc_dpcd
+            .wrapping_offset(
+                DP_DSC_BITS_PER_PIXEL_INC.wrapping_sub(DP_DSC_SUPPORT) as isize,
+            )
+    };
+    match (bpp_increment_dpcd as i32) & DP_DSC_BITS_PER_PIXEL_MASK {
+        0x0 => {
+            return 16;
+        }
+        0x1 => {
+            return 8;
+        }
+        0x2 => {
+            return 4;
+        }
+        0x3 => {
+            return 2;
+        }
+        0x4 => {
+            return 1;
+        }
+        _ => {}
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_bpp_incr_754: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> u8>, *mut ()>(Some(drm_dp_dsc_sink_bpp_incr)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_bpp_incr_754: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> u8>, *mut ()>(
+        Some(drm_dp_dsc_sink_bpp_incr),
+    )
+};
 
 /// drm_dp_dsc_slice_count_to_mask() - Convert a slice count to a slice count mask
 /// @slice_count: slice count
@@ -16902,12 +18389,16 @@ static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_bpp_incr_754: *mut () = unsaf
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dsc_slice_count_to_mask")]
 extern "C" fn drm_dp_dsc_slice_count_to_mask(slice_count: i32) -> u32 {
-BIT!(slice_count.wrapping_sub(1)) as u32
+    BIT!(slice_count.wrapping_sub(1)) as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dsc_slice_count_to_mask_755: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> u32>, *mut ()>(Some(drm_dp_dsc_slice_count_to_mask)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dsc_slice_count_to_mask_755: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> u32>, *mut ()>(
+        Some(drm_dp_dsc_slice_count_to_mask),
+    )
+};
 
 /// drm_dp_dsc_sink_slice_count_mask() - Get the mask of valid DSC sink slice counts
 /// @dsc_dpcd: the sink's DSC DPCD capabilities
@@ -16921,61 +18412,66 @@ static mut __UNIQUE_ID_addressable_drm_dp_dsc_slice_count_to_mask_755: *mut () =
 /// - 0:   if the sink doesn't support any slices
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dsc_sink_slice_count_mask")]
-extern "C" fn drm_dp_dsc_sink_slice_count_mask(dsc_dpcd: *const u8, is_edp: bool) -> u32 {
-let slice_cap1: u8 = unsafe { *dsc_dpcd.wrapping_offset(4i32 as isize) };
-let mut mask: u32 = 0;
-if !is_edp {
-// For DP, use values from DSC_SLICE_CAP_1 and DSC_SLICE_CAP2
-let slice_cap2: u8 = unsafe { *dsc_dpcd.wrapping_offset(13i32 as isize) };
-if (slice_cap2 as i32) & 4i32 != 0 {
-let __v0: u32 = drm_dp_dsc_slice_count_to_mask(24i32);
-mask |= __v0;
-}
-if (slice_cap2 as i32) & 2i32 != 0 {
-let __v3: u32 = drm_dp_dsc_slice_count_to_mask(20i32);
-mask |= __v3;
-}
-if (slice_cap2 as i32) & 1i32 != 0 {
-let __v6: u32 = drm_dp_dsc_slice_count_to_mask(16i32);
-mask |= __v6;
-}
-}
-// DP, eDP v1.5+
-if (slice_cap1 as i32) & 128i32 != 0 {
-let __v9: u32 = drm_dp_dsc_slice_count_to_mask(12i32);
-mask |= __v9;
-}
-if (slice_cap1 as i32) & 64i32 != 0 {
-let __v12: u32 = drm_dp_dsc_slice_count_to_mask(10i32);
-mask |= __v12;
-}
-if (slice_cap1 as i32) & 32i32 != 0 {
-let __v15: u32 = drm_dp_dsc_slice_count_to_mask(8i32);
-mask |= __v15;
-}
-if (slice_cap1 as i32) & 16i32 != 0 {
-let __v18: u32 = drm_dp_dsc_slice_count_to_mask(6i32);
-mask |= __v18;
-}
-// DP, eDP v1.4+
-if (slice_cap1 as i32) & 8i32 != 0 {
-let __v21: u32 = drm_dp_dsc_slice_count_to_mask(4i32);
-mask |= __v21;
-}
-if (slice_cap1 as i32) & 2i32 != 0 {
-let __v24: u32 = drm_dp_dsc_slice_count_to_mask(2i32);
-mask |= __v24;
-}
-if (slice_cap1 as i32) & 1i32 != 0 {
-let __v27: u32 = drm_dp_dsc_slice_count_to_mask(1i32);
-mask |= __v27;
-}
-mask
+extern "C" fn drm_dp_dsc_sink_slice_count_mask(
+    dsc_dpcd: *const u8,
+    is_edp: bool,
+) -> u32 {
+    let slice_cap1: u8 = unsafe {
+        *dsc_dpcd
+            .wrapping_offset(DP_DSC_SLICE_CAP_1.wrapping_sub(DP_DSC_SUPPORT) as isize)
+    };
+    let mut mask: u32 = 0;
+    if !is_edp {
+        // For DP, use values from DSC_SLICE_CAP_1 and DSC_SLICE_CAP2
+        let slice_cap2: u8 = unsafe {
+            *dsc_dpcd
+                .wrapping_offset(
+                    DP_DSC_SLICE_CAP_2.wrapping_sub(DP_DSC_SUPPORT) as isize,
+                )
+        };
+        if (slice_cap2 as i32) & DP_DSC_24_PER_DP_DSC_SINK != 0 {
+            mask |= drm_dp_dsc_slice_count_to_mask(24i32);
+        }
+        if (slice_cap2 as i32) & DP_DSC_20_PER_DP_DSC_SINK != 0 {
+            mask |= drm_dp_dsc_slice_count_to_mask(20i32);
+        }
+        if (slice_cap2 as i32) & DP_DSC_16_PER_DP_DSC_SINK != 0 {
+            mask |= drm_dp_dsc_slice_count_to_mask(16i32);
+        }
+    }
+    // DP, eDP v1.5+
+    if (slice_cap1 as i32) & DP_DSC_12_PER_DP_DSC_SINK != 0 {
+        mask |= drm_dp_dsc_slice_count_to_mask(12i32);
+    }
+    if (slice_cap1 as i32) & DP_DSC_10_PER_DP_DSC_SINK != 0 {
+        mask |= drm_dp_dsc_slice_count_to_mask(10i32);
+    }
+    if (slice_cap1 as i32) & DP_DSC_8_PER_DP_DSC_SINK != 0 {
+        mask |= drm_dp_dsc_slice_count_to_mask(8i32);
+    }
+    if (slice_cap1 as i32) & DP_DSC_6_PER_DP_DSC_SINK != 0 {
+        mask |= drm_dp_dsc_slice_count_to_mask(6i32);
+    }
+    // DP, eDP v1.4+
+    if (slice_cap1 as i32) & DP_DSC_4_PER_DP_DSC_SINK != 0 {
+        mask |= drm_dp_dsc_slice_count_to_mask(4i32);
+    }
+    if (slice_cap1 as i32) & DP_DSC_2_PER_DP_DSC_SINK != 0 {
+        mask |= drm_dp_dsc_slice_count_to_mask(2i32);
+    }
+    if (slice_cap1 as i32) & DP_DSC_1_PER_DP_DSC_SINK != 0 {
+        mask |= drm_dp_dsc_slice_count_to_mask(1i32);
+    }
+    mask
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_slice_count_mask_756: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, bool) -> u32>, *mut ()>(Some(drm_dp_dsc_sink_slice_count_mask)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_slice_count_mask_756: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, bool) -> u32>, *mut ()>(
+        Some(drm_dp_dsc_sink_slice_count_mask),
+    )
+};
 
 /// drm_dp_dsc_sink_max_slice_count() - Get the max slice count
 /// supported by the DSC sink.
@@ -16994,12 +18490,16 @@ static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_slice_count_mask_756: *mut ()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dsc_sink_max_slice_count")]
 extern "C" fn drm_dp_dsc_sink_max_slice_count(dsc_dpcd: *const u8, is_edp: bool) -> u8 {
-fls(drm_dp_dsc_sink_slice_count_mask(dsc_dpcd, is_edp)) as u8
+    fls(drm_dp_dsc_sink_slice_count_mask(dsc_dpcd, is_edp)) as u8
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_max_slice_count_757: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, bool) -> u8>, *mut ()>(Some(drm_dp_dsc_sink_max_slice_count)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_max_slice_count_757: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, bool) -> u8>, *mut ()>(
+        Some(drm_dp_dsc_sink_max_slice_count),
+    )
+};
 
 /// drm_dp_dsc_sink_line_buf_depth() - Get the line buffer depth in bits
 /// @dsc_dpcd: DSC capabilities from DPCD
@@ -17017,44 +18517,52 @@ static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_max_slice_count_757: *mut () 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dsc_sink_line_buf_depth")]
 extern "C" fn drm_dp_dsc_sink_line_buf_depth(dsc_dpcd: *const u8) -> u8 {
-let line_buf_depth: u8 = unsafe { *dsc_dpcd.wrapping_offset(5i32 as isize) };
-match (line_buf_depth as i32) & 15i32 {
-0 => {
-return 9;
-}
-1 => {
-return 10;
-}
-2 => {
-return 11;
-}
-3 => {
-return 12;
-}
-4 => {
-return 13;
-}
-5 => {
-return 14;
-}
-6 => {
-return 15;
-}
-7 => {
-return 16;
-}
-8 => {
-return 8;
-}
-_ => {
-}
-}
-0
+    let line_buf_depth: u8 = unsafe {
+        *dsc_dpcd
+            .wrapping_offset(
+                DP_DSC_LINE_BUF_BIT_DEPTH.wrapping_sub(DP_DSC_SUPPORT) as isize,
+            )
+    };
+    match (line_buf_depth as i32) & DP_DSC_LINE_BUF_BIT_DEPTH_MASK {
+        0x0 => {
+            return 9;
+        }
+        0x1 => {
+            return 10;
+        }
+        0x2 => {
+            return 11;
+        }
+        0x3 => {
+            return 12;
+        }
+        0x4 => {
+            return 13;
+        }
+        0x5 => {
+            return 14;
+        }
+        0x6 => {
+            return 15;
+        }
+        0x7 => {
+            return 16;
+        }
+        0x8 => {
+            return 8;
+        }
+        _ => {}
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_line_buf_depth_758: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> u8>, *mut ()>(Some(drm_dp_dsc_sink_line_buf_depth)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_line_buf_depth_758: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> u8>, *mut ()>(
+        Some(drm_dp_dsc_sink_line_buf_depth),
+    )
+};
 
 /// drm_dp_dsc_sink_supported_input_bpcs() - Get all the input bits per component
 /// values supported by the DSC sink.
@@ -17073,51 +18581,63 @@ static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_line_buf_depth_758: *mut () =
 /// Number of input BPC values parsed from the DPCD
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dsc_sink_supported_input_bpcs")]
-extern "C" fn drm_dp_dsc_sink_supported_input_bpcs(dsc_dpcd: *const u8, dsc_bpc: *mut u8) -> i32 {
-let mut num_bpc: i32 = 0;
-let color_depth: u8 = unsafe { *dsc_dpcd.wrapping_offset(10i32 as isize) };
-if !drm_dp_sink_supports_dsc(dsc_dpcd) {
-return 0;
-}
-if (color_depth as i32) & 8i32 != 0 {
-let __v0: i32 = num_bpc;
-num_bpc = __v0.wrapping_add(1);
-unsafe {
-*dsc_bpc.wrapping_offset(__v0 as isize) = 12;
-}
-}
-if (color_depth as i32) & 4i32 != 0 {
-let __v2: i32 = num_bpc;
-num_bpc = __v2.wrapping_add(1);
-unsafe {
-*dsc_bpc.wrapping_offset(__v2 as isize) = 10;
-}
-}
-// A DP DSC Sink device shall support 8 bpc.
-let __v4: i32 = num_bpc;
-num_bpc = __v4.wrapping_add(1);
-unsafe {
-*dsc_bpc.wrapping_offset(__v4 as isize) = 8;
-}
-num_bpc
+extern "C" fn drm_dp_dsc_sink_supported_input_bpcs(
+    dsc_dpcd: *const u8,
+    dsc_bpc: *mut u8,
+) -> i32 {
+    let mut num_bpc: i32 = 0;
+    let color_depth: u8 = unsafe {
+        *dsc_dpcd
+            .wrapping_offset(
+                DP_DSC_DEC_COLOR_DEPTH_CAP.wrapping_sub(DP_DSC_SUPPORT) as isize,
+            )
+    };
+    if !drm_dp_sink_supports_dsc(dsc_dpcd) {
+        return 0;
+    }
+    if (color_depth as i32) & DP_DSC_12_BPC != 0 {
+        let __v0: i32 = num_bpc;
+        num_bpc = __v0.wrapping_add(1);
+        unsafe {
+            *dsc_bpc.wrapping_offset(__v0 as isize) = 12;
+        }
+    }
+    if (color_depth as i32) & DP_DSC_10_BPC != 0 {
+        let __v1: i32 = num_bpc;
+        num_bpc = __v1.wrapping_add(1);
+        unsafe {
+            *dsc_bpc.wrapping_offset(__v1 as isize) = 10;
+        }
+    }
+    // A DP DSC Sink device shall support 8 bpc.
+    let __v2: i32 = num_bpc;
+    num_bpc = __v2.wrapping_add(1);
+    unsafe {
+        *dsc_bpc.wrapping_offset(__v2 as isize) = 8;
+    }
+    num_bpc
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_supported_input_bpcs_759: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8) -> i32>, *mut ()>(Some(drm_dp_dsc_sink_supported_input_bpcs)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_supported_input_bpcs_759: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_dsc_sink_supported_input_bpcs),
+    )
+};
 
 /// See DP Standard v2.1a 2.8.4 Minimum Slices/Display, Table 2-159 and
 /// Appendix L.1 Derivation of Slice Count Requirements.
 fn dsc_sink_min_slice_throughput(peak_pixel_rate: i32) -> i32 {
-if peak_pixel_rate >= 4800000 {
-return 600000;
-} else {
-if peak_pixel_rate >= 2700000 {
-return 400000;
-} else {
-return 340000;
-}
-}
+    if peak_pixel_rate >= 4800000 {
+        return 600000;
+    } else {
+        if peak_pixel_rate >= 2700000 {
+            return 400000;
+        } else {
+            return 340000;
+        }
+    }
 }
 
 /// drm_dp_dsc_sink_max_slice_throughput() - Get a DSC sink's maximum pixel throughput per slice
@@ -17143,42 +18663,69 @@ return 340000;
 /// in kPixels/sec.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dsc_sink_max_slice_throughput")]
-extern "C" fn drm_dp_dsc_sink_max_slice_throughput(dsc_dpcd: *const u8, peak_pixel_rate: i32, is_rgb_yuv444: bool) -> i32 {
-let mut throughput: i32 = (unsafe { *dsc_dpcd.wrapping_offset(11i32 as isize) }) as i32;
-let mut delta: i32 = 0;
-let mut base: i32 = 0;
-if is_rgb_yuv444 {
-throughput = (throughput & 15i32) >> 0i32;
-delta = (((unsafe { *dsc_dpcd.wrapping_offset(2i32 as isize) }) as i32) & 248i32) >> 3i32; // in units of 2 MPixels/sec
-delta = delta.wrapping_mul(2000);
-} else {
-throughput = (throughput & 240i32) >> 4i32;
-}
-match throughput {
-0 => {
-return dsc_sink_min_slice_throughput(peak_pixel_rate);
-}
-1 => {
-base = 340000;
-}
-2..=14 => {
-base = 400000i32.wrapping_add(50000i32.wrapping_mul(throughput.wrapping_sub(2)));
-}
-15 => {
-base = 170000;
-}
-_ => {
-}
-}
-base.wrapping_add(delta)
+extern "C" fn drm_dp_dsc_sink_max_slice_throughput(
+    dsc_dpcd: *const u8,
+    peak_pixel_rate: i32,
+    is_rgb_yuv444: bool,
+) -> i32 {
+    let mut throughput: i32 = 0;
+    let mut delta: i32 = 0;
+    let mut base: i32 = 0;
+    throughput = unsafe {
+        *dsc_dpcd
+            .wrapping_offset(
+                DP_DSC_PEAK_THROUGHPUT.wrapping_sub(DP_DSC_SUPPORT) as isize,
+            ) as i32
+    };
+    if is_rgb_yuv444 {
+        throughput = (throughput & DP_DSC_THROUGHPUT_MODE_0_MASK)
+            >> DP_DSC_THROUGHPUT_MODE_0_SHIFT;
+        delta = ((unsafe {
+            *dsc_dpcd
+                .wrapping_offset(
+                    DP_DSC_RC_BUF_BLK_SIZE.wrapping_sub(DP_DSC_SUPPORT) as isize,
+                ) as i32
+        }) & DP_DSC_THROUGHPUT_MODE_0_DELTA_MASK)
+            >> DP_DSC_THROUGHPUT_MODE_0_DELTA_SHIFT; // in units of 2 MPixels/sec
+        delta = delta.wrapping_mul(2000);
+    } else {
+        throughput = (throughput & DP_DSC_THROUGHPUT_MODE_1_MASK)
+            >> DP_DSC_THROUGHPUT_MODE_1_SHIFT;
+    }
+    match throughput {
+        0 => {
+            return dsc_sink_min_slice_throughput(peak_pixel_rate);
+        }
+        1 => {
+            base = 340000;
+        }
+        2..=14 => {
+            base = 400000i32
+                .wrapping_add(50000i32.wrapping_mul(throughput.wrapping_sub(2)));
+        }
+        15 => {
+            base = 170000;
+        }
+        _ => {}
+    }
+    base.wrapping_add(delta)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_max_slice_throughput_760: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, bool) -> i32>, *mut ()>(Some(drm_dp_dsc_sink_max_slice_throughput)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dsc_sink_max_slice_throughput_760: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, bool) -> i32>, *mut ()>(
+        Some(drm_dp_dsc_sink_max_slice_throughput),
+    )
+};
 
 fn dsc_branch_dpcd_cap(dpcd: *const u8, reg: i32) -> u8 {
-unsafe { *dpcd.wrapping_offset(reg.wrapping_sub(160) as isize) }
+    unsafe {
+        *dpcd
+            .wrapping_offset(
+                reg.wrapping_sub(DP_DSC_BRANCH_OVERALL_THROUGHPUT_0) as isize,
+            )
+    }
 }
 
 /// drm_dp_dsc_branch_max_overall_throughput() - Branch device's max overall DSC pixel throughput
@@ -17198,29 +18745,36 @@ unsafe { *dpcd.wrapping_offset(reg.wrapping_sub(160) as isize) }
 ///        device in kPixels/sec.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dsc_branch_max_overall_throughput")]
-extern "C" fn drm_dp_dsc_branch_max_overall_throughput(dsc_branch_dpcd: *const u8, is_rgb_yuv444: bool) -> i32 {
-let throughput: i32 = if is_rgb_yuv444 {
-dsc_branch_dpcd_cap(dsc_branch_dpcd, 160i32) as i32
-} else {
-dsc_branch_dpcd_cap(dsc_branch_dpcd, 161i32) as i32
-};
-match throughput {
-0 => {
-return 0;
-}
-1 => {
-return 680000;
-}
-_ => {
-return 600000i32.wrapping_add(50000i32.wrapping_mul(throughput));
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_dp_dsc_branch_max_overall_throughput(
+    dsc_branch_dpcd: *const u8,
+    is_rgb_yuv444: bool,
+) -> i32 {
+    let throughput: i32 = if is_rgb_yuv444 {
+        dsc_branch_dpcd_cap(dsc_branch_dpcd, DP_DSC_BRANCH_OVERALL_THROUGHPUT_0) as i32
+    } else {
+        dsc_branch_dpcd_cap(dsc_branch_dpcd, DP_DSC_BRANCH_OVERALL_THROUGHPUT_1) as i32
+    };
+    match throughput {
+        0 => {
+            return 0;
+        }
+        1 => {
+            return 680000;
+        }
+        _ => {
+            return 600000i32.wrapping_add(50000i32.wrapping_mul(throughput));
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dsc_branch_max_overall_throughput_761: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, bool) -> i32>, *mut ()>(Some(drm_dp_dsc_branch_max_overall_throughput)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dsc_branch_max_overall_throughput_761: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, bool) -> i32>, *mut ()>(
+        Some(drm_dp_dsc_branch_max_overall_throughput),
+    )
+};
 
 /// drm_dp_dsc_branch_max_line_width() - Branch device's max DSC line width
 /// @dsc_branch_dpcd: DSC branch capabilities from DPCD
@@ -17238,40 +18792,65 @@ static mut __UNIQUE_ID_addressable_drm_dp_dsc_branch_max_overall_throughput_761:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_dsc_branch_max_line_width")]
 extern "C" fn drm_dp_dsc_branch_max_line_width(dsc_branch_dpcd: *const u8) -> i32 {
-let line_width: i32 = dsc_branch_dpcd_cap(dsc_branch_dpcd, 162i32) as i32;
-match line_width {
-0 => {
-return 0;
-}
-1..=15 => {
-return 22i32.wrapping_neg();
-}
-_ => {
-return line_width.wrapping_mul(320);
-}
-}
-unsafe { core::mem::zeroed() }
+    let line_width: i32 = dsc_branch_dpcd_cap(
+        dsc_branch_dpcd,
+        DP_DSC_BRANCH_MAX_LINE_WIDTH,
+    ) as i32;
+    match line_width {
+        0 => {
+            return 0;
+        }
+        1..=15 => {
+            return EINVAL.wrapping_neg();
+        }
+        _ => {
+            return line_width.wrapping_mul(320);
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_dsc_branch_max_line_width_762: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(Some(drm_dp_dsc_branch_max_line_width)) };
+static mut __UNIQUE_ID_addressable_drm_dp_dsc_branch_max_line_width_762: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(
+        Some(drm_dp_dsc_branch_max_line_width),
+    )
+};
 
-fn drm_dp_read_lttpr_regs(aux: *mut drm_dp_aux, dpcd: *const u8, address: i32, buf: *mut u8, buf_size: i32) -> i32 {
-// At least the DELL P2715Q monitor with a DPCD_REV < 0x14 returns
-// corrupted values when reading from the 0xF0000- range with a block
-// size bigger than 1.
-let block_size: i32 = if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 20 { 1 } else { buf_size };
-let mut offset: i32 = 0;
-let mut ret: i32 = 0;
-while offset < buf_size {
-ret = drm_dp_dpcd_read_data(aux, address.wrapping_add(offset) as u32, buf.wrapping_offset(offset as isize) as *mut (), block_size as u64);
-if ret < 0 {
-return ret;
-}
-offset = offset.wrapping_add(block_size);
-}
-0
+fn drm_dp_read_lttpr_regs(
+    aux: *mut drm_dp_aux,
+    dpcd: *const u8,
+    address: i32,
+    buf: *mut u8,
+    buf_size: i32,
+) -> i32 {
+    // At least the DELL P2715Q monitor with a DPCD_REV < 0x14 returns
+    // corrupted values when reading from the 0xF0000- range with a block
+    // size bigger than 1.
+    let block_size: i32 = if (unsafe {
+        *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32
+    }) < 0x14 {
+        1
+    } else {
+        buf_size
+    };
+    let mut offset: i32 = 0;
+    let mut ret: i32 = 0;
+    offset = 0;
+    while offset < buf_size {
+        ret = drm_dp_dpcd_read_data(
+            aux,
+            address.wrapping_add(offset) as u32,
+            buf.wrapping_offset(offset as isize) as *mut (),
+            block_size as u64,
+        );
+        if ret < 0 {
+            return ret;
+        }
+        offset = offset.wrapping_add(block_size);
+    }
+    0
 }
 
 /// drm_dp_read_lttpr_common_caps - read the LTTPR common capabilities
@@ -17284,13 +18863,27 @@ offset = offset.wrapping_add(block_size);
 /// Returns 0 on success or a negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_read_lttpr_common_caps")]
-extern "C" fn drm_dp_read_lttpr_common_caps(aux: *mut drm_dp_aux, dpcd: *const u8, caps: *mut u8) -> i32 {
-drm_dp_read_lttpr_regs(aux, dpcd, 983040i32, caps, 8i32)
+extern "C" fn drm_dp_read_lttpr_common_caps(
+    aux: *mut drm_dp_aux,
+    dpcd: *const u8,
+    caps: *mut u8,
+) -> i32 {
+    drm_dp_read_lttpr_regs(
+        aux,
+        dpcd,
+        DP_LT_TUNABLE_PHY_REPEATER_FIELD_DATA_STRUCTURE_REV,
+        caps,
+        DP_LTTPR_COMMON_CAP_SIZE,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_read_lttpr_common_caps_763: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, *mut u8) -> i32>, *mut ()>(Some(drm_dp_read_lttpr_common_caps)) };
+static mut __UNIQUE_ID_addressable_drm_dp_read_lttpr_common_caps_763: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_read_lttpr_common_caps),
+    )
+};
 
 /// drm_dp_read_lttpr_phy_caps - read the capabilities for a given LTTPR PHY
 /// @aux: DisplayPort AUX channel
@@ -17303,16 +18896,37 @@ static mut __UNIQUE_ID_addressable_drm_dp_read_lttpr_common_caps_763: *mut () = 
 /// Returns 0 on success or a negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_read_lttpr_phy_caps")]
-extern "C" fn drm_dp_read_lttpr_phy_caps(aux: *mut drm_dp_aux, dpcd: *const u8, dp_phy: u32, caps: *mut u8) -> i32 {
-drm_dp_read_lttpr_regs(aux, dpcd, DP_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER!(dp_phy) as i32, caps, 3i32)
+extern "C" fn drm_dp_read_lttpr_phy_caps(
+    aux: *mut drm_dp_aux,
+    dpcd: *const u8,
+    dp_phy: u32,
+    caps: *mut u8,
+) -> i32 {
+    drm_dp_read_lttpr_regs(
+        aux,
+        dpcd,
+        DP_TRAINING_AUX_RD_INTERVAL_PHY_REPEATER!(dp_phy) as i32,
+        caps,
+        DP_LTTPR_PHY_CAP_SIZE,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_read_lttpr_phy_caps_764: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, u32, *mut u8) -> i32>, *mut ()>(Some(drm_dp_read_lttpr_phy_caps)) };
+static mut __UNIQUE_ID_addressable_drm_dp_read_lttpr_phy_caps_764: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8, u32, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_read_lttpr_phy_caps),
+    )
+};
 
 fn dp_lttpr_common_cap(caps: *const u8, r: i32) -> u8 {
-unsafe { *caps.wrapping_offset(r.wrapping_sub(983040) as isize) }
+    unsafe {
+        *caps
+            .wrapping_offset(
+                r.wrapping_sub(DP_LT_TUNABLE_PHY_REPEATER_FIELD_DATA_STRUCTURE_REV)
+                    as isize,
+            )
+    }
 }
 
 /// drm_dp_lttpr_count - get the number of detected LTTPRs
@@ -17327,27 +18941,31 @@ unsafe { *caps.wrapping_offset(r.wrapping_sub(983040) as isize) }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_count")]
 extern "C" fn drm_dp_lttpr_count(caps: *const u8) -> i32 {
-let count: u8 = dp_lttpr_common_cap(caps, 983042i32);
-match hweight8!(count) {
-0 => {
-return 0;
-}
-1 => {
-return 8i32.wrapping_sub(ilog2!(count));
-}
-8 => {
-return 34i32.wrapping_neg();
-}
-_ => {
-return 22i32.wrapping_neg();
-}
-}
-unsafe { core::mem::zeroed() }
+    let count: u8 = dp_lttpr_common_cap(caps, DP_PHY_REPEATER_CNT);
+    match hweight8!(count) {
+        0 => {
+            return 0;
+        }
+        1 => {
+            return 8i32.wrapping_sub(ilog2!(count));
+        }
+        8 => {
+            return ERANGE.wrapping_neg();
+        }
+        _ => {
+            return EINVAL.wrapping_neg();
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_count_765: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(Some(drm_dp_lttpr_count)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_count_765: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(
+        Some(drm_dp_lttpr_count),
+    )
+};
 
 /// drm_dp_lttpr_max_link_rate - get the maximum link rate supported by all LTTPRs
 /// @caps: LTTPR common capabilities
@@ -17356,13 +18974,17 @@ static mut __UNIQUE_ID_addressable_drm_dp_lttpr_count_765: *mut () = unsafe { co
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_max_link_rate")]
 extern "C" fn drm_dp_lttpr_max_link_rate(caps: *const u8) -> i32 {
-let rate: u8 = dp_lttpr_common_cap(caps, 983041i32);
-drm_dp_bw_code_to_link_rate(rate)
+    let rate: u8 = dp_lttpr_common_cap(caps, DP_MAX_LINK_RATE_PHY_REPEATER);
+    drm_dp_bw_code_to_link_rate(rate)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_max_link_rate_766: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(Some(drm_dp_lttpr_max_link_rate)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_max_link_rate_766: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(
+        Some(drm_dp_lttpr_max_link_rate),
+    )
+};
 
 /// drm_dp_lttpr_set_transparent_mode() - set the LTTPR in transparent mode
 /// @aux: DisplayPort AUX channel
@@ -17371,18 +18993,29 @@ static mut __UNIQUE_ID_addressable_drm_dp_lttpr_max_link_rate_766: *mut () = uns
 /// Returns: 0 on success or a negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_set_transparent_mode")]
-extern "C" fn drm_dp_lttpr_set_transparent_mode(aux: *mut drm_dp_aux, enable: bool) -> i32 {
-let val: u8 = (if enable { 85i32 } else { 170i32 }) as u8;
-let ret: i32 = drm_dp_dpcd_writeb(aux, 983043u32, val) as i32;
-if ret < 0 {
-return ret;
-}
-if ret == 1 { 0 } else { 5i32.wrapping_neg() }
+extern "C" fn drm_dp_lttpr_set_transparent_mode(
+    aux: *mut drm_dp_aux,
+    enable: bool,
+) -> i32 {
+    let val: u8 = (if enable {
+        DP_PHY_REPEATER_MODE_TRANSPARENT
+    } else {
+        DP_PHY_REPEATER_MODE_NON_TRANSPARENT
+    }) as u8;
+    let ret: i32 = drm_dp_dpcd_writeb(aux, DP_PHY_REPEATER_MODE as u32, val) as i32;
+    if ret < 0 {
+        return ret;
+    }
+    if ret == 1 { 0 } else { EIO.wrapping_neg() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_set_transparent_mode_767: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool) -> i32>, *mut ()>(Some(drm_dp_lttpr_set_transparent_mode)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_set_transparent_mode_767: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool) -> i32>, *mut ()>(
+        Some(drm_dp_lttpr_set_transparent_mode),
+    )
+};
 
 /// drm_dp_lttpr_init() - init LTTPR transparency mode according to DP standard
 /// @aux: DisplayPort AUX channel
@@ -17394,32 +19027,36 @@ static mut __UNIQUE_ID_addressable_drm_dp_lttpr_set_transparent_mode_767: *mut (
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_init")]
 extern "C" fn drm_dp_lttpr_init(aux: *mut drm_dp_aux, lttpr_count: i32) -> i32 {
-let mut ret: i32 = 0;
-if lttpr_count == 0 {
-return 0;
-}
-// See DP Standard v2.0 3.6.6.1 about the explicit disabling of
-// non-transparent mode and the disable->enable non-transparent mode
-// sequence.
-ret = drm_dp_lttpr_set_transparent_mode(aux, true);
-if ret != 0 {
-return ret;
-}
-if lttpr_count < 0 {
-return 19i32.wrapping_neg();
-}
-if drm_dp_lttpr_set_transparent_mode(aux, false) != 0 {
-// Roll-back to transparent mode if setting non-transparent
-// mode has failed
-drm_dp_lttpr_set_transparent_mode(aux, true);
-return 22i32.wrapping_neg();
-}
-0
+    let mut ret: i32 = 0;
+    if lttpr_count == 0 {
+        return 0;
+    }
+    // See DP Standard v2.0 3.6.6.1 about the explicit disabling of
+    // non-transparent mode and the disable->enable non-transparent mode
+    // sequence.
+    ret = drm_dp_lttpr_set_transparent_mode(aux, true);
+    if ret != 0 {
+        return ret;
+    }
+    if lttpr_count < 0 {
+        return ENODEV.wrapping_neg();
+    }
+    if drm_dp_lttpr_set_transparent_mode(aux, false) != 0 {
+        // Roll-back to transparent mode if setting non-transparent
+        // mode has failed
+        drm_dp_lttpr_set_transparent_mode(aux, true);
+        return EINVAL.wrapping_neg();
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_init_768: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32) -> i32>, *mut ()>(Some(drm_dp_lttpr_init)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_init_768: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32) -> i32>, *mut ()>(
+        Some(drm_dp_lttpr_init),
+    )
+};
 
 /// drm_dp_lttpr_max_lane_count - get the maximum lane count supported by all LTTPRs
 /// @caps: LTTPR common capabilities
@@ -17428,13 +19065,17 @@ static mut __UNIQUE_ID_addressable_drm_dp_lttpr_init_768: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_max_lane_count")]
 extern "C" fn drm_dp_lttpr_max_lane_count(caps: *const u8) -> i32 {
-let max_lanes: u8 = dp_lttpr_common_cap(caps, 983044i32);
-(max_lanes as i32) & 31
+    let max_lanes: u8 = dp_lttpr_common_cap(caps, DP_MAX_LANE_COUNT_PHY_REPEATER);
+    (max_lanes as i32) & DP_MAX_LANE_COUNT_MASK
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_max_lane_count_769: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(Some(drm_dp_lttpr_max_lane_count)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_max_lane_count_769: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(
+        Some(drm_dp_lttpr_max_lane_count),
+    )
+};
 
 /// drm_dp_lttpr_voltage_swing_level_3_supported - check for LTTPR vswing3 support
 /// @caps: LTTPR PHY capabilities
@@ -17444,13 +19085,17 @@ static mut __UNIQUE_ID_addressable_drm_dp_lttpr_max_lane_count_769: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_voltage_swing_level_3_supported")]
 extern "C" fn drm_dp_lttpr_voltage_swing_level_3_supported(caps: *const u8) -> bool {
-let txcap: u8 = dp_lttpr_phy_cap(caps, 983073i32);
-((txcap as i32) as u64) & BIT!(0i32) != 0
+    let txcap: u8 = dp_lttpr_phy_cap(caps, DP_TRANSMITTER_CAPABILITY_PHY_REPEATER1);
+    (txcap as u64) & DP_VOLTAGE_SWING_LEVEL_3_SUPPORTED!() != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_voltage_swing_level_3_supported_770: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(Some(drm_dp_lttpr_voltage_swing_level_3_supported)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_voltage_swing_level_3_supported_770: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(
+        Some(drm_dp_lttpr_voltage_swing_level_3_supported),
+    )
+};
 
 /// drm_dp_lttpr_pre_emphasis_level_3_supported - check for LTTPR preemph3 support
 /// @caps: LTTPR PHY capabilities
@@ -17460,13 +19105,17 @@ static mut __UNIQUE_ID_addressable_drm_dp_lttpr_voltage_swing_level_3_supported_
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_lttpr_pre_emphasis_level_3_supported")]
 extern "C" fn drm_dp_lttpr_pre_emphasis_level_3_supported(caps: *const u8) -> bool {
-let txcap: u8 = dp_lttpr_phy_cap(caps, 983073i32);
-((txcap as i32) as u64) & BIT!(1i32) != 0
+    let txcap: u8 = dp_lttpr_phy_cap(caps, DP_TRANSMITTER_CAPABILITY_PHY_REPEATER1);
+    (txcap as u64) & DP_PRE_EMPHASIS_LEVEL_3_SUPPORTED!() != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_lttpr_pre_emphasis_level_3_supported_771: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(Some(drm_dp_lttpr_pre_emphasis_level_3_supported)) };
+static mut __UNIQUE_ID_addressable_drm_dp_lttpr_pre_emphasis_level_3_supported_771: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(
+        Some(drm_dp_lttpr_pre_emphasis_level_3_supported),
+    )
+};
 
 /// drm_dp_get_phy_test_pattern() - get the requested pattern from the sink.
 /// @aux: DisplayPort AUX channel
@@ -17475,55 +19124,83 @@ static mut __UNIQUE_ID_addressable_drm_dp_lttpr_pre_emphasis_level_3_supported_7
 /// Returns 0 on success or a negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_get_phy_test_pattern")]
-extern "C" fn drm_dp_get_phy_test_pattern(aux: *mut drm_dp_aux, data: *mut drm_dp_phy_test_params) -> i32 {
-let mut err: i32 = 0;
-let mut rate: u8 = 0;
-let mut lanes: u8 = 0;
-err = drm_dp_dpcd_read_byte(aux, 537u32, core::ptr::addr_of_mut!(rate));
-if err < 0 {
-return err;
-}
-unsafe {
-(*data).link_rate = drm_dp_bw_code_to_link_rate(rate);
-}
-err = drm_dp_dpcd_read_byte(aux, 544u32, core::ptr::addr_of_mut!(lanes));
-if err < 0 {
-return err;
-}
-unsafe {
-(*data).num_lanes = ((lanes as i32) & 31) as u8;
-}
-if (lanes as i32) & 128i32 != 0 {
-unsafe {
-(*data).enhanced_frame_cap = true;
-}
-}
-err = drm_dp_dpcd_read_byte(aux, 584u32, unsafe { core::ptr::addr_of_mut!((*data).phy_pattern) });
-if err < 0 {
-return err;
-}
-match (unsafe { (*data).phy_pattern }) as i32 {
-4 => {
-err = drm_dp_dpcd_read_data(aux, 592u32, (unsafe { core::ptr::addr_of_mut!((*data).custom80) }) as *mut (), core::mem::size_of::<[u8; 10]>() as u64);
-if err < 0 {
-return err;
-}
-}
-5 => {
-err = drm_dp_dpcd_read_data(aux, 586u32, (unsafe { core::ptr::addr_of_mut!((*data).hbr2_reset) }) as *mut (), core::mem::size_of::<[u8; 2]>() as u64);
-if err < 0 {
-return err;
-}
-}
-_ => {
-}
-}
-0
+extern "C" fn drm_dp_get_phy_test_pattern(
+    aux: *mut drm_dp_aux,
+    data: *mut drm_dp_phy_test_params,
+) -> i32 {
+    let mut err: i32 = 0;
+    let mut rate: u8 = 0;
+    let mut lanes: u8 = 0;
+    err = drm_dp_dpcd_read_byte(
+        aux,
+        DP_TEST_LINK_RATE as u32,
+        core::ptr::addr_of_mut!(rate),
+    );
+    if err < 0 {
+        return err;
+    }
+    unsafe {
+        (*data).link_rate = drm_dp_bw_code_to_link_rate(rate);
+    }
+    err = drm_dp_dpcd_read_byte(
+        aux,
+        DP_TEST_LANE_COUNT as u32,
+        core::ptr::addr_of_mut!(lanes),
+    );
+    if err < 0 {
+        return err;
+    }
+    unsafe {
+        (*data).num_lanes = ((lanes as i32) & DP_MAX_LANE_COUNT_MASK) as u8;
+    }
+    if (lanes as i32) & DP_ENHANCED_FRAME_CAP != 0 {
+        unsafe {
+            (*data).enhanced_frame_cap = true;
+        }
+    }
+    err = drm_dp_dpcd_read_byte(
+        aux,
+        DP_PHY_TEST_PATTERN as u32,
+        unsafe { core::ptr::addr_of_mut!((*data).phy_pattern) },
+    );
+    if err < 0 {
+        return err;
+    }
+    match unsafe { (*data).phy_pattern as i32 } {
+        0x4 => {
+            err = drm_dp_dpcd_read_data(
+                aux,
+                DP_TEST_80BIT_CUSTOM_PATTERN_7_0 as u32,
+                unsafe { core::ptr::addr_of_mut!((*data).custom80) as *mut () },
+                core::mem::size_of::<[u8; 10]>() as u64,
+            );
+            if err < 0 {
+                return err;
+            }
+        }
+        0x5 => {
+            err = drm_dp_dpcd_read_data(
+                aux,
+                DP_TEST_HBR2_SCRAMBLER_RESET as u32,
+                unsafe { core::ptr::addr_of_mut!((*data).hbr2_reset) as *mut () },
+                core::mem::size_of::<[u8; 2]>() as u64,
+            );
+            if err < 0 {
+                return err;
+            }
+        }
+        _ => {}
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_get_phy_test_pattern_772: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_dp_phy_test_params) -> i32>, *mut ()>(Some(drm_dp_get_phy_test_pattern)) };
+static mut __UNIQUE_ID_addressable_drm_dp_get_phy_test_pattern_772: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_dp_phy_test_params) -> i32>, *mut ()>(
+        Some(drm_dp_get_phy_test_pattern),
+    )
+};
 
 /// drm_dp_set_phy_test_pattern() - set the pattern to the sink.
 /// @aux: DisplayPort AUX channel
@@ -17533,319 +19210,469 @@ static mut __UNIQUE_ID_addressable_drm_dp_get_phy_test_pattern_772: *mut () = un
 /// Returns 0 on success or a negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_set_phy_test_pattern")]
-extern "C" fn drm_dp_set_phy_test_pattern(aux: *mut drm_dp_aux, data: *mut drm_dp_phy_test_params, dp_rev: u8) -> i32 {
-let mut err: i32 = 0;
-let mut i: i32 = 0;
-let mut test_pattern: u8 = unsafe { (*data).phy_pattern };
-if (dp_rev as i32) < 18 {
-test_pattern = ((test_pattern as i32) << 2i32 & 12i32) as u8;
-err = drm_dp_dpcd_write_byte(aux, 258u32, test_pattern);
-if err < 0 {
-return err;
-}
-} else {
-i = 0;
-while i < ((unsafe { (*data).num_lanes }) as i32) {
-err = drm_dp_dpcd_write_byte(aux, 267i32.wrapping_add(i) as u32, test_pattern);
-if err < 0 {
-return err;
-}
-i = i.wrapping_add(1);
-}
-}
-0
+extern "C" fn drm_dp_set_phy_test_pattern(
+    aux: *mut drm_dp_aux,
+    data: *mut drm_dp_phy_test_params,
+    dp_rev: u8,
+) -> i32 {
+    let mut err: i32 = 0;
+    let mut i: i32 = 0;
+    let mut test_pattern: u8 = 0;
+    test_pattern = unsafe { (*data).phy_pattern };
+    if (dp_rev as i32) < 0x12 {
+        test_pattern = ((test_pattern as i32) << 2i32 & DP_LINK_QUAL_PATTERN_11_MASK)
+            as u8;
+        err = drm_dp_dpcd_write_byte(aux, DP_TRAINING_PATTERN_SET as u32, test_pattern);
+        if err < 0 {
+            return err;
+        }
+    } else {
+        i = 0;
+        while i < unsafe { (*data).num_lanes as i32 } {
+            err = drm_dp_dpcd_write_byte(
+                aux,
+                DP_LINK_QUAL_LANE0_SET.wrapping_add(i) as u32,
+                test_pattern,
+            );
+            if err < 0 {
+                return err;
+            }
+            i = i.wrapping_add(1);
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_set_phy_test_pattern_773: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_dp_phy_test_params, u8) -> i32>, *mut ()>(Some(drm_dp_set_phy_test_pattern)) };
+static mut __UNIQUE_ID_addressable_drm_dp_set_phy_test_pattern_773: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_dp_phy_test_params, u8) -> i32>, *mut ()>(
+        Some(drm_dp_set_phy_test_pattern),
+    )
+};
 
 fn dp_pixelformat_get_name(pixelformat: u32) -> *const u8 {
-if (pixelformat as u32) < 0 || (pixelformat as u32) > 6 {
-return c"Invalid".as_ptr() as *const u8;
-}
-match pixelformat as u32 {
-0 => {
-return c"RGB".as_ptr() as *const u8;
-}
-1 => {
-return c"YUV444".as_ptr() as *const u8;
-}
-2 => {
-return c"YUV422".as_ptr() as *const u8;
-}
-3 => {
-return c"YUV420".as_ptr() as *const u8;
-}
-4 => {
-return c"Y_ONLY".as_ptr() as *const u8;
-}
-5 => {
-return c"RAW".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    if pixelformat < 0 || pixelformat > DP_PIXELFORMAT_RESERVED {
+        return c"Invalid".as_ptr() as *const u8;
+    }
+    match pixelformat {
+        DP_PIXELFORMAT_RGB => {
+            return c"RGB".as_ptr() as *const u8;
+        }
+        DP_PIXELFORMAT_YUV444 => {
+            return c"YUV444".as_ptr() as *const u8;
+        }
+        DP_PIXELFORMAT_YUV422 => {
+            return c"YUV422".as_ptr() as *const u8;
+        }
+        DP_PIXELFORMAT_YUV420 => {
+            return c"YUV420".as_ptr() as *const u8;
+        }
+        DP_PIXELFORMAT_Y_ONLY => {
+            return c"Y_ONLY".as_ptr() as *const u8;
+        }
+        DP_PIXELFORMAT_RAW => {
+            return c"RAW".as_ptr() as *const u8;
+        }
+        _ => {
+            return c"Reserved".as_ptr() as *const u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn dp_colorimetry_get_name(pixelformat: u32, colorimetry: u32) -> *const u8 {
-if (pixelformat as u32) < 0 || (pixelformat as u32) > 6 {
-return c"Invalid".as_ptr() as *const u8;
-}
-let mut __t0: i64 = match colorimetry as u32 { 0 => 0, 1 => 1, 2 => 2, 3 => 3, 4 => 4, 5 => 5, 6 => 6, 7 => 7, _ => 8 };
-loop {
-match __t0 {
-0 => {
-match pixelformat as u32 {
-0 => {
-return c"sRGB".as_ptr() as *const u8;
-}
-1..=3 => {
-return c"BT.601".as_ptr() as *const u8;
-}
-4 => {
-return c"DICOM PS3.14".as_ptr() as *const u8;
-}
-5 => {
-return c"Custom Color Profile".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-__t0 = 1;
-continue;
-}
-1 => {
-match pixelformat as u32 {
-0 => {
-return c"Wide Fixed".as_ptr() as *const u8;
-}
-1..=3 => {
-return c"BT.709".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-// and DP_COLORIMETRY_BT709_YCC
-__t0 = 2;
-continue;
-}
-2 => {
-match pixelformat as u32 {
-0 => {
-return c"Wide Float".as_ptr() as *const u8;
-}
-1..=3 => {
-return c"xvYCC 601".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-// and DP_COLORIMETRY_XVYCC_601
-__t0 = 3;
-continue;
-}
-3 => {
-match pixelformat as u32 {
-0 => {
-return c"OpRGB".as_ptr() as *const u8;
-}
-1..=3 => {
-return c"xvYCC 709".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-// and DP_COLORIMETRY_XVYCC_709
-__t0 = 4;
-continue;
-}
-4 => {
-match pixelformat as u32 {
-0 => {
-return c"DCI-P3".as_ptr() as *const u8;
-}
-1..=3 => {
-return c"sYCC 601".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-// and DP_COLORIMETRY_SYCC_601
-__t0 = 5;
-continue;
-}
-5 => {
-match pixelformat as u32 {
-0 => {
-return c"Custom Profile".as_ptr() as *const u8;
-}
-1..=3 => {
-return c"OpYCC 601".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-// and DP_COLORIMETRY_OPYCC_601
-__t0 = 6;
-continue;
-}
-6 => {
-match pixelformat as u32 {
-0 => {
-return c"BT.2020 RGB".as_ptr() as *const u8;
-}
-1..=3 => {
-return c"BT.2020 CYCC".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-// and DP_COLORIMETRY_BT2020_CYCC
-__t0 = 7;
-continue;
-}
-7 => {
-match pixelformat as u32 {
-1..=3 => {
-return c"BT.2020 YCC".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-__t0 = 8;
-continue;
-}
-8 => {
-return c"Invalid".as_ptr() as *const u8;
-}
-_ => {
-break;
-}
-}
-}
-unsafe { core::mem::zeroed() }
+    if pixelformat < 0 || pixelformat > DP_PIXELFORMAT_RESERVED {
+        return c"Invalid".as_ptr() as *const u8;
+    }
+    let mut __t0: i64 = match colorimetry {
+        DP_COLORIMETRY_DEFAULT => 0,
+        DP_COLORIMETRY_RGB_WIDE_FIXED => 1,
+        DP_COLORIMETRY_RGB_WIDE_FLOAT => 2,
+        DP_COLORIMETRY_OPRGB => 3,
+        DP_COLORIMETRY_DCI_P3_RGB => 4,
+        DP_COLORIMETRY_RGB_CUSTOM => 5,
+        DP_COLORIMETRY_BT2020_RGB => 6,
+        DP_COLORIMETRY_BT2020_YCC => 7,
+        _ => 8,
+    };
+    loop {
+        match __t0 {
+            0 => {
+                match pixelformat {
+                    DP_PIXELFORMAT_RGB => {
+                        return c"sRGB".as_ptr() as *const u8;
+                    }
+                    DP_PIXELFORMAT_YUV444 | DP_PIXELFORMAT_YUV422
+                        | DP_PIXELFORMAT_YUV420 => {
+                        return c"BT.601".as_ptr() as *const u8;
+                    }
+                    DP_PIXELFORMAT_Y_ONLY => {
+                        return c"DICOM PS3.14".as_ptr() as *const u8;
+                    }
+                    DP_PIXELFORMAT_RAW => {
+                        return c"Custom Color Profile".as_ptr() as *const u8;
+                    }
+                    _ => {
+                        return c"Reserved".as_ptr() as *const u8;
+                    }
+                }
+                __t0 = 1;
+                continue;
+            }
+            1 => {
+                match pixelformat {
+                    DP_PIXELFORMAT_RGB => {
+                        return c"Wide Fixed".as_ptr() as *const u8;
+                    }
+                    DP_PIXELFORMAT_YUV444 | DP_PIXELFORMAT_YUV422
+                        | DP_PIXELFORMAT_YUV420 => {
+                        return c"BT.709".as_ptr() as *const u8;
+                    }
+                    _ => {
+                        return c"Reserved".as_ptr() as *const u8;
+                    }
+                } // and DP_COLORIMETRY_BT709_YCC
+                __t0 = 2;
+                continue;
+            }
+            2 => {
+                match pixelformat {
+                    DP_PIXELFORMAT_RGB => {
+                        return c"Wide Float".as_ptr() as *const u8;
+                    }
+                    DP_PIXELFORMAT_YUV444 | DP_PIXELFORMAT_YUV422
+                        | DP_PIXELFORMAT_YUV420 => {
+                        return c"xvYCC 601".as_ptr() as *const u8;
+                    }
+                    _ => {
+                        return c"Reserved".as_ptr() as *const u8;
+                    }
+                } // and DP_COLORIMETRY_XVYCC_601
+                __t0 = 3;
+                continue;
+            }
+            3 => {
+                match pixelformat {
+                    DP_PIXELFORMAT_RGB => {
+                        return c"OpRGB".as_ptr() as *const u8;
+                    }
+                    DP_PIXELFORMAT_YUV444 | DP_PIXELFORMAT_YUV422
+                        | DP_PIXELFORMAT_YUV420 => {
+                        return c"xvYCC 709".as_ptr() as *const u8;
+                    }
+                    _ => {
+                        return c"Reserved".as_ptr() as *const u8;
+                    }
+                } // and DP_COLORIMETRY_XVYCC_709
+                __t0 = 4;
+                continue;
+            }
+            4 => {
+                match pixelformat {
+                    DP_PIXELFORMAT_RGB => {
+                        return c"DCI-P3".as_ptr() as *const u8;
+                    }
+                    DP_PIXELFORMAT_YUV444 | DP_PIXELFORMAT_YUV422
+                        | DP_PIXELFORMAT_YUV420 => {
+                        return c"sYCC 601".as_ptr() as *const u8;
+                    }
+                    _ => {
+                        return c"Reserved".as_ptr() as *const u8;
+                    }
+                } // and DP_COLORIMETRY_SYCC_601
+                __t0 = 5;
+                continue;
+            }
+            5 => {
+                match pixelformat {
+                    DP_PIXELFORMAT_RGB => {
+                        return c"Custom Profile".as_ptr() as *const u8;
+                    }
+                    DP_PIXELFORMAT_YUV444 | DP_PIXELFORMAT_YUV422
+                        | DP_PIXELFORMAT_YUV420 => {
+                        return c"OpYCC 601".as_ptr() as *const u8;
+                    }
+                    _ => {
+                        return c"Reserved".as_ptr() as *const u8;
+                    }
+                } // and DP_COLORIMETRY_OPYCC_601
+                __t0 = 6;
+                continue;
+            }
+            6 => {
+                match pixelformat {
+                    DP_PIXELFORMAT_RGB => {
+                        return c"BT.2020 RGB".as_ptr() as *const u8;
+                    }
+                    DP_PIXELFORMAT_YUV444 | DP_PIXELFORMAT_YUV422
+                        | DP_PIXELFORMAT_YUV420 => {
+                        return c"BT.2020 CYCC".as_ptr() as *const u8;
+                    }
+                    _ => {
+                        return c"Reserved".as_ptr() as *const u8;
+                    }
+                } // and DP_COLORIMETRY_BT2020_CYCC
+                __t0 = 7;
+                continue;
+            }
+            7 => {
+                match pixelformat {
+                    DP_PIXELFORMAT_YUV444 | DP_PIXELFORMAT_YUV422
+                        | DP_PIXELFORMAT_YUV420 => {
+                        return c"BT.2020 YCC".as_ptr() as *const u8;
+                    }
+                    _ => {
+                        return c"Reserved".as_ptr() as *const u8;
+                    }
+                }
+                __t0 = 8;
+                continue;
+            }
+            8 => {
+                return c"Invalid".as_ptr() as *const u8;
+            }
+            _ => {
+                break;
+            }
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn dp_dynamic_range_get_name(dynamic_range: u32) -> *const u8 {
-match dynamic_range as u32 {
-0 => {
-return c"VESA range".as_ptr() as *const u8;
-}
-1 => {
-return c"CTA range".as_ptr() as *const u8;
-}
-_ => {
-return c"Invalid".as_ptr() as *const u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    match dynamic_range {
+        DP_DYNAMIC_RANGE_VESA => {
+            return c"VESA range".as_ptr() as *const u8;
+        }
+        DP_DYNAMIC_RANGE_CTA => {
+            return c"CTA range".as_ptr() as *const u8;
+        }
+        _ => {
+            return c"Invalid".as_ptr() as *const u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn dp_content_type_get_name(content_type: u32) -> *const u8 {
-match content_type as u32 {
-0 => {
-return c"Not defined".as_ptr() as *const u8;
-}
-1 => {
-return c"Graphics".as_ptr() as *const u8;
-}
-2 => {
-return c"Photo".as_ptr() as *const u8;
-}
-3 => {
-return c"Video".as_ptr() as *const u8;
-}
-4 => {
-return c"Game".as_ptr() as *const u8;
-}
-_ => {
-return c"Reserved".as_ptr() as *const u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    match content_type {
+        DP_CONTENT_TYPE_NOT_DEFINED => {
+            return c"Not defined".as_ptr() as *const u8;
+        }
+        DP_CONTENT_TYPE_GRAPHICS => {
+            return c"Graphics".as_ptr() as *const u8;
+        }
+        DP_CONTENT_TYPE_PHOTO => {
+            return c"Photo".as_ptr() as *const u8;
+        }
+        DP_CONTENT_TYPE_VIDEO => {
+            return c"Video".as_ptr() as *const u8;
+        }
+        DP_CONTENT_TYPE_GAME => {
+            return c"Game".as_ptr() as *const u8;
+        }
+        _ => {
+            return c"Reserved".as_ptr() as *const u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn dp_sdp_type_get_name(r#type: u8) -> *const u8 {
-match r#type as i32 {
-1 => {
-return c"Audio_TimeStamp".as_ptr() as *const u8;
-}
-2 => {
-return c"Audio_Stream".as_ptr() as *const u8;
-}
-4 => {
-return c"Extension".as_ptr() as *const u8;
-}
-5 => {
-return c"Audio_CopyManagement".as_ptr() as *const u8;
-}
-6 => {
-return c"ISRC".as_ptr() as *const u8;
-}
-7 => {
-return c"VSC".as_ptr() as *const u8;
-}
-16 => {
-return c"PPS".as_ptr() as *const u8;
-}
-32 => {
-return c"VSC_EXT_VESA".as_ptr() as *const u8;
-}
-33 => {
-return c"VSC_EXT_CEA".as_ptr() as *const u8;
-}
-34 => {
-return c"Adaptive-Sync".as_ptr() as *const u8;
-}
-_ => {
-return c"Unknown".as_ptr() as *const u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    match r#type as i32 {
+        0x01 => {
+            return c"Audio_TimeStamp".as_ptr() as *const u8;
+        }
+        0x02 => {
+            return c"Audio_Stream".as_ptr() as *const u8;
+        }
+        0x04 => {
+            return c"Extension".as_ptr() as *const u8;
+        }
+        0x05 => {
+            return c"Audio_CopyManagement".as_ptr() as *const u8;
+        }
+        0x06 => {
+            return c"ISRC".as_ptr() as *const u8;
+        }
+        0x07 => {
+            return c"VSC".as_ptr() as *const u8;
+        }
+        0x10 => {
+            return c"PPS".as_ptr() as *const u8;
+        }
+        0x20 => {
+            return c"VSC_EXT_VESA".as_ptr() as *const u8;
+        }
+        0x21 => {
+            return c"VSC_EXT_CEA".as_ptr() as *const u8;
+        }
+        0x22 => {
+            return c"Adaptive-Sync".as_ptr() as *const u8;
+        }
+        _ => {
+            return c"Unknown".as_ptr() as *const u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_vsc_sdp_log")]
 extern "C" fn drm_dp_vsc_sdp_log(p: *mut drm_printer, vsc: *const drm_dp_vsc_sdp) {
-unsafe { drm_printf(p, c"DP SDP: %s, revision %u, length %u\n".as_ptr() as *const u8, dp_sdp_type_get_name((*vsc).sdp_type), (*vsc).revision as i32, (*vsc).length as i32) };
-unsafe { drm_printf(p, c"%.*spixelformat: %s\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, dp_pixelformat_get_name((*vsc).pixelformat)) };
-unsafe { drm_printf(p, c"%.*scolorimetry: %s\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, dp_colorimetry_get_name((*vsc).pixelformat, (*vsc).colorimetry)) };
-unsafe { drm_printf(p, c"%.*sbpc: %u\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, (*vsc).bpc) };
-unsafe { drm_printf(p, c"%.*sdynamic range: %s\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, dp_dynamic_range_get_name((*vsc).dynamic_range)) };
-unsafe { drm_printf(p, c"%.*scontent type: %s\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, dp_content_type_get_name((*vsc).content_type)) };
+    unsafe {
+        drm_printf(
+            p,
+            c"DP SDP: %s, revision %u, length %u\n".as_ptr() as *const u8,
+            dp_sdp_type_get_name((*vsc).sdp_type),
+            (*vsc).revision as i32,
+            (*vsc).length as i32,
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*spixelformat: %s\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            dp_pixelformat_get_name((*vsc).pixelformat),
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*scolorimetry: %s\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            dp_colorimetry_get_name((*vsc).pixelformat, (*vsc).colorimetry),
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*sbpc: %u\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            (*vsc).bpc,
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*sdynamic range: %s\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            dp_dynamic_range_get_name((*vsc).dynamic_range),
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*scontent type: %s\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            dp_content_type_get_name((*vsc).content_type),
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_vsc_sdp_log_774: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_printer, *const drm_dp_vsc_sdp)>, *mut ()>(Some(drm_dp_vsc_sdp_log)) };
+static mut __UNIQUE_ID_addressable_drm_dp_vsc_sdp_log_774: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_printer, *const drm_dp_vsc_sdp)>, *mut ()>(
+        Some(drm_dp_vsc_sdp_log),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_as_sdp_log")]
 extern "C" fn drm_dp_as_sdp_log(p: *mut drm_printer, as_sdp: *const drm_dp_as_sdp) {
-unsafe { drm_printf(p, c"DP SDP: %s, revision %u, length %u\n".as_ptr() as *const u8, dp_sdp_type_get_name((*as_sdp).sdp_type), (*as_sdp).revision as i32, (*as_sdp).length as i32) };
-unsafe { drm_printf(p, c"%.*svtotal: %d\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, (*as_sdp).vtotal) };
-unsafe { drm_printf(p, c"%.*starget rr: %d\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, (*as_sdp).target_rr) };
-unsafe { drm_printf(p, c"%.*sduration increase ms: %d\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, (*as_sdp).duration_incr_ms) };
-unsafe { drm_printf(p, c"%.*sduration decrease ms: %d\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, (*as_sdp).duration_decr_ms) };
-unsafe { drm_printf(p, c"%.*soperation mode: %d\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, (*as_sdp).mode as u32) };
-unsafe { drm_printf(p, c"%.*starget rr divider: %s\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, if (*as_sdp).target_rr_divider { c"1.001".as_ptr() as *mut u8 } else { c"1.000".as_ptr() as *mut u8 }) };
-unsafe { drm_printf(p, c"%.*scoasting vtotal: %d\n".as_ptr() as *const u8, 1i32, c"\t\t\t\t\tX".as_ptr() as *mut u8, (*as_sdp).coasting_vtotal) };
+    unsafe {
+        drm_printf(
+            p,
+            c"DP SDP: %s, revision %u, length %u\n".as_ptr() as *const u8,
+            dp_sdp_type_get_name((*as_sdp).sdp_type),
+            (*as_sdp).revision as i32,
+            (*as_sdp).length as i32,
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*svtotal: %d\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            (*as_sdp).vtotal,
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*starget rr: %d\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            (*as_sdp).target_rr,
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*sduration increase ms: %d\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            (*as_sdp).duration_incr_ms,
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*sduration decrease ms: %d\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            (*as_sdp).duration_decr_ms,
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*soperation mode: %d\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            (*as_sdp).mode,
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*starget rr divider: %s\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            if (*as_sdp).target_rr_divider {
+                c"1.001".as_ptr() as *mut u8
+            } else {
+                c"1.000".as_ptr() as *mut u8
+            },
+        )
+    };
+    unsafe {
+        drm_printf(
+            p,
+            c"%.*scoasting vtotal: %d\n".as_ptr() as *const u8,
+            1i32,
+            c"\t\t\t\t\tX".as_ptr() as *mut u8,
+            (*as_sdp).coasting_vtotal,
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_as_sdp_log_775: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_printer, *const drm_dp_as_sdp)>, *mut ()>(Some(drm_dp_as_sdp_log)) };
+static mut __UNIQUE_ID_addressable_drm_dp_as_sdp_log_775: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_printer, *const drm_dp_as_sdp)>, *mut ()>(
+        Some(drm_dp_as_sdp_log),
+    )
+};
 
 /// drm_dp_as_sdp_supported() - check if adaptive sync sdp is supported
 /// @aux: DisplayPort AUX channel
@@ -17855,20 +19682,34 @@ static mut __UNIQUE_ID_addressable_drm_dp_as_sdp_log_775: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_as_sdp_supported")]
 extern "C" fn drm_dp_as_sdp_supported(aux: *mut drm_dp_aux, dpcd: *const u8) -> bool {
-let mut rx_feature: u8 = 0;
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 19 {
-return false;
-}
-if drm_dp_dpcd_read_byte(aux, 8724u32, core::ptr::addr_of_mut!(rx_feature)) < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 8u32, c"Failed to read DP_DPRX_FEATURE_ENUMERATION_LIST_CONT_1\n".as_ptr() as *const u8) };
-return false;
-}
-((rx_feature as i32) as u64) & BIT!(0i32) != 0
+    let mut rx_feature: u8 = 0;
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < DP_DPCD_REV_13 {
+        return false;
+    }
+    if drm_dp_dpcd_read_byte(
+        aux,
+        DP_DPRX_FEATURE_ENUMERATION_LIST_CONT_1 as u32,
+        core::ptr::addr_of_mut!(rx_feature),
+    ) < 0 {
+        unsafe {
+            drm_dbg_dp!(
+                (*aux).drm_dev,
+                c"Failed to read DP_DPRX_FEATURE_ENUMERATION_LIST_CONT_1\n".as_ptr()
+                    as *mut u8
+            );
+        }
+        return false;
+    }
+    (rx_feature as u64) & DP_ADAPTIVE_SYNC_SDP_SUPPORTED!() != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_as_sdp_supported_776: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8) -> bool>, *mut ()>(Some(drm_dp_as_sdp_supported)) };
+static mut __UNIQUE_ID_addressable_drm_dp_as_sdp_supported_776: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8) -> bool>, *mut ()>(
+        Some(drm_dp_as_sdp_supported),
+    )
+};
 
 /// drm_dp_vsc_sdp_supported() - check if vsc sdp is supported
 /// @aux: DisplayPort AUX channel
@@ -17878,20 +19719,33 @@ static mut __UNIQUE_ID_addressable_drm_dp_as_sdp_supported_776: *mut () = unsafe
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_vsc_sdp_supported")]
 extern "C" fn drm_dp_vsc_sdp_supported(aux: *mut drm_dp_aux, dpcd: *const u8) -> bool {
-let mut rx_feature: u8 = 0;
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 19 {
-return false;
-}
-if drm_dp_dpcd_read_byte(aux, 8720u32, core::ptr::addr_of_mut!(rx_feature)) < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 8u32, c"failed to read DP_DPRX_FEATURE_ENUMERATION_LIST\n".as_ptr() as *const u8) };
-return false;
-}
-(rx_feature as i32) & 8i32 != 0
+    let mut rx_feature: u8 = 0;
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < DP_DPCD_REV_13 {
+        return false;
+    }
+    if drm_dp_dpcd_read_byte(
+        aux,
+        DP_DPRX_FEATURE_ENUMERATION_LIST as u32,
+        core::ptr::addr_of_mut!(rx_feature),
+    ) < 0 {
+        unsafe {
+            drm_dbg_dp!(
+                (*aux).drm_dev,
+                c"failed to read DP_DPRX_FEATURE_ENUMERATION_LIST\n".as_ptr() as *mut u8
+            );
+        }
+        return false;
+    }
+    (rx_feature as i32) & DP_VSC_SDP_EXT_FOR_COLORIMETRY_SUPPORTED != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_vsc_sdp_supported_777: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8) -> bool>, *mut ()>(Some(drm_dp_vsc_sdp_supported)) };
+static mut __UNIQUE_ID_addressable_drm_dp_vsc_sdp_supported_777: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const u8) -> bool>, *mut ()>(
+        Some(drm_dp_vsc_sdp_supported),
+    )
+};
 
 /// drm_dp_vsc_sdp_pack() - pack a given vsc sdp into generic dp_sdp
 /// @vsc: vsc sdp initialized according to its purpose as defined in
@@ -17902,99 +19756,140 @@ static mut __UNIQUE_ID_addressable_drm_dp_vsc_sdp_supported_777: *mut () = unsaf
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_vsc_sdp_pack")]
 extern "C" fn drm_dp_vsc_sdp_pack(vsc: *const drm_dp_vsc_sdp, sdp: *mut dp_sdp) -> i64 {
-let mut bug: core::mem::MaybeUninit<*mut bug_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut bug_entry = core::ptr::addr_of_mut!(bug) as *mut *mut bug_entry;
-let mut __v5: core::mem::MaybeUninit<Option<unsafe extern "C" fn(*mut bug_entry, ...)>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut Option<unsafe extern "C" fn(*mut bug_entry, ...)> = core::ptr::addr_of_mut!(__v5) as *mut Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-let mut length: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-length = core::mem::size_of::<dp_sdp>() as u64;
-memset(sdp as *mut (), 0i32, core::mem::size_of::<dp_sdp>() as u64);
-// Prepare VSC Header for SU as per DP 1.4a spec, Table 2-119
-// VSC SDP Header Bytes
-(*sdp).sdp_header.HB0 = 0;
-// Secondary-Data Packet ID = 0
-(*sdp).sdp_header.HB1 = (*vsc).sdp_type;
-// Secondary-data Packet Type
-(*sdp).sdp_header.HB2 = (*vsc).revision;
-// Revision Number
-(*sdp).sdp_header.HB3 = (*vsc).length;
-// Number of Valid Data Bytes
-if ((*vsc).revision as i32) == 6 {
-*((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) = 1;
-*((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(3 as isize) = 1;
-}
-// Revision 0x5 and revision 0x7 supports Pixel Encoding/Colorimetry
-// Format as per DP 1.4a spec and DP 2.0 respectively.
-if ((*vsc).revision as i32) == 5 || ((*vsc).revision as i32) == 7 {
-// VSC SDP Payload for DB16 through DB18
-//
-// Pixel Encoding and Colorimetry Formats
-*((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(16 as isize) = ((((*vsc).pixelformat as u32) & 15) << 4i32) as u8;
-// DB16[7:4]
-let __v11: *mut u8 = ((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(16 as isize);
-*__v11 = (((*__v11 as i32) as u32) | ((*vsc).colorimetry as u32) & 15) as u8;
-// DB16[3:0]
-let __t1: i32 = (*vsc).bpc;
-if __t1 != 6 {
-if __t1 == 8 {
-*((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(17 as isize) = 1;
-// DB17[3:0]
-} else {
-if __t1 == 10 {
-*((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(17 as isize) = 2;
-} else {
-if __t1 == 12 {
-*((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(17 as isize) = 3;
-} else {
-if __t1 == 16 {
-*((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(17 as isize) = 4;
-} else {
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-__WARN_validate_printf(c"Missing case %d\n".as_ptr() as *const u8, (*vsc).bpc);
-*__slate_slot_5 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_drm_dp_vsc_sdp_pack_13, sym __slate_asm_string_drm_dp_vsc_sdp_pack_14, const 3659 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-*__slate_slot_3 = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-(*__slate_slot_5).unwrap()(*__slate_slot_3, (*vsc).bpc);
-core::arch::asm!("", options(att_syntax));
-if true {
-break;
-}
-}
-}
-return 22i32.wrapping_neg() as i64;
-}
-}
-}
-}
-}
-// Dynamic Range and Component Bit Depth
-if ((*vsc).dynamic_range as u32) == 1 {
-let __v2: *mut u8 = ((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(17 as isize);
-*__v2 = ((*__v2 as i32) | 128) as u8;
-}
-// DB17[7]
-// Content Type
-*((*sdp).db.as_mut_ptr() as *mut u8).wrapping_offset(18 as isize) = (((*vsc).content_type as u32) & 7) as u8;
-}
-return length as i64;
-}
-// 6bpc: 0x0
+    let length: u64 = core::mem::size_of::<dp_sdp>() as u64;
+    unsafe { memset(sdp as *mut (), 0i32, core::mem::size_of::<dp_sdp>() as u64) };
+    // Prepare VSC Header for SU as per DP 1.4a spec, Table 2-119
+    // VSC SDP Header Bytes
+    unsafe {
+        (*sdp).sdp_header.HB0 = 0;
+    } // Secondary-Data Packet ID = 0
+    unsafe {
+        (*sdp).sdp_header.HB1 = (*vsc).sdp_type;
+    } // Secondary-data Packet Type
+    unsafe {
+        (*sdp).sdp_header.HB2 = (*vsc).revision;
+    } // Revision Number
+    unsafe {
+        (*sdp).sdp_header.HB3 = (*vsc).length;
+    } // Number of Valid Data Bytes
+    if (unsafe { (*vsc).revision as i32 }) == 0x6 {
+        unsafe {
+            *(*sdp).db.as_mut_ptr().wrapping_offset(0 as isize) = 1;
+            *(*sdp).db.as_mut_ptr().wrapping_offset(3 as isize) = 1;
+        }
+    }
+    // Revision 0x5 and revision 0x7 supports Pixel Encoding/Colorimetry
+    // Format as per DP 1.4a spec and DP 2.0 respectively.
+    if (unsafe { (*vsc).revision as i32 }) == 0x5
+        || (unsafe { (*vsc).revision as i32 }) == 0x7 {
+        // VSC SDP Payload for DB16 through DB18
+        //
+        // Pixel Encoding and Colorimetry Formats
+        unsafe {
+            *(*sdp).db.as_mut_ptr().wrapping_offset(16 as isize) = (((*vsc).pixelformat
+                & 0xf) << 4i32) as u8;
+        } // DB16[7:4]
+        unsafe {
+            *(*sdp).db.as_mut_ptr().wrapping_offset(16 as isize) = ((*(*sdp).db
+                .as_mut_ptr()
+                .wrapping_offset(16 as isize) as u32) | (*vsc).colorimetry & 0xf) as u8;
+        } // DB16[3:0]
+        '__slate_break_1: {
+            match unsafe { (*vsc).bpc } {
+                6 => {
+                    break '__slate_break_1; // 6bpc: 0x0
+                }
+                8 => {
+                    unsafe {
+                        *(*sdp).db.as_mut_ptr().wrapping_offset(17 as isize) = 0x1;
+                    } // DB17[3:0]
+                }
+                10 => {
+                    unsafe {
+                        *(*sdp).db.as_mut_ptr().wrapping_offset(17 as isize) = 0x2;
+                    }
+                }
+                12 => {
+                    unsafe {
+                        *(*sdp).db.as_mut_ptr().wrapping_offset(17 as isize) = 0x3;
+                    }
+                }
+                16 => {
+                    unsafe {
+                        *(*sdp).db.as_mut_ptr().wrapping_offset(17 as isize) = 0x4;
+                    }
+                }
+                _ => {
+                    let __ret_warn_on: i32 = true as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32
+                            | 1i32 << 4i32;
+                        unsafe {
+                            __WARN_validate_printf(
+                                c"Missing case %d\n".as_ptr() as *const u8,
+                                (*vsc).bpc,
+                            )
+                        };
+                        let mut __v2: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                        __v2 = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                                __SCT__WARN_trap as *const (),
+                            )
+                        };
+                        let mut __v3: *mut bug_entry;
+                        let mut bug: *mut bug_entry = core::ptr::null_mut();
+                        unsafe {
+                            core::arch::asm!(
+                                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                                lateout(reg) bug,
+                                sym __slate_asm_string_drm_dp_vsc_sdp_pack_4,
+                                sym __slate_asm_string_drm_dp_vsc_sdp_pack_5,
+                                const 3659i32,
+                                const 2321i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                        __v3 = bug;
+                        unsafe { __v2.unwrap()(__v3, (*vsc).bpc) };
+                        unsafe {
+                            core::arch::asm!("", options(att_syntax));
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                    return EINVAL.wrapping_neg() as i64;
+                }
+            }
+        }
+        // Dynamic Range and Component Bit Depth
+        if (unsafe { (*vsc).dynamic_range }) == DP_DYNAMIC_RANGE_CTA {
+            unsafe {
+                *(*sdp).db.as_mut_ptr().wrapping_offset(17 as isize) = ((*(*sdp).db
+                    .as_mut_ptr()
+                    .wrapping_offset(17 as isize) as i32) | 0x80) as u8;
+            }
+        } // DB17[7]
+        // Content Type
+        unsafe {
+            *(*sdp).db.as_mut_ptr().wrapping_offset(18 as isize) = ((*vsc).content_type
+                & 0x7) as u8;
+        }
+    }
+    length as i64
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_778: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_778: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_vsc_sdp_pack_779: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_dp_vsc_sdp, *mut dp_sdp) -> i64>, *mut ()>(Some(drm_dp_vsc_sdp_pack)) };
+static mut __UNIQUE_ID_addressable_drm_dp_vsc_sdp_pack_779: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_dp_vsc_sdp, *mut dp_sdp) -> i64>, *mut ()>(
+        Some(drm_dp_vsc_sdp_pack),
+    )
+};
 
 /// drm_dp_get_pcon_max_frl_bw() - maximum frl supported by PCON
 /// @dpcd: DisplayPort configuration data
@@ -18005,51 +19900,57 @@ static mut __UNIQUE_ID_addressable_drm_dp_vsc_sdp_pack_779: *mut () = unsafe { c
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_get_pcon_max_frl_bw")]
 extern "C" fn drm_dp_get_pcon_max_frl_bw(dpcd: *const u8, port_cap: *const u8) -> i32 {
-let mut bw: i32 = 0;
-let mut buf: u8 = 0;
-if !drm_dp_is_branch(dpcd) {
-return 0;
-}
-if ((unsafe { *dpcd.wrapping_offset(0 as isize) }) as i32) < 17 {
-return 0;
-}
-if ((unsafe { *dpcd.wrapping_offset(5 as isize) }) as i32) & 16i32 == 0 {
-return 0;
-}
-if ((unsafe { *port_cap.wrapping_offset(0 as isize) }) as i32) & 7i32 != 3 {
-return 0;
-}
-buf = unsafe { *port_cap.wrapping_offset(2 as isize) };
-bw = (buf as i32) & 28i32;
-match bw {
-4 => {
-return 9;
-}
-8 => {
-return 18;
-}
-12 => {
-return 24;
-}
-16 => {
-return 32;
-}
-20 => {
-return 40;
-}
-24 => {
-return 48;
-}
-_ => {
-return 0;
-}
-}
-0
+    let mut bw: i32 = 0;
+    let mut buf: u8 = 0;
+    if !drm_dp_is_branch(dpcd) {
+        return 0;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DPCD_REV as isize) as i32 }) < 0x11 {
+        return 0;
+    }
+    if (unsafe { *dpcd.wrapping_offset(DP_DOWNSTREAMPORT_PRESENT as isize) as i32 })
+        & DP_DETAILED_CAP_INFO_AVAILABLE == 0 {
+        return 0;
+    }
+    if (unsafe { *port_cap.wrapping_offset(0 as isize) as i32 }) & DP_DS_PORT_TYPE_MASK
+        != DP_DS_PORT_TYPE_HDMI {
+        return 0;
+    }
+    buf = unsafe { *port_cap.wrapping_offset(2 as isize) };
+    bw = (buf as i32) & DP_PCON_MAX_FRL_BW;
+    match bw {
+        4 => {
+            return 9;
+        }
+        8 => {
+            return 18;
+        }
+        12 => {
+            return 24;
+        }
+        16 => {
+            return 32;
+        }
+        20 => {
+            return 40;
+        }
+        24 => {
+            return 48;
+        }
+        _ => {
+            return 0;
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_get_pcon_max_frl_bw_780: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> i32>, *mut ()>(Some(drm_dp_get_pcon_max_frl_bw)) };
+static mut __UNIQUE_ID_addressable_drm_dp_get_pcon_max_frl_bw_780: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> i32>, *mut ()>(
+        Some(drm_dp_get_pcon_max_frl_bw),
+    )
+};
 
 /// drm_dp_pcon_frl_prepare() - Prepare PCON for FRL.
 /// @aux: DisplayPort AUX channel
@@ -18058,17 +19959,25 @@ static mut __UNIQUE_ID_addressable_drm_dp_get_pcon_max_frl_bw_780: *mut () = uns
 /// Returns 0 if success, else returns negative error code.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_frl_prepare")]
-extern "C" fn drm_dp_pcon_frl_prepare(aux: *mut drm_dp_aux, enable_frl_ready_hpd: bool) -> i32 {
-let mut buf: u8 = 40u8;
-if enable_frl_ready_hpd {
-buf = ((buf as i32) | 64i32) as u8;
-}
-drm_dp_dpcd_write_byte(aux, 12378u32, buf)
+extern "C" fn drm_dp_pcon_frl_prepare(
+    aux: *mut drm_dp_aux,
+    enable_frl_ready_hpd: bool,
+) -> i32 {
+    let mut buf: u8 = (DP_PCON_ENABLE_SOURCE_CTL_MODE | DP_PCON_ENABLE_LINK_FRL_MODE)
+        as u8;
+    if enable_frl_ready_hpd {
+        buf = ((buf as i32) | DP_PCON_ENABLE_HPD_READY) as u8;
+    }
+    drm_dp_dpcd_write_byte(aux, DP_PCON_HDMI_LINK_CONFIG_1 as u32, buf)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_prepare_781: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool) -> i32>, *mut ()>(Some(drm_dp_pcon_frl_prepare)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_prepare_781: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, bool) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_frl_prepare),
+    )
+};
 
 /// drm_dp_pcon_is_frl_ready() - Is PCON ready for FRL
 /// @aux: DisplayPort AUX channel
@@ -18077,21 +19986,29 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_prepare_781: *mut () = unsafe
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_is_frl_ready")]
 extern "C" fn drm_dp_pcon_is_frl_ready(aux: *mut drm_dp_aux) -> bool {
-let mut ret: i32 = 0;
-let mut buf: u8 = 0;
-ret = drm_dp_dpcd_read_byte(aux, 12347u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return false;
-}
-if (buf as i32) & 2i32 != 0 {
-return true;
-}
-false
+    let mut ret: i32 = 0;
+    let mut buf: u8 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_PCON_HDMI_TX_LINK_STATUS as u32,
+        core::ptr::addr_of_mut!(buf),
+    );
+    if ret < 0 {
+        return false;
+    }
+    if (buf as i32) & DP_PCON_FRL_READY != 0 {
+        return true;
+    }
+    false
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_is_frl_ready_782: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> bool>, *mut ()>(Some(drm_dp_pcon_is_frl_ready)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_is_frl_ready_782: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> bool>, *mut ()>(
+        Some(drm_dp_pcon_is_frl_ready),
+    )
+};
 
 // drm_dp_pcon_frl_configure_1() - Set HDMI LINK Configuration-Step1
 // @aux: DisplayPort AUX channel
@@ -18104,51 +20021,62 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_is_frl_ready_782: *mut () = unsaf
 // Returns 0 if success, else returns negative error code.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_frl_configure_1")]
-extern "C" fn drm_dp_pcon_frl_configure_1(aux: *mut drm_dp_aux, max_frl_gbps: i32, frl_mode: u8) -> i32 {
-let mut ret: i32 = 0;
-let mut buf: u8 = 0;
-ret = drm_dp_dpcd_read_byte(aux, 12378u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return ret;
-}
-if (frl_mode as i32) == 16i32 {
-buf = ((buf as i32) | 16i32) as u8;
-} else {
-let __v3: u8 = ((buf as i32) & -17i32) as u8;
-buf = __v3;
-}
-match max_frl_gbps {
-9 => {
-buf = ((buf as i32) | 1) as u8;
-}
-18 => {
-buf = ((buf as i32) | 2) as u8;
-}
-24 => {
-buf = ((buf as i32) | 3) as u8;
-}
-32 => {
-buf = ((buf as i32) | 4) as u8;
-}
-40 => {
-buf = ((buf as i32) | 5) as u8;
-}
-48 => {
-buf = ((buf as i32) | 6) as u8;
-}
-0 => {
-buf = ((buf as i32) | 0) as u8;
-}
-_ => {
-return 22i32.wrapping_neg();
-}
-}
-drm_dp_dpcd_write_byte(aux, 12378u32, buf)
+extern "C" fn drm_dp_pcon_frl_configure_1(
+    aux: *mut drm_dp_aux,
+    max_frl_gbps: i32,
+    frl_mode: u8,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut buf: u8 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_PCON_HDMI_LINK_CONFIG_1 as u32,
+        core::ptr::addr_of_mut!(buf),
+    );
+    if ret < 0 {
+        return ret;
+    }
+    if (frl_mode as i32) == DP_PCON_ENABLE_CONCURRENT_LINK {
+        buf = ((buf as i32) | DP_PCON_ENABLE_CONCURRENT_LINK) as u8;
+    } else {
+        buf = ((buf as i32) & !DP_PCON_ENABLE_CONCURRENT_LINK) as u8;
+    }
+    match max_frl_gbps {
+        9 => {
+            buf = ((buf as i32) | DP_PCON_ENABLE_MAX_BW_9GBPS) as u8;
+        }
+        18 => {
+            buf = ((buf as i32) | DP_PCON_ENABLE_MAX_BW_18GBPS) as u8;
+        }
+        24 => {
+            buf = ((buf as i32) | DP_PCON_ENABLE_MAX_BW_24GBPS) as u8;
+        }
+        32 => {
+            buf = ((buf as i32) | DP_PCON_ENABLE_MAX_BW_32GBPS) as u8;
+        }
+        40 => {
+            buf = ((buf as i32) | DP_PCON_ENABLE_MAX_BW_40GBPS) as u8;
+        }
+        48 => {
+            buf = ((buf as i32) | DP_PCON_ENABLE_MAX_BW_48GBPS) as u8;
+        }
+        0 => {
+            buf = ((buf as i32) | DP_PCON_ENABLE_MAX_BW_0GBPS) as u8;
+        }
+        _ => {
+            return EINVAL.wrapping_neg();
+        }
+    }
+    drm_dp_dpcd_write_byte(aux, DP_PCON_HDMI_LINK_CONFIG_1 as u32, buf)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_configure_1_783: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32, u8) -> i32>, *mut ()>(Some(drm_dp_pcon_frl_configure_1)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_configure_1_783: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32, u8) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_frl_configure_1),
+    )
+};
 
 /// drm_dp_pcon_frl_configure_2() - Set HDMI Link configuration Step-2
 /// @aux: DisplayPort AUX channel
@@ -18161,21 +20089,32 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_configure_1_783: *mut () = un
 /// Returns 0 if success, else returns negative error code.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_frl_configure_2")]
-extern "C" fn drm_dp_pcon_frl_configure_2(aux: *mut drm_dp_aux, max_frl_mask: i32, frl_type: u8) -> i32 {
-let ret: i32 = 0;
-let mut buf: u8 = max_frl_mask as u8;
-if (frl_type as i32) == 64i32 {
-buf = ((buf as i32) | 64i32) as u8;
-} else {
-let __v3: u8 = ((buf as i32) & -65i32) as u8;
-buf = __v3;
-}
-drm_dp_dpcd_write_byte(aux, 12379u32, buf)
+extern "C" fn drm_dp_pcon_frl_configure_2(
+    aux: *mut drm_dp_aux,
+    max_frl_mask: i32,
+    frl_type: u8,
+) -> i32 {
+    let ret: i32 = 0;
+    let mut buf: u8 = max_frl_mask as u8;
+    if (frl_type as i32) == DP_PCON_FRL_LINK_TRAIN_EXTENDED {
+        buf = ((buf as i32) | DP_PCON_FRL_LINK_TRAIN_EXTENDED) as u8;
+    } else {
+        buf = ((buf as i32) & !DP_PCON_FRL_LINK_TRAIN_EXTENDED) as u8;
+    }
+    return drm_dp_dpcd_write_byte(aux, DP_PCON_HDMI_LINK_CONFIG_2 as u32, buf);
+    if ret < 0 {
+        return ret;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_configure_2_784: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32, u8) -> i32>, *mut ()>(Some(drm_dp_pcon_frl_configure_2)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_configure_2_784: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, i32, u8) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_frl_configure_2),
+    )
+};
 
 /// drm_dp_pcon_reset_frl_config() - Re-Set HDMI Link configuration.
 /// @aux: DisplayPort AUX channel
@@ -18184,12 +20123,16 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_configure_2_784: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_reset_frl_config")]
 extern "C" fn drm_dp_pcon_reset_frl_config(aux: *mut drm_dp_aux) -> i32 {
-drm_dp_dpcd_write_byte(aux, 12378u32, 0u8)
+    drm_dp_dpcd_write_byte(aux, DP_PCON_HDMI_LINK_CONFIG_1 as u32, 0x0u8)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_reset_frl_config_785: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(Some(drm_dp_pcon_reset_frl_config)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_reset_frl_config_785: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_reset_frl_config),
+    )
+};
 
 /// drm_dp_pcon_frl_enable() - Enable HDMI link through FRL
 /// @aux: DisplayPort AUX channel
@@ -18198,23 +20141,37 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_reset_frl_config_785: *mut () = u
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_frl_enable")]
 extern "C" fn drm_dp_pcon_frl_enable(aux: *mut drm_dp_aux) -> i32 {
-let mut ret: i32 = 0;
-let mut buf: u8 = 0;
-ret = drm_dp_dpcd_read_byte(aux, 12378u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return ret;
-}
-if (buf as i32) & 8i32 == 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: PCON in Autonomous mode, can't enable FRL\n".as_ptr() as *const u8, (*aux).name) };
-return 22i32.wrapping_neg();
-}
-buf = ((buf as i32) | 128i32) as u8;
-drm_dp_dpcd_write_byte(aux, 12378u32, buf)
+    let mut ret: i32 = 0;
+    let mut buf: u8 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_PCON_HDMI_LINK_CONFIG_1 as u32,
+        core::ptr::addr_of_mut!(buf),
+    );
+    if ret < 0 {
+        return ret;
+    }
+    if (buf as i32) & DP_PCON_ENABLE_SOURCE_CTL_MODE == 0 {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*aux).drm_dev,
+                c"%s: PCON in Autonomous mode, can't enable FRL\n".as_ptr() as *mut u8,
+                (*aux).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    buf = ((buf as i32) | DP_PCON_ENABLE_HDMI_LINK) as u8;
+    drm_dp_dpcd_write_byte(aux, DP_PCON_HDMI_LINK_CONFIG_1 as u32, buf)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_enable_786: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(Some(drm_dp_pcon_frl_enable)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_enable_786: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_frl_enable),
+    )
+};
 
 /// drm_dp_pcon_hdmi_link_active() - check if the PCON HDMI LINK status is active.
 /// @aux: DisplayPort AUX channel
@@ -18223,17 +20180,26 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_frl_enable_786: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_hdmi_link_active")]
 extern "C" fn drm_dp_pcon_hdmi_link_active(aux: *mut drm_dp_aux) -> bool {
-let mut buf: u8 = 0;
-let ret: i32 = drm_dp_dpcd_read_byte(aux, 12347u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return false;
-}
-(buf as i32) & 1i32 != 0
+    let mut buf: u8 = 0;
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_PCON_HDMI_TX_LINK_STATUS as u32,
+        core::ptr::addr_of_mut!(buf),
+    );
+    if ret < 0 {
+        return false;
+    }
+    (buf as i32) & DP_PCON_HDMI_TX_LINK_ACTIVE != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_hdmi_link_active_787: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> bool>, *mut ()>(Some(drm_dp_pcon_hdmi_link_active)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_hdmi_link_active_787: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> bool>, *mut ()>(
+        Some(drm_dp_pcon_hdmi_link_active),
+    )
+};
 
 /// drm_dp_pcon_hdmi_link_mode() - get the PCON HDMI LINK MODE
 /// @aux: DisplayPort AUX channel
@@ -18246,25 +20212,39 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_hdmi_link_active_787: *mut () = u
 /// code.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_hdmi_link_mode")]
-extern "C" fn drm_dp_pcon_hdmi_link_mode(aux: *mut drm_dp_aux, frl_trained_mask: *mut u8) -> i32 {
-let mut buf: u8 = 0;
-let mut mode: i32 = 0;
-let ret: i32 = drm_dp_dpcd_read_byte(aux, 12342u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return ret;
-}
-mode = (buf as i32) & 1i32;
-if !frl_trained_mask.is_null() && 1 == mode {
-unsafe {
-*frl_trained_mask = (((buf as i32) & 126i32) >> 1i32) as u8;
-}
-}
-mode
+extern "C" fn drm_dp_pcon_hdmi_link_mode(
+    aux: *mut drm_dp_aux,
+    frl_trained_mask: *mut u8,
+) -> i32 {
+    let mut buf: u8 = 0;
+    let mut mode: i32 = 0;
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_PCON_HDMI_POST_FRL_STATUS as u32,
+        core::ptr::addr_of_mut!(buf),
+    );
+    if ret < 0 {
+        return ret;
+    }
+    mode = (buf as i32) & DP_PCON_HDMI_LINK_MODE;
+    if !::slate_support::opaque_is_null(frl_trained_mask)
+        && DP_PCON_HDMI_MODE_FRL == mode {
+        unsafe {
+            *frl_trained_mask = (((buf as i32) & DP_PCON_HDMI_FRL_TRAINED_BW) >> 1i32)
+                as u8;
+        }
+    }
+    mode
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_hdmi_link_mode_788: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(Some(drm_dp_pcon_hdmi_link_mode)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_hdmi_link_mode_788: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_hdmi_link_mode),
+    )
+};
 
 // drm_dp_pcon_hdmi_frl_link_error_count() - print the error count per lane
 // during link failure between PCON and HDMI sink
@@ -18273,41 +20253,62 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_hdmi_link_mode_788: *mut () = uns
 // code.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_hdmi_frl_link_error_count")]
-extern "C" fn drm_dp_pcon_hdmi_frl_link_error_count(aux: *mut drm_dp_aux, connector: *mut drm_connector) {
-let mut buf: u8 = 0;
-let mut error_count: u8 = 0;
-let mut i: i32 = 0;
-let mut num_error: i32 = 0;
-let hdmi: *mut drm_hdmi_info = unsafe { core::ptr::addr_of_mut!((*connector).display_info.hdmi) };
-while i < ((unsafe { (*hdmi).max_lanes }) as i32) {
-if drm_dp_dpcd_read_byte(aux, 12343i32.wrapping_add(i) as u32, core::ptr::addr_of_mut!(buf)) < 0 {
-return;
-}
-error_count = ((buf as i32) & 7i32) as u8;
-match error_count as i32 {
-4 => {
-num_error = 100;
-}
-2 => {
-num_error = 10;
-}
-1 => {
-num_error = 3;
-}
-_ => {
-num_error = 0;
-}
-}
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: More than %d errors since the last read for lane %d".as_ptr() as *const u8, (*aux).name, num_error, i) };
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_dp_pcon_hdmi_frl_link_error_count(
+    aux: *mut drm_dp_aux,
+    connector: *mut drm_connector,
+) {
+    let mut buf: u8 = 0;
+    let mut error_count: u8 = 0;
+    let mut i: i32 = 0;
+    let mut num_error: i32 = 0;
+    let hdmi: *mut drm_hdmi_info = unsafe {
+        core::ptr::addr_of_mut!((*connector).display_info.hdmi)
+    };
+    i = 0;
+    while i < unsafe { (*hdmi).max_lanes as i32 } {
+        if drm_dp_dpcd_read_byte(
+            aux,
+            DP_PCON_HDMI_ERROR_STATUS_LN0.wrapping_add(i) as u32,
+            core::ptr::addr_of_mut!(buf),
+        ) < 0 {
+            return;
+        }
+        error_count = ((buf as i32) & DP_PCON_HDMI_ERROR_COUNT_MASK) as u8;
+        match error_count as i32 {
+            4 => {
+                num_error = 100;
+            }
+            2 => {
+                num_error = 10;
+            }
+            1 => {
+                num_error = 3;
+            }
+            _ => {
+                num_error = 0;
+            }
+        }
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: More than %d errors since the last read for lane %d"
+                    .as_ptr() as *mut u8,
+                (*aux).name,
+                num_error,
+                i
+            );
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_hdmi_frl_link_error_count_789: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_connector)>, *mut ()>(Some(drm_dp_pcon_hdmi_frl_link_error_count)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_hdmi_frl_link_error_count_789: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_connector)>, *mut ()>(
+        Some(drm_dp_pcon_hdmi_frl_link_error_count),
+    )
+};
 
 /// drm_dp_pcon_enc_is_dsc_1_2 - Does PCON Encoder supports DSC 1.2
 /// @pcon_dsc_dpcd: DSC capabilities of the PCON DSC Encoder
@@ -18316,18 +20317,30 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_hdmi_frl_link_error_count_789: *m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_enc_is_dsc_1_2")]
 extern "C" fn drm_dp_pcon_enc_is_dsc_1_2(pcon_dsc_dpcd: *const u8) -> bool {
-let buf: u8 = unsafe { *pcon_dsc_dpcd.wrapping_offset(1i32 as isize) };
-let major_v: u8 = (((buf as i32) & 15i32) >> 0i32) as u8;
-let minor_v: u8 = (((buf as i32) & 240i32) >> 4i32) as u8;
-if (major_v as i32) == 1 && (minor_v as i32) == 2 {
-return true;
-}
-false
+    let mut buf: u8 = 0;
+    let mut major_v: u8 = 0;
+    let mut minor_v: u8 = 0;
+    buf = unsafe {
+        *pcon_dsc_dpcd
+            .wrapping_offset(
+                DP_PCON_DSC_VERSION.wrapping_sub(DP_PCON_DSC_ENCODER) as isize,
+            )
+    };
+    major_v = (((buf as i32) & DP_PCON_DSC_MAJOR_MASK) >> DP_PCON_DSC_MAJOR_SHIFT) as u8;
+    minor_v = (((buf as i32) & DP_PCON_DSC_MINOR_MASK) >> DP_PCON_DSC_MINOR_SHIFT) as u8;
+    if (major_v as i32) == 1 && (minor_v as i32) == 2 {
+        return true;
+    }
+    false
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_enc_is_dsc_1_2_790: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(Some(drm_dp_pcon_enc_is_dsc_1_2)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_enc_is_dsc_1_2_790: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(
+        Some(drm_dp_pcon_enc_is_dsc_1_2),
+    )
+};
 
 /// drm_dp_pcon_dsc_max_slices - Get max slices supported by PCON DSC Encoder
 /// @pcon_dsc_dpcd: DSC capabilities of the PCON DSC Encoder
@@ -18336,44 +20349,60 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_enc_is_dsc_1_2_790: *mut () = uns
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_dsc_max_slices")]
 extern "C" fn drm_dp_pcon_dsc_max_slices(pcon_dsc_dpcd: *const u8) -> i32 {
-let slice_cap1: u8 = unsafe { *pcon_dsc_dpcd.wrapping_offset(4i32 as isize) };
-let slice_cap2: u8 = unsafe { *pcon_dsc_dpcd.wrapping_offset(10i32 as isize) };
-if (slice_cap2 as i32) & 4i32 != 0 {
-return 24;
-}
-if (slice_cap2 as i32) & 2i32 != 0 {
-return 20;
-}
-if (slice_cap2 as i32) & 1i32 != 0 {
-return 16;
-}
-if (slice_cap1 as i32) & 128i32 != 0 {
-return 12;
-}
-if (slice_cap1 as i32) & 64i32 != 0 {
-return 10;
-}
-if (slice_cap1 as i32) & 32i32 != 0 {
-return 8;
-}
-if (slice_cap1 as i32) & 16i32 != 0 {
-return 6;
-}
-if (slice_cap1 as i32) & 8i32 != 0 {
-return 4;
-}
-if (slice_cap1 as i32) & 2i32 != 0 {
-return 2;
-}
-if (slice_cap1 as i32) & 1i32 != 0 {
-return 1;
-}
-0
+    let mut slice_cap1: u8 = 0;
+    let mut slice_cap2: u8 = 0;
+    slice_cap1 = unsafe {
+        *pcon_dsc_dpcd
+            .wrapping_offset(
+                DP_PCON_DSC_SLICE_CAP_1.wrapping_sub(DP_PCON_DSC_ENCODER) as isize,
+            )
+    };
+    slice_cap2 = unsafe {
+        *pcon_dsc_dpcd
+            .wrapping_offset(
+                DP_PCON_DSC_SLICE_CAP_2.wrapping_sub(DP_PCON_DSC_ENCODER) as isize,
+            )
+    };
+    if (slice_cap2 as i32) & DP_PCON_DSC_24_PER_DSC_ENC != 0 {
+        return 24;
+    }
+    if (slice_cap2 as i32) & DP_PCON_DSC_20_PER_DSC_ENC != 0 {
+        return 20;
+    }
+    if (slice_cap2 as i32) & DP_PCON_DSC_16_PER_DSC_ENC != 0 {
+        return 16;
+    }
+    if (slice_cap1 as i32) & DP_PCON_DSC_12_PER_DSC_ENC != 0 {
+        return 12;
+    }
+    if (slice_cap1 as i32) & DP_PCON_DSC_10_PER_DSC_ENC != 0 {
+        return 10;
+    }
+    if (slice_cap1 as i32) & DP_PCON_DSC_8_PER_DSC_ENC != 0 {
+        return 8;
+    }
+    if (slice_cap1 as i32) & DP_PCON_DSC_6_PER_DSC_ENC != 0 {
+        return 6;
+    }
+    if (slice_cap1 as i32) & DP_PCON_DSC_4_PER_DSC_ENC != 0 {
+        return 4;
+    }
+    if (slice_cap1 as i32) & DP_PCON_DSC_2_PER_DSC_ENC != 0 {
+        return 2;
+    }
+    if (slice_cap1 as i32) & DP_PCON_DSC_1_PER_DSC_ENC != 0 {
+        return 1;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_dsc_max_slices_791: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(Some(drm_dp_pcon_dsc_max_slices)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_dsc_max_slices_791: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_dsc_max_slices),
+    )
+};
 
 /// drm_dp_pcon_dsc_max_slice_width() - Get max slice width for Pcon DSC encoder
 /// @pcon_dsc_dpcd: DSC capabilities of the PCON DSC Encoder
@@ -18382,13 +20411,23 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_dsc_max_slices_791: *mut () = uns
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_dsc_max_slice_width")]
 extern "C" fn drm_dp_pcon_dsc_max_slice_width(pcon_dsc_dpcd: *const u8) -> i32 {
-let buf: u8 = unsafe { *pcon_dsc_dpcd.wrapping_offset(9i32 as isize) };
-(buf as i32).wrapping_mul(320)
+    let mut buf: u8 = 0;
+    buf = unsafe {
+        *pcon_dsc_dpcd
+            .wrapping_offset(
+                DP_PCON_DSC_MAX_SLICE_WIDTH.wrapping_sub(DP_PCON_DSC_ENCODER) as isize,
+            )
+    };
+    (buf as i32).wrapping_mul(DP_DSC_SLICE_WIDTH_MULTIPLIER)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_dsc_max_slice_width_792: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(Some(drm_dp_pcon_dsc_max_slice_width)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_dsc_max_slice_width_792: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_dsc_max_slice_width),
+    )
+};
 
 /// drm_dp_pcon_dsc_bpp_incr() - Get bits per pixel increment for PCON DSC encoder
 /// @pcon_dsc_dpcd: DSC capabilities of the PCON DSC Encoder
@@ -18397,46 +20436,59 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_dsc_max_slice_width_792: *mut () 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_dsc_bpp_incr")]
 extern "C" fn drm_dp_pcon_dsc_bpp_incr(pcon_dsc_dpcd: *const u8) -> i32 {
-let buf: u8 = unsafe { *pcon_dsc_dpcd.wrapping_offset(12i32 as isize) };
-match (buf as i32) & 7i32 {
-0 => {
-return 16;
-}
-1 => {
-return 8;
-}
-2 => {
-return 4;
-}
-3 => {
-return 2;
-}
-4 => {
-return 1;
-}
-_ => {
-}
-}
-0
+    let mut buf: u8 = 0;
+    buf = unsafe {
+        *pcon_dsc_dpcd
+            .wrapping_offset(
+                DP_PCON_DSC_BPP_INCR.wrapping_sub(DP_PCON_DSC_ENCODER) as isize,
+            )
+    };
+    match (buf as i32) & DP_PCON_DSC_BPP_INCR_MASK {
+        0 => {
+            return 16;
+        }
+        1 => {
+            return 8;
+        }
+        2 => {
+            return 4;
+        }
+        3 => {
+            return 2;
+        }
+        4 => {
+            return 1;
+        }
+        _ => {}
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_dsc_bpp_incr_793: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(Some(drm_dp_pcon_dsc_bpp_incr)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_dsc_bpp_incr_793: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_dsc_bpp_incr),
+    )
+};
 
 fn drm_dp_pcon_configure_dsc_enc(aux: *mut drm_dp_aux, pps_buf_config: u8) -> i32 {
-let mut buf: u8 = 0;
-let ret: i32 = drm_dp_dpcd_read_byte(aux, 12370u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return ret;
-}
-buf = ((buf as i32) | 2i32) as u8;
-if (pps_buf_config as i32) <= 2 {
-let __v3: u8 = ((buf as i32) & -13i32) as u8;
-buf = __v3;
-buf = ((buf as i32) | (pps_buf_config as i32) << 2i32) as u8;
-}
-drm_dp_dpcd_write_byte(aux, 12370u32, buf)
+    let mut buf: u8 = 0;
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_PROTOCOL_CONVERTER_CONTROL_2 as u32,
+        core::ptr::addr_of_mut!(buf),
+    );
+    if ret < 0 {
+        return ret;
+    }
+    buf = ((buf as i32) | DP_PCON_ENABLE_DSC_ENCODER) as u8;
+    if (pps_buf_config as i32) <= DP_PCON_ENC_PPS_OVERRIDE_EN_BUFFER {
+        buf = ((buf as i32) & !DP_PCON_ENCODER_PPS_OVERRIDE_MASK) as u8;
+        buf = ((buf as i32) | (pps_buf_config as i32) << 2i32) as u8;
+    }
+    drm_dp_dpcd_write_byte(aux, DP_PROTOCOL_CONVERTER_CONTROL_2 as u32, buf)
 }
 
 /// drm_dp_pcon_pps_default() - Let PCON fill the default pps parameters
@@ -18447,12 +20499,16 @@ drm_dp_dpcd_write_byte(aux, 12370u32, buf)
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_pps_default")]
 extern "C" fn drm_dp_pcon_pps_default(aux: *mut drm_dp_aux) -> i32 {
-drm_dp_pcon_configure_dsc_enc(aux, 0u8)
+    drm_dp_pcon_configure_dsc_enc(aux, DP_PCON_ENC_PPS_OVERRIDE_DISABLED as u8)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_pps_default_794: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(Some(drm_dp_pcon_pps_default)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_pps_default_794: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_pps_default),
+    )
+};
 
 /// drm_dp_pcon_pps_override_buf() - Configure PPS encoder override buffer for
 /// HDMI sink
@@ -18462,17 +20518,30 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_pps_default_794: *mut () = unsafe
 /// Returns 0 on success, else returns negative error code.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_pps_override_buf")]
-extern "C" fn drm_dp_pcon_pps_override_buf(aux: *mut drm_dp_aux, mut pps_buf: *mut u8) -> i32 {
-let ret: i32 = drm_dp_dpcd_write_data(aux, 12544u32, core::ptr::addr_of_mut!(pps_buf) as *mut (), 128u64);
-if ret < 0 {
-return ret;
-}
-drm_dp_pcon_configure_dsc_enc(aux, 2u8)
+extern "C" fn drm_dp_pcon_pps_override_buf(
+    aux: *mut drm_dp_aux,
+    mut pps_buf: *mut u8,
+) -> i32 {
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_write_data(
+        aux,
+        DP_PCON_HDMI_PPS_OVERRIDE_BASE as u32,
+        core::ptr::addr_of_mut!(pps_buf) as *mut (),
+        128u64,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    drm_dp_pcon_configure_dsc_enc(aux, DP_PCON_ENC_PPS_OVERRIDE_EN_BUFFER as u8)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_pps_override_buf_795: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(Some(drm_dp_pcon_pps_override_buf)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_pps_override_buf_795: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_pps_override_buf),
+    )
+};
 
 /// drm_dp_pcon_pps_override_param() - Write PPS parameters to DSC encoder
 /// override registers
@@ -18483,25 +20552,48 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_pps_override_buf_795: *mut () = u
 /// Returns 0 on success, else returns negative error code.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_pps_override_param")]
-extern "C" fn drm_dp_pcon_pps_override_param(aux: *mut drm_dp_aux, pps_param: *mut u8) -> i32 {
-let mut ret: i32 = drm_dp_dpcd_write_data(aux, 12672u32, pps_param.wrapping_offset(0 as isize) as *mut (), 2u64);
-if ret < 0 {
-return ret;
-}
-ret = drm_dp_dpcd_write_data(aux, 12674u32, pps_param.wrapping_offset(2 as isize) as *mut (), 2u64);
-if ret < 0 {
-return ret;
-}
-ret = drm_dp_dpcd_write_data(aux, 12676u32, pps_param.wrapping_offset(4 as isize) as *mut (), 2u64);
-if ret < 0 {
-return ret;
-}
-drm_dp_pcon_configure_dsc_enc(aux, 2u8)
+extern "C" fn drm_dp_pcon_pps_override_param(
+    aux: *mut drm_dp_aux,
+    pps_param: *mut u8,
+) -> i32 {
+    let mut ret: i32 = 0;
+    ret = drm_dp_dpcd_write_data(
+        aux,
+        DP_PCON_HDMI_PPS_OVRD_SLICE_HEIGHT as u32,
+        pps_param.wrapping_offset(0 as isize) as *mut (),
+        2u64,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    ret = drm_dp_dpcd_write_data(
+        aux,
+        DP_PCON_HDMI_PPS_OVRD_SLICE_WIDTH as u32,
+        pps_param.wrapping_offset(2 as isize) as *mut (),
+        2u64,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    ret = drm_dp_dpcd_write_data(
+        aux,
+        DP_PCON_HDMI_PPS_OVRD_BPP as u32,
+        pps_param.wrapping_offset(4 as isize) as *mut (),
+        2u64,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    drm_dp_pcon_configure_dsc_enc(aux, DP_PCON_ENC_PPS_OVERRIDE_EN_BUFFER as u8)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_pps_override_param_796: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(Some(drm_dp_pcon_pps_override_param)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_pps_override_param_796: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut u8) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_pps_override_param),
+    )
+};
 
 /// drm_dp_pcon_convert_rgb_to_ycbcr() - Configure the PCon to convert RGB to Ycbcr
 /// @aux: displayPort AUX channel
@@ -18510,25 +20602,35 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_pps_override_param_796: *mut () =
 /// Returns 0 on success, else returns negative error code.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_pcon_convert_rgb_to_ycbcr")]
-extern "C" fn drm_dp_pcon_convert_rgb_to_ycbcr(aux: *mut drm_dp_aux, color_spc: u8) -> i32 {
-let mut ret: i32 = 0;
-let mut buf: u8 = 0;
-ret = drm_dp_dpcd_read_byte(aux, 12370u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-return ret;
-}
-if (color_spc as i32) & 112i32 != 0 {
-buf = ((buf as i32) | (color_spc as i32) & 112i32) as u8;
-} else {
-let __v3: u8 = ((buf as i32) & -113i32) as u8;
-buf = __v3;
-}
-drm_dp_dpcd_write_byte(aux, 12370u32, buf)
+extern "C" fn drm_dp_pcon_convert_rgb_to_ycbcr(
+    aux: *mut drm_dp_aux,
+    color_spc: u8,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut buf: u8 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_PROTOCOL_CONVERTER_CONTROL_2 as u32,
+        core::ptr::addr_of_mut!(buf),
+    );
+    if ret < 0 {
+        return ret;
+    }
+    if (color_spc as i32) & DP_CONVERSION_RGB_YCBCR_MASK != 0 {
+        buf = ((buf as i32) | (color_spc as i32) & DP_CONVERSION_RGB_YCBCR_MASK) as u8;
+    } else {
+        buf = ((buf as i32) & !DP_CONVERSION_RGB_YCBCR_MASK) as u8;
+    }
+    drm_dp_dpcd_write_byte(aux, DP_PROTOCOL_CONVERTER_CONTROL_2 as u32, buf)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_pcon_convert_rgb_to_ycbcr_797: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u8) -> i32>, *mut ()>(Some(drm_dp_pcon_convert_rgb_to_ycbcr)) };
+static mut __UNIQUE_ID_addressable_drm_dp_pcon_convert_rgb_to_ycbcr_797: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, u8) -> i32>, *mut ()>(
+        Some(drm_dp_pcon_convert_rgb_to_ycbcr),
+    )
+};
 
 /// drm_edp_backlight_set_level() - Set the backlight level of an eDP panel via AUX
 /// @aux: The DP AUX channel to use
@@ -18541,77 +20643,109 @@ static mut __UNIQUE_ID_addressable_drm_dp_pcon_convert_rgb_to_ycbcr_797: *mut ()
 /// Returns: %0 on success, negative error code on failure
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_edp_backlight_set_level")]
-extern "C" fn drm_edp_backlight_set_level(aux: *mut drm_dp_aux, bl: *const drm_edp_backlight_info, mut level: u32) -> i32 {
-let mut ret: i32 = 0;
-let mut offset: u32 = 1826;
-let mut buf: [u8; 3] = {
-let mut __t0: [u8; 3] = unsafe { core::mem::zeroed() };
-__t0[0] = 0u8;
-__t0
-};
-let mut len: u64 = 2;
-// The panel uses the PWM for controlling brightness levels
-if !(((unsafe { (*bl).__slate_bits_0.__get_aux_set() }) as i32) != 0 || ((unsafe { (*bl).__slate_bits_0.__get_luminance_set() }) as i32) != 0) {
-return 0;
-}
-if ((unsafe { (*bl).__slate_bits_0.__get_luminance_set() }) as i32) != 0 {
-level = level.wrapping_mul(1000);
-level &= 16777215;
-buf[0] = (level & 255) as u8;
-buf[1] = ((level & 65280) >> 8i32) as u8;
-buf[2] = ((level & 16711680) >> 16i32) as u8;
-offset = 1844;
-len = 3;
-} else {
-if ((unsafe { (*bl).__slate_bits_0.__get_lsb_reg_used() }) as i32) != 0 {
-buf[0] = ((level & 65280) >> 8i32) as u8;
-buf[1] = (level & 255) as u8;
-} else {
-buf[0] = level as u8;
-}
-}
-ret = drm_dp_dpcd_write_data(aux, offset, buf.as_mut_ptr() as *mut (), len);
-if ret < 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: Failed to write aux backlight level: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-return ret;
-}
-0
+extern "C" fn drm_edp_backlight_set_level(
+    aux: *mut drm_dp_aux,
+    bl: *const drm_edp_backlight_info,
+    mut level: u32,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut offset: u32 = DP_EDP_BACKLIGHT_BRIGHTNESS_MSB as u32;
+    let mut buf: [u8; 3] = [0u8; 3];
+    let mut len: u64 = 2;
+    // The panel uses the PWM for controlling brightness levels
+    if !unsafe {
+        (*bl).__slate_bits_0.__get_aux_set()
+            || (*bl).__slate_bits_0.__get_luminance_set()
+    } {
+        return 0;
+    }
+    if unsafe { (*bl).__slate_bits_0.__get_luminance_set() } {
+        level = level.wrapping_mul(1000);
+        level &= 0xffffff;
+        buf[0] = (level & 0x0000ff) as u8;
+        buf[1] = ((level & 0x00ff00) >> 8i32) as u8;
+        buf[2] = ((level & 0xff0000) >> 16i32) as u8;
+        offset = DP_EDP_PANEL_TARGET_LUMINANCE_VALUE as u32;
+        len = 3;
+    } else {
+        if unsafe { (*bl).__slate_bits_0.__get_lsb_reg_used() } {
+            buf[0] = ((level & 0xff00) >> 8i32) as u8;
+            buf[1] = (level & 0x00ff) as u8;
+        } else {
+            buf[0] = level as u8;
+        }
+    }
+    ret = drm_dp_dpcd_write_data(aux, offset, buf.as_mut_ptr() as *mut (), len);
+    if ret < 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: Failed to write aux backlight level: %d\n".as_ptr()
+                    as *mut u8,
+                (*aux).name,
+                ret
+            );
+        }
+        return ret;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_edp_backlight_set_level_798: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const drm_edp_backlight_info, u32) -> i32>, *mut ()>(Some(drm_edp_backlight_set_level)) };
+static mut __UNIQUE_ID_addressable_drm_edp_backlight_set_level_798: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const drm_edp_backlight_info, u32) -> i32>, *mut ()>(
+        Some(drm_edp_backlight_set_level),
+    )
+};
 
-fn drm_edp_backlight_set_enable(aux: *mut drm_dp_aux, bl: *const drm_edp_backlight_info, enable: bool) -> i32 {
-let mut ret: i32 = 0;
-let mut buf: u8 = 0;
-// This panel uses the EDP_BL_PWR GPIO for enablement
-if ((unsafe { (*bl).__slate_bits_0.__get_aux_enable() }) as i32) == 0 {
-return 0;
-}
-ret = drm_dp_dpcd_read_byte(aux, 1824u32, core::ptr::addr_of_mut!(buf));
-if ret < 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: Failed to read eDP display control register: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-return ret;
-}
-if enable {
-buf = ((buf as i32) | 1i32) as u8;
-} else {
-let __v4: u8 = ((buf as i32) & -2i32) as u8;
-buf = __v4;
-}
-ret = drm_dp_dpcd_write_byte(aux, 1824u32, buf);
-if ret < 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, c"[drm] *ERROR* %s: Failed to write eDP display control register: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-return ret;
-}
-0
+fn drm_edp_backlight_set_enable(
+    aux: *mut drm_dp_aux,
+    bl: *const drm_edp_backlight_info,
+    enable: bool,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut buf: u8 = 0;
+    // This panel uses the EDP_BL_PWR GPIO for enablement
+    if !unsafe { (*bl).__slate_bits_0.__get_aux_enable() } {
+        return 0;
+    }
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_EDP_DISPLAY_CONTROL_REGISTER as u32,
+        core::ptr::addr_of_mut!(buf),
+    );
+    if ret < 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: Failed to read eDP display control register: %d\n"
+                    .as_ptr() as *mut u8,
+                (*aux).name,
+                ret
+            );
+        }
+        return ret;
+    }
+    if enable {
+        buf = ((buf as i32) | DP_EDP_BACKLIGHT_ENABLE) as u8;
+    } else {
+        buf = ((buf as i32) & !DP_EDP_BACKLIGHT_ENABLE) as u8;
+    }
+    ret = drm_dp_dpcd_write_byte(aux, DP_EDP_DISPLAY_CONTROL_REGISTER as u32, buf);
+    if ret < 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*aux).drm_dev as *const drm_device),
+                c"[drm] *ERROR* %s: Failed to write eDP display control register: %d\n"
+                    .as_ptr() as *mut u8,
+                (*aux).name,
+                ret
+            );
+        }
+        return ret;
+    }
+    0
 }
 
 /// drm_edp_backlight_enable() - Enable an eDP panel's backlight using DPCD
@@ -18632,49 +20766,92 @@ return ret;
 /// Returns: %0 on success, negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_edp_backlight_enable")]
-extern "C" fn drm_edp_backlight_enable(aux: *mut drm_dp_aux, bl: *const drm_edp_backlight_info, level: u32) -> i32 {
-let mut ret: i32 = 0;
-let mut dpcd_buf: u8 = if ((unsafe { (*bl).__slate_bits_0.__get_aux_set() }) as i32) != 0 {
-2u8
-} else {
-0u8
-};
-if ((unsafe { (*bl).__slate_bits_0.__get_luminance_set() }) as i32) != 0 {
-dpcd_buf = ((dpcd_buf as i32) | 128i32) as u8;
-}
-if (unsafe { (*bl).pwmgen_bit_count }) != 0 {
-ret = drm_dp_dpcd_write_byte(aux, 1828u32, unsafe { (*bl).pwmgen_bit_count });
-if ret < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to write aux pwmgen bit count: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-}
-}
-if (unsafe { (*bl).pwm_freq_pre_divider }) != 0 {
-ret = drm_dp_dpcd_write_byte(aux, 1832u32, unsafe { (*bl).pwm_freq_pre_divider });
-if ret < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to write aux backlight frequency: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-} else {
-dpcd_buf = ((dpcd_buf as i32) | 8i32) as u8;
-}
-}
-ret = drm_dp_dpcd_write_byte(aux, 1825u32, dpcd_buf);
-if ret < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to write aux backlight mode: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-return if ret < 0 { ret } else { 5i32.wrapping_neg() };
-}
-ret = drm_edp_backlight_set_level(aux, bl, level);
-if ret < 0 {
-return ret;
-}
-ret = drm_edp_backlight_set_enable(aux, bl, true);
-if ret < 0 {
-return ret;
-}
-0
+extern "C" fn drm_edp_backlight_enable(
+    aux: *mut drm_dp_aux,
+    bl: *const drm_edp_backlight_info,
+    level: u32,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut dpcd_buf: u8 = if unsafe { (*bl).__slate_bits_0.__get_aux_set() } {
+        DP_EDP_BACKLIGHT_CONTROL_MODE_DPCD as u8
+    } else {
+        DP_EDP_BACKLIGHT_CONTROL_MODE_PWM as u8
+    };
+    if unsafe { (*bl).__slate_bits_0.__get_luminance_set() } {
+        dpcd_buf = ((dpcd_buf as i32) | DP_EDP_PANEL_LUMINANCE_CONTROL_ENABLE) as u8;
+    }
+    if (unsafe { (*bl).pwmgen_bit_count }) != 0 {
+        ret = drm_dp_dpcd_write_byte(
+            aux,
+            DP_EDP_PWMGEN_BIT_COUNT as u32,
+            unsafe { (*bl).pwmgen_bit_count },
+        );
+        if ret < 0 {
+            unsafe {
+                drm_dbg_kms!(
+                    (*aux).drm_dev,
+                    c"%s: Failed to write aux pwmgen bit count: %d\n".as_ptr()
+                        as *mut u8,
+                    (*aux).name,
+                    ret
+                );
+            }
+        }
+    }
+    if (unsafe { (*bl).pwm_freq_pre_divider }) != 0 {
+        ret = drm_dp_dpcd_write_byte(
+            aux,
+            DP_EDP_BACKLIGHT_FREQ_SET as u32,
+            unsafe { (*bl).pwm_freq_pre_divider },
+        );
+        if ret < 0 {
+            unsafe {
+                drm_dbg_kms!(
+                    (*aux).drm_dev,
+                    c"%s: Failed to write aux backlight frequency: %d\n".as_ptr()
+                        as *mut u8,
+                    (*aux).name,
+                    ret
+                );
+            }
+        } else {
+            dpcd_buf = ((dpcd_buf as i32) | DP_EDP_BACKLIGHT_FREQ_AUX_SET_ENABLE) as u8;
+        }
+    }
+    ret = drm_dp_dpcd_write_byte(
+        aux,
+        DP_EDP_BACKLIGHT_MODE_SET_REGISTER as u32,
+        dpcd_buf,
+    );
+    if ret < 0 {
+        unsafe {
+            drm_dbg_kms!(
+                (*aux).drm_dev,
+                c"%s: Failed to write aux backlight mode: %d\n".as_ptr() as *mut u8,
+                (*aux).name,
+                ret
+            );
+        }
+        return if ret < 0 { ret } else { EIO.wrapping_neg() };
+    }
+    ret = drm_edp_backlight_set_level(aux, bl, level);
+    if ret < 0 {
+        return ret;
+    }
+    ret = drm_edp_backlight_set_enable(aux, bl, true);
+    if ret < 0 {
+        return ret;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_edp_backlight_enable_799: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const drm_edp_backlight_info, u32) -> i32>, *mut ()>(Some(drm_edp_backlight_enable)) };
+static mut __UNIQUE_ID_addressable_drm_edp_backlight_enable_799: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const drm_edp_backlight_info, u32) -> i32>, *mut ()>(
+        Some(drm_edp_backlight_enable),
+    )
+};
 
 /// drm_edp_backlight_disable() - Disable an eDP backlight using DPCD, if supported
 /// @aux: The DP AUX channel to use
@@ -18691,252 +20868,364 @@ static mut __UNIQUE_ID_addressable_drm_edp_backlight_enable_799: *mut () = unsaf
 /// Returns: %0 on success or no-op, negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_edp_backlight_disable")]
-extern "C" fn drm_edp_backlight_disable(aux: *mut drm_dp_aux, bl: *const drm_edp_backlight_info) -> i32 {
-let ret: i32 = drm_edp_backlight_set_enable(aux, bl, false);
-if ret < 0 {
-return ret;
-}
-0
+extern "C" fn drm_edp_backlight_disable(
+    aux: *mut drm_dp_aux,
+    bl: *const drm_edp_backlight_info,
+) -> i32 {
+    let mut ret: i32 = 0;
+    ret = drm_edp_backlight_set_enable(aux, bl, false);
+    if ret < 0 {
+        return ret;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_edp_backlight_disable_800: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const drm_edp_backlight_info) -> i32>, *mut ()>(Some(drm_edp_backlight_disable)) };
+static mut __UNIQUE_ID_addressable_drm_edp_backlight_disable_800: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *const drm_edp_backlight_info) -> i32>, *mut ()>(
+        Some(drm_edp_backlight_disable),
+    )
+};
 
-fn drm_edp_backlight_probe_max(aux: *mut drm_dp_aux, bl: *mut drm_edp_backlight_info, driver_pwm_freq_hz: u16, edp_dpcd: *const u8) -> i32 {
-let mut __UNIQUE_ID_h__808: i32 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_l__807: i32 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_v__806: i32 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_h__803: u8 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_l__802: u8 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_v__801: u8 = unsafe { core::mem::zeroed() };
-let mut bit_count: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut u8 = core::ptr::addr_of_mut!(bit_count) as *mut u8;
-let mut pn_max: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut u8 = core::ptr::addr_of_mut!(pn_max) as *mut u8;
-let mut pn_min: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut u8 = core::ptr::addr_of_mut!(pn_min) as *mut u8;
-let mut pn: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut u8 = core::ptr::addr_of_mut!(pn) as *mut u8;
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut f: i32 = unsafe { core::mem::zeroed() };
-let mut fxp_actual: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut i32 = core::ptr::addr_of_mut!(fxp_actual) as *mut i32;
-let mut fxp_max: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut i32 = core::ptr::addr_of_mut!(fxp_max) as *mut i32;
-let mut fxp_min: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut i32 = core::ptr::addr_of_mut!(fxp_min) as *mut i32;
-let mut fxp: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_37: *mut i32 = core::ptr::addr_of_mut!(fxp) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_37 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-f = 1;
-let __slate_auto_bytes_4 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_6 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_7 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-if ((*bl).__slate_bits_0.__get_aux_set() as i32) == 0 {
-return 0;
-} else {
-*__slate_slot_32 = drm_dp_dpcd_read_byte(aux, 1828u32, core::ptr::addr_of_mut!(*__slate_slot_28));
-if *__slate_slot_32 < 0 {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to read pwmgen bit count cap: %d\n".as_ptr() as *const u8, (*aux).name, *__slate_slot_32);
-return 19i32.wrapping_neg();
-} else {
-*__slate_slot_28 = ((*__slate_slot_28 as i32) & 31i32) as u8;
-*__slate_slot_32 = drm_dp_dpcd_read_byte(aux, 1829u32, core::ptr::addr_of_mut!(*__slate_slot_30));
-if *__slate_slot_32 < 0 {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to read pwmgen bit count cap min: %d\n".as_ptr() as *const u8, (*aux).name, *__slate_slot_32);
-return 19i32.wrapping_neg();
-} else {
-*__slate_slot_30 = ((*__slate_slot_30 as i32) & 31i32) as u8;
-*__slate_slot_32 = drm_dp_dpcd_read_byte(aux, 1830u32, core::ptr::addr_of_mut!(*__slate_slot_29));
-if *__slate_slot_32 < 0 {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to read pwmgen bit count cap max: %d\n".as_ptr() as *const u8, (*aux).name, *__slate_slot_32);
-return 19i32.wrapping_neg();
-} else {
-*__slate_slot_29 = ((*__slate_slot_29 as i32) & 31i32) as u8;
-if unlikely__2!((*__slate_slot_30 as i32) > (*__slate_slot_29 as i32)) != 0 {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Invalid pwmgen bit count cap min/max returned: %d %d\n".as_ptr() as *const u8, (*aux).name, *__slate_slot_30 as i32, *__slate_slot_29 as i32);
-return 22i32.wrapping_neg();
-} else {
-// Per VESA eDP Spec v1.4b, section 3.3.10.2:
-// If DP_EDP_PWMGEN_BIT_COUNT is less than DP_EDP_PWMGEN_BIT_COUNT_CAP_MIN,
-// the sink must use the MIN value as the effective PWM bit count.
-// Clamp the reported value to the [MIN, MAX] capability range to ensure
-// correct brightness scaling on compliant eDP panels.
-// Only enable this logic if the [MIN, MAX] range is valid in regard to Spec.
-*__slate_slot_31 = *__slate_slot_28;
-if (*__slate_slot_28 as i32) < (*__slate_slot_30 as i32) {
-__UNIQUE_ID_v__801 = *__slate_slot_28;
-__UNIQUE_ID_l__802 = *__slate_slot_30;
-__UNIQUE_ID_h__803 = *__slate_slot_29;
-loop {
-if !(!statically_true!((__UNIQUE_ID_l__802 as i32) > (__UNIQUE_ID_h__803 as i32))) {
-__compiletime_assert_804();
-core::hint::unreachable_unchecked();
-}
-if true {
-break;
-}
-}
-while false {
-}
-*__slate_slot_31 = (if (__UNIQUE_ID_v__801 as i32) >= (__UNIQUE_ID_h__803 as i32) { __UNIQUE_ID_h__803 as i32 } else { if (__UNIQUE_ID_v__801 as i32) <= (__UNIQUE_ID_l__802 as i32) { __UNIQUE_ID_l__802 as i32 } else { __UNIQUE_ID_v__801 as i32 } }) as u8;
-}
-(*bl).max = (1i32 << (*__slate_slot_31 as i32)).wrapping_sub(1) as u32;
-if driver_pwm_freq_hz == 0 {
-if (*__slate_slot_31 as i32) == (*__slate_slot_28 as i32) {
-return 0;
-}
-} else {
-// Set PWM Frequency divider to match desired frequency provided by the driver.
-// The PWM Frequency is calculated as 27Mhz / (F x P).
-// - Where F = PWM Frequency Pre-Divider value programmed by field 7:0 of the
-//             EDP_BACKLIGHT_FREQ_SET register (DPCD Address 00728h)
-// - Where P = 2^Pn, where Pn is the value programmed by field 4:0 of the
-//             EDP_PWMGEN_BIT_COUNT register (DPCD Address 00724h)
-let __x_3: i32 = 27000000i32;
-let __d_3: u16 = driver_pwm_freq_hz;
-// Find desired value of (F x P)
-// Note that, if F x P is out of supported range, the maximum value or minimum value will
-// applied automatically. So no need to check that.
-*__slate_slot_37 = if 1i32.wrapping_neg() > 0 || ((1i32.wrapping_neg() as u16) as i32) > 0 || ((__x_3 > 0) as i32) == (((__d_3 as i32) > 0) as i32) { __x_3.wrapping_add((__d_3 as i32) / 2) / (__d_3 as i32) } else { __x_3.wrapping_sub((__d_3 as i32) / 2) / (__d_3 as i32) };
-let __x_2: i32 = (*__slate_slot_37).wrapping_mul(3);
-let __d_2: i32 = 4;
-// Use highest possible value of Pn for more granularity of brightness adjustment while
-// satisfying the conditions below.
-// - Pn is in the range of Pn_min and Pn_max
-// - F is in the range of 1 and 255
-// - FxP is within 25% of desired value.
-//   Note: 25% is arbitrary value and may need some tweak.
-//
-// Ensure frequency is within 25% of desired value
-*__slate_slot_36 = if 1i32.wrapping_neg() > 0 || 1i32.wrapping_neg() > 0 || ((__x_2 > 0) as i32) == ((__d_2 > 0) as i32) { __x_2.wrapping_add(__d_2 / 2) / __d_2 } else { __x_2.wrapping_sub(__d_2 / 2) / __d_2 };
-let __x_1: i32 = (*__slate_slot_37).wrapping_mul(5);
-let __d_1: i32 = 4;
-*__slate_slot_35 = if 1i32.wrapping_neg() > 0 || 1i32.wrapping_neg() > 0 || ((__x_1 > 0) as i32) == ((__d_1 > 0) as i32) { __x_1.wrapping_add(__d_1 / 2) / __d_1 } else { __x_1.wrapping_sub(__d_1 / 2) / __d_1 };
-if *__slate_slot_36 < 1i32 << (*__slate_slot_30 as i32) || 255i32 << (*__slate_slot_29 as i32) < *__slate_slot_35 {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Driver defined backlight frequency (%d) out of range\n".as_ptr() as *const u8, (*aux).name, driver_pwm_freq_hz as i32);
-return 0;
-} else {
-*__slate_slot_31 = *__slate_slot_29;
-while (*__slate_slot_31 as i32) >= (*__slate_slot_30 as i32) {
-let __x: i32 = *__slate_slot_37;
-let __d: i32 = 1i32 << (*__slate_slot_31 as i32);
-__UNIQUE_ID_v__806 = if 1i32.wrapping_neg() > 0 || 1i32.wrapping_neg() > 0 || ((__x > 0) as i32) == ((__d > 0) as i32) { __x.wrapping_add(__d / 2) / __d } else { __x.wrapping_sub(__d / 2) / __d };
-__UNIQUE_ID_l__807 = 1;
-__UNIQUE_ID_h__808 = 255;
-loop {
-if !(!statically_true!(__UNIQUE_ID_l__807 > __UNIQUE_ID_h__808)) {
-__compiletime_assert_809();
-core::hint::unreachable_unchecked();
-}
-if true {
-break;
-}
-}
-loop {
-if __types_ok3!(__UNIQUE_ID_v__806, __UNIQUE_ID_l__807, __UNIQUE_ID_h__808) == 0 {
-__compiletime_assert_810();
-core::hint::unreachable_unchecked();
-}
-if true {
-break;
-}
-}
-f = if __UNIQUE_ID_v__806 >= __UNIQUE_ID_h__808 { __UNIQUE_ID_h__808 } else { if __UNIQUE_ID_v__806 <= __UNIQUE_ID_l__807 { __UNIQUE_ID_l__807 } else { __UNIQUE_ID_v__806 } };
-*__slate_slot_34 = f << (*__slate_slot_31 as i32);
-if *__slate_slot_36 <= *__slate_slot_34 && *__slate_slot_34 <= *__slate_slot_35 {
-break;
-} else {
-*__slate_slot_31 = (*__slate_slot_31 as i32).wrapping_sub(1) as u8;
-}
-}
-}
-}
-*__slate_slot_32 = drm_dp_dpcd_write_byte(aux, 1828u32, *__slate_slot_31);
-if *__slate_slot_32 < 0 {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, (b"%s: Failed to write aux pwmgen bit count: %d\n\0".as_ptr() as *mut u8) as *const u8, (*aux).name, *__slate_slot_32);
-return 0;
-} else {
-if driver_pwm_freq_hz == 0 {
-return 0;
-} else {
-(*bl).pwmgen_bit_count = *__slate_slot_31;
-(*bl).max = (1i32 << (*__slate_slot_31 as i32)).wrapping_sub(1) as u32;
-if (*edp_dpcd.wrapping_offset(2 as isize) as i32) & 32i32 != 0 {
-(*bl).pwm_freq_pre_divider = f as u8;
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Using backlight frequency from driver (%dHz)\n".as_ptr() as *const u8, (*aux).name, driver_pwm_freq_hz as i32);
-}
-return 0;
-}
-}
-}
-}
-}
-}
-}
-}
+fn drm_edp_backlight_probe_max(
+    aux: *mut drm_dp_aux,
+    bl: *mut drm_edp_backlight_info,
+    driver_pwm_freq_hz: u16,
+    edp_dpcd: *const u8,
+) -> i32 {
+    let mut fxp: i32 = 0;
+    let mut fxp_min: i32 = 0;
+    let mut fxp_max: i32 = 0;
+    let mut fxp_actual: i32 = 0;
+    let mut f: i32 = 1;
+    let mut ret: i32 = 0;
+    let mut pn: u8 = 0;
+    let mut pn_min: u8 = 0;
+    let mut pn_max: u8 = 0;
+    let mut bit_count: u8 = 0;
+    if !unsafe { (*bl).__slate_bits_0.__get_aux_set() } {
+        return 0;
+    }
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_EDP_PWMGEN_BIT_COUNT as u32,
+        core::ptr::addr_of_mut!(bit_count),
+    );
+    if ret < 0 {
+        unsafe {
+            drm_dbg_kms!(
+                (*aux).drm_dev,
+                c"%s: Failed to read pwmgen bit count cap: %d\n".as_ptr() as *mut u8,
+                (*aux).name,
+                ret
+            );
+        }
+        return ENODEV.wrapping_neg();
+    }
+    bit_count = ((bit_count as i32) & DP_EDP_PWMGEN_BIT_COUNT_MASK) as u8;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_EDP_PWMGEN_BIT_COUNT_CAP_MIN as u32,
+        core::ptr::addr_of_mut!(pn_min),
+    );
+    if ret < 0 {
+        unsafe {
+            drm_dbg_kms!(
+                (*aux).drm_dev,
+                c"%s: Failed to read pwmgen bit count cap min: %d\n".as_ptr() as *mut u8,
+                (*aux).name,
+                ret
+            );
+        }
+        return ENODEV.wrapping_neg();
+    }
+    pn_min = ((pn_min as i32) & DP_EDP_PWMGEN_BIT_COUNT_MASK) as u8;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_EDP_PWMGEN_BIT_COUNT_CAP_MAX as u32,
+        core::ptr::addr_of_mut!(pn_max),
+    );
+    if ret < 0 {
+        unsafe {
+            drm_dbg_kms!(
+                (*aux).drm_dev,
+                c"%s: Failed to read pwmgen bit count cap max: %d\n".as_ptr() as *mut u8,
+                (*aux).name,
+                ret
+            );
+        }
+        return ENODEV.wrapping_neg();
+    }
+    pn_max = ((pn_max as i32) & DP_EDP_PWMGEN_BIT_COUNT_MASK) as u8;
+    if unlikely__2!((pn_min as i32) > (pn_max as i32)) != 0 {
+        unsafe {
+            drm_dbg_kms__4!(
+                (*aux).drm_dev,
+                c"%s: Invalid pwmgen bit count cap min/max returned: %d %d\n".as_ptr()
+                    as *mut u8,
+                (*aux).name,
+                pn_min as i32,
+                pn_max as i32
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    // Per VESA eDP Spec v1.4b, section 3.3.10.2:
+    // If DP_EDP_PWMGEN_BIT_COUNT is less than DP_EDP_PWMGEN_BIT_COUNT_CAP_MIN,
+    // the sink must use the MIN value as the effective PWM bit count.
+    // Clamp the reported value to the [MIN, MAX] capability range to ensure
+    // correct brightness scaling on compliant eDP panels.
+    // Only enable this logic if the [MIN, MAX] range is valid in regard to Spec.
+    pn = bit_count;
+    if (bit_count as i32) < (pn_min as i32) {
+        let mut __v0: i32;
+        let __UNIQUE_ID_v__801: u8 = bit_count;
+        let __UNIQUE_ID_l__802: u8 = pn_min;
+        let __UNIQUE_ID_h__803: u8 = pn_max;
+        if statically_true!((__UNIQUE_ID_l__802 as i32) > (__UNIQUE_ID_h__803 as i32)) {
+            unsafe { __compiletime_assert_804() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if __types_ok3__2!(__UNIQUE_ID_v__801, __UNIQUE_ID_l__802, __UNIQUE_ID_h__803)
+            == 0 {
+            unsafe { __compiletime_assert_805() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = if (__UNIQUE_ID_v__801 as i32) >= (__UNIQUE_ID_h__803 as i32) {
+            __UNIQUE_ID_h__803 as i32
+        } else if (__UNIQUE_ID_v__801 as i32) <= (__UNIQUE_ID_l__802 as i32) {
+            __UNIQUE_ID_l__802 as i32
+        } else {
+            __UNIQUE_ID_v__801 as i32
+        };
+        pn = __v0 as u8;
+    }
+    unsafe {
+        (*bl).max = (1i32 << (pn as i32)).wrapping_sub(1) as u32;
+    }
+    '__slate_break_1: {
+        if driver_pwm_freq_hz == 0 {
+            if (pn as i32) != (bit_count as i32) {
+                break '__slate_break_1;
+            }
+            return 0;
+        }
+        // Set PWM Frequency divider to match desired frequency provided by the driver.
+        // The PWM Frequency is calculated as 27Mhz / (F x P).
+        // - Where F = PWM Frequency Pre-Divider value programmed by field 7:0 of the
+        //             EDP_BACKLIGHT_FREQ_SET register (DPCD Address 00728h)
+        // - Where P = 2^Pn, where Pn is the value programmed by field 4:0 of the
+        //             EDP_PWMGEN_BIT_COUNT register (DPCD Address 00724h)
+        // Find desired value of (F x P)
+        // Note that, if F x P is out of supported range, the maximum value or minimum value will
+        // applied automatically. So no need to check that.
+        let mut __v2: i32;
+        let __x: i32 = 1000i32.wrapping_mul(27000i32);
+        let __d: u16 = driver_pwm_freq_hz;
+        __v2 = if -1i32 > 0 || ((-1i32 as u16) as i32) > 0
+            || ((__x > 0) as i32) == (((__d as i32) > 0) as i32) {
+            __x.wrapping_add((__d as i32) / 2) / (__d as i32)
+        } else {
+            __x.wrapping_sub((__d as i32) / 2) / (__d as i32)
+        };
+        fxp = __v2;
+        // Use highest possible value of Pn for more granularity of brightness adjustment while
+        // satisfying the conditions below.
+        // - Pn is in the range of Pn_min and Pn_max
+        // - F is in the range of 1 and 255
+        // - FxP is within 25% of desired value.
+        //   Note: 25% is arbitrary value and may need some tweak.
+        //
+        // Ensure frequency is within 25% of desired value
+        let mut __v3: i32;
+        let __x: i32 = fxp.wrapping_mul(3);
+        let __d: i32 = 4;
+        __v3 = if -1i32 > 0 || -1i32 > 0 || ((__x > 0) as i32) == ((__d > 0) as i32) {
+            __x.wrapping_add(__d / 2) / __d
+        } else {
+            __x.wrapping_sub(__d / 2) / __d
+        };
+        fxp_min = __v3;
+        let mut __v4: i32;
+        let __x: i32 = fxp.wrapping_mul(5);
+        let __d: i32 = 4;
+        __v4 = if -1i32 > 0 || -1i32 > 0 || ((__x > 0) as i32) == ((__d > 0) as i32) {
+            __x.wrapping_add(__d / 2) / __d
+        } else {
+            __x.wrapping_sub(__d / 2) / __d
+        };
+        fxp_max = __v4;
+        if fxp_min < 1i32 << (pn_min as i32) || 255i32 << (pn_max as i32) < fxp_max {
+            unsafe {
+                drm_dbg_kms!(
+                    (*aux).drm_dev,
+                    c"%s: Driver defined backlight frequency (%d) out of range\n"
+                        .as_ptr() as *mut u8,
+                    (*aux).name,
+                    driver_pwm_freq_hz as i32
+                );
+            }
+            return 0;
+        }
+        pn = pn_max;
+        while (pn as i32) >= (pn_min as i32) {
+            let mut __v5: i32;
+            let mut __v6: i32;
+            let __x: i32 = fxp;
+            let __d: i32 = 1i32 << (pn as i32);
+            __v6 = if -1i32 > 0 || -1i32 > 0
+                || ((__x > 0) as i32) == ((__d > 0) as i32) {
+                __x.wrapping_add(__d / 2) / __d
+            } else {
+                __x.wrapping_sub(__d / 2) / __d
+            };
+            let __UNIQUE_ID_v__806: i32 = __v6;
+            let __UNIQUE_ID_l__807: i32 = 1;
+            let __UNIQUE_ID_h__808: i32 = 255;
+            if statically_true!(__UNIQUE_ID_l__807 > __UNIQUE_ID_h__808) {
+                unsafe { __compiletime_assert_809() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if __types_ok3!(__UNIQUE_ID_v__806, __UNIQUE_ID_l__807, __UNIQUE_ID_h__808)
+                == 0 {
+                unsafe { __compiletime_assert_810() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v5 = if __UNIQUE_ID_v__806 >= __UNIQUE_ID_h__808 {
+                __UNIQUE_ID_h__808
+            } else if __UNIQUE_ID_v__806 <= __UNIQUE_ID_l__807 {
+                __UNIQUE_ID_l__807
+            } else {
+                __UNIQUE_ID_v__806
+            };
+            f = __v5;
+            fxp_actual = f << (pn as i32);
+            if fxp_min <= fxp_actual && fxp_actual <= fxp_max {
+                break;
+            }
+            pn = (pn as i32).wrapping_sub(1) as u8;
+        }
+    }
+    ret = drm_dp_dpcd_write_byte(aux, DP_EDP_PWMGEN_BIT_COUNT as u32, pn);
+    if ret < 0 {
+        unsafe {
+            drm_dbg_kms!(
+                (*aux).drm_dev,
+                c"%s: Failed to write aux pwmgen bit count: %d\n".as_ptr() as *mut u8,
+                (*aux).name,
+                ret
+            );
+        }
+        return 0;
+    }
+    if driver_pwm_freq_hz == 0 {
+        return 0;
+    }
+    unsafe {
+        (*bl).pwmgen_bit_count = pn;
+        (*bl).max = (1i32 << (pn as i32)).wrapping_sub(1) as u32;
+    }
+    if (unsafe { *edp_dpcd.wrapping_offset(2 as isize) as i32 })
+        & DP_EDP_BACKLIGHT_FREQ_AUX_SET_CAP != 0 {
+        unsafe {
+            (*bl).pwm_freq_pre_divider = f as u8;
+            drm_dbg_kms!(
+                (*aux).drm_dev,
+                c"%s: Using backlight frequency from driver (%dHz)\n".as_ptr()
+                    as *mut u8,
+                (*aux).name,
+                driver_pwm_freq_hz as i32
+            );
+        }
+    }
+    0
 }
 
-fn drm_edp_backlight_probe_state(aux: *mut drm_dp_aux, bl: *mut drm_edp_backlight_info, current_mode: *mut u8) -> i32 {
-let mut ret: i32 = 0;
-let mut buf: [u8; 3] = [0u8; 3];
-let mut mode_reg: u8 = 0;
-ret = drm_dp_dpcd_read_byte(aux, 1825u32, core::ptr::addr_of_mut!(mode_reg));
-if ret < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to read backlight mode: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-return if ret < 0 { ret } else { 5i32.wrapping_neg() };
-}
-unsafe {
-*current_mode = ((mode_reg as i32) & 3i32) as u8;
-}
-if ((unsafe { (*bl).__slate_bits_0.__get_aux_set() }) as i32) == 0 {
-return 0;
-}
-if ((unsafe { *current_mode }) as i32) == 2i32 {
-let size: i32 = 1i32.wrapping_add((unsafe { (*bl).__slate_bits_0.__get_lsb_reg_used() }) as i32);
-if ((unsafe { (*bl).__slate_bits_0.__get_luminance_set() }) as i32) != 0 {
-ret = drm_dp_dpcd_read_data(aux, 1844u32, buf.as_mut_ptr() as *mut (), core::mem::size_of::<[u8; 3]>() as u64);
-if ret < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to read backlight level: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-return ret;
-}
-// Incase luminance is set we want to send the value back in nits but
-// since DP_EDP_PANEL_TARGET_LUMINANCE stores values in millinits we
-// need to divide by 1000.
-return ((buf[0] as i32) | (buf[1] as i32) << 8i32 | (buf[2] as i32) << 16i32) / 1000;
-} else {
-ret = drm_dp_dpcd_read_data(aux, 1826u32, buf.as_mut_ptr() as *mut (), size as u64);
-if ret < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Failed to read backlight level: %d\n".as_ptr() as *const u8, (*aux).name, ret) };
-return ret;
-}
-if ((unsafe { (*bl).__slate_bits_0.__get_lsb_reg_used() }) as i32) != 0 {
-return (buf[0] as i32) << 8i32 | (buf[1] as i32);
-} else {
-return buf[0] as i32;
-}
-}
-}
-// If we're not in DPCD control mode yet, the programmed brightness value is meaningless and
-// the driver should assume max brightness
-(unsafe { (*bl).max }) as i32
+fn drm_edp_backlight_probe_state(
+    aux: *mut drm_dp_aux,
+    bl: *mut drm_edp_backlight_info,
+    current_mode: *mut u8,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut buf: [u8; 3] = [0u8; 3];
+    let mut mode_reg: u8 = 0;
+    ret = drm_dp_dpcd_read_byte(
+        aux,
+        DP_EDP_BACKLIGHT_MODE_SET_REGISTER as u32,
+        core::ptr::addr_of_mut!(mode_reg),
+    );
+    if ret < 0 {
+        unsafe {
+            drm_dbg_kms!(
+                (*aux).drm_dev,
+                c"%s: Failed to read backlight mode: %d\n".as_ptr() as *mut u8,
+                (*aux).name,
+                ret
+            );
+        }
+        return if ret < 0 { ret } else { EIO.wrapping_neg() };
+    }
+    unsafe {
+        *current_mode = ((mode_reg as i32) & DP_EDP_BACKLIGHT_CONTROL_MODE_MASK) as u8;
+    }
+    if !unsafe { (*bl).__slate_bits_0.__get_aux_set() } {
+        return 0;
+    }
+    if (unsafe { *current_mode as i32 }) == DP_EDP_BACKLIGHT_CONTROL_MODE_DPCD {
+        let size: i32 = 1i32
+            .wrapping_add(unsafe { (*bl).__slate_bits_0.__get_lsb_reg_used() as i32 });
+        if unsafe { (*bl).__slate_bits_0.__get_luminance_set() } {
+            ret = drm_dp_dpcd_read_data(
+                aux,
+                DP_EDP_PANEL_TARGET_LUMINANCE_VALUE as u32,
+                buf.as_mut_ptr() as *mut (),
+                core::mem::size_of::<[u8; 3]>() as u64,
+            );
+            if ret < 0 {
+                unsafe {
+                    drm_dbg_kms!(
+                        (*aux).drm_dev,
+                        c"%s: Failed to read backlight level: %d\n".as_ptr() as *mut u8,
+                        (*aux).name,
+                        ret
+                    );
+                }
+                return ret;
+            }
+            // Incase luminance is set we want to send the value back in nits but
+            // since DP_EDP_PANEL_TARGET_LUMINANCE stores values in millinits we
+            // need to divide by 1000.
+            return ((buf[0] as i32) | (buf[1] as i32) << 8i32 | (buf[2] as i32) << 16i32)
+                / 1000;
+        } else {
+            ret = drm_dp_dpcd_read_data(
+                aux,
+                DP_EDP_BACKLIGHT_BRIGHTNESS_MSB as u32,
+                buf.as_mut_ptr() as *mut (),
+                size as u64,
+            );
+            if ret < 0 {
+                unsafe {
+                    drm_dbg_kms!(
+                        (*aux).drm_dev,
+                        c"%s: Failed to read backlight level: %d\n".as_ptr() as *mut u8,
+                        (*aux).name,
+                        ret
+                    );
+                }
+                return ret;
+            }
+            if unsafe { (*bl).__slate_bits_0.__get_lsb_reg_used() } {
+                return (buf[0] as i32) << 8i32 | (buf[1] as i32);
+            } else {
+                return buf[0] as i32;
+            }
+        }
+    }
+    // If we're not in DPCD control mode yet, the programmed brightness value is meaningless and
+    // the driver should assume max brightness
+    unsafe { (*bl).max as i32 }
 }
 
 /// drm_edp_backlight_init() - Probe a display panel's TCON using the standard VESA eDP backlight
@@ -18958,95 +21247,149 @@ return buf[0] as i32;
 ///
 /// Returns: %0 on success, negative error code on failure.
 #[unsafe(no_mangle)]
-extern "C" fn drm_edp_backlight_init(aux: *mut drm_dp_aux, bl: *mut drm_edp_backlight_info, max_luminance: u32, driver_pwm_freq_hz: u16, edp_dpcd: *const u8, current_level: *mut u32, current_mode: *mut u8, need_luminance: bool) -> i32 {
-let mut ret: i32 = 0;
-if ((unsafe { *edp_dpcd.wrapping_offset(1 as isize) }) as i32) & 4i32 != 0 {
-unsafe {
-let __t0 = true;
-(*bl).__slate_bits_0.__set_aux_enable(__t0);
-}
-}
-if ((unsafe { *edp_dpcd.wrapping_offset(2 as isize) }) as i32) & 2i32 != 0 {
-unsafe {
-let __t1 = true;
-(*bl).__slate_bits_0.__set_aux_set(__t1);
-}
-}
-if ((unsafe { *edp_dpcd.wrapping_offset(2 as isize) }) as i32) & 4i32 != 0 {
-unsafe {
-let __t2 = true;
-(*bl).__slate_bits_0.__set_lsb_reg_used(__t2);
-}
-}
-if ((unsafe { *edp_dpcd.wrapping_offset(0 as isize) }) as i32) & 6 != 0 && ((unsafe { *edp_dpcd.wrapping_offset(3 as isize) }) as i32) & 16i32 != 0 && need_luminance {
-unsafe {
-let __t3 = true;
-(*bl).__slate_bits_0.__set_luminance_set(__t3);
-}
-}
-// Sanity check caps
-if ((unsafe { (*bl).__slate_bits_0.__get_aux_set() }) as i32) == 0 && ((unsafe { *edp_dpcd.wrapping_offset(2 as isize) }) as i32) & 1i32 == 0 && ((unsafe { (*bl).__slate_bits_0.__get_luminance_set() }) as i32) == 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Panel does not support AUX, PWM or luminance-based brightness control. Aborting\n".as_ptr() as *const u8, (*aux).name) };
-return 22i32.wrapping_neg();
-}
-if ((unsafe { (*bl).__slate_bits_0.__get_luminance_set() }) as i32) != 0 {
-unsafe {
-(*bl).max = max_luminance;
-}
-} else {
-ret = drm_edp_backlight_probe_max(aux, bl, driver_pwm_freq_hz, edp_dpcd);
-if ret < 0 {
-return ret;
-}
-}
-ret = drm_edp_backlight_probe_state(aux, bl, current_mode);
-if ret < 0 {
-return ret;
-}
-unsafe {
-*current_level = ret as u32;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Found backlight: aux_set=%d aux_enable=%d mode=%d\n".as_ptr() as *const u8, (*aux).name, (*bl).__slate_bits_0.__get_aux_set() as i32, (*bl).__slate_bits_0.__get_aux_enable() as i32, *current_mode as i32) };
-if ((unsafe { (*bl).__slate_bits_0.__get_aux_set() }) as i32) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*aux).drm_dev as *const drm_device) as *const device, 2u32, c"%s: Backlight caps: level=%d/%d pwm_freq_pre_divider=%d lsb_reg_used=%d\n".as_ptr() as *const u8, (*aux).name, *current_level, (*bl).max, (*bl).pwm_freq_pre_divider as i32, (*bl).__slate_bits_0.__get_lsb_reg_used() as i32) };
-}
-0
+extern "C" fn drm_edp_backlight_init(
+    aux: *mut drm_dp_aux,
+    bl: *mut drm_edp_backlight_info,
+    max_luminance: u32,
+    driver_pwm_freq_hz: u16,
+    edp_dpcd: *const u8,
+    current_level: *mut u32,
+    current_mode: *mut u8,
+    need_luminance: bool,
+) -> i32 {
+    let mut ret: i32 = 0;
+    if (unsafe { *edp_dpcd.wrapping_offset(1 as isize) as i32 })
+        & DP_EDP_BACKLIGHT_AUX_ENABLE_CAP != 0 {
+        unsafe { (*bl).__slate_bits_0.__set_aux_enable(true) };
+    }
+    if (unsafe { *edp_dpcd.wrapping_offset(2 as isize) as i32 })
+        & DP_EDP_BACKLIGHT_BRIGHTNESS_AUX_SET_CAP != 0 {
+        unsafe { (*bl).__slate_bits_0.__set_aux_set(true) };
+    }
+    if (unsafe { *edp_dpcd.wrapping_offset(2 as isize) as i32 })
+        & DP_EDP_BACKLIGHT_BRIGHTNESS_BYTE_COUNT != 0 {
+        unsafe { (*bl).__slate_bits_0.__set_lsb_reg_used(true) };
+    }
+    if (unsafe { *edp_dpcd.wrapping_offset(0 as isize) as i32 }) & DP_EDP_15 != 0
+        && (unsafe { *edp_dpcd.wrapping_offset(3 as isize) as i32 })
+            & DP_EDP_PANEL_LUMINANCE_CONTROL_CAPABLE != 0 && need_luminance {
+        unsafe { (*bl).__slate_bits_0.__set_luminance_set(true) };
+    }
+    // Sanity check caps
+    if !unsafe { (*bl).__slate_bits_0.__get_aux_set() }
+        && (unsafe { *edp_dpcd.wrapping_offset(2 as isize) as i32 })
+            & DP_EDP_BACKLIGHT_BRIGHTNESS_PWM_PIN_CAP == 0
+        && !unsafe { (*bl).__slate_bits_0.__get_luminance_set() } {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*aux).drm_dev,
+                c"%s: Panel does not support AUX, PWM or luminance-based brightness control. Aborting\n"
+                    .as_ptr() as *mut u8,
+                (*aux).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    if unsafe { (*bl).__slate_bits_0.__get_luminance_set() } {
+        unsafe {
+            (*bl).max = max_luminance;
+        }
+    } else {
+        ret = drm_edp_backlight_probe_max(aux, bl, driver_pwm_freq_hz, edp_dpcd);
+        if ret < 0 {
+            return ret;
+        }
+    }
+    ret = drm_edp_backlight_probe_state(aux, bl, current_mode);
+    if ret < 0 {
+        return ret;
+    }
+    unsafe {
+        *current_level = ret as u32;
+        drm_dbg_kms__8!(
+            (*aux).drm_dev,
+            c"%s: Found backlight: aux_set=%d aux_enable=%d mode=%d\n".as_ptr()
+                as *mut u8,
+            (*aux).name,
+            (*bl).__slate_bits_0.__get_aux_set() as i32,
+            (*bl).__slate_bits_0.__get_aux_enable() as i32,
+            *current_mode as i32
+        );
+    }
+    if unsafe { (*bl).__slate_bits_0.__get_aux_set() } {
+        unsafe {
+            drm_dbg_kms__6!(
+                (*aux).drm_dev,
+                c"%s: Backlight caps: level=%d/%d pwm_freq_pre_divider=%d lsb_reg_used=%d\n"
+                    .as_ptr() as *mut u8,
+                (*aux).name,
+                *current_level,
+                (*bl).max,
+                (*bl).pwm_freq_pre_divider as i32,
+                (*bl).__slate_bits_0.__get_lsb_reg_used() as i32
+            );
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_edp_backlight_init_811: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_edp_backlight_info, u32, u16, *const u8, *mut u32, *mut u8, bool) -> i32>, *mut ()>(Some(drm_edp_backlight_init)) };
+static mut __UNIQUE_ID_addressable_drm_edp_backlight_init_811: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_dp_aux, *mut drm_edp_backlight_info, u32, u16, *const u8, *mut u32, *mut u8, bool) -> i32>, *mut ()>(
+        Some(drm_edp_backlight_init),
+    )
+};
 
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.dp_aux_backlight_update_status")]
 extern "C" fn dp_aux_backlight_update_status(bd: *mut backlight_device) -> i32 {
-let bl: *mut dp_aux_backlight = bl_get_data(bd) as *mut dp_aux_backlight;
-let brightness: u16 = backlight_get_brightness(bd as *const backlight_device) as u16;
-let mut ret: i32 = 0;
-if !backlight_is_blank(bd as *const backlight_device) {
-if !unsafe { (*bl).enabled } {
-drm_edp_backlight_enable(unsafe { (*bl).aux }, (unsafe { core::ptr::addr_of_mut!((*bl).info) }) as *const drm_edp_backlight_info, brightness as u32);
-unsafe {
-(*bl).enabled = true;
-}
-return 0;
-}
-ret = drm_edp_backlight_set_level(unsafe { (*bl).aux }, (unsafe { core::ptr::addr_of_mut!((*bl).info) }) as *const drm_edp_backlight_info, brightness as u32);
-} else {
-if unsafe { (*bl).enabled } {
-drm_edp_backlight_disable(unsafe { (*bl).aux }, (unsafe { core::ptr::addr_of_mut!((*bl).info) }) as *const drm_edp_backlight_info);
-unsafe {
-(*bl).enabled = false;
-}
-}
-}
-ret
+    let bl: *mut dp_aux_backlight = bl_get_data(bd) as *mut dp_aux_backlight;
+    let brightness: u16 = backlight_get_brightness(bd as *const backlight_device) as u16;
+    let mut ret: i32 = 0;
+    if !backlight_is_blank(bd as *const backlight_device) {
+        if !unsafe { (*bl).enabled } {
+            unsafe {
+                drm_edp_backlight_enable(
+                    (*bl).aux,
+                    core::ptr::addr_of_mut!((*bl).info) as *const drm_edp_backlight_info,
+                    brightness as u32,
+                )
+            };
+            unsafe {
+                (*bl).enabled = true;
+            }
+            return 0;
+        }
+        ret = unsafe {
+            drm_edp_backlight_set_level(
+                (*bl).aux,
+                core::ptr::addr_of_mut!((*bl).info) as *const drm_edp_backlight_info,
+                brightness as u32,
+            )
+        };
+    } else {
+        if unsafe { (*bl).enabled } {
+            unsafe {
+                drm_edp_backlight_disable(
+                    (*bl).aux,
+                    core::ptr::addr_of_mut!((*bl).info) as *const drm_edp_backlight_info,
+                )
+            };
+            unsafe {
+                (*bl).enabled = false;
+            }
+        }
+    }
+    ret
 }
 
-static dp_aux_bl_ops: __SlateConst<backlight_ops> = __SlateConst({
-let mut __t0: backlight_ops = unsafe { core::mem::zeroed() };
-__t0.update_status = Some(dp_aux_backlight_update_status);
-__t0
-});
+static dp_aux_bl_ops: __SlateConst<backlight_ops> = __SlateConst(
+    {
+        let mut __t0: backlight_ops = unsafe { core::mem::zeroed() };
+        __t0.update_status = Some(dp_aux_backlight_update_status);
+        __t0
+    },
+);
 
 /// drm_panel_dp_aux_backlight - create and use DP AUX backlight
 /// @panel: DRM panel
@@ -19070,64 +21413,111 @@ __t0
 /// Return: 0 on success or a negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_panel_dp_aux_backlight")]
-extern "C" fn drm_panel_dp_aux_backlight(panel: *mut drm_panel, aux: *mut drm_dp_aux) -> i32 {
-let mut bl: *mut dp_aux_backlight = unsafe { core::mem::zeroed() };
-let mut props: backlight_properties = {
-let mut __t0: backlight_properties = unsafe { core::mem::zeroed() };
-__t0.brightness = 0i32;
-__t0
-};
-let mut current_level: u32 = 0;
-let mut current_mode: u8 = 0;
-let mut edp_dpcd: [u8; 5] = [0u8; 5];
-let mut ret: i32 = 0;
-if panel.is_null() || unsafe { (*panel).dev }.is_null() || aux.is_null() {
-return 22i32.wrapping_neg();
-}
-ret = drm_dp_dpcd_read_data(aux, 1792u32, edp_dpcd.as_mut_ptr() as *mut (), 5u64);
-if ret < 0 {
-return ret;
-}
-if !drm_edp_backlight_supported(edp_dpcd.as_mut_ptr() as *const u8) {
-unsafe { drm_dev_printk((*panel).dev as *const device, c"\x016".as_ptr() as *const u8, c"DP AUX backlight is not supported\n".as_ptr() as *const u8) };
-return 0;
-}
-bl = devm_kzalloc(unsafe { (*panel).dev }, core::mem::size_of::<dp_aux_backlight>() as u64, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32)) as *mut dp_aux_backlight;
-if bl.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*bl).aux = aux;
-}
-ret = drm_edp_backlight_init(aux, unsafe { core::ptr::addr_of_mut!((*bl).info) }, 0u32, 0u16, edp_dpcd.as_mut_ptr() as *const u8, core::ptr::addr_of_mut!(current_level), core::ptr::addr_of_mut!(current_mode), false);
-if ret < 0 {
-return ret;
-}
-props.r#type = 1;
-props.brightness = current_level as i32;
-props.max_brightness = (unsafe { (*bl).info.max }) as i32;
-unsafe {
-(*bl).base = devm_backlight_device_register((*panel).dev, c"dp_aux_backlight".as_ptr() as *const u8, (*panel).dev, bl as *mut (), core::ptr::addr_of!(dp_aux_bl_ops.0), core::ptr::addr_of_mut!(props) as *const backlight_properties);
-}
-if IS_ERR((unsafe { (*bl).base }) as *const ()) {
-return PTR_ERR((unsafe { (*bl).base }) as *const ()) as i32;
-}
-backlight_disable(unsafe { (*bl).base });
-unsafe {
-(*panel).backlight = (*bl).base;
-}
-0
+extern "C" fn drm_panel_dp_aux_backlight(
+    panel: *mut drm_panel,
+    aux: *mut drm_dp_aux,
+) -> i32 {
+    let mut bl: *mut dp_aux_backlight = core::ptr::null_mut();
+    let mut props: backlight_properties = backlight_properties {
+        brightness: 0,
+        ..backlight_properties::ZERO
+    };
+    let mut current_level: u32 = 0;
+    let mut current_mode: u8 = 0;
+    let mut edp_dpcd: [u8; 5] = [0u8; 5];
+    let mut ret: i32 = 0;
+    if ::slate_support::opaque_is_null(panel)
+        || ::slate_support::opaque_is_null(unsafe { (*panel).dev })
+        || ::slate_support::opaque_is_null(aux) {
+        return EINVAL.wrapping_neg();
+    }
+    ret = drm_dp_dpcd_read_data(
+        aux,
+        DP_EDP_DPCD_REV as u32,
+        edp_dpcd.as_mut_ptr() as *mut (),
+        EDP_DISPLAY_CTL_CAP_SIZE as u64,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    if !drm_edp_backlight_supported(edp_dpcd.as_mut_ptr() as *const u8) {
+        unsafe {
+            DRM_DEV_INFO!(
+                (*panel).dev,
+                c"DP AUX backlight is not supported\n".as_ptr() as *mut u8
+            );
+        }
+        return 0;
+    }
+    bl = devm_kzalloc(
+        unsafe { (*panel).dev },
+        core::mem::size_of::<dp_aux_backlight>() as u64,
+        GFP_KERNEL!(),
+    ) as *mut dp_aux_backlight;
+    if ::slate_support::opaque_is_null(bl) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*bl).aux = aux;
+    }
+    ret = drm_edp_backlight_init(
+        aux,
+        unsafe { core::ptr::addr_of_mut!((*bl).info) },
+        0u32,
+        0u16,
+        edp_dpcd.as_mut_ptr() as *const u8,
+        core::ptr::addr_of_mut!(current_level),
+        core::ptr::addr_of_mut!(current_mode),
+        false,
+    );
+    if ret < 0 {
+        return ret;
+    }
+    props.r#type = BACKLIGHT_RAW;
+    props.brightness = current_level as i32;
+    props.max_brightness = unsafe { (*bl).info.max as i32 };
+    unsafe {
+        (*bl).base = devm_backlight_device_register(
+            (*panel).dev,
+            c"dp_aux_backlight".as_ptr() as *const u8,
+            (*panel).dev,
+            bl as *mut (),
+            core::ptr::addr_of!(dp_aux_bl_ops.0),
+            core::ptr::addr_of_mut!(props) as *const backlight_properties,
+        );
+    }
+    if IS_ERR(unsafe { (*bl).base as *const () }) {
+        return PTR_ERR(unsafe { (*bl).base as *const () }) as i32;
+    }
+    backlight_disable(unsafe { (*bl).base });
+    unsafe {
+        (*panel).backlight = (*bl).base;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_panel_dp_aux_backlight_812: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_panel, *mut drm_dp_aux) -> i32>, *mut ()>(Some(drm_panel_dp_aux_backlight)) };
+static mut __UNIQUE_ID_addressable_drm_panel_dp_aux_backlight_812: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_panel, *mut drm_dp_aux) -> i32>, *mut ()>(
+        Some(drm_panel_dp_aux_backlight),
+    )
+};
 
 /// See DP Standard v2.1 2.6.4.4.1.1, 2.8.4.4, 2.8.7
-fn drm_dp_link_data_symbol_cycles(lane_count: i32, pixels: i32, bpp_x16: i32, symbol_size: i32, is_mst: bool) -> i32 {
-let cycles: i32 = pixels.wrapping_mul(bpp_x16).wrapping_add(16i32.wrapping_mul(symbol_size).wrapping_mul(lane_count)).wrapping_sub(1) / 16i32.wrapping_mul(symbol_size).wrapping_mul(lane_count);
-let align: i32 = if is_mst { 4 / lane_count } else { 1 };
-ALIGN__2!(cycles, align)
+fn drm_dp_link_data_symbol_cycles(
+    lane_count: i32,
+    pixels: i32,
+    bpp_x16: i32,
+    symbol_size: i32,
+    is_mst: bool,
+) -> i32 {
+    let cycles: i32 = pixels
+        .wrapping_mul(bpp_x16)
+        .wrapping_add(16i32.wrapping_mul(symbol_size).wrapping_mul(lane_count))
+        .wrapping_sub(1) / 16i32.wrapping_mul(symbol_size).wrapping_mul(lane_count);
+    let align: i32 = if is_mst { 4 / lane_count } else { 1 };
+    ALIGN__2!(cycles, align)
 }
 
 /// drm_dp_link_symbol_cycles - calculate the link symbol count with/without dsc
@@ -19142,22 +21532,38 @@ ALIGN__2!(cycles, align)
 /// non-DSC case (@dsc_slice_count == 0) and return the count.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_link_symbol_cycles")]
-extern "C" fn drm_dp_link_symbol_cycles(lane_count: i32, pixels: i32, dsc_slice_count: i32, bpp_x16: i32, symbol_size: i32, is_mst: bool) -> i32 {
-let mut slice_count: i32 = 0;
-let __v0: i32 = dsc_slice_count;
-slice_count = if __v0 != 0 { __v0 } else { 1 };
-let slice_pixels: i32 = pixels.wrapping_add(slice_count).wrapping_sub(1) / slice_count;
-let slice_data_cycles: i32 = drm_dp_link_data_symbol_cycles(lane_count, slice_pixels, bpp_x16, symbol_size, is_mst);
-let mut slice_eoc_cycles: i32 = 0;
-if dsc_slice_count != 0 {
-slice_eoc_cycles = if is_mst { 4 / lane_count } else { 1 };
-}
-slice_count.wrapping_mul(slice_data_cycles.wrapping_add(slice_eoc_cycles))
+extern "C" fn drm_dp_link_symbol_cycles(
+    lane_count: i32,
+    pixels: i32,
+    dsc_slice_count: i32,
+    bpp_x16: i32,
+    symbol_size: i32,
+    is_mst: bool,
+) -> i32 {
+    let slice_count: i32 = if dsc_slice_count != 0 { dsc_slice_count } else { 1 };
+    let slice_pixels: i32 = pixels.wrapping_add(slice_count).wrapping_sub(1)
+        / slice_count;
+    let slice_data_cycles: i32 = drm_dp_link_data_symbol_cycles(
+        lane_count,
+        slice_pixels,
+        bpp_x16,
+        symbol_size,
+        is_mst,
+    );
+    let mut slice_eoc_cycles: i32 = 0;
+    if dsc_slice_count != 0 {
+        slice_eoc_cycles = if is_mst { 4 / lane_count } else { 1 };
+    }
+    slice_count.wrapping_mul(slice_data_cycles.wrapping_add(slice_eoc_cycles))
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_link_symbol_cycles_813: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, i32, i32, i32, bool) -> i32>, *mut ()>(Some(drm_dp_link_symbol_cycles)) };
+static mut __UNIQUE_ID_addressable_drm_dp_link_symbol_cycles_813: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, i32, i32, i32, bool) -> i32>, *mut ()>(
+        Some(drm_dp_link_symbol_cycles),
+    )
+};
 
 /// drm_dp_bw_overhead - Calculate the BW overhead of a DP link stream
 /// @lane_count: DP link lane count
@@ -19184,70 +21590,105 @@ static mut __UNIQUE_ID_addressable_drm_dp_link_symbol_cycles_813: *mut () = unsa
 /// Returns the overhead as 100% + overhead% in 1ppm units.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_bw_overhead")]
-extern "C" fn drm_dp_bw_overhead(lane_count: i32, hactive: i32, dsc_slice_count: i32, bpp_x16: i32, flags: u64) -> i32 {
-let symbol_size: i32 = if flags & BIT!(1i32) != 0 { 32 } else { 8 };
-let is_mst: bool = flags & BIT!(0i32) != 0;
-let mut overhead: u32 = 1000000;
-let mut symbol_cycles: i32 = 0;
-if lane_count == 0 || hactive == 0 || bpp_x16 == 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), core::ptr::null::<device>(), 2u32, c"Invalid BW overhead params: lane_count %d, hactive %d, bpp_x16 %d.%04d\n".as_ptr() as *const u8, lane_count, hactive, fxp_q4_to_int(bpp_x16), fxp_q4_to_frac(bpp_x16).wrapping_mul(625)) };
-return 0;
-}
-// DP Standard v2.1 2.6.4.1
-// SSC downspread and ref clock variation margin:
-//   5300ppm + 300ppm ~ 0.6%
-if flags & BIT!(2i32) != 0 {
-overhead = overhead.wrapping_add(6000);
-}
-// DP Standard v2.1 2.6.4.1.1, 3.5.1.5.4:
-// FEC symbol insertions for 8b/10b channel coding:
-// After each 250 data symbols on 2-4 lanes:
-//   250 LL + 5 FEC_PARITY_PH + 1 CD_ADJ   (256 byte FEC block)
-// After each 2 x 250 data symbols on 1 lane:
-//   2 * 250 LL + 11 FEC_PARITY_PH + 1 CD_ADJ (512 byte FEC block)
-// After 256 (2-4 lanes) or 128 (1 lane) FEC blocks:
-//   256 * 256 bytes + 1 FEC_PM
-// or
-//   128 * 512 bytes + 1 FEC_PM
-// (256 * 6 + 1) / (256 * 250) = 2.4015625 %
-if flags & BIT!(3i32) != 0 {
-overhead = overhead.wrapping_add(24016);
-}
-// DP Standard v2.1 2.7.9, 5.9.7
-// The FEC overhead for UHBR is accounted for in its 96.71% channel
-// coding efficiency.
-let mut __v4: i64;
-let __ret_warn_on: i32 = (flags & BIT!(1i32) != 0 && flags & BIT!(3i32) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("814: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 814b - ., 3; .popsection\n# {0}", const 814 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_dp_bw_overhead_5, sym __slate_asm_string_drm_dp_bw_overhead_6, const 4844 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("815: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 815b - ., 4; .popsection\n# {0}", const 815 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v4 = (__ret_warn_on != 0) as i64;
-symbol_cycles = drm_dp_link_symbol_cycles(lane_count, hactive, dsc_slice_count, bpp_x16, symbol_size, is_mst);
-DIV_ROUND_UP_ULL!(mul_u32_u32(symbol_cycles.wrapping_mul(symbol_size).wrapping_mul(lane_count) as u32, overhead.wrapping_mul(16)), hactive.wrapping_mul(bpp_x16)) as i32
+extern "C" fn drm_dp_bw_overhead(
+    lane_count: i32,
+    hactive: i32,
+    dsc_slice_count: i32,
+    bpp_x16: i32,
+    flags: u64,
+) -> i32 {
+    let symbol_size: i32 = if flags & DRM_DP_BW_OVERHEAD_UHBR!() != 0 { 32 } else { 8 };
+    let is_mst: bool = flags & DRM_DP_BW_OVERHEAD_MST!() != 0;
+    let mut overhead: u32 = 1000000;
+    let mut symbol_cycles: i32 = 0;
+    if lane_count == 0 || hactive == 0 || bpp_x16 == 0 {
+        DRM_DEBUG_KMS__4!(
+            c"Invalid BW overhead params: lane_count %d, hactive %d, bpp_x16 %d.%04d\n"
+                .as_ptr() as *mut u8,
+            lane_count,
+            hactive,
+            fxp_q4_to_int(bpp_x16),
+            fxp_q4_to_frac(bpp_x16).wrapping_mul(625)
+        );
+        return 0;
+    }
+    // DP Standard v2.1 2.6.4.1
+    // SSC downspread and ref clock variation margin:
+    //   5300ppm + 300ppm ~ 0.6%
+    if flags & DRM_DP_BW_OVERHEAD_SSC_REF_CLK!() != 0 {
+        overhead = overhead.wrapping_add(6000);
+    }
+    // DP Standard v2.1 2.6.4.1.1, 3.5.1.5.4:
+    // FEC symbol insertions for 8b/10b channel coding:
+    // After each 250 data symbols on 2-4 lanes:
+    //   250 LL + 5 FEC_PARITY_PH + 1 CD_ADJ   (256 byte FEC block)
+    // After each 2 x 250 data symbols on 1 lane:
+    //   2 * 250 LL + 11 FEC_PARITY_PH + 1 CD_ADJ (512 byte FEC block)
+    // After 256 (2-4 lanes) or 128 (1 lane) FEC blocks:
+    //   256 * 256 bytes + 1 FEC_PM
+    // or
+    //   128 * 512 bytes + 1 FEC_PM
+    // (256 * 6 + 1) / (256 * 250) = 2.4015625 %
+    if flags & DRM_DP_BW_OVERHEAD_FEC!() != 0 {
+        overhead = overhead.wrapping_add(24016);
+    }
+    // DP Standard v2.1 2.7.9, 5.9.7
+    // The FEC overhead for UHBR is accounted for in its 96.71% channel
+    // coding efficiency.
+    let __ret_warn_on: i32 = (flags & DRM_DP_BW_OVERHEAD_UHBR!() != 0
+        && flags & DRM_DP_BW_OVERHEAD_FEC!() != 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "814: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 814b - ., 3; .popsection\n# {0}",
+                const 814i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_dp_bw_overhead_0,
+                sym __slate_asm_string_drm_dp_bw_overhead_1,
+                const 4844i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "815: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 815b - ., 4; .popsection\n# {0}",
+                const 815i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    symbol_cycles = drm_dp_link_symbol_cycles(
+        lane_count,
+        hactive,
+        dsc_slice_count,
+        bpp_x16,
+        symbol_size,
+        is_mst,
+    );
+    let mut __v2: u64;
+    let mut _tmp: u64 = (mul_u32_u32(
+            symbol_cycles.wrapping_mul(symbol_size).wrapping_mul(lane_count) as u32,
+            overhead.wrapping_mul(16),
+        ) as u64)
+        .wrapping_add(hactive.wrapping_mul(bpp_x16) as u64)
+        .wrapping_sub(1);
+    do_div!(_tmp, hactive.wrapping_mul(bpp_x16));
+    __v2 = _tmp;
+    __v2 as i32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_bw_overhead_816: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, i32, i32, u64) -> i32>, *mut ()>(Some(drm_dp_bw_overhead)) };
+static mut __UNIQUE_ID_addressable_drm_dp_bw_overhead_816: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, i32, i32, u64) -> i32>, *mut ()>(
+        Some(drm_dp_bw_overhead),
+    )
+};
 
 /// drm_dp_bw_channel_coding_efficiency - Get a DP link's channel coding efficiency
 /// @is_uhbr: Whether the link has a 128b/132b channel coding
@@ -19265,19 +21706,23 @@ static mut __UNIQUE_ID_addressable_drm_dp_bw_overhead_816: *mut () = unsafe { co
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_bw_channel_coding_efficiency")]
 extern "C" fn drm_dp_bw_channel_coding_efficiency(is_uhbr: bool) -> i32 {
-if is_uhbr {
-return 967100;
-} else {
-return 800000;
-}
-// Note that on 8b/10b MST the efficiency is only
-// 78.75% due to the 1 out of 64 MTPH packet overhead,
-// not accounted for here.
+    if is_uhbr {
+        return 967100;
+    } else {
+        return 800000;
+    }
+    // Note that on 8b/10b MST the efficiency is only
+    // 78.75% due to the 1 out of 64 MTPH packet overhead,
+    // not accounted for here.
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_bw_channel_coding_efficiency_817: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(bool) -> i32>, *mut ()>(Some(drm_dp_bw_channel_coding_efficiency)) };
+static mut __UNIQUE_ID_addressable_drm_dp_bw_channel_coding_efficiency_817: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(bool) -> i32>, *mut ()>(
+        Some(drm_dp_bw_channel_coding_efficiency),
+    )
+};
 
 /// drm_dp_max_dprx_data_rate - Get the max data bandwidth of a DPRX sink
 /// @max_link_rate: max DPRX link rate in 10kbps units
@@ -19299,33 +21744,46 @@ static mut __UNIQUE_ID_addressable_drm_dp_bw_channel_coding_efficiency_817: *mut
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_dp_helper.drm_dp_max_dprx_data_rate")]
 extern "C" fn drm_dp_max_dprx_data_rate(max_link_rate: i32, max_lanes: i32) -> i32 {
-let ch_coding_efficiency: i32 = drm_dp_bw_channel_coding_efficiency(drm_dp_is_uhbr_rate(max_link_rate));
-DIV_ROUND_DOWN_ULL!(mul_u32_u32(max_link_rate.wrapping_mul(10).wrapping_mul(max_lanes) as u32, ch_coding_efficiency as u32), 8000000i32) as i32
+    let ch_coding_efficiency: i32 = drm_dp_bw_channel_coding_efficiency(
+        drm_dp_is_uhbr_rate(max_link_rate),
+    );
+    let mut __v0: u64;
+    let mut _tmp: u64 = mul_u32_u32(
+        max_link_rate.wrapping_mul(10).wrapping_mul(max_lanes) as u32,
+        ch_coding_efficiency as u32,
+    );
+    do_div!(_tmp, 1000000i32.wrapping_mul(8i32));
+    __v0 = _tmp;
+    __v0 as i32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_dp_max_dprx_data_rate_818: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32) -> i32>, *mut ()>(Some(drm_dp_max_dprx_data_rate)) };
+static mut __UNIQUE_ID_addressable_drm_dp_max_dprx_data_rate_818: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32) -> i32>, *mut ()>(
+        Some(drm_dp_max_dprx_data_rate),
+    )
+};
 
 static __slate_asm_string_drm_dp_aux_crc_work_2: [u8; 1] = *b"\0";
 
 static __slate_asm_string_drm_dp_aux_crc_work_3: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
 
-static __slate_asm_string_drm_dp_aux_get_crc_1: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_dp_aux_get_crc_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_dp_aux_get_crc_2: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
+static __slate_asm_string_drm_dp_aux_get_crc_1: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
 
-static __slate_asm_string_drm_dp_aux_register_1: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_dp_aux_register_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_dp_aux_register_2: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
+static __slate_asm_string_drm_dp_aux_register_1: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
 
-static __slate_asm_string_drm_dp_bw_overhead_5: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_dp_bw_overhead_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_dp_bw_overhead_6: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
+static __slate_asm_string_drm_dp_bw_overhead_1: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
 
-static __slate_asm_string_drm_dp_dpcd_probe_1: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_dp_dpcd_probe_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_dp_dpcd_probe_2: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
+static __slate_asm_string_drm_dp_dpcd_probe_1: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
 
 static __slate_asm_string_drm_dp_dump_lttpr_desc_3: [u8; 16] = *b"%s %s: [drm] %s\0";
 
@@ -19335,6 +21793,6 @@ static __slate_asm_string_drm_dp_phy_name_2: [u8; 1] = *b"\0";
 
 static __slate_asm_string_drm_dp_phy_name_3: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
 
-static __slate_asm_string_drm_dp_vsc_sdp_pack_13: [u8; 17] = *b"Missing case %d\n\0";
+static __slate_asm_string_drm_dp_vsc_sdp_pack_4: [u8; 17] = *b"Missing case %d\n\0";
 
-static __slate_asm_string_drm_dp_vsc_sdp_pack_14: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";
+static __slate_asm_string_drm_dp_vsc_sdp_pack_5: [u8; 69] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/display/drm_dp_helper.c\0";

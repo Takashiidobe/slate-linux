@@ -1281,10 +1281,8 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // No space left on device
 // Invalid system call number
@@ -1404,28 +1402,6 @@
 // suspicious, but generally harmless related to the firmware.
 //
 // Use it for information or very low priority BIOS bugs.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2494,16 +2470,134 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EFI_INVALID_TABLE_ADDR: u64 = !0u64;
+
+const EFI_TCG2_EVENT_LOG_FORMAT_TCG_2: i32 = 0x2i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
+macro_rules! NUMA_NO_NODE {
+    () => {
+        1i32.wrapping_neg()
+    };
+}
+
 macro_rules! TPM_MEMREMAP {
-($start:expr, $size:expr) => {
-unsafe { early_memremap($start, ($size) as u64) }
-};
+    ($start:expr, $size:expr) => {
+        unsafe { early_memremap($start, ($size) as u64) }
+    };
 }
 
 macro_rules! TPM_MEMUNMAP {
-($start:expr, $size:expr) => {
-unsafe { early_memunmap($start, ($size) as u64) };
-};
+    ($start:expr, $size:expr) => {
+        unsafe { early_memunmap($start, ($size) as u64) };
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 unsafe extern "C" {
@@ -2518,16 +2612,15 @@ unsafe extern "C" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_91 {
+struct __SlateRecord_efi_h_85 {
     signature: u64,
     revision: u32,
     headersize: u32,
@@ -2535,10 +2628,9 @@ struct __SlateRecord_efi_h_91 {
     reserved: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_146 {
+struct __SlateRecord_efi_h_139 {
     r#type: u32,
     pad: u32,
     phys_addr: u64,
@@ -2547,20 +2639,18 @@ struct __SlateRecord_efi_h_146 {
     attribute: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_153 {
-    guid: __SlateRecord_uuid_h_17,
+struct __SlateRecord_efi_h_148 {
+    guid: __SlateRecord_uuid_h_15,
     headersize: u32,
     flags: u32,
     imagesize: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_243 {
+struct __SlateRecord_efi_h_231 {
     year: u16,
     month: u8,
     day: u8,
@@ -2574,20 +2664,18 @@ struct __SlateRecord_efi_h_243 {
     pad2: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_249 {
+struct __SlateRecord_efi_h_245 {
     resolution: u32,
     accuracy: u32,
     sets_to_zero: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_282 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_266 {
+    hdr: __SlateRecord_efi_h_85,
     get_time: u32,
     set_time: u32,
     get_wakeup_time: u32,
@@ -2604,35 +2692,32 @@ struct __SlateRecord_efi_h_282 {
     query_variable_info: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_efi_h_337 {
-    __slate_anon_0: __SlateRecord_efi_h_337_2,
-    mixed_mode: __SlateRecord_efi_h_282,
+union __SlateRecord_efi_h_318 {
+    __slate_anon_0: __SlateRecord_efi_h_319,
+    mixed_mode: __SlateRecord_efi_h_266,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_337_2 {
-    hdr: __SlateRecord_efi_h_91,
-    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243, *mut __SlateRecord_efi_h_249) -> u64>,
-    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243) -> u64>,
-    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_146) -> u64>,
+struct __SlateRecord_efi_h_319 {
+    hdr: __SlateRecord_efi_h_85,
+    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231, *mut __SlateRecord_efi_h_245) -> u64>,
+    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231) -> u64>,
+    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_139) -> u64>,
     convert_pointer: *mut (),
-    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, *mut u32, *mut u64, *mut ()) -> u64>,
-    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_17) -> u64>,
-    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, u32, u64, *mut ()) -> u64>,
+    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, *mut u32, *mut u64, *mut ()) -> u64>,
+    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_15) -> u64>,
+    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, u32, u64, *mut ()) -> u64>,
     get_next_high_mono_count: Option<unsafe extern "win64" fn(*mut u32) -> u64>,
     reset_system: Option<unsafe extern "win64" fn(i32, u64, u64, *mut u16)>,
-    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, u64) -> u64>,
-    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, *mut u64, *mut i32) -> u64>,
+    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, u64) -> u64>,
+    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, *mut u64, *mut i32) -> u64>,
     query_variable_info: Option<unsafe extern "win64" fn(u32, *mut u64, *mut u64, *mut u64) -> u64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2646,11 +2731,10 @@ struct efi_memory_map {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct efi {
-    runtime: *const __SlateRecord_efi_h_337,
+    runtime: *const __SlateRecord_efi_h_318,
     runtime_version: u32,
     runtime_supported_mask: u32,
     acpi: u64,
@@ -2664,24 +2748,23 @@ struct efi {
     mokvar_table: u64,
     coco_secret: u64,
     unaccepted: u64,
-    get_time: Option<unsafe extern "C" fn(*mut __SlateRecord_efi_h_243, *mut __SlateRecord_efi_h_249) -> u64>,
-    set_time: Option<unsafe extern "C" fn(*mut __SlateRecord_efi_h_243) -> u64>,
-    get_wakeup_time: Option<unsafe extern "C" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_wakeup_time: Option<unsafe extern "C" fn(u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    get_variable: Option<unsafe extern "C" fn(*mut u16, *mut __SlateRecord_uuid_h_17, *mut u32, *mut u64, *mut ()) -> u64>,
-    get_next_variable: Option<unsafe extern "C" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_17) -> u64>,
-    set_variable: Option<unsafe extern "C" fn(*mut u16, *mut __SlateRecord_uuid_h_17, u32, u64, *mut ()) -> u64>,
-    set_variable_nonblocking: Option<unsafe extern "C" fn(*mut u16, *mut __SlateRecord_uuid_h_17, u32, u64, *mut ()) -> u64>,
+    get_time: Option<unsafe extern "C" fn(*mut __SlateRecord_efi_h_231, *mut __SlateRecord_efi_h_245) -> u64>,
+    set_time: Option<unsafe extern "C" fn(*mut __SlateRecord_efi_h_231) -> u64>,
+    get_wakeup_time: Option<unsafe extern "C" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_wakeup_time: Option<unsafe extern "C" fn(u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    get_variable: Option<unsafe extern "C" fn(*mut u16, *mut __SlateRecord_uuid_h_15, *mut u32, *mut u64, *mut ()) -> u64>,
+    get_next_variable: Option<unsafe extern "C" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_15) -> u64>,
+    set_variable: Option<unsafe extern "C" fn(*mut u16, *mut __SlateRecord_uuid_h_15, u32, u64, *mut ()) -> u64>,
+    set_variable_nonblocking: Option<unsafe extern "C" fn(*mut u16, *mut __SlateRecord_uuid_h_15, u32, u64, *mut ()) -> u64>,
     query_variable_info: Option<unsafe extern "C" fn(u32, *mut u64, *mut u64, *mut u64) -> u64>,
     query_variable_info_nonblocking: Option<unsafe extern "C" fn(u32, *mut u64, *mut u64, *mut u64) -> u64>,
-    update_capsule: Option<unsafe extern "C" fn(*mut *mut __SlateRecord_efi_h_153, u64, u64) -> u64>,
-    query_capsule_caps: Option<unsafe extern "C" fn(*mut *mut __SlateRecord_efi_h_153, u64, *mut u64, *mut i32) -> u64>,
+    update_capsule: Option<unsafe extern "C" fn(*mut *mut __SlateRecord_efi_h_148, u64, u64) -> u64>,
+    query_capsule_caps: Option<unsafe extern "C" fn(*mut *mut __SlateRecord_efi_h_148, u64, *mut u64, *mut i32) -> u64>,
     get_next_high_mono_count: Option<unsafe extern "C" fn(*mut u32) -> u64>,
     reset_system: Option<unsafe extern "C" fn(i32, u64, u64, *mut u16)>,
     memmap: efi_memory_map,
     flags: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2692,7 +2775,6 @@ struct linux_efi_tpm_eventlog {
     log: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct efi_tcg2_final_events_table {
@@ -2701,13 +2783,12 @@ struct efi_tcg2_final_events_table {
     events: [u8; 0],
 }
 
-
 #[unsafe(no_mangle)]
 static mut efi_tpm_final_log_size: i32 = unsafe { core::mem::zeroed() };
 
 #[inline(always)]
 fn memblock_reserve(base: u64, size: u64) -> i32 {
-unsafe { __memblock_reserve(base, size, 1i32.wrapping_neg(), 0u32) }
+    unsafe { __memblock_reserve(base, size, NUMA_NO_NODE!(), 0u32) }
 }
 
 // We are using top down, so it is safe to use 0 here
@@ -2719,14 +2800,12 @@ struct tpm_digest {
     digest: [u8; 64],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct tcg_efi_specid_event_algs {
     alg_id: u16,
     digest_size: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2741,7 +2820,6 @@ struct tcg_efi_specid_event_head {
     digest_sizes: [tcg_efi_specid_event_algs; 0],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct tcg_pcr_event {
@@ -2752,12 +2830,12 @@ struct tcg_pcr_event {
     event: [u8; 0],
 }
 
+const NO_ACTION: u32 = 3;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2765,7 +2843,6 @@ struct tcg_event_field {
     event_size: u32,
     event: [u8; 0],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2776,292 +2853,318 @@ struct tcg_pcr_event2_head {
     digests: [tpm_digest; 0],
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_efi_tpm_final_log_size: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym efi_tpm_final_log_size, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_efi_tpm_final_log_size: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym efi_tpm_final_log_size,
+    options(att_syntax),
+);
 
 #[inline(always)]
-fn __calc_tpm2_event_size(mut event: *mut tcg_pcr_event2_head, event_header: *mut tcg_pcr_event, do_mapping: bool) -> u32 {
-// Verify that it's the log header
-let mut __v8: bool = unsafe { core::mem::zeroed() };
-let mut zero_digest: core::mem::MaybeUninit<__SlateAlign16<[u8; 20]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut [u8; 20] = core::ptr::addr_of_mut!(zero_digest) as *mut [u8; 20];
-let mut event_type: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u32 = core::ptr::addr_of_mut!(event_type) as *mut u32;
-let mut count: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u32 = core::ptr::addr_of_mut!(count) as *mut u32;
-let mut j: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut i32 = core::ptr::addr_of_mut!(j) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut halg: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u16 = core::ptr::addr_of_mut!(halg) as *mut u16;
-let mut size: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(size) as *mut u64;
-let mut halg_size: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u32 = core::ptr::addr_of_mut!(halg_size) as *mut u32;
-let mut marker_start: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut () = core::ptr::addr_of_mut!(marker_start) as *mut *mut ();
-let mut marker: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut *mut () = core::ptr::addr_of_mut!(marker) as *mut *mut ();
-let mut mapping_size: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut i32 = core::ptr::addr_of_mut!(mapping_size) as *mut i32;
-let mut mapping: *mut () = unsafe { core::mem::zeroed() };
-let mut event_field: core::mem::MaybeUninit<*mut tcg_event_field> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut *mut tcg_event_field = core::ptr::addr_of_mut!(event_field) as *mut *mut tcg_event_field;
-let mut efispecid: core::mem::MaybeUninit<*mut tcg_efi_specid_event_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut tcg_efi_specid_event_head = core::ptr::addr_of_mut!(efispecid) as *mut *mut tcg_efi_specid_event_head;
-unsafe {
-'__join_2: {
-let __slate_auto_bytes = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-mapping = core::ptr::null_mut::<()>();
-let __slate_auto_bytes_2 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_8 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_10 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-core::ptr::write(__slate_slot_9, {
-let mut __t0: [u8; 20] = core::mem::zeroed();
-__t0[0] = 0u8;
-__t0
-});
-*__slate_slot_18 = event as *mut ();
-*__slate_slot_17 = *__slate_slot_18;
-*__slate_slot_18 = (((((*__slate_slot_18 as *const u8).wrapping_offset(core::mem::size_of::<u32>() as isize) as *mut ()) as *const u8).wrapping_offset(core::mem::size_of::<u32>() as isize) as *mut ()) as *const u8).wrapping_offset(core::mem::size_of::<u32>() as isize) as *mut ();
-// Map the event header
-if do_mapping {
-*__slate_slot_19 = ((*__slate_slot_18 as *const u8).offset_from(*__slate_slot_17 as *const u8) as i64) as i32;
-mapping = TPM_MEMREMAP!(*__slate_slot_17 as u64, *__slate_slot_19);
-if mapping.is_null() {
-*__slate_slot_15 = 0;
-break '__join_2;
-}
-} else {
-mapping = *__slate_slot_17;
-}
-event = mapping as *mut tcg_pcr_event2_head;
-// The loop below will unmap these fields if the log is larger than
-// one page, so save them here for reference:
-*__slate_slot_11 = (*event).count;
-*__slate_slot_10 = (*event).event_type;
-if (*event_header).pcr_idx != 0 || (*event_header).event_type != 3 {
-__v8 = true;
-} else {
-__v8 = memcmp((core::ptr::addr_of_mut!((*event_header).digest) as *mut u8) as *const (), (*__slate_slot_9).as_ptr() as *const (), core::mem::size_of::<[u8; 20]>() as u64) != 0;
-}
-if __v8 {
-*__slate_slot_15 = 0;
-} else {
-*__slate_slot_22 = (core::ptr::addr_of_mut!((*event_header).event) as *mut u8) as *mut tcg_efi_specid_event_head;
-// Perform validation of the event in order to identify malformed
-// events. This function may be asked to parse arbitrary byte sequences
-// immediately following a valid event log. The caller expects this
-// function to recognize that the byte sequence is not a valid event
-// and to return an event size of 0.
-if memcmp((core::ptr::addr_of_mut!((*(*__slate_slot_22)).signature) as *mut u8) as *const (), b"Spec ID Event03\0".as_ptr() as *const (), core::mem::size_of::<[u8; 16]>() as u64) != 0 || (*(*__slate_slot_22)).num_algs == 0 || *__slate_slot_11 != (*(*__slate_slot_22)).num_algs {
-*__slate_slot_15 = 0;
-} else {
-*__slate_slot_13 = 0;
-'__join_18: {
-'__join_11: {
-while (*__slate_slot_13 as u32) < *__slate_slot_11 {
-*__slate_slot_16 = core::mem::size_of::<u16>() as u32;
-// Map the digest's algorithm identifier
-if do_mapping {
-TPM_MEMUNMAP!(mapping, *__slate_slot_19);
-*__slate_slot_19 = *__slate_slot_16 as i32;
-mapping = TPM_MEMREMAP!(*__slate_slot_18 as u64, *__slate_slot_19);
-if mapping.is_null() {
-break '__join_18;
-}
-} else {
-mapping = *__slate_slot_18;
-}
-memcpy(core::ptr::addr_of_mut!(*__slate_slot_14) as *mut (), mapping as *const (), *__slate_slot_16 as u64);
-*__slate_slot_18 = (*__slate_slot_18 as *const u8).wrapping_offset(*__slate_slot_16 as isize) as *mut ();
-*__slate_slot_12 = 0;
-'__join_12: {
-loop {
-if (*__slate_slot_12 as u32) < (*(*__slate_slot_22)).num_algs {
-if (*__slate_slot_14 as i32) == (core::ptr::addr_of!((*(core::ptr::addr_of_mut!((*(*__slate_slot_22)).digest_sizes) as *mut tcg_efi_specid_event_algs).wrapping_offset(*__slate_slot_12 as isize)).alg_id).read_unaligned() as i32) {
-break;
-} else {
-let __v5: i32 = *__slate_slot_12;
-*__slate_slot_12 = __v5.wrapping_add(1);
-}
-} else {
-break '__join_12;
-}
-}
-let __v7: *mut () = *__slate_slot_18;
-let __v6: *mut () = (__v7 as *const u8).wrapping_offset((core::ptr::addr_of!((*(core::ptr::addr_of_mut!((*(*__slate_slot_22)).digest_sizes) as *mut tcg_efi_specid_event_algs).wrapping_offset(*__slate_slot_12 as isize)).digest_size).read_unaligned() as i32) as isize) as *mut ();
-*__slate_slot_18 = __v6;
-}
-// Algorithm without known length. Such event is unparseable.
-if (*__slate_slot_12 as u32) == (*(*__slate_slot_22)).num_algs {
-break '__join_11;
-} else {
-let __v3: i32 = *__slate_slot_13;
-*__slate_slot_13 = __v3.wrapping_add(1);
-}
-}
-// Map the event size - we don't read from the event itself, so
-// we don't need to map it
-if do_mapping {
-TPM_MEMUNMAP!(mapping, *__slate_slot_19);
-*__slate_slot_19 = (*__slate_slot_19 as u64).wrapping_add(core::mem::size_of::<u32>() as u64) as i32;
-mapping = TPM_MEMREMAP!(*__slate_slot_18 as u64, *__slate_slot_19);
-if mapping.is_null() {
-*__slate_slot_15 = 0;
-break '__join_2;
-}
-} else {
-mapping = *__slate_slot_18;
-}
-*__slate_slot_21 = mapping as *mut tcg_event_field;
-*__slate_slot_18 = (((*__slate_slot_18 as *const u8).wrapping_offset(core::mem::size_of::<u32>() as isize) as *mut ()) as *const u8).wrapping_offset((*(*__slate_slot_21)).event_size as isize) as *mut ();
-*__slate_slot_15 = ((*__slate_slot_18 as *const u8).offset_from(*__slate_slot_17 as *const u8) as i64) as u64;
-if *__slate_slot_10 == 0 && (*(*__slate_slot_21)).event_size == 0 {
-*__slate_slot_15 = 0;
-break '__join_2;
-} else {
-break '__join_2;
-}
-}
-*__slate_slot_15 = 0;
-break '__join_2;
-}
-*__slate_slot_15 = 0;
-}
-}
-}
-if do_mapping {
-TPM_MEMUNMAP!(mapping, *__slate_slot_19);
-}
-return *__slate_slot_15 as u32;
-}
+fn __calc_tpm2_event_size(
+    mut event: *mut tcg_pcr_event2_head,
+    event_header: *mut tcg_pcr_event,
+    do_mapping: bool,
+) -> u32 {
+    let mut efispecid: *mut tcg_efi_specid_event_head = core::ptr::null_mut();
+    let mut event_field: *mut tcg_event_field = core::ptr::null_mut();
+    let mut mapping: *mut () = core::ptr::null_mut::<()>();
+    let mut mapping_size: i32 = 0;
+    let mut marker: *mut () = core::ptr::null_mut();
+    let mut marker_start: *mut () = core::ptr::null_mut();
+    let mut halg_size: u32 = 0;
+    let mut size: u64 = 0;
+    let mut halg: u16 = 0;
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    let mut count: u32 = 0;
+    let mut event_type: u32 = 0;
+    let mut zero_digest: __SlateAlign16<[u8; 20]> = __SlateAlign16([0u8; 20]);
+    marker = event as *mut ();
+    marker_start = marker;
+    marker = unsafe {
+        (((((marker as *const u8)
+                    .wrapping_offset((core::mem::size_of::<u32>() as u64) as isize)
+                    as *mut ()) as *const u8)
+                .wrapping_offset((core::mem::size_of::<u32>() as u64) as isize)
+                as *mut ()) as *const u8)
+            .wrapping_offset((core::mem::size_of::<u32>() as u64) as isize) as *mut ()
+    };
+    // Map the event header
+    '__slate_break_0: {
+        if do_mapping {
+            mapping_size = unsafe {
+                ((marker as *const u8).offset_from(marker_start as *const u8) as i64)
+                    as i32
+            };
+            mapping = TPM_MEMREMAP!(marker_start as u64, mapping_size);
+            if ::slate_support::opaque_is_null(mapping) {
+                size = 0;
+                break '__slate_break_0;
+            }
+        } else {
+            mapping = marker_start;
+        }
+        event = mapping as *mut tcg_pcr_event2_head;
+        // The loop below will unmap these fields if the log is larger than
+        // one page, so save them here for reference:
+        count = unsafe { (*event).count };
+        event_type = unsafe { (*event).event_type };
+        // Verify that it's the log header
+        if (unsafe { (*event_header).pcr_idx }) != 0
+            || (unsafe { (*event_header).event_type }) != NO_ACTION
+            || (unsafe {
+                memcmp(
+                    core::ptr::addr_of_mut!((*event_header).digest) as *const (),
+                    zero_digest.0.as_ptr() as *const (),
+                    core::mem::size_of::<[u8; 20]>() as u64,
+                )
+            }) != 0 {
+            size = 0;
+        } else {
+            efispecid = unsafe {
+                core::ptr::addr_of_mut!((*event_header).event)
+                    as *mut tcg_efi_specid_event_head
+            };
+            // Perform validation of the event in order to identify malformed
+            // events. This function may be asked to parse arbitrary byte sequences
+            // immediately following a valid event log. The caller expects this
+            // function to recognize that the byte sequence is not a valid event
+            // and to return an event size of 0.
+            if (unsafe {
+                memcmp(
+                    core::ptr::addr_of_mut!((*efispecid).signature) as *const (),
+                    b"Spec ID Event03\0".as_ptr() as *const (),
+                    core::mem::size_of::<[u8; 16]>() as u64,
+                )
+            }) != 0 || (unsafe { (*efispecid).num_algs }) == 0
+                || count != unsafe { (*efispecid).num_algs } {
+                size = 0;
+            } else {
+                i = 0;
+                while (i as u32) < count {
+                    halg_size = core::mem::size_of::<u16>() as u32;
+                    // Map the digest's algorithm identifier
+                    if do_mapping {
+                        TPM_MEMUNMAP!(mapping, mapping_size);
+                        mapping_size = halg_size as i32;
+                        mapping = TPM_MEMREMAP!(marker as u64, mapping_size);
+                        if ::slate_support::opaque_is_null(mapping) {
+                            size = 0;
+                            break '__slate_break_0;
+                        }
+                    } else {
+                        mapping = marker;
+                    }
+                    unsafe {
+                        memcpy(
+                            core::ptr::addr_of_mut!(halg) as *mut (),
+                            mapping as *const (),
+                            halg_size as u64,
+                        )
+                    };
+                    marker = unsafe {
+                        (marker as *const u8).wrapping_offset(halg_size as isize)
+                            as *mut ()
+                    };
+                    j = 0;
+                    while (j as u32) < unsafe { (*efispecid).num_algs } {
+                        if (halg as i32)
+                            == unsafe {
+                                core::ptr::addr_of!((*(core::ptr::addr_of_mut!((*efispecid).digest_sizes)
+                                            as *mut tcg_efi_specid_event_algs)
+                                        .wrapping_offset(j as isize)).alg_id)
+                                    .read_unaligned() as i32
+                            } {
+                            marker = unsafe {
+                                (marker as *const u8)
+                                    .wrapping_offset(
+                                        core::ptr::addr_of!((*(core::ptr::addr_of_mut!((*efispecid).digest_sizes)
+                                                    as *mut tcg_efi_specid_event_algs)
+                                                .wrapping_offset(j as isize)).digest_size)
+                                            .read_unaligned() as isize,
+                                    ) as *mut ()
+                            };
+                            break;
+                        }
+                        j = j.wrapping_add(1);
+                    }
+                    // Algorithm without known length. Such event is unparseable.
+                    if (j as u32) == unsafe { (*efispecid).num_algs } {
+                        size = 0;
+                        break '__slate_break_0;
+                    }
+                    i = i.wrapping_add(1);
+                }
+                // Map the event size - we don't read from the event itself, so
+                // we don't need to map it
+                if do_mapping {
+                    TPM_MEMUNMAP!(mapping, mapping_size);
+                    mapping_size = (mapping_size as u64)
+                        .wrapping_add(core::mem::size_of::<u32>() as u64) as i32;
+                    mapping = TPM_MEMREMAP!(marker as u64, mapping_size);
+                    if ::slate_support::opaque_is_null(mapping) {
+                        size = 0;
+                        break '__slate_break_0;
+                    }
+                } else {
+                    mapping = marker;
+                }
+                event_field = mapping as *mut tcg_event_field;
+                marker = unsafe {
+                    (((marker as *const u8)
+                            .wrapping_offset(
+                                (core::mem::size_of::<u32>() as u64) as isize,
+                            ) as *mut ()) as *const u8)
+                        .wrapping_offset((*event_field).event_size as isize) as *mut ()
+                };
+                size = unsafe {
+                    ((marker as *const u8).offset_from(marker_start as *const u8) as i64)
+                        as u64
+                };
+                if event_type == 0 && (unsafe { (*event_field).event_size }) == 0 {
+                    size = 0;
+                }
+            }
+        }
+    }
+    if do_mapping {
+        TPM_MEMUNMAP!(mapping, mapping_size);
+    }
+    size as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_efi_tpm_final_log_size_575: *mut () = (unsafe { core::ptr::addr_of_mut!(efi_tpm_final_log_size) }) as *mut ();
+static mut __UNIQUE_ID_addressable_efi_tpm_final_log_size_575: *mut () = core::ptr::addr_of_mut!(efi_tpm_final_log_size)
+    as *mut ();
 
 #[unsafe(link_section = ".init.text")]
 fn tpm2_calc_event_log_size(data: *mut (), mut count: i32, size_info: *mut ()) -> i32 {
-let mut event_size: u32 = 0;
-let mut size: u32 = 0;
-while count > 0 {
-let header: *mut tcg_pcr_event2_head = ((unsafe { (data as *const u8).wrapping_offset(size as isize) }) as *mut ()) as *mut tcg_pcr_event2_head;
-event_size = __calc_tpm2_event_size(header, size_info as *mut tcg_pcr_event, true);
-if event_size == 0 {
-return 1i32.wrapping_neg();
-}
-size = size.wrapping_add(event_size);
-count = count.wrapping_sub(1);
-}
-size as i32
+    let mut header: *mut tcg_pcr_event2_head = core::ptr::null_mut();
+    let mut event_size: u32 = 0;
+    let mut size: u32 = 0;
+    while count > 0 {
+        header = unsafe {
+            ((data as *const u8).wrapping_offset(size as isize) as *mut ())
+                as *mut tcg_pcr_event2_head
+        };
+        event_size = __calc_tpm2_event_size(
+            header,
+            size_info as *mut tcg_pcr_event,
+            true,
+        );
+        if event_size == 0 {
+            return -1;
+        }
+        size = size.wrapping_add(event_size);
+        count = count.wrapping_sub(1);
+    }
+    size as i32
 }
 
 /// Reserve the memory associated with the TPM Event Log configuration table.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn efi_tpm_eventlog_init() -> i32 {
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut final_tbl_size: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(final_tbl_size) as *mut i32;
-let mut tbl_size: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u32 = core::ptr::addr_of_mut!(tbl_size) as *mut u32;
-let mut final_tbl: core::mem::MaybeUninit<*mut efi_tcg2_final_events_table> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut efi_tcg2_final_events_table = core::ptr::addr_of_mut!(final_tbl) as *mut *mut efi_tcg2_final_events_table;
-let mut log_tbl: core::mem::MaybeUninit<*mut linux_efi_tpm_eventlog> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut linux_efi_tpm_eventlog = core::ptr::addr_of_mut!(log_tbl) as *mut *mut linux_efi_tpm_eventlog;
-unsafe {
-let __slate_auto_bytes = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ret = 0;
-if efi.tpm_log == !0 {
-// We can't calculate the size of the final events without the
-// first entry in the TPM log, so bail here.
-return 0;
-} else {
-*__slate_slot_11 = early_memremap(efi.tpm_log, 12u64) as *mut linux_efi_tpm_eventlog;
-if (*__slate_slot_11).is_null() {
-while false {
-}
-_printk(c"\x013Failed to map TPM Event Log table @ 0x%lx\n".as_ptr() as *const u8, efi.tpm_log);
-efi.tpm_log = !0;
-return 12i32.wrapping_neg();
-} else {
-*__slate_slot_9 = 12u64.wrapping_add((*(*__slate_slot_11)).size as u64) as u32;
-if memblock_reserve(efi.tpm_log, *__slate_slot_9 as u64) != 0 {
-while false {
-}
-_printk(c"\x013TPM Event Log memblock reserve fails (0x%lx, 0x%x)\n".as_ptr() as *const u8, efi.tpm_log, *__slate_slot_9);
-ret = 12i32.wrapping_neg();
-} else {
-if efi.tpm_final_log == !0 {
-while false {
-}
-_printk(c"\x016TPM Final Events table not present\n".as_ptr() as *const u8);
-} else {
-if ((*(*__slate_slot_11)).version as i32) != 2 {
-while false {
-}
-_printk(c"\x014[Firmware Bug]: TPM Final Events table invalid\n".as_ptr() as *const u8);
-} else {
-*__slate_slot_10 = early_memremap(efi.tpm_final_log, 16u64) as *mut efi_tcg2_final_events_table;
-if (*__slate_slot_10).is_null() {
-while false {
-}
-_printk(c"\x013Failed to map TPM Final Event Log table @ 0x%lx\n".as_ptr() as *const u8, efi.tpm_final_log);
-efi.tpm_final_log = !0;
-ret = 12i32.wrapping_neg();
-} else {
-*__slate_slot_8 = 0;
-if (*(*__slate_slot_10)).nr_events != 0 {
-let events: *mut () = ((((efi.tpm_final_log as *mut ()) as *const u8).wrapping_offset(core::mem::size_of::<u64>() as isize) as *mut ()) as *const u8).wrapping_offset(core::mem::size_of::<u64>() as isize) as *mut ();
-*__slate_slot_8 = tpm2_calc_event_log_size(events, (*(*__slate_slot_10)).nr_events as i32, (core::ptr::addr_of_mut!((*(*__slate_slot_11)).log) as *mut u8) as *mut ());
-}
-if *__slate_slot_8 < 0 {
-while false {
-}
-_printk(c"\x013[Firmware Bug]: Failed to parse event in TPM Final Events Log\n".as_ptr() as *const u8);
-ret = 22i32.wrapping_neg();
-} else {
-memblock_reserve(efi.tpm_final_log, (*__slate_slot_8 as u64).wrapping_add(16));
-efi_tpm_final_log_size = *__slate_slot_8;
-}
-early_memunmap(*__slate_slot_10 as *mut (), 16u64);
-}
-}
-}
-}
-early_memunmap(*__slate_slot_11 as *mut (), 12u64);
-return ret;
-}
-}
-}
+    let mut log_tbl: *mut linux_efi_tpm_eventlog = core::ptr::null_mut();
+    let mut final_tbl: *mut efi_tcg2_final_events_table = core::ptr::null_mut();
+    let mut tbl_size: u32 = 0;
+    let mut final_tbl_size: i32 = 0;
+    let mut ret: i32 = 0;
+    if (unsafe { efi.tpm_log }) == EFI_INVALID_TABLE_ADDR {
+        // We can't calculate the size of the final events without the
+        // first entry in the TPM log, so bail here.
+        return 0;
+    }
+    log_tbl = unsafe {
+        early_memremap(efi.tpm_log, 12u64) as *mut linux_efi_tpm_eventlog
+    };
+    if ::slate_support::opaque_is_null(log_tbl) {
+        unsafe {
+            printk__3!(
+                c"\x013Failed to map TPM Event Log table @ 0x%lx\n".as_ptr() as *mut u8,
+                efi.tpm_log
+            );
+            efi.tpm_log = EFI_INVALID_TABLE_ADDR;
+        }
+        return ENOMEM.wrapping_neg();
+    }
+    tbl_size = 12u64.wrapping_add(unsafe { (*log_tbl).size as u64 }) as u32;
+    if memblock_reserve(unsafe { efi.tpm_log }, tbl_size as u64) != 0 {
+        unsafe {
+            printk!(
+                c"\x013TPM Event Log memblock reserve fails (0x%lx, 0x%x)\n".as_ptr()
+                    as *mut u8,
+                efi.tpm_log,
+                tbl_size
+            );
+        }
+        ret = ENOMEM.wrapping_neg();
+    } else {
+        if (unsafe { efi.tpm_final_log }) == EFI_INVALID_TABLE_ADDR {
+            printk__2!(c"\x016TPM Final Events table not present\n".as_ptr() as *mut u8);
+        } else {
+            if (unsafe { (*log_tbl).version as i32 })
+                != EFI_TCG2_EVENT_LOG_FORMAT_TCG_2 {
+                printk__2!(
+                    c"\x014[Firmware Bug]: TPM Final Events table invalid\n".as_ptr()
+                        as *mut u8
+                );
+            } else {
+                final_tbl = unsafe {
+                    early_memremap(efi.tpm_final_log, 16u64)
+                        as *mut efi_tcg2_final_events_table
+                };
+                if ::slate_support::opaque_is_null(final_tbl) {
+                    unsafe {
+                        printk__3!(
+                            c"\x013Failed to map TPM Final Event Log table @ 0x%lx\n"
+                                .as_ptr() as *mut u8,
+                            efi.tpm_final_log
+                        );
+                        efi.tpm_final_log = EFI_INVALID_TABLE_ADDR;
+                    }
+                    ret = ENOMEM.wrapping_neg();
+                } else {
+                    final_tbl_size = 0;
+                    if (unsafe { (*final_tbl).nr_events }) != 0 {
+                        let events: *mut () = unsafe {
+                            ((((efi.tpm_final_log as *mut ()) as *const u8)
+                                    .wrapping_offset(
+                                        (core::mem::size_of::<u64>() as u64) as isize,
+                                    ) as *mut ()) as *const u8)
+                                .wrapping_offset(
+                                    (core::mem::size_of::<u64>() as u64) as isize,
+                                ) as *mut ()
+                        };
+                        final_tbl_size = unsafe {
+                            tpm2_calc_event_log_size(
+                                events,
+                                (*final_tbl).nr_events as i32,
+                                core::ptr::addr_of_mut!((*log_tbl).log) as *mut (),
+                            )
+                        };
+                    }
+                    if final_tbl_size < 0 {
+                        printk__2!(
+                            c"\x013[Firmware Bug]: Failed to parse event in TPM Final Events Log\n"
+                                .as_ptr() as *mut u8
+                        );
+                        ret = EINVAL.wrapping_neg();
+                    } else {
+                        memblock_reserve(
+                            unsafe { efi.tpm_final_log },
+                            (final_tbl_size as u64).wrapping_add(16),
+                        );
+                        unsafe {
+                            efi_tpm_final_log_size = final_tbl_size;
+                        }
+                    }
+                    unsafe { early_memunmap(final_tbl as *mut (), 16u64) };
+                }
+            }
+        }
+    }
+    unsafe { early_memunmap(log_tbl as *mut (), 12u64) };
+    ret
 }

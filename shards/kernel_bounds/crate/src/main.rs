@@ -86,7 +86,6 @@ mod __slate_panic {
     extern "C" fn rust_eh_personality() {}
 }
 
-
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -456,9 +455,15 @@ mod __slate_panic {
 ///
 /// selects the appropriately-sized optimised version depending on sizeof(n)
 macro_rules! ilog2 {
-($n:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($n) } { if ($n) < 2 { 0i32 } else { 63i32.wrapping_sub($n.leading_zeros() as i32) } } else { if (core::mem::size_of::<u64>() as u64) <= 4 { __ilog2_u32(($n) as u32) } else { __ilog2_u64($n) } }
-};
+    ($n:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($n) } {
+            if ($n) < 2 { 0i32 } else { 63i32.wrapping_sub($n.leading_zeros() as i32) }
+        } else if (core::mem::size_of::<u64>() as u64) <= 4 {
+            __ilog2_u32(($n) as u32)
+        } else {
+            __ilog2_u64($n)
+        }
+    };
 }
 
 unsafe extern "llvm-intrinsic" {
@@ -468,60 +473,70 @@ unsafe extern "llvm-intrinsic" {
     fn __slate_intrinsic_f217c4720f04f6db(arg0: u64) -> bool;
 }
 
+const __NR_PAGEFLAGS: u32 = 22;
+
+const __MAX_NR_ZONES: u32 = 4;
+
 // __ffs - find first set bit in word
 // @word: The word to search
 //
 // Undefined if no bit exists, so code should check against 0 first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 fn __order_base_2(n: u64) -> i32 {
-if n > 1 { ilog2!(n.wrapping_sub(1)).wrapping_add(1) } else { 0 }
+    if n > 1 { ilog2!(n.wrapping_sub(1)).wrapping_add(1) } else { 0 }
 }
 
 // Include headers that define the enum constants of interest
@@ -537,30 +552,48 @@ if n > 1 { ilog2!(n.wrapping_sub(1)).wrapping_add(1) } else { 0 }
 //  ob2(5) = 3
 //  ... and so on.
 fn __slate_main() -> i32 {
-// The enum constants to put into include/generated/bounds.h
-unsafe {
-core::arch::asm!("\n.ascii \"->NR_PAGEFLAGS ${0} __NR_PAGEFLAGS\"", const 22 as i32, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->MAX_NR_ZONES ${0} __MAX_NR_ZONES\"", const 4 as i32, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->NR_CPUS_BITS ${0} order_base_2(CONFIG_NR_CPUS)\"", const 6 as i32, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->SPINLOCK_SIZE ${0} sizeof(spinlock_t)\"", const 4 as u64, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->LRU_GEN_WIDTH ${0} 0\"", const 0 as i32, options(nostack, att_syntax));
-}
-unsafe {
-core::arch::asm!("\n.ascii \"->__LRU_REFS_WIDTH ${0} 0\"", const 0 as i32, options(nostack, att_syntax));
-}
-// End of constants
-0
+    // The enum constants to put into include/generated/bounds.h
+    unsafe {
+        core::arch::asm!(
+            "\n.ascii \"->NR_PAGEFLAGS ${0} __NR_PAGEFLAGS\"",
+            const __NR_PAGEFLAGS as i32,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->MAX_NR_ZONES ${0} __MAX_NR_ZONES\"",
+            const __MAX_NR_ZONES as i32,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->NR_CPUS_BITS ${0} order_base_2(CONFIG_NR_CPUS)\"",
+            const 6i32,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->SPINLOCK_SIZE ${0} sizeof(spinlock_t)\"",
+            const 4u64,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->LRU_GEN_WIDTH ${0} 0\"",
+            const 0i32,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "\n.ascii \"->__LRU_REFS_WIDTH ${0} 0\"",
+            const 0i32,
+            options(nostack, att_syntax),
+        );
+    }
+    // End of constants
+    0
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn main(argc: i32, argv: *mut *mut core::ffi::c_char, envp: *mut *mut core::ffi::c_char) -> i32 {
-unsafe { __slate_main() }
+unsafe extern "C" fn main(
+    argc: i32,
+    argv: *mut *mut core::ffi::c_char,
+    envp: *mut *mut core::ffi::c_char,
+) -> i32 {
+    unsafe { __slate_main() }
 }

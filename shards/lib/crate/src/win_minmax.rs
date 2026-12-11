@@ -2337,9 +2337,9 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2357,147 +2357,188 @@ struct minmax_sample {
     v: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct minmax {
     s: [minmax_sample; 3],
 }
 
-
 fn minmax_reset(m: *mut minmax, t: u32, meas: u32) -> u32 {
-let val: minmax_sample = minmax_sample { t: t, v: meas };
-let __v0: minmax_sample = val;
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize) = __v0;
-}
-let __v1: minmax_sample = __v0;
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize) = __v1;
-}
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize) = __v1;
-}
-unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize)).v }
+    let val: minmax_sample = minmax_sample { t: t, v: meas };
+    let __v0: minmax_sample = val;
+    unsafe {
+        *(*m).s.as_mut_ptr().wrapping_offset(0 as isize) = __v0;
+    }
+    let __v1: minmax_sample = __v0;
+    unsafe {
+        *(*m).s.as_mut_ptr().wrapping_offset(1 as isize) = __v1;
+        *(*m).s.as_mut_ptr().wrapping_offset(2 as isize) = __v1;
+    }
+    unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(0 as isize)).v }
 }
 
 // As time advances, update the 1st, 2nd, and 3rd choices.
-fn minmax_subwin_update(m: *mut minmax, win: u32, val: *const minmax_sample) -> u32 {
-let dt: u32 = unsafe { (*val).t }.wrapping_sub(unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize)).t });
-if unlikely!(dt > win) != 0 {
-// Passed entire window without a new val so make 2nd
-// choice the new val & 3rd choice the new 2nd choice.
-// we may have to iterate this since our 2nd choice
-// may also be outside the window (we checked on entry
-// that the third choice was in the window).
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize) = *((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize);
-}
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize) = *((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize);
-}
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize) = *val;
-}
-if unlikely!(unsafe { (*val).t }.wrapping_sub(unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize)).t }) > win) != 0 {
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize) = *((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize);
-}
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize) = *((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize);
-}
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize) = *val;
-}
-}
-} else {
-if unlikely!((unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize)).t }) == unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize)).t }) != 0 && dt > win / 4 {
-// We've passed a quarter of the window without a new val
-// so take a 2nd choice from the 2nd quarter of the window.
-let __v0: minmax_sample = unsafe { *val };
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize) = __v0;
-}
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize) = __v0;
-}
-} else {
-if unlikely!((unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize)).t }) == unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize)).t }) != 0 && dt > win / 2 {
-// We've passed half the window without finding a new val
-// so take a 3rd choice from the last half of the window
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize) = *val;
-}
-}
-}
-}
-unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize)).v }
+fn minmax_subwin_update(m: *mut minmax, win: u32, val: &minmax_sample) -> u32 {
+    let dt: u32 = (*val).t
+        .wrapping_sub(unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(0 as isize)).t });
+    if unlikely!(dt > win) != 0 {
+        // Passed entire window without a new val so make 2nd
+        // choice the new val & 3rd choice the new 2nd choice.
+        // we may have to iterate this since our 2nd choice
+        // may also be outside the window (we checked on entry
+        // that the third choice was in the window).
+        unsafe {
+            *(*m).s.as_mut_ptr().wrapping_offset(0 as isize) = *(*m).s
+                .as_mut_ptr()
+                .wrapping_offset(1 as isize);
+            *(*m).s.as_mut_ptr().wrapping_offset(1 as isize) = *(*m).s
+                .as_mut_ptr()
+                .wrapping_offset(2 as isize);
+            *(*m).s.as_mut_ptr().wrapping_offset(2 as isize) = *val;
+        }
+        if unlikely!(
+            (*val).t
+                .wrapping_sub(
+                    unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(0 as isize)).t },
+                ) > win
+        ) != 0 {
+            unsafe {
+                *(*m).s.as_mut_ptr().wrapping_offset(0 as isize) = *(*m).s
+                    .as_mut_ptr()
+                    .wrapping_offset(1 as isize);
+                *(*m).s.as_mut_ptr().wrapping_offset(1 as isize) = *(*m).s
+                    .as_mut_ptr()
+                    .wrapping_offset(2 as isize);
+                *(*m).s.as_mut_ptr().wrapping_offset(2 as isize) = *val;
+            }
+        }
+    } else {
+        if (unsafe {
+            unlikely!(
+                (*(*m).s.as_mut_ptr().wrapping_offset(1 as isize)).t
+                    == (*(*m).s.as_mut_ptr().wrapping_offset(0 as isize)).t
+            )
+        }) != 0 && dt > win / 4 {
+            // We've passed a quarter of the window without a new val
+            // so take a 2nd choice from the 2nd quarter of the window.
+            let __v0: minmax_sample = *val;
+            unsafe {
+                *(*m).s.as_mut_ptr().wrapping_offset(1 as isize) = __v0;
+                *(*m).s.as_mut_ptr().wrapping_offset(2 as isize) = __v0;
+            }
+        } else {
+            if (unsafe {
+                unlikely!(
+                    (*(*m).s.as_mut_ptr().wrapping_offset(2 as isize)).t
+                        == (*(*m).s.as_mut_ptr().wrapping_offset(1 as isize)).t
+                )
+            }) != 0 && dt > win / 2 {
+                // We've passed half the window without finding a new val
+                // so take a 3rd choice from the last half of the window
+                unsafe {
+                    *(*m).s.as_mut_ptr().wrapping_offset(2 as isize) = *val;
+                }
+            }
+        }
+    }
+    unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(0 as isize)).v }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_minmax_running_max: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_minmax_running_min: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym minmax_running_max, sym minmax_running_min, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_minmax_running_max: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_minmax_running_min: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym minmax_running_max,
+    sym minmax_running_min,
+    options(att_syntax),
+);
 
 /// Check if new measurement updates the 1st, 2nd or 3rd choice max.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.win_minmax.minmax_running_max")]
 extern "C" fn minmax_running_max(m: *mut minmax, win: u32, t: u32, meas: u32) -> u32 {
-let mut val: minmax_sample = minmax_sample { t: t, v: meas };
-if unlikely!(val.v >= unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize)).v }) != 0 || unlikely!(val.t.wrapping_sub(unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize)).t }) > win) != 0 {
-return minmax_reset(m, t, meas);
-}
-// found new max?
-// nothing left in window?
-// forget earlier samples
-if unlikely!(val.v >= unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize)).v }) != 0 {
-let __v0: minmax_sample = val;
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize) = __v0;
-}
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize) = __v0;
-}
-} else {
-if unlikely!(val.v >= unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize)).v }) != 0 {
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize) = val;
-}
-}
-}
-minmax_subwin_update(m, win, core::ptr::addr_of_mut!(val) as *const minmax_sample)
+    let val: minmax_sample = minmax_sample { t: t, v: meas };
+    if unlikely!(
+        val.v >= unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(0 as isize)).v }
+    ) != 0
+        || unlikely!(
+            val.t
+                .wrapping_sub(
+                    unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(2 as isize)).t },
+                ) > win
+        ) != 0 {
+        return minmax_reset(m, t, meas);
+    } // found new max?
+    // nothing left in window?
+    // forget earlier samples
+    if unlikely!(
+        val.v >= unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(1 as isize)).v }
+    ) != 0 {
+        let __v0: minmax_sample = val;
+        unsafe {
+            *(*m).s.as_mut_ptr().wrapping_offset(1 as isize) = __v0;
+            *(*m).s.as_mut_ptr().wrapping_offset(2 as isize) = __v0;
+        }
+    } else {
+        if unlikely!(
+            val.v >= unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(2 as isize)).v }
+        ) != 0 {
+            unsafe {
+                *(*m).s.as_mut_ptr().wrapping_offset(2 as isize) = val;
+            }
+        }
+    }
+    minmax_subwin_update(m, win, &val)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_minmax_running_max_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut minmax, u32, u32, u32) -> u32>, *mut ()>(Some(minmax_running_max)) };
+static mut __UNIQUE_ID_addressable_minmax_running_max_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut minmax, u32, u32, u32) -> u32>, *mut ()>(
+        Some(minmax_running_max),
+    )
+};
 
 /// Check if new measurement updates the 1st, 2nd or 3rd choice min.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.win_minmax.minmax_running_min")]
 extern "C" fn minmax_running_min(m: *mut minmax, win: u32, t: u32, meas: u32) -> u32 {
-let mut val: minmax_sample = minmax_sample { t: t, v: meas };
-if unlikely!(val.v <= unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(0 as isize)).v }) != 0 || unlikely!(val.t.wrapping_sub(unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize)).t }) > win) != 0 {
-return minmax_reset(m, t, meas);
-}
-// found new min?
-// nothing left in window?
-// forget earlier samples
-if unlikely!(val.v <= unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize)).v }) != 0 {
-let __v0: minmax_sample = val;
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(1 as isize) = __v0;
-}
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize) = __v0;
-}
-} else {
-if unlikely!(val.v <= unsafe { (*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize)).v }) != 0 {
-unsafe {
-*((*m).s.as_mut_ptr() as *mut minmax_sample).wrapping_offset(2 as isize) = val;
-}
-}
-}
-minmax_subwin_update(m, win, core::ptr::addr_of_mut!(val) as *const minmax_sample)
+    let val: minmax_sample = minmax_sample { t: t, v: meas };
+    if unlikely!(
+        val.v <= unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(0 as isize)).v }
+    ) != 0
+        || unlikely!(
+            val.t
+                .wrapping_sub(
+                    unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(2 as isize)).t },
+                ) > win
+        ) != 0 {
+        return minmax_reset(m, t, meas);
+    } // found new min?
+    // nothing left in window?
+    // forget earlier samples
+    if unlikely!(
+        val.v <= unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(1 as isize)).v }
+    ) != 0 {
+        let __v0: minmax_sample = val;
+        unsafe {
+            *(*m).s.as_mut_ptr().wrapping_offset(1 as isize) = __v0;
+            *(*m).s.as_mut_ptr().wrapping_offset(2 as isize) = __v0;
+        }
+    } else {
+        if unlikely!(
+            val.v <= unsafe { (*(*m).s.as_mut_ptr().wrapping_offset(2 as isize)).v }
+        ) != 0 {
+            unsafe {
+                *(*m).s.as_mut_ptr().wrapping_offset(2 as isize) = val;
+            }
+        }
+    }
+    minmax_subwin_update(m, win, &val)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_minmax_running_min_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut minmax, u32, u32, u32) -> u32>, *mut ()>(Some(minmax_running_min)) };
+static mut __UNIQUE_ID_addressable_minmax_running_min_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut minmax, u32, u32, u32) -> u32>, *mut ()>(
+        Some(minmax_running_min),
+    )
+};

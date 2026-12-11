@@ -1758,7 +1758,6 @@
 //
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
-// Fixed by ACPI spec
 // Parent op
 // To differentiate various internal objs
 // Type of Op
@@ -1822,20 +1821,25 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ACPI_NAMESEG_SIZE: i32 = 4i32;
+
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! isprint {
-($c:expr) => {
-(__ismask!($c) as i32) & (16 | 1 | 2 | 4 | 128) != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x10 | 0x01 | 0x02 | 0x04 | 0x80) != 0
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
 }
 
 // FUNCTION:    acpi_ut_valid_nameseg
@@ -1849,13 +1853,14 @@ unsafe extern "C" {
 // DESCRIPTION: Validate an ACPI table signature.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_valid_nameseg(name: *mut u8) -> u8 {
-// Validate each character in the signature
-for i in 0u32..4u32 {
-if acpi_ut_valid_name_char(unsafe { *name.wrapping_offset(i as isize) }, i) == 0 {
-return false as u8;
-}
-}
-true as u8
+    // Validate each character in the signature
+    for i in 0..ACPI_NAMESEG_SIZE as u32 {
+        if acpi_ut_valid_name_char(unsafe { *name.wrapping_offset(i as isize) }, i)
+            == 0 {
+            return false as u8;
+        }
+    }
+    true as u8
 }
 
 // FUNCTION:    acpi_ut_valid_name_char
@@ -1873,14 +1878,16 @@ true as u8
 //              We allow a '!' as the last character because of the ASF! table
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_valid_name_char(character: u8, position: u32) -> u8 {
-if !((character as i32) >= 65 && (character as i32) <= 90 || (character as i32) >= 48 && (character as i32) <= 57 || (character as i32) == 95) {
-// Allow a '!' in the last position
-if (character as i32) == 33 && position == 3 {
-return true as u8;
-}
-return false as u8;
-}
-true as u8
+    if !((character as i32) >= (b'A' as i32) && (character as i32) <= (b'Z' as i32)
+        || (character as i32) >= (b'0' as i32) && (character as i32) <= (b'9' as i32)
+        || (character as i32) == (b'_' as i32)) {
+        // Allow a '!' in the last position
+        if (character as i32) == (b'!' as i32) && position == 3 {
+            return true as u8;
+        }
+        return false as u8;
+    }
+    true as u8
 }
 
 // FUNCTION:    acpi_ut_check_and_repair_ascii
@@ -1893,18 +1900,23 @@ true as u8
 // DESCRIPTION: Ensure that the requested number of characters are printable
 //              Ascii characters. Sets non-printable and null chars to <space>.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_check_and_repair_ascii(name: *mut u8, repaired_name: *mut u8, count: u32) {
-for i in 0..count {
-unsafe {
-*repaired_name.wrapping_offset(i as isize) = *name.wrapping_offset(i as isize);
-}
-if (unsafe { *name.wrapping_offset(i as isize) }) == 0 {
-return;
-}
-if !isprint!(unsafe { *name.wrapping_offset(i as isize) }) {
-unsafe {
-*repaired_name.wrapping_offset(i as isize) = 32;
-}
-}
-}
+extern "C" fn acpi_ut_check_and_repair_ascii(
+    name: *mut u8,
+    repaired_name: *mut u8,
+    count: u32,
+) {
+    for i in 0..count {
+        unsafe {
+            *repaired_name.wrapping_offset(i as isize) = *name
+                .wrapping_offset(i as isize) as u8;
+        }
+        if (unsafe { *name.wrapping_offset(i as isize) }) == 0 {
+            return;
+        }
+        if !unsafe { isprint!(*name.wrapping_offset(i as isize)) } {
+            unsafe {
+                *repaired_name.wrapping_offset(i as isize) = b' ';
+            }
+        }
+    }
 }

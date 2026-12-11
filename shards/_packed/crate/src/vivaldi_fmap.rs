@@ -2378,45 +2378,74 @@ struct vivaldi_data {
     num_function_row_keys: u32,
 }
 
-
 /// vivaldi_function_row_physmap_show - Print vivaldi function row physmap attribute
 /// @data: The vivaldi function row map
 /// @buf: Buffer to print the function row phsymap to
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.vivaldi_fmap.vivaldi_function_row_physmap_show")]
-extern "C" fn vivaldi_function_row_physmap_show(data: *const vivaldi_data, buf: *mut u8) -> i64 {
-let mut size: i64 = 0;
-let mut i: i32 = 0;
-let physmap: *const u32 = unsafe { (*data).function_row_physmap.as_ptr() as *const u32 };
-if (unsafe { (*data).num_function_row_keys }) == 0 {
-return 0;
-}
-while (i as u32) < unsafe { (*data).num_function_row_keys } {
-let __v0: i32 = unsafe { sysfs_emit_at(buf, size as i32, c"%s%02X".as_ptr() as *const u8, if size != 0 { c" ".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, *physmap.wrapping_offset(i as isize)) };
-size = size.wrapping_add(__v0 as i64);
-i = i.wrapping_add(1);
-}
-if size != 0 {
-let __v6: i32 = unsafe { sysfs_emit_at(buf, size as i32, c"\n".as_ptr() as *const u8) };
-size = size.wrapping_add(__v6 as i64);
-}
-size
+extern "C" fn vivaldi_function_row_physmap_show(
+    data: *const vivaldi_data,
+    buf: *mut u8,
+) -> i64 {
+    let mut size: i64 = 0;
+    let mut i: i32 = 0;
+    let physmap: *const u32 = unsafe { (*data).function_row_physmap.as_ptr() };
+    if (unsafe { (*data).num_function_row_keys }) == 0 {
+        return 0;
+    }
+    i = 0;
+    while (i as u32) < unsafe { (*data).num_function_row_keys } {
+        size = size
+            .wrapping_add(
+                unsafe {
+                    sysfs_emit_at(
+                        buf,
+                        size as i32,
+                        c"%s%02X".as_ptr() as *const u8,
+                        if size != 0 {
+                            c" ".as_ptr() as *mut u8
+                        } else {
+                            c"".as_ptr() as *mut u8
+                        },
+                        *physmap.wrapping_offset(i as isize),
+                    ) as i64
+                },
+            );
+        i = i.wrapping_add(1);
+    }
+    if size != 0 {
+        size = size
+            .wrapping_add(
+                unsafe {
+                    sysfs_emit_at(buf, size as i32, c"\n".as_ptr() as *const u8) as i64
+                },
+            );
+    }
+    size
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vivaldi_function_row_physmap_show_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const vivaldi_data, *mut u8) -> i64>, *mut ()>(Some(vivaldi_function_row_physmap_show)) };
+static mut __UNIQUE_ID_addressable_vivaldi_function_row_physmap_show_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const vivaldi_data, *mut u8) -> i64>, *mut ()>(
+        Some(vivaldi_function_row_physmap_show),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_442: [u8; 84] = [118, 105, 118, 97, 108, 100, 105, 95, 102, 109, 97, 112, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 72, 101, 108, 112, 101, 114, 115, 32, 102, 111, 114, 32, 67, 104, 114, 111, 109, 101, 79, 83, 32, 86, 105, 118, 97, 108, 100, 105, 32, 107, 101, 121, 98, 111, 97, 114, 100, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 114, 111, 119, 32, 109, 97, 112, 112, 105, 110, 103, 0];
+static __UNIQUE_ID_modinfo_442: [u8; 84] = *b"vivaldi_fmap.description=Helpers for ChromeOS Vivaldi keyboard function row mapping\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 45] = [118, 105, 118, 97, 108, 100, 105, 95, 102, 109, 97, 112, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 105, 110, 112, 117, 116, 47, 118, 105, 118, 97, 108, 100, 105, 45, 102, 109, 97, 112, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 45] = *b"vivaldi_fmap.file=drivers/input/vivaldi-fmap\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_vivaldi_function_row_physmap_show: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym vivaldi_function_row_physmap_show, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_vivaldi_function_row_physmap_show: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym vivaldi_function_row_physmap_show,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_444: [u8; 25] = [118, 105, 118, 97, 108, 100, 105, 95, 102, 109, 97, 112, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_444: [u8; 25] = *b"vivaldi_fmap.license=GPL\0";

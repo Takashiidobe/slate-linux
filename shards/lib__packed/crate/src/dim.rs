@@ -655,8 +655,6 @@
 //! 	is free
 //! 2.	So the community can ignore bug reports including proprietary modules
 //! 3.	So vendors can do likewise based on their own policies
-//! Number of events between DIM iterations.
-//! Causes a moderation of the algorithm run.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -2362,51 +2360,52 @@
 /// Calculate the gap between two values.
 /// Take wrap-around and variable size into consideration.
 macro_rules! BIT_GAP {
-($bits:expr, $end:expr, $start:expr) => {
-($end.wrapping_sub($start) as u64).wrapping_add(BIT_ULL!($bits)) & BIT_ULL!($bits).wrapping_sub(1)
-};
+    ($bits:expr, $end:expr, $start:expr) => {
+        ($end.wrapping_sub($start) as u64).wrapping_add(BIT_ULL!($bits))
+            & BIT_ULL!($bits).wrapping_sub(1)
+    };
 }
 
 macro_rules! BIT_ULL {
-($nr:expr) => {
-ULL!() << $nr
-};
+    ($nr:expr) => {
+        ULL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
-macro_rules! DIV_ROUND_DOWN_ULL {
-($ll:expr, $d:expr) => {
-{
-let mut __v: u64;
-let mut __v2: u64 = ($ll) as u64;
-do_div__2!(__v2, $d);
-__v = __v2;
-__v
-}
-};
-}
+const DIM_NEVENTS: i32 = 64i32;
+
+const NSEC_PER_USEC: i64 = 1000i64;
 
 macro_rules! ULL {
-() => {
-_ULL!()
-};
+    () => {
+        _ULL!()
+    };
 }
 
+const USEC_PER_MSEC: i64 = 1000i64;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _ULL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -2422,26 +2421,27 @@ _AC!()
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div__2 {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __v2: u32 = ($base) as u32;
-let __v3: u32 = ((($n) as u64) % (__v2 as u64)) as u32;
-$n = (($n) as u64) / (__v2 as u64);
-__v = __v3;
-};
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = ($base) as u32;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2452,10 +2452,9 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2464,15 +2463,13 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
@@ -2480,43 +2477,52 @@ struct work_struct {
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_divns(kt: i64, div: i64) -> i64 {
-// 32-bit implementation cannot handle negative divisors,
-// so catch them on 64bit as well.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (div < 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("165: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 165b - ., 3; .popsection\n# {0}", const 165 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_ktime_divns_1, sym __slate_asm_string_ktime_divns_2, const 152 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("166: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 166b - ., 4; .popsection\n# {0}", const 166 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-kt / div
+    // 32-bit implementation cannot handle negative divisors,
+    // so catch them on 64bit as well.
+    let __ret_warn_on: i32 = (div < 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "165: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 165b - ., 3; .popsection\n# {0}",
+                const 165i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_ktime_divns_0,
+                sym __slate_asm_string_ktime_divns_1,
+                const 152i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "166: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 166b - ., 4; .popsection\n# {0}",
+                const 166i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    kt / div
 }
 
 fn ktime_to_us(kt: i64) -> i64 {
-ktime_divns(kt, 1000i64)
+    ktime_divns(kt, NSEC_PER_USEC)
 }
 
 fn ktime_us_delta(later: i64, earlier: i64) -> i64 {
-ktime_to_us(ktime_sub!(later, earlier))
+    ktime_to_us(ktime_sub!(later, earlier))
 }
+
+const DIM_PARKING_ON_TOP: u32 = 0;
+
+const DIM_PARKING_TIRED: u32 = 1;
+
+const DIM_GOING_RIGHT: u32 = 2;
+
+const DIM_GOING_LEFT: u32 = 3;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2528,7 +2534,6 @@ struct dim_sample {
     comp_ctr: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dim_stats {
@@ -2538,7 +2543,6 @@ struct dim_stats {
     cpms: i32,
     cpe_ratio: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2557,151 +2561,198 @@ struct dim {
     tired: u8,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.dim.dim_on_top")]
 extern "C" fn dim_on_top(dim: *mut dim) -> bool {
-match (unsafe { (*dim).tune_state }) as i32 {
-0 | 1 => {
-return true;
-}
-2 => {
-return ((unsafe { (*dim).steps_left }) as i32) > 1 && ((unsafe { (*dim).steps_right }) as i32) == 1;
-}
-_ => {
-return ((unsafe { (*dim).steps_right }) as i32) > 1 && ((unsafe { (*dim).steps_left }) as i32) == 1; // DIM_GOING_LEFT
-}
-}
-unsafe { core::mem::zeroed() }
+    match unsafe { (*dim).tune_state as i32 } {
+        0 | 1 => {
+            return true;
+        }
+        2 => {
+            return (unsafe { (*dim).steps_left as i32 }) > 1
+                && (unsafe { (*dim).steps_right as i32 }) == 1;
+        }
+        _ => {
+            return (unsafe { (*dim).steps_right as i32 }) > 1
+                && (unsafe { (*dim).steps_left as i32 }) == 1; // DIM_GOING_LEFT
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_dim_on_top_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim) -> bool>, *mut ()>(Some(dim_on_top)) };
+static mut __UNIQUE_ID_addressable_dim_on_top_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim) -> bool>, *mut ()>(
+        Some(dim_on_top),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.dim.dim_turn")]
 extern "C" fn dim_turn(dim: *mut dim) {
-match (unsafe { (*dim).tune_state }) as i32 {
-0 | 1 => {
-}
-2 => {
-unsafe {
-(*dim).tune_state = 3;
-}
-unsafe {
-(*dim).steps_left = 0;
-}
-}
-3 => {
-unsafe {
-(*dim).tune_state = 2;
-}
-unsafe {
-(*dim).steps_right = 0;
-}
-}
-_ => {
-}
-}
+    match unsafe { (*dim).tune_state as i32 } {
+        0 | 1 => {}
+        2 => {
+            unsafe {
+                (*dim).tune_state = DIM_GOING_LEFT as u8;
+                (*dim).steps_left = 0;
+            }
+        }
+        3 => {
+            unsafe {
+                (*dim).tune_state = DIM_GOING_RIGHT as u8;
+                (*dim).steps_right = 0;
+            }
+        }
+        _ => {}
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_dim_turn_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim)>, *mut ()>(Some(dim_turn)) };
+static mut __UNIQUE_ID_addressable_dim_turn_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim)>, *mut ()>(
+        Some(dim_turn),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.dim.dim_park_on_top")]
 extern "C" fn dim_park_on_top(dim: *mut dim) {
-unsafe {
-(*dim).steps_right = 0;
-}
-unsafe {
-(*dim).steps_left = 0;
-}
-unsafe {
-(*dim).tired = 0;
-}
-unsafe {
-(*dim).tune_state = 0;
-}
+    unsafe {
+        (*dim).steps_right = 0;
+        (*dim).steps_left = 0;
+        (*dim).tired = 0;
+        (*dim).tune_state = DIM_PARKING_ON_TOP as u8;
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_dim_on_top: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_dim_turn: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_dim_park_on_top: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_dim_park_tired: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_dim_calc_stats: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous", sym dim_on_top, sym dim_turn, sym dim_park_on_top, sym dim_park_tired, sym dim_calc_stats, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_dim_on_top: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_dim_turn: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_dim_park_on_top: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_dim_park_tired: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_dim_calc_stats: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous",
+    sym dim_on_top,
+    sym dim_turn,
+    sym dim_park_on_top,
+    sym dim_park_tired,
+    sym dim_calc_stats,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_dim_park_on_top_443: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim)>, *mut ()>(Some(dim_park_on_top)) };
+static mut __UNIQUE_ID_addressable_dim_park_on_top_443: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim)>, *mut ()>(
+        Some(dim_park_on_top),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.dim.dim_park_tired")]
 extern "C" fn dim_park_tired(dim: *mut dim) {
-unsafe {
-(*dim).steps_right = 0;
-}
-unsafe {
-(*dim).steps_left = 0;
-}
-unsafe {
-(*dim).tune_state = 1;
-}
+    unsafe {
+        (*dim).steps_right = 0;
+        (*dim).steps_left = 0;
+        (*dim).tune_state = DIM_PARKING_TIRED as u8;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_dim_park_tired_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim)>, *mut ()>(Some(dim_park_tired)) };
+static mut __UNIQUE_ID_addressable_dim_park_tired_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim)>, *mut ()>(
+        Some(dim_park_tired),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.dim.dim_calc_stats")]
-extern "C" fn dim_calc_stats(start: *const dim_sample, end: *const dim_sample, curr_stats: *mut dim_stats) -> bool {
-// u32 holds up to 71 minutes, should be enough
-let delta_us: u32 = ktime_us_delta(unsafe { (*end).time }, unsafe { (*start).time }) as u32;
-let npkts: u32 = BIT_GAP!((core::mem::size_of::<u32>() as u64).wrapping_mul(8), unsafe { (*end).pkt_ctr }, unsafe { (*start).pkt_ctr }) as u32;
-let nbytes: u32 = BIT_GAP!((core::mem::size_of::<u32>() as u64).wrapping_mul(8), unsafe { (*end).byte_ctr }, unsafe { (*start).byte_ctr }) as u32;
-let ncomps: u32 = BIT_GAP!((core::mem::size_of::<u32>() as u64).wrapping_mul(8), unsafe { (*end).comp_ctr }, unsafe { (*start).comp_ctr }) as u32;
-if delta_us == 0 {
-return false;
-}
-unsafe {
-(*curr_stats).ppms = ((npkts as i64).wrapping_mul(1000).wrapping_add(delta_us as i64).wrapping_sub(1) / (delta_us as i64)) as i32;
-}
-unsafe {
-(*curr_stats).bpms = ((nbytes as i64).wrapping_mul(1000).wrapping_add(delta_us as i64).wrapping_sub(1) / (delta_us as i64)) as i32;
-}
-unsafe {
-(*curr_stats).epms = (64000i64.wrapping_add(delta_us as i64).wrapping_sub(1) / (delta_us as i64)) as i32;
-}
-unsafe {
-(*curr_stats).cpms = ((ncomps as i64).wrapping_mul(1000).wrapping_add(delta_us as i64).wrapping_sub(1) / (delta_us as i64)) as i32;
-}
-if (unsafe { (*curr_stats).epms }) != 0 {
-unsafe {
-(*curr_stats).cpe_ratio = DIV_ROUND_DOWN_ULL!(unsafe { (*curr_stats).cpms }.wrapping_mul(100), unsafe { (*curr_stats).epms }) as i32;
-}
-} else {
-unsafe {
-(*curr_stats).cpe_ratio = 0;
-}
-}
-true
+extern "C" fn dim_calc_stats(
+    start: *const dim_sample,
+    end: *const dim_sample,
+    curr_stats: *mut dim_stats,
+) -> bool {
+    // u32 holds up to 71 minutes, should be enough
+    let delta_us: u32 = unsafe { ktime_us_delta((*end).time, (*start).time) as u32 };
+    let npkts: u32 = unsafe {
+        BIT_GAP!(
+            (core::mem::size_of::<u32>() as u64).wrapping_mul(8),
+            (*end).pkt_ctr,
+            (*start).pkt_ctr
+        ) as u32
+    };
+    let nbytes: u32 = unsafe {
+        BIT_GAP!(
+            (core::mem::size_of::<u32>() as u64).wrapping_mul(8),
+            (*end).byte_ctr,
+            (*start).byte_ctr
+        ) as u32
+    };
+    let ncomps: u32 = unsafe {
+        BIT_GAP!(
+            (core::mem::size_of::<u32>() as u64).wrapping_mul(8),
+            (*end).comp_ctr,
+            (*start).comp_ctr
+        ) as u32
+    };
+    if delta_us == 0 {
+        return false;
+    }
+    unsafe {
+        (*curr_stats).ppms = ((npkts as i64)
+            .wrapping_mul(USEC_PER_MSEC)
+            .wrapping_add(delta_us as i64)
+            .wrapping_sub(1) / (delta_us as i64)) as i32;
+        (*curr_stats).bpms = ((nbytes as i64)
+            .wrapping_mul(USEC_PER_MSEC)
+            .wrapping_add(delta_us as i64)
+            .wrapping_sub(1) / (delta_us as i64)) as i32;
+        (*curr_stats).epms = ((DIM_NEVENTS as i64)
+            .wrapping_mul(USEC_PER_MSEC)
+            .wrapping_add(delta_us as i64)
+            .wrapping_sub(1) / (delta_us as i64)) as i32;
+        (*curr_stats).cpms = ((ncomps as i64)
+            .wrapping_mul(USEC_PER_MSEC)
+            .wrapping_add(delta_us as i64)
+            .wrapping_sub(1) / (delta_us as i64)) as i32;
+    }
+    if (unsafe { (*curr_stats).epms }) != 0 {
+        let mut __v0: u64;
+        let mut _tmp: u64 = unsafe { (*curr_stats).cpms.wrapping_mul(100) as u64 };
+        unsafe {
+            do_div__2!(_tmp, (*curr_stats).epms);
+        }
+        __v0 = _tmp;
+        unsafe {
+            (*curr_stats).cpe_ratio = __v0 as i32;
+        }
+    } else {
+        unsafe {
+            (*curr_stats).cpe_ratio = 0;
+        }
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_dim_calc_stats_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const dim_sample, *const dim_sample, *mut dim_stats) -> bool>, *mut ()>(Some(dim_calc_stats)) };
+static mut __UNIQUE_ID_addressable_dim_calc_stats_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const dim_sample, *const dim_sample, *mut dim_stats) -> bool>, *mut ()>(
+        Some(dim_calc_stats),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_446: [u8; 62] = [100, 105, 109, 108, 105, 98, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 68, 121, 110, 97, 109, 105, 99, 32, 73, 110, 116, 101, 114, 114, 117, 112, 116, 32, 77, 111, 100, 101, 114, 97, 116, 105, 111, 110, 32, 40, 68, 73, 77, 41, 32, 108, 105, 98, 114, 97, 114, 121, 0];
+static __UNIQUE_ID_modinfo_446: [u8; 62] = *b"dimlib.description=Dynamic Interrupt Moderation (DIM) library\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_447: [u8; 27] = [100, 105, 109, 108, 105, 98, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 100, 105, 109, 47, 100, 105, 109, 108, 105, 98, 0];
+static __UNIQUE_ID_modinfo_447: [u8; 27] = *b"dimlib.file=lib/dim/dimlib\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_448: [u8; 28] = [100, 105, 109, 108, 105, 98, 46, 108, 105, 99, 101, 110, 115, 101, 61, 68, 117, 97, 108, 32, 66, 83, 68, 47, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_448: [u8; 28] = *b"dimlib.license=Dual BSD/GPL\0";
 
-static __slate_asm_string_ktime_divns_1: [u8; 1] = *b"\0";
+static __slate_asm_string_ktime_divns_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_ktime_divns_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/include/linux/ktime.h\0";
+static __slate_asm_string_ktime_divns_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/include/linux/ktime.h\0";

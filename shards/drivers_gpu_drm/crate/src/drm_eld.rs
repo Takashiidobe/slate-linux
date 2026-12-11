@@ -286,7 +286,6 @@
 // it from inline assembler. Necessary in case 'sym' could be inlined
 // otherwise, or eliminated entirely due to lack of references that are
 // visible to the compiler.
-// Invalid argument
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -302,11 +301,25 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const DRM_ELD_CEA_EDID_VER_MNL: i32 = 4i32;
+
 macro_rules! DRM_ELD_CEA_SAD {
-($mnl:expr, $sad:expr) => {
-20i32.wrapping_add($mnl).wrapping_add(3i32.wrapping_mul($sad))
-};
+    ($mnl:expr, $sad:expr) => {
+        20i32.wrapping_add($mnl).wrapping_add(3i32.wrapping_mul($sad))
+    };
 }
+
+const DRM_ELD_MNL_MASK: i32 = 0x1fi32 << 0i32;
+
+const DRM_ELD_MNL_SHIFT: i32 = 0i32;
+
+const DRM_ELD_SAD_COUNT_CONN_TYPE: i32 = 5i32;
+
+const DRM_ELD_SAD_COUNT_MASK: i32 = 0xfi32 << 4i32;
+
+const DRM_ELD_SAD_COUNT_SHIFT: i32 = 4i32;
+
+const EINVAL: i32 = 22i32;
 
 unsafe extern "C" {
     fn drm_edid_cta_sad_get(arg0: *const cea_sad, arg1: *mut u8);
@@ -326,19 +339,24 @@ struct cea_sad {
     byte2: u8,
 }
 
-
 // in dwords!
-// ELD Baseline Block for ELD_Ver == 2
 // offsets 20..(20+mnl-1) inclusive
 fn drm_eld_mnl(eld: *const u8) -> i32 {
-(((unsafe { *eld.wrapping_offset(4 as isize) }) as i32) & 31i32) >> 0i32
+    ((unsafe { *eld.wrapping_offset(DRM_ELD_CEA_EDID_VER_MNL as isize) as i32 })
+        & DRM_ELD_MNL_MASK) >> DRM_ELD_MNL_SHIFT
 }
 
 fn drm_eld_sad_count(eld: *const u8) -> i32 {
-(((unsafe { *eld.wrapping_offset(5 as isize) }) as i32) & 240i32) >> 4i32
+    ((unsafe { *eld.wrapping_offset(DRM_ELD_SAD_COUNT_CONN_TYPE as isize) as i32 })
+        & DRM_ELD_SAD_COUNT_MASK) >> DRM_ELD_SAD_COUNT_SHIFT
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_drm_eld_sad_get: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_eld_sad_set: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym drm_eld_sad_get, sym drm_eld_sad_set, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_drm_eld_sad_get: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_eld_sad_set: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym drm_eld_sad_get,
+    sym drm_eld_sad_set,
+    options(att_syntax),
+);
 
 /// drm_eld_sad_get - get SAD from ELD to struct cea_sad
 /// @eld: ELD buffer
@@ -348,18 +366,27 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_drm
 /// @return: 0 on success, or negative on errors
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_eld.drm_eld_sad_get")]
-extern "C" fn drm_eld_sad_get(eld: *const u8, sad_index: i32, cta_sad: *mut cea_sad) -> i32 {
-if sad_index >= drm_eld_sad_count(eld) {
-return 22i32.wrapping_neg();
-}
-let sad: *const u8 = eld.wrapping_offset(DRM_ELD_CEA_SAD!(drm_eld_mnl(eld), sad_index) as isize);
-unsafe { drm_edid_cta_sad_set(cta_sad, sad) };
-0
+extern "C" fn drm_eld_sad_get(
+    eld: *const u8,
+    sad_index: i32,
+    cta_sad: *mut cea_sad,
+) -> i32 {
+    let mut sad: *const u8 = core::ptr::null();
+    if sad_index >= drm_eld_sad_count(eld) {
+        return EINVAL.wrapping_neg();
+    }
+    sad = eld.wrapping_offset(DRM_ELD_CEA_SAD!(drm_eld_mnl(eld), sad_index) as isize);
+    unsafe { drm_edid_cta_sad_set(cta_sad, sad) };
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_eld_sad_get_0: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, *mut cea_sad) -> i32>, *mut ()>(Some(drm_eld_sad_get)) };
+static mut __UNIQUE_ID_addressable_drm_eld_sad_get_0: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, *mut cea_sad) -> i32>, *mut ()>(
+        Some(drm_eld_sad_get),
+    )
+};
 
 /// drm_eld_sad_set - set SAD to ELD from struct cea_sad
 /// @eld: ELD buffer
@@ -369,15 +396,27 @@ static mut __UNIQUE_ID_addressable_drm_eld_sad_get_0: *mut () = unsafe { core::m
 /// @return: 0 on success, or negative on errors
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_eld.drm_eld_sad_set")]
-extern "C" fn drm_eld_sad_set(eld: *mut u8, sad_index: i32, cta_sad: *const cea_sad) -> i32 {
-if sad_index >= drm_eld_sad_count(eld as *const u8) {
-return 22i32.wrapping_neg();
-}
-let sad: *mut u8 = eld.wrapping_offset(DRM_ELD_CEA_SAD!(drm_eld_mnl(eld as *const u8), sad_index) as isize);
-unsafe { drm_edid_cta_sad_get(cta_sad, sad) };
-0
+extern "C" fn drm_eld_sad_set(
+    eld: *mut u8,
+    sad_index: i32,
+    cta_sad: *const cea_sad,
+) -> i32 {
+    let mut sad: *mut u8 = core::ptr::null_mut();
+    if sad_index >= drm_eld_sad_count(eld as *const u8) {
+        return EINVAL.wrapping_neg();
+    }
+    sad = eld
+        .wrapping_offset(
+            DRM_ELD_CEA_SAD!(drm_eld_mnl(eld as *const u8), sad_index) as isize,
+        );
+    unsafe { drm_edid_cta_sad_get(cta_sad, sad) };
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_eld_sad_set_1: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, i32, *const cea_sad) -> i32>, *mut ()>(Some(drm_eld_sad_set)) };
+static mut __UNIQUE_ID_addressable_drm_eld_sad_set_1: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, i32, *const cea_sad) -> i32>, *mut ()>(
+        Some(drm_eld_sad_set),
+    )
+};

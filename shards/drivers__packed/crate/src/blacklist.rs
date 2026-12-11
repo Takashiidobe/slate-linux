@@ -1350,28 +1350,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2404,6 +2382,102 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
 unsafe extern "C" {
     fn _printk(arg0: *const u8, ...) -> i32;
     fn acpi_match_platform_list(arg0: *const acpi_platform_list) -> i32;
@@ -2425,14 +2499,12 @@ struct acpi_platform_list {
     data: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dmi_strmatch {
     __slate_bits_0: __slate_bits::__SlateBits10U0,
     substr: [u8; 79],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2443,12 +2515,16 @@ struct dmi_system_id {
     driver_data: *mut (),
 }
 
+const less_than_or_equal: u32 = 1;
+
+const DMI_SYS_VENDOR: u32 = 6;
+
+const DMI_PRODUCT_NAME: u32 = 7;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2461,115 +2537,119 @@ mod __slate_bits {
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static acpi_rev_dmi_table: __SlateAlign16<[dmi_system_id; 6]> = __SlateAlign16([{
-let mut __t0: dmi_system_id = unsafe { core::mem::zeroed() };
-__t0.callback = Some(dmi_enable_rev_override);
-__t0.ident = (b"DELL XPS 13 (2015)\0".as_ptr() as *mut u8) as *const u8;
-__t0.matches = {
-let mut __t1: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t1[0] = {
-let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t2.__slate_bits_0.__set_slot(6u8);
-__t2.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t2
-};
-__t1[1] = {
-let mut __t3: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t3.__slate_bits_0.__set_slot(7u8);
-__t3.substr = [88u8, 80u8, 83u8, 32u8, 49u8, 51u8, 32u8, 57u8, 51u8, 52u8, 51u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t3
-};
-__t1
-};
-__t0
-}, {
-let mut __t4: dmi_system_id = unsafe { core::mem::zeroed() };
-__t4.callback = Some(dmi_enable_rev_override);
-__t4.ident = (b"DELL Precision 5520\0".as_ptr() as *mut u8) as *const u8;
-__t4.matches = {
-let mut __t5: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t5[0] = {
-let mut __t6: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t6.__slate_bits_0.__set_slot(6u8);
-__t6.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t6
-};
-__t5[1] = {
-let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t7.__slate_bits_0.__set_slot(7u8);
-__t7.substr = [80u8, 114u8, 101u8, 99u8, 105u8, 115u8, 105u8, 111u8, 110u8, 32u8, 53u8, 53u8, 50u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t7
-};
-__t5
-};
-__t4
-}, {
-let mut __t8: dmi_system_id = unsafe { core::mem::zeroed() };
-__t8.callback = Some(dmi_enable_rev_override);
-__t8.ident = (b"DELL Precision 3520\0".as_ptr() as *mut u8) as *const u8;
-__t8.matches = {
-let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t9[0] = {
-let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t10.__slate_bits_0.__set_slot(6u8);
-__t10.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t10
-};
-__t9[1] = {
-let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t11.__slate_bits_0.__set_slot(7u8);
-__t11.substr = [80u8, 114u8, 101u8, 99u8, 105u8, 115u8, 105u8, 111u8, 110u8, 32u8, 51u8, 53u8, 50u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t11
-};
-__t9
-};
-__t8
-}, {
-let mut __t12: dmi_system_id = unsafe { core::mem::zeroed() };
-__t12.callback = Some(dmi_enable_rev_override);
-__t12.ident = (b"DELL Latitude 3350\0".as_ptr() as *mut u8) as *const u8;
-__t12.matches = {
-let mut __t13: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t13[0] = {
-let mut __t14: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t14.__slate_bits_0.__set_slot(6u8);
-__t14.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t14
-};
-__t13[1] = {
-let mut __t15: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t15.__slate_bits_0.__set_slot(7u8);
-__t15.substr = [76u8, 97u8, 116u8, 105u8, 116u8, 117u8, 100u8, 101u8, 32u8, 51u8, 51u8, 53u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t15
-};
-__t13
-};
-__t12
-}, {
-let mut __t16: dmi_system_id = unsafe { core::mem::zeroed() };
-__t16.callback = Some(dmi_enable_rev_override);
-__t16.ident = (b"DELL Inspiron 7537\0".as_ptr() as *mut u8) as *const u8;
-__t16.matches = {
-let mut __t17: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t17[0] = {
-let mut __t18: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t18.__slate_bits_0.__set_slot(6u8);
-__t18.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t18
-};
-__t17[1] = {
-let mut __t19: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t19.__slate_bits_0.__set_slot(7u8);
-__t19.substr = [73u8, 110u8, 115u8, 112u8, 105u8, 114u8, 111u8, 110u8, 32u8, 55u8, 53u8, 51u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t19
-};
-__t17
-};
-__t16
-}, {
-let mut __t20: dmi_system_id = unsafe { core::mem::zeroed() };
-__t20
-}]);
+static acpi_rev_dmi_table: __SlateAlign16<[dmi_system_id; 6]> = __SlateAlign16(
+    [
+        dmi_system_id {
+            callback: Some(dmi_enable_rev_override),
+            ident: c"DELL XPS 13 (2015)".as_ptr() as *const u8,
+            matches: {
+                let mut __t0: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t0[0] = {
+                    let mut __t1: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t1.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t1.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t1
+                };
+                __t0[1] = {
+                    let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t2.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t2.substr = *b"XPS 13 9343\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t2
+                };
+                __t0
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_enable_rev_override),
+            ident: c"DELL Precision 5520".as_ptr() as *const u8,
+            matches: {
+                let mut __t3: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t3[0] = {
+                    let mut __t4: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t4.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t4.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t4
+                };
+                __t3[1] = {
+                    let mut __t5: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t5.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t5.substr = *b"Precision 5520\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t5
+                };
+                __t3
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_enable_rev_override),
+            ident: c"DELL Precision 3520".as_ptr() as *const u8,
+            matches: {
+                let mut __t6: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t6[0] = {
+                    let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t7.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t7.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t7
+                };
+                __t6[1] = {
+                    let mut __t8: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t8.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t8.substr = *b"Precision 3520\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t8
+                };
+                __t6
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_enable_rev_override),
+            ident: c"DELL Latitude 3350".as_ptr() as *const u8,
+            matches: {
+                let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t9[0] = {
+                    let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t10.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t10.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t10
+                };
+                __t9[1] = {
+                    let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t11.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t11.substr = *b"Latitude 3350\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t11
+                };
+                __t9
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_enable_rev_override),
+            ident: c"DELL Inspiron 7537".as_ptr() as *const u8,
+            matches: {
+                let mut __t12: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t12[0] = {
+                    let mut __t13: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t13.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t13.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t13
+                };
+                __t12[1] = {
+                    let mut __t14: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t14.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t14.substr = *b"Inspiron 7537\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t14
+                };
+                __t12
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        {
+            let mut __t15: dmi_system_id = unsafe { core::mem::zeroed() };
+            __t15
+        },
+    ],
+);
 
 // POLICY: If *anything* doesn't work, put it on the blacklist.
 // 	   If they are critical errors, mark it critical, and abort driver load.
@@ -2578,80 +2658,111 @@ __t20
 /// Compaq Presario 800, Insyde BIOS
 /// IBM 600E - _ADR should return 7, but it returns 1
 #[unsafe(link_section = ".init.data")]
-static mut acpi_blacklist: __SlateAlign16<[acpi_platform_list; 5]> = __SlateAlign16([{
-let mut __t0: acpi_platform_list = unsafe { core::mem::zeroed() };
-__t0.oem_id = [80u8, 84u8, 76u8, 84u8, 68u8, 32u8, 0u8];
-__t0.oem_table_id = [32u8, 32u8, 68u8, 83u8, 68u8, 84u8, 32u8, 32u8, 0u8];
-__t0.oem_revision = 100925440u32;
-__t0.table = b"DSDT\0".as_ptr() as *mut u8;
-__t0.pred = 1u32;
-__t0.reason = b"Multiple problems\0".as_ptr() as *mut u8;
-__t0.data = 1u32;
-__t0
-}, {
-let mut __t1: acpi_platform_list = unsafe { core::mem::zeroed() };
-__t1.oem_id = [83u8, 79u8, 78u8, 89u8, 32u8, 32u8, 0u8];
-__t1.oem_table_id = [85u8, 48u8, 32u8, 32u8, 32u8, 32u8, 32u8, 32u8, 0u8];
-__t1.oem_revision = 536937235u32;
-__t1.table = b"DSDT\0".as_ptr() as *mut u8;
-__t1.pred = 1u32;
-__t1.reason = b"ACPI driver problem\0".as_ptr() as *mut u8;
-__t1.data = 1u32;
-__t1
-}, {
-let mut __t2: acpi_platform_list = unsafe { core::mem::zeroed() };
-__t2.oem_id = [73u8, 78u8, 84u8, 52u8, 52u8, 48u8, 0u8];
-__t2.oem_table_id = [83u8, 89u8, 83u8, 70u8, 101u8, 120u8, 120u8, 120u8, 0u8];
-__t2.oem_revision = 4097u32;
-__t2.table = b"DSDT\0".as_ptr() as *mut u8;
-__t2.pred = 1u32;
-__t2.reason = b"Does not use _REG to protect EC OpRegions\0".as_ptr() as *mut u8;
-__t2.data = 1u32;
-__t2
-}, {
-let mut __t3: acpi_platform_list = unsafe { core::mem::zeroed() };
-__t3.oem_id = [73u8, 66u8, 77u8, 32u8, 32u8, 32u8, 0u8];
-__t3.oem_table_id = [84u8, 80u8, 54u8, 48u8, 48u8, 69u8, 32u8, 32u8, 0u8];
-__t3.oem_revision = 261u32;
-__t3.table = b"DSDT\0".as_ptr() as *mut u8;
-__t3.pred = 1u32;
-__t3.reason = b"Incorrect _ADR\0".as_ptr() as *mut u8;
-__t3.data = 1u32;
-__t3
-}, {
-let mut __t4: acpi_platform_list = unsafe { core::mem::zeroed() };
-__t4
-}]);
+static mut acpi_blacklist: __SlateAlign16<[acpi_platform_list; 5]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: acpi_platform_list = unsafe { core::mem::zeroed() };
+            __t0.oem_id = *b"PTLTD \0";
+            __t0.oem_table_id = *b"  DSDT  \0";
+            __t0.oem_revision = 0x06040000u32;
+            __t0.table = c"DSDT".as_ptr() as *mut u8;
+            __t0.pred = less_than_or_equal;
+            __t0.reason = c"Multiple problems".as_ptr() as *mut u8;
+            __t0.data = 1u32;
+            __t0
+        },
+        {
+            let mut __t1: acpi_platform_list = unsafe { core::mem::zeroed() };
+            __t1.oem_id = *b"SONY  \0";
+            __t1.oem_table_id = *b"U0      \0";
+            __t1.oem_revision = 0x20010313u32;
+            __t1.table = c"DSDT".as_ptr() as *mut u8;
+            __t1.pred = less_than_or_equal;
+            __t1.reason = c"ACPI driver problem".as_ptr() as *mut u8;
+            __t1.data = 1u32;
+            __t1
+        },
+        {
+            let mut __t2: acpi_platform_list = unsafe { core::mem::zeroed() };
+            __t2.oem_id = *b"INT440\0";
+            __t2.oem_table_id = *b"SYSFexxx\0";
+            __t2.oem_revision = 0x00001001u32;
+            __t2.table = c"DSDT".as_ptr() as *mut u8;
+            __t2.pred = less_than_or_equal;
+            __t2.reason = c"Does not use _REG to protect EC OpRegions".as_ptr()
+                as *mut u8;
+            __t2.data = 1u32;
+            __t2
+        },
+        {
+            let mut __t3: acpi_platform_list = unsafe { core::mem::zeroed() };
+            __t3.oem_id = *b"IBM   \0";
+            __t3.oem_table_id = *b"TP600E  \0";
+            __t3.oem_revision = 0x00000105u32;
+            __t3.table = c"DSDT".as_ptr() as *mut u8;
+            __t3.pred = less_than_or_equal;
+            __t3.reason = c"Incorrect _ADR".as_ptr() as *mut u8;
+            __t3.data = 1u32;
+            __t3
+        },
+        {
+            let mut __t4: acpi_platform_list = unsafe { core::mem::zeroed() };
+            __t4
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_blacklisted() -> i32 {
-let i: i32 = unsafe { acpi_match_platform_list((core::ptr::addr_of_mut!(acpi_blacklist.0) as *mut acpi_platform_list) as *const acpi_platform_list) };
-let mut blacklisted: i32 = 0;
-if i >= 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013ACPI: Vendor \"%6.6s\" System \"%8.8s\" Revision 0x%x has a known ACPI BIOS problem.\n".as_ptr() as *const u8, core::ptr::addr_of_mut!(acpi_blacklist.0[i as usize].oem_id) as *mut u8, core::ptr::addr_of_mut!(acpi_blacklist.0[i as usize].oem_table_id) as *mut u8, acpi_blacklist.0[i as usize].oem_revision) };
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x013ACPI: Reason: %s. This is a %s error\n".as_ptr() as *const u8, acpi_blacklist.0[i as usize].reason, if acpi_blacklist.0[i as usize].data != 0 { c"non-recoverable".as_ptr() as *mut u8 } else { c"recoverable".as_ptr() as *mut u8 }) };
-blacklisted = (unsafe { acpi_blacklist.0[i as usize].data }) as i32;
-}
-unsafe { early_acpi_osi_init() };
-unsafe { dmi_check_system(core::ptr::addr_of!(acpi_rev_dmi_table.0) as *const dmi_system_id) };
-blacklisted
+    let mut i: i32 = 0;
+    let mut blacklisted: i32 = 0;
+    i = unsafe {
+        acpi_match_platform_list(
+            core::ptr::addr_of_mut!(acpi_blacklist.0) as *const acpi_platform_list,
+        )
+    };
+    if i >= 0 {
+        unsafe {
+            printk__4!(
+                c"\x013ACPI: Vendor \"%6.6s\" System \"%8.8s\" Revision 0x%x has a known ACPI BIOS problem.\n"
+                    .as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!(acpi_blacklist.0[i as usize].oem_id) as *mut u8,
+                core::ptr::addr_of_mut!(acpi_blacklist.0[i as usize].oem_table_id)
+                    as *mut u8,
+                acpi_blacklist.0[i as usize].oem_revision
+            );
+            printk!(
+                c"\x013ACPI: Reason: %s. This is a %s error\n".as_ptr() as *mut u8,
+                acpi_blacklist.0[i as usize].reason,
+                if acpi_blacklist.0[i as usize].data != 0 {
+                    c"non-recoverable".as_ptr() as *mut u8
+                } else {
+                    c"recoverable".as_ptr() as *mut u8
+                }
+            );
+        }
+        blacklisted = unsafe { acpi_blacklist.0[i as usize].data as i32 };
+    }
+    unsafe { early_acpi_osi_init() };
+    unsafe {
+        dmi_check_system(
+            core::ptr::addr_of!(acpi_rev_dmi_table.0) as *const dmi_system_id,
+        )
+    };
+    blacklisted
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn dmi_enable_rev_override(d: *const dmi_system_id) -> i32 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: DMI detected: %s (force ACPI _REV to 5)\n".as_ptr() as *const u8, (*d).ident) };
-unsafe { acpi_rev_override_setup(core::ptr::null_mut::<u8>()) };
-0
+    unsafe {
+        printk__3!(
+            c"\x015ACPI: DMI detected: %s (force ACPI _REV to 5)\n".as_ptr() as *mut u8,
+            (*d).ident
+        );
+    }
+    unsafe { acpi_rev_override_setup(core::ptr::null_mut::<u8>()) };
+    0
 }
 
 // DELL XPS 13 (2015) switches sound between HDA and I2S

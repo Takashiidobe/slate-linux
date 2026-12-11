@@ -6999,16 +6999,18 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! IPV6_PFXTAIL_LEN__2 {
-($x:expr) => {
-(core::mem::size_of::<in6_addr>() as u64).wrapping_sub(($x) as u64)
-};
+    ($x:expr) => {
+        (core::mem::size_of::<in6_addr>() as u64).wrapping_sub(($x) as u64)
+    };
 }
 
 macro_rules! IPV6_PFXTAIL_LEN {
-($x:expr) => {
-(core::mem::size_of::<in6_addr>() as u64).wrapping_sub((($x) as i32) as u64)
-};
+    ($x:expr) => {
+        (core::mem::size_of::<in6_addr>() as u64).wrapping_sub((($x) as i32) as u64)
+    };
 }
+
+const IPV6_RPL_BEST_ADDR_COMPRESSION: i32 = 15i32;
 
 unsafe extern "C" {
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
@@ -7024,7 +7026,6 @@ struct in6_addr {
     in6_u: __SlateRecord_in6_h_34,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_in6_h_34 {
@@ -7032,7 +7033,6 @@ union __SlateRecord_in6_h_34 {
     u6_addr16: [u16; 8],
     u6_addr32: [u32; 4],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7045,14 +7045,12 @@ struct ipv6_rpl_sr_hdr {
     segments: __SlateRecord_rpl_h_39,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rpl_h_39 {
     __slate_anon_0: __SlateRecord_rpl_h_40,
     __slate_anon_1: __SlateRecord_rpl_h_41,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7061,12 +7059,9 @@ struct __SlateRecord_rpl_h_40 {
     addr: [in6_addr; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_rpl_h_40_2 {
-}
-
+struct __SlateRecord_rpl_h_40_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7075,134 +7070,234 @@ struct __SlateRecord_rpl_h_41 {
     data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_rpl_h_41_2 {
-}
-
+struct __SlateRecord_rpl_h_41_2 {}
 
 mod __slate_bits {
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits15U0 {
-        #[bits(4)]
-        pub cmpre: u32,
-        #[bits(4)]
-        pub cmpri: u32,
-        #[bits(4)]
-        pub reserved: u32,
-        #[bits(4)]
-        pub pad: u32,
-        #[bits(16)]
-        pub reserved1: u32,
+        pub bytes: [u8; 4],
     }
 }
 
-fn ipv6_rpl_addr_decompress(dst: *mut in6_addr, daddr: *const in6_addr, post: *const (), pfx: u8) {
-unsafe { memcpy(dst as *mut (), daddr as *const (), pfx as u64) };
-unsafe { memcpy(((*dst).in6_u.u6_addr8.as_mut_ptr() as *mut u8).wrapping_offset((pfx as i32) as isize) as *mut (), post, IPV6_PFXTAIL_LEN!(pfx)) };
+impl __slate_bits::__SlateBits15U0 {
+    const fn __get_cmpre(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_cmpre(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_cmpri(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_cmpri(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_reserved(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 4) as u32
+    }
+    const fn __set_reserved(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_pad(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 4) as u32
+    }
+    const fn __set_pad(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 4, value as u128)
+    }
+    const fn __get_reserved1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 16) as u32
+    }
+    const fn __set_reserved1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 16, value as u128)
+    }
+}
+
+fn ipv6_rpl_addr_decompress(
+    dst: *mut in6_addr,
+    daddr: *const in6_addr,
+    post: *const (),
+    pfx: u8,
+) {
+    unsafe { memcpy(dst as *mut (), daddr as *const (), pfx as u64) };
+    unsafe {
+        memcpy(
+            (*dst).in6_u.u6_addr8.as_mut_ptr().wrapping_offset(pfx as isize) as *mut (),
+            post,
+            IPV6_PFXTAIL_LEN!(pfx),
+        )
+    };
 }
 
 fn ipv6_rpl_addr_compress(dst: *mut (), addr: *const in6_addr, pfx: u8) {
-unsafe { memcpy(dst, ((*addr).in6_u.u6_addr8.as_ptr() as *const u8).wrapping_offset((pfx as i32) as isize) as *const (), IPV6_PFXTAIL_LEN!(pfx)) };
+    unsafe {
+        memcpy(
+            dst,
+            (*addr).in6_u.u6_addr8.as_ptr().wrapping_offset(pfx as isize) as *const (),
+            IPV6_PFXTAIL_LEN!(pfx),
+        )
+    };
 }
 
 fn ipv6_rpl_segdata_pos(hdr: *const ipv6_rpl_sr_hdr, i: i32) -> *mut () {
-unsafe { core::ptr::addr_of!((*hdr).segments.__slate_anon_1.data) as *const u8 }.wrapping_offset((i as u64).wrapping_mul(IPV6_PFXTAIL_LEN__2!((unsafe { (*hdr).__slate_bits_0.__get_cmpri() }) as i32)) as isize) as *mut ()
+    unsafe {
+        (core::ptr::addr_of!((*hdr).segments.__slate_anon_1.data) as *const u8)
+            .wrapping_offset(
+                (i as u64)
+                    .wrapping_mul(
+                        IPV6_PFXTAIL_LEN__2!((*hdr).__slate_bits_0.__get_cmpri() as i32),
+                    ) as isize,
+            ) as *mut ()
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn ipv6_rpl_srh_decompress(outhdr: *mut ipv6_rpl_sr_hdr, inhdr: *const ipv6_rpl_sr_hdr, daddr: *const in6_addr, n: u8) {
-unsafe {
-(*outhdr).nexthdr = (*inhdr).nexthdr;
-}
-unsafe {
-(*outhdr).hdrlen = (((n as i32).wrapping_add(1) as u64).wrapping_mul(core::mem::size_of::<in6_addr>() as u64) >> 3i32) as u8;
-}
-unsafe {
-(*outhdr).__slate_bits_0.__set_pad(0u32);
-}
-unsafe {
-(*outhdr).r#type = (*inhdr).r#type;
-}
-unsafe {
-(*outhdr).segments_left = (*inhdr).segments_left;
-}
-unsafe {
-(*outhdr).__slate_bits_0.__set_cmpri(0u32);
-}
-unsafe {
-(*outhdr).__slate_bits_0.__set_cmpre(0u32);
-}
-for i in 0..n as i32 {
-ipv6_rpl_addr_decompress(unsafe { core::ptr::addr_of_mut!((*outhdr).segments.__slate_anon_0.addr) as *mut in6_addr }.wrapping_offset(i as isize), daddr, ipv6_rpl_segdata_pos(inhdr, i) as *const (), ((unsafe { (*inhdr).__slate_bits_0.__get_cmpri() }) as i32) as u8);
-}
-ipv6_rpl_addr_decompress(unsafe { core::ptr::addr_of_mut!((*outhdr).segments.__slate_anon_0.addr) as *mut in6_addr }.wrapping_offset((n as i32) as isize), daddr, ipv6_rpl_segdata_pos(inhdr, n as i32) as *const (), ((unsafe { (*inhdr).__slate_bits_0.__get_cmpre() }) as i32) as u8);
+extern "C" fn ipv6_rpl_srh_decompress(
+    outhdr: *mut ipv6_rpl_sr_hdr,
+    inhdr: *const ipv6_rpl_sr_hdr,
+    daddr: *const in6_addr,
+    n: u8,
+) {
+    unsafe {
+        (*outhdr).nexthdr = (*inhdr).nexthdr;
+        (*outhdr).hdrlen = (((n as i32).wrapping_add(1) as u64)
+            .wrapping_mul(core::mem::size_of::<in6_addr>() as u64) >> 3i32) as u8;
+    }
+    unsafe { (*outhdr).__slate_bits_0.__set_pad(0u32) };
+    unsafe {
+        (*outhdr).r#type = (*inhdr).r#type;
+        (*outhdr).segments_left = (*inhdr).segments_left;
+    }
+    unsafe { (*outhdr).__slate_bits_0.__set_cmpri(0u32) };
+    unsafe { (*outhdr).__slate_bits_0.__set_cmpre(0u32) };
+    for i in 0..n as i32 {
+        unsafe {
+            ipv6_rpl_addr_decompress(
+                (core::ptr::addr_of_mut!((*outhdr).segments.__slate_anon_0.addr)
+                        as *mut in6_addr)
+                    .wrapping_offset(i as isize),
+                daddr,
+                ipv6_rpl_segdata_pos(inhdr, i) as *const (),
+                (*inhdr).__slate_bits_0.__get_cmpri() as u8,
+            )
+        };
+    }
+    unsafe {
+        ipv6_rpl_addr_decompress(
+            (core::ptr::addr_of_mut!((*outhdr).segments.__slate_anon_0.addr)
+                    as *mut in6_addr)
+                .wrapping_offset(n as isize),
+            daddr,
+            ipv6_rpl_segdata_pos(inhdr, n as i32) as *const (),
+            (*inhdr).__slate_bits_0.__get_cmpre() as u8,
+        )
+    };
 }
 
-fn ipv6_rpl_srh_calc_cmpri(inhdr: *const ipv6_rpl_sr_hdr, daddr: *const in6_addr, n: u8) -> u8 {
-let mut plen: u8 = 0;
-while ((plen as i32) as u64) < (core::mem::size_of::<in6_addr>() as u64) {
-for i in 0..n as i32 {
-if ((unsafe { *((*daddr).in6_u.u6_addr8.as_ptr() as *const u8).wrapping_offset((plen as i32) as isize) }) as i32) != ((unsafe { ((*(core::ptr::addr_of!((*inhdr).segments.__slate_anon_0.addr) as *const in6_addr).wrapping_offset(i as isize)).in6_u.u6_addr8.as_ptr() as *const u8).wrapping_offset((plen as i32) as isize).read_unaligned() }) as i32) {
-return plen;
-}
-}
-plen = (plen as i32).wrapping_add(1) as u8;
-}
-15
+fn ipv6_rpl_srh_calc_cmpri(
+    inhdr: *const ipv6_rpl_sr_hdr,
+    daddr: *const in6_addr,
+    n: u8,
+) -> u8 {
+    let mut plen: u8 = 0;
+    plen = 0;
+    while (plen as u64) < (core::mem::size_of::<in6_addr>() as u64) {
+        for i in 0..n as i32 {
+            if unsafe {
+                (*(*daddr).in6_u.u6_addr8.as_ptr().wrapping_offset(plen as isize) as i32)
+                    != ((core::ptr::addr_of!((*(core::ptr::addr_of!((*inhdr).segments.__slate_anon_0.addr)
+                                as *const in6_addr)
+                            .wrapping_offset(i as isize)).in6_u.u6_addr8) as *const u8)
+                        .wrapping_offset(plen as isize)
+                        .read_unaligned() as i32)
+            } {
+                return plen;
+            }
+        }
+        plen = (plen as i32).wrapping_add(1) as u8;
+    }
+    IPV6_RPL_BEST_ADDR_COMPRESSION as u8
 }
 
 fn ipv6_rpl_srh_calc_cmpre(daddr: *const in6_addr, last_segment: *const in6_addr) -> u8 {
-let mut plen: u32 = 0;
-while (plen as u64) < (core::mem::size_of::<in6_addr>() as u64) {
-if ((unsafe { *((*daddr).in6_u.u6_addr8.as_ptr() as *const u8).wrapping_offset(plen as isize) }) as i32) != ((unsafe { *((*last_segment).in6_u.u6_addr8.as_ptr() as *const u8).wrapping_offset(plen as isize) }) as i32) {
-return plen as u8;
-}
-plen = plen.wrapping_add(1);
-}
-15
+    let mut plen: u32 = 0;
+    plen = 0;
+    while (plen as u64) < (core::mem::size_of::<in6_addr>() as u64) {
+        if unsafe {
+            (*(*daddr).in6_u.u6_addr8.as_ptr().wrapping_offset(plen as isize) as i32)
+                != (*(*last_segment).in6_u.u6_addr8
+                    .as_ptr()
+                    .wrapping_offset(plen as isize) as i32)
+        } {
+            return plen as u8;
+        }
+        plen = plen.wrapping_add(1);
+    }
+    IPV6_RPL_BEST_ADDR_COMPRESSION as u8
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn ipv6_rpl_srh_compress(outhdr: *mut ipv6_rpl_sr_hdr, inhdr: *const ipv6_rpl_sr_hdr, daddr: *const in6_addr, n: u8) {
-let cmpri: u8 = ipv6_rpl_srh_calc_cmpri(inhdr, daddr, n);
-let cmpre: u8 = ipv6_rpl_srh_calc_cmpre(daddr, unsafe { core::ptr::addr_of!((*inhdr).segments.__slate_anon_0.addr) as *const in6_addr }.wrapping_offset((n as i32) as isize));
-let mut seglen: u64 = 0;
-unsafe {
-(*outhdr).nexthdr = (*inhdr).nexthdr;
-}
-seglen = ((n as i32) as u64).wrapping_mul(IPV6_PFXTAIL_LEN!(cmpri)).wrapping_add(IPV6_PFXTAIL_LEN!(cmpre));
-unsafe {
-(*outhdr).hdrlen = (seglen >> 3i32) as u8;
-}
-if seglen & 7 != 0 {
-unsafe {
-(*outhdr).hdrlen = ((*outhdr).hdrlen as i32).wrapping_add(1) as u8;
-}
-unsafe {
-let __t0 = 8u64.wrapping_sub(seglen & 7) as u32;
-(*outhdr).__slate_bits_0.__set_pad(__t0);
-}
-} else {
-unsafe {
-(*outhdr).__slate_bits_0.__set_pad(0u32);
-}
-}
-unsafe {
-(*outhdr).r#type = (*inhdr).r#type;
-}
-unsafe {
-(*outhdr).segments_left = (*inhdr).segments_left;
-}
-unsafe {
-(*outhdr).__slate_bits_0.__set_cmpri(cmpri as u32);
-}
-unsafe {
-(*outhdr).__slate_bits_0.__set_cmpre(cmpre as u32);
-}
-for i in 0..n as i32 {
-ipv6_rpl_addr_compress(ipv6_rpl_segdata_pos(outhdr as *const ipv6_rpl_sr_hdr, i), unsafe { core::ptr::addr_of!((*inhdr).segments.__slate_anon_0.addr) as *const in6_addr }.wrapping_offset(i as isize), cmpri);
-}
-ipv6_rpl_addr_compress(ipv6_rpl_segdata_pos(outhdr as *const ipv6_rpl_sr_hdr, n as i32), unsafe { core::ptr::addr_of!((*inhdr).segments.__slate_anon_0.addr) as *const in6_addr }.wrapping_offset((n as i32) as isize), cmpre);
+extern "C" fn ipv6_rpl_srh_compress(
+    outhdr: *mut ipv6_rpl_sr_hdr,
+    inhdr: *const ipv6_rpl_sr_hdr,
+    daddr: *const in6_addr,
+    n: u8,
+) {
+    let mut cmpri: u8 = 0;
+    let mut cmpre: u8 = 0;
+    let mut seglen: u64 = 0;
+    cmpri = ipv6_rpl_srh_calc_cmpri(inhdr, daddr, n);
+    cmpre = ipv6_rpl_srh_calc_cmpre(
+        daddr,
+        unsafe {
+            (core::ptr::addr_of!((*inhdr).segments.__slate_anon_0.addr)
+                    as *const in6_addr)
+                .wrapping_offset(n as isize)
+        },
+    );
+    unsafe {
+        (*outhdr).nexthdr = (*inhdr).nexthdr;
+    }
+    seglen = (n as u64)
+        .wrapping_mul(IPV6_PFXTAIL_LEN!(cmpri))
+        .wrapping_add(IPV6_PFXTAIL_LEN!(cmpre));
+    unsafe {
+        (*outhdr).hdrlen = (seglen >> 3i32) as u8;
+    }
+    if seglen & 0x7 != 0 {
+        unsafe {
+            (*outhdr).hdrlen = ((*outhdr).hdrlen as i32).wrapping_add(1) as u8;
+        }
+        let __t0 = 8u64.wrapping_sub(seglen & 0x7) as u32;
+        unsafe { (*outhdr).__slate_bits_0.__set_pad(__t0) };
+    } else {
+        unsafe { (*outhdr).__slate_bits_0.__set_pad(0u32) };
+    }
+    unsafe {
+        (*outhdr).r#type = (*inhdr).r#type;
+        (*outhdr).segments_left = (*inhdr).segments_left;
+    }
+    unsafe { (*outhdr).__slate_bits_0.__set_cmpri(cmpri as u32) };
+    unsafe { (*outhdr).__slate_bits_0.__set_cmpre(cmpre as u32) };
+    for i in 0..n as i32 {
+        ipv6_rpl_addr_compress(
+            ipv6_rpl_segdata_pos(outhdr as *const ipv6_rpl_sr_hdr, i),
+            unsafe {
+                (core::ptr::addr_of!((*inhdr).segments.__slate_anon_0.addr)
+                        as *const in6_addr)
+                    .wrapping_offset(i as isize)
+            },
+            cmpri,
+        );
+    }
+    ipv6_rpl_addr_compress(
+        ipv6_rpl_segdata_pos(outhdr as *const ipv6_rpl_sr_hdr, n as i32),
+        unsafe {
+            (core::ptr::addr_of!((*inhdr).segments.__slate_anon_0.addr)
+                    as *const in6_addr)
+                .wrapping_offset(n as isize)
+        },
+        cmpre,
+    );
 }

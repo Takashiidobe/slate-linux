@@ -34,13 +34,6 @@
 //! actually be atomic in some cases (namely Armv7 + LPAE), but for others we
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! See linux/instrumentation.h
 //! 64 bit
 //! Begin/end of an instrumentation safe region
@@ -562,51 +555,92 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BITMAP_FIRST_WORD_MASK {
-($start:expr) => {
-18446744073709551615u64 << (($start) & 63u64)
-};
+    ($start:expr) => {
+        !0u64 << (($start) & (64i32.wrapping_sub(1i32) as u64))
+    };
 }
 
 macro_rules! BITMAP_LAST_WORD_MASK__2 {
-($nbits:expr) => {
-18446744073709551615u64 >> ($nbits.wrapping_neg() & 63u64)
-};
+    ($nbits:expr) => {
+        !0u64 >> ($nbits.wrapping_neg() & (64i32.wrapping_sub(1i32) as u64))
+    };
 }
 
 macro_rules! BITMAP_LAST_WORD_MASK {
-($nbits:expr) => {
-18446744073709551615u64 >> ($nbits.wrapping_neg() & 63u32)
-};
+    ($nbits:expr) => {
+        !0u64 >> ($nbits.wrapping_neg() & (64i32.wrapping_sub(1i32) as u32))
+    };
 }
 
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__4 {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_236>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_67>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__2 {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_207>() as i32
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_67>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO!()
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK__2 {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_207>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO__2!()
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK__6 {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_236>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO__4!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -618,9 +652,13 @@ core::mem::size_of::<__SlateRecord_find_h_236>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE__2 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__2!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__2!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -632,9 +670,13 @@ macro_rules! GENMASK_TYPE__2 {
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -645,53 +687,64 @@ macro_rules! GENMASK_TYPE {
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__5 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__6!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+macro_rules! GENMASK_TYPE__6 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__6!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK {
-($h:expr, $l:expr) => {
-GENMASK_TYPE!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK__2 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__2!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__2!(u64, $h, $l)
+    };
 }
 
-macro_rules! GENMASK__6 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__5!(u64, $h, $l)
-};
+macro_rules! GENMASK__5 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__6!(u64, $h, $l)
+    };
 }
 
 macro_rules! __const_hweight16 {
-($w:expr) => {
-__const_hweight8!($w).wrapping_add(__const_hweight8!(($w) >> 8i32))
-};
+    ($w:expr) => {
+        __const_hweight8!($w).wrapping_add(__const_hweight8!(($w) >> 8i32))
+    };
 }
 
 macro_rules! __const_hweight32 {
-($w:expr) => {
-__const_hweight16!($w).wrapping_add(__const_hweight16!(($w) >> 16i32))
-};
+    ($w:expr) => {
+        __const_hweight16!($w).wrapping_add(__const_hweight16!(($w) >> 16i32))
+    };
 }
 
 macro_rules! __const_hweight64 {
-($w:expr) => {
-__const_hweight32!($w).wrapping_add(__const_hweight32!(($w) >> 32i32))
-};
+    ($w:expr) => {
+        __const_hweight32!($w).wrapping_add(__const_hweight32!(($w) >> 32i32))
+    };
 }
 
 /// Compile time versions of __arch_hweightN()
 macro_rules! __const_hweight8 {
-($w:expr) => {
-((($w) & 1u64 != 0) as i32).wrapping_add((($w) & 2u64 != 0) as i32).wrapping_add((($w) & 4u64 != 0) as i32).wrapping_add((($w) & 8u64 != 0) as i32).wrapping_add((($w) & 16u64 != 0) as i32).wrapping_add((($w) & 32u64 != 0) as i32).wrapping_add((($w) & 64u64 != 0) as i32).wrapping_add((($w) & 128u64 != 0) as i32) as u32
-};
+    ($w:expr) => {
+        (!(!(($w) & 1u64 << 0i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 1i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 2i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 3i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 4i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 5i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 6i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 7i32 != 0)) as i32) as u32
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -699,25 +752,29 @@ macro_rules! __const_hweight8 {
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// This looks more complex than it should be. But we need to
 /// get the type for the ~ right in round_down (it needs to be
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
-macro_rules! __round_mask__2 {
-($y:expr) => {
-$y.wrapping_sub(1) as u64
-};
+macro_rules! __round_mask {
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u64
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -742,9 +799,19 @@ $y.wrapping_sub(1) as u64
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__2 {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -770,67 +837,71 @@ if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use__2!($ux) & __sign_use__2!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__2!($ux) & __sign_use__2!($uy)
+    };
 }
 
 macro_rules! bitmap_get_value8 {
-($map:expr, $start:expr) => {
-bitmap_read($map, $start, 8u64)
-};
+    ($map:expr, $start:expr) => {
+        bitmap_read($map, $start, 8u64)
+    };
 }
 
 macro_rules! hweight32 {
-($w:expr) => {
-{
-let __v: u32 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
-__const_hweight32!($w)
-} else {
-__arch_hweight32(($w) as u32)
-};
-__v
-}
-};
+    ($w:expr) => {
+        {
+            let __v: u32 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
+                __const_hweight32!($w)
+            } else {
+                __arch_hweight32(($w) as u32)
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! hweight64 {
-($w:expr) => {
-{
-let __v: u64 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
-__const_hweight64!($w) as u64
-} else {
-__arch_hweight64($w)
-};
-__v
-}
-};
+    ($w:expr) => {
+        {
+            let __v: u64 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
+                __const_hweight64!($w) as u64
+            } else {
+                __arch_hweight64($w)
+            };
+            __v
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// round_down - round down to next specified power of 2
@@ -839,10 +910,10 @@ macro_rules! likely {
 ///
 /// Rounds @x down to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding down, use rounddown() below.
-macro_rules! round_down__3 {
-($x:expr, $y:expr) => {
-($x) & !__round_mask__2!($y)
-};
+macro_rules! round_down {
+    ($x:expr, $y:expr) => {
+        ($x) & !__round_mask!($y)
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -853,9 +924,10 @@ macro_rules! round_down__3 {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits__2 {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -866,9 +938,10 @@ macro_rules! small_const_nbits__2 {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -877,21 +950,21 @@ macro_rules! small_const_nbits {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -925,30 +998,27 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_67 {
-}
-
+struct __SlateRecord_find_h_67 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_207 {
-}
-
+struct __SlateRecord_find_h_207 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_236 {
-}
-
+struct __SlateRecord_find_h_236 {}
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -957,37 +1027,47 @@ word
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn __fls(mut word: u64) -> u64 {
-if unsafe { __slate_intrinsic_f217c4720f04f6db(word) } {
-return 63i32.wrapping_sub(word.leading_zeros() as i32) as u64;
-}
-unsafe {
-let __t0: u64;
-core::arch::asm!("bsr {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
-}
-
-#[inline(always)]
-fn __arch_hweight32(mut w: u32) -> u32 {
-let mut res: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n", lateout("ax") __t0, in("di") w as u32, options(pure, nomem, att_syntax));
-res = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-res
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(word) } {
+        return BITS_PER_LONG.wrapping_sub(1).wrapping_sub(word.leading_zeros() as i32)
+            as u64;
+    }
+    unsafe {
+        core::arch::asm!(
+            "bsr {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 #[inline(always)]
-fn __arch_hweight64(mut w: u64) -> u64 {
-let mut res: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tcall __sw_hweight64\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntq %rdi, %rax\n775:\n.popsection\n", lateout("ax") __t0, in("di") w as u64, options(pure, nomem, att_syntax));
-res = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
+fn __arch_hweight32(w: u32) -> u32 {
+    let mut res: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n",
+            lateout("ax") res,
+            in("di") w,
+            options(pure, nomem, att_syntax),
+        );
+    }
+    res
 }
-res
+
+#[inline(always)]
+fn __arch_hweight64(w: u64) -> u64 {
+    let mut res: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tcall __sw_hweight64\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntq %rdi, %rax\n775:\n.popsection\n",
+            lateout("ax") res,
+            in("di") w,
+            options(pure, nomem, att_syntax),
+        );
+    }
+    res
 }
 
 // The following macros are non-atomic versions of their non-underscored
@@ -995,496 +1075,521 @@ res
 // Check that the bitops prototypes are sane
 #[inline(always)]
 fn hweight_long(w: u64) -> u64 {
-let __v0: u64 = if (core::mem::size_of::<u64>() as u64) == 4 {
-hweight32!(w) as u64
-} else {
-hweight64!(w)
-};
-__v0
+    let __v0: u64 = if (core::mem::size_of::<u64>() as u64) == 4 {
+        hweight32!(w) as u64
+    } else {
+        hweight64!(w as u64)
+    };
+    __v0
 }
 
 fn fns(mut word: u64, mut n: u32) -> u32 {
-loop {
-let __v2: bool = if word != 0 {
-let __v3: u32 = n;
-n = __v3.wrapping_sub(1);
-__v3 != 0
-} else {
-false
-};
-if !__v2 {
-break;
-}
-word &= word.wrapping_sub(1);
-}
-(if word != 0 { __ffs!(word) } else { 64u64 }) as u32
+    while word != 0
+        && {
+            let __v0: u32 = n;
+            n = __v0.wrapping_sub(1);
+            __v0 != 0
+        } {
+        word &= word.wrapping_sub(1);
+    }
+    (if word != 0 { __ffs!(word) } else { BITS_PER_LONG as u64 }) as u32
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_next_bit")]
 extern "C" fn _find_next_bit(addr: *const u64, nbits: u64, start: u64) -> u64 {
-let mut __UNIQUE_ID_y__58: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__57: u64 = unsafe { core::mem::zeroed() };
-let mut __start: u64 = unsafe { core::mem::zeroed() };
-let mut sz: u64 = unsafe { core::mem::zeroed() };
-let mut tmp: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(tmp) as *mut u64;
-let mut idx: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u64 = core::ptr::addr_of_mut!(idx) as *mut u64;
-let mut mask: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u64 = core::ptr::addr_of_mut!(mask) as *mut u64;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-sz = nbits;
-__start = start;
-if unlikely!(__start >= sz) == 0 {
-*__slate_slot_9 = BITMAP_FIRST_WORD_MASK!(__start);
-*__slate_slot_8 = __start / 64;
-*__slate_slot_7 = *addr.wrapping_offset(*__slate_slot_8 as isize) & *__slate_slot_9;
-while *__slate_slot_7 == 0 {
-if (*__slate_slot_8).wrapping_add(1).wrapping_mul(64) >= sz {
-break '__join_0;
-} else {
-let __v4: u64 = *__slate_slot_8;
-*__slate_slot_8 = __v4.wrapping_add(1);
-*__slate_slot_7 = *addr.wrapping_offset(*__slate_slot_8 as isize);
-}
-}
-__UNIQUE_ID_x__57 = (*__slate_slot_8).wrapping_mul(64).wrapping_add(__ffs!(*__slate_slot_7));
-__UNIQUE_ID_y__58 = sz;
-while false {
-}
-sz = if __UNIQUE_ID_x__57 < __UNIQUE_ID_y__58 { __UNIQUE_ID_x__57 } else { __UNIQUE_ID_y__58 };
-}
-}
-return sz;
-}
-// nop
+    let mut __v0: u64;
+    let mut mask: u64 = 0;
+    let mut idx: u64 = 0;
+    let mut tmp: u64 = 0;
+    let mut sz: u64 = nbits;
+    let __start: u64 = start;
+    '__slate_break_1: {
+        if unlikely!(__start >= sz) == 0 {
+            mask = BITMAP_FIRST_WORD_MASK!(__start);
+            idx = __start / 64;
+            tmp = (unsafe { *addr.wrapping_offset(idx as isize) }) & mask;
+            while tmp == 0 {
+                if idx.wrapping_add(1).wrapping_mul(64) >= sz {
+                    break '__slate_break_1;
+                }
+                idx = idx.wrapping_add(1);
+                tmp = unsafe { *addr.wrapping_offset(idx as isize) };
+            }
+            let mut __v3: u64;
+            let __UNIQUE_ID_x__57: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(tmp));
+            let __UNIQUE_ID_y__58: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__57, __UNIQUE_ID_y__58) == 0 {
+                unsafe { __compiletime_assert_59() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v3 = if __UNIQUE_ID_x__57 < __UNIQUE_ID_y__58 {
+                __UNIQUE_ID_x__57
+            } else {
+                __UNIQUE_ID_y__58
+            };
+            sz = __v3;
+        }
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_next_and_bit")]
-extern "C" fn _find_next_and_bit(addr1: *const u64, addr2: *const u64, nbits: u64, start: u64) -> u64 {
-let mut __UNIQUE_ID_y__65: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__64: u64 = unsafe { core::mem::zeroed() };
-let mut __start: u64 = unsafe { core::mem::zeroed() };
-let mut sz: u64 = unsafe { core::mem::zeroed() };
-let mut tmp: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(tmp) as *mut u64;
-let mut idx: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u64 = core::ptr::addr_of_mut!(idx) as *mut u64;
-let mut mask: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u64 = core::ptr::addr_of_mut!(mask) as *mut u64;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-sz = nbits;
-__start = start;
-if unlikely!(__start >= sz) == 0 {
-*__slate_slot_9 = BITMAP_FIRST_WORD_MASK!(__start);
-*__slate_slot_8 = __start / 64;
-*__slate_slot_7 = *addr1.wrapping_offset(*__slate_slot_8 as isize) & *addr2.wrapping_offset(*__slate_slot_8 as isize) & *__slate_slot_9;
-while *__slate_slot_7 == 0 {
-if (*__slate_slot_8).wrapping_add(1).wrapping_mul(64) >= sz {
-break '__join_0;
-} else {
-let __v4: u64 = *__slate_slot_8;
-*__slate_slot_8 = __v4.wrapping_add(1);
-*__slate_slot_7 = *addr1.wrapping_offset(*__slate_slot_8 as isize) & *addr2.wrapping_offset(*__slate_slot_8 as isize);
-}
-}
-__UNIQUE_ID_x__64 = (*__slate_slot_8).wrapping_mul(64).wrapping_add(__ffs!(*__slate_slot_7));
-__UNIQUE_ID_y__65 = sz;
-while false {
-}
-sz = if __UNIQUE_ID_x__64 < __UNIQUE_ID_y__65 { __UNIQUE_ID_x__64 } else { __UNIQUE_ID_y__65 };
-}
-}
-return sz;
-}
-// nop
+extern "C" fn _find_next_and_bit(
+    addr1: *const u64,
+    addr2: *const u64,
+    nbits: u64,
+    start: u64,
+) -> u64 {
+    let mut __v0: u64;
+    let mut mask: u64 = 0;
+    let mut idx: u64 = 0;
+    let mut tmp: u64 = 0;
+    let mut sz: u64 = nbits;
+    let __start: u64 = start;
+    '__slate_break_1: {
+        if unlikely!(__start >= sz) == 0 {
+            mask = BITMAP_FIRST_WORD_MASK!(__start);
+            idx = __start / 64;
+            tmp = (unsafe {
+                *addr1.wrapping_offset(idx as isize)
+                    & *addr2.wrapping_offset(idx as isize)
+            }) & mask;
+            while tmp == 0 {
+                if idx.wrapping_add(1).wrapping_mul(64) >= sz {
+                    break '__slate_break_1;
+                }
+                idx = idx.wrapping_add(1);
+                tmp = unsafe {
+                    *addr1.wrapping_offset(idx as isize)
+                        & *addr2.wrapping_offset(idx as isize)
+                };
+            }
+            let mut __v3: u64;
+            let __UNIQUE_ID_x__64: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(tmp));
+            let __UNIQUE_ID_y__65: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__64, __UNIQUE_ID_y__65) == 0 {
+                unsafe { __compiletime_assert_66() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v3 = if __UNIQUE_ID_x__64 < __UNIQUE_ID_y__65 {
+                __UNIQUE_ID_x__64
+            } else {
+                __UNIQUE_ID_y__65
+            };
+            sz = __v3;
+        }
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_next_andnot_bit")]
-extern "C" fn _find_next_andnot_bit(addr1: *const u64, addr2: *const u64, nbits: u64, start: u64) -> u64 {
-let mut __UNIQUE_ID_y__69: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__68: u64 = unsafe { core::mem::zeroed() };
-let mut __start: u64 = unsafe { core::mem::zeroed() };
-let mut sz: u64 = unsafe { core::mem::zeroed() };
-let mut tmp: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(tmp) as *mut u64;
-let mut idx: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u64 = core::ptr::addr_of_mut!(idx) as *mut u64;
-let mut mask: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u64 = core::ptr::addr_of_mut!(mask) as *mut u64;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-sz = nbits;
-__start = start;
-if unlikely!(__start >= sz) == 0 {
-*__slate_slot_9 = BITMAP_FIRST_WORD_MASK!(__start);
-*__slate_slot_8 = __start / 64;
-*__slate_slot_7 = *addr1.wrapping_offset(*__slate_slot_8 as isize) & !(*addr2.wrapping_offset(*__slate_slot_8 as isize)) & *__slate_slot_9;
-while *__slate_slot_7 == 0 {
-if (*__slate_slot_8).wrapping_add(1).wrapping_mul(64) >= sz {
-break '__join_0;
-} else {
-let __v4: u64 = *__slate_slot_8;
-*__slate_slot_8 = __v4.wrapping_add(1);
-*__slate_slot_7 = *addr1.wrapping_offset(*__slate_slot_8 as isize) & !(*addr2.wrapping_offset(*__slate_slot_8 as isize));
-}
-}
-__UNIQUE_ID_x__68 = (*__slate_slot_8).wrapping_mul(64).wrapping_add(__ffs!(*__slate_slot_7));
-__UNIQUE_ID_y__69 = sz;
-while false {
-}
-sz = if __UNIQUE_ID_x__68 < __UNIQUE_ID_y__69 { __UNIQUE_ID_x__68 } else { __UNIQUE_ID_y__69 };
-}
-}
-return sz;
-}
-// nop
+extern "C" fn _find_next_andnot_bit(
+    addr1: *const u64,
+    addr2: *const u64,
+    nbits: u64,
+    start: u64,
+) -> u64 {
+    let mut __v0: u64;
+    let mut mask: u64 = 0;
+    let mut idx: u64 = 0;
+    let mut tmp: u64 = 0;
+    let mut sz: u64 = nbits;
+    let __start: u64 = start;
+    '__slate_break_1: {
+        if unlikely!(__start >= sz) == 0 {
+            mask = BITMAP_FIRST_WORD_MASK!(__start);
+            idx = __start / 64;
+            tmp = (unsafe { *addr1.wrapping_offset(idx as isize) })
+                & !unsafe { *addr2.wrapping_offset(idx as isize) } & mask;
+            while tmp == 0 {
+                if idx.wrapping_add(1).wrapping_mul(64) >= sz {
+                    break '__slate_break_1;
+                }
+                idx = idx.wrapping_add(1);
+                tmp = (unsafe { *addr1.wrapping_offset(idx as isize) })
+                    & !unsafe { *addr2.wrapping_offset(idx as isize) };
+            }
+            let mut __v3: u64;
+            let __UNIQUE_ID_x__68: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(tmp));
+            let __UNIQUE_ID_y__69: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__68, __UNIQUE_ID_y__69) == 0 {
+                unsafe { __compiletime_assert_70() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v3 = if __UNIQUE_ID_x__68 < __UNIQUE_ID_y__69 {
+                __UNIQUE_ID_x__68
+            } else {
+                __UNIQUE_ID_y__69
+            };
+            sz = __v3;
+        }
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_next_or_bit")]
-extern "C" fn _find_next_or_bit(addr1: *const u64, addr2: *const u64, nbits: u64, start: u64) -> u64 {
-let mut __UNIQUE_ID_y__73: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__72: u64 = unsafe { core::mem::zeroed() };
-let mut __start: u64 = unsafe { core::mem::zeroed() };
-let mut sz: u64 = unsafe { core::mem::zeroed() };
-let mut tmp: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(tmp) as *mut u64;
-let mut idx: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u64 = core::ptr::addr_of_mut!(idx) as *mut u64;
-let mut mask: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u64 = core::ptr::addr_of_mut!(mask) as *mut u64;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-sz = nbits;
-__start = start;
-if unlikely!(__start >= sz) == 0 {
-*__slate_slot_9 = BITMAP_FIRST_WORD_MASK!(__start);
-*__slate_slot_8 = __start / 64;
-*__slate_slot_7 = (*addr1.wrapping_offset(*__slate_slot_8 as isize) | *addr2.wrapping_offset(*__slate_slot_8 as isize)) & *__slate_slot_9;
-while *__slate_slot_7 == 0 {
-if (*__slate_slot_8).wrapping_add(1).wrapping_mul(64) >= sz {
-break '__join_0;
-} else {
-let __v4: u64 = *__slate_slot_8;
-*__slate_slot_8 = __v4.wrapping_add(1);
-*__slate_slot_7 = *addr1.wrapping_offset(*__slate_slot_8 as isize) | *addr2.wrapping_offset(*__slate_slot_8 as isize);
-}
-}
-__UNIQUE_ID_x__72 = (*__slate_slot_8).wrapping_mul(64).wrapping_add(__ffs!(*__slate_slot_7));
-__UNIQUE_ID_y__73 = sz;
-while false {
-}
-sz = if __UNIQUE_ID_x__72 < __UNIQUE_ID_y__73 { __UNIQUE_ID_x__72 } else { __UNIQUE_ID_y__73 };
-}
-}
-return sz;
-}
-// nop
+extern "C" fn _find_next_or_bit(
+    addr1: *const u64,
+    addr2: *const u64,
+    nbits: u64,
+    start: u64,
+) -> u64 {
+    let mut __v0: u64;
+    let mut mask: u64 = 0;
+    let mut idx: u64 = 0;
+    let mut tmp: u64 = 0;
+    let mut sz: u64 = nbits;
+    let __start: u64 = start;
+    '__slate_break_1: {
+        if unlikely!(__start >= sz) == 0 {
+            mask = BITMAP_FIRST_WORD_MASK!(__start);
+            idx = __start / 64;
+            tmp = (unsafe {
+                *addr1.wrapping_offset(idx as isize)
+                    | *addr2.wrapping_offset(idx as isize)
+            }) & mask;
+            while tmp == 0 {
+                if idx.wrapping_add(1).wrapping_mul(64) >= sz {
+                    break '__slate_break_1;
+                }
+                idx = idx.wrapping_add(1);
+                tmp = unsafe {
+                    *addr1.wrapping_offset(idx as isize)
+                        | *addr2.wrapping_offset(idx as isize)
+                };
+            }
+            let mut __v3: u64;
+            let __UNIQUE_ID_x__72: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(tmp));
+            let __UNIQUE_ID_y__73: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__72, __UNIQUE_ID_y__73) == 0 {
+                unsafe { __compiletime_assert_74() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v3 = if __UNIQUE_ID_x__72 < __UNIQUE_ID_y__73 {
+                __UNIQUE_ID_x__72
+            } else {
+                __UNIQUE_ID_y__73
+            };
+            sz = __v3;
+        }
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_next_zero_bit")]
 extern "C" fn _find_next_zero_bit(addr: *const u64, nbits: u64, start: u64) -> u64 {
-let mut __UNIQUE_ID_y__77: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__76: u64 = unsafe { core::mem::zeroed() };
-let mut __start: u64 = unsafe { core::mem::zeroed() };
-let mut sz: u64 = unsafe { core::mem::zeroed() };
-let mut tmp: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(tmp) as *mut u64;
-let mut idx: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u64 = core::ptr::addr_of_mut!(idx) as *mut u64;
-let mut mask: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u64 = core::ptr::addr_of_mut!(mask) as *mut u64;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-sz = nbits;
-__start = start;
-if unlikely!(__start >= sz) == 0 {
-*__slate_slot_9 = BITMAP_FIRST_WORD_MASK!(__start);
-*__slate_slot_8 = __start / 64;
-*__slate_slot_7 = !(*addr.wrapping_offset(*__slate_slot_8 as isize)) & *__slate_slot_9;
-while *__slate_slot_7 == 0 {
-if (*__slate_slot_8).wrapping_add(1).wrapping_mul(64) >= sz {
-break '__join_0;
-} else {
-let __v4: u64 = *__slate_slot_8;
-*__slate_slot_8 = __v4.wrapping_add(1);
-*__slate_slot_7 = !(*addr.wrapping_offset(*__slate_slot_8 as isize));
-}
-}
-__UNIQUE_ID_x__76 = (*__slate_slot_8).wrapping_mul(64).wrapping_add(__ffs!(*__slate_slot_7));
-__UNIQUE_ID_y__77 = sz;
-while false {
-}
-sz = if __UNIQUE_ID_x__76 < __UNIQUE_ID_y__77 { __UNIQUE_ID_x__76 } else { __UNIQUE_ID_y__77 };
-}
-}
-return sz;
-}
-// nop
+    let mut __v0: u64;
+    let mut mask: u64 = 0;
+    let mut idx: u64 = 0;
+    let mut tmp: u64 = 0;
+    let mut sz: u64 = nbits;
+    let __start: u64 = start;
+    '__slate_break_1: {
+        if unlikely!(__start >= sz) == 0 {
+            mask = BITMAP_FIRST_WORD_MASK!(__start);
+            idx = __start / 64;
+            tmp = !unsafe { *addr.wrapping_offset(idx as isize) } & mask;
+            while tmp == 0 {
+                if idx.wrapping_add(1).wrapping_mul(64) >= sz {
+                    break '__slate_break_1;
+                }
+                idx = idx.wrapping_add(1);
+                tmp = !unsafe { *addr.wrapping_offset(idx as isize) };
+            }
+            let mut __v3: u64;
+            let __UNIQUE_ID_x__76: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(tmp));
+            let __UNIQUE_ID_y__77: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__76, __UNIQUE_ID_y__77) == 0 {
+                unsafe { __compiletime_assert_78() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v3 = if __UNIQUE_ID_x__76 < __UNIQUE_ID_y__77 {
+                __UNIQUE_ID_x__76
+            } else {
+                __UNIQUE_ID_y__77
+            };
+            sz = __v3;
+        }
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_first_bit")]
-extern "C" fn _find_first_bit(addr: *const u64, mut sz: u64) -> u64 {
-let mut __v0: u64;
-let mut idx: u64 = 0;
-let mut val: u64 = 0;
-while idx.wrapping_mul(64) < sz {
-val = unsafe { *addr.wrapping_offset(idx as isize) };
-if val != 0 {
-let mut __v1: u64;
-let __UNIQUE_ID_x__37: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
-let __UNIQUE_ID_y__38: u64 = sz;
-loop {
-if __types_ok!(__UNIQUE_ID_x__37, __UNIQUE_ID_y__38) == 0 {
-unsafe { __compiletime_assert_39() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_x__37 < __UNIQUE_ID_y__38 { __UNIQUE_ID_x__37 } else { __UNIQUE_ID_y__38 };
-sz = __v1;
-break;
-}
-idx = idx.wrapping_add(1);
-}
-__v0 = sz;
-return __v0; // nop
+extern "C" fn _find_first_bit(addr: *const u64, size: u64) -> u64 {
+    let mut __v0: u64;
+    let mut idx: u64 = 0;
+    let mut val: u64 = 0;
+    let mut sz: u64 = size;
+    idx = 0;
+    while idx.wrapping_mul(64) < sz {
+        val = unsafe { *addr.wrapping_offset(idx as isize) };
+        if val != 0 {
+            let mut __v1: u64;
+            let __UNIQUE_ID_x__37: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
+            let __UNIQUE_ID_y__38: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__37, __UNIQUE_ID_y__38) == 0 {
+                unsafe { __compiletime_assert_39() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = if __UNIQUE_ID_x__37 < __UNIQUE_ID_y__38 {
+                __UNIQUE_ID_x__37
+            } else {
+                __UNIQUE_ID_y__38
+            };
+            sz = __v1;
+            break;
+        }
+        idx = idx.wrapping_add(1);
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_first_and_bit")]
-extern "C" fn _find_first_and_bit(addr1: *const u64, addr2: *const u64, mut sz: u64) -> u64 {
-let mut __v0: u64;
-let mut idx: u64 = 0;
-let mut val: u64 = 0;
-while idx.wrapping_mul(64) < sz {
-val = (unsafe { *addr1.wrapping_offset(idx as isize) }) & unsafe { *addr2.wrapping_offset(idx as isize) };
-if val != 0 {
-let mut __v1: u64;
-let __UNIQUE_ID_x__41: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
-let __UNIQUE_ID_y__42: u64 = sz;
-loop {
-if __types_ok!(__UNIQUE_ID_x__41, __UNIQUE_ID_y__42) == 0 {
-unsafe { __compiletime_assert_43() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_x__41 < __UNIQUE_ID_y__42 { __UNIQUE_ID_x__41 } else { __UNIQUE_ID_y__42 };
-sz = __v1;
-break;
-}
-idx = idx.wrapping_add(1);
-}
-__v0 = sz;
-return __v0; // nop
+extern "C" fn _find_first_and_bit(
+    addr1: *const u64,
+    addr2: *const u64,
+    size: u64,
+) -> u64 {
+    let mut __v0: u64;
+    let mut idx: u64 = 0;
+    let mut val: u64 = 0;
+    let mut sz: u64 = size;
+    idx = 0;
+    while idx.wrapping_mul(64) < sz {
+        val = unsafe {
+            *addr1.wrapping_offset(idx as isize) & *addr2.wrapping_offset(idx as isize)
+        };
+        if val != 0 {
+            let mut __v1: u64;
+            let __UNIQUE_ID_x__41: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
+            let __UNIQUE_ID_y__42: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__41, __UNIQUE_ID_y__42) == 0 {
+                unsafe { __compiletime_assert_43() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = if __UNIQUE_ID_x__41 < __UNIQUE_ID_y__42 {
+                __UNIQUE_ID_x__41
+            } else {
+                __UNIQUE_ID_y__42
+            };
+            sz = __v1;
+            break;
+        }
+        idx = idx.wrapping_add(1);
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_first_andnot_bit")]
-extern "C" fn _find_first_andnot_bit(addr1: *const u64, addr2: *const u64, mut sz: u64) -> u64 {
-let mut __v0: u64;
-let mut idx: u64 = 0;
-let mut val: u64 = 0;
-while idx.wrapping_mul(64) < sz {
-val = (unsafe { *addr1.wrapping_offset(idx as isize) }) & !unsafe { *addr2.wrapping_offset(idx as isize) };
-if val != 0 {
-let mut __v1: u64;
-let __UNIQUE_ID_x__45: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
-let __UNIQUE_ID_y__46: u64 = sz;
-loop {
-if __types_ok!(__UNIQUE_ID_x__45, __UNIQUE_ID_y__46) == 0 {
-unsafe { __compiletime_assert_47() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_x__45 < __UNIQUE_ID_y__46 { __UNIQUE_ID_x__45 } else { __UNIQUE_ID_y__46 };
-sz = __v1;
-break;
-}
-idx = idx.wrapping_add(1);
-}
-__v0 = sz;
-return __v0; // nop
+extern "C" fn _find_first_andnot_bit(
+    addr1: *const u64,
+    addr2: *const u64,
+    size: u64,
+) -> u64 {
+    let mut __v0: u64;
+    let mut idx: u64 = 0;
+    let mut val: u64 = 0;
+    let mut sz: u64 = size;
+    idx = 0;
+    while idx.wrapping_mul(64) < sz {
+        val = (unsafe { *addr1.wrapping_offset(idx as isize) })
+            & !unsafe { *addr2.wrapping_offset(idx as isize) };
+        if val != 0 {
+            let mut __v1: u64;
+            let __UNIQUE_ID_x__45: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
+            let __UNIQUE_ID_y__46: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__45, __UNIQUE_ID_y__46) == 0 {
+                unsafe { __compiletime_assert_47() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = if __UNIQUE_ID_x__45 < __UNIQUE_ID_y__46 {
+                __UNIQUE_ID_x__45
+            } else {
+                __UNIQUE_ID_y__46
+            };
+            sz = __v1;
+            break;
+        }
+        idx = idx.wrapping_add(1);
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_first_and_and_bit")]
-extern "C" fn _find_first_and_and_bit(addr1: *const u64, addr2: *const u64, addr3: *const u64, mut sz: u64) -> u64 {
-let mut __v0: u64;
-let mut idx: u64 = 0;
-let mut val: u64 = 0;
-while idx.wrapping_mul(64) < sz {
-val = (unsafe { *addr1.wrapping_offset(idx as isize) }) & unsafe { *addr2.wrapping_offset(idx as isize) } & unsafe { *addr3.wrapping_offset(idx as isize) };
-if val != 0 {
-let mut __v1: u64;
-let __UNIQUE_ID_x__49: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
-let __UNIQUE_ID_y__50: u64 = sz;
-loop {
-if __types_ok!(__UNIQUE_ID_x__49, __UNIQUE_ID_y__50) == 0 {
-unsafe { __compiletime_assert_51() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_x__49 < __UNIQUE_ID_y__50 { __UNIQUE_ID_x__49 } else { __UNIQUE_ID_y__50 };
-sz = __v1;
-break;
-}
-idx = idx.wrapping_add(1);
-}
-__v0 = sz;
-return __v0; // nop
+extern "C" fn _find_first_and_and_bit(
+    addr1: *const u64,
+    addr2: *const u64,
+    addr3: *const u64,
+    size: u64,
+) -> u64 {
+    let mut __v0: u64;
+    let mut idx: u64 = 0;
+    let mut val: u64 = 0;
+    let mut sz: u64 = size;
+    idx = 0;
+    while idx.wrapping_mul(64) < sz {
+        val = unsafe {
+            *addr1.wrapping_offset(idx as isize) & *addr2.wrapping_offset(idx as isize)
+                & *addr3.wrapping_offset(idx as isize)
+        };
+        if val != 0 {
+            let mut __v1: u64;
+            let __UNIQUE_ID_x__49: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
+            let __UNIQUE_ID_y__50: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__49, __UNIQUE_ID_y__50) == 0 {
+                unsafe { __compiletime_assert_51() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = if __UNIQUE_ID_x__49 < __UNIQUE_ID_y__50 {
+                __UNIQUE_ID_x__49
+            } else {
+                __UNIQUE_ID_y__50
+            };
+            sz = __v1;
+            break;
+        }
+        idx = idx.wrapping_add(1);
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_first_zero_bit")]
-extern "C" fn _find_first_zero_bit(addr: *const u64, mut sz: u64) -> u64 {
-let mut __v0: u64;
-let mut idx: u64 = 0;
-let mut val: u64 = 0;
-while idx.wrapping_mul(64) < sz {
-val = !unsafe { *addr.wrapping_offset(idx as isize) };
-if val != 0 {
-let mut __v1: u64;
-let __UNIQUE_ID_x__53: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
-let __UNIQUE_ID_y__54: u64 = sz;
-loop {
-if __types_ok!(__UNIQUE_ID_x__53, __UNIQUE_ID_y__54) == 0 {
-unsafe { __compiletime_assert_55() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_x__53 < __UNIQUE_ID_y__54 { __UNIQUE_ID_x__53 } else { __UNIQUE_ID_y__54 };
-sz = __v1;
-break;
-}
-idx = idx.wrapping_add(1);
-}
-__v0 = sz;
-return __v0; // nop
+extern "C" fn _find_first_zero_bit(addr: *const u64, size: u64) -> u64 {
+    let mut __v0: u64;
+    let mut idx: u64 = 0;
+    let mut val: u64 = 0;
+    let mut sz: u64 = size;
+    idx = 0;
+    while idx.wrapping_mul(64) < sz {
+        val = !unsafe { *addr.wrapping_offset(idx as isize) };
+        if val != 0 {
+            let mut __v1: u64;
+            let __UNIQUE_ID_x__53: u64 = idx.wrapping_mul(64).wrapping_add(__ffs!(val));
+            let __UNIQUE_ID_y__54: u64 = sz;
+            if __types_ok!(__UNIQUE_ID_x__53, __UNIQUE_ID_y__54) == 0 {
+                unsafe { __compiletime_assert_55() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = if __UNIQUE_ID_x__53 < __UNIQUE_ID_y__54 {
+                __UNIQUE_ID_x__53
+            } else {
+                __UNIQUE_ID_y__54
+            };
+            sz = __v1;
+            break;
+        }
+        idx = idx.wrapping_add(1);
+    }
+    __v0 = sz;
+    return __v0; // nop
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol__find_first_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_first_and_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_first_andnot_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_first_and_and_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_first_zero_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___find_nth_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___find_nth_and_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___find_nth_and_andnot_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_and_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_andnot_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_or_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_zero_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_last_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_find_next_clump8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_find_random_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous", sym _find_first_bit, sym _find_first_and_bit, sym _find_first_andnot_bit, sym _find_first_and_and_bit, sym _find_first_zero_bit, sym _find_next_bit, sym __find_nth_bit, sym __find_nth_and_bit, sym __find_nth_and_andnot_bit, sym _find_next_and_bit, sym _find_next_andnot_bit, sym _find_next_or_bit, sym _find_next_zero_bit, sym _find_last_bit, sym find_next_clump8, sym find_random_bit, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol__find_first_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_first_and_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_first_andnot_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_first_and_and_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_first_zero_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___find_nth_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___find_nth_and_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___find_nth_and_andnot_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_and_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_andnot_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_or_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_next_zero_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__find_last_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_find_next_clump8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_find_random_bit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous",
+    sym _find_first_bit,
+    sym _find_first_and_bit,
+    sym _find_first_andnot_bit,
+    sym _find_first_and_and_bit,
+    sym _find_first_zero_bit,
+    sym _find_next_bit,
+    sym __find_nth_bit,
+    sym __find_nth_and_bit,
+    sym __find_nth_and_andnot_bit,
+    sym _find_next_and_bit,
+    sym _find_next_andnot_bit,
+    sym _find_next_or_bit,
+    sym _find_next_zero_bit,
+    sym _find_last_bit,
+    sym find_next_clump8,
+    sym find_random_bit,
+    options(att_syntax),
+);
 
 #[inline(always)]
 fn find_next_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-_find_next_bit(addr, size, offset)
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    _find_next_bit(addr, size, offset)
 }
 
 #[inline(always)]
 fn find_first_bit(addr: *const u64, size: u64) -> u64 {
-if small_const_nbits!(size) {
-let val: u64 = (unsafe { *addr }) & GENMASK__2!(size.wrapping_sub(1), 0i32);
-return if val != 0 { __ffs!(val) } else { size };
-}
-_find_first_bit(addr, size)
+    if small_const_nbits!(size) {
+        let val: u64 = (unsafe { *addr }) & GENMASK__2!(size.wrapping_sub(1), 0i32);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    _find_first_bit(addr, size)
 }
 
 #[inline(always)]
 fn find_nth_bit(addr: *const u64, size: u64, n: u64) -> u64 {
-if n >= size {
-return size;
-}
-if small_const_nbits!(size) {
-let val: u64 = (unsafe { *addr }) & GENMASK__6!(size.wrapping_sub(1), 0i32);
-let __v0: u64 = if val != 0 {
-fns(val, n as u32) as u64
-} else {
-size
-};
-return __v0;
-}
-__find_nth_bit(addr, size, n)
+    if n >= size {
+        return size;
+    }
+    if small_const_nbits!(size) {
+        let val: u64 = (unsafe { *addr }) & GENMASK__5!(size.wrapping_sub(1), 0i32);
+        return if val != 0 { fns(val, n as u32) as u64 } else { size };
+    }
+    __find_nth_bit(addr, size, n)
 }
 
 #[inline(always)]
 fn bitmap_weight(src: *const u64, nbits: u32) -> u32 {
-if small_const_nbits__2!(nbits) {
-return hweight_long((unsafe { *src }) & BITMAP_LAST_WORD_MASK!(nbits)) as u32;
-}
-unsafe { __bitmap_weight(src, nbits) }
+    if small_const_nbits__2!(nbits) {
+        return hweight_long((unsafe { *src }) & BITMAP_LAST_WORD_MASK!(nbits)) as u32;
+    }
+    unsafe { __bitmap_weight(src, nbits) }
 }
 
 #[inline(always)]
 fn bitmap_read(map: *const u64, start: u64, nbits: u64) -> u64 {
-let index: u64 = BIT_WORD!(start);
-let offset: u64 = start % 64;
-let space: u64 = 64u64.wrapping_sub(offset);
-let mut value_low: u64 = 0;
-let mut value_high: u64 = 0;
-if unlikely!(nbits == 0 || nbits > 64) != 0 {
-return 0;
-}
-if space >= nbits {
-return (unsafe { *map.wrapping_offset(index as isize) }) >> offset & BITMAP_LAST_WORD_MASK__2!(nbits);
-}
-value_low = (unsafe { *map.wrapping_offset(index as isize) }) & BITMAP_FIRST_WORD_MASK!(start);
-value_high = (unsafe { *map.wrapping_offset(index.wrapping_add(1) as isize) }) & BITMAP_LAST_WORD_MASK__2!(start.wrapping_add(nbits));
-value_low >> offset | value_high << space
+    let index: u64 = BIT_WORD!(start);
+    let offset: u64 = start % (BITS_PER_LONG as u64);
+    let space: u64 = (BITS_PER_LONG as u64).wrapping_sub(offset);
+    let mut value_low: u64 = 0;
+    let mut value_high: u64 = 0;
+    if unlikely!(!(nbits != 0) || nbits > (BITS_PER_LONG as u64)) != 0 {
+        return 0;
+    }
+    if space >= nbits {
+        return (unsafe { *map.wrapping_offset(index as isize) }) >> offset
+            & BITMAP_LAST_WORD_MASK__2!(nbits);
+    }
+    value_low = (unsafe { *map.wrapping_offset(index as isize) })
+        & BITMAP_FIRST_WORD_MASK!(start);
+    value_high = (unsafe { *map.wrapping_offset(index.wrapping_add(1) as isize) })
+        & BITMAP_LAST_WORD_MASK__2!(start.wrapping_add(nbits));
+    value_low >> offset | value_high << space
 }
 
 #[inline(always)]
 fn is_power_of_2(n: u64) -> bool {
-n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
+    n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 }
 
 // ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -1507,48 +1612,52 @@ n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 //  ob2(5) = 3
 //  ... and so on.
 fn get_random_u32_below(ceil: u32) -> u32 {
-if !unsafe { __slate_intrinsic_1c5364fcd9da51fe(ceil) } {
-return unsafe { __get_random_u32_below(ceil) };
-}
-// For the fast path, below, all operations on ceil are precomputed by
-// the compiler, so this incurs no overhead for checking pow2, doing
-// divisions, or branching based on integer size. The resultant
-// algorithm does traditional reciprocal multiplication (typically
-// optimized by the compiler into shifts and adds), rejecting samples
-// whose lower half would indicate a range indivisible by ceil.
-loop {
-if ceil == 0 {
-unsafe { __compiletime_assert_34() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-if ceil <= 1 {
-return 0;
-}
-loop {
-if ceil <= 256u32 {
-let mult: u32 = ceil.wrapping_mul(((unsafe { get_random_u8() }) as i32) as u32);
-if likely!(is_power_of_2(ceil as u64) || (((mult as u8) as i32) as u32) >= 256u32 % ceil) != 0 {
-return mult >> 8i32;
-}
-} else {
-if ceil <= 65536u32 {
-let mult: u32 = ceil.wrapping_mul(((unsafe { get_random_u16() }) as i32) as u32);
-if likely!(is_power_of_2(ceil as u64) || (((mult as u16) as i32) as u32) >= 65536u32 % ceil) != 0 {
-return mult >> 16i32;
-}
-} else {
-let mult: u64 = (ceil as u64).wrapping_mul((unsafe { get_random_u32() }) as u64);
-if likely!(is_power_of_2(ceil as u64) || (mult as u32) >= ceil.wrapping_neg() % ceil) != 0 {
-return (mult >> 32i32) as u32;
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+    if !unsafe { __slate_intrinsic_1c5364fcd9da51fe(ceil) } {
+        return unsafe { __get_random_u32_below(ceil) };
+    }
+    // For the fast path, below, all operations on ceil are precomputed by
+    // the compiler, so this incurs no overhead for checking pow2, doing
+    // divisions, or branching based on integer size. The resultant
+    // algorithm does traditional reciprocal multiplication (typically
+    // optimized by the compiler into shifts and adds), rejecting samples
+    // whose lower half would indicate a range indivisible by ceil.
+    if ceil == 0 {
+        unsafe { __compiletime_assert_34() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if ceil <= 1 {
+        return 0;
+    }
+    loop {
+        if ceil <= 1u32 << 8i32 {
+            let mult: u32 = ceil.wrapping_mul(unsafe { get_random_u8() as u32 });
+            if likely!(
+                is_power_of_2(ceil as u64)
+                    || ((mult as u8) as u32) >= (1u32 << 8i32) % ceil
+            ) != 0 {
+                return mult >> 8i32;
+            }
+        } else {
+            if ceil <= 1u32 << 16i32 {
+                let mult: u32 = ceil.wrapping_mul(unsafe { get_random_u16() as u32 });
+                if likely!(
+                    is_power_of_2(ceil as u64)
+                        || ((mult as u16) as u32) >= (1u32 << 16i32) % ceil
+                ) != 0 {
+                    return mult >> 16i32;
+                }
+            } else {
+                let mult: u64 = (ceil as u64)
+                    .wrapping_mul(unsafe { get_random_u32() as u64 });
+                if likely!(
+                    is_power_of_2(ceil as u64)
+                        || (mult as u32) >= ceil.wrapping_neg() % ceil
+                ) != 0 {
+                    return (mult >> 32i32) as u32;
+                }
+            }
+        }
+    }
 }
 
 // Common helper for find_bit() function family
@@ -1563,241 +1672,295 @@ unsafe { core::mem::zeroed() }
 // Find the first set bit in a memory region.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_first_bit_40: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64) -> u64>, *mut ()>(Some(_find_first_bit)) };
+static mut __UNIQUE_ID_addressable__find_first_bit_40: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64) -> u64>, *mut ()>(
+        Some(_find_first_bit),
+    )
+};
 
 // Find the first set bit in two memory regions.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_first_and_bit_44: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64) -> u64>, *mut ()>(Some(_find_first_and_bit)) };
+static mut __UNIQUE_ID_addressable__find_first_and_bit_44: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64) -> u64>, *mut ()>(
+        Some(_find_first_and_bit),
+    )
+};
 
 // Find the first bit set in 1st memory region and unset in 2nd.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_first_andnot_bit_48: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64) -> u64>, *mut ()>(Some(_find_first_andnot_bit)) };
+static mut __UNIQUE_ID_addressable__find_first_andnot_bit_48: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64) -> u64>, *mut ()>(
+        Some(_find_first_andnot_bit),
+    )
+};
 
 // Find the first set bit in three memory regions.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_first_and_and_bit_52: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, *const u64, u64) -> u64>, *mut ()>(Some(_find_first_and_and_bit)) };
+static mut __UNIQUE_ID_addressable__find_first_and_and_bit_52: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, *const u64, u64) -> u64>, *mut ()>(
+        Some(_find_first_and_and_bit),
+    )
+};
 
 // Find the first cleared bit in a memory region.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_first_zero_bit_56: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64) -> u64>, *mut ()>(Some(_find_first_zero_bit)) };
+static mut __UNIQUE_ID_addressable__find_first_zero_bit_56: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64) -> u64>, *mut ()>(
+        Some(_find_first_zero_bit),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_next_bit_60: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64, u64) -> u64>, *mut ()>(Some(_find_next_bit)) };
+static mut __UNIQUE_ID_addressable__find_next_bit_60: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64, u64) -> u64>, *mut ()>(
+        Some(_find_next_bit),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit.__find_nth_bit")]
 extern "C" fn __find_nth_bit(addr: *const u64, size: u64, n: u64) -> u64 {
-let mut tmp: u64 = unsafe { core::mem::zeroed() };
-let mut w: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(w) as *mut u64;
-let mut idx: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u64 = core::ptr::addr_of_mut!(idx) as *mut u64;
-let mut nr: u64 = unsafe { core::mem::zeroed() };
-let mut sz: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-sz = size;
-nr = n;
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-tmp = 0;
-*__slate_slot_6 = 0;
-'__join_0: {
-'__join_1: {
-while (*__slate_slot_6).wrapping_add(1).wrapping_mul(64) <= sz {
-if (*__slate_slot_6).wrapping_mul(64).wrapping_add(nr) >= sz {
-break '__join_0;
-} else {
-tmp = *addr.wrapping_offset(*__slate_slot_6 as isize);
-*__slate_slot_5 = hweight_long(tmp);
-if *__slate_slot_5 > nr {
-break '__join_1;
-} else {
-nr = nr.wrapping_sub(*__slate_slot_5);
-let __v1: u64 = *__slate_slot_6;
-*__slate_slot_6 = __v1.wrapping_add(1);
-}
-}
-}
-if sz % 64 != 0 {
-tmp = *addr.wrapping_offset(*__slate_slot_6 as isize) & BITMAP_LAST_WORD_MASK__2!(sz);
-}
-}
-sz = (*__slate_slot_6).wrapping_mul(64).wrapping_add(fns(tmp, nr as u32) as u64);
-}
-return sz;
-}
+    let mut __v0: u64;
+    let mut sz: u64 = size;
+    let mut nr: u64 = n;
+    let mut idx: u64 = 0;
+    let mut w: u64 = 0;
+    let mut tmp: u64 = 0;
+    '__slate_break_1: {
+        '__slate_break_2: {
+            idx = 0;
+            while idx.wrapping_add(1).wrapping_mul(64) <= sz {
+                if idx.wrapping_mul(64).wrapping_add(nr) >= sz {
+                    break '__slate_break_1;
+                }
+                tmp = unsafe { *addr.wrapping_offset(idx as isize) };
+                w = hweight_long(tmp);
+                if w > nr {
+                    break '__slate_break_2;
+                }
+                nr = nr.wrapping_sub(w);
+                idx = idx.wrapping_add(1);
+            }
+            if sz % 64 != 0 {
+                tmp = (unsafe { *addr.wrapping_offset(idx as isize) })
+                    & BITMAP_LAST_WORD_MASK__2!(sz);
+            }
+        }
+        sz = idx.wrapping_mul(64).wrapping_add(fns(tmp, nr as u32) as u64);
+    }
+    __v0 = sz;
+    __v0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___find_nth_bit_61: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64, u64) -> u64>, *mut ()>(Some(__find_nth_bit)) };
+static mut __UNIQUE_ID_addressable___find_nth_bit_61: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64, u64) -> u64>, *mut ()>(
+        Some(__find_nth_bit),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit.__find_nth_and_bit")]
-extern "C" fn __find_nth_and_bit(addr1: *const u64, addr2: *const u64, size: u64, n: u64) -> u64 {
-let mut tmp: u64 = unsafe { core::mem::zeroed() };
-let mut w: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(w) as *mut u64;
-let mut idx: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u64 = core::ptr::addr_of_mut!(idx) as *mut u64;
-let mut nr: u64 = unsafe { core::mem::zeroed() };
-let mut sz: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-sz = size;
-nr = n;
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-tmp = 0;
-*__slate_slot_6 = 0;
-'__join_0: {
-'__join_1: {
-while (*__slate_slot_6).wrapping_add(1).wrapping_mul(64) <= sz {
-if (*__slate_slot_6).wrapping_mul(64).wrapping_add(nr) >= sz {
-break '__join_0;
-} else {
-tmp = *addr1.wrapping_offset(*__slate_slot_6 as isize) & *addr2.wrapping_offset(*__slate_slot_6 as isize);
-*__slate_slot_5 = hweight_long(tmp);
-if *__slate_slot_5 > nr {
-break '__join_1;
-} else {
-nr = nr.wrapping_sub(*__slate_slot_5);
-let __v1: u64 = *__slate_slot_6;
-*__slate_slot_6 = __v1.wrapping_add(1);
-}
-}
-}
-if sz % 64 != 0 {
-tmp = *addr1.wrapping_offset(*__slate_slot_6 as isize) & *addr2.wrapping_offset(*__slate_slot_6 as isize) & BITMAP_LAST_WORD_MASK__2!(sz);
-}
-}
-sz = (*__slate_slot_6).wrapping_mul(64).wrapping_add(fns(tmp, nr as u32) as u64);
-}
-return sz;
-}
+extern "C" fn __find_nth_and_bit(
+    addr1: *const u64,
+    addr2: *const u64,
+    size: u64,
+    n: u64,
+) -> u64 {
+    let mut __v0: u64;
+    let mut sz: u64 = size;
+    let mut nr: u64 = n;
+    let mut idx: u64 = 0;
+    let mut w: u64 = 0;
+    let mut tmp: u64 = 0;
+    '__slate_break_1: {
+        '__slate_break_2: {
+            idx = 0;
+            while idx.wrapping_add(1).wrapping_mul(64) <= sz {
+                if idx.wrapping_mul(64).wrapping_add(nr) >= sz {
+                    break '__slate_break_1;
+                }
+                tmp = unsafe {
+                    *addr1.wrapping_offset(idx as isize)
+                        & *addr2.wrapping_offset(idx as isize)
+                };
+                w = hweight_long(tmp);
+                if w > nr {
+                    break '__slate_break_2;
+                }
+                nr = nr.wrapping_sub(w);
+                idx = idx.wrapping_add(1);
+            }
+            if sz % 64 != 0 {
+                tmp = (unsafe {
+                    *addr1.wrapping_offset(idx as isize)
+                        & *addr2.wrapping_offset(idx as isize)
+                }) & BITMAP_LAST_WORD_MASK__2!(sz);
+            }
+        }
+        sz = idx.wrapping_mul(64).wrapping_add(fns(tmp, nr as u32) as u64);
+    }
+    __v0 = sz;
+    __v0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___find_nth_and_bit_62: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64, u64) -> u64>, *mut ()>(Some(__find_nth_and_bit)) };
+static mut __UNIQUE_ID_addressable___find_nth_and_bit_62: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64, u64) -> u64>, *mut ()>(
+        Some(__find_nth_and_bit),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit.__find_nth_and_andnot_bit")]
-extern "C" fn __find_nth_and_andnot_bit(addr1: *const u64, addr2: *const u64, addr3: *const u64, size: u64, n: u64) -> u64 {
-let mut tmp: u64 = unsafe { core::mem::zeroed() };
-let mut w: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(w) as *mut u64;
-let mut idx: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u64 = core::ptr::addr_of_mut!(idx) as *mut u64;
-let mut nr: u64 = unsafe { core::mem::zeroed() };
-let mut sz: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-sz = size;
-nr = n;
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-tmp = 0;
-*__slate_slot_6 = 0;
-'__join_0: {
-'__join_1: {
-while (*__slate_slot_6).wrapping_add(1).wrapping_mul(64) <= sz {
-if (*__slate_slot_6).wrapping_mul(64).wrapping_add(nr) >= sz {
-break '__join_0;
-} else {
-tmp = *addr1.wrapping_offset(*__slate_slot_6 as isize) & *addr2.wrapping_offset(*__slate_slot_6 as isize) & !(*addr3.wrapping_offset(*__slate_slot_6 as isize));
-*__slate_slot_5 = hweight_long(tmp);
-if *__slate_slot_5 > nr {
-break '__join_1;
-} else {
-nr = nr.wrapping_sub(*__slate_slot_5);
-let __v1: u64 = *__slate_slot_6;
-*__slate_slot_6 = __v1.wrapping_add(1);
-}
-}
-}
-if sz % 64 != 0 {
-tmp = *addr1.wrapping_offset(*__slate_slot_6 as isize) & *addr2.wrapping_offset(*__slate_slot_6 as isize) & !(*addr3.wrapping_offset(*__slate_slot_6 as isize)) & BITMAP_LAST_WORD_MASK__2!(sz);
-}
-}
-sz = (*__slate_slot_6).wrapping_mul(64).wrapping_add(fns(tmp, nr as u32) as u64);
-}
-return sz;
-}
+extern "C" fn __find_nth_and_andnot_bit(
+    addr1: *const u64,
+    addr2: *const u64,
+    addr3: *const u64,
+    size: u64,
+    n: u64,
+) -> u64 {
+    let mut __v0: u64;
+    let mut sz: u64 = size;
+    let mut nr: u64 = n;
+    let mut idx: u64 = 0;
+    let mut w: u64 = 0;
+    let mut tmp: u64 = 0;
+    '__slate_break_1: {
+        '__slate_break_2: {
+            idx = 0;
+            while idx.wrapping_add(1).wrapping_mul(64) <= sz {
+                if idx.wrapping_mul(64).wrapping_add(nr) >= sz {
+                    break '__slate_break_1;
+                }
+                tmp = (unsafe {
+                    *addr1.wrapping_offset(idx as isize)
+                        & *addr2.wrapping_offset(idx as isize)
+                }) & !unsafe { *addr3.wrapping_offset(idx as isize) };
+                w = hweight_long(tmp);
+                if w > nr {
+                    break '__slate_break_2;
+                }
+                nr = nr.wrapping_sub(w);
+                idx = idx.wrapping_add(1);
+            }
+            if sz % 64 != 0 {
+                tmp = (unsafe {
+                    *addr1.wrapping_offset(idx as isize)
+                        & *addr2.wrapping_offset(idx as isize)
+                }) & !unsafe { *addr3.wrapping_offset(idx as isize) }
+                    & BITMAP_LAST_WORD_MASK__2!(sz);
+            }
+        }
+        sz = idx.wrapping_mul(64).wrapping_add(fns(tmp, nr as u32) as u64);
+    }
+    __v0 = sz;
+    __v0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___find_nth_and_andnot_bit_63: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, *const u64, u64, u64) -> u64>, *mut ()>(Some(__find_nth_and_andnot_bit)) };
+static mut __UNIQUE_ID_addressable___find_nth_and_andnot_bit_63: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, *const u64, u64, u64) -> u64>, *mut ()>(
+        Some(__find_nth_and_andnot_bit),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_next_and_bit_67: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64, u64) -> u64>, *mut ()>(Some(_find_next_and_bit)) };
+static mut __UNIQUE_ID_addressable__find_next_and_bit_67: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64, u64) -> u64>, *mut ()>(
+        Some(_find_next_and_bit),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_next_andnot_bit_71: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64, u64) -> u64>, *mut ()>(Some(_find_next_andnot_bit)) };
+static mut __UNIQUE_ID_addressable__find_next_andnot_bit_71: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64, u64) -> u64>, *mut ()>(
+        Some(_find_next_andnot_bit),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_next_or_bit_75: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64, u64) -> u64>, *mut ()>(Some(_find_next_or_bit)) };
+static mut __UNIQUE_ID_addressable__find_next_or_bit_75: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, *const u64, u64, u64) -> u64>, *mut ()>(
+        Some(_find_next_or_bit),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_next_zero_bit_79: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64, u64) -> u64>, *mut ()>(Some(_find_next_zero_bit)) };
+static mut __UNIQUE_ID_addressable__find_next_zero_bit_79: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64, u64) -> u64>, *mut ()>(
+        Some(_find_next_zero_bit),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit._find_last_bit")]
 extern "C" fn _find_last_bit(addr: *const u64, size: u64) -> u64 {
-if size != 0 {
-let mut val: u64 = BITMAP_LAST_WORD_MASK__2!(size);
-let mut idx: u64 = size.wrapping_sub(1) / 64;
-loop {
-val &= unsafe { *addr.wrapping_offset(idx as isize) };
-if val != 0 {
-return idx.wrapping_mul(64).wrapping_add(__fls(val));
-}
-val = !0;
-let __v3: u64 = idx;
-idx = __v3.wrapping_sub(1);
-if __v3 == 0 {
-break;
-}
-}
-}
-size
+    if size != 0 {
+        let mut val: u64 = BITMAP_LAST_WORD_MASK__2!(size);
+        let mut idx: u64 = size.wrapping_sub(1) / (BITS_PER_LONG as u64);
+        loop {
+            val &= unsafe { *addr.wrapping_offset(idx as isize) };
+            if val != 0 {
+                return idx.wrapping_mul(BITS_PER_LONG as u64).wrapping_add(__fls(val));
+            }
+            val = !0;
+            let __v1: u64 = idx;
+            idx = __v1.wrapping_sub(1);
+            if __v1 == 0 {
+                break;
+            }
+        }
+    }
+    size
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__find_last_bit_80: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64) -> u64>, *mut ()>(Some(_find_last_bit)) };
+static mut __UNIQUE_ID_addressable__find_last_bit_80: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64) -> u64>, *mut ()>(
+        Some(_find_last_bit),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit.find_next_clump8")]
-extern "C" fn find_next_clump8(clump: *mut u64, addr: *const u64, size: u64, mut offset: u64) -> u64 {
-offset = find_next_bit(addr, size, offset);
-if offset == size {
-return size;
-}
-offset = round_down__3!(offset, 8i32);
-unsafe {
-*clump = bitmap_get_value8!(addr, offset);
-}
-offset
+extern "C" fn find_next_clump8(
+    clump: *mut u64,
+    addr: *const u64,
+    size: u64,
+    mut offset: u64,
+) -> u64 {
+    offset = find_next_bit(addr, size, offset);
+    if offset == size {
+        return size;
+    }
+    offset = round_down!(offset, 8i32);
+    unsafe {
+        *clump = bitmap_get_value8!(addr, offset);
+    }
+    offset
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_find_next_clump8_81: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64, *const u64, u64, u64) -> u64>, *mut ()>(Some(find_next_clump8)) };
+static mut __UNIQUE_ID_addressable_find_next_clump8_81: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64, *const u64, u64, u64) -> u64>, *mut ()>(
+        Some(find_next_clump8),
+    )
+};
 
 /// find_random_bit - find a set bit at random position
 /// @addr: The address to base the search on
@@ -1807,21 +1970,28 @@ static mut __UNIQUE_ID_addressable_find_next_clump8_81: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.find_bit.find_random_bit")]
 extern "C" fn find_random_bit(addr: *const u64, size: u64) -> u64 {
-let w: i32 = bitmap_weight(addr, size as u32) as i32;
-match w {
-0 => {
-return size;
-}
-1 => {
-return find_first_bit(addr, size); // Performance trick for single-bit bitmaps
-}
-_ => {
-return find_nth_bit(addr, size, get_random_u32_below(w as u32) as u64);
-}
-}
-unsafe { core::mem::zeroed() }
+    let w: i32 = bitmap_weight(addr, size as u32) as i32;
+    match w {
+        0 => {
+            return size;
+        }
+        1 => {
+            return find_first_bit(
+                addr,
+                size,
+            ); // Performance trick for single-bit bitmaps
+        }
+        _ => {
+            return find_nth_bit(addr, size, get_random_u32_below(w as u32) as u64);
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_find_random_bit_82: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64) -> u64>, *mut ()>(Some(find_random_bit)) };
+static mut __UNIQUE_ID_addressable_find_random_bit_82: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u64, u64) -> u64>, *mut ()>(
+        Some(find_random_bit),
+    )
+};

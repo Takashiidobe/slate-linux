@@ -339,15 +339,99 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
+}
+
+macro_rules! PARAM_TABLE {
+    ($_bpc:expr, $_row:expr, $_col:expr, $_is_420:expr, $bpc:expr) => {
+        {
+            if ($bpc) == $_bpc {
+                if $_is_420 {
+                    return rc_range_minqp420_8bpc.0[($_row) as usize][($_col) as usize];
+                } else {
+                    return rc_range_minqp444_8bpc.0[($_row) as usize][($_col) as usize];
+                }
+            }
+        }
+    };
+}
+
+macro_rules! PARAM_TABLE__2 {
+    ($_bpc:expr, $_row:expr, $_col:expr, $_is_420:expr, $bpc:expr) => {
+        {
+            if ($bpc) == $_bpc {
+                if $_is_420 {
+                    return rc_range_maxqp420_8bpc.0[($_row) as usize][($_col) as usize];
+                } else {
+                    return rc_range_maxqp444_8bpc.0[($_row) as usize][($_col) as usize];
+                }
+            }
+        }
+    };
+}
+
+macro_rules! PARAM_TABLE__3 {
+    ($_bpc:expr, $_row:expr, $_col:expr, $_is_420:expr, $bpc:expr) => {
+        {
+            if ($bpc) == $_bpc {
+                if $_is_420 {
+                    return rc_range_minqp420_12bpc.0[($_row) as usize][($_col) as usize];
+                } else {
+                    return rc_range_minqp444_12bpc.0[($_row) as usize][($_col) as usize];
+                }
+            }
+        }
+    };
+}
+
+macro_rules! PARAM_TABLE__4 {
+    ($_bpc:expr, $_row:expr, $_col:expr, $_is_420:expr, $bpc:expr) => {
+        {
+            if ($bpc) == $_bpc {
+                if $_is_420 {
+                    return rc_range_maxqp420_10bpc.0[($_row) as usize][($_col) as usize];
+                } else {
+                    return rc_range_maxqp444_10bpc.0[($_row) as usize][($_col) as usize];
+                }
+            }
+        }
+    };
+}
+
+macro_rules! PARAM_TABLE__5 {
+    ($_bpc:expr, $_row:expr, $_col:expr, $_is_420:expr, $bpc:expr) => {
+        {
+            if ($bpc) == $_bpc {
+                if $_is_420 {
+                    return rc_range_minqp420_10bpc.0[($_row) as usize][($_col) as usize];
+                } else {
+                    return rc_range_minqp444_10bpc.0[($_row) as usize][($_col) as usize];
+                }
+            }
+        }
+    };
+}
+
+macro_rules! PARAM_TABLE__6 {
+    ($_bpc:expr, $_row:expr, $_col:expr, $_is_420:expr, $bpc:expr) => {
+        {
+            if ($bpc) == $_bpc {
+                if $_is_420 {
+                    return rc_range_maxqp420_12bpc.0[($_row) as usize][($_col) as usize];
+                } else {
+                    return rc_range_maxqp444_12bpc.0[($_row) as usize][($_col) as usize];
+                }
+            }
+        }
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -364,7 +448,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
@@ -375,10 +458,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -389,18 +470,14 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
@@ -416,72 +493,54 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[unsafe(no_mangle)]
-extern "C" fn intel_lookup_range_min_qp(bpc: i32, buf_i: i32, bpp_i: i32, is_420: bool) -> u8 {
-loop {
-if bpc == 8 {
-if is_420 {
-return unsafe { rc_range_minqp420_8bpc.0[buf_i as usize][bpp_i as usize] };
-} else {
-return unsafe { rc_range_minqp444_8bpc.0[buf_i as usize][bpp_i as usize] };
-}
-}
-if true {
-break;
-}
-}
-loop {
-if bpc == 10 {
-if is_420 {
-return unsafe { rc_range_minqp420_10bpc.0[buf_i as usize][bpp_i as usize] };
-} else {
-return unsafe { rc_range_minqp444_10bpc.0[buf_i as usize][bpp_i as usize] };
-}
-}
-if true {
-break;
-}
-}
-loop {
-if bpc == 12 {
-if is_420 {
-return unsafe { rc_range_minqp420_12bpc.0[buf_i as usize][bpp_i as usize] };
-} else {
-return unsafe { rc_range_minqp444_12bpc.0[buf_i as usize][bpp_i as usize] };
-}
-}
-if true {
-break;
-}
-}
-let mut __v3: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"Missing case (%s == %ld)\n".as_ptr() as *const u8, c"bpc".as_ptr() as *mut u8, bpc as i64) };
-let mut __v4: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v4 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v5: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_intel_lookup_range_min_qp_6, sym __slate_asm_string_intel_lookup_range_min_qp_7, const 463 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v5 = bug;
-unsafe { __v4.unwrap()(__v5, c"bpc".as_ptr() as *mut u8, bpc as i64) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-0
+extern "C" fn intel_lookup_range_min_qp(
+    mut bpc: i32,
+    buf_i: i32,
+    bpp_i: i32,
+    is_420: bool,
+) -> u8 {
+    PARAM_TABLE!(8i32, buf_i, bpp_i, is_420, bpc);
+    PARAM_TABLE__5!(10i32, buf_i, bpp_i, is_420, bpc);
+    PARAM_TABLE__3!(12i32, buf_i, bpp_i, is_420, bpc);
+    let __ret_warn_on: i32 = true as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"Missing case (%s == %ld)\n".as_ptr() as *const u8,
+                c"bpc".as_ptr() as *mut u8,
+                bpc as i64,
+            )
+        };
+        let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v0 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v1: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_intel_lookup_range_min_qp_2,
+                sym __slate_asm_string_intel_lookup_range_min_qp_3,
+                const 463i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v1 = bug;
+        unsafe { __v0.unwrap()(__v1, c"bpc".as_ptr() as *mut u8, bpc as i64) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    0
 }
 
 // from BPP 6 to 24 in steps of 0.5
@@ -497,109 +556,1048 @@ __v3 = (__ret_warn_on != 0) as i64;
 /// These qp tables are as per the C model
 /// and it has the rows pointing to bpps which increment
 /// in steps of 0.5
-static rc_range_minqp444_8bpc: __SlateAlign16<[[u8; 37]; 15]> = __SlateAlign16([[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8], [6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8], [6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8], [6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8], [6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8], [9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8], [14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8]]);
+static rc_range_minqp444_8bpc: __SlateAlign16<[[u8; 37]; 15]> = __SlateAlign16(
+    [
+        [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8,
+            2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8,
+            2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8,
+            2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8,
+            2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8,
+            3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8,
+            4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8,
+            5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8,
+            2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8,
+            5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8,
+            2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8,
+            7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8,
+            3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8,
+            10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8,
+            5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8,
+        ],
+    ],
+);
 
-static rc_range_maxqp444_8bpc: __SlateAlign16<[[u8; 37]; 15]> = __SlateAlign16([[4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8], [9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8], [9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8], [9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8], [10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8], [11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8], [12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8], [12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8], [12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8], [12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8], [13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8], [15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8]]);
+static rc_range_maxqp444_8bpc: __SlateAlign16<[[u8; 37]; 15]> = __SlateAlign16(
+    [
+        [
+            4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8,
+            1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8,
+            2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8,
+            3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8,
+            4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8,
+            4u8, 4u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8,
+            5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8,
+            5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8,
+            6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8,
+            2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8,
+            7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8,
+            2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8,
+            8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8,
+            2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8,
+            8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8,
+            2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8,
+            9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8,
+            3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8,
+            9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8,
+            3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8,
+            10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8,
+            4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+        ],
+        [
+            15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8,
+            11u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8,
+            6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8,
+        ],
+    ],
+);
 
-static rc_range_minqp444_10bpc: __SlateAlign16<[[u8; 49]; 15]> = __SlateAlign16([[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8], [9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8], [10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8], [10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8], [10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8], [10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8], [12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8], [18u8, 18u8, 17u8, 17u8, 16u8, 16u8, 16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8]]);
+static rc_range_minqp444_10bpc: __SlateAlign16<[[u8; 49]; 15]> = __SlateAlign16(
+    [
+        [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+            2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8,
+            3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8,
+            4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8,
+            2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8,
+            5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8,
+            2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8,
+            6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8,
+            3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8,
+            6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8,
+            3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8,
+            7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8,
+            4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8,
+            7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8,
+            4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8,
+            1u8, 1u8, 0u8, 0u8,
+        ],
+        [
+            10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8,
+            7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8,
+            4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8,
+            1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8,
+            8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8,
+            5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+            1u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8,
+            9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8,
+            6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8,
+            2u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8,
+            9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8,
+            6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8,
+            2u8, 2u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8,
+            11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8,
+            8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8,
+            3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            18u8, 18u8, 17u8, 17u8, 16u8, 16u8, 16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8,
+            14u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8,
+            9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8,
+            5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8,
+        ],
+    ],
+);
 
-static rc_range_maxqp444_10bpc: __SlateAlign16<[[u8; 49]; 15]> = __SlateAlign16([[8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [12u8, 11u8, 11u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8], [13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8], [14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8], [15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8], [16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8], [16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8], [16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8], [16u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8], [17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8], [19u8, 19u8, 18u8, 18u8, 17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8]]);
+static rc_range_maxqp444_10bpc: __SlateAlign16<[[u8; 49]; 15]> = __SlateAlign16(
+    [
+        [
+            8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8,
+            3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8,
+            5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8,
+            2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            12u8, 11u8, 11u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8,
+            8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8,
+            3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8,
+            9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8,
+            3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8,
+            10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8,
+            4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+            1u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8,
+            10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8,
+            5u8, 5u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+            1u8, 1u8, 1u8, 1u8, 0u8, 0u8,
+        ],
+        [
+            13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8,
+            10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8,
+            5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+            2u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8,
+            11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8,
+            6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8,
+            2u8, 2u8, 1u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8,
+            11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8,
+            7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8,
+            3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8,
+        ],
+        [
+            16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8,
+            12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8,
+            7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8,
+            3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8,
+            12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8,
+            7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8,
+            3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8,
+        ],
+        [
+            16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8,
+            13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8,
+            8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8,
+            4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+        ],
+        [
+            16u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8,
+            13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8,
+            8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8,
+            4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8,
+        ],
+        [
+            17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 14u8,
+            14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8,
+            9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8,
+            4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8,
+        ],
+        [
+            19u8, 19u8, 18u8, 18u8, 17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 15u8, 15u8,
+            15u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8,
+            10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8,
+            6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8,
+        ],
+    ],
+);
 
-static rc_range_minqp444_12bpc: __SlateAlign16<[[u8; 61]; 15]> = __SlateAlign16([[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 7u8, 7u8, 7u8, 7u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8], [13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8], [14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 0u8], [14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8], [14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8], [14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8], [17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8], [22u8, 22u8, 21u8, 21u8, 20u8, 20u8, 20u8, 20u8, 19u8, 19u8, 18u8, 18u8, 18u8, 18u8, 17u8, 17u8, 17u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8]]);
+static rc_range_minqp444_12bpc: __SlateAlign16<[[u8; 61]; 15]> = __SlateAlign16(
+    [
+        [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8,
+        ],
+        [
+            5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8,
+            3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8,
+        ],
+        [
+            11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8,
+            6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8,
+            2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8,
+        ],
+        [
+            11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8,
+            8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8,
+            3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8,
+            10u8, 9u8, 9u8, 9u8, 8u8, 7u8, 7u8, 7u8, 7u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8,
+            4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+            2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8,
+        ],
+        [
+            13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8,
+            11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8,
+            5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8,
+            2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8,
+        ],
+        [
+            13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8,
+            11u8, 11u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8,
+            7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8,
+            4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8,
+            0u8, 0u8, 0u8,
+        ],
+        [
+            13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8,
+            11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8,
+            8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8,
+            5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+            1u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8,
+            11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8,
+            9u8, 9u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8,
+            5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 0u8, 0u8,
+        ],
+        [
+            14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8,
+            11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8,
+            9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8,
+            5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+            2u8, 2u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8,
+            13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8,
+            10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8,
+            7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8,
+            2u8, 2u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8,
+            13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8,
+            11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8,
+            7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8,
+            3u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8,
+            13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8,
+            11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8,
+            7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8,
+            3u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8,
+            15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8,
+            12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8,
+            7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8,
+            3u8, 3u8, 3u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            22u8, 22u8, 21u8, 21u8, 20u8, 20u8, 20u8, 20u8, 19u8, 19u8, 18u8, 18u8, 18u8,
+            18u8, 17u8, 17u8, 17u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8,
+            13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8,
+            10u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8,
+            5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8,
+        ],
+    ],
+);
 
-static rc_range_maxqp444_12bpc: __SlateAlign16<[[u8; 61]; 15]> = __SlateAlign16([[12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [16u8, 15u8, 15u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [17u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 10u8, 10u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8], [17u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8], [17u8, 17u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8], [18u8, 18u8, 17u8, 17u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 15u8, 15u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8], [19u8, 19u8, 18u8, 18u8, 17u8, 17u8, 17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8], [20u8, 19u8, 19u8, 18u8, 18u8, 18u8, 17u8, 17u8, 17u8, 17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8], [20u8, 20u8, 19u8, 19u8, 18u8, 18u8, 18u8, 18u8, 18u8, 18u8, 17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8], [20u8, 20u8, 20u8, 19u8, 19u8, 19u8, 18u8, 18u8, 18u8, 18u8, 17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8], [20u8, 20u8, 20u8, 20u8, 19u8, 19u8, 19u8, 19u8, 19u8, 18u8, 18u8, 17u8, 17u8, 17u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8], [21u8, 21u8, 21u8, 21u8, 20u8, 20u8, 19u8, 19u8, 19u8, 19u8, 18u8, 18u8, 18u8, 18u8, 17u8, 17u8, 16u8, 16u8, 16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8], [23u8, 23u8, 22u8, 22u8, 21u8, 21u8, 21u8, 21u8, 20u8, 20u8, 19u8, 19u8, 19u8, 19u8, 18u8, 18u8, 18u8, 17u8, 17u8, 17u8, 16u8, 16u8, 16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8]]);
+static rc_range_maxqp444_12bpc: __SlateAlign16<[[u8; 61]; 15]> = __SlateAlign16(
+    [
+        [
+            12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 6u8,
+            6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8,
+            2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8,
+        ],
+        [
+            14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 9u8,
+            9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8,
+            4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8,
+        ],
+        [
+            16u8, 15u8, 15u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8,
+            12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8,
+            6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8,
+            2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8, 14u8, 14u8, 14u8, 14u8, 13u8,
+            13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8,
+            7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8,
+            3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            17u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8,
+            14u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 10u8, 10u8, 8u8, 8u8, 8u8, 8u8,
+            8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8,
+            3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 0u8, 0u8,
+        ],
+        [
+            17u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8,
+            14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 9u8, 9u8, 9u8, 9u8,
+            8u8, 8u8, 8u8, 8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8,
+            4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            17u8, 17u8, 16u8, 16u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8,
+            14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8,
+            9u8, 9u8, 9u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8,
+            5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8,
+            1u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            18u8, 18u8, 17u8, 17u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8, 16u8,
+            15u8, 15u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8,
+            10u8, 10u8, 10u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8,
+            6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+            2u8, 1u8, 1u8, 1u8, 1u8,
+        ],
+        [
+            19u8, 19u8, 18u8, 18u8, 17u8, 17u8, 17u8, 17u8, 17u8, 17u8, 16u8, 16u8, 16u8,
+            15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8,
+            11u8, 11u8, 10u8, 9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8,
+            6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+            2u8, 2u8, 2u8, 1u8, 1u8,
+        ],
+        [
+            20u8, 19u8, 19u8, 18u8, 18u8, 18u8, 17u8, 17u8, 17u8, 17u8, 17u8, 17u8, 17u8,
+            16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8,
+            11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8,
+            7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8,
+            3u8, 3u8, 3u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            20u8, 20u8, 19u8, 19u8, 18u8, 18u8, 18u8, 18u8, 18u8, 18u8, 17u8, 17u8, 17u8,
+            16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8,
+            11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8,
+            8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8,
+            3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+        ],
+        [
+            20u8, 20u8, 20u8, 19u8, 19u8, 19u8, 18u8, 18u8, 18u8, 18u8, 17u8, 17u8, 17u8,
+            17u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8,
+            12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8,
+            9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8,
+            4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+        ],
+        [
+            20u8, 20u8, 20u8, 20u8, 19u8, 19u8, 19u8, 19u8, 19u8, 18u8, 18u8, 17u8, 17u8,
+            17u8, 16u8, 16u8, 16u8, 15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 13u8, 13u8,
+            12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 9u8,
+            9u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8,
+            4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+        ],
+        [
+            21u8, 21u8, 21u8, 21u8, 20u8, 20u8, 19u8, 19u8, 19u8, 19u8, 18u8, 18u8, 18u8,
+            18u8, 17u8, 17u8, 16u8, 16u8, 16u8, 16u8, 15u8, 15u8, 14u8, 14u8, 14u8, 14u8,
+            13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8,
+            9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8,
+            4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8,
+        ],
+        [
+            23u8, 23u8, 22u8, 22u8, 21u8, 21u8, 21u8, 21u8, 20u8, 20u8, 19u8, 19u8, 19u8,
+            19u8, 18u8, 18u8, 18u8, 17u8, 17u8, 17u8, 16u8, 16u8, 16u8, 16u8, 15u8, 15u8,
+            14u8, 14u8, 14u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 12u8, 11u8,
+            11u8, 10u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8,
+            7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8,
+        ],
+    ],
+);
 
-static rc_range_minqp420_8bpc: __SlateAlign16<[[u8; 17]; 15]> = __SlateAlign16([[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8], [3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8], [3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8], [3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8], [3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 0u8], [3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8], [5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8], [5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8], [5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 1u8], [9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 3u8, 2u8], [13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8]]);
+static rc_range_minqp420_8bpc: __SlateAlign16<[[u8; 17]; 15]> = __SlateAlign16(
+    [
+        [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8,
+            0u8, 0u8,
+        ],
+        [
+            3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8,
+            1u8, 0u8,
+        ],
+        [
+            3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8,
+            1u8, 0u8,
+        ],
+        [
+            3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8,
+            1u8, 1u8,
+        ],
+        [
+            5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8,
+            1u8, 1u8,
+        ],
+        [
+            5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 2u8,
+            2u8, 1u8,
+        ],
+        [
+            5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8,
+            2u8, 1u8,
+        ],
+        [
+            9u8, 8u8, 8u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8,
+            3u8, 2u8,
+        ],
+        [
+            13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8,
+            4u8, 4u8, 3u8,
+        ],
+    ],
+);
 
-static rc_range_maxqp420_8bpc: __SlateAlign16<[[u8; 17]; 15]> = __SlateAlign16([[4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8], [6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 4u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8], [7u8, 7u8, 7u8, 7u8, 7u8, 5u8, 4u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8], [7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 0u8], [7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8], [8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8], [9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8], [10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 7u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8], [10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8], [11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8], [11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 2u8], [13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 4u8, 3u8], [14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8]]);
+static rc_range_maxqp420_8bpc: __SlateAlign16<[[u8; 17]; 15]> = __SlateAlign16(
+    [
+        [
+            4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+            0u8, 0u8,
+        ],
+        [
+            6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 4u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8,
+            0u8, 0u8,
+        ],
+        [
+            7u8, 7u8, 7u8, 7u8, 7u8, 5u8, 4u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8,
+            1u8, 0u8,
+        ],
+        [
+            7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8,
+            1u8, 0u8,
+        ],
+        [
+            7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8,
+            1u8, 1u8,
+        ],
+        [
+            8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8,
+            2u8, 1u8,
+        ],
+        [
+            9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8,
+            2u8, 1u8,
+        ],
+        [
+            10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 7u8, 6u8, 5u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8,
+            2u8, 2u8,
+        ],
+        [
+            10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8,
+            2u8, 2u8,
+        ],
+        [
+            11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8,
+            3u8, 3u8, 2u8,
+        ],
+        [
+            11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8,
+            4u8, 3u8, 2u8,
+        ],
+        [
+            13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 4u8,
+            4u8, 4u8, 3u8,
+        ],
+        [
+            14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8,
+            5u8, 5u8, 4u8,
+        ],
+    ],
+);
 
-static rc_range_minqp420_10bpc: __SlateAlign16<[[u8; 23]; 15]> = __SlateAlign16([[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8], [7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8], [7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8], [7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8], [7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8], [7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8], [9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8], [9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 1u8], [9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 1u8], [13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8], [17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8]]);
+static rc_range_minqp420_10bpc: __SlateAlign16<[[u8; 23]; 15]> = __SlateAlign16(
+    [
+        [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8,
+            1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8,
+            2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8,
+            2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8,
+        ],
+        [
+            7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8,
+            2u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 6u8, 5u8, 4u8, 4u8, 4u8,
+            3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8,
+            4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8,
+        ],
+        [
+            7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8,
+            4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8,
+        ],
+        [
+            9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8,
+            5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 7u8, 6u8,
+            6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 1u8,
+        ],
+        [
+            9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8,
+            6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 1u8,
+        ],
+        [
+            13u8, 12u8, 12u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8,
+            7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8,
+        ],
+        [
+            17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 10u8,
+            9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8,
+        ],
+    ],
+);
 
-static rc_range_maxqp420_10bpc: __SlateAlign16<[[u8; 23]; 15]> = __SlateAlign16([[8u8, 8u8, 7u8, 6u8, 4u8, 4u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [8u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8], [11u8, 11u8, 11u8, 10u8, 10u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8], [11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 8u8, 7u8, 6u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8], [11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 9u8, 8u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8], [12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 10u8, 9u8, 8u8, 8u8, 8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8], [13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8], [14u8, 14u8, 13u8, 13u8, 13u8, 12u8, 11u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8], [14u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8], [15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 2u8], [15u8, 15u8, 15u8, 14u8, 13u8, 13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 2u8], [17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8], [18u8, 17u8, 17u8, 16u8, 15u8, 15u8, 14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8]]);
+static rc_range_maxqp420_10bpc: __SlateAlign16<[[u8; 23]; 15]> = __SlateAlign16(
+    [
+        [
+            8u8, 8u8, 7u8, 6u8, 4u8, 4u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            8u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8,
+            1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 3u8, 3u8, 3u8, 2u8,
+            1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 3u8,
+            2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8,
+        ],
+        [
+            11u8, 11u8, 11u8, 10u8, 10u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8,
+            3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 8u8, 7u8, 6u8, 6u8, 6u8, 5u8, 4u8, 4u8,
+            3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 1u8,
+        ],
+        [
+            11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 9u8, 8u8, 7u8, 7u8, 7u8, 6u8, 5u8, 5u8,
+            4u8, 3u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            12u8, 12u8, 12u8, 12u8, 12u8, 11u8, 10u8, 9u8, 8u8, 8u8, 8u8, 7u8, 6u8, 5u8,
+            5u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8,
+        ],
+        [
+            13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8,
+            6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8,
+        ],
+        [
+            14u8, 14u8, 13u8, 13u8, 13u8, 12u8, 11u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8,
+            7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8,
+        ],
+        [
+            14u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8,
+            8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8,
+        ],
+        [
+            15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8,
+            8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 2u8,
+        ],
+        [
+            15u8, 15u8, 15u8, 14u8, 13u8, 13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 9u8, 9u8,
+            8u8, 8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 2u8,
+        ],
+        [
+            17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8,
+            8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8,
+        ],
+        [
+            18u8, 17u8, 17u8, 16u8, 15u8, 15u8, 14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 11u8,
+            10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8,
+        ],
+    ],
+);
 
-static rc_range_minqp420_12bpc: __SlateAlign16<[[u8; 29]; 15]> = __SlateAlign16([[0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8], [11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 8u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8], [11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8], [11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8], [13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8], [13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8], [13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 10u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8], [15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8], [21u8, 20u8, 20u8, 19u8, 18u8, 18u8, 17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8]]);
+static rc_range_minqp420_12bpc: __SlateAlign16<[[u8; 29]; 15]> = __SlateAlign16(
+    [
+        [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            4u8, 4u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8, 2u8,
+            1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 4u8, 3u8, 3u8, 3u8,
+            2u8, 2u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            10u8, 9u8, 9u8, 8u8, 8u8, 8u8, 7u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8,
+            3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8,
+            5u8, 4u8, 3u8, 3u8, 3u8, 2u8, 2u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 9u8, 8u8, 7u8, 6u8,
+            5u8, 5u8, 4u8, 4u8, 3u8, 3u8, 3u8, 2u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8, 9u8, 9u8, 8u8, 8u8, 7u8,
+            6u8, 5u8, 5u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8,
+        ],
+        [
+            11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 10u8, 10u8, 9u8, 8u8,
+            8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8,
+            1u8,
+        ],
+        [
+            11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8, 9u8,
+            9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 2u8, 2u8, 1u8, 1u8, 1u8,
+            1u8,
+        ],
+        [
+            11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 11u8, 10u8, 10u8,
+            9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8,
+            1u8,
+        ],
+        [
+            13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 11u8, 11u8, 10u8,
+            10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8,
+            1u8,
+        ],
+        [
+            13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8, 12u8, 12u8,
+            11u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8,
+            1u8,
+        ],
+        [
+            13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 13u8, 12u8, 12u8,
+            11u8, 11u8, 10u8, 9u8, 8u8, 8u8, 7u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8,
+            1u8,
+        ],
+        [
+            15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 13u8, 13u8, 12u8,
+            11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8,
+            2u8,
+        ],
+        [
+            21u8, 20u8, 20u8, 19u8, 18u8, 18u8, 17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 14u8,
+            13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8,
+            5u8, 4u8,
+        ],
+    ],
+);
 
-static rc_range_maxqp420_12bpc: __SlateAlign16<[[u8; 29]; 15]> = __SlateAlign16([[11u8, 10u8, 9u8, 8u8, 6u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [12u8, 11u8, 11u8, 10u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [13u8, 12u8, 12u8, 11u8, 11u8, 10u8, 9u8, 8u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8], [14u8, 13u8, 13u8, 12u8, 12u8, 11u8, 10u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8], [15u8, 14u8, 14u8, 13u8, 13u8, 11u8, 10u8, 9u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8, 6u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8], [15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 12u8, 11u8, 10u8, 10u8, 10u8, 9u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8, 0u8, 0u8, 0u8], [15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 13u8, 12u8, 11u8, 11u8, 11u8, 10u8, 9u8, 8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 0u8], [16u8, 16u8, 16u8, 16u8, 16u8, 15u8, 14u8, 13u8, 12u8, 12u8, 12u8, 11u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8], [17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 3u8, 3u8, 2u8, 2u8, 1u8, 1u8], [18u8, 18u8, 17u8, 17u8, 17u8, 16u8, 15u8, 14u8, 13u8, 13u8, 13u8, 12u8, 12u8, 11u8, 11u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 1u8], [18u8, 18u8, 18u8, 17u8, 17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8, 2u8], [19u8, 19u8, 18u8, 18u8, 17u8, 17u8, 16u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8], [19u8, 19u8, 19u8, 18u8, 17u8, 17u8, 17u8, 16u8, 15u8, 15u8, 14u8, 13u8, 13u8, 12u8, 12u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8], [21u8, 20u8, 20u8, 19u8, 18u8, 18u8, 17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 4u8, 3u8], [22u8, 21u8, 21u8, 20u8, 19u8, 19u8, 18u8, 17u8, 17u8, 16u8, 15u8, 15u8, 15u8, 14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8]]);
+static rc_range_maxqp420_12bpc: __SlateAlign16<[[u8; 29]; 15]> = __SlateAlign16(
+    [
+        [
+            11u8, 10u8, 9u8, 8u8, 6u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8,
+            1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            12u8, 11u8, 11u8, 10u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 3u8,
+            3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            13u8, 12u8, 12u8, 11u8, 11u8, 10u8, 9u8, 8u8, 7u8, 6u8, 6u8, 6u8, 5u8, 5u8,
+            4u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            14u8, 13u8, 13u8, 12u8, 12u8, 11u8, 10u8, 9u8, 8u8, 7u8, 7u8, 6u8, 6u8, 5u8,
+            5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            15u8, 14u8, 14u8, 13u8, 13u8, 11u8, 10u8, 9u8, 8u8, 7u8, 7u8, 7u8, 7u8, 6u8,
+            6u8, 5u8, 4u8, 4u8, 4u8, 3u8, 3u8, 2u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8,
+        ],
+        [
+            15u8, 15u8, 15u8, 14u8, 14u8, 13u8, 12u8, 11u8, 10u8, 10u8, 10u8, 9u8, 8u8,
+            7u8, 6u8, 6u8, 5u8, 5u8, 4u8, 4u8, 4u8, 3u8, 2u8, 2u8, 1u8, 1u8, 0u8, 0u8,
+            0u8,
+        ],
+        [
+            15u8, 15u8, 15u8, 15u8, 15u8, 14u8, 13u8, 12u8, 11u8, 11u8, 11u8, 10u8, 9u8,
+            8u8, 7u8, 6u8, 6u8, 6u8, 6u8, 5u8, 4u8, 4u8, 3u8, 2u8, 2u8, 2u8, 1u8, 1u8,
+            0u8,
+        ],
+        [
+            16u8, 16u8, 16u8, 16u8, 16u8, 15u8, 14u8, 13u8, 12u8, 12u8, 12u8, 11u8, 10u8,
+            9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8, 2u8, 1u8,
+            1u8,
+        ],
+        [
+            17u8, 17u8, 17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 13u8, 12u8, 12u8, 11u8,
+            11u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 6u8, 5u8, 5u8, 3u8, 3u8, 2u8, 2u8, 1u8,
+            1u8,
+        ],
+        [
+            18u8, 18u8, 17u8, 17u8, 17u8, 16u8, 15u8, 14u8, 13u8, 13u8, 13u8, 12u8, 12u8,
+            11u8, 11u8, 10u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8, 3u8, 2u8, 2u8,
+            1u8,
+        ],
+        [
+            18u8, 18u8, 18u8, 17u8, 17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8, 13u8, 12u8,
+            12u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8, 3u8, 2u8,
+            2u8,
+        ],
+        [
+            19u8, 19u8, 18u8, 18u8, 17u8, 17u8, 16u8, 15u8, 15u8, 14u8, 14u8, 13u8, 13u8,
+            12u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 4u8, 4u8, 3u8,
+            3u8, 2u8,
+        ],
+        [
+            19u8, 19u8, 19u8, 18u8, 17u8, 17u8, 17u8, 16u8, 15u8, 15u8, 14u8, 13u8, 13u8,
+            12u8, 12u8, 11u8, 10u8, 9u8, 9u8, 8u8, 8u8, 7u8, 6u8, 5u8, 5u8, 4u8, 3u8,
+            3u8, 2u8,
+        ],
+        [
+            21u8, 20u8, 20u8, 19u8, 18u8, 18u8, 17u8, 16u8, 16u8, 15u8, 14u8, 14u8, 13u8,
+            12u8, 12u8, 11u8, 10u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8, 5u8, 5u8, 4u8,
+            4u8, 3u8,
+        ],
+        [
+            22u8, 21u8, 21u8, 20u8, 19u8, 19u8, 18u8, 17u8, 17u8, 16u8, 15u8, 15u8, 15u8,
+            14u8, 13u8, 13u8, 12u8, 11u8, 11u8, 11u8, 10u8, 9u8, 9u8, 8u8, 7u8, 7u8, 6u8,
+            6u8, 5u8,
+        ],
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_0: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_0: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_lookup_range_max_qp(bpc: i32, buf_i: i32, bpp_i: i32, is_420: bool) -> u8 {
-loop {
-if bpc == 8 {
-if is_420 {
-return unsafe { rc_range_maxqp420_8bpc.0[buf_i as usize][bpp_i as usize] };
-} else {
-return unsafe { rc_range_maxqp444_8bpc.0[buf_i as usize][bpp_i as usize] };
-}
-}
-if true {
-break;
-}
-}
-loop {
-if bpc == 10 {
-if is_420 {
-return unsafe { rc_range_maxqp420_10bpc.0[buf_i as usize][bpp_i as usize] };
-} else {
-return unsafe { rc_range_maxqp444_10bpc.0[buf_i as usize][bpp_i as usize] };
-}
-}
-if true {
-break;
-}
-}
-loop {
-if bpc == 12 {
-if is_420 {
-return unsafe { rc_range_maxqp420_12bpc.0[buf_i as usize][bpp_i as usize] };
-} else {
-return unsafe { rc_range_maxqp444_12bpc.0[buf_i as usize][bpp_i as usize] };
-}
-}
-if true {
-break;
-}
-}
-let mut __v3: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"Missing case (%s == %ld)\n".as_ptr() as *const u8, c"bpc".as_ptr() as *mut u8, bpc as i64) };
-let mut __v4: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v4 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v5: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_intel_lookup_range_max_qp_6, sym __slate_asm_string_intel_lookup_range_max_qp_7, const 473 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v5 = bug;
-unsafe { __v4.unwrap()(__v5, c"bpc".as_ptr() as *mut u8, bpc as i64) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-0
+extern "C" fn intel_lookup_range_max_qp(
+    mut bpc: i32,
+    buf_i: i32,
+    bpp_i: i32,
+    is_420: bool,
+) -> u8 {
+    PARAM_TABLE__2!(8i32, buf_i, bpp_i, is_420, bpc);
+    PARAM_TABLE__4!(10i32, buf_i, bpp_i, is_420, bpc);
+    PARAM_TABLE__6!(12i32, buf_i, bpp_i, is_420, bpc);
+    let __ret_warn_on: i32 = true as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"Missing case (%s == %ld)\n".as_ptr() as *const u8,
+                c"bpc".as_ptr() as *mut u8,
+                bpc as i64,
+            )
+        };
+        let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v0 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v1: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_intel_lookup_range_max_qp_2,
+                sym __slate_asm_string_intel_lookup_range_max_qp_3,
+                const 473i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v1 = bug;
+        unsafe { __v0.unwrap()(__v1, c"bpc".as_ptr() as *mut u8, bpc as i64) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_1: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_1: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
-static __slate_asm_string_intel_lookup_range_max_qp_6: [u8; 26] = *b"Missing case (%s == %ld)\n\0";
+static __slate_asm_string_intel_lookup_range_max_qp_2: [u8; 26] = *b"Missing case (%s == %ld)\n\0";
 
-static __slate_asm_string_intel_lookup_range_max_qp_7: [u8; 76] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_qp_tables.c\0";
+static __slate_asm_string_intel_lookup_range_max_qp_3: [u8; 76] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_qp_tables.c\0";
 
-static __slate_asm_string_intel_lookup_range_min_qp_6: [u8; 26] = *b"Missing case (%s == %ld)\n\0";
+static __slate_asm_string_intel_lookup_range_min_qp_2: [u8; 26] = *b"Missing case (%s == %ld)\n\0";
 
-static __slate_asm_string_intel_lookup_range_min_qp_7: [u8; 76] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_qp_tables.c\0";
+static __slate_asm_string_intel_lookup_range_min_qp_3: [u8; 76] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_qp_tables.c\0";

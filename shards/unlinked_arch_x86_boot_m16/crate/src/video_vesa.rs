@@ -105,7 +105,6 @@
 //! Defines x86 CPU feature bits
 //! Redirect port I/O operations via pio_ops callbacks.
 //! TDX guests override these callbacks with TDX-specific helpers.
-//! VESA BIOS video modes (VESA number + 0x0200)
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -425,34 +424,57 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! GET_HEAP {
-($type:ty, $n:expr) => {
-__get_heap(core::mem::size_of::<$type>() as u32, core::mem::align_of::<$type>() as u32, ($n) as u32) as *mut $type
-};
+    ($type:ty, $n:expr) => {
+        __get_heap(
+            core::mem::size_of::<$type>() as u32,
+            core::mem::align_of::<$type>() as u32,
+            ($n) as u32,
+        ) as *mut $type
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
+    };
 }
 
+const VESA_MAGIC: i32 = (b'V' as i32) + ((b'E' as i32) << 8i32)
+    + ((b'S' as i32) << 16i32) + ((b'A' as i32) << 24i32);
+
+const VIDEO_FIRST_VESA: i32 = 0x0200i32;
+
+const VIDEO_TYPE_VLFB: i32 = 0x23i32;
+
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 /// Access builtin version by default.
 macro_rules! memcpy__2 {
-($d:expr, $s:expr, $l:expr) => {
-unsafe { __builtin_memcpy(($d) as *mut (), ($s) as *const (), ($l) as u32) };
-};
+    ($d:expr, $s:expr, $l:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (($s) as *const ()) as *const u8,
+                (($d) as *mut ()) as *mut u8,
+                (($l) as u32) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! memset {
-($d:expr, $c:expr, $l:expr) => {
-unsafe { __builtin_memset(($d) as *mut (), $c, $l) };
-};
+    ($d:expr, $c:expr, $l:expr) => {
+        unsafe {
+            core::ptr::write_bytes(
+                (($d) as *mut ()) as *mut u8,
+                ($c) as u8,
+                ($l) as usize,
+            )
+        };
+    };
 }
 
 unsafe extern "C" {
@@ -500,7 +522,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_edd_h_87 {
@@ -512,7 +533,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -520,7 +540,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -532,13 +551,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -546,20 +563,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -576,7 +590,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -586,7 +599,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -599,7 +611,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -609,14 +620,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -625,14 +634,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -641,7 +648,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -649,7 +655,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -661,14 +666,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -682,7 +685,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -690,7 +692,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -733,13 +734,11 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
 // EGA in Color Mode
 // VGA+ in Color Mode
-// VESA VGA in graphic mode
 // ACER PICA-61 local S3 video
 // MIPS Magnum 4000 G364 video
 // Various SGI graphics hardware
@@ -763,7 +762,6 @@ struct apm_bios_info {
     dseg_len: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -773,13 +771,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -825,14 +821,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -842,7 +836,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -856,7 +849,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -900,11 +892,10 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
-fn set_fs(mut seg: u16) {
-unsafe {
-core::arch::asm!("movw {0:x},%fs", in(reg) seg as u16, options(nostack, att_syntax));
-}
+fn set_fs(seg: u16) {
+    unsafe {
+        core::arch::asm!("movw {0:x},%fs", in(reg) seg, options(nostack, att_syntax));
+    }
 }
 
 #[repr(C)]
@@ -915,6 +906,11 @@ union __SlateRecord_boot_h_205 {
     __slate_anon_2: __SlateRecord_boot_h_232,
 }
 
+impl __SlateRecord_boot_h_205 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_206::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -932,6 +928,21 @@ struct __SlateRecord_boot_h_206 {
     eflags: u32,
 }
 
+impl __SlateRecord_boot_h_206 {
+    const ZERO: Self = Self {
+        edi: 0u32,
+        esi: 0u32,
+        ebp: 0u32,
+        _esp: 0u32,
+        ebx: 0u32,
+        edx: 0u32,
+        ecx: 0u32,
+        eax: 0u32,
+        _fsgs: 0u32,
+        _dses: 0u32,
+        eflags: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -959,7 +970,6 @@ struct __SlateRecord_boot_h_219 {
     flags: u16,
     hflags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -998,32 +1008,34 @@ struct __SlateRecord_boot_h_232 {
     eax3: u8,
 }
 
-
 fn rdfs16(addr: u32) -> u16 {
-let mut ptr: *mut u16 = absolute_pointer!(addr) as *mut u16;
-let mut v: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw %fs:({1:e}),{0:x}", lateout(reg) __t0, in(reg) ptr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-v
+    let ptr: *mut u16 = absolute_pointer!(addr) as *mut u16;
+    let mut v: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw %fs:({1:e}),{0:x}",
+            lateout(reg) v,
+            in(reg) ptr,
+            options(nostack, att_syntax),
+        );
+    }
+    v
 }
 
 fn __get_heap(s: u32, a: u32, n: u32) -> *mut i8 {
-unsafe {
-HEAP = ((HEAP as u32).wrapping_add(a.wrapping_sub(1)) & !a.wrapping_sub(1)) as *mut i8;
-}
-let tmp: *mut i8 = unsafe { HEAP };
-let __v0: *mut i8 = unsafe { HEAP };
-unsafe {
-HEAP = __v0.offset(s.wrapping_mul(n) as isize);
-}
-tmp
+    unsafe {
+        HEAP = ((HEAP as u32).wrapping_add(a.wrapping_sub(1)) & !a.wrapping_sub(1))
+            as *mut i8;
+    }
+    let tmp: *mut i8 = unsafe { HEAP };
+    unsafe {
+        HEAP = HEAP.add(s.wrapping_mul(n) as usize);
+    }
+    tmp
 }
 
 fn heap_free(n: u32) -> bool {
-((unsafe { unsafe { heap_end }.offset_from(HEAP as *mut i8) }) as i32) >= (n as i32)
+    (unsafe { (heap_end.offset_from(HEAP as *mut i8) as i32) as i32 }) >= (n as i32)
 }
 
 #[repr(C)]
@@ -1032,6 +1044,11 @@ struct biosregs {
     __slate_anon_0: __SlateRecord_boot_h_205,
 }
 
+impl biosregs {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_205::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1041,7 +1058,6 @@ struct mode_info {
     y: u16,
     depth: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1056,27 +1072,37 @@ struct card_info {
     xmode_n: u16,
 }
 
+impl card_info {
+    const ZERO: Self = Self {
+        card_name: core::ptr::null(),
+        set_mode: None,
+        probe: None,
+        modes: core::ptr::null_mut(),
+        nmodes: 0i32,
+        r#unsafe: 0i32,
+        xmode_first: 0u16,
+        xmode_n: 0u16,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_vesa_h_13 {
+struct __SlateRecord_vesa_h_11 {
     off: u16,
     seg: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct vesa_general_info {
     signature: u32,
     version: u16,
-    vendor_string: __SlateRecord_vesa_h_13,
+    vendor_string: __SlateRecord_vesa_h_11,
     capabilities: u32,
-    video_mode_ptr: __SlateRecord_vesa_h_13,
+    video_mode_ptr: __SlateRecord_vesa_h_11,
     total_memory: u16,
     reserved: [u8; 236],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1086,7 +1112,7 @@ struct vesa_mode_info {
     win_grain: u16,
     win_size: u16,
     win_seg: [u16; 2],
-    win_scheme: __SlateRecord_vesa_h_13,
+    win_scheme: __SlateRecord_vesa_h_11,
     logical_scan: u16,
     h_res: u16,
     v_res: u16,
@@ -1114,7 +1140,6 @@ struct vesa_mode_info {
     reserved: [u8; 206],
 }
 
-
 // VESA text modes
 /// VESA information
 static mut vginfo: vesa_general_info = unsafe { core::mem::zeroed() };
@@ -1123,255 +1148,246 @@ static mut vminfo: vesa_mode_info = unsafe { core::mem::zeroed() };
 
 #[used(compiler)]
 #[unsafe(link_section = ".videocards")]
-static mut video_vesa: card_info = {
-let mut __t0: card_info = unsafe { core::mem::zeroed() };
-__t0.card_name = (b"VESA\0".as_ptr() as *mut i8) as *const i8;
-__t0.set_mode = Some(vesa_set_mode);
-__t0.probe = Some(vesa_probe);
-__t0.xmode_first = 512u16;
-__t0.xmode_n = 512u16;
-__t0
+static mut video_vesa: card_info = card_info {
+    card_name: c"VESA".as_ptr(),
+    set_mode: Some(vesa_set_mode),
+    probe: Some(vesa_probe),
+    xmode_first: 0x0200u16,
+    xmode_n: 0x200u16,
+    ..card_info::ZERO
 };
 
 fn vesa_store_mode_params_graphics() {
-// Tell the kernel we're in VESA graphics mode
-unsafe {
-boot_params.screen_info.orig_video_isVGA = 35;
-}
-// Mode parameters
-unsafe {
-boot_params.screen_info.vesa_attributes = vminfo.mode_attr;
-}
-unsafe {
-boot_params.screen_info.lfb_linelength = vminfo.logical_scan;
-}
-unsafe {
-boot_params.screen_info.lfb_width = vminfo.h_res;
-}
-unsafe {
-boot_params.screen_info.lfb_height = vminfo.v_res;
-}
-unsafe {
-boot_params.screen_info.lfb_depth = vminfo.bpp as u16;
-}
-unsafe {
-boot_params.screen_info.pages = vminfo.image_planes as u16;
-}
-unsafe {
-boot_params.screen_info.lfb_base = vminfo.lfb_ptr;
-}
-memcpy__2!(unsafe { core::ptr::addr_of_mut!(boot_params.screen_info.red_size) }, unsafe { core::ptr::addr_of_mut!(vminfo.rmask) }, 8i32);
-// General parameters
-unsafe {
-boot_params.screen_info.lfb_size = vginfo.total_memory as u32;
-}
-if ((unsafe { vminfo.bpp }) as i32) <= 8 {
-vesa_dac_set_8bits();
-}
-vesa_store_pm_info();
+    // Tell the kernel we're in VESA graphics mode
+    unsafe {
+        boot_params.screen_info.orig_video_isVGA = VIDEO_TYPE_VLFB as u8;
+    }
+    // Mode parameters
+    unsafe {
+        boot_params.screen_info.vesa_attributes = vminfo.mode_attr;
+        boot_params.screen_info.lfb_linelength = vminfo.logical_scan;
+        boot_params.screen_info.lfb_width = vminfo.h_res;
+        boot_params.screen_info.lfb_height = vminfo.v_res;
+        boot_params.screen_info.lfb_depth = vminfo.bpp as u16;
+        boot_params.screen_info.pages = vminfo.image_planes as u16;
+        boot_params.screen_info.lfb_base = vminfo.lfb_ptr;
+        memcpy__2!(
+            core::ptr::addr_of_mut!(boot_params.screen_info.red_size),
+            core::ptr::addr_of_mut!(vminfo.rmask),
+            8i32
+        );
+    }
+    // General parameters
+    unsafe {
+        boot_params.screen_info.lfb_size = vginfo.total_memory as u32;
+    }
+    if (unsafe { vminfo.bpp as i32 }) <= 8 {
+        vesa_dac_set_8bits();
+    }
+    vesa_store_pm_info();
 }
 
 #[unsafe(link_section = ".text.slate_distinct.video_vesa.vesa_probe")]
 extern "C" fn vesa_probe() -> i32 {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-let mut mode: u16 = 0;
-let mut mode_ptr: u32 = 0;
-let mut nmodes: i32 = 0;
-unsafe {
-video_vesa.modes = GET_HEAP!(mode_info, 0i32);
-}
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 20224;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.di = (core::ptr::addr_of_mut!(vginfo) as u32) as u16;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_1.ax }) as i32) != 79 || (unsafe { vginfo.signature }) != 1095976278u32 || ((unsafe { vginfo.version }) as i32) < 258 {
-return 0;
-}
-// Not present
-set_fs(unsafe { vginfo.video_mode_ptr.seg });
-mode_ptr = (unsafe { vginfo.video_mode_ptr.off }) as u32;
-loop {
-let __v5: u16 = rdfs16(mode_ptr);
-mode = __v5;
-if (__v5 as i32) == 65535 {
-break;
-}
-mode_ptr = mode_ptr.wrapping_add(2);
-if !heap_free(core::mem::size_of::<mode_info>() as u32) {
-break;
-}
-// Heap full, can't save mode info
-if (mode as i32) & !511 == 0 {
-memset!(unsafe { core::ptr::addr_of_mut!(vminfo) }, 0i32, core::mem::size_of::<vesa_mode_info>() as u32); // Just in case...
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 20225;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.cx = mode;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.di = (core::ptr::addr_of_mut!(vminfo) as u32) as u16;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_1.ax }) as i32) == 79 {
-if ((unsafe { vminfo.mode_attr }) as i32) & 21 == 5 {
-// Text Mode, TTY BIOS supported,
-// supported by hardware
-let mi: *mut mode_info = GET_HEAP!(mode_info, 1i32);
-unsafe {
-(*mi).mode = ((mode as i32) + 512) as u16;
-}
-unsafe {
-(*mi).depth = 0;
-}
-// text
-unsafe {
-(*mi).x = vminfo.h_res;
-}
-unsafe {
-(*mi).y = vminfo.v_res;
-}
-nmodes += 1;
-}
-}
-}
-}
-nmodes
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    let mut nmodes: i32 = 0;
+    unsafe {
+        video_vesa.modes = GET_HEAP!(mode_info, 0i32);
+    }
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x4f00;
+    ireg.__slate_anon_0.__slate_anon_1.di = (core::ptr::addr_of_mut!(vginfo) as u32)
+        as u16;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_1.ax as i32 }) != 0x004f
+        || (unsafe { vginfo.signature }) != (VESA_MAGIC as u32)
+        || (unsafe { vginfo.version as i32 }) < 0x0102 {
+        return 0;
+    } // Not present
+    set_fs(unsafe { vginfo.video_mode_ptr.seg });
+    let mut mode_ptr: u32 = unsafe { vginfo.video_mode_ptr.off as u32 };
+    loop {
+        let __v1: u16 = rdfs16(mode_ptr);
+        let mode: u16 = __v1;
+        if (__v1 as i32) == 0xffff {
+            break;
+        }
+        mode_ptr = mode_ptr.wrapping_add(2);
+        if !heap_free(core::mem::size_of::<mode_info>() as u32) {
+            break;
+        } // Heap full, can't save mode info
+        if (mode as i32) & !0x1ff != 0 {
+            continue;
+        }
+        memset!(
+            core::ptr::addr_of_mut!(vminfo),
+            0i32,
+            core::mem::size_of::<vesa_mode_info>() as u32
+        ); // Just in case...
+        ireg.__slate_anon_0.__slate_anon_1.ax = 0x4f01;
+        ireg.__slate_anon_0.__slate_anon_1.cx = mode;
+        ireg.__slate_anon_0.__slate_anon_1.di = (core::ptr::addr_of_mut!(vminfo) as u32)
+            as u16;
+        unsafe {
+            intcall(
+                0x10u8,
+                core::ptr::addr_of_mut!(ireg) as *const biosregs,
+                core::ptr::addr_of_mut!(oreg),
+            )
+        };
+        if (unsafe { oreg.__slate_anon_0.__slate_anon_1.ax as i32 }) != 0x004f {
+            continue;
+        }
+        if (unsafe { vminfo.mode_attr as i32 }) & 0x15 == 0x05 {
+            // Text Mode, TTY BIOS supported,
+            // supported by hardware
+            let mi: *mut mode_info = GET_HEAP!(mode_info, 1i32);
+            unsafe {
+                (*mi).mode = ((mode as i32) + VIDEO_FIRST_VESA) as u16;
+                (*mi).depth = 0;
+            } // text
+            unsafe {
+                (*mi).x = vminfo.h_res;
+                (*mi).y = vminfo.v_res;
+            }
+            nmodes += 1;
+        } else {
+            if (unsafe { vminfo.mode_attr as i32 }) & 0x99 == 0x99
+                && ((unsafe { vminfo.memory_layout as i32 }) == 4
+                    || (unsafe { vminfo.memory_layout as i32 }) == 6)
+                && (unsafe { vminfo.memory_planes as i32 }) == 1 {}
+        }
+    }
+    nmodes
 }
 
 #[unsafe(link_section = ".text.slate_distinct.video_vesa.vesa_set_mode")]
 extern "C" fn vesa_set_mode(mode: *mut mode_info) -> i32 {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-let mut is_graphic: i32 = 0;
-let vesa_mode: u16 = (((unsafe { (*mode).mode }) as i32) - 512) as u16;
-memset!(unsafe { core::ptr::addr_of_mut!(vminfo) }, 0i32, core::mem::size_of::<vesa_mode_info>() as u32); // Just in case...
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 20225;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.cx = vesa_mode;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.di = (core::ptr::addr_of_mut!(vminfo) as u32) as u16;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_1.ax }) as i32) != 79 {
-return -1;
-}
-if ((unsafe { vminfo.mode_attr }) as i32) & 21 == 5 {
-// It's a supported text mode
-is_graphic = 0;
-} else {
-return -1; // Invalid mode
-}
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 20226;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.bx = vesa_mode;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_1.ax }) as i32) != 79 {
-return -1;
-}
-unsafe {
-graphic_mode = is_graphic;
-}
-if is_graphic == 0 {
-// Text mode
-unsafe {
-force_x = (*mode).x as i32;
-}
-unsafe {
-force_y = (*mode).y as i32;
-}
-unsafe {
-do_restore = 1;
-}
-} else {
-// Graphics mode
-vesa_store_mode_params_graphics();
-}
-0
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    let mut is_graphic: i32 = 0;
+    let vesa_mode: u16 = ((unsafe { (*mode).mode as i32 }) - VIDEO_FIRST_VESA) as u16;
+    memset!(
+        core::ptr::addr_of_mut!(vminfo),
+        0i32,
+        core::mem::size_of::<vesa_mode_info>() as u32
+    ); // Just in case...
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x4f01;
+    ireg.__slate_anon_0.__slate_anon_1.cx = vesa_mode;
+    ireg.__slate_anon_0.__slate_anon_1.di = (core::ptr::addr_of_mut!(vminfo) as u32)
+        as u16;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_1.ax as i32 }) != 0x004f {
+        return -1;
+    }
+    if (unsafe { vminfo.mode_attr as i32 }) & 0x15 == 0x05 {
+        // It's a supported text mode
+        is_graphic = 0;
+    } else {
+        return -1; // Invalid mode
+    }
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x4f02;
+    ireg.__slate_anon_0.__slate_anon_1.bx = vesa_mode;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_1.ax as i32 }) != 0x004f {
+        return -1;
+    }
+    unsafe {
+        graphic_mode = is_graphic;
+    }
+    if is_graphic == 0 {
+        // Text mode
+        unsafe {
+            force_x = (*mode).x as i32;
+            force_y = (*mode).y as i32;
+            do_restore = 1;
+        }
+    } else {
+        // Graphics mode
+        vesa_store_mode_params_graphics();
+    }
+    0
 }
 
 /// Switch DAC to 8-bit mode
 fn vesa_dac_set_8bits() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-let mut dac_size: u8 = 6;
-// If possible, switch the DAC to 8-bit mode
-if (unsafe { vginfo.capabilities }) & 1 != 0 {
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 20232;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.bh = 8;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_1.ax }) as i32) == 79 {
-dac_size = unsafe { oreg.__slate_anon_0.__slate_anon_2.bh };
-}
-}
-// Set the color sizes to the DAC size, and offsets to 0
-unsafe {
-boot_params.screen_info.red_size = dac_size;
-}
-unsafe {
-boot_params.screen_info.green_size = dac_size;
-}
-unsafe {
-boot_params.screen_info.blue_size = dac_size;
-}
-unsafe {
-boot_params.screen_info.rsvd_size = dac_size;
-}
-unsafe {
-boot_params.screen_info.red_pos = 0;
-}
-unsafe {
-boot_params.screen_info.green_pos = 0;
-}
-unsafe {
-boot_params.screen_info.blue_pos = 0;
-}
-unsafe {
-boot_params.screen_info.rsvd_pos = 0;
-}
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    let mut dac_size: u8 = 6;
+    // If possible, switch the DAC to 8-bit mode
+    if (unsafe { vginfo.capabilities }) & 1 != 0 {
+        unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+        ireg.__slate_anon_0.__slate_anon_1.ax = 0x4f08;
+        ireg.__slate_anon_0.__slate_anon_2.bh = 0x08;
+        unsafe {
+            intcall(
+                0x10u8,
+                core::ptr::addr_of_mut!(ireg) as *const biosregs,
+                core::ptr::addr_of_mut!(oreg),
+            )
+        };
+        if (unsafe { oreg.__slate_anon_0.__slate_anon_1.ax as i32 }) == 0x004f {
+            dac_size = unsafe { oreg.__slate_anon_0.__slate_anon_2.bh };
+        }
+    }
+    // Set the color sizes to the DAC size, and offsets to 0
+    unsafe {
+        boot_params.screen_info.red_size = dac_size;
+        boot_params.screen_info.green_size = dac_size;
+        boot_params.screen_info.blue_size = dac_size;
+        boot_params.screen_info.rsvd_size = dac_size;
+        boot_params.screen_info.red_pos = 0;
+        boot_params.screen_info.green_pos = 0;
+        boot_params.screen_info.blue_pos = 0;
+        boot_params.screen_info.rsvd_pos = 0;
+    }
 }
 
 /// Save the VESA protected mode info
 fn vesa_store_pm_info() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 20234;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_1.ax }) as i32) != 79 {
-return;
-}
-unsafe {
-boot_params.screen_info.vesapm_seg = oreg.__slate_anon_0.__slate_anon_1.es;
-}
-unsafe {
-boot_params.screen_info.vesapm_off = oreg.__slate_anon_0.__slate_anon_1.di;
-}
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x4f0a;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_1.ax as i32 }) != 0x004f {
+        return;
+    }
+    unsafe {
+        boot_params.screen_info.vesapm_seg = oreg.__slate_anon_0.__slate_anon_1.es;
+        boot_params.screen_info.vesapm_off = oreg.__slate_anon_0.__slate_anon_1.di;
+    }
 }
 
 // Save video mode parameters for graphics mode
 /// Save EDID information for the kernel; this is invoked, separately,
 /// after mode-setting.
 #[unsafe(no_mangle)]
-extern "C" fn vesa_store_edid() {
-}
+extern "C" fn vesa_store_edid() {}

@@ -44,13 +44,6 @@
 //! actually be atomic in some cases (namely Armv7 + LPAE), but for others we
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! See linux/instrumentation.h
 //! 64 bit
 //! unused, was: #define EX_TYPE_COPY	 4
@@ -72,16 +65,6 @@
 //! strlen("ratelimit") + 1
 //! label
 //! Atomic operations are already serializing on x86
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! This counts to 15. Any more, it will return 16th argument.
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
@@ -89,12 +72,6 @@
 //! Compile time versions of __arch_hweightN()
 //! No such file or directory
 //! Value too large for defined data type
-//! Kernel pointers have redundant information, so we can use a
-//! scheme where we can return either an error code or a normal
-//! pointer with the same return value.
-//!
-//! This should be a per-architecture thing, to allow different
-//! error and pointer decisions.
 //! To support Context Analysis, we need to allow the compiler to see the
 //! acquisition and release of the context lock. However, the "cleanup" helpers
 //! wrap the lock in a struct passed through separate helper functions, which
@@ -408,9 +385,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1007,9 +981,6 @@
 // "div0" AMD DIV0 speculation bug
 // Check that the bitops prototypes are sane
 // Try again
-// Out of memory
-// Device or resource busy
-// Invalid argument
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
 //
@@ -1138,7 +1109,6 @@
 // loop around allocator.
 // Allocating pages from the buddy with __GFP_NOFAIL and order > 1 is
 // not supported. Please consider using kvmalloc() instead.
-// Caller can reclaim
 // DOC: Action modifiers
 //
 // Action modifiers
@@ -1581,70 +1551,138 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// @a is a power of 2 value
-macro_rules! ALIGN__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x, $a)
-};
+macro_rules! ALIGN {
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x, $a)
+    };
 }
 
 macro_rules! BITMAP_LAST_WORD_MASK {
-($nbits:expr) => {
-18446744073709551615u64 >> ($nbits.wrapping_neg() & 63u32)
-};
+    ($nbits:expr) => {
+        !0u64 >> ($nbits.wrapping_neg() & (64i32.wrapping_sub(1i32) as u32))
+    };
 }
 
+const BITMAP_MEM_ALIGNMENT: i32 = 8i32;
+
+macro_rules! BITMAP_MEM_MASK {
+    () => {
+        8i32.wrapping_sub(1i32)
+    };
+}
+
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
-}
-
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__6 {
+    () => {
+        core::mem::size_of::<__SlateRecord_bitmap_h_555>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_67>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__2 {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_207>() as i32
+    };
+}
+
+const EBUSY: i32 = 16i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
 
 macro_rules! GENMASK_INPUT_CHECK {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_67>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO!()
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__4 {
-() => {
-core::mem::size_of::<__SlateRecord_bitmap_h_555>() as i32
-};
+macro_rules! GENMASK_INPUT_CHECK__5 {
+    () => {
+        BUILD_BUG_ON_ZERO__6!()
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK__2 {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_207>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO__2!()
+    };
+}
+
+/// Generate a mask for the specified type @t. Additional checks are made to
+/// guarantee the value returned fits in that type, relying on
+/// -Wshift-count-overflow compiler check to detect incompatible arguments.
+/// For example, all these create build errors or warnings:
+///
+/// - GENMASK(15, 20): wrong argument order
+/// - GENMASK(72, 15): doesn't fit unsigned long
+/// - GENMASK_U32(33, 15): doesn't fit in a u32
+macro_rules! GENMASK_TYPE__4 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__5!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -1656,9 +1694,13 @@ core::mem::size_of::<__SlateRecord_find_h_207>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE__2 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__2!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__2!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -1670,175 +1712,230 @@ macro_rules! GENMASK_TYPE__2 {
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
-}
-
-/// Generate a mask for the specified type @t. Additional checks are made to
-/// guarantee the value returned fits in that type, relying on
-/// -Wshift-count-overflow compiler check to detect incompatible arguments.
-/// For example, all these create build errors or warnings:
-///
-/// - GENMASK(15, 20): wrong argument order
-/// - GENMASK(72, 15): doesn't fit unsigned long
-/// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__6 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__4!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK {
-($h:expr, $l:expr) => {
-GENMASK_TYPE!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK__2 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__2!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__2!(u64, $h, $l)
+    };
 }
 
-macro_rules! GENMASK__4 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__6!(u64, $h, $l)
-};
+macro_rules! GENMASK__6 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__4!(u64, $h, $l)
+    };
+}
+
+macro_rules! GFP_NOWAIT {
+    () => {
+        (BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32) as u32)
+            | (BIT!(___GFP_NOWARN_BIT as i32) as u32)
+    };
 }
 
 macro_rules! IS_ALIGNED {
-($x:expr, $a:expr) => {
-($x) & (($a) as u32).wrapping_sub(1) == 0
-};
+    ($x:expr, $a:expr) => {
+        ($x) & (($a) as u32).wrapping_sub(1) == 0
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const MAX_ERRNO: i32 = 4095i32;
 
 /// RCU_INITIALIZER() - statically initialize an RCU-protected global variable
 /// @v: The value to statically initialize with.
 macro_rules! RCU_INITIALIZER {
-($v:expr) => {
-$v
-};
+    ($v:expr) => {
+        $v
+    };
 }
 
 macro_rules! RCU_LOCKDEP_WARN {
-($c:expr) => {
-loop {
-let __v: bool = false && $c;
-if !__v {
-break;
-}
-}
-};
+    ($c:expr) => {
+        loop {
+            let __v: bool = if 0i32 != 0i32 {
+                $c
+            } else {
+                false
+            };
+            if !__v {
+                break;
+            }
+        }
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 /// We encode errnos in the xas->xa_node.  If an error has happened, we need to
 /// drop the lock to fix it, and once we've done so the xa_state is invalid.
 macro_rules! XA_ERROR {
-($errno:expr) => {
-((($errno) as u64) << 2i32 | 2) as *mut xa_node
-};
+    ($errno:expr) => {
+        ((($errno) as u64) << 2i32 | 2) as *mut xa_node
+    };
 }
+
+const XA_FLAGS_ACCOUNT: u32 = 32u32;
+
+const XA_FLAGS_ALLOC_WRAPPED: u32 = 16u32;
 
 macro_rules! XA_FLAGS_MARK {
-($mark:expr) => {
-16777216u32 << (($mark) as u32)
-};
+    ($mark:expr) => {
+        (1u32 << (___GFP_LAST_BIT as i32) << (($mark) as u32)) as u32
+    };
 }
 
+const XA_FLAGS_TRACK_FREE: u32 = 4u32;
+
+const XA_FLAGS_ZERO_BUSY: u32 = 8u32;
+
+const XA_FREE_MARK: u32 = 0u32;
+
+const XA_MARK_0: u32 = 0u32;
+
+const XA_MARK_MAX: u32 = 2u32;
+
+const XA_MAX_MARKS: i32 = 3i32;
+
 macro_rules! XA_NODE_BUG_ON {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
+    };
+}
+
+macro_rules! __GFP_ACCOUNT {
+    () => {
+        BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+    };
+}
+
+/// Caller can reclaim
+macro_rules! __GFP_DIRECT_RECLAIM {
+    () => {
+        BIT!(___GFP_DIRECT_RECLAIM_BIT as i32) as u32
+    };
 }
 
 macro_rules! __WRITE_ONCE__5 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut xa_node, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut xa_node,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut (), $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut (), $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// __acquire() - function to acquire context lock exclusively
@@ -1846,16 +1943,13 @@ macro_rules! ____or {
 ///
 /// No-op function that acquires the given context lock instance @x exclusively.
 macro_rules! __acquire {
-() => {
-__acquire_ctx_lock!();
-};
+    () => {
+        __acquire_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// __acquire_shared() - function to acquire context lock shared
@@ -1864,26 +1958,19 @@ while false {
 /// No-op function that acquires the given context lock instance @x with shared
 /// access.
 macro_rules! __acquire_shared {
-() => {
-__acquire_shared_ctx_lock!();
-};
+    () => {
+        __acquire_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_shared_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! __clear_bit {
-($nr:expr, $addr:expr) => {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___clear_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__2!($nr, $addr);
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -1891,9 +1978,13 @@ ___clear_bit(($nr) as u64, ($addr) as *mut u64);
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1903,57 +1994,49 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__8 {
-() => {
-((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__10 {
+    () => {
+        ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut ()>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
-}
-
-macro_rules! __rcu_dereference_protected__8 {
-($p:expr, $c:expr) => {
-{
-let mut __v: *mut xa_node;
-RCU_LOCKDEP_WARN!(($c) == 0);
-__v = $p;
-__v
-}
-};
-}
-
-macro_rules! __rcu_dereference_protected__2 {
-($p:expr, $c:expr) => {
-{
-let mut __v: *mut ();
-RCU_LOCKDEP_WARN!(($c) == 0);
-__v = $p;
-__v
-}
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// __release() - function to release context lock exclusively
@@ -1961,16 +2044,13 @@ __v
 ///
 /// No-op function that releases the given context lock instance @x.
 macro_rules! __release {
-() => {
-__release_ctx_lock!();
-};
+    () => {
+        __release_ctx_lock!();
+    };
 }
 
 macro_rules! __release_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// __release_shared() - function to release context lock shared
@@ -1979,28 +2059,21 @@ while false {
 /// No-op function that releases the given context lock instance @x with shared
 /// access.
 macro_rules! __release_shared {
-() => {
-__release_shared_ctx_lock!();
-};
+    () => {
+        __release_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __release_shared_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// The following macros are non-atomic versions of their non-underscored
 /// counterparts.
 macro_rules! __set_bit__3 {
-($nr:expr, $addr:expr) => {
-if (unsafe { __slate_intrinsic_70b71f185ebb8c4a($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___set_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___set_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__6!($nr, $addr);
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2025,37 +2098,31 @@ ___set_bit(($nr) as u64, ($addr) as *mut u64);
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u32>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u32>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __test_and_clear_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: bool = (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && false && (($addr) as u64) != 0;
-let __v2: i32 = if __v && false {
-generic___test_and_clear_bit(($nr) as u64, ($addr) as *mut u64) as i32
-} else {
-___test_and_clear_bit(($nr) as u64, ($addr) as *mut u64) as i32
-};
-__v2
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__15!($nr, $addr)
+    };
 }
 
 macro_rules! __test_and_set_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: bool = (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && false && (($addr) as u64) != 0;
-let __v2: i32 = if __v && false {
-generic___test_and_set_bit(($nr) as u64, ($addr) as *mut u64) as i32
-} else {
-___test_and_set_bit(($nr) as u64, ($addr) as *mut u64) as i32
-};
-__v2
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__8!($nr, $addr)
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -2081,82 +2148,198 @@ __v2
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 macro_rules! __types_ok__2 {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! bitmap_size {
-($nbits:expr) => {
-ALIGN__2!($nbits, 64i32) / 8
-};
+    ($nbits:expr) => {
+        ALIGN!($nbits, 64i32) / 8
+    };
 }
 
-/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-/// bool and also pointer types.
-macro_rules! is_signed_type__2 {
-() => {
-(1i32.wrapping_neg() as u32) < 1
-};
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__7 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: bool = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) })
+                && 0i32 != 0i32 {
+                (($addr) as u64) != 0
+            } else {
+                false
+            };
+            let __v2: i32 = if __v && 0i32 != 0i32 {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v2
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__2 {
+    ($nr:expr, $addr:expr) => {
+        if (unsafe {
+            __slate_intrinsic_1c5364fcd9da51fe($nr)
+                && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+        }) && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__6 {
+    ($nr:expr, $addr:expr) => {
+        if (unsafe {
+            __slate_intrinsic_70b71f185ebb8c4a($nr)
+                && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+        }) && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___set_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___set_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__8 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: bool = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) })
+                && 0i32 != 0i32 {
+                (($addr) as u64) != 0
+            } else {
+                false
+            };
+            let __v2: i32 = if __v && 0i32 != 0i32 {
+                generic___test_and_set_bit(($nr) as u64, ($addr) as *mut u64) as i32
+            } else {
+                ___test_and_set_bit(($nr) as u64, ($addr) as *mut u64) as i32
+            };
+            __v2
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__15 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: bool = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) })
+                && 0i32 != 0i32 {
+                (($addr) as u64) != 0
+            } else {
+                false
+            };
+            let __v2: i32 = if __v && 0i32 != 0i32 {
+                generic___test_and_clear_bit(($nr) as u64, ($addr) as *mut u64) as i32
+            } else {
+                ___test_and_clear_bit(($nr) as u64, ($addr) as *mut u64) as i32
+            };
+            __v2
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__2 {
+    () => {
+        (1i32.wrapping_neg() as u32) < (1i32 as u32)
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 /// kcsan_check_read - check regular read access for races
@@ -2164,9 +2347,9 @@ kcsan_check_access($ptr, $size, 4i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(($ptr) as *const (), $size, 0i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(($ptr) as *const (), $size, 0i32);
+    };
 }
 
 /// kcsan_check_read_write - check regular read-write access for races
@@ -2174,9 +2357,9 @@ kcsan_check_access(($ptr) as *const (), $size, 0i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 3i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 1i32 | 1i32 << 0i32);
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -2184,141 +2367,77 @@ kcsan_check_access($ptr, $size, 3i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
 }
 
 macro_rules! kcsan_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! mark_inc {
-($mark:expr) => {
-loop {
-$mark = (($mark) as u32).wrapping_add(1);
-if true {
-break;
-}
-}
-};
+    ($mark:expr) => {
+        $mark = (($mark) as u32).wrapping_add(1) as u32;
+    };
 }
 
 macro_rules! raw_spin_lock {
-($lock:expr) => {
-unsafe { _raw_spin_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock($lock) };
+    };
 }
 
 macro_rules! raw_spin_lock_bh {
-($lock:expr) => {
-unsafe { _raw_spin_lock_bh($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock_bh($lock) };
+    };
 }
 
 macro_rules! raw_spin_lock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_lock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock_irq($lock) };
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock {
-($lock:expr) => {
-unsafe { _raw_spin_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_bh {
-($lock:expr) => {
-unsafe { _raw_spin_unlock_bh($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock_bh($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_unlock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock_irq($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
-}
-
-/// rcu_dereference_protected() - fetch RCU pointer when updates prevented
-/// @p: The pointer to read, prior to dereferencing
-/// @c: The conditions under which the dereference will take place
-///
-/// Return the value of the specified RCU-protected pointer, but omit
-/// the READ_ONCE().  This is useful in cases where update-side locks
-/// prevent the value of the pointer from changing.  Please note that this
-/// primitive does *not* prevent the compiler from repeating this reference
-/// or combining it with other references, so it should not be used without
-/// protection of appropriate locks.
-///
-/// This function is only for update-side use.  Using this function
-/// when protected only by rcu_read_lock() will result in infrequent
-/// but very ugly failures.
-macro_rules! rcu_dereference_protected {
-($p:expr, $c:expr) => {
-__rcu_dereference_protected__2!($p, $c)
-};
-}
-
-/// rcu_dereference_protected() - fetch RCU pointer when updates prevented
-/// @p: The pointer to read, prior to dereferencing
-/// @c: The conditions under which the dereference will take place
-///
-/// Return the value of the specified RCU-protected pointer, but omit
-/// the READ_ONCE().  This is useful in cases where update-side locks
-/// prevent the value of the pointer from changing.  Please note that this
-/// primitive does *not* prevent the compiler from repeating this reference
-/// or combining it with other references, so it should not be used without
-/// protection of appropriate locks.
-///
-/// This function is only for update-side use.  Using this function
-/// when protected only by rcu_read_lock() will result in infrequent
-/// but very ugly failures.
-macro_rules! rcu_dereference_protected__10 {
-($p:expr, $c:expr) => {
-__rcu_dereference_protected__8!($p, $c)
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 macro_rules! rcu_lock_acquire {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! rcu_lock_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2329,9 +2448,10 @@ while false {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits__2 {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2342,22 +2462,18 @@ macro_rules! small_const_nbits__2 {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 macro_rules! spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
-__release!();
-__acquire!();
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
+        __release!();
+        __acquire!();
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2366,149 +2482,162 @@ break;
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
-macro_rules! test_bit__9 {
-($nr:expr, $addr:expr) => {
-{
-let __v: bool = (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && false && (($addr) as u64) != 0;
-let __v2: i32 = if __v && false {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v2
-}
-};
+macro_rules! test_bit__4 {
+    ($nr:expr, $addr:expr) => {
+        bitop__7!($nr, $addr)
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! xa_lock {
-($xa:expr) => {
-spin_lock(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
-};
+    ($xa:expr) => {
+        spin_lock(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
+    };
 }
 
 macro_rules! xa_lock_bh {
-($xa:expr) => {
-spin_lock_bh(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
-};
+    ($xa:expr) => {
+        spin_lock_bh(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
+    };
 }
 
 macro_rules! xa_lock_irq {
-($xa:expr) => {
-spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
-};
+    ($xa:expr) => {
+        spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
+    };
 }
 
 macro_rules! xa_lock_irqsave {
-($xa:expr, $flags:expr) => {
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) }, $flags);
-};
+    ($xa:expr, $flags:expr) => {
+        unsafe {
+            spin_lock_irqsave!(core::ptr::addr_of_mut!((*$xa).xa_lock), $flags);
+        }
+    };
 }
 
 macro_rules! xa_unlock {
-($xa:expr) => {
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
-};
+    ($xa:expr) => {
+        spin_unlock(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
+    };
 }
 
 macro_rules! xa_unlock_bh {
-($xa:expr) => {
-spin_unlock_bh(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
-};
+    ($xa:expr) => {
+        spin_unlock_bh(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
+    };
 }
 
 macro_rules! xa_unlock_irq {
-($xa:expr) => {
-spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
-};
+    ($xa:expr) => {
+        spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) });
+    };
 }
 
 macro_rules! xa_unlock_irqrestore {
-($xa:expr, $flags:expr) => {
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) }, $flags);
-};
+    ($xa:expr, $flags:expr) => {
+        spin_unlock_irqrestore(
+            unsafe { core::ptr::addr_of_mut!((*$xa).xa_lock) },
+            $flags,
+        );
+    };
 }
 
 macro_rules! xas_lock {
-($xas:expr) => {
-xa_lock!(unsafe { (*$xas).xa });
-};
+    ($xas:expr) => {
+        unsafe {
+            xa_lock!((*$xas).xa);
+        }
+    };
 }
 
 macro_rules! xas_lock_bh {
-($xas:expr) => {
-xa_lock_bh!(unsafe { (*$xas).xa });
-};
+    ($xas:expr) => {
+        unsafe {
+            xa_lock_bh!((*$xas).xa);
+        }
+    };
 }
 
 macro_rules! xas_lock_irq {
-($xas:expr) => {
-xa_lock_irq!(unsafe { (*$xas).xa });
-};
+    ($xas:expr) => {
+        unsafe {
+            xa_lock_irq!((*$xas).xa);
+        }
+    };
 }
 
 macro_rules! xas_lock_irqsave {
-($xas:expr, $flags:expr) => {
-xa_lock_irqsave!(unsafe { (*$xas).xa }, $flags);
-};
+    ($xas:expr, $flags:expr) => {
+        unsafe {
+            xa_lock_irqsave!((*$xas).xa, $flags);
+        }
+    };
 }
 
 macro_rules! xas_unlock {
-($xas:expr) => {
-xa_unlock!(unsafe { (*$xas).xa });
-};
+    ($xas:expr) => {
+        unsafe {
+            xa_unlock!((*$xas).xa);
+        }
+    };
 }
 
 macro_rules! xas_unlock_bh {
-($xas:expr) => {
-xa_unlock_bh!(unsafe { (*$xas).xa });
-};
+    ($xas:expr) => {
+        unsafe {
+            xa_unlock_bh!((*$xas).xa);
+        }
+    };
 }
 
 macro_rules! xas_unlock_irq {
-($xas:expr) => {
-xa_unlock_irq!(unsafe { (*$xas).xa });
-};
+    ($xas:expr) => {
+        unsafe {
+            xa_unlock_irq!((*$xas).xa);
+        }
+    };
 }
 
 macro_rules! xas_unlock_irqrestore {
-($xas:expr, $flags:expr) => {
-xa_unlock_irqrestore!(unsafe { (*$xas).xa }, $flags);
-};
+    ($xas:expr, $flags:expr) => {
+        unsafe {
+            xa_unlock_irqrestore!((*$xas).xa, $flags);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2527,11 +2656,18 @@ unsafe extern "C" {
     fn _raw_spin_unlock_bh(arg0: *mut raw_spinlock);
     fn _raw_spin_unlock_irq(arg0: *mut raw_spinlock);
     fn _raw_spin_unlock_irqrestore(arg0: *mut raw_spinlock, arg1: u64);
-    fn call_rcu(arg0: *mut callback_head, arg1: Option<unsafe extern "C" fn(*mut callback_head)>);
+    fn call_rcu(
+        arg0: *mut callback_head,
+        arg1: Option<unsafe extern "C" fn(*mut callback_head)>,
+    );
     fn __rcu_read_lock();
     fn __rcu_read_unlock();
     fn rcu_is_watching() -> bool;
-    fn kmem_cache_alloc_lru_noprof(arg0: *mut kmem_cache, arg1: *mut list_lru, arg2: u32) -> *mut ();
+    fn kmem_cache_alloc_lru_noprof(
+        arg0: *mut kmem_cache,
+        arg1: *mut list_lru,
+        arg2: u32,
+    ) -> *mut ();
     fn __compiletime_assert_217();
     fn __compiletime_assert_219();
     fn __compiletime_assert_221();
@@ -2597,10 +2733,9 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2609,7 +2744,6 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2617,38 +2751,34 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 #[repr(C, align(16))]
@@ -2657,27 +2787,19 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_find_h_67 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_67 {
-}
-
+struct __SlateRecord_find_h_207 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_207 {
-}
+struct __SlateRecord_bitmap_h_555 {}
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_bitmap_h_555 {
-}
-
-
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // ASSERT_EXCLUSIVE_BITS - assert no concurrent writes to subset of bits in @var
 //
@@ -2738,13 +2860,11 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2765,58 +2885,52 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[inline(always)]
 fn generic___set_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p | mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p |= mask;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct list_lru {
-}
-
+struct list_lru {}
 
 #[inline(always)]
 fn generic___clear_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let __v2: u64 = (unsafe { *p }) & !mask;
-unsafe {
-*p = __v2;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p &= !mask;
+    }
 }
 
 #[inline(always)]
 fn generic___test_and_set_bit(nr: u64, addr: *mut u64) -> bool {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let old: u64 = unsafe { *p };
-unsafe {
-*p = old | mask;
-}
-old & mask != 0
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let old: u64 = unsafe { *p };
+    unsafe {
+        *p = old | mask;
+    }
+    old & mask != 0
 }
 
 #[inline(always)]
 fn generic___test_and_clear_bit(nr: u64, addr: *mut u64) -> bool {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let old: u64 = unsafe { *p };
-unsafe {
-*p = old & !mask;
-}
-old & mask != 0
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let old: u64 = unsafe { *p };
+    unsafe {
+        *p = old & !mask;
+    }
+    old & mask != 0
 }
 
 #[repr(C)]
@@ -2826,7 +2940,6 @@ union __SlateRecord_xarray_h_1175 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_xarray_h_1180 {
@@ -2834,87 +2947,141 @@ union __SlateRecord_xarray_h_1180 {
     marks: [[u64; 1]; 3],
 }
 
-
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
+}
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_NOWARN_BIT: u32 = 13;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const ___GFP_LAST_BIT: u32 = 24;
+
+const XA_LOCK_IRQ: u32 = 1;
+
+const XA_LOCK_BH: u32 = 2;
+
+#[inline(always)]
+fn arch___set_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btsq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn arch___set_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-fn arch___clear_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___clear_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btrq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn arch___test_and_set_bit(mut nr: u64, mut addr: *mut u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btsq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn arch___test_and_set_bit(nr: u64, addr: *mut u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btsq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
-fn arch___test_and_clear_bit(mut nr: u64, mut addr: *mut u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btrq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn arch___test_and_clear_bit(nr: u64, addr: *mut u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btrq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -2923,169 +3090,202 @@ word
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn instrument_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_write!(v, size);
 }
 
 #[inline(always)]
 fn instrument_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_read_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_read_write!(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}", const 2 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}",
+                    const 2i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn ___set_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___set_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn ___clear_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___clear_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___clear_bit(nr, addr);
 }
 
 #[inline(always)]
 fn __instrument_read_write_bitop(nr: i64, addr: *mut u64) {
-if IS_ENABLED!() != 0 {
-// We treat non-atomic read-write bitops a little more special.
-// Given the operations here only modify a single bit, assuming
-// non-atomicity of the writer is sufficient may be reasonable
-// for certain usage (and follows the permissible nature of the
-// assume-plain-writes-atomic rule):
-// 1. report read-modify-write races -> check read;
-// 2. do not report races with marked readers, but do report
-//    races with unmarked readers -> check "atomic" write.
-kcsan_check_read!(addr.wrapping_offset(BIT_WORD__2!(nr) as isize), core::mem::size_of::<i64>() as u64);
-// Use generic write instrumentation, in case other sanitizers
-// or tools are enabled alongside KCSAN.
-instrument_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-} else {
-instrument_read_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-}
+    if IS_ENABLED!() != 0 {
+        // We treat non-atomic read-write bitops a little more special.
+        // Given the operations here only modify a single bit, assuming
+        // non-atomicity of the writer is sufficient may be reasonable
+        // for certain usage (and follows the permissible nature of the
+        // assume-plain-writes-atomic rule):
+        // 1. report read-modify-write races -> check read;
+        // 2. do not report races with marked readers, but do report
+        //    races with unmarked readers -> check "atomic" write.
+        kcsan_check_read!(
+            addr.wrapping_offset(BIT_WORD!(nr) as isize),
+            core::mem::size_of::<i64>() as u64
+        );
+        // Use generic write instrumentation, in case other sanitizers
+        // or tools are enabled alongside KCSAN.
+        instrument_write(
+            addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+            core::mem::size_of::<i64>() as u64,
+        );
+    } else {
+        instrument_read_write(
+            addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+            core::mem::size_of::<i64>() as u64,
+        );
+    }
 }
 
 #[inline(always)]
 fn ___test_and_set_bit(nr: u64, addr: *mut u64) -> bool {
-__instrument_read_write_bitop(nr as i64, addr);
-arch___test_and_set_bit(nr, addr)
+    __instrument_read_write_bitop(nr as i64, addr);
+    arch___test_and_set_bit(nr, addr)
 }
 
 #[inline(always)]
 fn ___test_and_clear_bit(nr: u64, addr: *mut u64) -> bool {
-__instrument_read_write_bitop(nr as i64, addr);
-arch___test_and_clear_bit(nr, addr)
+    __instrument_read_write_bitop(nr as i64, addr);
+    arch___test_and_clear_bit(nr, addr)
 }
 
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[inline(always)]
 fn find_next_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_next_bit(addr, size, offset) }
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_next_bit(addr, size, offset) }
 }
 
 #[inline(always)]
 fn find_first_bit(addr: *const u64, size: u64) -> u64 {
-if small_const_nbits!(size) {
-let val: u64 = (unsafe { *addr }) & GENMASK__2!(size.wrapping_sub(1), 0i32);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_first_bit(addr, size) }
+    if small_const_nbits!(size) {
+        let val: u64 = (unsafe { *addr }) & GENMASK__2!(size.wrapping_sub(1), 0i32);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_first_bit(addr, size) }
 }
 
 #[inline(always)]
 fn bitmap_fill(dst: *mut u64, nbits: u32) {
-let len: u32 = bitmap_size!(nbits);
-if small_const_nbits__2!(nbits) {
-unsafe {
-*dst = !0;
-}
-} else {
-unsafe { memset(dst as *mut (), 255i32, len as u64) };
-}
+    let len: u32 = bitmap_size!(nbits);
+    if small_const_nbits__2!(nbits) {
+        unsafe {
+            *dst = !0;
+        }
+    } else {
+        unsafe { memset(dst as *mut (), 0xffi32, len as u64) };
+    }
 }
 
 #[inline(always)]
 fn bitmap_empty(src: *const u64, nbits: u32) -> bool {
-if small_const_nbits__2!(nbits) {
-return (unsafe { *src }) & BITMAP_LAST_WORD_MASK!(nbits) == 0;
-}
-find_first_bit(src, nbits as u64) == (nbits as u64)
+    if small_const_nbits__2!(nbits) {
+        return (unsafe { *src }) & BITMAP_LAST_WORD_MASK!(nbits) == 0;
+    }
+    find_first_bit(src, nbits as u64) == (nbits as u64)
 }
 
 #[inline(always)]
 fn bitmap_clear(map: *mut u64, start: u32, nbits: u32) {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe(nbits) }) && nbits == 1 {
-__clear_bit!(start, map);
-} else {
-if small_const_nbits__2!(start.wrapping_add(nbits)) {
-let __v1: u64 = unsafe { *map };
-let __v2: u64 = __v1 & !GENMASK__4!(start.wrapping_add(nbits).wrapping_sub(1), start);
-unsafe {
-*map = __v2;
-}
-} else {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe(start & 7u32) }) && IS_ALIGNED!(start, 8i32) && unsafe { __slate_intrinsic_1c5364fcd9da51fe(nbits & 7u32) } && IS_ALIGNED!(nbits, 8i32) {
-unsafe { memset((map as *mut u8).wrapping_offset((start / 8) as isize) as *mut (), 0i32, (nbits / 8) as u64) };
-} else {
-unsafe { __bitmap_clear(map, start, nbits as i32) };
-}
-}
-}
+    if (unsafe { __slate_intrinsic_1c5364fcd9da51fe(nbits) }) && nbits == 1 {
+        __clear_bit!(start, map);
+    } else {
+        if small_const_nbits__2!(start.wrapping_add(nbits)) {
+            unsafe {
+                *map &= !GENMASK__6!(start.wrapping_add(nbits).wrapping_sub(1), start);
+            }
+        } else {
+            if (unsafe {
+                __slate_intrinsic_1c5364fcd9da51fe(start & (BITMAP_MEM_MASK!() as u32))
+            }) && IS_ALIGNED!(start, BITMAP_MEM_ALIGNMENT)
+                && unsafe {
+                    __slate_intrinsic_1c5364fcd9da51fe(
+                        nbits & (BITMAP_MEM_MASK!() as u32),
+                    )
+                } && IS_ALIGNED!(nbits, BITMAP_MEM_ALIGNMENT) {
+                unsafe {
+                    memset(
+                        (map as *mut u8).wrapping_offset((start / 8) as isize)
+                            as *mut (),
+                        0i32,
+                        (nbits / 8) as u64,
+                    )
+                };
+            } else {
+                unsafe { __bitmap_clear(map, start, nbits as i32) };
+            }
+        }
+    }
 }
 
 #[repr(C)]
@@ -3094,52 +3294,68 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spinlock_check(lock: *mut spinlock) -> *mut raw_spinlock {
-unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
+    unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
 }
 
 #[inline(always)]
 fn spin_lock(lock: *mut spinlock) {
-raw_spin_lock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_lock_bh(lock: *mut spinlock) {
-raw_spin_lock_bh!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock_bh!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_lock_irq(lock: *mut spinlock) {
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock_irq!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock(lock: *mut spinlock) {
-raw_spin_unlock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock_bh(lock: *mut spinlock) {
-raw_spin_unlock_bh!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock_bh!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock_irq(lock: *mut spinlock) {
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock_irq!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock_irqrestore(lock: *mut spinlock, flags: u64) {
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }, flags);
+    unsafe {
+        raw_spin_unlock_irqrestore!(
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock),
+            flags
+        );
+    }
 }
 
 fn rcu_read_lock_held() -> i32 {
-1
+    1
 }
 
 // Dependency order vs. p above.
@@ -3204,23 +3420,37 @@ fn rcu_read_lock_held() -> i32 {
 // (and from merging fetches), and, more importantly, documents exactly
 // which pointers are protected by RCU and checks that the pointer is
 // annotated as __rcu.
+// rcu_dereference_protected() - fetch RCU pointer when updates prevented
+// @p: The pointer to read, prior to dereferencing
+// @c: The conditions under which the dereference will take place
+//
+// Return the value of the specified RCU-protected pointer, but omit
+// the READ_ONCE().  This is useful in cases where update-side locks
+// prevent the value of the pointer from changing.  Please note that this
+// primitive does *not* prevent the compiler from repeating this reference
+// or combining it with other references, so it should not be used without
+// protection of appropriate locks.
+//
+// This function is only for update-side use.  Using this function
+// when protected only by rcu_read_lock() will result in infrequent
+// but very ugly failures.
 // rcu_dereference() - fetch RCU-protected pointer for dereferencing
 // @p: The pointer to read, prior to dereferencing
 //
 // This is a simple wrapper around rcu_dereference_check().
 #[inline(always)]
 fn rcu_read_lock() {
-unsafe { __rcu_read_lock() };
-__acquire_shared!();
-rcu_lock_acquire!();
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    unsafe { __rcu_read_lock() };
+    __acquire_shared!();
+    rcu_lock_acquire!();
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
 }
 
 fn rcu_read_unlock() {
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
-rcu_lock_release!(); // Keep acq info for rls diags.
-__release_shared!();
-unsafe { __rcu_read_unlock() };
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    rcu_lock_release!(); // Keep acq info for rls diags.
+    __release_shared!();
+    unsafe { __rcu_read_unlock() };
 }
 
 // RCU_INIT_POINTER() - initialize an RCU protected pointer
@@ -3269,14 +3499,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3285,13 +3513,12 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 fn gfpflags_allow_blocking(gfp_flags: u32) -> bool {
-gfp_flags & (BIT!(10i32) as u32) != 0
+    gfp_flags & __GFP_DIRECT_RECLAIM!() != 0
 }
 
 // GFP_ZONE_BAD is a bitmap for all combinations of __GFP_DMA, __GFP_DMA32
@@ -3299,38 +3526,83 @@ gfp_flags & (BIT!(10i32) as u32) != 0
 // entry starting with bit 0. Bit is set if the combination is not
 // allowed.
 fn xa_is_value(entry: *const ()) -> bool {
-(entry as u64) & 1 != 0
+    (entry as u64) & 1 != 0
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_xas_load: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_destroy: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_nomem: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_create_range: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_store: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_get_mark: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_set_mark: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_clear_mark: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_init_marks: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_split_alloc: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_split: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_try_split_min_order: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_try_split: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_pause: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xas_prev: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xas_next: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_find: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_find_marked: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_find_conflict: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_load: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_erase: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_erase: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_store: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_store: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_cmpxchg: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_insert: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_store_range: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_get_order: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_get_order: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_alloc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_alloc_cyclic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_set_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_clear_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_get_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_set_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {34} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_clear_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {35} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_find: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {36} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_find_after: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {37} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_extract: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {38} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_delete_node: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {39} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_destroy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {40} ; .previous", sym xas_load, sym xas_destroy, sym xas_nomem, sym xas_create_range, sym xas_store, sym xas_get_mark, sym xas_set_mark, sym xas_clear_mark, sym xas_init_marks, sym xas_split_alloc, sym xas_split, sym xas_try_split_min_order, sym xas_try_split, sym xas_pause, sym __xas_prev, sym __xas_next, sym xas_find, sym xas_find_marked, sym xas_find_conflict, sym xa_load, sym __xa_erase, sym xa_erase, sym __xa_store, sym xa_store, sym __xa_cmpxchg, sym __xa_insert, sym xa_store_range, sym xas_get_order, sym xa_get_order, sym __xa_alloc, sym __xa_alloc_cyclic, sym __xa_set_mark, sym __xa_clear_mark, sym xa_get_mark, sym xa_set_mark, sym xa_clear_mark, sym xa_find, sym xa_find_after, sym xa_extract, sym xa_delete_node, sym xa_destroy, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_xas_load: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_destroy: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_nomem: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_create_range: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_store: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_get_mark: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_set_mark: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_clear_mark: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_init_marks: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_split_alloc: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_split: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_try_split_min_order: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_try_split: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_pause: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xas_prev: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xas_next: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_find: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_find_marked: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_find_conflict: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_load: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_erase: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_erase: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_store: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_store: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_cmpxchg: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_insert: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_store_range: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xas_get_order: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_get_order: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_alloc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_alloc_cyclic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_set_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___xa_clear_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_get_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_set_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {34} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_clear_mark: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {35} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_find: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {36} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_find_after: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {37} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_extract: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {38} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_delete_node: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {39} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xa_destroy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {40} ; .previous",
+    sym xas_load,
+    sym xas_destroy,
+    sym xas_nomem,
+    sym xas_create_range,
+    sym xas_store,
+    sym xas_get_mark,
+    sym xas_set_mark,
+    sym xas_clear_mark,
+    sym xas_init_marks,
+    sym xas_split_alloc,
+    sym xas_split,
+    sym xas_try_split_min_order,
+    sym xas_try_split,
+    sym xas_pause,
+    sym __xas_prev,
+    sym __xas_next,
+    sym xas_find,
+    sym xas_find_marked,
+    sym xas_find_conflict,
+    sym xa_load,
+    sym __xa_erase,
+    sym xa_erase,
+    sym __xa_store,
+    sym xa_store,
+    sym __xa_cmpxchg,
+    sym __xa_insert,
+    sym xa_store_range,
+    sym xas_get_order,
+    sym xa_get_order,
+    sym __xa_alloc,
+    sym __xa_alloc_cyclic,
+    sym __xa_set_mark,
+    sym __xa_clear_mark,
+    sym xa_get_mark,
+    sym xa_set_mark,
+    sym xa_clear_mark,
+    sym xa_find,
+    sym xa_find_after,
+    sym xa_extract,
+    sym xa_delete_node,
+    sym xa_destroy,
+    options(att_syntax),
+);
 
 fn xa_mk_internal(v: u64) -> *mut () {
-(v << 2i32 | 2) as *mut ()
+    (v << 2i32 | 2) as *mut ()
 }
 
 fn xa_to_internal(entry: *const ()) -> u64 {
-(entry as u64) >> 2i32
+    (entry as u64) >> 2i32
 }
 
 fn xa_is_internal(entry: *const ()) -> bool {
-(entry as u64) & 3 == 2
+    (entry as u64) & 3 == 2
 }
 
 fn xa_is_zero(entry: *const ()) -> bool {
-unlikely!(entry == (xa_mk_internal(257u64) as *const ())) != 0
+    unlikely!(entry == (xa_mk_internal(257u64) as *const ())) != 0
 }
 
 fn xa_is_err(entry: *const ()) -> bool {
-let __v0: bool = xa_is_internal(entry) && entry >= (xa_mk_internal(4095i32.wrapping_neg() as u64) as *const ());
-__v0
+    ((xa_is_internal(entry)
+        && entry >= (xa_mk_internal(MAX_ERRNO.wrapping_neg() as u64) as *const ()))
+        as i64) != 0
 }
 
 fn xa_err(entry: *mut ()) -> i32 {
-// xa_to_internal() would not do sign extension.
-if xa_is_err(entry as *const ()) {
-return ((entry as i64) >> 2i32) as i32;
-}
-0
+    // xa_to_internal() would not do sign extension.
+    if xa_is_err(entry as *const ()) {
+        return ((entry as i64) >> 2i32) as i32;
+    }
+    0
 }
 
 #[repr(C)]
@@ -3340,7 +3612,6 @@ struct xa_limit {
     min: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xarray {
@@ -3349,103 +3620,102 @@ struct xarray {
     xa_head: *mut (),
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_destroy")]
 extern "C" fn xa_destroy(xa: *mut xarray) {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = 0u64;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-let mut flags: u64 = 0;
-xas.xa_node = core::ptr::null_mut::<xa_node>();
-xas_lock_irqsave!(core::ptr::addr_of_mut!(xas), flags);
-let entry: *mut () = xa_head_locked(xa as *const xarray);
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_324() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*xa).xa_head, RCU_INITIALIZER!(core::ptr::null_mut::<()>()));
-if true {
-break;
-}
-}
-xas_init_marks(core::ptr::addr_of_mut!(xas) as *const xa_state);
-if xa_zero_busy(xa as *const xarray) {
-xa_mark_clear(xa, 0u32);
-}
-// lockdep checks we're still holding the lock in xas_free_nodes()
-if xa_is_node(entry as *const ()) {
-xas_free_nodes(core::ptr::addr_of_mut!(xas), xa_to_node(entry as *const ()));
-}
-xas_unlock_irqrestore!(core::ptr::addr_of_mut!(xas), flags);
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = 0u64;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut flags: u64 = 0;
+    let mut entry: *mut () = core::ptr::null_mut();
+    xas.xa_node = core::ptr::null_mut::<xa_node>();
+    xas_lock_irqsave!(core::ptr::addr_of_mut!(xas), flags);
+    entry = xa_head_locked(xa as *const xarray);
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_324() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*xa).xa_head, RCU_INITIALIZER!(core::ptr::null_mut::<()>()));
+    }
+    xas_init_marks(core::ptr::addr_of_mut!(xas) as *const xa_state);
+    if xa_zero_busy(xa as *const xarray) {
+        xa_mark_clear(xa, XA_FREE_MARK);
+    }
+    // lockdep checks we're still holding the lock in xas_free_nodes()
+    if xa_is_node(entry as *const ()) {
+        xas_free_nodes(core::ptr::addr_of_mut!(xas), xa_to_node(entry as *const ()));
+    }
+    xas_unlock_irqrestore!(core::ptr::addr_of_mut!(xas), flags);
 }
 
 fn xa_marked(xa: *const xarray, mark: u32) -> bool {
-(unsafe { (*xa).xa_flags }) & XA_FLAGS_MARK!(mark) != 0
+    (unsafe { (*xa).xa_flags }) & XA_FLAGS_MARK!(mark) != 0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xa_alloc_cyclic")]
-extern "C" fn __xa_alloc_cyclic(xa: *mut xarray, id: *mut u32, entry: *mut (), mut limit: xa_limit, next: *mut u32, gfp: u32) -> i32 {
-let min: u32 = limit.min;
-let mut ret: i32 = 0;
-let mut __v0: u32;
-let __UNIQUE_ID_x__311: u32 = min;
-let __UNIQUE_ID_y__312: u32 = unsafe { *next };
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__311, __UNIQUE_ID_y__312) == 0 {
-unsafe { __compiletime_assert_313() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__311 > __UNIQUE_ID_y__312 { __UNIQUE_ID_x__311 } else { __UNIQUE_ID_y__312 };
-limit.min = __v0;
-ret = __xa_alloc(xa, id, entry, limit, gfp);
-if (unsafe { (*xa).xa_flags }) & 16 != 0 && ret == 0 {
-let __v4: u32 = (unsafe { (*xa).xa_flags }) & !16;
-unsafe {
-(*xa).xa_flags = __v4;
-}
-ret = 1;
-}
-if ret < 0 && limit.min > min {
-limit.min = min;
-ret = __xa_alloc(xa, id, entry, limit, gfp);
-if ret == 0 {
-ret = 1;
-}
-}
-if ret >= 0 {
-unsafe {
-*next = unsafe { *id }.wrapping_add(1);
-}
-if (unsafe { *next }) == 0 {
-unsafe {
-(*xa).xa_flags = (*xa).xa_flags | 16;
-}
-}
-}
-ret
+extern "C" fn __xa_alloc_cyclic(
+    xa: *mut xarray,
+    id: *mut u32,
+    entry: *mut (),
+    mut limit: xa_limit,
+    next: *mut u32,
+    gfp: u32,
+) -> i32 {
+    let min: u32 = limit.min;
+    let mut ret: i32 = 0;
+    let mut __v0: u32;
+    let __UNIQUE_ID_x__311: u32 = min;
+    let __UNIQUE_ID_y__312: u32 = unsafe { *next };
+    if __types_ok__2!(__UNIQUE_ID_x__311, __UNIQUE_ID_y__312) == 0 {
+        unsafe { __compiletime_assert_313() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__311 > __UNIQUE_ID_y__312 {
+        __UNIQUE_ID_x__311
+    } else {
+        __UNIQUE_ID_y__312
+    };
+    limit.min = __v0;
+    ret = __xa_alloc(xa, id, entry, limit, gfp);
+    if (unsafe { (*xa).xa_flags }) & XA_FLAGS_ALLOC_WRAPPED != 0 && ret == 0 {
+        unsafe {
+            (*xa).xa_flags &= !XA_FLAGS_ALLOC_WRAPPED;
+        }
+        ret = 1;
+    }
+    if ret < 0 && limit.min > min {
+        limit.min = min;
+        ret = __xa_alloc(xa, id, entry, limit, gfp);
+        if ret == 0 {
+            ret = 1;
+        }
+    }
+    if ret >= 0 {
+        unsafe {
+            *next = (*id).wrapping_add(1);
+        }
+        if (unsafe { *next }) == 0 {
+            unsafe {
+                (*xa).xa_flags |= XA_FLAGS_ALLOC_WRAPPED;
+            }
+        }
+    }
+    ret
 }
 
 #[repr(C)]
@@ -3462,139 +3732,141 @@ struct xa_node {
     __slate_anon_8: __SlateRecord_xarray_h_1180,
 }
 
-
 fn xa_head(xa: *const xarray) -> *mut () {
-let mut __v0: *mut ();
-let mut __v1: *mut ();
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_217() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*xa).xa_head) as *const *mut ()) };
-let __UNIQUE_ID_rcu_216: *mut () = __v1;
-loop {
-let __v4: bool = if false {
-let __v5: bool = (unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) }) != 0 || rcu_read_lock_held() != 0;
-!__v5
-} else {
-false
-};
-if !__v4 {
-break;
-}
-}
-__v0 = __UNIQUE_ID_rcu_216;
-__v0
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_217() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of!((*xa).xa_head) as *const *mut ())
+    };
+    let __UNIQUE_ID_rcu_216: *mut () = __v1;
+    RCU_LOCKDEP_WARN!(
+        !((unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) })
+            != 0 || rcu_read_lock_held() != 0)
+    );
+    __v0 = __UNIQUE_ID_rcu_216;
+    __v0
 }
 
 fn xa_head_locked(xa: *const xarray) -> *mut () {
-rcu_dereference_protected!(unsafe { (*xa).xa_head }, unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) })
+    let mut __v0: *mut ();
+    RCU_LOCKDEP_WARN!(
+        !((unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) })
+            != 0)
+    );
+    __v0 = unsafe { (*xa).xa_head };
+    __v0
 }
 
 fn xa_entry(xa: *const xarray, node: *const xa_node, offset: u32) -> *mut () {
-XA_NODE_BUG_ON!();
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_219() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = unsafe { core::ptr::read_volatile(((*node).slots.as_ptr() as *const *mut ()).wrapping_offset(offset as isize) as *const *mut ()) };
-let __UNIQUE_ID_rcu_218: *mut () = __v2;
-loop {
-let __v5: bool = if false {
-let __v6: bool = (unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) }) != 0 || rcu_read_lock_held() != 0;
-!__v6
-} else {
-false
-};
-if !__v5 {
-break;
-}
-}
-__v1 = __UNIQUE_ID_rcu_218;
-__v1
+    XA_NODE_BUG_ON!();
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_219() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            (*node).slots.as_ptr().wrapping_offset(offset as isize) as *const *mut (),
+        )
+    };
+    let __UNIQUE_ID_rcu_218: *mut () = __v1;
+    RCU_LOCKDEP_WARN!(
+        !((unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) })
+            != 0 || rcu_read_lock_held() != 0)
+    );
+    __v0 = __UNIQUE_ID_rcu_218;
+    __v0
 }
 
 fn xa_entry_locked(xa: *const xarray, node: *const xa_node, offset: u32) -> *mut () {
-XA_NODE_BUG_ON!();
-rcu_dereference_protected!(unsafe { *((*node).slots.as_ptr() as *const *mut ()).wrapping_offset(offset as isize) }, unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) })
+    XA_NODE_BUG_ON!();
+    let mut __v0: *mut ();
+    RCU_LOCKDEP_WARN!(
+        !((unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) })
+            != 0)
+    );
+    __v0 = unsafe { *(*node).slots.as_ptr().wrapping_offset(offset as isize) };
+    __v0
 }
 
 fn xa_parent(xa: *const xarray, node: *const xa_node) -> *mut xa_node {
-let mut __v0: *mut xa_node;
-let mut __v1: *mut xa_node;
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_221() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*node).parent) as *const *mut xa_node) };
-let __UNIQUE_ID_rcu_220: *mut xa_node = __v1;
-loop {
-let __v4: bool = if false {
-let __v5: bool = (unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) }) != 0 || rcu_read_lock_held() != 0;
-!__v5
-} else {
-false
-};
-if !__v4 {
-break;
-}
-}
-__v0 = __UNIQUE_ID_rcu_220;
-__v0
+    let mut __v0: *mut xa_node;
+    let mut __v1: *mut xa_node;
+    if !(__native_word__10!()
+        || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_221() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*node).parent) as *const *mut xa_node,
+        )
+    };
+    let __UNIQUE_ID_rcu_220: *mut xa_node = __v1;
+    RCU_LOCKDEP_WARN!(
+        !((unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) })
+            != 0 || rcu_read_lock_held() != 0)
+    );
+    __v0 = __UNIQUE_ID_rcu_220;
+    __v0
 }
 
 fn xa_parent_locked(xa: *const xarray, node: *const xa_node) -> *mut xa_node {
-rcu_dereference_protected__10!(unsafe { (*node).parent }, unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) })
+    let mut __v0: *mut xa_node;
+    RCU_LOCKDEP_WARN!(
+        !((unsafe { lockdep_is_held(core::ptr::addr_of!((*xa).xa_lock) as *const ()) })
+            != 0)
+    );
+    __v0 = unsafe { (*node).parent };
+    __v0
 }
 
 fn xa_mk_node(node: *const xa_node) -> *mut () {
-((node as u64) | 2) as *mut ()
+    ((node as u64) | 2) as *mut ()
 }
 
 fn xa_to_node(entry: *const ()) -> *mut xa_node {
-(entry as u64).wrapping_sub(2) as *mut xa_node
+    (entry as u64).wrapping_sub(2) as *mut xa_node
 }
 
 fn xa_is_node(entry: *const ()) -> bool {
-xa_is_internal(entry) && (entry as u64) > 4096
+    xa_is_internal(entry) && (entry as u64) > 4096
 }
 
 fn xa_mk_sibling(offset: u32) -> *mut () {
-xa_mk_internal(offset as u64)
+    xa_mk_internal(offset as u64)
 }
 
 fn xa_to_sibling(entry: *const ()) -> u64 {
-xa_to_internal(entry)
+    xa_to_internal(entry)
 }
 
 fn xa_is_sibling(entry: *const ()) -> bool {
-let __v0: bool = IS_ENABLED__2!() != 0 && xa_is_internal(entry);
-__v0 && entry < (xa_mk_sibling((1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) as u32) as *const ())
+    let __v0: bool = IS_ENABLED__2!() != 0 && xa_is_internal(entry);
+    __v0
+        && entry
+            < (xa_mk_sibling(
+                (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)
+                    as u32,
+            ) as *const ())
 }
 
 fn xa_is_retry(entry: *const ()) -> bool {
-unlikely!(entry == (xa_mk_internal(256u64) as *const ())) != 0
+    unlikely!(entry == (xa_mk_internal(256u64) as *const ())) != 0
 }
 
 fn xa_is_advanced(entry: *const ()) -> bool {
-xa_is_internal(entry) && entry <= (xa_mk_internal(256u64) as *const ())
+    xa_is_internal(entry) && entry <= (xa_mk_internal(256u64) as *const ())
 }
 
 #[repr(C)]
@@ -3612,7 +3884,6 @@ struct xa_state {
     xa_lru: *mut list_lru,
 }
 
-
 // XA_STATE() - Declare an XArray operation state.
 // @name: Name of this operation state (usually xas).
 // @array: Array to operate on.
@@ -3620,1003 +3891,951 @@ struct xa_state {
 //
 // Declare and initialise an xa_state on the stack.
 fn xas_error(xas: *const xa_state) -> i32 {
-xa_err((unsafe { (*xas).xa_node }) as *mut ())
+    xa_err(unsafe { (*xas).xa_node as *mut () })
 }
 
 fn xas_set_err(xas: *mut xa_state, err: i64) {
-unsafe {
-(*xas).xa_node = XA_ERROR!(err);
-}
+    unsafe {
+        (*xas).xa_node = XA_ERROR!(err);
+    }
 }
 
 fn xas_invalid(xas: *const xa_state) -> bool {
-((unsafe { (*xas).xa_node }) as u64) & 3 != 0
+    (unsafe { (*xas).xa_node as u64 }) & 3 != 0
 }
 
 fn xas_valid(xas: *const xa_state) -> bool {
-!xas_invalid(xas)
+    !xas_invalid(xas)
 }
 
 fn xas_is_node(xas: *const xa_state) -> bool {
-xas_valid(xas) && !unsafe { (*xas).xa_node }.is_null()
+    xas_valid(xas) && !::slate_support::opaque_is_null(unsafe { (*xas).xa_node })
 }
 
 fn xas_not_node(node: *mut xa_node) -> bool {
-(node as u64) & 3 != 0 || node.is_null()
+    (node as u64) & 3 != 0 || ::slate_support::opaque_is_null(node)
 }
 
 fn xas_frozen(node: *mut xa_node) -> bool {
-(node as u64) & 2 != 0
+    (node as u64) & 2 != 0
 }
 
 fn xas_top(node: *mut xa_node) -> bool {
-node <= (3u64 as *mut xa_node)
+    node <= (3u64 as *mut xa_node)
 }
 
 fn xas_reset(xas: *mut xa_state) {
-unsafe {
-(*xas).xa_node = 3u64 as *mut xa_node;
-}
+    unsafe {
+        (*xas).xa_node = 3u64 as *mut xa_node;
+    }
 }
 
 fn xas_retry(xas: *mut xa_state, entry: *const ()) -> bool {
-if xa_is_zero(entry) {
-return true;
-}
-if !xa_is_retry(entry) {
-return false;
-}
-xas_reset(xas);
-true
+    if xa_is_zero(entry) {
+        return true;
+    }
+    if !xa_is_retry(entry) {
+        return false;
+    }
+    xas_reset(xas);
+    true
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_store")]
 extern "C" fn xas_store(xas: *mut xa_state, mut entry: *mut ()) -> *mut () {
-let mut slot: *mut *mut () = unsafe { core::ptr::addr_of_mut!((*(*xas).xa).xa_head) };
-let mut offset: u32 = 0;
-let mut max: u32 = 0;
-let mut count: i32 = 0;
-let mut values: i32 = 0;
-let mut first: *mut () = unsafe { core::mem::zeroed() };
-let mut next: *mut () = unsafe { core::mem::zeroed() };
-let value: bool = xa_is_value(entry as *const ());
-if !entry.is_null() {
-let mut allow_root: bool = false;
-allow_root = !xa_is_node(entry as *const ()) && !xa_is_zero(entry as *const ());
-first = xas_create(xas, allow_root);
-} else {
-first = xas_load(xas);
-}
-if xas_invalid(xas as *const xa_state) {
-return first;
-}
-let node: *mut xa_node = unsafe { (*xas).xa_node };
-if !node.is_null() && ((unsafe { (*xas).xa_shift }) as i32) < ((unsafe { (*node).shift }) as i32) {
-unsafe {
-(*xas).xa_sibs = 0;
-}
-}
-if first == entry && (unsafe { (*xas).xa_sibs }) == 0 {
-return first;
-}
-next = first;
-offset = (unsafe { (*xas).xa_offset }) as u32;
-max = ((unsafe { (*xas).xa_offset }) as i32).wrapping_add((unsafe { (*xas).xa_sibs }) as i32) as u32;
-if !node.is_null() {
-slot = unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(offset as isize);
-if (unsafe { (*xas).xa_sibs }) != 0 {
-xas_squash_marks(xas as *const xa_state);
-}
-}
-if entry.is_null() {
-xas_init_marks(xas as *const xa_state);
-}
-loop {
-// Must clear the marks before setting the entry to NULL,
-// otherwise xas_for_each_marked may find a NULL entry and
-// stop early.  rcu_assign_pointer contains a release barrier
-// so the mark clearing will appear to happen before the
-// entry is set to NULL.
-let _r_a_p__v: u64 = entry as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_242() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*slot, _r_a_p__v as *mut ());
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word!() {
-unsafe { __compiletime_assert_243() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_244() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*slot, RCU_INITIALIZER!(_r_a_p__v as *mut ()));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-if xa_is_node(next as *const ()) && (node.is_null() || (unsafe { (*node).shift }) != 0) {
-xas_free_nodes(xas, xa_to_node(next as *const ()));
-}
-if node.is_null() {
-break;
-}
-let __v12: i32 = count;
-count = __v12.wrapping_add((next.is_null() as i32).wrapping_sub(entry.is_null() as i32));
-let __v14: i32 = (!xa_is_value(first as *const ()) as i32).wrapping_sub(!value as i32);
-values = values.wrapping_add(__v14);
-if !entry.is_null() {
-if offset == max {
-break;
-}
-if !xa_is_sibling(entry as *const ()) {
-entry = xa_mk_sibling((unsafe { (*xas).xa_offset }) as u32);
-}
-} else {
-if (offset as u64) == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
-break;
-}
-}
-let __v18: u32 = offset.wrapping_add(1);
-offset = __v18;
-next = xa_entry_locked((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node, __v18);
-if !xa_is_sibling(next as *const ()) {
-if entry.is_null() && offset > max {
-break;
-}
-first = next;
-}
-let __v19: *mut *mut () = slot;
-slot = __v19.wrapping_offset(1 as isize);
-}
-update_node(xas, node, count, values);
-first
+    let mut node: *mut xa_node = core::ptr::null_mut();
+    let mut slot: *mut *mut () = unsafe {
+        core::ptr::addr_of_mut!((*(*xas).xa).xa_head)
+    };
+    let mut offset: u32 = 0;
+    let mut max: u32 = 0;
+    let mut count: i32 = 0;
+    let mut values: i32 = 0;
+    let mut first: *mut () = core::ptr::null_mut();
+    let mut next: *mut () = core::ptr::null_mut();
+    let value: bool = xa_is_value(entry as *const ());
+    if !::slate_support::opaque_is_null(entry) {
+        let allow_root: bool = !xa_is_node(entry as *const ())
+            && !xa_is_zero(entry as *const ());
+        first = xas_create(xas, allow_root);
+    } else {
+        first = xas_load(xas);
+    }
+    if xas_invalid(xas as *const xa_state) {
+        return first;
+    }
+    node = unsafe { (*xas).xa_node };
+    if !::slate_support::opaque_is_null(node)
+        && unsafe { ((*xas).xa_shift as i32) < ((*node).shift as i32) } {
+        unsafe {
+            (*xas).xa_sibs = 0;
+        }
+    }
+    if first == entry && (unsafe { (*xas).xa_sibs }) == 0 {
+        return first;
+    }
+    next = first;
+    offset = unsafe { (*xas).xa_offset as u32 };
+    max = unsafe {
+        ((*xas).xa_offset as i32).wrapping_add((*xas).xa_sibs as i32) as u32
+    };
+    if !::slate_support::opaque_is_null(node) {
+        slot = unsafe { (*node).slots.as_mut_ptr().wrapping_offset(offset as isize) };
+        if (unsafe { (*xas).xa_sibs }) != 0 {
+            xas_squash_marks(xas as *const xa_state);
+        }
+    }
+    if ::slate_support::opaque_is_null(entry) {
+        xas_init_marks(xas as *const xa_state);
+    }
+    loop {
+        // Must clear the marks before setting the entry to NULL,
+        // otherwise xas_for_each_marked may find a NULL entry and
+        // stop early.  rcu_assign_pointer contains a release barrier
+        // so the mark clearing will appear to happen before the
+        // entry is set to NULL.
+        let _r_a_p__v: u64 = entry as u64;
+        if false && _r_a_p__v == 0 {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_242() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!(*slot, _r_a_p__v as *mut ());
+            }
+        } else {
+            kcsan_release!();
+            if !__native_word!() {
+                unsafe { __compiletime_assert_243() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                core::arch::asm!("", options(nostack, att_syntax));
+            }
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_244() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!(*slot, RCU_INITIALIZER!(_r_a_p__v as *mut ()));
+            }
+        }
+        if xa_is_node(next as *const ())
+            && (::slate_support::opaque_is_null(node)
+                || (unsafe { (*node).shift }) != 0) {
+            xas_free_nodes(xas, xa_to_node(next as *const ()));
+        }
+        if ::slate_support::opaque_is_null(node) {
+            break;
+        }
+        count = count
+            .wrapping_add(
+                (::slate_support::opaque_is_null(next) as i32)
+                    .wrapping_sub(::slate_support::opaque_is_null(entry) as i32),
+            );
+        values = values
+            .wrapping_add(
+                (!xa_is_value(first as *const ()) as i32).wrapping_sub(!value as i32),
+            );
+        if !::slate_support::opaque_is_null(entry) {
+            if offset == max {
+                break;
+            }
+            if !xa_is_sibling(entry as *const ()) {
+                entry = xa_mk_sibling(unsafe { (*xas).xa_offset as u32 });
+            }
+        } else {
+            if (offset as u64)
+                == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                    .wrapping_sub(1) {
+                break;
+            }
+        }
+        let __v1: u32 = offset.wrapping_add(1);
+        offset = __v1;
+        next = xa_entry_locked(
+            unsafe { (*xas).xa as *const xarray },
+            node as *const xa_node,
+            __v1,
+        );
+        if !xa_is_sibling(next as *const ()) {
+            if ::slate_support::opaque_is_null(entry) && offset > max {
+                break;
+            }
+            first = next;
+        }
+        slot = slot.wrapping_offset(1 as isize);
+    }
+    update_node(xas, node, count, values);
+    first
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_destroy")]
 extern "C" fn xas_destroy(xas: *mut xa_state) {
-let mut node: *mut xa_node = unsafe { (*xas).xa_alloc };
-while !node.is_null() {
-XA_NODE_BUG_ON!();
-let mut __v1: *mut xa_node;
-let mut __v2: *mut xa_node;
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_224() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*node).parent) as *const *mut xa_node) };
-let __UNIQUE_ID_rcu_223: *mut xa_node = __v2;
-__v1 = __UNIQUE_ID_rcu_223;
-let next: *mut xa_node = __v1;
-unsafe { radix_tree_node_rcu_free(core::ptr::addr_of_mut!((*node).__slate_anon_6.callback_head)) };
-let __v4: *mut xa_node = next;
-node = __v4;
-unsafe {
-(*xas).xa_alloc = __v4;
-}
-}
+    let mut next: *mut xa_node = core::ptr::null_mut();
+    let mut node: *mut xa_node = unsafe { (*xas).xa_alloc };
+    while !::slate_support::opaque_is_null(node) {
+        XA_NODE_BUG_ON!();
+        let mut __v0: *mut xa_node;
+        let mut __v1: *mut xa_node;
+        if !(__native_word__10!()
+            || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_224() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*node).parent) as *const *mut xa_node,
+            )
+        };
+        let __UNIQUE_ID_rcu_223: *mut xa_node = __v1;
+        __v0 = __UNIQUE_ID_rcu_223;
+        next = __v0;
+        unsafe {
+            radix_tree_node_rcu_free(
+                core::ptr::addr_of_mut!((*node).__slate_anon_6.callback_head),
+            )
+        };
+        node = next;
+        unsafe {
+            (*xas).xa_alloc = next;
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_split")]
 extern "C" fn xas_split(xas: *mut xa_state, entry: *mut (), order: u32) {
-let sibs: u32 = (1i32 << order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32)).wrapping_sub(1) as u32;
-let mut offset: u32 = 0;
-let mut marks: u32 = 0;
-let mut node: *mut xa_node = unsafe { core::mem::zeroed() };
-let curr: *mut () = xas_load(xas);
-let mut values: i32 = 0;
-node = unsafe { (*xas).xa_node };
-if xas_top(node) {
-return;
-}
-marks = node_get_marks(node, (unsafe { (*xas).xa_offset }) as u32);
-offset = (((unsafe { (*xas).xa_offset }) as i32) as u32).wrapping_add(sibs);
-loop {
-if ((unsafe { (*xas).xa_shift }) as i32) < ((unsafe { (*node).shift }) as i32) {
-let child: *mut xa_node = unsafe { (*xas).xa_alloc };
-let mut __v0: *mut xa_node;
-let mut __v1: *mut xa_node;
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_257() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*child).parent) as *const *mut xa_node) };
-let __UNIQUE_ID_rcu_256: *mut xa_node = __v1;
-__v0 = __UNIQUE_ID_rcu_256;
-unsafe {
-(*xas).xa_alloc = __v0;
-}
-unsafe {
-(*child).shift = ((*node).shift as i32).wrapping_sub(if IS_ENABLED!() != 0 { 4 } else { 6 }) as u8;
-}
-unsafe {
-(*child).offset = offset as u8;
-}
-unsafe {
-(*child).count = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u8;
-}
-unsafe {
-(*child).nr_values = (if xa_is_value(entry as *const ()) { 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } } else { 0u64 }) as u8;
-}
-loop {
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_258() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__5!((*child).parent, RCU_INITIALIZER!(node));
-if true {
-break;
-}
-}
-node_set_marks(node, offset, child, (unsafe { (*xas).xa_sibs }) as u32, marks);
-let _r_a_p__v: u64 = xa_mk_node(child as *const xa_node) as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_259() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(offset as isize), _r_a_p__v as *mut ());
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word!() {
-unsafe { __compiletime_assert_260() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_261() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(offset as isize), RCU_INITIALIZER!(_r_a_p__v as *mut ()));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-if xa_is_value(curr as *const ()) {
-values = values.wrapping_sub(1);
-}
-xas_update(xas, child);
-} else {
-let canon: u32 = offset.wrapping_sub(((unsafe { (*xas).xa_sibs }) as i32) as u32);
-node_set_marks(node, canon, core::ptr::null_mut::<xa_node>(), 0u32, marks);
-{
-let _r_a_p__v: u64 = entry as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_262() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(canon as isize), _r_a_p__v as *mut ());
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word!() {
-unsafe { __compiletime_assert_263() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_264() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(canon as isize), RCU_INITIALIZER!(_r_a_p__v as *mut ()));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-}
-while offset > canon {
-let _r_a_p__v: u64 = xa_mk_sibling(canon) as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_265() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-let __v29: u32 = offset;
-offset = __v29.wrapping_sub(1);
-unsafe { core::ptr::write_volatile(((*node).slots.as_mut_ptr() as *mut *mut ()).wrapping_offset(__v29 as isize) as *mut *mut (), _r_a_p__v as *mut ()) };
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word!() {
-unsafe { __compiletime_assert_266() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_267() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-let __v36: u32 = offset;
-offset = __v36.wrapping_sub(1);
-unsafe { core::ptr::write_volatile(((*node).slots.as_mut_ptr() as *mut *mut ()).wrapping_offset(__v36 as isize) as *mut *mut (), RCU_INITIALIZER!(_r_a_p__v as *mut ())) };
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-}
-let __v43: i32 = (xa_is_value(entry as *const ()) as i32).wrapping_sub(xa_is_value(curr as *const ()) as i32).wrapping_mul(((unsafe { (*xas).xa_sibs }) as i32).wrapping_add(1));
-values = values.wrapping_add(__v43);
-}
-let __v47: u32 = offset;
-offset = __v47.wrapping_sub(1);
-if __v47 <= (((unsafe { (*xas).xa_offset }) as i32) as u32) {
-break;
-}
-}
-unsafe {
-(*node).nr_values = ((*node).nr_values as i32).wrapping_add(values) as u8;
-}
-xas_update(xas, node);
+    let sibs: u32 = (1i32
+            << order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32))
+        .wrapping_sub(1) as u32;
+    let mut offset: u32 = 0;
+    let mut marks: u32 = 0;
+    let mut node: *mut xa_node = core::ptr::null_mut();
+    let curr: *mut () = xas_load(xas);
+    let mut values: i32 = 0;
+    node = unsafe { (*xas).xa_node };
+    if xas_top(node) {
+        return;
+    }
+    marks = node_get_marks(node, unsafe { (*xas).xa_offset as u32 });
+    offset = unsafe { ((*xas).xa_offset as u32).wrapping_add(sibs) };
+    loop {
+        if unsafe { ((*xas).xa_shift as i32) < ((*node).shift as i32) } {
+            let child: *mut xa_node = unsafe { (*xas).xa_alloc };
+            let mut __v0: *mut xa_node;
+            let mut __v1: *mut xa_node;
+            if !(__native_word__10!()
+                || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_257() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = unsafe {
+                core::ptr::read_volatile(
+                    core::ptr::addr_of_mut!((*child).parent) as *const *mut xa_node,
+                )
+            };
+            let __UNIQUE_ID_rcu_256: *mut xa_node = __v1;
+            __v0 = __UNIQUE_ID_rcu_256;
+            unsafe {
+                (*xas).xa_alloc = __v0;
+                (*child).shift = ((*node).shift as i32)
+                    .wrapping_sub(if IS_ENABLED!() != 0 { 4 } else { 6 }) as u8;
+                (*child).offset = offset as u8;
+                (*child).count = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                    as u8;
+                (*child).nr_values = (if xa_is_value(entry as *const ()) {
+                    1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }
+                } else {
+                    0u64
+                }) as u8;
+            }
+            if !(__native_word__10!()
+                || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_258() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__5!((*child).parent, RCU_INITIALIZER!(node));
+            }
+            node_set_marks(node, offset, child, unsafe { (*xas).xa_sibs as u32 }, marks);
+            let _r_a_p__v: u64 = xa_mk_node(child as *const xa_node) as u64;
+            if false && _r_a_p__v == 0 {
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_259() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE!(
+                        *(*node).slots.as_mut_ptr().wrapping_offset(offset as isize),
+                        _r_a_p__v as *mut ()
+                    );
+                }
+            } else {
+                kcsan_release!();
+                if !__native_word!() {
+                    unsafe { __compiletime_assert_260() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    core::arch::asm!("", options(nostack, att_syntax));
+                }
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_261() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE!(
+                        *(*node).slots.as_mut_ptr().wrapping_offset(offset as isize),
+                        RCU_INITIALIZER!(_r_a_p__v as *mut ())
+                    );
+                }
+            }
+            if xa_is_value(curr as *const ()) {
+                values = values.wrapping_sub(1);
+            }
+            xas_update(xas, child);
+        } else {
+            let canon: u32 = offset.wrapping_sub(unsafe { (*xas).xa_sibs as u32 });
+            node_set_marks(node, canon, core::ptr::null_mut::<xa_node>(), 0u32, marks);
+            let _r_a_p__v: u64 = entry as u64;
+            if false && _r_a_p__v == 0 {
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_262() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE!(
+                        *(*node).slots.as_mut_ptr().wrapping_offset(canon as isize),
+                        _r_a_p__v as *mut ()
+                    );
+                }
+            } else {
+                kcsan_release!();
+                if !__native_word!() {
+                    unsafe { __compiletime_assert_263() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    core::arch::asm!("", options(nostack, att_syntax));
+                }
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_264() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE!(
+                        *(*node).slots.as_mut_ptr().wrapping_offset(canon as isize),
+                        RCU_INITIALIZER!(_r_a_p__v as *mut ())
+                    );
+                }
+            }
+            while offset > canon {
+                let _r_a_p__v: u64 = xa_mk_sibling(canon) as u64;
+                if false && _r_a_p__v == 0 {
+                    if !(__native_word!()
+                        || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                        unsafe { __compiletime_assert_265() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    let __v2: u32 = offset;
+                    offset = __v2.wrapping_sub(1);
+                    unsafe {
+                        core::ptr::write_volatile(
+                            (*node).slots.as_mut_ptr().wrapping_offset(__v2 as isize)
+                                as *mut *mut (),
+                            _r_a_p__v as *mut (),
+                        )
+                    };
+                } else {
+                    kcsan_release!();
+                    if !__native_word!() {
+                        unsafe { __compiletime_assert_266() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    unsafe {
+                        core::arch::asm!("", options(nostack, att_syntax));
+                    }
+                    if !(__native_word!()
+                        || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                        unsafe { __compiletime_assert_267() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    let __v3: u32 = offset;
+                    offset = __v3.wrapping_sub(1);
+                    unsafe {
+                        core::ptr::write_volatile(
+                            (*node).slots.as_mut_ptr().wrapping_offset(__v3 as isize)
+                                as *mut *mut (),
+                            RCU_INITIALIZER!(_r_a_p__v as *mut ()),
+                        )
+                    };
+                }
+            }
+            values = values
+                .wrapping_add(
+                    (xa_is_value(entry as *const ()) as i32)
+                        .wrapping_sub(xa_is_value(curr as *const ()) as i32)
+                        .wrapping_mul(unsafe { ((*xas).xa_sibs as i32).wrapping_add(1) }),
+                );
+        }
+        let __v6: u32 = offset;
+        offset = __v6.wrapping_sub(1);
+        if __v6 <= unsafe { (*xas).xa_offset as u32 } {
+            break;
+        }
+    }
+    unsafe {
+        (*node).nr_values = ((*node).nr_values as i32).wrapping_add(values) as u8;
+    }
+    xas_update(xas, node);
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_split_alloc")]
-extern "C" fn xas_split_alloc(xas: *mut xa_state, entry: *mut (), order: u32, mut gfp: u32) {
-let mut node: core::mem::MaybeUninit<*mut xa_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut xa_node = core::ptr::addr_of_mut!(node) as *mut *mut xa_node;
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut sibs: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-sibs = (1i32 << order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32)).wrapping_sub(1) as u32;
-__ret_warn_on = ((((*xas).xa_shift as i32).wrapping_add(2i32.wrapping_mul(if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })) as u32) <= order) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-core::arch::asm!("252: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 252b - ., 3; .popsection\n# {0}", const 252 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_xas_split_alloc_15, sym __slate_asm_string_xas_split_alloc_16, const 1051 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("253: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 253b - ., 4; .popsection\n# {0}", const 253 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-'__join_0: {
-// XXX: no support for splitting really large entries yet
-let __v7: i64 = (__ret_warn_on != 0) as i64;
-if __v7 == 0 {
-if (((*xas).xa_shift as i32).wrapping_add(if IS_ENABLED!() != 0 { 4 } else { 6 }) as u32) > order {
-return;
-} else {
-if (*(*xas).xa).xa_flags & 32 != 0 {
-let __v4: u32 = gfp;
-gfp = __v4 | (BIT!(22i32) as u32);
-}
-loop {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_2 = alloc_hooks!(kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)) as *mut xa_node;
-if (*__slate_slot_2).is_null() {
-break '__join_0;
-} else {
-__xas_init_node_for_split(xas, *__slate_slot_2, entry);
-loop {
-if true {
-__WRITE_ONCE__5!((*(*__slate_slot_2)).parent, RCU_INITIALIZER!(unsafe { (*xas).xa_alloc }));
-if true {
-break;
-}
-}
-}
-(*xas).xa_alloc = *__slate_slot_2;
-let __v1: u32 = sibs;
-sibs = __v1.wrapping_sub(1);
-if __v1 <= 0 {
-break;
-}
-}
-}
-return;
-}
-}
-}
-xas_destroy(xas);
-xas_set_err(xas, 12i32.wrapping_neg() as i64);
-}
+extern "C" fn xas_split_alloc(
+    xas: *mut xa_state,
+    entry: *mut (),
+    order: u32,
+    mut gfp: u32,
+) {
+    let mut sibs: u32 = (1i32
+            << order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32))
+        .wrapping_sub(1) as u32;
+    // XXX: no support for splitting really large entries yet
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = ((unsafe {
+        ((*xas).xa_shift as i32)
+            .wrapping_add(
+                2i32.wrapping_mul(if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }),
+            ) as u32
+    }) <= order) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "252: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 252b - ., 3; .popsection\n# {0}",
+                const 252i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_xas_split_alloc_1,
+                sym __slate_asm_string_xas_split_alloc_2,
+                const 1051i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "253: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 253b - ., 4; .popsection\n# {0}",
+                const 253i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    '__slate_break_3: {
+        if __v0 == 0 {
+            if (unsafe {
+                ((*xas).xa_shift as i32)
+                    .wrapping_add(if IS_ENABLED!() != 0 { 4 } else { 6 }) as u32
+            }) > order {
+                return;
+            }
+            if (unsafe { (*(*xas).xa).xa_flags }) & XA_FLAGS_ACCOUNT != 0 {
+                gfp |= __GFP_ACCOUNT!();
+            }
+            loop {
+                let mut node: *mut xa_node = core::ptr::null_mut();
+                let mut __v4: *mut ();
+                let mut __v5: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = unsafe {
+                        kmem_cache_alloc_lru_noprof(
+                            radix_tree_node_cachep,
+                            (*xas).xa_lru,
+                            gfp,
+                        )
+                    };
+                    alloc_tag_restore!();
+                } else {
+                    _res = unsafe {
+                        kmem_cache_alloc_lru_noprof(
+                            radix_tree_node_cachep,
+                            (*xas).xa_lru,
+                            gfp,
+                        )
+                    };
+                }
+                __v5 = _res;
+                __v4 = __v5;
+                node = __v4 as *mut xa_node;
+                if ::slate_support::opaque_is_null(node) {
+                    break '__slate_break_3;
+                }
+                __xas_init_node_for_split(xas, node, entry);
+                if !(__native_word__10!()
+                    || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_254() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__5!((*node).parent, RCU_INITIALIZER!((*xas).xa_alloc));
+                    (*xas).xa_alloc = node;
+                }
+                let __v7: u32 = sibs;
+                sibs = __v7.wrapping_sub(1);
+                if __v7 <= 0 {
+                    break;
+                }
+            }
+            return;
+        }
+    }
+    xas_destroy(xas);
+    xas_set_err(xas, ENOMEM.wrapping_neg() as i64);
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_try_split")]
 extern "C" fn xas_try_split(xas: *mut xa_state, entry: *mut (), order: u32) {
-let sibs: u32 = (1i32 << order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32)).wrapping_sub(1) as u32;
-let mut offset: u32 = 0;
-let mut marks: u32 = 0;
-let mut node: *mut xa_node = unsafe { core::mem::zeroed() };
-let curr: *mut () = xas_load(xas);
-let mut values: i32 = 0;
-let mut gfp: u32 = (BIT!(11i32) as u32) | (BIT!(13i32) as u32);
-node = unsafe { (*xas).xa_node };
-if xas_top(node) {
-return;
-}
-if (unsafe { (*(*xas).xa).xa_flags }) & 32 != 0 {
-let __v0: u32 = gfp;
-gfp = __v0 | (BIT!(22i32) as u32);
-}
-marks = node_get_marks(node, (unsafe { (*xas).xa_offset }) as u32);
-offset = (((unsafe { (*xas).xa_offset }) as i32) as u32).wrapping_add(sibs);
-if ((unsafe { (*xas).xa_shift }) as i32) < ((unsafe { (*node).shift }) as i32) {
-let mut child: *mut xa_node = unsafe { (*xas).xa_alloc };
-let expected_sibs: u32 = (1i32 << order.wrapping_sub(1) % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32)).wrapping_sub(1) as u32;
-// No support for splitting sibling entries
-// (horizontally) or cascade split (vertically), which
-// requires two or more new xa_nodes.
-// Since if one xa_node allocation fails,
-// it is hard to free the prior allocations.
-if sibs != 0 || (((unsafe { (*xas).xa_sibs }) as i32) as u32) != expected_sibs {
-xas_destroy(xas);
-xas_set_err(xas, 22i32.wrapping_neg() as i64);
-return;
-}
-if child.is_null() {
-child = alloc_hooks!(unsafe { kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp) }) as *mut xa_node;
-if child.is_null() {
-xas_destroy(xas);
-xas_set_err(xas, 12i32.wrapping_neg() as i64);
-return;
-}
-loop {
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_270() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__5!((*child).parent, RCU_INITIALIZER!(unsafe { (*xas).xa_alloc }));
-if true {
-break;
-}
-}
-}
-__xas_init_node_for_split(xas, child, entry);
-let mut __v10: *mut xa_node;
-let mut __v11: *mut xa_node;
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_272() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v11 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*child).parent) as *const *mut xa_node) };
-let __UNIQUE_ID_rcu_271: *mut xa_node = __v11;
-__v10 = __UNIQUE_ID_rcu_271;
-unsafe {
-(*xas).xa_alloc = __v10;
-}
-unsafe {
-(*child).shift = ((*node).shift as i32).wrapping_sub(if IS_ENABLED!() != 0 { 4 } else { 6 }) as u8;
-}
-unsafe {
-(*child).offset = offset as u8;
-}
-unsafe {
-(*child).count = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u8;
-}
-unsafe {
-(*child).nr_values = (if xa_is_value(entry as *const ()) { 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } } else { 0u64 }) as u8;
-}
-loop {
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_273() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__5!((*child).parent, RCU_INITIALIZER!(node));
-if true {
-break;
-}
-}
-node_set_marks(node, offset, child, (unsafe { (*xas).xa_sibs }) as u32, marks);
-let _r_a_p__v: u64 = xa_mk_node(child as *const xa_node) as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_274() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(offset as isize), _r_a_p__v as *mut ());
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word!() {
-unsafe { __compiletime_assert_275() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_276() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(offset as isize), RCU_INITIALIZER!(_r_a_p__v as *mut ()));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-if xa_is_value(curr as *const ()) {
-values = values.wrapping_sub(1);
-}
-xas_update(xas, child);
-} else {
-loop {
-let canon: u32 = offset.wrapping_sub(((unsafe { (*xas).xa_sibs }) as i32) as u32);
-node_set_marks(node, canon, core::ptr::null_mut::<xa_node>(), 0u32, marks);
-{
-let _r_a_p__v: u64 = entry as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_277() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(canon as isize), _r_a_p__v as *mut ());
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word!() {
-unsafe { __compiletime_assert_278() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_279() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(canon as isize), RCU_INITIALIZER!(_r_a_p__v as *mut ()));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-}
-while offset > canon {
-let _r_a_p__v: u64 = xa_mk_sibling(canon) as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_280() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-let __v39: u32 = offset;
-offset = __v39.wrapping_sub(1);
-unsafe { core::ptr::write_volatile(((*node).slots.as_mut_ptr() as *mut *mut ()).wrapping_offset(__v39 as isize) as *mut *mut (), _r_a_p__v as *mut ()) };
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word!() {
-unsafe { __compiletime_assert_281() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_282() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-let __v46: u32 = offset;
-offset = __v46.wrapping_sub(1);
-unsafe { core::ptr::write_volatile(((*node).slots.as_mut_ptr() as *mut *mut ()).wrapping_offset(__v46 as isize) as *mut *mut (), RCU_INITIALIZER!(_r_a_p__v as *mut ())) };
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-}
-let __v53: i32 = (xa_is_value(entry as *const ()) as i32).wrapping_sub(xa_is_value(curr as *const ()) as i32).wrapping_mul(((unsafe { (*xas).xa_sibs }) as i32).wrapping_add(1));
-values = values.wrapping_add(__v53);
-let __v57: u32 = offset;
-offset = __v57.wrapping_sub(1);
-if __v57 <= (((unsafe { (*xas).xa_offset }) as i32) as u32) {
-break;
-}
-}
-}
-unsafe {
-(*node).nr_values = ((*node).nr_values as i32).wrapping_add(values) as u8;
-}
-xas_update(xas, node);
+    let sibs: u32 = (1i32
+            << order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32))
+        .wrapping_sub(1) as u32;
+    let mut offset: u32 = 0;
+    let mut marks: u32 = 0;
+    let mut node: *mut xa_node = core::ptr::null_mut();
+    let curr: *mut () = xas_load(xas);
+    let mut values: i32 = 0;
+    let mut gfp: u32 = GFP_NOWAIT!();
+    node = unsafe { (*xas).xa_node };
+    if xas_top(node) {
+        return;
+    }
+    if (unsafe { (*(*xas).xa).xa_flags }) & XA_FLAGS_ACCOUNT != 0 {
+        gfp |= __GFP_ACCOUNT!();
+    }
+    marks = node_get_marks(node, unsafe { (*xas).xa_offset as u32 });
+    offset = unsafe { ((*xas).xa_offset as u32).wrapping_add(sibs) };
+    if unsafe { ((*xas).xa_shift as i32) < ((*node).shift as i32) } {
+        let mut child: *mut xa_node = unsafe { (*xas).xa_alloc };
+        let expected_sibs: u32 = (1i32
+                << order.wrapping_sub(1)
+                    % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32))
+            .wrapping_sub(1) as u32;
+        // No support for splitting sibling entries
+        // (horizontally) or cascade split (vertically), which
+        // requires two or more new xa_nodes.
+        // Since if one xa_node allocation fails,
+        // it is hard to free the prior allocations.
+        if sibs != 0 || (unsafe { (*xas).xa_sibs as u32 }) != expected_sibs {
+            xas_destroy(xas);
+            xas_set_err(xas, EINVAL.wrapping_neg() as i64);
+            return;
+        }
+        if ::slate_support::opaque_is_null(child) {
+            let mut __v0: *mut ();
+            let mut __v1: *mut ();
+            let mut _res: *mut () = core::ptr::null_mut();
+            if mem_alloc_profiling_enabled() {
+                let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                _old = core::ptr::null_mut::<alloc_tag>();
+                _res = unsafe {
+                    kmem_cache_alloc_lru_noprof(
+                        radix_tree_node_cachep,
+                        (*xas).xa_lru,
+                        gfp,
+                    )
+                };
+                alloc_tag_restore!();
+            } else {
+                _res = unsafe {
+                    kmem_cache_alloc_lru_noprof(
+                        radix_tree_node_cachep,
+                        (*xas).xa_lru,
+                        gfp,
+                    )
+                };
+            }
+            __v1 = _res;
+            __v0 = __v1;
+            child = __v0 as *mut xa_node;
+            if ::slate_support::opaque_is_null(child) {
+                xas_destroy(xas);
+                xas_set_err(xas, ENOMEM.wrapping_neg() as i64);
+                return;
+            }
+            if !(__native_word__10!()
+                || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_270() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__5!((*child).parent, RCU_INITIALIZER!((*xas).xa_alloc));
+            }
+        }
+        __xas_init_node_for_split(xas, child, entry);
+        let mut __v2: *mut xa_node;
+        let mut __v3: *mut xa_node;
+        if !(__native_word__10!()
+            || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_272() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*child).parent) as *const *mut xa_node,
+            )
+        };
+        let __UNIQUE_ID_rcu_271: *mut xa_node = __v3;
+        __v2 = __UNIQUE_ID_rcu_271;
+        unsafe {
+            (*xas).xa_alloc = __v2;
+            (*child).shift = ((*node).shift as i32)
+                .wrapping_sub(if IS_ENABLED!() != 0 { 4 } else { 6 }) as u8;
+            (*child).offset = offset as u8;
+            (*child).count = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                as u8;
+            (*child).nr_values = (if xa_is_value(entry as *const ()) {
+                1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }
+            } else {
+                0u64
+            }) as u8;
+        }
+        if !(__native_word__10!()
+            || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_273() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__5!((*child).parent, RCU_INITIALIZER!(node));
+        }
+        node_set_marks(node, offset, child, unsafe { (*xas).xa_sibs as u32 }, marks);
+        let _r_a_p__v: u64 = xa_mk_node(child as *const xa_node) as u64;
+        if false && _r_a_p__v == 0 {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_274() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!(
+                    *(*node).slots.as_mut_ptr().wrapping_offset(offset as isize),
+                    _r_a_p__v as *mut ()
+                );
+            }
+        } else {
+            kcsan_release!();
+            if !__native_word!() {
+                unsafe { __compiletime_assert_275() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                core::arch::asm!("", options(nostack, att_syntax));
+            }
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_276() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!(
+                    *(*node).slots.as_mut_ptr().wrapping_offset(offset as isize),
+                    RCU_INITIALIZER!(_r_a_p__v as *mut ())
+                );
+            }
+        }
+        if xa_is_value(curr as *const ()) {
+            values = values.wrapping_sub(1);
+        }
+        xas_update(xas, child);
+    } else {
+        loop {
+            let canon: u32 = offset.wrapping_sub(unsafe { (*xas).xa_sibs as u32 });
+            node_set_marks(node, canon, core::ptr::null_mut::<xa_node>(), 0u32, marks);
+            let _r_a_p__v: u64 = entry as u64;
+            if false && _r_a_p__v == 0 {
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_277() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE!(
+                        *(*node).slots.as_mut_ptr().wrapping_offset(canon as isize),
+                        _r_a_p__v as *mut ()
+                    );
+                }
+            } else {
+                kcsan_release!();
+                if !__native_word!() {
+                    unsafe { __compiletime_assert_278() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    core::arch::asm!("", options(nostack, att_syntax));
+                }
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_279() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE!(
+                        *(*node).slots.as_mut_ptr().wrapping_offset(canon as isize),
+                        RCU_INITIALIZER!(_r_a_p__v as *mut ())
+                    );
+                }
+            }
+            while offset > canon {
+                let _r_a_p__v: u64 = xa_mk_sibling(canon) as u64;
+                if false && _r_a_p__v == 0 {
+                    if !(__native_word!()
+                        || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                        unsafe { __compiletime_assert_280() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    let __v4: u32 = offset;
+                    offset = __v4.wrapping_sub(1);
+                    unsafe {
+                        core::ptr::write_volatile(
+                            (*node).slots.as_mut_ptr().wrapping_offset(__v4 as isize)
+                                as *mut *mut (),
+                            _r_a_p__v as *mut (),
+                        )
+                    };
+                } else {
+                    kcsan_release!();
+                    if !__native_word!() {
+                        unsafe { __compiletime_assert_281() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    unsafe {
+                        core::arch::asm!("", options(nostack, att_syntax));
+                    }
+                    if !(__native_word!()
+                        || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                        unsafe { __compiletime_assert_282() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    let __v5: u32 = offset;
+                    offset = __v5.wrapping_sub(1);
+                    unsafe {
+                        core::ptr::write_volatile(
+                            (*node).slots.as_mut_ptr().wrapping_offset(__v5 as isize)
+                                as *mut *mut (),
+                            RCU_INITIALIZER!(_r_a_p__v as *mut ()),
+                        )
+                    };
+                }
+            }
+            values = values
+                .wrapping_add(
+                    (xa_is_value(entry as *const ()) as i32)
+                        .wrapping_sub(xa_is_value(curr as *const ()) as i32)
+                        .wrapping_mul(unsafe { ((*xas).xa_sibs as i32).wrapping_add(1) }),
+                );
+            let __v8: u32 = offset;
+            offset = __v8.wrapping_sub(1);
+            if __v8 <= unsafe { (*xas).xa_offset as u32 } {
+                break;
+            }
+        }
+    }
+    unsafe {
+        (*node).nr_values = ((*node).nr_values as i32).wrapping_add(values) as u8;
+    }
+    xas_update(xas, node);
 }
 
 fn xas_reload(xas: *mut xa_state) -> *mut () {
-let node: *mut xa_node = unsafe { (*xas).xa_node };
-let mut offset: u8 = 0;
-if node.is_null() {
-return xa_head((unsafe { (*xas).xa }) as *const xarray);
-}
-if IS_ENABLED__2!() != 0 {
-offset = ((unsafe { (*xas).xa_index }) >> ((unsafe { (*node).shift }) as i32) & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)) as u8;
-let entry: *mut () = xa_entry((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node, offset as u32);
-if !xa_is_sibling(entry as *const ()) {
-return entry;
-}
-offset = xa_to_sibling(entry as *const ()) as u8;
-} else {
-offset = unsafe { (*xas).xa_offset };
-}
-xa_entry((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node, offset as u32)
+    let node: *mut xa_node = unsafe { (*xas).xa_node };
+    let mut entry: *mut () = core::ptr::null_mut();
+    let mut offset: u8 = 0;
+    if ::slate_support::opaque_is_null(node) {
+        return xa_head(unsafe { (*xas).xa as *const xarray });
+    }
+    if IS_ENABLED__2!() != 0 {
+        offset = ((unsafe { (*xas).xa_index >> ((*node).shift as i32) })
+            & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1))
+            as u8;
+        entry = xa_entry(
+            unsafe { (*xas).xa as *const xarray },
+            node as *const xa_node,
+            offset as u32,
+        );
+        if !xa_is_sibling(entry as *const ()) {
+            return entry;
+        }
+        offset = xa_to_sibling(entry as *const ()) as u8;
+    } else {
+        offset = unsafe { (*xas).xa_offset };
+    }
+    xa_entry(
+        unsafe { (*xas).xa as *const xarray },
+        node as *const xa_node,
+        offset as u32,
+    )
 }
 
-fn xas_set(xas: &mut xa_state, index: u64) {
-unsafe {
-(*(xas as *mut xa_state)).xa_index = index;
-}
-unsafe {
-(*(xas as *mut xa_state)).xa_node = 3u64 as *mut xa_node;
-}
+fn xas_set(xas: *mut xa_state, index: u64) {
+    unsafe {
+        (*xas).xa_index = index;
+        (*xas).xa_node = 3u64 as *mut xa_node;
+    }
 }
 
-fn xas_set_order(xas: &mut xa_state, index: u64, order: u32) {
-unsafe {
-(*(xas as *mut xa_state)).xa_index = if order < 64 { index >> order << order } else { 0 };
-}
-unsafe {
-(*(xas as *mut xa_state)).xa_shift = order.wrapping_sub(order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32)) as u8;
-}
-unsafe {
-(*(xas as *mut xa_state)).xa_sibs = (1i32 << order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32)).wrapping_sub(1) as u8;
-}
-unsafe {
-(*(xas as *mut xa_state)).xa_node = 3u64 as *mut xa_node;
-}
+fn xas_set_order(xas: *mut xa_state, index: u64, order: u32) {
+    unsafe {
+        (*xas).xa_index = if order < (BITS_PER_LONG as u32) {
+            index >> order << order
+        } else {
+            0
+        };
+        (*xas).xa_shift = order
+            .wrapping_sub(
+                order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32),
+            ) as u8;
+        (*xas).xa_sibs = (1i32
+                << order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32))
+            .wrapping_sub(1) as u8;
+        (*xas).xa_node = 3u64 as *mut xa_node;
+    }
 }
 
 fn xas_next_entry(xas: *mut xa_state, max: u64) -> *mut () {
-let node: *mut xa_node = unsafe { (*xas).xa_node };
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-if unlikely!(xas_not_node(node) || (unsafe { (*node).shift }) != 0 || (((unsafe { (*xas).xa_offset }) as i32) as u64) != (unsafe { (*xas).xa_index }) & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)) != 0 {
-return xas_find(xas, max);
-}
-loop {
-if unlikely!((unsafe { (*xas).xa_index }) >= max) != 0 {
-return xas_find(xas, max);
-}
-if unlikely!((((unsafe { (*xas).xa_offset }) as i32) as u64) == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)) != 0 {
-return xas_find(xas, max);
-}
-entry = xa_entry((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node, ((unsafe { (*xas).xa_offset }) as i32).wrapping_add(1) as u32);
-if unlikely!(xa_is_internal(entry as *const ())) != 0 {
-return xas_find(xas, max);
-}
-unsafe {
-(*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_add(1) as u8;
-}
-let __v4: u64 = unsafe { (*xas).xa_index };
-unsafe {
-(*xas).xa_index = __v4.wrapping_add(1);
-}
-if !entry.is_null() {
-break;
-}
-}
-entry
+    let node: *mut xa_node = unsafe { (*xas).xa_node };
+    let mut entry: *mut () = core::ptr::null_mut();
+    if unlikely!(
+        xas_not_node(node) || (unsafe { (*node).shift }) != 0
+            || (unsafe { (*xas).xa_offset as u64 })
+                != (unsafe { (*xas).xa_index })
+                    & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                        .wrapping_sub(1)
+    ) != 0 {
+        return xas_find(xas, max);
+    }
+    loop {
+        if unlikely!((unsafe { (*xas).xa_index }) >= max) != 0 {
+            return xas_find(xas, max);
+        }
+        if unlikely!(
+            (unsafe { (*xas).xa_offset as u64 })
+                == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)
+        ) != 0 {
+            return xas_find(xas, max);
+        }
+        entry = unsafe {
+            xa_entry(
+                (*xas).xa as *const xarray,
+                node as *const xa_node,
+                ((*xas).xa_offset as i32).wrapping_add(1) as u32,
+            )
+        };
+        if unlikely!(xa_is_internal(entry as *const ())) != 0 {
+            return xas_find(xas, max);
+        }
+        unsafe {
+            (*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_add(1) as u8;
+            (*xas).xa_index = (*xas).xa_index.wrapping_add(1);
+        }
+        if !::slate_support::opaque_is_null(entry) {
+            break;
+        }
+    }
+    entry
 }
 
 fn xas_find_chunk(xas: *mut xa_state, advance: bool, mark: u32) -> u32 {
-let addr: *mut u64 = unsafe { (*((*(*xas).xa_node).__slate_anon_8.marks.as_mut_ptr() as *mut [u64; 1]).wrapping_offset(mark as isize)).as_mut_ptr() as *mut u64 };
-let mut offset: u32 = (unsafe { (*xas).xa_offset }) as u32;
-if advance {
-offset = offset.wrapping_add(1);
-}
-if 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } == 64 {
-if (offset as u64) < 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-let data: u64 = (unsafe { *addr }) & 18446744073709551615u64 << offset;
-if data != 0 {
-return __ffs!(data) as u32;
-}
-}
-return (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32;
-}
-find_next_bit(addr as *const u64, 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }, offset as u64) as u32
+    let addr: *mut u64 = unsafe {
+        (*(*(*xas).xa_node).__slate_anon_8.marks
+                .as_mut_ptr()
+                .wrapping_offset((mark as u32) as isize))
+            .as_mut_ptr()
+    };
+    let mut offset: u32 = unsafe { (*xas).xa_offset as u32 };
+    if advance {
+        offset = offset.wrapping_add(1);
+    }
+    if 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } == (BITS_PER_LONG as u64) {
+        if (offset as u64) < 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+            let data: u64 = (unsafe { *addr }) & !0u64 << offset;
+            if data != 0 {
+                return __ffs!(data) as u32;
+            }
+        }
+        return (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32;
+    }
+    find_next_bit(
+        addr as *const u64,
+        1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 },
+        offset as u64,
+    ) as u32
 }
 
 fn xas_next_marked(xas: *mut xa_state, max: u64, mark: u32) -> *mut () {
-let node: *mut xa_node = unsafe { (*xas).xa_node };
-let mut offset: u32 = 0;
-if unlikely!(xas_not_node(node) || (unsafe { (*node).shift }) != 0) != 0 {
-return xas_find_marked(xas, max, mark);
-}
-offset = xas_find_chunk(xas, true, mark);
-unsafe {
-(*xas).xa_offset = offset as u8;
-}
-unsafe {
-(*xas).xa_index = ((*xas).xa_index & !(1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)).wrapping_add(offset as u64);
-}
-if (unsafe { (*xas).xa_index }) > max {
-return core::ptr::null_mut::<()>();
-}
-if (offset as u64) == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-return xas_find_marked(xas, max, mark);
-}
-let entry: *mut () = xa_entry((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node, offset);
-if entry.is_null() {
-return xas_find_marked(xas, max, mark);
-}
-entry
+    let node: *mut xa_node = unsafe { (*xas).xa_node };
+    let mut entry: *mut () = core::ptr::null_mut();
+    let mut offset: u32 = 0;
+    if unlikely!(xas_not_node(node) || (unsafe { (*node).shift }) != 0) != 0 {
+        return xas_find_marked(xas, max, mark);
+    }
+    offset = xas_find_chunk(xas, true, mark);
+    unsafe {
+        (*xas).xa_offset = offset as u8;
+        (*xas).xa_index = ((*xas).xa_index
+                & !(1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                    .wrapping_sub(1))
+            .wrapping_add(offset as u64);
+    }
+    if (unsafe { (*xas).xa_index }) > max {
+        return core::ptr::null_mut::<()>();
+    }
+    if (offset as u64) == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+        return xas_find_marked(xas, max, mark);
+    }
+    entry = xa_entry(
+        unsafe { (*xas).xa as *const xarray },
+        node as *const xa_node,
+        offset,
+    );
+    if ::slate_support::opaque_is_null(entry) {
+        return xas_find_marked(xas, max, mark);
+    }
+    entry
 }
 
 // xas_for_each() - Iterate over a range of an XArray.
@@ -4656,85 +4875,92 @@ entry
 // @parent refers to the @xa_node closer to the head than @node.
 // @entry refers to something stored in a slot in the xarray
 fn xa_lock_type(xa: *const xarray) -> u32 {
-(unsafe { (*xa).xa_flags }) & 3
+    (unsafe { (*xa).xa_flags as u32 }) & 3
 }
 
 fn xas_lock_type(xas: *mut xa_state, lock_type: u32) {
-if lock_type == 1 {
-xas_lock_irq!(xas);
-} else {
-if lock_type == 2 {
-xas_lock_bh!(xas);
-} else {
-xas_lock!(xas);
-}
-}
+    if lock_type == XA_LOCK_IRQ {
+        xas_lock_irq!(xas);
+    } else {
+        if lock_type == XA_LOCK_BH {
+            xas_lock_bh!(xas);
+        } else {
+            xas_lock!(xas);
+        }
+    }
 }
 
 fn xas_unlock_type(xas: *mut xa_state, lock_type: u32) {
-if lock_type == 1 {
-xas_unlock_irq!(xas);
-} else {
-if lock_type == 2 {
-xas_unlock_bh!(xas);
-} else {
-xas_unlock!(xas);
-}
-}
+    if lock_type == XA_LOCK_IRQ {
+        xas_unlock_irq!(xas);
+    } else {
+        if lock_type == XA_LOCK_BH {
+            xas_unlock_bh!(xas);
+        } else {
+            xas_unlock!(xas);
+        }
+    }
 }
 
 fn xa_track_free(xa: *const xarray) -> bool {
-(unsafe { (*xa).xa_flags }) & 4 != 0
+    (unsafe { (*xa).xa_flags }) & XA_FLAGS_TRACK_FREE != 0
 }
 
 fn xa_zero_busy(xa: *const xarray) -> bool {
-(unsafe { (*xa).xa_flags }) & 8 != 0
+    (unsafe { (*xa).xa_flags }) & XA_FLAGS_ZERO_BUSY != 0
 }
 
 fn xa_mark_set(xa: *mut xarray, mark: u32) {
-if (unsafe { (*xa).xa_flags }) & XA_FLAGS_MARK!(mark) == 0 {
-let __v1: u32 = unsafe { (*xa).xa_flags };
-let __v2: u32 = __v1 | XA_FLAGS_MARK!(mark);
-unsafe {
-(*xa).xa_flags = __v2;
-}
-}
+    if (unsafe { (*xa).xa_flags }) & XA_FLAGS_MARK!(mark) == 0 {
+        unsafe {
+            (*xa).xa_flags |= XA_FLAGS_MARK!(mark);
+        }
+    }
 }
 
 fn xa_mark_clear(xa: *mut xarray, mark: u32) {
-if (unsafe { (*xa).xa_flags }) & XA_FLAGS_MARK!(mark) != 0 {
-let __v1: u32 = unsafe { (*xa).xa_flags };
-let __v2: u32 = __v1 & !XA_FLAGS_MARK!(mark);
-unsafe {
-(*xa).xa_flags = __v2;
-}
-}
+    if (unsafe { (*xa).xa_flags }) & XA_FLAGS_MARK!(mark) != 0 {
+        unsafe {
+            (*xa).xa_flags &= !XA_FLAGS_MARK!(mark);
+        }
+    }
 }
 
 fn node_marks(node: *mut xa_node, mark: u32) -> *mut u64 {
-unsafe { (*((*node).__slate_anon_8.marks.as_mut_ptr() as *mut [u64; 1]).wrapping_offset(mark as isize)).as_mut_ptr() as *mut u64 }
+    unsafe {
+        (*(*node).__slate_anon_8.marks
+                .as_mut_ptr()
+                .wrapping_offset((mark as u32) as isize))
+            .as_mut_ptr()
+    }
 }
 
 fn node_get_mark(node: *mut xa_node, offset: u32, mark: u32) -> bool {
-test_bit__9!(offset, node_marks(node, mark)) != 0
+    test_bit__4!(offset, node_marks(node, mark)) != 0
 }
 
 /// returns true if the bit was set
 fn node_set_mark(node: *mut xa_node, offset: u32, mark: u32) -> bool {
-__test_and_set_bit!(offset, node_marks(node, mark)) != 0
+    __test_and_set_bit!(offset, node_marks(node, mark)) != 0
 }
 
 /// returns true if the bit was set
 fn node_clear_mark(node: *mut xa_node, offset: u32, mark: u32) -> bool {
-__test_and_clear_bit!(offset, node_marks(node, mark)) != 0
+    __test_and_clear_bit!(offset, node_marks(node, mark)) != 0
 }
 
 fn node_any_mark(node: *mut xa_node, mark: u32) -> bool {
-!bitmap_empty(node_marks(node, mark) as *const u64, (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32)
+    !bitmap_empty(
+        node_marks(node, mark) as *const u64,
+        (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32,
+    )
 }
 
 fn node_mark_all(node: *mut xa_node, mark: u32) {
-bitmap_fill(node_marks(node, mark), (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32);
+    bitmap_fill(
+        node_marks(node, mark),
+        (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32,
+    );
 }
 
 /// xas_squash_marks() - Merge all marks to the first entry
@@ -4743,58 +4969,70 @@ bitmap_fill(node_marks(node, mark), (1u64 << if IS_ENABLED!() != 0 { 4i32 } else
 /// Set a mark on the first entry if any entry has it set.  Clear marks on
 /// all sibling entries.
 fn xas_squash_marks(xas: *const xa_state) {
-let mut mark: u32 = 0;
-let limit: u32 = ((unsafe { (*xas).xa_offset }) as i32).wrapping_add((unsafe { (*xas).xa_sibs }) as i32).wrapping_add(1) as u32;
-loop {
-let marks: *mut u64 = node_marks(unsafe { (*xas).xa_node }, mark);
-if find_next_bit(marks as *const u64, limit as u64, ((unsafe { (*xas).xa_offset }) as i32).wrapping_add(1) as u64) != (limit as u64) {
-__set_bit__3!(unsafe { (*xas).xa_offset }, marks);
-bitmap_clear(marks, ((unsafe { (*xas).xa_offset }) as i32).wrapping_add(1) as u32, (unsafe { (*xas).xa_sibs }) as u32);
-}
-if mark == 2 {
-break;
-}
-mark_inc!(mark);
-}
+    let mut mark: u32 = 0;
+    let limit: u32 = unsafe {
+        ((*xas).xa_offset as i32).wrapping_add((*xas).xa_sibs as i32).wrapping_add(1)
+            as u32
+    };
+    loop {
+        let marks: *mut u64 = node_marks(unsafe { (*xas).xa_node }, mark);
+        if find_next_bit(
+            marks as *const u64,
+            limit as u64,
+            unsafe { ((*xas).xa_offset as i32).wrapping_add(1) as u64 },
+        ) != (limit as u64) {
+            unsafe {
+                __set_bit__3!((*xas).xa_offset, marks);
+            }
+            unsafe {
+                bitmap_clear(
+                    marks,
+                    ((*xas).xa_offset as i32).wrapping_add(1) as u32,
+                    (*xas).xa_sibs as u32,
+                )
+            };
+        }
+        if mark == XA_MARK_MAX {
+            break;
+        }
+        mark_inc!(mark);
+    }
 }
 
 /// extracts the offset within this node from the index
 fn get_offset(index: u64, node: *mut xa_node) -> u32 {
-(index >> ((unsafe { (*node).shift }) as i32) & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)) as u32
+    (index >> unsafe { (*node).shift as i32 }
+        & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)) as u32
 }
 
 fn xas_set_offset(xas: *mut xa_state) {
-unsafe {
-(*xas).xa_offset = get_offset((*xas).xa_index, (*xas).xa_node) as u8;
-}
+    unsafe {
+        (*xas).xa_offset = get_offset((*xas).xa_index, (*xas).xa_node) as u8;
+    }
 }
 
 /// move the index either forwards (find) or backwards (sibling slot)
 fn xas_move_index(xas: *mut xa_state, offset: u64) {
-let shift: u32 = (unsafe { (*(*xas).xa_node).shift }) as u32;
-let __v1: u64 = unsafe { (*xas).xa_index };
-let __v2: u64 = __v1 & !(1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) << shift;
-unsafe {
-(*xas).xa_index = __v2;
-}
-let __v4: u64 = unsafe { (*xas).xa_index };
-unsafe {
-(*xas).xa_index = __v4.wrapping_add(offset << shift);
-}
+    let shift: u32 = unsafe { (*(*xas).xa_node).shift as u32 };
+    unsafe {
+        (*xas).xa_index &= !(1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+            .wrapping_sub(1) << shift;
+        (*xas).xa_index = (*xas).xa_index.wrapping_add(offset << shift);
+    }
 }
 
 fn xas_next_offset(xas: *mut xa_state) {
-unsafe {
-(*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_add(1) as u8;
-}
-xas_move_index(xas, (unsafe { (*xas).xa_offset }) as u64);
+    unsafe {
+        (*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_add(1) as u8;
+    }
+    xas_move_index(xas, unsafe { (*xas).xa_offset as u64 });
 }
 
 fn set_bounds(xas: *mut xa_state) -> *mut () {
-unsafe {
-(*xas).xa_node = 1u64 as *mut xa_node;
-}
-core::ptr::null_mut::<()>()
+    unsafe {
+        (*xas).xa_node = 1u64 as *mut xa_node;
+    }
+    core::ptr::null_mut::<()>()
 }
 
 /// Starts a walk.  If the @xas is already valid, we assume that it's on
@@ -4803,47 +5041,57 @@ core::ptr::null_mut::<()>()
 /// of the xarray, return NULL without changing @xas->xa_node.  Otherwise
 /// set @xas->xa_node to NULL and return the current head of the array.
 fn xas_start(xas: *mut xa_state) -> *mut () {
-if xas_valid(xas as *const xa_state) {
-return xas_reload(xas);
-}
-if xas_error(xas as *const xa_state) != 0 {
-return core::ptr::null_mut::<()>();
-}
-let entry: *mut () = xa_head((unsafe { (*xas).xa }) as *const xarray);
-if !xa_is_node(entry as *const ()) {
-if (unsafe { (*xas).xa_index }) != 0 {
-return set_bounds(xas);
-}
-} else {
-if (unsafe { (*xas).xa_index }) >> ((unsafe { (*xa_to_node(entry as *const ())).shift }) as i32) > (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
-return set_bounds(xas);
-}
-}
-unsafe {
-(*xas).xa_node = core::ptr::null_mut::<xa_node>();
-}
-entry
+    let mut entry: *mut () = core::ptr::null_mut();
+    if xas_valid(xas as *const xa_state) {
+        return xas_reload(xas);
+    }
+    if xas_error(xas as *const xa_state) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    entry = xa_head(unsafe { (*xas).xa as *const xarray });
+    if !xa_is_node(entry as *const ()) {
+        if (unsafe { (*xas).xa_index }) != 0 {
+            return set_bounds(xas);
+        }
+    } else {
+        if (unsafe {
+            (*xas).xa_index >> ((*xa_to_node(entry as *const ())).shift as i32)
+        }) > (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
+            return set_bounds(xas);
+        }
+    }
+    unsafe {
+        (*xas).xa_node = core::ptr::null_mut::<xa_node>();
+    }
+    entry
 }
 
 #[inline(always)]
 fn xas_descend(xas: *mut xa_state, node: *mut xa_node) -> *mut () {
-let mut offset: u32 = get_offset(unsafe { (*xas).xa_index }, node);
-let mut entry: *mut () = xa_entry((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node, offset);
-unsafe {
-(*xas).xa_node = node;
-}
-while xa_is_sibling(entry as *const ()) {
-offset = xa_to_sibling(entry as *const ()) as u32;
-entry = xa_entry((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node, offset);
-let __v0: bool = (unsafe { (*node).shift }) != 0 && xa_is_node(entry as *const ());
-if __v0 {
-entry = xa_mk_internal(256u64);
-}
-}
-unsafe {
-(*xas).xa_offset = offset as u8;
-}
-entry
+    let mut offset: u32 = get_offset(unsafe { (*xas).xa_index }, node);
+    let mut entry: *mut () = xa_entry(
+        unsafe { (*xas).xa as *const xarray },
+        node as *const xa_node,
+        offset,
+    );
+    unsafe {
+        (*xas).xa_node = node;
+    }
+    while xa_is_sibling(entry as *const ()) {
+        offset = xa_to_sibling(entry as *const ()) as u32;
+        entry = xa_entry(
+            unsafe { (*xas).xa as *const xarray },
+            node as *const xa_node,
+            offset,
+        );
+        if (unsafe { (*node).shift }) != 0 && xa_is_node(entry as *const ()) {
+            entry = xa_mk_internal(256u64);
+        }
+    }
+    unsafe {
+        (*xas).xa_offset = offset as u8;
+    }
+    entry
 }
 
 /// xas_load() - Load an entry from the XArray (advanced).
@@ -4862,30 +5110,41 @@ entry
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_load")]
 extern "C" fn xas_load(xas: *mut xa_state) -> *mut () {
-let mut entry: *mut () = xas_start(xas);
-while xa_is_node(entry as *const ()) {
-let node: *mut xa_node = xa_to_node(entry as *const ());
-if ((unsafe { (*xas).xa_shift }) as i32) > ((unsafe { (*node).shift }) as i32) {
-break;
-}
-entry = xas_descend(xas, node);
-if ((unsafe { (*node).shift }) as i32) == 0 {
-break;
-}
-}
-entry
+    let mut entry: *mut () = xas_start(xas);
+    while xa_is_node(entry as *const ()) {
+        let node: *mut xa_node = xa_to_node(entry as *const ());
+        if unsafe { ((*xas).xa_shift as i32) > ((*node).shift as i32) } {
+            break;
+        }
+        entry = xas_descend(xas, node);
+        if (unsafe { (*node).shift as i32 }) == 0 {
+            break;
+        }
+    }
+    entry
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_load_222: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> *mut ()>, *mut ()>(Some(xas_load)) };
+static mut __UNIQUE_ID_addressable_xas_load_222: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> *mut ()>, *mut ()>(
+        Some(xas_load),
+    )
+};
 
 fn xa_node_free(node: *mut xa_node) {
-XA_NODE_BUG_ON!();
-unsafe {
-(*node).array = 1i32 as *mut xarray;
-}
-unsafe { call_rcu(core::ptr::addr_of_mut!((*node).__slate_anon_6.callback_head), unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut callback_head)>>(radix_tree_node_rcu_free as *const ()) }) };
+    XA_NODE_BUG_ON!();
+    unsafe {
+        (*node).array = 1i32 as *mut xarray;
+    }
+    unsafe {
+        call_rcu(
+            core::ptr::addr_of_mut!((*node).__slate_anon_6.callback_head),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut callback_head)>>(
+                radix_tree_node_rcu_free as *const (),
+            ),
+        )
+    };
 }
 
 // xas_destroy() - Free any resources allocated during the XArray operation.
@@ -4895,7 +5154,11 @@ unsafe { call_rcu(core::ptr::addr_of_mut!((*node).__slate_anon_6.callback_head),
 // by xas_nomem().
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_destroy_225: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state)>, *mut ()>(Some(xas_destroy)) };
+static mut __UNIQUE_ID_addressable_xas_destroy_225: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state)>, *mut ()>(
+        Some(xas_destroy),
+    )
+};
 
 /// xas_nomem() - Allocate memory if needed.
 /// @xas: XArray operation state.
@@ -4916,33 +5179,53 @@ static mut __UNIQUE_ID_addressable_xas_destroy_225: *mut () = unsafe { core::mem
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_nomem")]
 extern "C" fn xas_nomem(xas: *mut xa_state, mut gfp: u32) -> bool {
-if (unsafe { (*xas).xa_node }) != XA_ERROR!(12i32.wrapping_neg()) {
-xas_destroy(xas);
-return false;
-}
-if (unsafe { (*(*xas).xa).xa_flags }) & 32 != 0 {
-let __v0: u32 = gfp;
-gfp = __v0 | (BIT!(22i32) as u32);
-}
-unsafe {
-(*xas).xa_alloc = alloc_hooks!(kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)) as *mut xa_node;
-}
-if unsafe { (*xas).xa_alloc }.is_null() {
-return false;
-}
-unsafe {
-(*(*xas).xa_alloc).parent = core::ptr::null_mut::<xa_node>();
-}
-XA_NODE_BUG_ON!();
-unsafe {
-(*xas).xa_node = 3u64 as *mut xa_node;
-}
-true
+    if (unsafe { (*xas).xa_node }) != XA_ERROR!(ENOMEM.wrapping_neg()) {
+        xas_destroy(xas);
+        return false;
+    }
+    if (unsafe { (*(*xas).xa).xa_flags }) & XA_FLAGS_ACCOUNT != 0 {
+        gfp |= __GFP_ACCOUNT!();
+    }
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)
+        };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    unsafe {
+        (*xas).xa_alloc = __v0 as *mut xa_node;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*xas).xa_alloc }) {
+        return false;
+    }
+    unsafe {
+        (*(*xas).xa_alloc).parent = core::ptr::null_mut::<xa_node>();
+    }
+    XA_NODE_BUG_ON!();
+    unsafe {
+        (*xas).xa_node = 3u64 as *mut xa_node;
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_nomem_226: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, u32) -> bool>, *mut ()>(Some(xas_nomem)) };
+static mut __UNIQUE_ID_addressable_xas_nomem_226: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, u32) -> bool>, *mut ()>(
+        Some(xas_nomem),
+    )
+};
 
 /// __xas_nomem() - Drop locks and allocate memory if needed.
 /// @xas: XArray operation state.
@@ -4952,114 +5235,149 @@ static mut __UNIQUE_ID_addressable_xas_nomem_226: *mut () = unsafe { core::mem::
 ///
 /// Return: true if memory was needed, and was successfully allocated.
 fn __xas_nomem(xas: *mut xa_state, mut gfp: u32) -> bool {
-let lock_type: u32 = xa_lock_type((unsafe { (*xas).xa }) as *const xarray);
-if (unsafe { (*xas).xa_node }) != XA_ERROR!(12i32.wrapping_neg()) {
-xas_destroy(xas);
-return false;
-}
-if (unsafe { (*(*xas).xa).xa_flags }) & 32 != 0 {
-let __v0: u32 = gfp;
-gfp = __v0 | (BIT!(22i32) as u32);
-}
-if gfpflags_allow_blocking(gfp) {
-xas_unlock_type(xas, lock_type);
-unsafe {
-(*xas).xa_alloc = alloc_hooks!(kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)) as *mut xa_node;
-}
-xas_lock_type(xas, lock_type);
-} else {
-unsafe {
-(*xas).xa_alloc = alloc_hooks!(kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)) as *mut xa_node;
-}
-}
-if unsafe { (*xas).xa_alloc }.is_null() {
-return false;
-}
-unsafe {
-(*(*xas).xa_alloc).parent = core::ptr::null_mut::<xa_node>();
-}
-XA_NODE_BUG_ON!();
-unsafe {
-(*xas).xa_node = 3u64 as *mut xa_node;
-}
-true
+    let lock_type: u32 = xa_lock_type(unsafe { (*xas).xa as *const xarray });
+    if (unsafe { (*xas).xa_node }) != XA_ERROR!(ENOMEM.wrapping_neg()) {
+        xas_destroy(xas);
+        return false;
+    }
+    if (unsafe { (*(*xas).xa).xa_flags }) & XA_FLAGS_ACCOUNT != 0 {
+        gfp |= __GFP_ACCOUNT!();
+    }
+    if gfpflags_allow_blocking(gfp) {
+        xas_unlock_type(xas, lock_type);
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = unsafe {
+                kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)
+            };
+            alloc_tag_restore!();
+        } else {
+            _res = unsafe {
+                kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)
+            };
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        unsafe {
+            (*xas).xa_alloc = __v0 as *mut xa_node;
+        }
+        xas_lock_type(xas, lock_type);
+    } else {
+        let mut __v2: *mut ();
+        let mut __v3: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = unsafe {
+                kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)
+            };
+            alloc_tag_restore!();
+        } else {
+            _res = unsafe {
+                kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)
+            };
+        }
+        __v3 = _res;
+        __v2 = __v3;
+        unsafe {
+            (*xas).xa_alloc = __v2 as *mut xa_node;
+        }
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*xas).xa_alloc }) {
+        return false;
+    }
+    unsafe {
+        (*(*xas).xa_alloc).parent = core::ptr::null_mut::<xa_node>();
+    }
+    XA_NODE_BUG_ON!();
+    unsafe {
+        (*xas).xa_node = 3u64 as *mut xa_node;
+    }
+    true
 }
 
 fn xas_update(xas: *mut xa_state, node: *mut xa_node) {
-if (unsafe { (*xas).xa_update }) != None {
-unsafe { unsafe { (*xas).xa_update }.unwrap()(node) };
-} else {
-XA_NODE_BUG_ON!();
-}
+    if (unsafe { (*xas).xa_update }) != None {
+        unsafe { (*xas).xa_update.unwrap()(node) };
+    } else {
+        XA_NODE_BUG_ON!();
+    }
 }
 
 fn xas_alloc(xas: *mut xa_state, shift: u32) -> *mut () {
-let parent: *mut xa_node = unsafe { (*xas).xa_node };
-let mut node: *mut xa_node = unsafe { (*xas).xa_alloc };
-if xas_invalid(xas as *const xa_state) {
-return core::ptr::null_mut::<()>();
-}
-if !node.is_null() {
-unsafe {
-(*xas).xa_alloc = core::ptr::null_mut::<xa_node>();
-}
-} else {
-let mut gfp: u32 = (BIT!(11i32) as u32) | (BIT!(13i32) as u32);
-if (unsafe { (*(*xas).xa).xa_flags }) & 32 != 0 {
-let __v0: u32 = gfp;
-gfp = __v0 | (BIT!(22i32) as u32);
-}
-node = alloc_hooks!(unsafe { kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp) }) as *mut xa_node;
-if node.is_null() {
-xas_set_err(xas, 12i32.wrapping_neg() as i64);
-return core::ptr::null_mut::<()>();
-}
-}
-if !parent.is_null() {
-unsafe {
-(*node).offset = (*xas).xa_offset;
-}
-unsafe {
-(*parent).count = ((*parent).count as i32).wrapping_add(1) as u8;
-}
-XA_NODE_BUG_ON!();
-xas_update(xas, parent);
-}
-XA_NODE_BUG_ON!();
-XA_NODE_BUG_ON!();
-unsafe {
-(*node).shift = shift as u8;
-}
-unsafe {
-(*node).count = 0;
-}
-unsafe {
-(*node).nr_values = 0;
-}
-loop {
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_227() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__5!((*node).parent, RCU_INITIALIZER!(unsafe { (*xas).xa_node }));
-if true {
-break;
-}
-}
-unsafe {
-(*node).array = (*xas).xa;
-}
-node as *mut ()
+    let parent: *mut xa_node = unsafe { (*xas).xa_node };
+    let mut node: *mut xa_node = unsafe { (*xas).xa_alloc };
+    if xas_invalid(xas as *const xa_state) {
+        return core::ptr::null_mut::<()>();
+    }
+    if !::slate_support::opaque_is_null(node) {
+        unsafe {
+            (*xas).xa_alloc = core::ptr::null_mut::<xa_node>();
+        }
+    } else {
+        let mut gfp: u32 = GFP_NOWAIT!();
+        if (unsafe { (*(*xas).xa).xa_flags }) & XA_FLAGS_ACCOUNT != 0 {
+            gfp |= __GFP_ACCOUNT!();
+        }
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = unsafe {
+                kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)
+            };
+            alloc_tag_restore!();
+        } else {
+            _res = unsafe {
+                kmem_cache_alloc_lru_noprof(radix_tree_node_cachep, (*xas).xa_lru, gfp)
+            };
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        node = __v0 as *mut xa_node;
+        if ::slate_support::opaque_is_null(node) {
+            xas_set_err(xas, ENOMEM.wrapping_neg() as i64);
+            return core::ptr::null_mut::<()>();
+        }
+    }
+    if !::slate_support::opaque_is_null(parent) {
+        unsafe {
+            (*node).offset = (*xas).xa_offset;
+            (*parent).count = ((*parent).count as i32).wrapping_add(1) as u8;
+        }
+        XA_NODE_BUG_ON!();
+        xas_update(xas, parent);
+    }
+    XA_NODE_BUG_ON!();
+    XA_NODE_BUG_ON!();
+    unsafe {
+        (*node).shift = shift as u8;
+        (*node).count = 0;
+        (*node).nr_values = 0;
+    }
+    if !(__native_word__10!()
+        || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_227() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__5!((*node).parent, RCU_INITIALIZER!((*xas).xa_node));
+        (*node).array = (*xas).xa;
+    }
+    node as *mut ()
 }
 
 /// Returns the number of indices covered by a given xa_state
 fn xas_size(xas: *const xa_state) -> u64 {
-(((unsafe { (*xas).xa_sibs }) as i32) as u64).wrapping_add(1) << ((unsafe { (*xas).xa_shift }) as i32)
+    unsafe { ((*xas).xa_sibs as u64).wrapping_add(1) << ((*xas).xa_shift as i32) }
 }
 
 /// Use this to calculate the maximum index that will need to be created
@@ -5067,103 +5385,94 @@ fn xas_size(xas: *const xa_state) -> u64 {
 /// multi-index entry at index 0, the calculation is a little more complex
 /// than you might expect.
 fn xas_max(xas: *mut xa_state) -> u64 {
-let mut max: u64 = unsafe { (*xas).xa_index };
-if (unsafe { (*xas).xa_shift }) != 0 || (unsafe { (*xas).xa_sibs }) != 0 {
-let mask: u64 = xas_size(xas as *const xa_state).wrapping_sub(1);
-max |= mask;
-if mask == max {
-max = max.wrapping_add(1);
-}
-}
-max
+    let mut max: u64 = unsafe { (*xas).xa_index };
+    if (unsafe { (*xas).xa_shift }) != 0 || (unsafe { (*xas).xa_sibs }) != 0 {
+        let mask: u64 = xas_size(xas as *const xa_state).wrapping_sub(1);
+        max |= mask;
+        if mask == max {
+            max = max.wrapping_add(1);
+        }
+    }
+    max
 }
 
 /// The maximum index that can be contained in the array without expanding it
 fn max_index(entry: *mut ()) -> u64 {
-if !xa_is_node(entry as *const ()) {
-return 0;
-}
-(1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } << ((unsafe { (*xa_to_node(entry as *const ())).shift }) as i32)).wrapping_sub(1)
+    if !xa_is_node(entry as *const ()) {
+        return 0;
+    }
+    (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }
+            << unsafe { (*xa_to_node(entry as *const ())).shift as i32 })
+        .wrapping_sub(1)
 }
 
 fn xa_zero_to_null(entry: *mut ()) -> *mut () {
-if xa_is_zero(entry as *const ()) { core::ptr::null_mut::<()>() } else { entry }
+    if xa_is_zero(entry as *const ()) { core::ptr::null_mut::<()>() } else { entry }
 }
 
 fn xas_shrink(xas: *mut xa_state) {
-let xa: *mut xarray = unsafe { (*xas).xa };
-let mut node: *mut xa_node = unsafe { (*xas).xa_node };
-loop {
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-XA_NODE_BUG_ON!();
-if ((unsafe { (*node).count }) as i32) != 1 {
-break;
-}
-entry = xa_entry_locked(xa as *const xarray, node as *const xa_node, 0u32);
-if entry.is_null() {
-break;
-}
-if !xa_is_node(entry as *const ()) && (unsafe { (*node).shift }) != 0 {
-break;
-}
-if xa_zero_busy(xa as *const xarray) {
-entry = xa_zero_to_null(entry);
-}
-unsafe {
-(*xas).xa_node = 1u64 as *mut xa_node;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_228() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*xa).xa_head, RCU_INITIALIZER!(entry));
-if true {
-break;
-}
-}
-let __v5: bool = xa_track_free(xa as *const xarray) && !node_get_mark(node, 0u32, 0u32);
-if __v5 {
-xa_mark_clear(xa, 0u32);
-}
-unsafe {
-(*node).count = 0;
-}
-unsafe {
-(*node).nr_values = 0;
-}
-if !xa_is_node(entry as *const ()) {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_229() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(0 as isize), RCU_INITIALIZER!(xa_mk_internal(256u64)));
-if true {
-break;
-}
-}
-}
-xas_update(xas, node);
-xa_node_free(node);
-if !xa_is_node(entry as *const ()) {
-break;
-}
-node = xa_to_node(entry as *const ());
-unsafe {
-(*node).parent = core::ptr::null_mut::<xa_node>();
-}
-}
+    let xa: *mut xarray = unsafe { (*xas).xa };
+    let mut node: *mut xa_node = unsafe { (*xas).xa_node };
+    loop {
+        let mut entry: *mut () = core::ptr::null_mut();
+        XA_NODE_BUG_ON!();
+        if (unsafe { (*node).count as i32 }) != 1 {
+            break;
+        }
+        entry = xa_entry_locked(xa as *const xarray, node as *const xa_node, 0u32);
+        if ::slate_support::opaque_is_null(entry) {
+            break;
+        }
+        if !xa_is_node(entry as *const ()) && (unsafe { (*node).shift }) != 0 {
+            break;
+        }
+        if xa_zero_busy(xa as *const xarray) {
+            entry = xa_zero_to_null(entry);
+        }
+        unsafe {
+            (*xas).xa_node = 1u64 as *mut xa_node;
+        }
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_228() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE!((*xa).xa_head, RCU_INITIALIZER!(entry));
+        }
+        if xa_track_free(xa as *const xarray)
+            && !node_get_mark(node, 0u32, XA_FREE_MARK) {
+            xa_mark_clear(xa, XA_FREE_MARK);
+        }
+        unsafe {
+            (*node).count = 0;
+            (*node).nr_values = 0;
+        }
+        if !xa_is_node(entry as *const ()) {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_229() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!(
+                    *(*node).slots.as_mut_ptr().wrapping_offset(0 as isize),
+                    RCU_INITIALIZER!(xa_mk_internal(256u64))
+                );
+            }
+        }
+        xas_update(xas, node);
+        xa_node_free(node);
+        if !xa_is_node(entry as *const ()) {
+            break;
+        }
+        node = xa_to_node(entry as *const ());
+        unsafe {
+            (*node).parent = core::ptr::null_mut::<xa_node>();
+        }
+    }
 }
 
 /// xas_delete_node() - Attempt to delete an xa_node
@@ -5172,42 +5481,40 @@ unsafe {
 /// Attempts to delete the @xas->xa_node.  This will fail if xa->node has
 /// a non-zero reference count.
 fn xas_delete_node(xas: *mut xa_state) {
-let mut node: *mut xa_node = unsafe { (*xas).xa_node };
-loop {
-XA_NODE_BUG_ON!();
-if (unsafe { (*node).count }) != 0 {
-break;
-}
-let parent: *mut xa_node = xa_parent_locked((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node);
-unsafe {
-(*xas).xa_node = parent;
-}
-unsafe {
-(*xas).xa_offset = (*node).offset;
-}
-xa_node_free(node);
-if parent.is_null() {
-unsafe {
-(*(*xas).xa).xa_head = core::ptr::null_mut::<()>();
-}
-unsafe {
-(*xas).xa_node = 1u64 as *mut xa_node;
-}
-return;
-}
-unsafe {
-*((*parent).slots.as_mut_ptr() as *mut *mut ()).wrapping_offset(((*xas).xa_offset as i32) as isize) = core::ptr::null_mut::<()>();
-}
-unsafe {
-(*parent).count = ((*parent).count as i32).wrapping_sub(1) as u8;
-}
-XA_NODE_BUG_ON!();
-node = parent;
-xas_update(xas, node);
-}
-if unsafe { (*node).parent }.is_null() {
-xas_shrink(xas);
-}
+    let mut node: *mut xa_node = unsafe { (*xas).xa_node };
+    loop {
+        let mut parent: *mut xa_node = core::ptr::null_mut();
+        XA_NODE_BUG_ON!();
+        if (unsafe { (*node).count }) != 0 {
+            break;
+        }
+        parent = xa_parent_locked(
+            unsafe { (*xas).xa as *const xarray },
+            node as *const xa_node,
+        );
+        unsafe {
+            (*xas).xa_node = parent;
+            (*xas).xa_offset = (*node).offset;
+        }
+        xa_node_free(node);
+        if ::slate_support::opaque_is_null(parent) {
+            unsafe {
+                (*(*xas).xa).xa_head = core::ptr::null_mut::<()>();
+                (*xas).xa_node = 1u64 as *mut xa_node;
+            }
+            return;
+        }
+        unsafe {
+            *(*parent).slots.as_mut_ptr().wrapping_offset((*xas).xa_offset as isize) = core::ptr::null_mut::<()>();
+            (*parent).count = ((*parent).count as i32).wrapping_sub(1) as u8;
+        }
+        XA_NODE_BUG_ON!();
+        node = parent;
+        xas_update(xas, node);
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*node).parent }) {
+        xas_shrink(xas);
+    }
 }
 
 // xas_free_nodes() - Free this node and all nodes that it references
@@ -5218,256 +5525,216 @@ xas_shrink(xas);
 // of its subnodes.  There may be RCU walkers with references into the tree,
 // so we must replace all entries with retry markers.
 fn xas_free_nodes(xas: *mut xa_state, top: *mut xa_node) {
-let mut offset: u32 = 0;
-let mut node: *mut xa_node = top;
-loop {
-let entry: *mut () = xa_entry_locked((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node, offset);
-let __v0: bool = (unsafe { (*node).shift }) != 0 && xa_is_node(entry as *const ());
-if __v0 {
-node = xa_to_node(entry as *const ());
-offset = 0;
-} else {
-if !entry.is_null() {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_230() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(offset as isize), RCU_INITIALIZER!(xa_mk_internal(256u64)));
-if true {
-break;
-}
-}
-}
-offset = offset.wrapping_add(1);
-while (offset as u64) == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-let parent: *mut xa_node = xa_parent_locked((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node);
-offset = ((unsafe { (*node).offset }) as i32).wrapping_add(1) as u32;
-unsafe {
-(*node).count = 0;
-}
-unsafe {
-(*node).nr_values = 0;
-}
-xas_update(xas, node);
-xa_node_free(node);
-if node == top {
-return;
-}
-node = parent;
-}
-}
-}
+    let mut offset: u32 = 0;
+    let mut node: *mut xa_node = top;
+    loop {
+        let entry: *mut () = xa_entry_locked(
+            unsafe { (*xas).xa as *const xarray },
+            node as *const xa_node,
+            offset,
+        );
+        if (unsafe { (*node).shift }) != 0 && xa_is_node(entry as *const ()) {
+            node = xa_to_node(entry as *const ());
+            offset = 0;
+            continue;
+        }
+        if !::slate_support::opaque_is_null(entry) {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_230() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!(
+                    *(*node).slots.as_mut_ptr().wrapping_offset(offset as isize),
+                    RCU_INITIALIZER!(xa_mk_internal(256u64))
+                );
+            }
+        }
+        offset = offset.wrapping_add(1);
+        while (offset as u64) == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+            let mut parent: *mut xa_node = core::ptr::null_mut();
+            parent = xa_parent_locked(
+                unsafe { (*xas).xa as *const xarray },
+                node as *const xa_node,
+            );
+            offset = unsafe { ((*node).offset as i32).wrapping_add(1) as u32 };
+            unsafe {
+                (*node).count = 0;
+                (*node).nr_values = 0;
+            }
+            xas_update(xas, node);
+            xa_node_free(node);
+            if node == top {
+                return;
+            }
+            node = parent;
+        }
+    }
 }
 
 // xas_expand adds nodes to the head of the tree until it has reached
 // sufficient height to be able to contain @xas->xa_index
 fn xas_expand(xas: *mut xa_state, mut head: *mut ()) -> i32 {
-let xa: *mut xarray = unsafe { (*xas).xa };
-let mut node: *mut xa_node = core::ptr::null_mut::<xa_node>();
-let mut shift: u32 = 0;
-let max: u64 = xas_max(xas);
-if head.is_null() {
-if max == 0 {
-return 0;
-}
-while max >> shift >= 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-let __v0: u32 = shift;
-shift = __v0.wrapping_add((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32);
-}
-return shift.wrapping_add((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32) as i32;
-} else {
-if xa_is_node(head as *const ()) {
-node = xa_to_node(head as *const ());
-shift = ((unsafe { (*node).shift }) as i32).wrapping_add(if IS_ENABLED!() != 0 { 4 } else { 6 }) as u32;
-}
-}
-unsafe {
-(*xas).xa_node = core::ptr::null_mut::<xa_node>();
-}
-while max > max_index(head) {
-let mut mark: u32 = 0;
-XA_NODE_BUG_ON!();
-node = xas_alloc(xas, shift) as *mut xa_node;
-if node.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*node).count = 1;
-}
-if xa_is_value(head as *const ()) {
-unsafe {
-(*node).nr_values = 1;
-}
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_231() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(0 as isize), RCU_INITIALIZER!(head));
-if true {
-break;
-}
-}
-// Propagate the aggregated mark info to the new child
-loop {
-if xa_track_free(xa as *const xarray) && mark == 0 {
-node_mark_all(node, 0u32);
-if !xa_marked(xa as *const xarray, 0u32) {
-node_clear_mark(node, 0u32, 0u32);
-xa_mark_set(xa, 0u32);
-}
-} else {
-if xa_marked(xa as *const xarray, mark) {
-node_set_mark(node, 0u32, mark);
-}
-}
-if mark == 2 {
-break;
-}
-mark_inc!(mark);
-}
-// Now that the new node is fully initialised, we can add
-// it to the tree
-if xa_is_node(head as *const ()) {
-unsafe {
-(*xa_to_node(head as *const ())).offset = 0;
-}
-let _r_a_p__v: u64 = node as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_232() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__5!((*xa_to_node(head as *const ())).parent, _r_a_p__v as *mut xa_node);
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word__8!() {
-unsafe { __compiletime_assert_233() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut xa_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_234() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__5!(*unsafe { core::ptr::addr_of_mut!((*xa_to_node(head as *const ())).parent) }, RCU_INITIALIZER!(_r_a_p__v as *mut xa_node));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-}
-head = xa_mk_node(node as *const xa_node);
-let _r_a_p__v: u64 = head as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_235() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*xa).xa_head, _r_a_p__v as *mut ());
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word!() {
-unsafe { __compiletime_assert_236() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_237() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { core::ptr::addr_of_mut!((*xa).xa_head) }, RCU_INITIALIZER!(_r_a_p__v as *mut ()));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-xas_update(xas, node);
-let __v29: u32 = shift;
-shift = __v29.wrapping_add((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32);
-}
-unsafe {
-(*xas).xa_node = node;
-}
-shift as i32
+    let xa: *mut xarray = unsafe { (*xas).xa };
+    let mut node: *mut xa_node = core::ptr::null_mut::<xa_node>();
+    let mut shift: u32 = 0;
+    let max: u64 = xas_max(xas);
+    if ::slate_support::opaque_is_null(head) {
+        if max == 0 {
+            return 0;
+        }
+        while max >> shift >= 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+            shift = shift
+                .wrapping_add((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32);
+        }
+        return shift.wrapping_add((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32)
+            as i32;
+    } else {
+        if xa_is_node(head as *const ()) {
+            node = xa_to_node(head as *const ());
+            shift = unsafe {
+                ((*node).shift as i32)
+                    .wrapping_add(if IS_ENABLED!() != 0 { 4 } else { 6 }) as u32
+            };
+        }
+    }
+    unsafe {
+        (*xas).xa_node = core::ptr::null_mut::<xa_node>();
+    }
+    while max > max_index(head) {
+        let mut mark: u32 = 0;
+        XA_NODE_BUG_ON!();
+        node = xas_alloc(xas, shift) as *mut xa_node;
+        if ::slate_support::opaque_is_null(node) {
+            return ENOMEM.wrapping_neg();
+        }
+        unsafe {
+            (*node).count = 1;
+        }
+        if xa_is_value(head as *const ()) {
+            unsafe {
+                (*node).nr_values = 1;
+            }
+        }
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_231() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE!(
+                *(*node).slots.as_mut_ptr().wrapping_offset(0 as isize),
+                RCU_INITIALIZER!(head)
+            );
+        }
+        // Propagate the aggregated mark info to the new child
+        loop {
+            if xa_track_free(xa as *const xarray) && mark == XA_FREE_MARK {
+                node_mark_all(node, XA_FREE_MARK);
+                if !xa_marked(xa as *const xarray, XA_FREE_MARK) {
+                    node_clear_mark(node, 0u32, XA_FREE_MARK);
+                    xa_mark_set(xa, XA_FREE_MARK);
+                }
+            } else {
+                if xa_marked(xa as *const xarray, mark) {
+                    node_set_mark(node, 0u32, mark);
+                }
+            }
+            if mark == XA_MARK_MAX {
+                break;
+            }
+            mark_inc!(mark);
+        }
+        // Now that the new node is fully initialised, we can add
+        // it to the tree
+        if xa_is_node(head as *const ()) {
+            unsafe {
+                (*xa_to_node(head as *const ())).offset = 0;
+            }
+            let _r_a_p__v: u64 = node as u64;
+            if false && _r_a_p__v == 0 {
+                if !(__native_word__10!()
+                    || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_232() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__5!(
+                        (*xa_to_node(head as *const ())).parent,
+                        _r_a_p__v as *mut xa_node
+                    );
+                }
+            } else {
+                kcsan_release!();
+                if !__native_word__10!() {
+                    unsafe { __compiletime_assert_233() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    core::arch::asm!("", options(nostack, att_syntax));
+                }
+                if !(__native_word__10!()
+                    || ((const { core::mem::size_of::<*mut xa_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_234() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__5!(
+                        *core::ptr::addr_of_mut!((*xa_to_node(
+                            head as *const (),
+                        )).parent),
+                        RCU_INITIALIZER!(_r_a_p__v as *mut xa_node)
+                    );
+                }
+            }
+        }
+        head = xa_mk_node(node as *const xa_node);
+        let _r_a_p__v: u64 = head as u64;
+        if false && _r_a_p__v == 0 {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_235() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!((*xa).xa_head, _r_a_p__v as *mut ());
+            }
+        } else {
+            kcsan_release!();
+            if !__native_word!() {
+                unsafe { __compiletime_assert_236() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                core::arch::asm!("", options(nostack, att_syntax));
+            }
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_237() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!(
+                    *core::ptr::addr_of_mut!((*xa).xa_head),
+                    RCU_INITIALIZER!(_r_a_p__v as *mut ())
+                );
+            }
+        }
+        xas_update(xas, node);
+        shift = shift
+            .wrapping_add((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32);
+    }
+    unsafe {
+        (*xas).xa_node = node;
+    }
+    shift as i32
 }
 
 // xas_create() - Create a slot to store an entry in.
@@ -5482,125 +5749,104 @@ shift as i32
 // If the slot was newly created, returns %NULL.  If it failed to create the
 // slot, returns %NULL and indicates the error in @xas.
 fn xas_create(xas: *mut xa_state, allow_root: bool) -> *mut () {
-let xa: *mut xarray = unsafe { (*xas).xa };
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-let mut slot: *mut *mut () = unsafe { core::mem::zeroed() };
-let mut node: *mut xa_node = unsafe { (*xas).xa_node };
-let mut shift: i32 = 0;
-let order: u32 = (unsafe { (*xas).xa_shift }) as u32;
-if xas_top(node) {
-entry = xa_head_locked(xa as *const xarray);
-unsafe {
-(*xas).xa_node = core::ptr::null_mut::<xa_node>();
-}
-let __v0: bool = entry.is_null() && xa_zero_busy(xa as *const xarray);
-if __v0 {
-entry = xa_mk_internal(257u64);
-}
-shift = xas_expand(xas, entry);
-if shift < 0 {
-return core::ptr::null_mut::<()>();
-}
-if shift == 0 && !allow_root {
-shift = if IS_ENABLED!() != 0 { 4 } else { 6 };
-}
-entry = xa_head_locked(xa as *const xarray);
-slot = unsafe { core::ptr::addr_of_mut!((*xa).xa_head) };
-} else {
-if xas_error(xas as *const xa_state) != 0 {
-return core::ptr::null_mut::<()>();
-} else {
-if !node.is_null() {
-let offset: u32 = (unsafe { (*xas).xa_offset }) as u32;
-shift = (unsafe { (*node).shift }) as i32;
-entry = xa_entry_locked(xa as *const xarray, node as *const xa_node, offset);
-slot = unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(offset as isize);
-} else {
-shift = 0;
-entry = xa_head_locked(xa as *const xarray);
-slot = unsafe { core::ptr::addr_of_mut!((*xa).xa_head) };
-}
-}
-}
-while (shift as u32) > order {
-let __v1: i32 = shift;
-shift = __v1.wrapping_sub(if IS_ENABLED!() != 0 { 4 } else { 6 });
-if entry.is_null() {
-node = xas_alloc(xas, shift as u32) as *mut xa_node;
-if node.is_null() {
-break;
-}
-if xa_track_free(xa as *const xarray) {
-node_mark_all(node, 0u32);
-}
-let _r_a_p__v: u64 = xa_mk_node(node as *const xa_node) as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_238() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*slot, _r_a_p__v as *mut ());
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word!() {
-unsafe { __compiletime_assert_239() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_240() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*slot, RCU_INITIALIZER!(_r_a_p__v as *mut ()));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-} else {
-if xa_is_node(entry as *const ()) {
-node = xa_to_node(entry as *const ());
-} else {
-break;
-}
-}
-entry = xas_descend(xas, node);
-slot = unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(((unsafe { (*xas).xa_offset }) as i32) as isize);
-}
-entry
+    let xa: *mut xarray = unsafe { (*xas).xa };
+    let mut entry: *mut () = core::ptr::null_mut();
+    let mut slot: *mut *mut () = core::ptr::null_mut();
+    let mut node: *mut xa_node = unsafe { (*xas).xa_node };
+    let mut shift: i32 = 0;
+    let order: u32 = unsafe { (*xas).xa_shift as u32 };
+    if xas_top(node) {
+        entry = xa_head_locked(xa as *const xarray);
+        unsafe {
+            (*xas).xa_node = core::ptr::null_mut::<xa_node>();
+        }
+        if ::slate_support::opaque_is_null(entry) && xa_zero_busy(xa as *const xarray) {
+            entry = xa_mk_internal(257u64);
+        }
+        shift = xas_expand(xas, entry);
+        if shift < 0 {
+            return core::ptr::null_mut::<()>();
+        }
+        if shift == 0 && !allow_root {
+            shift = if IS_ENABLED!() != 0 { 4 } else { 6 };
+        }
+        entry = xa_head_locked(xa as *const xarray);
+        slot = unsafe { core::ptr::addr_of_mut!((*xa).xa_head) };
+    } else {
+        if xas_error(xas as *const xa_state) != 0 {
+            return core::ptr::null_mut::<()>();
+        } else {
+            if !::slate_support::opaque_is_null(node) {
+                let offset: u32 = unsafe { (*xas).xa_offset as u32 };
+                shift = unsafe { (*node).shift as i32 };
+                entry = xa_entry_locked(
+                    xa as *const xarray,
+                    node as *const xa_node,
+                    offset,
+                );
+                slot = unsafe {
+                    (*node).slots.as_mut_ptr().wrapping_offset(offset as isize)
+                };
+            } else {
+                shift = 0;
+                entry = xa_head_locked(xa as *const xarray);
+                slot = unsafe { core::ptr::addr_of_mut!((*xa).xa_head) };
+            }
+        }
+    }
+    while (shift as u32) > order {
+        shift = shift.wrapping_sub(if IS_ENABLED!() != 0 { 4 } else { 6 });
+        if ::slate_support::opaque_is_null(entry) {
+            node = xas_alloc(xas, shift as u32) as *mut xa_node;
+            if ::slate_support::opaque_is_null(node) {
+                break;
+            }
+            if xa_track_free(xa as *const xarray) {
+                node_mark_all(node, XA_FREE_MARK);
+            }
+            let _r_a_p__v: u64 = xa_mk_node(node as *const xa_node) as u64;
+            if false && _r_a_p__v == 0 {
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_238() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE!(*slot, _r_a_p__v as *mut ());
+                }
+            } else {
+                kcsan_release!();
+                if !__native_word!() {
+                    unsafe { __compiletime_assert_239() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    core::arch::asm!("", options(nostack, att_syntax));
+                }
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_240() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE!(*slot, RCU_INITIALIZER!(_r_a_p__v as *mut ()));
+                }
+            }
+        } else {
+            if xa_is_node(entry as *const ()) {
+                node = xa_to_node(entry as *const ());
+            } else {
+                break;
+            }
+        }
+        entry = xas_descend(xas, node);
+        slot = unsafe {
+            (*node).slots.as_mut_ptr().wrapping_offset((*xas).xa_offset as isize)
+        };
+    }
+    entry
 }
 
 /// xas_create_range() - Ensure that stores to this range will succeed
@@ -5613,76 +5859,93 @@ entry
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_create_range")]
 extern "C" fn xas_create_range(xas: *mut xa_state) {
-let mut node: *mut xa_node = unsafe { core::mem::zeroed() };
-let mut sibs: u8 = unsafe { core::mem::zeroed() };
-let mut shift: u8 = unsafe { core::mem::zeroed() };
-let mut index: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-index = (*xas).xa_index;
-shift = (*xas).xa_shift;
-sibs = (*xas).xa_sibs;
-(*xas).xa_index = (*xas).xa_index | (((sibs as i32) as u64).wrapping_add(1) << (shift as i32)).wrapping_sub(1);
-if xas_is_node(xas as *const xa_state) && ((*(*xas).xa_node).shift as i32) == ((*xas).xa_shift as i32) {
-(*xas).xa_offset = (((*xas).xa_offset as i32) | (sibs as i32)) as u8;
-}
-(*xas).xa_shift = 0;
-(*xas).xa_sibs = 0;
-'__loop_8: loop {
-xas_create(xas, true);
-if xas_error(xas as *const xa_state) != 0 {
-(*xas).xa_shift = shift;
-(*xas).xa_sibs = sibs;
-(*xas).xa_index = index;
-return;
-} else {
-if (*xas).xa_index <= index | (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
-break;
-} else {
-let __v2: u64 = (*xas).xa_index;
-let __v1: u64 = __v2.wrapping_sub(1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 });
-(*xas).xa_index = __v1;
-loop {
-node = (*xas).xa_node;
-if ((*node).shift as i32) >= (shift as i32) {
-continue '__loop_8;
-} else {
-(*xas).xa_node = xa_parent_locked((*xas).xa as *const xarray, node as *const xa_node);
-(*xas).xa_offset = ((*node).offset as i32).wrapping_sub(1) as u8;
-if ((*node).offset as i32) != 0 {
-continue '__loop_8;
-}
-}
-}
-}
-}
-}
-(*xas).xa_index = index;
-if !unsafe { (*xas).xa_node }.is_null() {
-xas_set_offset(xas);
-}
-}
+    let index: u64 = unsafe { (*xas).xa_index };
+    let shift: u8 = unsafe { (*xas).xa_shift };
+    let sibs: u8 = unsafe { (*xas).xa_sibs };
+    unsafe {
+        (*xas).xa_index |= ((sibs as u64).wrapping_add(1) << (shift as i32))
+            .wrapping_sub(1);
+    }
+    if xas_is_node(xas as *const xa_state)
+        && unsafe { ((*(*xas).xa_node).shift as i32) == ((*xas).xa_shift as i32) } {
+        unsafe {
+            (*xas).xa_offset = (((*xas).xa_offset as i32) | (sibs as i32)) as u8;
+        }
+    }
+    unsafe {
+        (*xas).xa_shift = 0;
+        (*xas).xa_sibs = 0;
+    }
+    '__slate_break_0: {
+        loop {
+            xas_create(xas, true);
+            if xas_error(xas as *const xa_state) != 0 {
+                break;
+            }
+            if (unsafe { (*xas).xa_index })
+                <= index
+                    | (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                        .wrapping_sub(1) {
+                break '__slate_break_0;
+            }
+            unsafe {
+                (*xas).xa_index = (*xas).xa_index
+                    .wrapping_sub(1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 });
+            }
+            loop {
+                let node: *mut xa_node = unsafe { (*xas).xa_node };
+                if (unsafe { (*node).shift as i32 }) >= (shift as i32) {
+                    break;
+                }
+                unsafe {
+                    (*xas).xa_node = xa_parent_locked(
+                        (*xas).xa as *const xarray,
+                        node as *const xa_node,
+                    );
+                    (*xas).xa_offset = ((*node).offset as i32).wrapping_sub(1) as u8;
+                }
+                if (unsafe { (*node).offset as i32 }) != 0 {
+                    break;
+                }
+            }
+        }
+        unsafe {
+            (*xas).xa_shift = shift;
+            (*xas).xa_sibs = sibs;
+            (*xas).xa_index = index;
+        }
+        return;
+    }
+    unsafe {
+        (*xas).xa_index = index;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+        xas_set_offset(xas);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_create_range_241: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state)>, *mut ()>(Some(xas_create_range)) };
+static mut __UNIQUE_ID_addressable_xas_create_range_241: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state)>, *mut ()>(
+        Some(xas_create_range),
+    )
+};
 
 fn update_node(xas: *mut xa_state, node: *mut xa_node, count: i32, values: i32) {
-if node.is_null() || count == 0 && values == 0 {
-return;
-}
-unsafe {
-(*node).count = ((*node).count as i32).wrapping_add(count) as u8;
-}
-unsafe {
-(*node).nr_values = ((*node).nr_values as i32).wrapping_add(values) as u8;
-}
-XA_NODE_BUG_ON!();
-XA_NODE_BUG_ON!();
-xas_update(xas, node);
-if count < 0 {
-xas_delete_node(xas);
-}
+    if ::slate_support::opaque_is_null(node) || count == 0 && values == 0 {
+        return;
+    }
+    unsafe {
+        (*node).count = ((*node).count as i32).wrapping_add(count) as u8;
+        (*node).nr_values = ((*node).nr_values as i32).wrapping_add(values) as u8;
+    }
+    XA_NODE_BUG_ON!();
+    XA_NODE_BUG_ON!();
+    xas_update(xas, node);
+    if count < 0 {
+        xas_delete_node(xas);
+    }
 }
 
 // xas_store() - Store this entry in the XArray.
@@ -5698,7 +5961,11 @@ xas_delete_node(xas);
 // Return: The old entry at this index.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_store_245: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, *mut ()) -> *mut ()>, *mut ()>(Some(xas_store)) };
+static mut __UNIQUE_ID_addressable_xas_store_245: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, *mut ()) -> *mut ()>, *mut ()>(
+        Some(xas_store),
+    )
+};
 
 /// xas_get_mark() - Returns the state of this mark.
 /// @xas: XArray operation state.
@@ -5709,18 +5976,22 @@ static mut __UNIQUE_ID_addressable_xas_store_245: *mut () = unsafe { core::mem::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_get_mark")]
 extern "C" fn xas_get_mark(xas: *const xa_state, mark: u32) -> bool {
-if xas_invalid(xas) {
-return false;
-}
-if unsafe { (*xas).xa_node }.is_null() {
-return xa_marked((unsafe { (*xas).xa }) as *const xarray, mark);
-}
-node_get_mark(unsafe { (*xas).xa_node }, (unsafe { (*xas).xa_offset }) as u32, mark)
+    if xas_invalid(xas) {
+        return false;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+        return xa_marked(unsafe { (*xas).xa as *const xarray }, mark);
+    }
+    unsafe { node_get_mark((*xas).xa_node, (*xas).xa_offset as u32, mark) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_get_mark_246: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const xa_state, u32) -> bool>, *mut ()>(Some(xas_get_mark)) };
+static mut __UNIQUE_ID_addressable_xas_get_mark_246: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const xa_state, u32) -> bool>, *mut ()>(
+        Some(xas_get_mark),
+    )
+};
 
 /// xas_set_mark() - Sets the mark on this entry and its parents.
 /// @xas: XArray operation state.
@@ -5732,26 +6003,33 @@ static mut __UNIQUE_ID_addressable_xas_get_mark_246: *mut () = unsafe { core::me
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_set_mark")]
 extern "C" fn xas_set_mark(xas: *const xa_state, mark: u32) {
-let mut node: *mut xa_node = unsafe { (*xas).xa_node };
-let mut offset: u32 = (unsafe { (*xas).xa_offset }) as u32;
-if xas_invalid(xas) {
-return;
-}
-while !node.is_null() {
-if node_set_mark(node, offset, mark) {
-return;
-}
-offset = (unsafe { (*node).offset }) as u32;
-node = xa_parent_locked((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node);
-}
-if !xa_marked((unsafe { (*xas).xa }) as *const xarray, mark) {
-xa_mark_set(unsafe { (*xas).xa }, mark);
-}
+    let mut node: *mut xa_node = unsafe { (*xas).xa_node };
+    let mut offset: u32 = unsafe { (*xas).xa_offset as u32 };
+    if xas_invalid(xas) {
+        return;
+    }
+    while !::slate_support::opaque_is_null(node) {
+        if node_set_mark(node, offset, mark) {
+            return;
+        }
+        offset = unsafe { (*node).offset as u32 };
+        node = xa_parent_locked(
+            unsafe { (*xas).xa as *const xarray },
+            node as *const xa_node,
+        );
+    }
+    if !xa_marked(unsafe { (*xas).xa as *const xarray }, mark) {
+        xa_mark_set(unsafe { (*xas).xa }, mark);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_set_mark_247: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const xa_state, u32)>, *mut ()>(Some(xas_set_mark)) };
+static mut __UNIQUE_ID_addressable_xas_set_mark_247: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const xa_state, u32)>, *mut ()>(
+        Some(xas_set_mark),
+    )
+};
 
 /// xas_clear_mark() - Clears the mark on this entry and its parents.
 /// @xas: XArray operation state.
@@ -5763,29 +6041,36 @@ static mut __UNIQUE_ID_addressable_xas_set_mark_247: *mut () = unsafe { core::me
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_clear_mark")]
 extern "C" fn xas_clear_mark(xas: *const xa_state, mark: u32) {
-let mut node: *mut xa_node = unsafe { (*xas).xa_node };
-let mut offset: u32 = (unsafe { (*xas).xa_offset }) as u32;
-if xas_invalid(xas) {
-return;
-}
-while !node.is_null() {
-if !node_clear_mark(node, offset, mark) {
-return;
-}
-if node_any_mark(node, mark) {
-return;
-}
-offset = (unsafe { (*node).offset }) as u32;
-node = xa_parent_locked((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node);
-}
-if xa_marked((unsafe { (*xas).xa }) as *const xarray, mark) {
-xa_mark_clear(unsafe { (*xas).xa }, mark);
-}
+    let mut node: *mut xa_node = unsafe { (*xas).xa_node };
+    let mut offset: u32 = unsafe { (*xas).xa_offset as u32 };
+    if xas_invalid(xas) {
+        return;
+    }
+    while !::slate_support::opaque_is_null(node) {
+        if !node_clear_mark(node, offset, mark) {
+            return;
+        }
+        if node_any_mark(node, mark) {
+            return;
+        }
+        offset = unsafe { (*node).offset as u32 };
+        node = xa_parent_locked(
+            unsafe { (*xas).xa as *const xarray },
+            node as *const xa_node,
+        );
+    }
+    if xa_marked(unsafe { (*xas).xa as *const xarray }, mark) {
+        xa_mark_clear(unsafe { (*xas).xa }, mark);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_clear_mark_248: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const xa_state, u32)>, *mut ()>(Some(xas_clear_mark)) };
+static mut __UNIQUE_ID_addressable_xas_clear_mark_248: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const xa_state, u32)>, *mut ()>(
+        Some(xas_clear_mark),
+    )
+};
 
 /// xas_init_marks() - Initialise all marks for the entry
 /// @xas: Array operations state.
@@ -5799,115 +6084,120 @@ static mut __UNIQUE_ID_addressable_xas_clear_mark_248: *mut () = unsafe { core::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_init_marks")]
 extern "C" fn xas_init_marks(xas: *const xa_state) {
-let mut mark: u32 = 0;
-loop {
-if xa_track_free((unsafe { (*xas).xa }) as *const xarray) && mark == 0 {
-xas_set_mark(xas, mark);
-} else {
-xas_clear_mark(xas, mark);
-}
-if mark == 2 {
-break;
-}
-mark_inc!(mark);
-}
+    let mut mark: u32 = 0;
+    loop {
+        if xa_track_free(unsafe { (*xas).xa as *const xarray }) && mark == XA_FREE_MARK {
+            xas_set_mark(xas, mark);
+        } else {
+            xas_clear_mark(xas, mark);
+        }
+        if mark == XA_MARK_MAX {
+            break;
+        }
+        mark_inc!(mark);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_init_marks_249: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const xa_state)>, *mut ()>(Some(xas_init_marks)) };
+static mut __UNIQUE_ID_addressable_xas_init_marks_249: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const xa_state)>, *mut ()>(
+        Some(xas_init_marks),
+    )
+};
 
 fn node_get_marks(node: *mut xa_node, offset: u32) -> u32 {
-let mut marks: u32 = 0;
-let mut mark: u32 = 0;
-loop {
-if node_get_mark(node, offset, mark) {
-marks |= (1i32 << mark) as u32;
-}
-if mark == 2 {
-break;
-}
-mark_inc!(mark);
-}
-marks
+    let mut marks: u32 = 0;
+    let mut mark: u32 = XA_MARK_0;
+    loop {
+        if node_get_mark(node, offset, mark) {
+            marks |= (1i32 << (mark as u32)) as u32;
+        }
+        if mark == XA_MARK_MAX {
+            break;
+        }
+        mark_inc!(mark);
+    }
+    marks
 }
 
 fn node_mark_slots(node: *mut xa_node, sibs: u32, mark: u32) {
-let mut i: i32 = 0;
-if sibs == 0 {
-node_mark_all(node, mark);
-} else {
-i = 0;
-while (i as u64) < 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-node_set_mark(node, i as u32, mark);
-i = (i as u32).wrapping_add(sibs.wrapping_add(1)) as i32;
-}
-}
+    let mut i: i32 = 0;
+    if sibs == 0 {
+        node_mark_all(node, mark);
+    } else {
+        i = 0;
+        while (i as u64) < 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+            node_set_mark(node, i as u32, mark);
+            i = (i as u32).wrapping_add(sibs.wrapping_add(1)) as i32;
+        }
+    }
 }
 
-fn node_set_marks(node: *mut xa_node, offset: u32, child: *mut xa_node, sibs: u32, marks: u32) {
-let mut mark: u32 = 0;
-loop {
-if marks & ((1i32 << mark) as u32) != 0 {
-node_set_mark(node, offset, mark);
-if !child.is_null() {
-node_mark_slots(child, sibs, mark);
-}
-}
-if mark == 2 {
-break;
-}
-mark_inc!(mark);
-}
+fn node_set_marks(
+    node: *mut xa_node,
+    offset: u32,
+    child: *mut xa_node,
+    sibs: u32,
+    marks: u32,
+) {
+    let mut mark: u32 = XA_MARK_0;
+    loop {
+        if marks & ((1i32 << (mark as u32)) as u32) != 0 {
+            node_set_mark(node, offset, mark);
+            if !::slate_support::opaque_is_null(child) {
+                node_mark_slots(child, sibs, mark);
+            }
+        }
+        if mark == XA_MARK_MAX {
+            break;
+        }
+        mark_inc!(mark);
+    }
 }
 
 fn __xas_init_node_for_split(xas: *mut xa_state, node: *mut xa_node, entry: *mut ()) {
-let mut i: u32 = 0;
-let mut sibling: *mut () = core::ptr::null_mut::<()>();
-let mask: u32 = (unsafe { (*xas).xa_sibs }) as u32;
-if node.is_null() {
-return;
-}
-unsafe {
-(*node).array = (*xas).xa;
-}
-while (i as u64) < 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-if i & mask == 0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_250() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(i as isize), RCU_INITIALIZER!(entry));
-if true {
-break;
-}
-}
-sibling = xa_mk_sibling(i);
-} else {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut ()>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_251() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { (*node).slots.as_mut_ptr() as *mut *mut () }.wrapping_offset(i as isize), RCU_INITIALIZER!(sibling));
-if true {
-break;
-}
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut i: u32 = 0;
+    let mut sibling: *mut () = core::ptr::null_mut::<()>();
+    let mask: u32 = unsafe { (*xas).xa_sibs as u32 };
+    if ::slate_support::opaque_is_null(node) {
+        return;
+    }
+    unsafe {
+        (*node).array = (*xas).xa;
+    }
+    i = 0;
+    while (i as u64) < 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+        if i & mask == 0 {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_250() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!(
+                    *(*node).slots.as_mut_ptr().wrapping_offset(i as isize),
+                    RCU_INITIALIZER!(entry)
+                );
+            }
+            sibling = xa_mk_sibling(i);
+        } else {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_251() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE!(
+                    *(*node).slots.as_mut_ptr().wrapping_offset(i as isize),
+                    RCU_INITIALIZER!(sibling)
+                );
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 // xas_split_alloc() - Allocate memory for splitting an entry.
@@ -5924,7 +6214,11 @@ i = i.wrapping_add(1);
 // Context: May sleep if @gfp flags permit.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_split_alloc_255: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, *mut (), u32, u32)>, *mut ()>(Some(xas_split_alloc)) };
+static mut __UNIQUE_ID_addressable_xas_split_alloc_255: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, *mut (), u32, u32)>, *mut ()>(
+        Some(xas_split_alloc),
+    )
+};
 
 // xas_split() - Split a multi-index entry into smaller entries.
 // @xas: XArray operation state.
@@ -5937,7 +6231,11 @@ static mut __UNIQUE_ID_addressable_xas_split_alloc_255: *mut () = unsafe { core:
 // Context: Any context.  The caller should hold the xa_lock.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_split_268: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, *mut (), u32)>, *mut ()>(Some(xas_split)) };
+static mut __UNIQUE_ID_addressable_xas_split_268: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, *mut (), u32)>, *mut ()>(
+        Some(xas_split),
+    )
+};
 
 /// xas_try_split_min_order() - Minimal split order xas_try_split() can accept
 /// @order: Current entry order.
@@ -5952,15 +6250,19 @@ static mut __UNIQUE_ID_addressable_xas_split_268: *mut () = unsafe { core::mem::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_try_split_min_order")]
 extern "C" fn xas_try_split_min_order(order: u32) -> u32 {
-if order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32) == 0 {
-return if order == 0 { 0 } else { order.wrapping_sub(1) };
-}
-order.wrapping_sub(order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32))
+    if order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32) == 0 {
+        return if order == 0 { 0 } else { order.wrapping_sub(1) };
+    }
+    order.wrapping_sub(order % ((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32))
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_try_split_min_order_269: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u32>, *mut ()>(Some(xas_try_split_min_order)) };
+static mut __UNIQUE_ID_addressable_xas_try_split_min_order_269: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u32>, *mut ()>(
+        Some(xas_try_split_min_order),
+    )
+};
 
 // xas_try_split() - Try to split a multi-index entry.
 // @xas: XArray operation state.
@@ -5978,7 +6280,11 @@ static mut __UNIQUE_ID_addressable_xas_try_split_min_order_269: *mut () = unsafe
 // Context: Any context.  The caller should hold the xa_lock.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_try_split_283: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, *mut (), u32)>, *mut ()>(Some(xas_try_split)) };
+static mut __UNIQUE_ID_addressable_xas_try_split_283: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, *mut (), u32)>, *mut ()>(
+        Some(xas_try_split),
+    )
+};
 
 /// xas_pause() - Pause a walk to drop a lock.
 /// @xas: XArray operation state.
@@ -5996,49 +6302,58 @@ static mut __UNIQUE_ID_addressable_xas_try_split_283: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_pause")]
 extern "C" fn xas_pause(xas: *mut xa_state) {
-let node: *mut xa_node = unsafe { (*xas).xa_node };
-if xas_invalid(xas as *const xa_state) {
-return;
-}
-unsafe {
-(*xas).xa_node = 3u64 as *mut xa_node;
-}
-if !node.is_null() {
-let mut offset: u64 = (unsafe { (*xas).xa_offset }) as u64;
-loop {
-let __v2: u64 = offset.wrapping_add(1);
-offset = __v2;
-if __v2 >= 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-break;
-}
-if !xa_is_sibling(xa_entry((unsafe { (*xas).xa }) as *const xarray, node as *const xa_node, offset as u32) as *const ()) {
-break;
-}
-}
-let __v5: u64 = (unsafe { (*xas).xa_index }) & 18446744073709551615u64 << ((unsafe { (*node).shift }) as i32);
-unsafe {
-(*xas).xa_index = __v5;
-}
-let __v7: u64 = unsafe { (*xas).xa_index };
-unsafe {
-(*xas).xa_index = __v7.wrapping_add(offset.wrapping_sub(((*xas).xa_offset as i32) as u64) << ((*node).shift as i32));
-}
-if (unsafe { (*xas).xa_index }) == 0 {
-unsafe {
-(*xas).xa_node = 1u64 as *mut xa_node;
-}
-}
-} else {
-let __v10: u64 = unsafe { (*xas).xa_index };
-unsafe {
-(*xas).xa_index = __v10.wrapping_add(1);
-}
-}
+    let node: *mut xa_node = unsafe { (*xas).xa_node };
+    if xas_invalid(xas as *const xa_state) {
+        return;
+    }
+    unsafe {
+        (*xas).xa_node = 3u64 as *mut xa_node;
+    }
+    if !::slate_support::opaque_is_null(node) {
+        let mut offset: u64 = unsafe { (*xas).xa_offset as u64 };
+        loop {
+            let __v1: u64 = offset.wrapping_add(1);
+            offset = __v1;
+            if __v1 >= 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+                break;
+            }
+            if !xa_is_sibling(
+                xa_entry(
+                    unsafe { (*xas).xa as *const xarray },
+                    node as *const xa_node,
+                    offset as u32,
+                ) as *const (),
+            ) {
+                break;
+            }
+        }
+        unsafe {
+            (*xas).xa_index &= !0u64 << ((*node).shift as i32);
+            (*xas).xa_index = (*xas).xa_index
+                .wrapping_add(
+                    offset.wrapping_sub((*xas).xa_offset as u64)
+                        << ((*node).shift as i32),
+                );
+        }
+        if (unsafe { (*xas).xa_index }) == 0 {
+            unsafe {
+                (*xas).xa_node = 1u64 as *mut xa_node;
+            }
+        }
+    } else {
+        unsafe {
+            (*xas).xa_index = (*xas).xa_index.wrapping_add(1);
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_pause_284: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state)>, *mut ()>(Some(xas_pause)) };
+static mut __UNIQUE_ID_addressable_xas_pause_284: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state)>, *mut ()>(
+        Some(xas_pause),
+    )
+};
 
 /// __xas_prev() - Find the previous entry in the XArray.
 /// @xas: XArray operation state.
@@ -6048,50 +6363,62 @@ static mut __UNIQUE_ID_addressable_xas_pause_284: *mut () = unsafe { core::mem::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xas_prev")]
 extern "C" fn __xas_prev(xas: *mut xa_state) -> *mut () {
-if !xas_frozen(unsafe { (*xas).xa_node }) {
-let __v1: u64 = unsafe { (*xas).xa_index };
-unsafe {
-(*xas).xa_index = __v1.wrapping_sub(1);
-}
-}
-if unsafe { (*xas).xa_node }.is_null() {
-return set_bounds(xas);
-}
-if xas_not_node(unsafe { (*xas).xa_node }) {
-return xas_load(xas);
-}
-if (((unsafe { (*xas).xa_offset }) as i32) as u32) != get_offset(unsafe { (*xas).xa_index }, unsafe { (*xas).xa_node }) {
-unsafe {
-(*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_sub(1) as u8;
-}
-}
-while ((unsafe { (*xas).xa_offset }) as i32) == 255 {
-unsafe {
-(*xas).xa_offset = ((*(*xas).xa_node).offset as i32).wrapping_sub(1) as u8;
-}
-unsafe {
-(*xas).xa_node = xa_parent((*xas).xa as *const xarray, (*xas).xa_node as *const xa_node);
-}
-if unsafe { (*xas).xa_node }.is_null() {
-return set_bounds(xas);
-}
-}
-loop {
-let entry: *mut () = xa_entry((unsafe { (*xas).xa }) as *const xarray, (unsafe { (*xas).xa_node }) as *const xa_node, (unsafe { (*xas).xa_offset }) as u32);
-if !xa_is_node(entry as *const ()) {
-return entry;
-}
-unsafe {
-(*xas).xa_node = xa_to_node(entry as *const ());
-}
-xas_set_offset(xas);
-}
-unsafe { core::mem::zeroed() }
+    let mut entry: *mut () = core::ptr::null_mut();
+    if !xas_frozen(unsafe { (*xas).xa_node }) {
+        unsafe {
+            (*xas).xa_index = (*xas).xa_index.wrapping_sub(1);
+        }
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+        return set_bounds(xas);
+    }
+    if xas_not_node(unsafe { (*xas).xa_node }) {
+        return xas_load(xas);
+    }
+    if unsafe {
+        ((*xas).xa_offset as u32) != get_offset((*xas).xa_index, (*xas).xa_node)
+    } {
+        unsafe {
+            (*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_sub(1) as u8;
+        }
+    }
+    while (unsafe { (*xas).xa_offset as i32 }) == 255 {
+        unsafe {
+            (*xas).xa_offset = ((*(*xas).xa_node).offset as i32).wrapping_sub(1) as u8;
+            (*xas).xa_node = xa_parent(
+                (*xas).xa as *const xarray,
+                (*xas).xa_node as *const xa_node,
+            );
+        }
+        if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+            return set_bounds(xas);
+        }
+    }
+    loop {
+        entry = unsafe {
+            xa_entry(
+                (*xas).xa as *const xarray,
+                (*xas).xa_node as *const xa_node,
+                (*xas).xa_offset as u32,
+            )
+        };
+        if !xa_is_node(entry as *const ()) {
+            return entry;
+        }
+        unsafe {
+            (*xas).xa_node = xa_to_node(entry as *const ());
+        }
+        xas_set_offset(xas);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xas_prev_285: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> *mut ()>, *mut ()>(Some(__xas_prev)) };
+static mut __UNIQUE_ID_addressable___xas_prev_285: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> *mut ()>, *mut ()>(
+        Some(__xas_prev),
+    )
+};
 
 /// __xas_next() - Find the next entry in the XArray.
 /// @xas: XArray operation state.
@@ -6101,50 +6428,63 @@ static mut __UNIQUE_ID_addressable___xas_prev_285: *mut () = unsafe { core::mem:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xas_next")]
 extern "C" fn __xas_next(xas: *mut xa_state) -> *mut () {
-if !xas_frozen(unsafe { (*xas).xa_node }) {
-let __v1: u64 = unsafe { (*xas).xa_index };
-unsafe {
-(*xas).xa_index = __v1.wrapping_add(1);
-}
-}
-if unsafe { (*xas).xa_node }.is_null() {
-return set_bounds(xas);
-}
-if xas_not_node(unsafe { (*xas).xa_node }) {
-return xas_load(xas);
-}
-if (((unsafe { (*xas).xa_offset }) as i32) as u32) != get_offset(unsafe { (*xas).xa_index }, unsafe { (*xas).xa_node }) {
-unsafe {
-(*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_add(1) as u8;
-}
-}
-while (((unsafe { (*xas).xa_offset }) as i32) as u64) == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-unsafe {
-(*xas).xa_offset = ((*(*xas).xa_node).offset as i32).wrapping_add(1) as u8;
-}
-unsafe {
-(*xas).xa_node = xa_parent((*xas).xa as *const xarray, (*xas).xa_node as *const xa_node);
-}
-if unsafe { (*xas).xa_node }.is_null() {
-return set_bounds(xas);
-}
-}
-loop {
-let entry: *mut () = xa_entry((unsafe { (*xas).xa }) as *const xarray, (unsafe { (*xas).xa_node }) as *const xa_node, (unsafe { (*xas).xa_offset }) as u32);
-if !xa_is_node(entry as *const ()) {
-return entry;
-}
-unsafe {
-(*xas).xa_node = xa_to_node(entry as *const ());
-}
-xas_set_offset(xas);
-}
-unsafe { core::mem::zeroed() }
+    let mut entry: *mut () = core::ptr::null_mut();
+    if !xas_frozen(unsafe { (*xas).xa_node }) {
+        unsafe {
+            (*xas).xa_index = (*xas).xa_index.wrapping_add(1);
+        }
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+        return set_bounds(xas);
+    }
+    if xas_not_node(unsafe { (*xas).xa_node }) {
+        return xas_load(xas);
+    }
+    if unsafe {
+        ((*xas).xa_offset as u32) != get_offset((*xas).xa_index, (*xas).xa_node)
+    } {
+        unsafe {
+            (*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_add(1) as u8;
+        }
+    }
+    while (unsafe { (*xas).xa_offset as u64 })
+        == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+        unsafe {
+            (*xas).xa_offset = ((*(*xas).xa_node).offset as i32).wrapping_add(1) as u8;
+            (*xas).xa_node = xa_parent(
+                (*xas).xa as *const xarray,
+                (*xas).xa_node as *const xa_node,
+            );
+        }
+        if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+            return set_bounds(xas);
+        }
+    }
+    loop {
+        entry = unsafe {
+            xa_entry(
+                (*xas).xa as *const xarray,
+                (*xas).xa_node as *const xa_node,
+                (*xas).xa_offset as u32,
+            )
+        };
+        if !xa_is_node(entry as *const ()) {
+            return entry;
+        }
+        unsafe {
+            (*xas).xa_node = xa_to_node(entry as *const ());
+        }
+        xas_set_offset(xas);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xas_next_286: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> *mut ()>, *mut ()>(Some(__xas_next)) };
+static mut __UNIQUE_ID_addressable___xas_next_286: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> *mut ()>, *mut ()>(
+        Some(__xas_next),
+    )
+};
 
 /// xas_find() - Find the next present entry in the XArray.
 /// @xas: XArray operation state.
@@ -6163,71 +6503,93 @@ static mut __UNIQUE_ID_addressable___xas_next_286: *mut () = unsafe { core::mem:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_find")]
 extern "C" fn xas_find(xas: *mut xa_state, max: u64) -> *mut () {
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-if xas_error(xas as *const xa_state) != 0 || (unsafe { (*xas).xa_node }) == (1u64 as *mut xa_node) {
-return core::ptr::null_mut::<()>();
-}
-if (unsafe { (*xas).xa_index }) > max {
-return set_bounds(xas);
-}
-if unsafe { (*xas).xa_node }.is_null() {
-unsafe {
-(*xas).xa_index = 1;
-}
-return set_bounds(xas);
-} else {
-if (unsafe { (*xas).xa_node }) == (3u64 as *mut xa_node) {
-entry = xas_load(xas);
-let __v0: bool = !entry.is_null() || xas_not_node(unsafe { (*xas).xa_node });
-if __v0 {
-return entry;
-}
-} else {
-if (unsafe { (*(*xas).xa_node).shift }) == 0 && (((unsafe { (*xas).xa_offset }) as i32) as u64) != (unsafe { (*xas).xa_index }) & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
-unsafe {
-(*xas).xa_offset = (unsafe { (*xas).xa_index }.wrapping_sub(1) & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)).wrapping_add(1) as u8;
-}
-}
-}
-}
-xas_next_offset(xas);
-while !unsafe { (*xas).xa_node }.is_null() && (unsafe { (*xas).xa_index }) <= max {
-if unlikely!((((unsafe { (*xas).xa_offset }) as i32) as u64) == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) != 0 {
-unsafe {
-(*xas).xa_offset = ((*(*xas).xa_node).offset as i32).wrapping_add(1) as u8;
-}
-unsafe {
-(*xas).xa_node = xa_parent((*xas).xa as *const xarray, (*xas).xa_node as *const xa_node);
-}
-} else {
-entry = xa_entry((unsafe { (*xas).xa }) as *const xarray, (unsafe { (*xas).xa_node }) as *const xa_node, (unsafe { (*xas).xa_offset }) as u32);
-if xa_is_node(entry as *const ()) {
-unsafe {
-(*xas).xa_node = xa_to_node(entry as *const ());
-}
-unsafe {
-(*xas).xa_offset = 0;
-}
-} else {
-let __v2: bool = !entry.is_null() && !xa_is_sibling(entry as *const ());
-if __v2 {
-return entry;
-}
-xas_next_offset(xas);
-}
-}
-}
-if unsafe { (*xas).xa_node }.is_null() {
-unsafe {
-(*xas).xa_node = 1u64 as *mut xa_node;
-}
-}
-core::ptr::null_mut::<()>()
+    let mut entry: *mut () = core::ptr::null_mut();
+    if xas_error(xas as *const xa_state) != 0
+        || (unsafe { (*xas).xa_node }) == (1u64 as *mut xa_node) {
+        return core::ptr::null_mut::<()>();
+    }
+    if (unsafe { (*xas).xa_index }) > max {
+        return set_bounds(xas);
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+        unsafe {
+            (*xas).xa_index = 1;
+        }
+        return set_bounds(xas);
+    } else {
+        if (unsafe { (*xas).xa_node }) == (3u64 as *mut xa_node) {
+            entry = xas_load(xas);
+            if !::slate_support::opaque_is_null(entry)
+                || xas_not_node(unsafe { (*xas).xa_node }) {
+                return entry;
+            }
+        } else {
+            if (unsafe { (*(*xas).xa_node).shift }) == 0
+                && (unsafe { (*xas).xa_offset as u64 })
+                    != (unsafe { (*xas).xa_index })
+                        & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                            .wrapping_sub(1) {
+                unsafe {
+                    (*xas).xa_offset = ((*xas).xa_index.wrapping_sub(1)
+                            & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                                .wrapping_sub(1))
+                        .wrapping_add(1) as u8;
+                }
+            }
+        }
+    }
+    xas_next_offset(xas);
+    while !::slate_support::opaque_is_null(unsafe { (*xas).xa_node })
+        && (unsafe { (*xas).xa_index }) <= max {
+        if unlikely!(
+            (unsafe { (*xas).xa_offset as u64 })
+                == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }
+        ) != 0 {
+            unsafe {
+                (*xas).xa_offset = ((*(*xas).xa_node).offset as i32).wrapping_add(1)
+                    as u8;
+                (*xas).xa_node = xa_parent(
+                    (*xas).xa as *const xarray,
+                    (*xas).xa_node as *const xa_node,
+                );
+            }
+            continue;
+        }
+        entry = unsafe {
+            xa_entry(
+                (*xas).xa as *const xarray,
+                (*xas).xa_node as *const xa_node,
+                (*xas).xa_offset as u32,
+            )
+        };
+        if xa_is_node(entry as *const ()) {
+            unsafe {
+                (*xas).xa_node = xa_to_node(entry as *const ());
+                (*xas).xa_offset = 0;
+            }
+            continue;
+        }
+        if !::slate_support::opaque_is_null(entry)
+            && !xa_is_sibling(entry as *const ()) {
+            return entry;
+        }
+        xas_next_offset(xas);
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+        unsafe {
+            (*xas).xa_node = 1u64 as *mut xa_node;
+        }
+    }
+    core::ptr::null_mut::<()>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_find_287: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, u64) -> *mut ()>, *mut ()>(Some(xas_find)) };
+static mut __UNIQUE_ID_addressable_xas_find_287: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, u64) -> *mut ()>, *mut ()>(
+        Some(xas_find),
+    )
+};
 
 /// xas_find_marked() - Find the next marked entry in the XArray.
 /// @xas: XArray operation state.
@@ -6251,117 +6613,139 @@ static mut __UNIQUE_ID_addressable_xas_find_287: *mut () = unsafe { core::mem::t
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_find_marked")]
 extern "C" fn xas_find_marked(xas: *mut xa_state, max: u64, mark: u32) -> *mut () {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut entry: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(entry) as *mut *mut ();
-let mut offset: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u32 = core::ptr::addr_of_mut!(offset) as *mut u32;
-let mut advance: bool = unsafe { core::mem::zeroed() };
-unsafe {
-advance = true;
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if xas_error(xas as *const xa_state) != 0 {
-return core::ptr::null_mut::<()>();
-} else {
-'__join_0: {
-if (*xas).xa_index <= max {
-'__join_2: {
-if unsafe { (*xas).xa_node }.is_null() {
-(*xas).xa_index = 1;
-} else {
-if xas_top((*xas).xa_node) {
-advance = false;
-*__slate_slot_1 = xa_head((*xas).xa as *const xarray);
-(*xas).xa_node = core::ptr::null_mut::<xa_node>();
-if (*xas).xa_index > max_index(*__slate_slot_1) {
-break '__join_2;
-} else {
-if !xa_is_node(*__slate_slot_1 as *const ()) {
-if xa_marked((*xas).xa as *const xarray, mark) {
-return *__slate_slot_1;
-} else {
-(*xas).xa_index = 1;
-break '__join_2;
-}
-} else {
-(*xas).xa_node = xa_to_node(*__slate_slot_1 as *const ());
-(*xas).xa_offset = ((*xas).xa_index >> ((*(*xas).xa_node).shift as i32)) as u8;
-}
-}
-}
-loop {
-if (*xas).xa_index <= max {
-if unlikely!((((*xas).xa_offset as i32) as u64) == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) != 0 {
-(*xas).xa_offset = ((*(*xas).xa_node).offset as i32).wrapping_add(1) as u8;
-(*xas).xa_node = xa_parent((*xas).xa as *const xarray, (*xas).xa_node as *const xa_node);
-if unsafe { (*xas).xa_node }.is_null() {
-break '__join_2;
-} else {
-advance = false;
-}
-} else {
-if !advance {
-*__slate_slot_1 = xa_entry((*xas).xa as *const xarray, (*xas).xa_node as *const xa_node, (*xas).xa_offset as u32);
-if xa_is_sibling(*__slate_slot_1 as *const ()) {
-(*xas).xa_offset = xa_to_sibling(*__slate_slot_1 as *const ()) as u8;
-xas_move_index(xas, (*xas).xa_offset as u64);
-}
-}
-*__slate_slot_2 = xas_find_chunk(xas, advance, mark);
-if *__slate_slot_2 > (((*xas).xa_offset as i32) as u32) {
-advance = false;
-xas_move_index(xas, *__slate_slot_2 as u64);
-// Mind the wrap
-if unsafe { (*xas).xa_index }.wrapping_sub(1) >= max {
-break '__join_0;
-} else {
-(*xas).xa_offset = *__slate_slot_2 as u8;
-if (*__slate_slot_2 as u64) == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-continue;
-}
-}
-}
-*__slate_slot_1 = xa_entry((*xas).xa as *const xarray, (*xas).xa_node as *const xa_node, (*xas).xa_offset as u32);
-if (*__slate_slot_1).is_null() {
-__v0 = !(xa_track_free((*xas).xa as *const xarray) && mark == 0);
-} else {
-__v0 = false;
-}
-if !__v0 {
-if !xa_is_sibling(*__slate_slot_1 as *const ()) {
-if !xa_is_node(*__slate_slot_1 as *const ()) {
-break;
-} else {
-(*xas).xa_node = xa_to_node(*__slate_slot_1 as *const ());
-xas_set_offset(xas);
-}
-}
-}
-}
-} else {
-break '__join_2;
-}
-}
-return *__slate_slot_1;
-}
-}
-if (*xas).xa_index <= max {
-return set_bounds(xas);
-}
-}
-}
-(*xas).xa_node = 3u64 as *mut xa_node;
-return core::ptr::null_mut::<()>();
-}
-}
+    let mut advance: bool = true;
+    let mut offset: u32 = 0;
+    let mut entry: *mut () = core::ptr::null_mut();
+    if xas_error(xas as *const xa_state) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    '__slate_break_0: {
+        if (unsafe { (*xas).xa_index }) <= max {
+            '__slate_break_1: {
+                if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+                    unsafe {
+                        (*xas).xa_index = 1;
+                    }
+                } else {
+                    if xas_top(unsafe { (*xas).xa_node }) {
+                        advance = false;
+                        entry = xa_head(unsafe { (*xas).xa as *const xarray });
+                        unsafe {
+                            (*xas).xa_node = core::ptr::null_mut::<xa_node>();
+                        }
+                        if (unsafe { (*xas).xa_index }) > max_index(entry) {
+                            break '__slate_break_1;
+                        }
+                        if !xa_is_node(entry as *const ()) {
+                            if xa_marked(unsafe { (*xas).xa as *const xarray }, mark) {
+                                return entry;
+                            }
+                            unsafe {
+                                (*xas).xa_index = 1;
+                            }
+                            break '__slate_break_1;
+                        }
+                        unsafe {
+                            (*xas).xa_node = xa_to_node(entry as *const ());
+                            (*xas).xa_offset = ((*xas).xa_index
+                                >> ((*(*xas).xa_node).shift as i32)) as u8;
+                        }
+                    }
+                    while (unsafe { (*xas).xa_index }) <= max {
+                        if unlikely!(
+                            (unsafe { (*xas).xa_offset as u64 })
+                                == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }
+                        ) != 0 {
+                            unsafe {
+                                (*xas).xa_offset = ((*(*xas).xa_node).offset as i32)
+                                    .wrapping_add(1) as u8;
+                                (*xas).xa_node = xa_parent(
+                                    (*xas).xa as *const xarray,
+                                    (*xas).xa_node as *const xa_node,
+                                );
+                            }
+                            if ::slate_support::opaque_is_null(
+                                unsafe { (*xas).xa_node },
+                            ) {
+                                break;
+                            }
+                            advance = false;
+                            continue;
+                        }
+                        if !advance {
+                            entry = unsafe {
+                                xa_entry(
+                                    (*xas).xa as *const xarray,
+                                    (*xas).xa_node as *const xa_node,
+                                    (*xas).xa_offset as u32,
+                                )
+                            };
+                            if xa_is_sibling(entry as *const ()) {
+                                unsafe {
+                                    (*xas).xa_offset = xa_to_sibling(entry as *const ()) as u8;
+                                }
+                                xas_move_index(xas, unsafe { (*xas).xa_offset as u64 });
+                            }
+                        }
+                        offset = xas_find_chunk(xas, advance, mark);
+                        if offset > unsafe { (*xas).xa_offset as u32 } {
+                            advance = false;
+                            xas_move_index(xas, offset as u64);
+                            // Mind the wrap
+                            if (unsafe { (*xas).xa_index.wrapping_sub(1) }) >= max {
+                                break '__slate_break_0;
+                            }
+                            unsafe {
+                                (*xas).xa_offset = offset as u8;
+                            }
+                            if (offset as u64)
+                                == 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+                                continue;
+                            }
+                        }
+                        entry = unsafe {
+                            xa_entry(
+                                (*xas).xa as *const xarray,
+                                (*xas).xa_node as *const xa_node,
+                                (*xas).xa_offset as u32,
+                            )
+                        };
+                        if ::slate_support::opaque_is_null(entry)
+                            && !(xa_track_free(unsafe { (*xas).xa as *const xarray })
+                                && mark == XA_FREE_MARK) {
+                            continue;
+                        }
+                        if xa_is_sibling(entry as *const ()) {
+                            continue;
+                        }
+                        if !xa_is_node(entry as *const ()) {
+                            return entry;
+                        }
+                        unsafe {
+                            (*xas).xa_node = xa_to_node(entry as *const ());
+                        }
+                        xas_set_offset(xas);
+                    }
+                }
+            }
+            if (unsafe { (*xas).xa_index }) <= max {
+                return set_bounds(xas);
+            }
+        }
+    }
+    unsafe {
+        (*xas).xa_node = 3u64 as *mut xa_node;
+    }
+    core::ptr::null_mut::<()>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_find_marked_288: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, u64, u32) -> *mut ()>, *mut ()>(Some(xas_find_marked)) };
+static mut __UNIQUE_ID_addressable_xas_find_marked_288: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state, u64, u32) -> *mut ()>, *mut ()>(
+        Some(xas_find_marked),
+    )
+};
 
 /// xas_find_conflict() - Find the next present entry in a range.
 /// @xas: XArray operation state.
@@ -6373,79 +6757,95 @@ static mut __UNIQUE_ID_addressable_xas_find_marked_288: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_find_conflict")]
 extern "C" fn xas_find_conflict(xas: *mut xa_state) -> *mut () {
-let mut curr: *mut () = unsafe { core::mem::zeroed() };
-if xas_error(xas as *const xa_state) != 0 {
-return core::ptr::null_mut::<()>();
-}
-if unsafe { (*xas).xa_node }.is_null() {
-return core::ptr::null_mut::<()>();
-}
-if xas_top(unsafe { (*xas).xa_node }) {
-curr = xas_start(xas);
-if curr.is_null() {
-return core::ptr::null_mut::<()>();
-}
-while xa_is_node(curr as *const ()) {
-let node: *mut xa_node = xa_to_node(curr as *const ());
-curr = xas_descend(xas, node);
-}
-if !curr.is_null() {
-return curr;
-}
-}
-if ((unsafe { (*(*xas).xa_node).shift }) as i32) > ((unsafe { (*xas).xa_shift }) as i32) {
-return core::ptr::null_mut::<()>();
-}
-'__slate_break_1: loop {
-'__slate_continue_1: {
-if ((unsafe { (*(*xas).xa_node).shift }) as i32) == ((unsafe { (*xas).xa_shift }) as i32) {
-if ((unsafe { (*xas).xa_offset }) as i32) & ((unsafe { (*xas).xa_sibs }) as i32) == ((unsafe { (*xas).xa_sibs }) as i32) {
-break '__slate_break_1;
-}
-} else {
-if (((unsafe { (*xas).xa_offset }) as i32) as u64) == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
-unsafe {
-(*xas).xa_offset = (*(*xas).xa_node).offset;
-}
-unsafe {
-(*xas).xa_node = xa_parent_locked((*xas).xa as *const xarray, (*xas).xa_node as *const xa_node);
-}
-if unsafe { (*xas).xa_node }.is_null() {
-break '__slate_break_1;
-}
-break '__slate_continue_1;
-}
-}
-let __v4: u8 = ((unsafe { (*xas).xa_offset }) as i32).wrapping_add(1) as u8;
-unsafe {
-(*xas).xa_offset = __v4;
-}
-curr = xa_entry_locked((unsafe { (*xas).xa }) as *const xarray, (unsafe { (*xas).xa_node }) as *const xa_node, __v4 as u32);
-if !xa_is_sibling(curr as *const ()) {
-while xa_is_node(curr as *const ()) {
-unsafe {
-(*xas).xa_node = xa_to_node(curr as *const ());
-}
-unsafe {
-(*xas).xa_offset = 0;
-}
-curr = xa_entry_locked((unsafe { (*xas).xa }) as *const xarray, (unsafe { (*xas).xa_node }) as *const xa_node, 0u32);
-}
-if !curr.is_null() {
-return curr;
-}
-}
-}
-}
-unsafe {
-(*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_sub((*xas).xa_sibs as i32) as u8;
-}
-core::ptr::null_mut::<()>()
+    let mut curr: *mut () = core::ptr::null_mut();
+    if xas_error(xas as *const xa_state) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+        return core::ptr::null_mut::<()>();
+    }
+    if xas_top(unsafe { (*xas).xa_node }) {
+        curr = xas_start(xas);
+        if ::slate_support::opaque_is_null(curr) {
+            return core::ptr::null_mut::<()>();
+        }
+        while xa_is_node(curr as *const ()) {
+            let node: *mut xa_node = xa_to_node(curr as *const ());
+            curr = xas_descend(xas, node);
+        }
+        if !::slate_support::opaque_is_null(curr) {
+            return curr;
+        }
+    }
+    if unsafe { ((*(*xas).xa_node).shift as i32) > ((*xas).xa_shift as i32) } {
+        return core::ptr::null_mut::<()>();
+    }
+    loop {
+        if unsafe { ((*(*xas).xa_node).shift as i32) == ((*xas).xa_shift as i32) } {
+            if unsafe {
+                ((*xas).xa_offset as i32) & ((*xas).xa_sibs as i32)
+                    == ((*xas).xa_sibs as i32)
+            } {
+                break;
+            }
+        } else {
+            if (unsafe { (*xas).xa_offset as u64 })
+                == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                    .wrapping_sub(1) {
+                unsafe {
+                    (*xas).xa_offset = (*(*xas).xa_node).offset;
+                    (*xas).xa_node = xa_parent_locked(
+                        (*xas).xa as *const xarray,
+                        (*xas).xa_node as *const xa_node,
+                    );
+                }
+                if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+                    break;
+                }
+                continue;
+            }
+        }
+        let __v2: *const xarray = unsafe { (*xas).xa as *const xarray };
+        let __v3: *const xa_node = unsafe { (*xas).xa_node as *const xa_node };
+        let __v4: u8 = unsafe { ((*xas).xa_offset as i32).wrapping_add(1) as u8 };
+        unsafe {
+            (*xas).xa_offset = __v4;
+        }
+        curr = xa_entry_locked(__v2, __v3, __v4 as u32);
+        if xa_is_sibling(curr as *const ()) {
+            continue;
+        }
+        while xa_is_node(curr as *const ()) {
+            unsafe {
+                (*xas).xa_node = xa_to_node(curr as *const ());
+                (*xas).xa_offset = 0;
+            }
+            curr = unsafe {
+                xa_entry_locked(
+                    (*xas).xa as *const xarray,
+                    (*xas).xa_node as *const xa_node,
+                    0u32,
+                )
+            };
+        }
+        if !::slate_support::opaque_is_null(curr) {
+            return curr;
+        }
+    }
+    unsafe {
+        (*xas).xa_offset = ((*xas).xa_offset as i32).wrapping_sub((*xas).xa_sibs as i32)
+            as u8;
+    }
+    core::ptr::null_mut::<()>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_find_conflict_289: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> *mut ()>, *mut ()>(Some(xas_find_conflict)) };
+static mut __UNIQUE_ID_addressable_xas_find_conflict_289: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> *mut ()>, *mut ()>(
+        Some(xas_find_conflict),
+    )
+};
 
 /// xa_load() - Load an entry from an XArray.
 /// @xa: XArray.
@@ -6456,41 +6856,45 @@ static mut __UNIQUE_ID_addressable_xas_find_conflict_289: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_load")]
 extern "C" fn xa_load(xa: *mut xarray, index: u64) -> *mut () {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = index;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-rcu_read_lock();
-loop {
-entry = xa_zero_to_null(xas_load(core::ptr::addr_of_mut!(xas)));
-if !xas_retry(core::ptr::addr_of_mut!(xas), entry as *const ()) {
-break;
-}
-}
-rcu_read_unlock();
-entry
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = index;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut entry: *mut () = core::ptr::null_mut();
+    rcu_read_lock();
+    loop {
+        entry = xa_zero_to_null(xas_load(core::ptr::addr_of_mut!(xas)));
+        if !xas_retry(core::ptr::addr_of_mut!(xas), entry as *const ()) {
+            break;
+        }
+    }
+    rcu_read_unlock();
+    entry
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_load_290: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64) -> *mut ()>, *mut ()>(Some(xa_load)) };
+static mut __UNIQUE_ID_addressable_xa_load_290: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64) -> *mut ()>, *mut ()>(
+        Some(xa_load),
+    )
+};
 
 fn xas_result(xas: *mut xa_state, mut curr: *mut ()) -> *mut () {
-if xas_error(xas as *const xa_state) != 0 {
-curr = (unsafe { (*xas).xa_node }) as *mut ();
-}
-curr
+    if xas_error(xas as *const xa_state) != 0 {
+        curr = unsafe { (*xas).xa_node as *mut () };
+    }
+    curr
 }
 
 /// __xa_erase() - Erase this entry from the XArray while locked.
@@ -6506,26 +6910,35 @@ curr
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xa_erase")]
 extern "C" fn __xa_erase(xa: *mut xarray, index: u64) -> *mut () {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = index;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-xas_result(core::ptr::addr_of_mut!(xas), xa_zero_to_null(xas_store(core::ptr::addr_of_mut!(xas), core::ptr::null_mut::<()>())))
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = index;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    xas_result(
+        core::ptr::addr_of_mut!(xas),
+        xa_zero_to_null(
+            xas_store(core::ptr::addr_of_mut!(xas), core::ptr::null_mut::<()>()),
+        ),
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xa_erase_291: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64) -> *mut ()>, *mut ()>(Some(__xa_erase)) };
+static mut __UNIQUE_ID_addressable___xa_erase_291: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64) -> *mut ()>, *mut ()>(
+        Some(__xa_erase),
+    )
+};
 
 /// xa_erase() - Erase this entry from the XArray.
 /// @xa: XArray.
@@ -6540,15 +6953,20 @@ static mut __UNIQUE_ID_addressable___xa_erase_291: *mut () = unsafe { core::mem:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_erase")]
 extern "C" fn xa_erase(xa: *mut xarray, index: u64) -> *mut () {
-xa_lock!(xa);
-let entry: *mut () = __xa_erase(xa, index);
-xa_unlock!(xa);
-entry
+    let mut entry: *mut () = core::ptr::null_mut();
+    xa_lock!(xa);
+    entry = __xa_erase(xa, index);
+    xa_unlock!(xa);
+    entry
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_erase_292: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64) -> *mut ()>, *mut ()>(Some(xa_erase)) };
+static mut __UNIQUE_ID_addressable_xa_erase_292: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64) -> *mut ()>, *mut ()>(
+        Some(xa_erase),
+    )
+};
 
 /// __xa_store() - Store this entry in the XArray.
 /// @xa: XArray.
@@ -6565,68 +6983,82 @@ static mut __UNIQUE_ID_addressable_xa_erase_292: *mut () = unsafe { core::mem::t
 /// Return: The old entry at this index or xa_err() if an error happened.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xa_store")]
-extern "C" fn __xa_store(xa: *mut xarray, index: u64, mut entry: *mut (), gfp: u32) -> *mut () {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = index;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-let mut curr: *mut () = unsafe { core::mem::zeroed() };
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!xa_is_advanced(entry as *const ())) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("293: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 293b - ., 3; .popsection\n# {0}", const 293 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___xa_store_1, sym __slate_asm_string___xa_store_2, const 1700 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("294: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 294b - ., 4; .popsection\n# {0}", const 294 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return XA_ERROR!(22i32.wrapping_neg()) as *mut ();
-}
-if xa_track_free(xa as *const xarray) && entry.is_null() {
-entry = xa_mk_internal(257u64);
-}
-loop {
-curr = xas_store(core::ptr::addr_of_mut!(xas), entry);
-if xa_track_free(xa as *const xarray) {
-xas_clear_mark(core::ptr::addr_of_mut!(xas) as *const xa_state, 0u32);
-}
-if !__xas_nomem(core::ptr::addr_of_mut!(xas), gfp) {
-break;
-}
-}
-xas_result(core::ptr::addr_of_mut!(xas), xa_zero_to_null(curr))
+extern "C" fn __xa_store(
+    xa: *mut xarray,
+    index: u64,
+    mut entry: *mut (),
+    gfp: u32,
+) -> *mut () {
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = index;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut curr: *mut () = core::ptr::null_mut();
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = xa_is_advanced(entry as *const ()) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "293: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 293b - ., 3; .popsection\n# {0}",
+                const 293i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___xa_store_1,
+                sym __slate_asm_string___xa_store_2,
+                const 1700i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "294: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 294b - ., 4; .popsection\n# {0}",
+                const 294i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return XA_ERROR!(EINVAL.wrapping_neg()) as *mut ();
+    }
+    if xa_track_free(xa as *const xarray) && ::slate_support::opaque_is_null(entry) {
+        entry = xa_mk_internal(257u64);
+    }
+    loop {
+        curr = xas_store(core::ptr::addr_of_mut!(xas), entry);
+        if xa_track_free(xa as *const xarray) {
+            xas_clear_mark(
+                core::ptr::addr_of_mut!(xas) as *const xa_state,
+                XA_FREE_MARK,
+            );
+        }
+        if !__xas_nomem(core::ptr::addr_of_mut!(xas), gfp) {
+            break;
+        }
+    }
+    xas_result(core::ptr::addr_of_mut!(xas), xa_zero_to_null(curr))
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xa_store_295: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, *mut (), u32) -> *mut ()>, *mut ()>(Some(__xa_store)) };
+static mut __UNIQUE_ID_addressable___xa_store_295: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, *mut (), u32) -> *mut ()>, *mut ()>(
+        Some(__xa_store),
+    )
+};
 
 /// xa_store() - Store this entry in the XArray.
 /// @xa: XArray.
@@ -6645,16 +7077,26 @@ static mut __UNIQUE_ID_addressable___xa_store_295: *mut () = unsafe { core::mem:
 /// failed.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_store")]
-extern "C" fn xa_store(xa: *mut xarray, index: u64, entry: *mut (), gfp: u32) -> *mut () {
-xa_lock!(xa);
-let curr: *mut () = __xa_store(xa, index, entry, gfp);
-xa_unlock!(xa);
-curr
+extern "C" fn xa_store(
+    xa: *mut xarray,
+    index: u64,
+    entry: *mut (),
+    gfp: u32,
+) -> *mut () {
+    let mut curr: *mut () = core::ptr::null_mut();
+    xa_lock!(xa);
+    curr = __xa_store(xa, index, entry, gfp);
+    xa_unlock!(xa);
+    curr
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_store_296: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, *mut (), u32) -> *mut ()>, *mut ()>(Some(xa_store)) };
+static mut __UNIQUE_ID_addressable_xa_store_296: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, *mut (), u32) -> *mut ()>, *mut ()>(
+        Some(xa_store),
+    )
+};
 
 /// __xa_cmpxchg() - Conditionally replace an entry in the XArray.
 /// @xa: XArray.
@@ -6675,71 +7117,94 @@ static mut __UNIQUE_ID_addressable_xa_store_296: *mut () = unsafe { core::mem::t
 /// Return: The old value at this index or xa_err() if an error happened.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xa_cmpxchg")]
-extern "C" fn __xa_cmpxchg(xa: *mut xarray, index: u64, old: *mut (), entry: *mut (), gfp: u32) -> *mut () {
-xa_zero_to_null(__xa_cmpxchg_raw(xa, index, old, entry, gfp))
+extern "C" fn __xa_cmpxchg(
+    xa: *mut xarray,
+    index: u64,
+    old: *mut (),
+    entry: *mut (),
+    gfp: u32,
+) -> *mut () {
+    xa_zero_to_null(__xa_cmpxchg_raw(xa, index, old, entry, gfp))
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xa_cmpxchg_297: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, *mut (), *mut (), u32) -> *mut ()>, *mut ()>(Some(__xa_cmpxchg)) };
-
-fn __xa_cmpxchg_raw(xa: *mut xarray, index: u64, old: *mut (), entry: *mut (), gfp: u32) -> *mut () {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = index;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
+static mut __UNIQUE_ID_addressable___xa_cmpxchg_297: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, *mut (), *mut (), u32) -> *mut ()>, *mut ()>(
+        Some(__xa_cmpxchg),
+    )
 };
-let mut curr: *mut () = unsafe { core::mem::zeroed() };
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!xa_is_advanced(entry as *const ())) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("298: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 298b - ., 3; .popsection\n# {0}", const 298 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___xa_cmpxchg_raw_1, sym __slate_asm_string___xa_cmpxchg_raw_2, const 1779 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("299: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 299b - ., 4; .popsection\n# {0}", const 299 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return XA_ERROR!(22i32.wrapping_neg()) as *mut ();
-}
-loop {
-curr = xas_load(core::ptr::addr_of_mut!(xas));
-if curr == old {
-xas_store(core::ptr::addr_of_mut!(xas), entry);
-if xa_track_free(xa as *const xarray) && !entry.is_null() && curr.is_null() {
-xas_clear_mark(core::ptr::addr_of_mut!(xas) as *const xa_state, 0u32);
-}
-}
-if !__xas_nomem(core::ptr::addr_of_mut!(xas), gfp) {
-break;
-}
-}
-xas_result(core::ptr::addr_of_mut!(xas), curr)
+
+fn __xa_cmpxchg_raw(
+    xa: *mut xarray,
+    index: u64,
+    old: *mut (),
+    entry: *mut (),
+    gfp: u32,
+) -> *mut () {
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = index;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut curr: *mut () = core::ptr::null_mut();
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = xa_is_advanced(entry as *const ()) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "298: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 298b - ., 3; .popsection\n# {0}",
+                const 298i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___xa_cmpxchg_raw_1,
+                sym __slate_asm_string___xa_cmpxchg_raw_2,
+                const 1779i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "299: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 299b - ., 4; .popsection\n# {0}",
+                const 299i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return XA_ERROR!(EINVAL.wrapping_neg()) as *mut ();
+    }
+    loop {
+        curr = xas_load(core::ptr::addr_of_mut!(xas));
+        if curr == old {
+            xas_store(core::ptr::addr_of_mut!(xas), entry);
+            if xa_track_free(xa as *const xarray)
+                && !::slate_support::opaque_is_null(entry)
+                && ::slate_support::opaque_is_null(curr) {
+                xas_clear_mark(
+                    core::ptr::addr_of_mut!(xas) as *const xa_state,
+                    XA_FREE_MARK,
+                );
+            }
+        }
+        if !__xas_nomem(core::ptr::addr_of_mut!(xas), gfp) {
+            break;
+        }
+    }
+    xas_result(core::ptr::addr_of_mut!(xas), curr)
 }
 
 /// __xa_insert() - Store this entry in the XArray if no entry is present.
@@ -6758,58 +7223,77 @@ xas_result(core::ptr::addr_of_mut!(xas), curr)
 /// -ENOMEM if memory could not be allocated.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xa_insert")]
-extern "C" fn __xa_insert(xa: *mut xarray, index: u64, mut entry: *mut (), gfp: u32) -> i32 {
-let mut errno: i32 = 0;
-if entry.is_null() {
-entry = xa_mk_internal(257u64);
-}
-let curr: *mut () = __xa_cmpxchg_raw(xa, index, core::ptr::null_mut::<()>(), entry, gfp);
-errno = xa_err(curr);
-if errno != 0 {
-return errno;
-}
-if !curr.is_null() { 16i32.wrapping_neg() } else { 0 }
+extern "C" fn __xa_insert(
+    xa: *mut xarray,
+    index: u64,
+    mut entry: *mut (),
+    gfp: u32,
+) -> i32 {
+    let mut curr: *mut () = core::ptr::null_mut();
+    let mut errno: i32 = 0;
+    if ::slate_support::opaque_is_null(entry) {
+        entry = xa_mk_internal(257u64);
+    }
+    curr = __xa_cmpxchg_raw(xa, index, core::ptr::null_mut::<()>(), entry, gfp);
+    errno = xa_err(curr);
+    if errno != 0 {
+        return errno;
+    }
+    if !::slate_support::opaque_is_null(curr) { EBUSY.wrapping_neg() } else { 0 }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xa_insert_300: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, *mut (), u32) -> i32>, *mut ()>(Some(__xa_insert)) };
+static mut __UNIQUE_ID_addressable___xa_insert_300: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, *mut (), u32) -> i32>, *mut ()>(
+        Some(__xa_insert),
+    )
+};
 
-fn xas_set_range(xas: &mut xa_state, mut first: u64, last: u64) {
-let mut shift: u32 = 0;
-let mut sibs: u64 = last.wrapping_sub(first);
-let mut offset: u32 = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) as u32;
-xas_set(xas, first);
-while first & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) == 0 {
-if sibs < (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
-break;
-}
-if sibs == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) && (offset as u64) < (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
-break;
-}
-let __v1: u32 = shift;
-shift = __v1.wrapping_add((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32);
-if (offset as u64) == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
-offset = (sibs & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)) as u32;
-}
-let __v3: u64 = sibs;
-sibs = __v3 >> if IS_ENABLED!() != 0 { 4i32 } else { 6i32 };
-let __v5: u64 = first;
-first = __v5 >> if IS_ENABLED!() != 0 { 4i32 } else { 6i32 };
-}
-offset = (first & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)) as u32;
-if (offset as u64).wrapping_add(sibs) > (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
-sibs = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1).wrapping_sub(offset as u64);
-}
-if (first.wrapping_add(sibs).wrapping_add(1) << shift).wrapping_sub(1) > last {
-sibs = sibs.wrapping_sub(1);
-}
-unsafe {
-(*(xas as *mut xa_state)).xa_shift = shift as u8;
-}
-unsafe {
-(*(xas as *mut xa_state)).xa_sibs = sibs as u8;
-}
+fn xas_set_range(xas: *mut xa_state, mut first: u64, last: u64) {
+    let mut shift: u32 = 0;
+    let mut sibs: u64 = last.wrapping_sub(first);
+    let mut offset: u32 = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+        .wrapping_sub(1) as u32;
+    xas_set(xas, first);
+    while first & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)
+        == 0 {
+        if sibs
+            < (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
+            break;
+        }
+        if sibs == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)
+            && (offset as u64)
+                < (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+                    .wrapping_sub(1) {
+            break;
+        }
+        shift = shift
+            .wrapping_add((if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }) as u32);
+        if (offset as u64)
+            == (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
+            offset = (sibs
+                & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1))
+                as u32;
+        }
+        sibs >>= if IS_ENABLED!() != 0 { 4i32 } else { 6i32 };
+        first >>= if IS_ENABLED!() != 0 { 4i32 } else { 6i32 };
+    }
+    offset = (first
+        & (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1)) as u32;
+    if (offset as u64).wrapping_add(sibs)
+        > (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }).wrapping_sub(1) {
+        sibs = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 })
+            .wrapping_sub(1)
+            .wrapping_sub(offset as u64);
+    }
+    if (first.wrapping_add(sibs).wrapping_add(1) << shift).wrapping_sub(1) > last {
+        sibs = sibs.wrapping_sub(1);
+    }
+    unsafe {
+        (*xas).xa_shift = shift as u8;
+        (*xas).xa_sibs = sibs as u8;
+    }
 }
 
 /// xa_store_range() - Store this entry at a range of indices in the XArray.
@@ -6830,92 +7314,104 @@ unsafe {
 /// an XArray, or xa_err(-ENOMEM) if memory allocation failed.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_store_range")]
-extern "C" fn xa_store_range(xa: *mut xarray, mut first: u64, last: u64, entry: *mut (), gfp: u32) -> *mut () {
-let mut order: u32 = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut xas: core::mem::MaybeUninit<xa_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut xa_state = core::ptr::addr_of_mut!(xas) as *mut xa_state;
-unsafe {
-core::ptr::write(__slate_slot_7, {
-let mut __t0: xa_state = core::mem::zeroed();
-__t0.xa = xa;
-__t0.xa_index = 0u64;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-});
-__ret_warn_on = !(!xa_is_internal(entry as *const ())) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("301: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 301b - ., 3; .popsection\n# {0}", const 301 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_xa_store_range_8, sym __slate_asm_string_xa_store_range_9, const 1880 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("302: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 302b - ., 4; .popsection\n# {0}", const 302 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v6: i64 = (__ret_warn_on != 0) as i64;
-if __v6 != 0 {
-return XA_ERROR!(22i32.wrapping_neg()) as *mut ();
-} else {
-if last < first {
-return XA_ERROR!(22i32.wrapping_neg()) as *mut ();
-} else {
-loop {
-'__join_1: {
-xas_lock!(core::ptr::addr_of_mut!(*__slate_slot_7));
-if !entry.is_null() {
-order = 64;
-if last.wrapping_add(1) != 0 {
-order = __ffs!(last.wrapping_add(1)) as u32;
-}
-xas_set_order(&mut (*core::ptr::addr_of_mut!(*__slate_slot_7)), last, order);
-xas_create(core::ptr::addr_of_mut!(*__slate_slot_7), true);
-if xas_error(core::ptr::addr_of_mut!(*__slate_slot_7) as *const xa_state) != 0 {
-break '__join_1;
-}
-}
-loop {
-xas_set_range(&mut (*core::ptr::addr_of_mut!(*__slate_slot_7)), first, last);
-xas_store(core::ptr::addr_of_mut!(*__slate_slot_7), entry);
-if xas_error(core::ptr::addr_of_mut!(*__slate_slot_7) as *const xa_state) != 0 {
-break;
-} else {
-let __v2: u64 = xas_size(core::ptr::addr_of_mut!(*__slate_slot_7) as *const xa_state);
-first = first.wrapping_add(__v2);
-if first > last {
-break;
-}
-}
-}
-}
-xas_unlock!(core::ptr::addr_of_mut!(*__slate_slot_7));
-if !xas_nomem(core::ptr::addr_of_mut!(*__slate_slot_7), gfp) {
-break;
-}
-}
-return xas_result(core::ptr::addr_of_mut!(*__slate_slot_7), core::ptr::null_mut::<()>());
-}
-}
-}
+extern "C" fn xa_store_range(
+    xa: *mut xarray,
+    mut first: u64,
+    last: u64,
+    entry: *mut (),
+    gfp: u32,
+) -> *mut () {
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = 0u64;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = xa_is_internal(entry as *const ()) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "301: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 301b - ., 3; .popsection\n# {0}",
+                const 301i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_xa_store_range_1,
+                sym __slate_asm_string_xa_store_range_2,
+                const 1880i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "302: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 302b - ., 4; .popsection\n# {0}",
+                const 302i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return XA_ERROR!(EINVAL.wrapping_neg()) as *mut ();
+    }
+    if last < first {
+        return XA_ERROR!(EINVAL.wrapping_neg()) as *mut ();
+    }
+    loop {
+        xas_lock!(core::ptr::addr_of_mut!(xas));
+        '__slate_break_3: {
+            if !::slate_support::opaque_is_null(entry) {
+                let mut order: u32 = BITS_PER_LONG as u32;
+                if last.wrapping_add(1) != 0 {
+                    order = __ffs!(last.wrapping_add(1)) as u32;
+                }
+                xas_set_order(core::ptr::addr_of_mut!(xas), last, order);
+                xas_create(core::ptr::addr_of_mut!(xas), true);
+                if xas_error(core::ptr::addr_of_mut!(xas) as *const xa_state) != 0 {
+                    break '__slate_break_3;
+                }
+            }
+            loop {
+                xas_set_range(core::ptr::addr_of_mut!(xas), first, last);
+                xas_store(core::ptr::addr_of_mut!(xas), entry);
+                if xas_error(core::ptr::addr_of_mut!(xas) as *const xa_state) != 0 {
+                    break;
+                }
+                first = first
+                    .wrapping_add(
+                        xas_size(core::ptr::addr_of_mut!(xas) as *const xa_state),
+                    );
+                if first > last {
+                    break;
+                }
+            }
+        }
+        xas_unlock!(core::ptr::addr_of_mut!(xas));
+        if !xas_nomem(core::ptr::addr_of_mut!(xas), gfp) {
+            break;
+        }
+    }
+    xas_result(core::ptr::addr_of_mut!(xas), core::ptr::null_mut::<()>())
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_store_range_303: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u64, *mut (), u32) -> *mut ()>, *mut ()>(Some(xa_store_range)) };
+static mut __UNIQUE_ID_addressable_xa_store_range_303: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u64, *mut (), u32) -> *mut ()>, *mut ()>(
+        Some(xa_store_range),
+    )
+};
 
 /// xas_get_order() - Get the order of an entry.
 /// @xas: XArray operation state.
@@ -6927,28 +7423,42 @@ static mut __UNIQUE_ID_addressable_xa_store_range_303: *mut () = unsafe { core::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xas_get_order")]
 extern "C" fn xas_get_order(xas: *mut xa_state) -> i32 {
-let mut order: i32 = 0;
-if unsafe { (*xas).xa_node }.is_null() {
-return 0;
-}
-XA_NODE_BUG_ON!();
-loop {
-let slot: u32 = ((unsafe { (*xas).xa_offset }) as i32).wrapping_add(1i32 << order) as u32;
-if (slot as u64) >= 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
-break;
-}
-if !xa_is_sibling(xa_entry((unsafe { (*xas).xa }) as *const xarray, (unsafe { (*xas).xa_node }) as *const xa_node, slot) as *const ()) {
-break;
-}
-order = order.wrapping_add(1);
-}
-order = order.wrapping_add((unsafe { (*(*xas).xa_node).shift }) as i32);
-order
+    let mut order: i32 = 0;
+    if ::slate_support::opaque_is_null(unsafe { (*xas).xa_node }) {
+        return 0;
+    }
+    XA_NODE_BUG_ON!();
+    loop {
+        let slot: u32 = unsafe {
+            ((*xas).xa_offset as i32).wrapping_add(1i32 << order) as u32
+        };
+        if (slot as u64) >= 1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } {
+            break;
+        }
+        if !xa_is_sibling(
+            unsafe {
+                xa_entry(
+                    (*xas).xa as *const xarray,
+                    (*xas).xa_node as *const xa_node,
+                    slot,
+                ) as *const ()
+            },
+        ) {
+            break;
+        }
+        order = order.wrapping_add(1);
+    }
+    order = order.wrapping_add(unsafe { (*(*xas).xa_node).shift as i32 });
+    order
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xas_get_order_304: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> i32>, *mut ()>(Some(xas_get_order)) };
+static mut __UNIQUE_ID_addressable_xas_get_order_304: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_state) -> i32>, *mut ()>(
+        Some(xas_get_order),
+    )
+};
 
 /// xa_get_order() - Get the order of an entry.
 /// @xa: XArray.
@@ -6958,33 +7468,38 @@ static mut __UNIQUE_ID_addressable_xas_get_order_304: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_get_order")]
 extern "C" fn xa_get_order(xa: *mut xarray, index: u64) -> i32 {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = index;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-let mut order: i32 = 0;
-rcu_read_lock();
-let entry: *mut () = xas_load(core::ptr::addr_of_mut!(xas));
-if !entry.is_null() {
-order = xas_get_order(core::ptr::addr_of_mut!(xas));
-}
-rcu_read_unlock();
-order
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = index;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut order: i32 = 0;
+    let mut entry: *mut () = core::ptr::null_mut();
+    rcu_read_lock();
+    entry = xas_load(core::ptr::addr_of_mut!(xas));
+    if !::slate_support::opaque_is_null(entry) {
+        order = xas_get_order(core::ptr::addr_of_mut!(xas));
+    }
+    rcu_read_unlock();
+    order
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_get_order_305: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64) -> i32>, *mut ()>(Some(xa_get_order)) };
+static mut __UNIQUE_ID_addressable_xa_get_order_305: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64) -> i32>, *mut ()>(
+        Some(xa_get_order),
+    )
+};
 
 /// __xa_alloc() - Find somewhere to store this entry in the XArray.
 /// @xa: XArray.
@@ -7006,104 +7521,116 @@ static mut __UNIQUE_ID_addressable_xa_get_order_305: *mut () = unsafe { core::me
 /// -EBUSY if there are no free entries in @limit.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xa_alloc")]
-extern "C" fn __xa_alloc(xa: *mut xarray, id: *mut u32, mut entry: *mut (), limit: xa_limit, gfp: u32) -> i32 {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = 0u64;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-let mut __v0: i64;
-{
-let __ret_warn_on: i32 = !(!xa_is_advanced(entry as *const ())) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("306: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 306b - ., 3; .popsection\n# {0}", const 306 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___xa_alloc_1, sym __slate_asm_string___xa_alloc_2, const 1993 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("307: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 307b - ., 4; .popsection\n# {0}", const 307 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-if __v0 != 0 {
-return 22i32.wrapping_neg();
-}
-let mut __v5: i64;
-let __ret_warn_on: i32 = !(!(!xa_track_free(xa as *const xarray))) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("308: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 308b - ., 3; .popsection\n# {0}", const 308 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___xa_alloc_6, sym __slate_asm_string___xa_alloc_7, const 1995 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("309: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 309b - ., 4; .popsection\n# {0}", const 309 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-if __v5 != 0 {
-return 22i32.wrapping_neg();
-}
-if entry.is_null() {
-entry = xa_mk_internal(257u64);
-}
-loop {
-xas.xa_index = limit.min as u64;
-xas_find_marked(core::ptr::addr_of_mut!(xas), limit.max as u64, 0u32);
-if xas.xa_node == (3u64 as *mut xa_node) {
-xas_set_err(core::ptr::addr_of_mut!(xas), 16i32.wrapping_neg() as i64);
-} else {
-unsafe {
-*id = xas.xa_index as u32;
-}
-}
-xas_store(core::ptr::addr_of_mut!(xas), entry);
-xas_clear_mark(core::ptr::addr_of_mut!(xas) as *const xa_state, 0u32);
-if !__xas_nomem(core::ptr::addr_of_mut!(xas), gfp) {
-break;
-}
-}
-xas_error(core::ptr::addr_of_mut!(xas) as *const xa_state)
+extern "C" fn __xa_alloc(
+    xa: *mut xarray,
+    id: *mut u32,
+    mut entry: *mut (),
+    limit: xa_limit,
+    gfp: u32,
+) -> i32 {
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = 0u64;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = xa_is_advanced(entry as *const ()) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "306: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 306b - ., 3; .popsection\n# {0}",
+                const 306i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___xa_alloc_1,
+                sym __slate_asm_string___xa_alloc_2,
+                const 1993i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "307: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 307b - ., 4; .popsection\n# {0}",
+                const 307i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    let mut __v3: i64;
+    let __ret_warn_on: i32 = !xa_track_free(xa as *const xarray) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "308: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 308b - ., 3; .popsection\n# {0}",
+                const 308i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___xa_alloc_4,
+                sym __slate_asm_string___xa_alloc_5,
+                const 1995i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "309: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 309b - ., 4; .popsection\n# {0}",
+                const 309i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v3 = (__ret_warn_on != 0) as i64;
+    if __v3 != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    if ::slate_support::opaque_is_null(entry) {
+        entry = xa_mk_internal(257u64);
+    }
+    loop {
+        xas.xa_index = limit.min as u64;
+        xas_find_marked(core::ptr::addr_of_mut!(xas), limit.max as u64, XA_FREE_MARK);
+        if xas.xa_node == (3u64 as *mut xa_node) {
+            xas_set_err(core::ptr::addr_of_mut!(xas), EBUSY.wrapping_neg() as i64);
+        } else {
+            unsafe {
+                *id = xas.xa_index as u32;
+            }
+        }
+        xas_store(core::ptr::addr_of_mut!(xas), entry);
+        xas_clear_mark(core::ptr::addr_of_mut!(xas) as *const xa_state, XA_FREE_MARK);
+        if !__xas_nomem(core::ptr::addr_of_mut!(xas), gfp) {
+            break;
+        }
+    }
+    xas_error(core::ptr::addr_of_mut!(xas) as *const xa_state)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xa_alloc_310: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut u32, *mut (), xa_limit, u32) -> i32>, *mut ()>(Some(__xa_alloc)) };
+static mut __UNIQUE_ID_addressable___xa_alloc_310: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut u32, *mut (), xa_limit, u32) -> i32>, *mut ()>(
+        Some(__xa_alloc),
+    )
+};
 
 // __xa_alloc_cyclic() - Find somewhere to store this entry in the XArray.
 // @xa: XArray.
@@ -7129,7 +7656,11 @@ static mut __UNIQUE_ID_addressable___xa_alloc_310: *mut () = unsafe { core::mem:
 // allocated or -EBUSY if there are no free entries in @limit.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xa_alloc_cyclic_314: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut u32, *mut (), xa_limit, *mut u32, u32) -> i32>, *mut ()>(Some(__xa_alloc_cyclic)) };
+static mut __UNIQUE_ID_addressable___xa_alloc_cyclic_314: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut u32, *mut (), xa_limit, *mut u32, u32) -> i32>, *mut ()>(
+        Some(__xa_alloc_cyclic),
+    )
+};
 
 /// __xa_set_mark() - Set this mark on this entry while locked.
 /// @xa: XArray.
@@ -7142,29 +7673,33 @@ static mut __UNIQUE_ID_addressable___xa_alloc_cyclic_314: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xa_set_mark")]
 extern "C" fn __xa_set_mark(xa: *mut xarray, index: u64, mark: u32) {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = index;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-let entry: *mut () = xas_load(core::ptr::addr_of_mut!(xas));
-if !entry.is_null() {
-xas_set_mark(core::ptr::addr_of_mut!(xas) as *const xa_state, mark);
-}
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = index;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let entry: *mut () = xas_load(core::ptr::addr_of_mut!(xas));
+    if !::slate_support::opaque_is_null(entry) {
+        xas_set_mark(core::ptr::addr_of_mut!(xas) as *const xa_state, mark);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xa_set_mark_315: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32)>, *mut ()>(Some(__xa_set_mark)) };
+static mut __UNIQUE_ID_addressable___xa_set_mark_315: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32)>, *mut ()>(
+        Some(__xa_set_mark),
+    )
+};
 
 /// __xa_clear_mark() - Clear this mark on this entry while locked.
 /// @xa: XArray.
@@ -7175,29 +7710,33 @@ static mut __UNIQUE_ID_addressable___xa_set_mark_315: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.__xa_clear_mark")]
 extern "C" fn __xa_clear_mark(xa: *mut xarray, index: u64, mark: u32) {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = index;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-let entry: *mut () = xas_load(core::ptr::addr_of_mut!(xas));
-if !entry.is_null() {
-xas_clear_mark(core::ptr::addr_of_mut!(xas) as *const xa_state, mark);
-}
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = index;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let entry: *mut () = xas_load(core::ptr::addr_of_mut!(xas));
+    if !::slate_support::opaque_is_null(entry) {
+        xas_clear_mark(core::ptr::addr_of_mut!(xas) as *const xa_state, mark);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___xa_clear_mark_316: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32)>, *mut ()>(Some(__xa_clear_mark)) };
+static mut __UNIQUE_ID_addressable___xa_clear_mark_316: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32)>, *mut ()>(
+        Some(__xa_clear_mark),
+    )
+};
 
 /// xa_get_mark() - Inquire whether this mark is set on this entry.
 /// @xa: XArray.
@@ -7212,45 +7751,44 @@ static mut __UNIQUE_ID_addressable___xa_clear_mark_316: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_get_mark")]
 extern "C" fn xa_get_mark(xa: *mut xarray, index: u64, mark: u32) -> bool {
-let mut entry: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut () = core::ptr::addr_of_mut!(entry) as *mut *mut ();
-let mut xas: core::mem::MaybeUninit<xa_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut xa_state = core::ptr::addr_of_mut!(xas) as *mut xa_state;
-unsafe {
-core::ptr::write(__slate_slot_1, {
-let mut __t0: xa_state = core::mem::zeroed();
-__t0.xa = xa;
-__t0.xa_index = index;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-});
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-rcu_read_lock();
-*__slate_slot_0 = xas_start(core::ptr::addr_of_mut!(*__slate_slot_1));
-while xas_get_mark(core::ptr::addr_of_mut!(*__slate_slot_1) as *const xa_state, mark) {
-if !xa_is_node(*__slate_slot_0 as *const ()) {
-rcu_read_unlock();
-return true;
-} else {
-*__slate_slot_0 = xas_descend(core::ptr::addr_of_mut!(*__slate_slot_1), xa_to_node(*__slate_slot_0 as *const ()));
-}
-}
-rcu_read_unlock();
-return false;
-}
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = index;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut entry: *mut () = core::ptr::null_mut();
+    rcu_read_lock();
+    entry = xas_start(core::ptr::addr_of_mut!(xas));
+    while xas_get_mark(core::ptr::addr_of_mut!(xas) as *const xa_state, mark) {
+        if !xa_is_node(entry as *const ()) {
+            rcu_read_unlock();
+            return true;
+        }
+        entry = xas_descend(
+            core::ptr::addr_of_mut!(xas),
+            xa_to_node(entry as *const ()),
+        );
+    }
+    rcu_read_unlock();
+    false
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_get_mark_317: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32) -> bool>, *mut ()>(Some(xa_get_mark)) };
+static mut __UNIQUE_ID_addressable_xa_get_mark_317: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32) -> bool>, *mut ()>(
+        Some(xa_get_mark),
+    )
+};
 
 /// xa_set_mark() - Set this mark on this entry.
 /// @xa: XArray.
@@ -7263,14 +7801,18 @@ static mut __UNIQUE_ID_addressable_xa_get_mark_317: *mut () = unsafe { core::mem
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_set_mark")]
 extern "C" fn xa_set_mark(xa: *mut xarray, index: u64, mark: u32) {
-xa_lock!(xa);
-__xa_set_mark(xa, index, mark);
-xa_unlock!(xa);
+    xa_lock!(xa);
+    __xa_set_mark(xa, index, mark);
+    xa_unlock!(xa);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_set_mark_318: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32)>, *mut ()>(Some(xa_set_mark)) };
+static mut __UNIQUE_ID_addressable_xa_set_mark_318: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32)>, *mut ()>(
+        Some(xa_set_mark),
+    )
+};
 
 /// xa_clear_mark() - Clear this mark on this entry.
 /// @xa: XArray.
@@ -7283,14 +7825,18 @@ static mut __UNIQUE_ID_addressable_xa_set_mark_318: *mut () = unsafe { core::mem
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_clear_mark")]
 extern "C" fn xa_clear_mark(xa: *mut xarray, index: u64, mark: u32) {
-xa_lock!(xa);
-__xa_clear_mark(xa, index, mark);
-xa_unlock!(xa);
+    xa_lock!(xa);
+    __xa_clear_mark(xa, index, mark);
+    xa_unlock!(xa);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_clear_mark_319: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32)>, *mut ()>(Some(xa_clear_mark)) };
+static mut __UNIQUE_ID_addressable_xa_clear_mark_319: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, u64, u32)>, *mut ()>(
+        Some(xa_clear_mark),
+    )
+};
 
 /// xa_find() - Search the XArray for an entry.
 /// @xa: XArray.
@@ -7309,54 +7855,66 @@ static mut __UNIQUE_ID_addressable_xa_clear_mark_319: *mut () = unsafe { core::m
 /// Return: The entry, if found, otherwise %NULL.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_find")]
-extern "C" fn xa_find(xa: *mut xarray, indexp: *mut u64, max: u64, filter: u32) -> *mut () {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = unsafe { *indexp };
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-rcu_read_lock();
-loop {
-if filter < 3 {
-entry = xas_find_marked(core::ptr::addr_of_mut!(xas), max, filter);
-} else {
-entry = xas_find(core::ptr::addr_of_mut!(xas), max);
-}
-if !xas_retry(core::ptr::addr_of_mut!(xas), entry as *const ()) {
-break;
-}
-}
-rcu_read_unlock();
-if !entry.is_null() {
-unsafe {
-*indexp = xas.xa_index;
-}
-}
-entry
+extern "C" fn xa_find(
+    xa: *mut xarray,
+    indexp: *mut u64,
+    max: u64,
+    filter: u32,
+) -> *mut () {
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = unsafe { *indexp };
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut entry: *mut () = core::ptr::null_mut();
+    rcu_read_lock();
+    loop {
+        if (filter as u32) < (XA_MAX_MARKS as u32) {
+            entry = xas_find_marked(core::ptr::addr_of_mut!(xas), max, filter);
+        } else {
+            entry = xas_find(core::ptr::addr_of_mut!(xas), max);
+        }
+        if !xas_retry(core::ptr::addr_of_mut!(xas), entry as *const ()) {
+            break;
+        }
+    }
+    rcu_read_unlock();
+    if !::slate_support::opaque_is_null(entry) {
+        unsafe {
+            *indexp = xas.xa_index;
+        }
+    }
+    entry
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_find_320: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut u64, u64, u32) -> *mut ()>, *mut ()>(Some(xa_find)) };
+static mut __UNIQUE_ID_addressable_xa_find_320: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut u64, u64, u32) -> *mut ()>, *mut ()>(
+        Some(xa_find),
+    )
+};
 
-fn xas_sibling(xas: &xa_state) -> bool {
-let node: *mut xa_node = unsafe { (*(xas as *const xa_state)).xa_node };
-let mut mask: u64 = 0;
-if IS_ENABLED__2!() == 0 || node.is_null() {
-return false;
-}
-mask = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } << ((unsafe { (*node).shift }) as i32)).wrapping_sub(1);
-(unsafe { (*(xas as *const xa_state)).xa_index }) & mask > ((unsafe { (*(xas as *const xa_state)).xa_offset }) as u64) << ((unsafe { (*node).shift }) as i32)
+fn xas_sibling(xas: *mut xa_state) -> bool {
+    let node: *mut xa_node = unsafe { (*xas).xa_node };
+    let mut mask: u64 = 0;
+    if IS_ENABLED__2!() == 0 || ::slate_support::opaque_is_null(node) {
+        return false;
+    }
+    mask = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 }
+            << unsafe { (*node).shift as i32 })
+        .wrapping_sub(1);
+    (unsafe { (*xas).xa_index }) & mask
+        > unsafe { ((*xas).xa_offset as u64) << ((*node).shift as i32) }
 }
 
 /// xa_find_after() - Search the XArray for a present entry.
@@ -7376,96 +7934,112 @@ mask = (1u64 << if IS_ENABLED!() != 0 { 4i32 } else { 6i32 } << ((unsafe { (*nod
 /// Return: The pointer, if found, otherwise %NULL.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_find_after")]
-extern "C" fn xa_find_after(xa: *mut xarray, indexp: *mut u64, max: u64, filter: u32) -> *mut () {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = unsafe { *indexp }.wrapping_add(1);
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-if xas.xa_index == 0 {
-return core::ptr::null_mut::<()>();
-}
-rcu_read_lock();
-loop {
-if filter < 3 {
-entry = xas_find_marked(core::ptr::addr_of_mut!(xas), max, filter);
-} else {
-entry = xas_find(core::ptr::addr_of_mut!(xas), max);
-}
-if xas_invalid(core::ptr::addr_of_mut!(xas) as *const xa_state) {
-break;
-}
-if !xas_sibling(unsafe { &(*core::ptr::addr_of_mut!(xas)) }) {
-if !xas_retry(core::ptr::addr_of_mut!(xas), entry as *const ()) {
-break;
-}
-}
-}
-rcu_read_unlock();
-if !entry.is_null() {
-unsafe {
-*indexp = xas.xa_index;
-}
-}
-entry
+extern "C" fn xa_find_after(
+    xa: *mut xarray,
+    indexp: *mut u64,
+    max: u64,
+    filter: u32,
+) -> *mut () {
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = unsafe { (*indexp).wrapping_add(1) };
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    let mut entry: *mut () = core::ptr::null_mut();
+    if xas.xa_index == 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    rcu_read_lock();
+    loop {
+        if (filter as u32) < (XA_MAX_MARKS as u32) {
+            entry = xas_find_marked(core::ptr::addr_of_mut!(xas), max, filter);
+        } else {
+            entry = xas_find(core::ptr::addr_of_mut!(xas), max);
+        }
+        if xas_invalid(core::ptr::addr_of_mut!(xas) as *const xa_state) {
+            break;
+        }
+        if xas_sibling(core::ptr::addr_of_mut!(xas)) {
+            continue;
+        }
+        if !xas_retry(core::ptr::addr_of_mut!(xas), entry as *const ()) {
+            break;
+        }
+    }
+    rcu_read_unlock();
+    if !::slate_support::opaque_is_null(entry) {
+        unsafe {
+            *indexp = xas.xa_index;
+        }
+    }
+    entry
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_find_after_321: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut u64, u64, u32) -> *mut ()>, *mut ()>(Some(xa_find_after)) };
+static mut __UNIQUE_ID_addressable_xa_find_after_321: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut u64, u64, u32) -> *mut ()>, *mut ()>(
+        Some(xa_find_after),
+    )
+};
 
 fn xas_extract_present(xas: *mut xa_state, dst: *mut *mut (), max: u64, n: u32) -> u32 {
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-let mut i: u32 = 0;
-rcu_read_lock();
-entry = xas_find(xas, max);
-while !entry.is_null() {
-if !xas_retry(xas, entry as *const ()) {
-let __v1: u32 = i;
-i = __v1.wrapping_add(1);
-unsafe {
-*dst.wrapping_offset(__v1 as isize) = entry;
-}
-if i == n {
-break;
-}
-}
-entry = xas_next_entry(xas, max);
-}
-rcu_read_unlock();
-i
+    let mut entry: *mut () = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    rcu_read_lock();
+    entry = xas_find(xas, max);
+    while !::slate_support::opaque_is_null(entry) {
+        if !xas_retry(xas, entry as *const ()) {
+            let __v1: u32 = i;
+            i = __v1.wrapping_add(1);
+            unsafe {
+                *dst.wrapping_offset(__v1 as isize) = entry;
+            }
+            if i == n {
+                break;
+            }
+        }
+        entry = xas_next_entry(xas, max);
+    }
+    rcu_read_unlock();
+    i
 }
 
-fn xas_extract_marked(xas: *mut xa_state, dst: *mut *mut (), max: u64, n: u32, mark: u32) -> u32 {
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-let mut i: u32 = 0;
-rcu_read_lock();
-entry = xas_find_marked(xas, max, mark);
-while !entry.is_null() {
-if !xas_retry(xas, entry as *const ()) {
-let __v1: u32 = i;
-i = __v1.wrapping_add(1);
-unsafe {
-*dst.wrapping_offset(__v1 as isize) = entry;
-}
-if i == n {
-break;
-}
-}
-entry = xas_next_marked(xas, max, mark);
-}
-rcu_read_unlock();
-i
+fn xas_extract_marked(
+    xas: *mut xa_state,
+    dst: *mut *mut (),
+    max: u64,
+    n: u32,
+    mark: u32,
+) -> u32 {
+    let mut entry: *mut () = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    rcu_read_lock();
+    entry = xas_find_marked(xas, max, mark);
+    while !::slate_support::opaque_is_null(entry) {
+        if !xas_retry(xas, entry as *const ()) {
+            let __v1: u32 = i;
+            i = __v1.wrapping_add(1);
+            unsafe {
+                *dst.wrapping_offset(__v1 as isize) = entry;
+            }
+            if i == n {
+                break;
+            }
+        }
+        entry = xas_next_marked(xas, max, mark);
+    }
+    rcu_read_unlock();
+    i
 }
 
 /// xa_extract() - Copy selected entries from the XArray into a normal array.
@@ -7496,33 +8070,44 @@ i
 /// Return: The number of entries copied.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_extract")]
-extern "C" fn xa_extract(xa: *mut xarray, dst: *mut *mut (), start: u64, max: u64, n: u32, filter: u32) -> u32 {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = xa;
-__t0.xa_index = start;
-__t0.xa_shift = 0u8;
-__t0.xa_sibs = 0u8;
-__t0.xa_offset = 0u8;
-__t0.xa_pad = 0u8;
-__t0.xa_node = 3u64 as *mut xa_node;
-__t0.xa_alloc = core::ptr::null_mut::<xa_node>();
-__t0.xa_update = None;
-__t0.xa_lru = core::ptr::null_mut::<list_lru>();
-__t0
-};
-if n == 0 {
-return 0;
-}
-if filter < 3 {
-return xas_extract_marked(core::ptr::addr_of_mut!(xas), dst, max, n, filter);
-}
-xas_extract_present(core::ptr::addr_of_mut!(xas), dst, max, n)
+extern "C" fn xa_extract(
+    xa: *mut xarray,
+    dst: *mut *mut (),
+    start: u64,
+    max: u64,
+    n: u32,
+    filter: u32,
+) -> u32 {
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = xa;
+        __t0.xa_index = start;
+        __t0.xa_shift = 0u8;
+        __t0.xa_sibs = 0u8;
+        __t0.xa_offset = 0u8;
+        __t0.xa_pad = 0u8;
+        __t0.xa_node = 3u64 as *mut xa_node;
+        __t0.xa_alloc = core::ptr::null_mut::<xa_node>();
+        __t0.xa_update = None;
+        __t0.xa_lru = core::ptr::null_mut::<list_lru>();
+        __t0
+    };
+    if n == 0 {
+        return 0;
+    }
+    if (filter as u32) < (XA_MAX_MARKS as u32) {
+        return xas_extract_marked(core::ptr::addr_of_mut!(xas), dst, max, n, filter);
+    }
+    xas_extract_present(core::ptr::addr_of_mut!(xas), dst, max, n)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_extract_322: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut *mut (), u64, u64, u32, u32) -> u32>, *mut ()>(Some(xa_extract)) };
+static mut __UNIQUE_ID_addressable_xa_extract_322: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray, *mut *mut (), u64, u64, u32, u32) -> u32>, *mut ()>(
+        Some(xa_extract),
+    )
+};
 
 /// xa_delete_node() - Private interface for workingset code.
 /// @node: Node to be removed from the tree.
@@ -7531,23 +8116,40 @@ static mut __UNIQUE_ID_addressable_xa_extract_322: *mut () = unsafe { core::mem:
 /// Context: xa_lock must be held on entry and will not be released.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xarray.xa_delete_node")]
-extern "C" fn xa_delete_node(node: *mut xa_node, update: Option<unsafe extern "C" fn(*mut xa_node)>) {
-let mut xas: xa_state = {
-let mut __t0: xa_state = unsafe { core::mem::zeroed() };
-__t0.xa = unsafe { (*node).array };
-__t0.xa_index = ((unsafe { (*node).offset }) as u64) << ((unsafe { (*node).shift }) as i32).wrapping_add(if IS_ENABLED!() != 0 { 4 } else { 6 });
-__t0.xa_shift = ((unsafe { (*node).shift }) as i32).wrapping_add(if IS_ENABLED!() != 0 { 4 } else { 6 }) as u8;
-__t0.xa_offset = unsafe { (*node).offset };
-__t0.xa_node = xa_parent_locked((unsafe { (*node).array }) as *const xarray, node as *const xa_node);
-__t0.xa_update = update;
-__t0
-};
-xas_store(core::ptr::addr_of_mut!(xas), core::ptr::null_mut::<()>());
+extern "C" fn xa_delete_node(
+    node: *mut xa_node,
+    update: Option<unsafe extern "C" fn(*mut xa_node)>,
+) {
+    let mut xas: xa_state = {
+        let mut __t0: xa_state = unsafe { core::mem::zeroed() };
+        __t0.xa = unsafe { (*node).array };
+        __t0.xa_index = unsafe {
+            ((*node).offset as u64)
+                << ((*node).shift as i32)
+                    .wrapping_add(if IS_ENABLED!() != 0 { 4 } else { 6 })
+        };
+        __t0.xa_shift = unsafe {
+            ((*node).shift as i32).wrapping_add(if IS_ENABLED!() != 0 { 4 } else { 6 })
+                as u8
+        };
+        __t0.xa_offset = unsafe { (*node).offset };
+        __t0.xa_node = xa_parent_locked(
+            unsafe { (*node).array as *const xarray },
+            node as *const xa_node,
+        );
+        __t0.xa_update = update;
+        __t0
+    };
+    xas_store(core::ptr::addr_of_mut!(xas), core::ptr::null_mut::<()>());
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_delete_node_323: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_node, Option<unsafe extern "C" fn(*mut xa_node)>)>, *mut ()>(Some(xa_delete_node)) };
+static mut __UNIQUE_ID_addressable_xa_delete_node_323: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xa_node, Option<unsafe extern "C" fn(*mut xa_node)>)>, *mut ()>(
+        Some(xa_delete_node),
+    )
+};
 
 // For the benefit of the test suite
 // xa_destroy() - Free all internal data structures.
@@ -7560,15 +8162,19 @@ static mut __UNIQUE_ID_addressable_xa_delete_node_323: *mut () = unsafe { core::
 // Context: Any context.  Takes and releases the xa_lock, interrupt-safe.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xa_destroy_325: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray)>, *mut ()>(Some(xa_destroy)) };
+static mut __UNIQUE_ID_addressable_xa_destroy_325: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xarray)>, *mut ()>(
+        Some(xa_destroy),
+    )
+};
 
 static __slate_asm_string___xa_alloc_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string___xa_alloc_2: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/xarray.c\0";
 
-static __slate_asm_string___xa_alloc_6: [u8; 1] = *b"\0";
+static __slate_asm_string___xa_alloc_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string___xa_alloc_7: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/xarray.c\0";
+static __slate_asm_string___xa_alloc_5: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/xarray.c\0";
 
 static __slate_asm_string___xa_cmpxchg_raw_1: [u8; 1] = *b"\0";
 
@@ -7578,14 +8184,14 @@ static __slate_asm_string___xa_store_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string___xa_store_2: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/xarray.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
-static __slate_asm_string_xa_store_range_8: [u8; 1] = *b"\0";
+static __slate_asm_string_xa_store_range_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_xa_store_range_9: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/xarray.c\0";
+static __slate_asm_string_xa_store_range_2: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/xarray.c\0";
 
-static __slate_asm_string_xas_split_alloc_15: [u8; 1] = *b"\0";
+static __slate_asm_string_xas_split_alloc_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_xas_split_alloc_16: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/xarray.c\0";
+static __slate_asm_string_xas_split_alloc_2: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/xarray.c\0";

@@ -198,7 +198,6 @@
 //! comparison, and these expressions only need to be careful to not cause
 //! warnings for pointer use.
 //! Operation not permitted
-//! Not a data message
 //! restart by calling sys_restart_syscall
 //! These are non-NULL pointers that will result in page faults
 //! under normal circumstances, used to verify that nobody uses
@@ -1361,30 +1360,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1511,7 +1486,6 @@
 // Invalid argument
 // Text file busy
 // Value too large for defined data type
-// Message too long
 // Operation not supported on transport endpoint
 // Operation is not supported
 // list_first_entry - get the first element from a list
@@ -2378,10 +2352,112 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ASN1_CONS_BIT: i32 = 0x20i32;
+
+const ASN1_INDEFINITE_LENGTH: i32 = 0x80i32;
+
+const ASN1_OP_END__ACT: i32 = 0x04i32;
+
+const ASN1_OP_END__OF: i32 = 0x02i32;
+
+const ASN1_OP_MATCH__ACT: i32 = 0x02i32;
+
+const ASN1_OP_MATCH__ANY: i32 = 0x08i32;
+
+const ASN1_OP_MATCH__COND: i32 = 0x10i32;
+
+const ASN1_OP_MATCH__SKIP: i32 = 0x01i32;
+
+macro_rules! ASN1_OP__MATCHES_TAG {
+    () => {
+        ASN1_OP_COND_MATCH_ANY_ACT_OR_SKIP as i32
+    };
+}
+
+const EBADMSG: i32 = 74i32;
+
+const EMSGSIZE: i32 = 90i32;
+
+const FLAG_CONS: i32 = 0x20i32;
+
+const FLAG_INDEFINITE_LENGTH: i32 = 0x01i32;
+
+const FLAG_LAST_MATCHED: i32 = 0x04i32;
+
+const FLAG_MATCHED: i32 = 0x02i32;
+
+const NR_CONS_STACK: i32 = 10i32;
+
+const NR_JUMP_STACK: i32 = 10i32;
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk__2 {
+    ($fmt:expr) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8) };
+        }
+        __v = 0;
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2397,48 +2473,114 @@ struct asn1_decoder {
     actions: *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
 }
 
+const ASN1_PRIM: u32 = 0;
+
+const ASN1_EOC: u32 = 0;
+
+const ASN1_LONG_TAG: u32 = 31;
+
+const ASN1_OP_MATCH: u32 = 0;
+
+const ASN1_OP_MATCH_OR_SKIP: u32 = 1;
+
+const ASN1_OP_MATCH_ACT: u32 = 2;
+
+const ASN1_OP_MATCH_ACT_OR_SKIP: u32 = 3;
+
+const ASN1_OP_MATCH_JUMP: u32 = 4;
+
+const ASN1_OP_MATCH_JUMP_OR_SKIP: u32 = 5;
+
+const ASN1_OP_MATCH_ANY: u32 = 8;
+
+const ASN1_OP_MATCH_ANY_OR_SKIP: u32 = 9;
+
+const ASN1_OP_MATCH_ANY_ACT: u32 = 10;
+
+const ASN1_OP_MATCH_ANY_ACT_OR_SKIP: u32 = 11;
+
+const ASN1_OP_COND_MATCH_OR_SKIP: u32 = 17;
+
+const ASN1_OP_COND_MATCH_ACT_OR_SKIP: u32 = 19;
+
+const ASN1_OP_COND_MATCH_JUMP_OR_SKIP: u32 = 21;
+
+const ASN1_OP_COND_MATCH_ANY: u32 = 24;
+
+const ASN1_OP_COND_MATCH_ANY_OR_SKIP: u32 = 25;
+
+const ASN1_OP_COND_MATCH_ANY_ACT: u32 = 26;
+
+const ASN1_OP_COND_MATCH_ANY_ACT_OR_SKIP: u32 = 27;
+
+const ASN1_OP_COND_FAIL: u32 = 28;
+
+const ASN1_OP_COMPLETE: u32 = 29;
+
+const ASN1_OP_ACT: u32 = 30;
+
+const ASN1_OP_MAYBE_ACT: u32 = 31;
+
+const ASN1_OP_END_SEQ: u32 = 32;
+
+const ASN1_OP_END_SET: u32 = 33;
+
+const ASN1_OP_END_SEQ_OF: u32 = 34;
+
+const ASN1_OP_END_SET_OF: u32 = 35;
+
+const ASN1_OP_END_SEQ_ACT: u32 = 36;
+
+const ASN1_OP_END_SET_ACT: u32 = 37;
+
+const ASN1_OP_END_SEQ_OF_ACT: u32 = 38;
+
+const ASN1_OP_END_SET_OF_ACT: u32 = 39;
+
+const ASN1_OP_RETURN: u32 = 40;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// 					OPC TAG JMP ACT
-static asn1_op_lengths: __SlateAlign16<[u8; 41]> = __SlateAlign16({
-let mut __t0: [u8; 41] = unsafe { core::mem::zeroed() };
-__t0[0] = 2u8;
-__t0[1] = 2u8;
-__t0[2] = 3u8;
-__t0[3] = 3u8;
-__t0[4] = 3u8;
-__t0[5] = 3u8;
-__t0[8] = 1u8;
-__t0[9] = 1u8;
-__t0[10] = 2u8;
-__t0[11] = 2u8;
-__t0[17] = 2u8;
-__t0[19] = 3u8;
-__t0[21] = 3u8;
-__t0[24] = 1u8;
-__t0[25] = 1u8;
-__t0[26] = 2u8;
-__t0[27] = 2u8;
-__t0[28] = 1u8;
-__t0[29] = 1u8;
-__t0[30] = 2u8;
-__t0[31] = 2u8;
-__t0[32] = 1u8;
-__t0[33] = 1u8;
-__t0[34] = 2u8;
-__t0[35] = 2u8;
-__t0[36] = 2u8;
-__t0[37] = 2u8;
-__t0[38] = 3u8;
-__t0[39] = 3u8;
-__t0[40] = 1u8;
-__t0
-});
+static asn1_op_lengths: __SlateAlign16<[u8; 41]> = __SlateAlign16(
+    {
+        let mut __t0: [u8; 41] = unsafe { core::mem::zeroed() };
+        __t0[0] = 1i32.wrapping_add(1i32) as u8;
+        __t0[1] = 1i32.wrapping_add(1i32) as u8;
+        __t0[2] = 1i32.wrapping_add(1i32).wrapping_add(1i32) as u8;
+        __t0[3] = 1i32.wrapping_add(1i32).wrapping_add(1i32) as u8;
+        __t0[4] = 1i32.wrapping_add(1i32).wrapping_add(1i32) as u8;
+        __t0[5] = 1i32.wrapping_add(1i32).wrapping_add(1i32) as u8;
+        __t0[8] = 1u8;
+        __t0[9] = 1u8;
+        __t0[10] = 1i32.wrapping_add(1i32) as u8;
+        __t0[11] = 1i32.wrapping_add(1i32) as u8;
+        __t0[17] = 1i32.wrapping_add(1i32) as u8;
+        __t0[19] = 1i32.wrapping_add(1i32).wrapping_add(1i32) as u8;
+        __t0[21] = 1i32.wrapping_add(1i32).wrapping_add(1i32) as u8;
+        __t0[24] = 1u8;
+        __t0[25] = 1u8;
+        __t0[26] = 1i32.wrapping_add(1i32) as u8;
+        __t0[27] = 1i32.wrapping_add(1i32) as u8;
+        __t0[28] = 1u8;
+        __t0[29] = 1u8;
+        __t0[30] = 1i32.wrapping_add(1i32) as u8;
+        __t0[31] = 1i32.wrapping_add(1i32) as u8;
+        __t0[32] = 1u8;
+        __t0[33] = 1u8;
+        __t0[34] = 1i32.wrapping_add(1i32) as u8;
+        __t0[35] = 1i32.wrapping_add(1i32) as u8;
+        __t0[36] = 1i32.wrapping_add(1i32) as u8;
+        __t0[37] = 1i32.wrapping_add(1i32) as u8;
+        __t0[38] = 1i32.wrapping_add(1i32).wrapping_add(1i32) as u8;
+        __t0[39] = 1i32.wrapping_add(1i32).wrapping_add(1i32) as u8;
+        __t0[40] = 1u8;
+        __t0
+    },
+);
 
 // Find the length of an indefinite length object
 // @data: The data buffer
@@ -2446,132 +2588,111 @@ __t0
 // @_dp: The data parse cursor (updated before returning)
 // @_len: Where to return the size of the element.
 // @_errmsg: Where to return a pointer to an error message on error
-fn asn1_find_indefinite_length(data: *const u8, datalen: u64, _dp: &mut u64, _len: &mut u64, _errmsg: &mut *const u8) -> i32 {
-let mut indef_level: i32 = unsafe { core::mem::zeroed() };
-let mut n: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut u64 = core::ptr::addr_of_mut!(n) as *mut u64;
-let mut len: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u64 = core::ptr::addr_of_mut!(len) as *mut u64;
-let mut dp: u64 = unsafe { core::mem::zeroed() };
-let mut tmp: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u8 = core::ptr::addr_of_mut!(tmp) as *mut u8;
-let mut tag: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut u8 = core::ptr::addr_of_mut!(tag) as *mut u8;
-unsafe {
-let __slate_auto_bytes = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_1 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-dp = *(_dp as *mut u64);
-let __slate_auto_bytes_2 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-indef_level = 1;
-'__join_0: {
-'__join_2: {
-'__join_24: {
-'__join_3: {
-'__join_4: {
-loop {
-if unlikely!(datalen.wrapping_sub(dp) < 2) != 0 {
-break '__join_24;
-} else {
-// Extract a tag from the data
-let __v22: u64 = dp;
-dp = __v22.wrapping_add(1);
-*__slate_slot_28 = *data.wrapping_offset(__v22 as isize);
-if (*__slate_slot_28 as i32) == 0 {
-// It appears to be an EOC.
-let __v20: u64 = dp;
-dp = __v20.wrapping_add(1);
-if (*data.wrapping_offset(__v20 as isize) as i32) != 0 {
-break '__join_3;
-} else {
-let __v17: i32 = indef_level.wrapping_sub(1);
-indef_level = __v17;
-if __v17 <= 0 {
-*(_len as *mut u64) = dp.wrapping_sub(*(_dp as *mut u64));
-*(_dp as *mut u64) = dp;
-return 0;
-}
-}
-} else {
-if unlikely!((*__slate_slot_28 as i32) & 31 == 31) != 0 {
-loop {
-if unlikely!(datalen.wrapping_sub(dp) < 2) != 0 {
-break '__join_2;
-} else {
-let __v16: u64 = dp;
-dp = __v16.wrapping_add(1);
-*__slate_slot_27 = *data.wrapping_offset(__v16 as isize);
-if (*__slate_slot_27 as i32) & 128 == 0 {
-break;
-}
-}
-}
-}
-// Extract the length
-let __v14: u64 = dp;
-dp = __v14.wrapping_add(1);
-*__slate_slot_25 = *data.wrapping_offset(__v14 as isize) as u64;
-if *__slate_slot_25 > 127 {
-if unlikely!(*__slate_slot_25 == 128) != 0 {
-// Indefinite length
-if unlikely!((*__slate_slot_28 as i32) & 32 == 0i32) != 0 {
-break '__join_4;
-} else {
-indef_level = indef_level.wrapping_add(1);
-continue;
-}
-} else {
-*__slate_slot_24 = (*__slate_slot_25).wrapping_sub(128);
-if unlikely!(*__slate_slot_24 > (core::mem::size_of::<u64>() as u64).wrapping_sub(1)) != 0 {
-break;
-} else {
-if unlikely!(*__slate_slot_24 > datalen.wrapping_sub(dp)) != 0 {
-break '__join_2;
-} else {
-*__slate_slot_25 = 0;
-while *__slate_slot_24 > 0 {
-*__slate_slot_25 <<= 8i32;
-let __v8: u64 = dp;
-dp = __v8.wrapping_add(1);
-*__slate_slot_25 |= (*data.wrapping_offset(__v8 as isize) as i32) as u64;
-let __v3: u64 = *__slate_slot_24;
-*__slate_slot_24 = __v3.wrapping_sub(1);
-}
-}
-}
-}
-}
-if *__slate_slot_25 > datalen.wrapping_sub(dp) {
-break '__join_2;
-} else {
-dp = dp.wrapping_add(*__slate_slot_25);
-}
-}
-}
-}
-*(_errmsg as *mut *const u8) = c"Unsupported length".as_ptr() as *const u8;
-break '__join_0;
-}
-*(_errmsg as *mut *const u8) = c"Indefinite len primitive not permitted".as_ptr() as *const u8;
-break '__join_0;
-}
-*(_errmsg as *mut *const u8) = c"Invalid length EOC".as_ptr() as *const u8;
-break '__join_0;
-}
-if datalen == dp {
-*(_errmsg as *mut *const u8) = c"Missing EOC in indefinite len cons".as_ptr() as *const u8;
-break '__join_0;
-}
-}
-*(_errmsg as *mut *const u8) = c"Data overrun error".as_ptr() as *const u8;
-}
-*(_dp as *mut u64) = dp;
-return 1i32.wrapping_neg();
-}
+fn asn1_find_indefinite_length(
+    data: *const u8,
+    datalen: u64,
+    _dp: &mut u64,
+    _len: &mut u64,
+    _errmsg: &mut *const u8,
+) -> i32 {
+    let mut tag: u8 = 0;
+    let mut tmp: u8 = 0;
+    let mut dp: u64 = *_dp;
+    let mut len: u64 = 0;
+    let mut n: u64 = 0;
+    let mut indef_level: i32 = 1;
+    '__slate_break_0: {
+        '__slate_break_1: {
+            loop {
+                if unlikely!(datalen.wrapping_sub(dp) < 2) != 0 {
+                    if datalen == dp {
+                        *_errmsg = c"Missing EOC in indefinite len cons".as_ptr()
+                            as *const u8;
+                        break '__slate_break_0;
+                    }
+                    break '__slate_break_1;
+                }
+                // Extract a tag from the data
+                let __v2: u64 = dp;
+                dp = __v2.wrapping_add(1);
+                tag = unsafe { *data.wrapping_offset(__v2 as isize) };
+                if (tag as i32) == (ASN1_EOC as i32) {
+                    // It appears to be an EOC.
+                    let __v3: u64 = dp;
+                    dp = __v3.wrapping_add(1);
+                    if (unsafe { *data.wrapping_offset(__v3 as isize) as i32 }) != 0 {
+                        *_errmsg = c"Invalid length EOC".as_ptr() as *const u8;
+                        break '__slate_break_0;
+                    }
+                    let __v4: i32 = indef_level.wrapping_sub(1);
+                    indef_level = __v4;
+                    if __v4 <= 0 {
+                        *_len = dp.wrapping_sub(*_dp);
+                        *_dp = dp;
+                        return 0;
+                    }
+                    continue;
+                }
+                if unlikely!((tag as i32) & 0x1f == (ASN1_LONG_TAG as i32)) != 0 {
+                    loop {
+                        if unlikely!(datalen.wrapping_sub(dp) < 2) != 0 {
+                            break '__slate_break_1;
+                        }
+                        let __v6: u64 = dp;
+                        dp = __v6.wrapping_add(1);
+                        tmp = unsafe { *data.wrapping_offset(__v6 as isize) };
+                        if (tmp as i32) & 0x80 == 0 {
+                            break;
+                        }
+                    }
+                }
+                // Extract the length
+                let __v8: u64 = dp;
+                dp = __v8.wrapping_add(1);
+                len = unsafe { *data.wrapping_offset(__v8 as isize) as u64 };
+                if len > 0x7f {
+                    if unlikely!(len == (ASN1_INDEFINITE_LENGTH as u64)) != 0 {
+                        // Indefinite length
+                        if unlikely!(
+                            (tag as i32) & ASN1_CONS_BIT == (ASN1_PRIM as i32) << 5i32
+                        ) != 0 {
+                            *_errmsg = c"Indefinite len primitive not permitted".as_ptr()
+                                as *const u8;
+                            break '__slate_break_0;
+                        }
+                        indef_level = indef_level.wrapping_add(1);
+                        continue;
+                    }
+                    n = len.wrapping_sub(0x80);
+                    if unlikely!(
+                        n > (core::mem::size_of::<u64>() as u64).wrapping_sub(1)
+                    ) != 0 {
+                        break;
+                    }
+                    if unlikely!(n > datalen.wrapping_sub(dp)) != 0 {
+                        break '__slate_break_1;
+                    }
+                    len = 0;
+                    while n > 0 {
+                        len <<= 8i32;
+                        let __v9: u64 = dp;
+                        dp = __v9.wrapping_add(1);
+                        len |= unsafe { *data.wrapping_offset(__v9 as isize) as u64 };
+                        n = n.wrapping_sub(1);
+                    }
+                }
+                if len > datalen.wrapping_sub(dp) {
+                    break '__slate_break_1;
+                }
+                dp = dp.wrapping_add(len);
+            }
+            *_errmsg = c"Unsupported length".as_ptr() as *const u8;
+            break '__slate_break_0;
+        }
+        *_errmsg = c"Data overrun error".as_ptr() as *const u8;
+    }
+    *_dp = dp;
+    -1
 }
 
 /// asn1_ber_decoder - Decoder BER/DER/CER ASN.1 according to pattern
@@ -2599,541 +2720,603 @@ return 1i32.wrapping_neg();
 /// 	what members of the set have been seen is a pain.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.asn1_decoder.asn1_ber_decoder")]
-extern "C" fn asn1_ber_decoder(decoder: *const asn1_decoder, context: *mut (), data: *const u8, mut datalen: u64) -> i32 {
-let mut act: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u8 = core::ptr::addr_of_mut!(act) as *mut u8;
-let mut act: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_41: *mut u8 = core::ptr::addr_of_mut!(act) as *mut u8;
-let mut tmp: u64 = unsafe { core::mem::zeroed() };
-let mut n: i32 = unsafe { core::mem::zeroed() };
-let mut tmp_1: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_81: *mut u8 = core::ptr::addr_of_mut!(tmp_1) as *mut u8;
-let mut jump_stack: core::mem::MaybeUninit<[u8; 10]> = core::mem::MaybeUninit::uninit();
-let __slate_slot_83: *mut [u8; 10] = core::ptr::addr_of_mut!(jump_stack) as *mut [u8; 10];
-let mut cons_hdrlen_stack: core::mem::MaybeUninit<[u8; 10]> = core::mem::MaybeUninit::uninit();
-let __slate_slot_84: *mut [u8; 10] = core::ptr::addr_of_mut!(cons_hdrlen_stack) as *mut [u8; 10];
-let mut cons_datalen_stack: core::mem::MaybeUninit<__SlateAlign16<[u16; 10]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_85: *mut [u16; 10] = core::ptr::addr_of_mut!(cons_datalen_stack) as *mut [u16; 10];
-let mut cons_dp_stack: core::mem::MaybeUninit<__SlateAlign16<[u16; 10]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_86: *mut [u16; 10] = core::ptr::addr_of_mut!(cons_dp_stack) as *mut [u16; 10];
-let mut flags: u8 = unsafe { core::mem::zeroed() };
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_88: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut len: u64 = unsafe { core::mem::zeroed() };
-let mut tdp: u64 = unsafe { core::mem::zeroed() };
-let mut dp: u64 = unsafe { core::mem::zeroed() };
-let mut pc: u64 = unsafe { core::mem::zeroed() };
-let mut errmsg: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_93: *mut *const u8 = core::ptr::addr_of_mut!(errmsg) as *mut *const u8;
-let mut hdr: u8 = unsafe { core::mem::zeroed() };
-let mut optag: u8 = unsafe { core::mem::zeroed() };
-let mut jsp: u8 = unsafe { core::mem::zeroed() };
-let mut csp: u8 = unsafe { core::mem::zeroed() };
-let mut tag: u8 = unsafe { core::mem::zeroed() };
-let mut op: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_99: *mut u32 = core::ptr::addr_of_mut!(op) as *mut u32;
-let mut machlen: u64 = unsafe { core::mem::zeroed() };
-let mut actions: *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32> = unsafe { core::mem::zeroed() };
-let mut machine: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-machine = (*decoder).machine;
-actions = (*decoder).actions;
-machlen = (*decoder).machlen;
-let __slate_auto_bytes_1 = __slate_slot_99 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-tag = 0;
-csp = 0;
-jsp = 0;
-optag = 0;
-hdr = 0;
-let __slate_auto_bytes_2 = __slate_slot_93 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-pc = 0;
-dp = 0;
-tdp = 0;
-len = 0;
-let __slate_auto_bytes_3 = __slate_slot_88 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-flags = 0;
-// Last tag matched
-// Corresponds to CONS bit in the opcode tag
-// - ie. whether or not we are going to parse
-//   a compound type.
-let __slate_auto_bytes_4 = __slate_slot_86 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 20usize);
-let __slate_auto_bytes_5 = __slate_slot_85 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 20usize);
-let __slate_auto_bytes_6 = __slate_slot_84 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 10usize);
-let __slate_auto_bytes_7 = __slate_slot_83 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 10usize);
-if datalen > 65535 {
-return 90i32.wrapping_neg();
-} else {
-'__join_0: {
-'__join_12: {
-'__join_13: {
-'__join_1: {
-'__join_3: {
-'__join_8: {
-'__join_10: {
-'__join_2: {
-'__join_48: {
-'__join_9: {
-'__join_6: {
-'__join_5: {
-'__join_7: {
-'__join_11: {
-'__join_15: {
-'__loop_96: loop {
-if unlikely!(pc >= machlen) != 0 {
-break '__join_12;
-} else {
-*__slate_slot_99 = *machine.wrapping_offset(pc as isize) as u32;
-if unlikely!(pc.wrapping_add((asn1_op_lengths.0[(*__slate_slot_99 as u32) as usize] as i32) as u64) > machlen) != 0 {
-break '__join_12;
-} else {
-// If this command is meant to match a tag, then do that before
-// evaluating the command.
-if (*__slate_slot_99 as u32) <= 27 {
-let __slate_auto_bytes = __slate_slot_81 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-// Skip conditional matches if possible
-if (*__slate_slot_99 as u32) & 16 != 0 && (flags as i32) & 2 != 0 || (*__slate_slot_99 as u32) & 1 != 0 && dp == datalen {
-let __v79: u8 = ((flags as i32) & !4) as u8;
-flags = __v79;
-pc = pc.wrapping_add((asn1_op_lengths.0[(*__slate_slot_99 as u32) as usize] as i32) as u64);
-continue '__loop_96;
-} else {
-flags = 0;
-hdr = 2;
-// Extract a tag from the data
-if unlikely!(datalen.wrapping_sub(dp) < 2) != 0 {
-break '__join_13;
-} else {
-let __v76: u64 = dp;
-dp = __v76.wrapping_add(1);
-tag = *data.wrapping_offset(__v76 as isize);
-if unlikely!((tag as i32) & 31 == 31) != 0 {
-break '__join_1;
-} else {
-if (*__slate_slot_99 as u32) & 8 == 0 {
-// Extract the tag from the machine
-// - Either CONS or PRIM are permitted in the data if
-//   CONS is not set in the op stream, otherwise CONS
-//   is mandatory.
-optag = *machine.wrapping_offset(pc.wrapping_add(1) as isize);
-flags = ((flags as i32) | (optag as i32) & 32) as u8;
-// Determine whether the tag matched
-*__slate_slot_81 = ((optag as i32) ^ (tag as i32)) as u8;
-let __v71: u8 = ((*__slate_slot_81 as i32) & !((optag as i32) & 32)) as u8;
-*__slate_slot_81 = __v71;
-if (*__slate_slot_81 as i32) != 0 {
-// All odd-numbered tags are MATCH_OR_SKIP.
-if (*__slate_slot_99 as u32) & 1 != 0 {
-pc = pc.wrapping_add((asn1_op_lengths.0[(*__slate_slot_99 as u32) as usize] as i32) as u64);
-dp = dp.wrapping_sub(1);
-continue '__loop_96;
-} else {
-break '__join_2;
-}
-}
-}
-flags = ((flags as i32) | 2) as u8;
-let __v62: u64 = dp;
-dp = __v62.wrapping_add(1);
-len = *data.wrapping_offset(__v62 as isize) as u64;
-if len > 127 {
-if unlikely!(len == 128) != 0 {
-// Indefinite length
-if unlikely!((tag as i32) & 32 == 0) != 0 {
-break '__join_3;
-} else {
-flags = ((flags as i32) | 1) as u8;
-if unlikely!(2 > datalen.wrapping_sub(dp)) != 0 {
-break '__join_13;
-}
-}
-} else {
-n = len.wrapping_sub(128) as i32;
-if unlikely!(n > 2) != 0 {
-break '__loop_96;
-} else {
-if unlikely!((n as u64) > datalen.wrapping_sub(dp)) != 0 {
-break '__join_13;
-} else {
-hdr = (hdr as i32).wrapping_add(n) as u8;
-len = 0;
-while n > 0 {
-len <<= 8i32;
-let __v55: u64 = dp;
-dp = __v55.wrapping_add(1);
-len |= (*data.wrapping_offset(__v55 as isize) as i32) as u64;
-n = n.wrapping_sub(1);
-}
-if unlikely!(len > datalen.wrapping_sub(dp)) != 0 {
-break '__join_13;
-}
-}
-}
-}
-} else {
-if unlikely!(len > datalen.wrapping_sub(dp)) != 0 {
-break '__join_13;
-}
-}
-if (flags as i32) & 32 != 0 {
-// For expected compound forms, we stack the positions
-// of the start and end of the data.
-if unlikely!((csp as i32) >= 10) != 0 {
-break '__join_8;
-} else {
-(*__slate_slot_86)[(csp as i32) as usize] = dp as u16;
-(*__slate_slot_84)[(csp as i32) as usize] = hdr;
-if (flags as i32) & 1 == 0 {
-(*__slate_slot_85)[(csp as i32) as usize] = datalen as u16;
-datalen = dp.wrapping_add(len);
-} else {
-(*__slate_slot_85)[(csp as i32) as usize] = 0;
-}
-csp = (csp as i32).wrapping_add(1) as u8;
-}
-}
-tdp = dp;
-}
-}
-}
-}
-'__join_65: {
-'__join_52: {
-'__join_42: {
-'__join_44: {
-// Decide how to handle the operation
-let __t0: u32 = *__slate_slot_99 as u32;
-if __t0 == 0 {
-break '__join_65;
-} else {
-if __t0 == 1 {
-break '__join_65;
-} else {
-if __t0 == 2 {
-break '__join_65;
-} else {
-if __t0 == 3 {
-break '__join_65;
-} else {
-if __t0 == 8 {
-break '__join_65;
-} else {
-if __t0 == 9 {
-break '__join_65;
-} else {
-if __t0 == 10 {
-break '__join_65;
-} else {
-if __t0 == 11 {
-break '__join_65;
-} else {
-if __t0 == 17 {
-break '__join_65;
-} else {
-if __t0 == 19 {
-break '__join_65;
-} else {
-if __t0 == 24 {
-break '__join_65;
-} else {
-if __t0 == 25 {
-break '__join_65;
-} else {
-if __t0 == 26 {
-break '__join_65;
-} else {
-if __t0 == 27 {
-break '__join_65;
-} else {
-if __t0 == 4 {
-break '__join_52;
-} else {
-if __t0 == 5 {
-break '__join_52;
-} else {
-if __t0 == 21 {
-break '__join_52;
-} else {
-if __t0 == 28 {
-if unlikely!((flags as i32) & 2 == 0) != 0 {
-break '__join_2;
-} else {
-pc = pc.wrapping_add((asn1_op_lengths.0[(*__slate_slot_99 as u32) as usize] as i32) as u64);
-continue '__loop_96;
-}
-} else {
-if __t0 == 29 {
-break '__join_48;
-} else {
-if __t0 == 33 {
-break '__join_44;
-} else {
-if __t0 == 37 {
-break '__join_44;
-} else {
-if __t0 == 32 {
-break '__join_42;
-} else {
-if __t0 == 35 {
-break '__join_42;
-} else {
-if __t0 == 34 {
-break '__join_42;
-} else {
-if __t0 == 36 {
-break '__join_42;
-} else {
-if __t0 == 39 {
-break '__join_42;
-} else {
-if __t0 == 38 {
-break '__join_42;
-} else {
-if __t0 == 31 {
-if (flags as i32) & 4 == 0 {
-pc = pc.wrapping_add((asn1_op_lengths.0[(*__slate_slot_99 as u32) as usize] as i32) as u64);
-continue '__loop_96;
-}
-} else {
-if __t0 != 30 {
-if __t0 == 40 {
-if unlikely!((jsp as i32) <= 0) != 0 {
-break '__join_11;
-} else {
-let __v4: u8 = (jsp as i32).wrapping_sub(1) as u8;
-jsp = __v4;
-pc = (*__slate_slot_83)[(__v4 as i32) as usize] as u64;
-flags = ((flags as i32) | (2 | 4)) as u8;
-continue '__loop_96;
-}
-} else {
-break '__join_15;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-*__slate_slot_88 = unsafe { *actions.wrapping_offset((*machine.wrapping_offset(pc.wrapping_add(1) as isize) as i32) as isize) }.unwrap()(context, hdr as u64, tag, data.wrapping_offset(tdp as isize) as *const (), len);
-if *__slate_slot_88 < 0 {
-return *__slate_slot_88;
-} else {
-pc = pc.wrapping_add((asn1_op_lengths.0[(*__slate_slot_99 as u32) as usize] as i32) as u64);
-continue '__loop_96;
-}
-}
-if unlikely!((flags as i32) & 2 == 0) != 0 {
-break '__join_2;
-}
-}
-if unlikely!((csp as i32) <= 0) != 0 {
-break '__join_9;
-} else {
-csp = (csp as i32).wrapping_sub(1) as u8;
-tdp = (*__slate_slot_86)[(csp as i32) as usize] as u64;
-hdr = (*__slate_slot_84)[(csp as i32) as usize];
-len = datalen;
-datalen = (*__slate_slot_85)[(csp as i32) as usize] as u64;
-if datalen == 0 {
-// Indefinite length - check for the EOC.
-datalen = len;
-if unlikely!(datalen.wrapping_sub(dp) < 2) != 0 {
-break '__join_13;
-} else {
-let __v21: u64 = dp;
-dp = __v21.wrapping_add(1);
-if (*data.wrapping_offset(__v21 as isize) as i32) != 0 {
-if (*__slate_slot_99 as u32) & 2 != 0 {
-dp = dp.wrapping_sub(1);
-csp = (csp as i32).wrapping_add(1) as u8;
-pc = *machine.wrapping_offset(pc.wrapping_add(1) as isize) as u64;
-continue '__loop_96;
-} else {
-break '__join_6;
-}
-} else {
-let __v14: u64 = dp;
-dp = __v14.wrapping_add(1);
-if (*data.wrapping_offset(__v14 as isize) as i32) != 0 {
-break '__join_5;
-} else {
-len = dp.wrapping_sub(tdp).wrapping_sub(2);
-}
-}
-}
-} else {
-if dp < len && (*__slate_slot_99 as u32) & 2 != 0 {
-datalen = len;
-csp = (csp as i32).wrapping_add(1) as u8;
-pc = *machine.wrapping_offset(pc.wrapping_add(1) as isize) as u64;
-continue '__loop_96;
-} else {
-if dp != len {
-break '__join_7;
-} else {
-len = len.wrapping_sub(tdp);
-}
-}
-}
-if (*__slate_slot_99 as u32) & 4 != 0 {
-let __slate_auto_bytes = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-if (*__slate_slot_99 as u32) & 2 != 0 {
-*__slate_slot_12 = *machine.wrapping_offset(pc.wrapping_add(2) as isize);
-} else {
-*__slate_slot_12 = *machine.wrapping_offset(pc.wrapping_add(1) as isize);
-}
-*__slate_slot_88 = unsafe { *actions.wrapping_offset((*__slate_slot_12 as i32) as isize) }.unwrap()(context, hdr as u64, 0u8, data.wrapping_offset(tdp as isize) as *const (), len);
-if *__slate_slot_88 < 0 {
-return *__slate_slot_88;
-}
-}
-pc = pc.wrapping_add((asn1_op_lengths.0[(*__slate_slot_99 as u32) as usize] as i32) as u64);
-continue '__loop_96;
-}
-}
-if unlikely!((jsp as i32) == 10) != 0 {
-break '__join_10;
-} else {
-let __v35: u8 = jsp;
-jsp = (__v35 as i32).wrapping_add(1) as u8;
-(*__slate_slot_83)[(__v35 as i32) as usize] = pc.wrapping_add((asn1_op_lengths.0[(*__slate_slot_99 as u32) as usize] as i32) as u64) as u8;
-pc = *machine.wrapping_offset(pc.wrapping_add(2) as isize) as u64;
-continue '__loop_96;
-}
-}
-if (flags as i32) & 32 == 0 {
-if (flags as i32) & 1 != 0 {
-tmp = dp;
-*__slate_slot_88 = asn1_find_indefinite_length(data, datalen, &mut (*core::ptr::addr_of_mut!(tmp)), &mut (*core::ptr::addr_of_mut!(len)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_93)));
-if *__slate_slot_88 < 0 {
-break '__join_0;
-}
-}
-}
-if (*__slate_slot_99 as u32) & 2 != 0 {
-let __slate_auto_bytes = __slate_slot_41 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-if (*__slate_slot_99 as u32) & 8 != 0 {
-*__slate_slot_41 = *machine.wrapping_offset(pc.wrapping_add(1) as isize);
-} else {
-*__slate_slot_41 = *machine.wrapping_offset(pc.wrapping_add(2) as isize);
-}
-*__slate_slot_88 = unsafe { *actions.wrapping_offset((*__slate_slot_41 as i32) as isize) }.unwrap()(context, hdr as u64, tag, data.wrapping_offset(dp as isize) as *const (), len);
-if *__slate_slot_88 < 0 {
-return *__slate_slot_88;
-}
-}
-if (flags as i32) & 32 == 0 {
-dp = dp.wrapping_add(len);
-}
-pc = pc.wrapping_add((asn1_op_lengths.0[(*__slate_slot_99 as u32) as usize] as i32) as u64);
-}
-}
-}
-*__slate_slot_93 = c"Unsupported length".as_ptr() as *const u8;
-break '__join_0;
-}
-while false {
-}
-// Shouldn't reach here
-_printk(c"\x013ASN.1 decoder error: Found reserved opcode (%u) pc=%zu\n".as_ptr() as *const u8, *__slate_slot_99 as u32, pc);
-return 74i32.wrapping_neg();
-}
-*__slate_slot_93 = c"Jump stack underflow".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Cons length error".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Invalid length EOC".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Missing EOC in indefinite len cons".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Cons stack underflow".as_ptr() as *const u8;
-break '__join_0;
-}
-if unlikely!((jsp as i32) != 0 || (csp as i32) != 0) != 0 {
-while false {
-}
-_printk(c"\x013ASN.1 decoder error: Stacks not empty at completion (%u, %u)\n".as_ptr() as *const u8, jsp as i32, csp as i32);
-return 74i32.wrapping_neg();
-} else {
-return 0;
-}
-}
-*__slate_slot_93 = c"Unexpected tag".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Jump stack overflow".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Cons stack overflow".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Indefinite len primitive not permitted".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Long tag not supported".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Data overrun error".as_ptr() as *const u8;
-break '__join_0;
-}
-*__slate_slot_93 = c"Machine overrun error".as_ptr() as *const u8;
-}
-return 74i32.wrapping_neg();
-}
-}
+extern "C" fn asn1_ber_decoder(
+    decoder: *const asn1_decoder,
+    context: *mut (),
+    data: *const u8,
+    mut datalen: u64,
+) -> i32 {
+    let machine: *const u8 = unsafe { (*decoder).machine };
+    let actions: *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32> = unsafe {
+        (*decoder).actions
+    };
+    let machlen: u64 = unsafe { (*decoder).machlen };
+    let mut op: u32 = 0;
+    let mut tag: u8 = 0;
+    let mut csp: u8 = 0;
+    let mut jsp: u8 = 0;
+    let mut optag: u8 = 0;
+    let mut hdr: u8 = 0;
+    let mut errmsg: *const u8 = core::ptr::null();
+    let mut pc: u64 = 0;
+    let mut dp: u64 = 0;
+    let mut tdp: u64 = 0;
+    let mut len: u64 = 0;
+    let mut ret: i32 = 0;
+    let mut flags: u8 = 0;
+    // Last tag matched
+    // Corresponds to CONS bit in the opcode tag
+    // - ie. whether or not we are going to parse
+    //   a compound type.
+    let mut cons_dp_stack: __SlateAlign16<[u16; 10]> = __SlateAlign16([0u16; 10]);
+    let mut cons_datalen_stack: __SlateAlign16<[u16; 10]> = __SlateAlign16([0u16; 10]);
+    let mut cons_hdrlen_stack: [u8; 10] = [0u8; 10];
+    let mut jump_stack: [u8; 10] = [0u8; 10];
+    if datalen > 65535 {
+        return EMSGSIZE.wrapping_neg();
+    }
+    '__slate_break_0: {
+        '__slate_break_1: {
+            '__slate_break_2: {
+                '__slate_break_3: {
+                    loop {
+                        no_printk!(
+                            c"\x017next_op: pc=\x1b[32m%zu\x1b[m/%zu dp=\x1b[33m%zu\x1b[m/%zu C=%d J=%d\n"
+                                .as_ptr() as *mut u8,
+                            pc,
+                            machlen,
+                            dp,
+                            datalen,
+                            csp as i32,
+                            jsp as i32
+                        );
+                        if unlikely!(pc >= machlen) != 0 {
+                            break '__slate_break_2;
+                        }
+                        op = unsafe { *machine.wrapping_offset(pc as isize) as u32 };
+                        if unlikely!(
+                            pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64)
+                                > machlen
+                        ) != 0 {
+                            break '__slate_break_2;
+                        }
+                        // If this command is meant to match a tag, then do that before
+                        // evaluating the command.
+                        if op <= (ASN1_OP__MATCHES_TAG!() as u32) {
+                            let mut tmp: u8 = 0;
+                            // Skip conditional matches if possible
+                            if op & (ASN1_OP_MATCH__COND as u32) != 0
+                                && (flags as i32) & FLAG_MATCHED != 0
+                                || op & (ASN1_OP_MATCH__SKIP as u32) != 0 && dp == datalen {
+                                flags = ((flags as i32) & !FLAG_LAST_MATCHED) as u8;
+                                pc = pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64);
+                                continue;
+                            }
+                            flags = 0;
+                            hdr = 2;
+                            // Extract a tag from the data
+                            if unlikely!(datalen.wrapping_sub(dp) < 2) != 0 {
+                                break '__slate_break_3;
+                            }
+                            let __v6: u64 = dp;
+                            dp = __v6.wrapping_add(1);
+                            tag = unsafe { *data.wrapping_offset(__v6 as isize) };
+                            if unlikely!((tag as i32) & 0x1f == (ASN1_LONG_TAG as i32))
+                                != 0 {
+                                errmsg = c"Long tag not supported".as_ptr() as *const u8;
+                                break '__slate_break_0;
+                            }
+                            if op & (ASN1_OP_MATCH__ANY as u32) != 0 {
+                                no_printk!(
+                                    c"\x017- any %02x\n".as_ptr() as *mut u8,
+                                    tag as i32
+                                );
+                            } else {
+                                // Extract the tag from the machine
+                                // - Either CONS or PRIM are permitted in the data if
+                                //   CONS is not set in the op stream, otherwise CONS
+                                //   is mandatory.
+                                optag = unsafe {
+                                    *machine.wrapping_offset(pc.wrapping_add(1) as isize)
+                                };
+                                flags = ((flags as i32) | (optag as i32) & FLAG_CONS) as u8;
+                                // Determine whether the tag matched
+                                tmp = ((optag as i32) ^ (tag as i32)) as u8;
+                                tmp = ((tmp as i32) & !((optag as i32) & ASN1_CONS_BIT))
+                                    as u8;
+                                no_printk!(
+                                    c"\x017- match? %02x %02x %02x\n".as_ptr() as *mut u8,
+                                    tag as i32,
+                                    optag as i32,
+                                    tmp as i32
+                                );
+                                if (tmp as i32) != 0 {
+                                    // All odd-numbered tags are MATCH_OR_SKIP.
+                                    if op & (ASN1_OP_MATCH__SKIP as u32) != 0 {
+                                        pc = pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64);
+                                        dp = dp.wrapping_sub(1);
+                                        continue;
+                                    }
+                                    break '__slate_break_1;
+                                }
+                            }
+                            flags = ((flags as i32) | FLAG_MATCHED) as u8;
+                            let __v9: u64 = dp;
+                            dp = __v9.wrapping_add(1);
+                            len = unsafe { *data.wrapping_offset(__v9 as isize) as u64 };
+                            if len > 0x7f {
+                                if unlikely!(len == (ASN1_INDEFINITE_LENGTH as u64)) != 0 {
+                                    // Indefinite length
+                                    if unlikely!(!((tag as i32) & ASN1_CONS_BIT != 0)) != 0 {
+                                        errmsg = c"Indefinite len primitive not permitted".as_ptr()
+                                            as *const u8;
+                                        break '__slate_break_0;
+                                    }
+                                    flags = ((flags as i32) | FLAG_INDEFINITE_LENGTH) as u8;
+                                    if unlikely!(2 > datalen.wrapping_sub(dp)) != 0 {
+                                        break '__slate_break_3;
+                                    }
+                                } else {
+                                    let mut n: i32 = len.wrapping_sub(0x80) as i32;
+                                    if unlikely!(n > 2) != 0 {
+                                        errmsg = c"Unsupported length".as_ptr() as *const u8;
+                                        break '__slate_break_0;
+                                    }
+                                    if unlikely!((n as u64) > datalen.wrapping_sub(dp)) != 0 {
+                                        break '__slate_break_3;
+                                    }
+                                    hdr = (hdr as i32).wrapping_add(n) as u8;
+                                    len = 0;
+                                    while n > 0 {
+                                        len <<= 8i32;
+                                        let __v10: u64 = dp;
+                                        dp = __v10.wrapping_add(1);
+                                        len |= unsafe {
+                                            *data.wrapping_offset(__v10 as isize) as u64
+                                        };
+                                        n = n.wrapping_sub(1);
+                                    }
+                                    if unlikely!(len > datalen.wrapping_sub(dp)) != 0 {
+                                        break '__slate_break_3;
+                                    }
+                                }
+                            } else {
+                                if unlikely!(len > datalen.wrapping_sub(dp)) != 0 {
+                                    break '__slate_break_3;
+                                }
+                            }
+                            if (flags as i32) & FLAG_CONS != 0 {
+                                // For expected compound forms, we stack the positions
+                                // of the start and end of the data.
+                                if unlikely!((csp as i32) >= NR_CONS_STACK) != 0 {
+                                    errmsg = c"Cons stack overflow".as_ptr() as *const u8;
+                                    break '__slate_break_0;
+                                }
+                                cons_dp_stack.0[csp as usize] = dp as u16;
+                                cons_hdrlen_stack[csp as usize] = hdr;
+                                if (flags as i32) & FLAG_INDEFINITE_LENGTH == 0 {
+                                    cons_datalen_stack.0[csp as usize] = datalen as u16;
+                                    datalen = dp.wrapping_add(len);
+                                } else {
+                                    cons_datalen_stack.0[csp as usize] = 0;
+                                }
+                                csp = (csp as i32).wrapping_add(1) as u8;
+                            }
+                            no_printk!(
+                                c"\x017- TAG: %02x %zu%s\n".as_ptr() as *mut u8,
+                                tag as i32,
+                                len,
+                                if (flags as i32) & FLAG_CONS != 0 {
+                                    c" CONS".as_ptr() as *mut u8
+                                } else {
+                                    c"".as_ptr() as *mut u8
+                                }
+                            );
+                            tdp = dp;
+                        }
+                        // Decide how to handle the operation
+                        match op {
+                            ASN1_OP_MATCH | ASN1_OP_MATCH_OR_SKIP | ASN1_OP_MATCH_ACT
+                                | ASN1_OP_MATCH_ACT_OR_SKIP | ASN1_OP_MATCH_ANY
+                                | ASN1_OP_MATCH_ANY_OR_SKIP | ASN1_OP_MATCH_ANY_ACT
+                                | ASN1_OP_MATCH_ANY_ACT_OR_SKIP | ASN1_OP_COND_MATCH_OR_SKIP
+                                | ASN1_OP_COND_MATCH_ACT_OR_SKIP | ASN1_OP_COND_MATCH_ANY
+                                | ASN1_OP_COND_MATCH_ANY_OR_SKIP
+                                | ASN1_OP_COND_MATCH_ANY_ACT
+                                | ASN1_OP_COND_MATCH_ANY_ACT_OR_SKIP => {
+                                if (flags as i32) & FLAG_CONS == 0 {
+                                    if (flags as i32) & FLAG_INDEFINITE_LENGTH != 0 {
+                                        let mut tmp: u64 = dp;
+                                        ret = asn1_find_indefinite_length(
+                                            data,
+                                            datalen,
+                                            &mut tmp,
+                                            &mut len,
+                                            &mut errmsg,
+                                        );
+                                        if ret < 0 {
+                                            break '__slate_break_0;
+                                        }
+                                    }
+                                    no_printk!(c"\x017- LEAF: %zu\n".as_ptr() as *mut u8, len);
+                                }
+                                if op & (ASN1_OP_MATCH__ACT as u32) != 0 {
+                                    let act: u8 = if op & (ASN1_OP_MATCH__ANY as u32) != 0 {
+                                        unsafe {
+                                            *machine.wrapping_offset(pc.wrapping_add(1) as isize)
+                                        }
+                                    } else {
+                                        unsafe {
+                                            *machine.wrapping_offset(pc.wrapping_add(2) as isize)
+                                        }
+                                    };
+                                    ret = unsafe {
+                                        (*actions.wrapping_offset(act as isize))
+                                            .unwrap()(
+                                            context,
+                                            hdr as u64,
+                                            tag,
+                                            data.wrapping_offset(dp as isize) as *const (),
+                                            len,
+                                        )
+                                    };
+                                    if ret < 0 {
+                                        return ret;
+                                    }
+                                }
+                                if (flags as i32) & FLAG_CONS == 0 {
+                                    dp = dp.wrapping_add(len);
+                                }
+                                pc = pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64);
+                                continue;
+                            }
+                            ASN1_OP_MATCH_JUMP | ASN1_OP_MATCH_JUMP_OR_SKIP
+                                | ASN1_OP_COND_MATCH_JUMP_OR_SKIP => {
+                                no_printk__2!(c"\x017- MATCH_JUMP\n".as_ptr() as *mut u8);
+                                if unlikely!((jsp as i32) == NR_JUMP_STACK) != 0 {
+                                    errmsg = c"Jump stack overflow".as_ptr() as *const u8;
+                                    break '__slate_break_0;
+                                }
+                                let __v15: u8 = jsp;
+                                jsp = (__v15 as i32).wrapping_add(1) as u8;
+                                jump_stack[__v15 as usize] = pc
+                                    .wrapping_add(asn1_op_lengths.0[op as usize] as u64) as u8;
+                                pc = unsafe {
+                                    *machine.wrapping_offset(pc.wrapping_add(2) as isize) as u64
+                                };
+                                continue;
+                            }
+                            ASN1_OP_COND_FAIL => {
+                                if unlikely!(!((flags as i32) & FLAG_MATCHED != 0)) != 0 {
+                                    break '__slate_break_1;
+                                }
+                                pc = pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64);
+                                continue;
+                            }
+                            ASN1_OP_COMPLETE => {
+                                if unlikely!((jsp as i32) != 0 || (csp as i32) != 0) != 0 {
+                                    printk__2!(
+                                        c"\x013ASN.1 decoder error: Stacks not empty at completion (%u, %u)\n"
+                                            .as_ptr() as *mut u8,
+                                        jsp as i32,
+                                        csp as i32
+                                    );
+                                    return EBADMSG.wrapping_neg();
+                                }
+                                return 0;
+                            }
+                            ASN1_OP_END_SET | ASN1_OP_END_SET_ACT => {
+                                if unlikely!(!((flags as i32) & FLAG_MATCHED != 0)) != 0 {
+                                    break '__slate_break_1;
+                                }
+                                if unlikely!((csp as i32) <= 0) != 0 {
+                                    errmsg = c"Cons stack underflow".as_ptr() as *const u8;
+                                    break '__slate_break_0;
+                                }
+                                csp = (csp as i32).wrapping_sub(1) as u8;
+                                tdp = cons_dp_stack.0[csp as usize] as u64;
+                                hdr = cons_hdrlen_stack[csp as usize];
+                                len = datalen;
+                                datalen = cons_datalen_stack.0[csp as usize] as u64;
+                                no_printk!(
+                                    c"\x017- end cons t=%zu dp=%zu l=%zu/%zu\n".as_ptr()
+                                        as *mut u8,
+                                    tdp,
+                                    dp,
+                                    len,
+                                    datalen
+                                );
+                                if datalen == 0 {
+                                    // Indefinite length - check for the EOC.
+                                    datalen = len;
+                                    if unlikely!(datalen.wrapping_sub(dp) < 2) != 0 {
+                                        break '__slate_break_3;
+                                    }
+                                    let __t1: u64 = dp;
+                                    dp = __t1.wrapping_add(1);
+                                    if (unsafe { *data.wrapping_offset(__t1 as isize) as i32 })
+                                        != 0 {
+                                        if op & (ASN1_OP_END__OF as u32) != 0 {
+                                            dp = dp.wrapping_sub(1);
+                                            csp = (csp as i32).wrapping_add(1) as u8;
+                                            pc = unsafe {
+                                                *machine.wrapping_offset(pc.wrapping_add(1) as isize) as u64
+                                            };
+                                            no_printk__2!(c"\x017- continue\n".as_ptr() as *mut u8);
+                                            continue;
+                                        }
+                                        errmsg = c"Missing EOC in indefinite len cons".as_ptr()
+                                            as *const u8;
+                                        break '__slate_break_0;
+                                    }
+                                    let __t2: u64 = dp;
+                                    dp = __t2.wrapping_add(1);
+                                    if (unsafe { *data.wrapping_offset(__t2 as isize) as i32 })
+                                        != 0 {
+                                        errmsg = c"Invalid length EOC".as_ptr() as *const u8;
+                                        break '__slate_break_0;
+                                    }
+                                    len = dp.wrapping_sub(tdp).wrapping_sub(2);
+                                } else {
+                                    if dp < len && op & (ASN1_OP_END__OF as u32) != 0 {
+                                        datalen = len;
+                                        csp = (csp as i32).wrapping_add(1) as u8;
+                                        pc = unsafe {
+                                            *machine.wrapping_offset(pc.wrapping_add(1) as isize) as u64
+                                        };
+                                        no_printk__2!(c"\x017- continue\n".as_ptr() as *mut u8);
+                                        continue;
+                                    }
+                                    if dp != len {
+                                        errmsg = c"Cons length error".as_ptr() as *const u8;
+                                        break '__slate_break_0;
+                                    }
+                                    len = len.wrapping_sub(tdp);
+                                    no_printk!(
+                                        c"\x017- cons len l=%zu d=%zu\n".as_ptr() as *mut u8,
+                                        len,
+                                        dp.wrapping_sub(tdp)
+                                    );
+                                }
+                                if op & (ASN1_OP_END__ACT as u32) != 0 {
+                                    let act_1: u8 = if op & (ASN1_OP_END__OF as u32) != 0 {
+                                        unsafe {
+                                            *machine.wrapping_offset(pc.wrapping_add(2) as isize)
+                                        }
+                                    } else {
+                                        unsafe {
+                                            *machine.wrapping_offset(pc.wrapping_add(1) as isize)
+                                        }
+                                    };
+                                    ret = unsafe {
+                                        (*actions.wrapping_offset(act_1 as isize))
+                                            .unwrap()(
+                                            context,
+                                            hdr as u64,
+                                            0u8,
+                                            data.wrapping_offset(tdp as isize) as *const (),
+                                            len,
+                                        )
+                                    };
+                                    if ret < 0 {
+                                        return ret;
+                                    }
+                                }
+                                pc = pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64);
+                                continue;
+                            }
+                            ASN1_OP_END_SEQ | ASN1_OP_END_SET_OF | ASN1_OP_END_SEQ_OF
+                                | ASN1_OP_END_SEQ_ACT | ASN1_OP_END_SET_OF_ACT
+                                | ASN1_OP_END_SEQ_OF_ACT => {
+                                if unlikely!((csp as i32) <= 0) != 0 {
+                                    errmsg = c"Cons stack underflow".as_ptr() as *const u8;
+                                    break '__slate_break_0;
+                                }
+                                csp = (csp as i32).wrapping_sub(1) as u8;
+                                tdp = cons_dp_stack.0[csp as usize] as u64;
+                                hdr = cons_hdrlen_stack[csp as usize];
+                                len = datalen;
+                                datalen = cons_datalen_stack.0[csp as usize] as u64;
+                                no_printk!(
+                                    c"\x017- end cons t=%zu dp=%zu l=%zu/%zu\n".as_ptr()
+                                        as *mut u8,
+                                    tdp,
+                                    dp,
+                                    len,
+                                    datalen
+                                );
+                                if datalen == 0 {
+                                    // Indefinite length - check for the EOC.
+                                    datalen = len;
+                                    if unlikely!(datalen.wrapping_sub(dp) < 2) != 0 {
+                                        break '__slate_break_3;
+                                    }
+                                    let __v18: u64 = dp;
+                                    dp = __v18.wrapping_add(1);
+                                    if (unsafe { *data.wrapping_offset(__v18 as isize) as i32 })
+                                        != 0 {
+                                        if op & (ASN1_OP_END__OF as u32) != 0 {
+                                            dp = dp.wrapping_sub(1);
+                                            csp = (csp as i32).wrapping_add(1) as u8;
+                                            pc = unsafe {
+                                                *machine.wrapping_offset(pc.wrapping_add(1) as isize) as u64
+                                            };
+                                            no_printk__2!(c"\x017- continue\n".as_ptr() as *mut u8);
+                                            continue;
+                                        }
+                                        errmsg = c"Missing EOC in indefinite len cons".as_ptr()
+                                            as *const u8;
+                                        break '__slate_break_0;
+                                    }
+                                    let __v20: u64 = dp;
+                                    dp = __v20.wrapping_add(1);
+                                    if (unsafe { *data.wrapping_offset(__v20 as isize) as i32 })
+                                        != 0 {
+                                        errmsg = c"Invalid length EOC".as_ptr() as *const u8;
+                                        break '__slate_break_0;
+                                    }
+                                    len = dp.wrapping_sub(tdp).wrapping_sub(2);
+                                } else {
+                                    if dp < len && op & (ASN1_OP_END__OF as u32) != 0 {
+                                        datalen = len;
+                                        csp = (csp as i32).wrapping_add(1) as u8;
+                                        pc = unsafe {
+                                            *machine.wrapping_offset(pc.wrapping_add(1) as isize) as u64
+                                        };
+                                        no_printk__2!(c"\x017- continue\n".as_ptr() as *mut u8);
+                                        continue;
+                                    }
+                                    if dp != len {
+                                        errmsg = c"Cons length error".as_ptr() as *const u8;
+                                        break '__slate_break_0;
+                                    }
+                                    len = len.wrapping_sub(tdp);
+                                    no_printk!(
+                                        c"\x017- cons len l=%zu d=%zu\n".as_ptr() as *mut u8,
+                                        len,
+                                        dp.wrapping_sub(tdp)
+                                    );
+                                }
+                                if op & (ASN1_OP_END__ACT as u32) != 0 {
+                                    let act_1: u8 = if op & (ASN1_OP_END__OF as u32) != 0 {
+                                        unsafe {
+                                            *machine.wrapping_offset(pc.wrapping_add(2) as isize)
+                                        }
+                                    } else {
+                                        unsafe {
+                                            *machine.wrapping_offset(pc.wrapping_add(1) as isize)
+                                        }
+                                    };
+                                    ret = unsafe {
+                                        (*actions.wrapping_offset(act_1 as isize))
+                                            .unwrap()(
+                                            context,
+                                            hdr as u64,
+                                            0u8,
+                                            data.wrapping_offset(tdp as isize) as *const (),
+                                            len,
+                                        )
+                                    };
+                                    if ret < 0 {
+                                        return ret;
+                                    }
+                                }
+                                pc = pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64);
+                                continue;
+                            }
+                            ASN1_OP_MAYBE_ACT => {
+                                if (flags as i32) & FLAG_LAST_MATCHED == 0 {
+                                    pc = pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64);
+                                    continue;
+                                }
+                                ret = unsafe {
+                                    (*actions
+                                            .wrapping_offset(
+                                                *machine.wrapping_offset(pc.wrapping_add(1) as isize)
+                                                    as isize,
+                                            ))
+                                        .unwrap()(
+                                        context,
+                                        hdr as u64,
+                                        tag,
+                                        data.wrapping_offset(tdp as isize) as *const (),
+                                        len,
+                                    )
+                                };
+                                if ret < 0 {
+                                    return ret;
+                                }
+                                pc = pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64);
+                                continue;
+                            }
+                            ASN1_OP_ACT => {
+                                ret = unsafe {
+                                    (*actions
+                                            .wrapping_offset(
+                                                *machine.wrapping_offset(pc.wrapping_add(1) as isize)
+                                                    as isize,
+                                            ))
+                                        .unwrap()(
+                                        context,
+                                        hdr as u64,
+                                        tag,
+                                        data.wrapping_offset(tdp as isize) as *const (),
+                                        len,
+                                    )
+                                };
+                                if ret < 0 {
+                                    return ret;
+                                }
+                                pc = pc.wrapping_add(asn1_op_lengths.0[op as usize] as u64);
+                                continue;
+                            }
+                            ASN1_OP_RETURN => {
+                                if unlikely!((jsp as i32) <= 0) != 0 {
+                                    errmsg = c"Jump stack underflow".as_ptr() as *const u8;
+                                    break '__slate_break_0;
+                                }
+                                let __v23: u8 = (jsp as i32).wrapping_sub(1) as u8;
+                                jsp = __v23;
+                                pc = jump_stack[__v23 as usize] as u64;
+                                flags = ((flags as i32)
+                                    | (FLAG_MATCHED | FLAG_LAST_MATCHED)) as u8;
+                                continue;
+                            }
+                            _ => {}
+                        }
+                        break;
+                    }
+                    // Shouldn't reach here
+                    printk__2!(
+                        c"\x013ASN.1 decoder error: Found reserved opcode (%u) pc=%zu\n"
+                            .as_ptr() as *mut u8,
+                        op,
+                        pc
+                    );
+                    return EBADMSG.wrapping_neg();
+                }
+                errmsg = c"Data overrun error".as_ptr() as *const u8;
+                break '__slate_break_0;
+            }
+            errmsg = c"Machine overrun error".as_ptr() as *const u8;
+            break '__slate_break_0;
+        }
+        errmsg = c"Unexpected tag".as_ptr() as *const u8;
+    }
+    no_printk!(
+        c"\x017\nASN1: %s [m=%zu d=%zu ot=%02x t=%02x l=%zu]\n".as_ptr() as *mut u8,
+        errmsg,
+        pc,
+        dp,
+        optag as i32,
+        tag as i32,
+        len
+    );
+    EBADMSG.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_asn1_ber_decoder_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const asn1_decoder, *mut (), *const u8, u64) -> i32>, *mut ()>(Some(asn1_ber_decoder)) };
+static mut __UNIQUE_ID_addressable_asn1_ber_decoder_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const asn1_decoder, *mut (), *const u8, u64) -> i32>, *mut ()>(
+        Some(asn1_ber_decoder),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_442: [u8; 74] = [97, 115, 110, 49, 95, 100, 101, 99, 111, 100, 101, 114, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 68, 101, 99, 111, 100, 101, 114, 32, 102, 111, 114, 32, 65, 83, 78, 46, 49, 32, 66, 69, 82, 47, 68, 69, 82, 47, 67, 69, 82, 32, 101, 110, 99, 111, 100, 101, 100, 32, 98, 121, 116, 101, 115, 116, 114, 101, 97, 109, 0];
+static __UNIQUE_ID_modinfo_442: [u8; 74] = *b"asn1_decoder.description=Decoder for ASN.1 BER/DER/CER encoded bytestream\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_asn1_ber_decoder: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym asn1_ber_decoder, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_asn1_ber_decoder: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym asn1_ber_decoder,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 35] = [97, 115, 110, 49, 95, 100, 101, 99, 111, 100, 101, 114, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 97, 115, 110, 49, 95, 100, 101, 99, 111, 100, 101, 114, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 35] = *b"asn1_decoder.file=lib/asn1_decoder\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_444: [u8; 25] = [97, 115, 110, 49, 95, 100, 101, 99, 111, 100, 101, 114, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_444: [u8; 25] = *b"asn1_decoder.license=GPL\0";

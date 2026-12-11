@@ -471,11 +471,9 @@
 //! kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 //! kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 //! and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
-//! 0xFFFFFFFF
 //! For values, see Producer/Consumer above
 //! Debug level macros that are used in the DEBUG_PRINT macros
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
-//! ACPI Namespace
 //! Common area for all objects.
 //!
 //! descriptor_type is used to differentiate between internal descriptors, and
@@ -1761,9 +1759,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Name, multiple Node
-// Name,byte_const,Dword_const,byte_const,multi nm_o
-// Name, multiple Node
 // Special Address Spaces
 //
 // Note: A Data Table region is a special type of operation region
@@ -1771,7 +1766,6 @@
 // interpreter simply creates an operation region with an address
 // space type of ACPI_ADR_SPACE_DATA_TABLE.
 // Internal to ACPICA only
-// Programmer exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1791,125 +1785,294 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ACPI_ADDR_HANDLER_DEFAULT_INSTALLED: i32 = 0x01i32;
+
+macro_rules! ACPI_DEBUG_PRINT__5 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr, $plist__12:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11,
+            $plist__12
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__4 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__85 {
-() => {
-unsafe { acpi_ut_trace(350u32, c"acpi_ev_install_space_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__119 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                50u32,
+                c"acpi_ev_install_region_handlers".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__121 {
-() => {
-unsafe { acpi_ut_trace(50u32, c"acpi_ev_install_region_handlers".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__134 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                350u32,
+                c"acpi_ev_install_space_handler".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__81 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(54i32 as $type, c"acpi_ev_install_region_handlers".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_MTX_NAMESPACE: i32 = 1i32;
+
+const ACPI_NS_WALK_UNLOCK: i32 = 0x01i32;
+
+const ACPI_NUM_DEFAULT_SPACES: i32 = 4i32;
+
+macro_rules! ACPI_TRACE_EXIT__31 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    100u32,
+                    c"acpi_ev_install_region_handlers".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__202 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(100i32 as $type, c"acpi_ev_install_region_handlers".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__250 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    544u32,
+                    c"acpi_ev_install_space_handler".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__453 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(544i32 as $type, c"acpi_ev_install_space_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__599 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    54u32,
+                    c"acpi_ev_install_region_handlers".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+const ACPI_TYPE_ANY: i32 = 0x00i32;
+
+const ACPI_TYPE_DEVICE: i32 = 0x06i32;
+
+const ACPI_TYPE_LOCAL_ADDRESS_HANDLER: i32 = 0x18i32;
+
+const ACPI_TYPE_PROCESSOR: i32 = 0x0ci32;
+
+const ACPI_TYPE_REGION: i32 = 0x0ai32;
+
+const ACPI_TYPE_THERMAL: i32 = 0x0di32;
+
+const ACPI_UINT32_MAX: u32 = !(0i32 as u32);
+
+macro_rules! AE_ALREADY_EXISTS {
+    () => {
+        EXCEP_ENV!(0x0007i32)
+    };
 }
-};
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_CTRL_DEPTH {
+    () => {
+        EXCEP_CTL!(0x0006i32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! AE_SAME_HANDLER {
+    () => {
+        EXCEP_ENV!(0x0019i32)
+    };
 }
 
 macro_rules! EXCEP_CTL {
-($code:expr) => {
-(($code) | 16384) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x4000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 macro_rules! acpi_os_create_mutex {
-($out_handle:expr) => {
-unsafe { acpi_os_create_semaphore(1u32, 1u32, $out_handle) }
-};
+    ($out_handle:expr) => {
+        unsafe { acpi_os_create_semaphore(1u32, 1u32, $out_handle) }
+    };
 }
 
-macro_rules! acpi_ut_create_internal_object__5 {
-($t:expr) => {
-unsafe { acpi_ut_create_internal_object_dbg(core::ptr::addr_of!(_acpi_module_name) as *const u8, 459u32, 4u32, $t) }
-};
+macro_rules! acpi_ut_create_internal_object__2 {
+    ($t:expr) => {
+        unsafe {
+            acpi_ut_create_internal_object_dbg(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                459u32,
+                0x00000004u32,
+                $t,
+            )
+        }
+    };
 }
 
-macro_rules! acpi_ut_create_internal_object__34 {
-($t:expr) => {
-unsafe { acpi_ut_create_internal_object_dbg(core::ptr::addr_of!(_acpi_module_name) as *const u8, 495u32, 4u32, ($t) as u32) }
-};
+macro_rules! acpi_ut_create_internal_object__30 {
+    ($t:expr) => {
+        unsafe {
+            acpi_ut_create_internal_object_dbg(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                495u32,
+                0x00000004u32,
+                ($t) as u32,
+            )
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__688 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__202!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__864 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__453!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__20 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__599!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1030 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__81!(u32, $status);
+macro_rules! return_ACPI_STATUS__282 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__31!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__1028 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__250!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -1917,34 +2080,149 @@ unsafe extern "C" {
     static mut acpi_dbg_layer: u32;
     static mut acpi_gbl_root_node: *mut acpi_namespace_node;
     fn acpi_os_create_semaphore(arg0: u32, arg1: u32, arg2: *mut *mut ()) -> u32;
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_get_node_name(arg0: *mut ()) -> *const u8;
     fn acpi_ut_get_region_name(arg0: u8) -> *const u8;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
-    fn acpi_ut_create_internal_object_dbg(arg0: *const u8, arg1: u32, arg2: u32, arg3: u32) -> *mut acpi_operand_object;
+    fn acpi_ut_create_internal_object_dbg(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+    ) -> *mut acpi_operand_object;
     fn acpi_ut_acquire_mutex(arg0: u32) -> u32;
     fn acpi_ut_release_mutex(arg0: u32) -> u32;
-    fn acpi_ev_attach_region(arg0: *mut acpi_operand_object, arg1: *mut acpi_operand_object, arg2: u8) -> u32;
+    fn acpi_ev_attach_region(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut acpi_operand_object,
+        arg2: u8,
+    ) -> u32;
     fn acpi_ev_detach_region(arg0: *mut acpi_operand_object, arg1: u8);
-    fn acpi_ev_system_memory_region_setup(arg0: *mut (), arg1: u32, arg2: *mut (), arg3: *mut *mut ()) -> u32;
-    fn acpi_ev_io_space_region_setup(arg0: *mut (), arg1: u32, arg2: *mut (), arg3: *mut *mut ()) -> u32;
-    fn acpi_ev_pci_config_region_setup(arg0: *mut (), arg1: u32, arg2: *mut (), arg3: *mut *mut ()) -> u32;
-    fn acpi_ev_cmos_region_setup(arg0: *mut (), arg1: u32, arg2: *mut (), arg3: *mut *mut ()) -> u32;
-    fn acpi_ev_pci_bar_region_setup(arg0: *mut (), arg1: u32, arg2: *mut (), arg3: *mut *mut ()) -> u32;
-    fn acpi_ev_data_table_region_setup(arg0: *mut (), arg1: u32, arg2: *mut (), arg3: *mut *mut ()) -> u32;
-    fn acpi_ev_default_region_setup(arg0: *mut (), arg1: u32, arg2: *mut (), arg3: *mut *mut ()) -> u32;
-    fn acpi_ns_walk_namespace(arg0: u32, arg1: *mut (), arg2: u32, arg3: u32, arg4: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, arg5: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, arg6: *mut (), arg7: *mut *mut ()) -> u32;
-    fn acpi_ns_attach_object(arg0: *mut acpi_namespace_node, arg1: *mut acpi_operand_object, arg2: u32) -> u32;
-    fn acpi_ns_get_attached_object(arg0: *mut acpi_namespace_node) -> *mut acpi_operand_object;
+    fn acpi_ev_system_memory_region_setup(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: *mut (),
+        arg3: *mut *mut (),
+    ) -> u32;
+    fn acpi_ev_io_space_region_setup(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: *mut (),
+        arg3: *mut *mut (),
+    ) -> u32;
+    fn acpi_ev_pci_config_region_setup(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: *mut (),
+        arg3: *mut *mut (),
+    ) -> u32;
+    fn acpi_ev_cmos_region_setup(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: *mut (),
+        arg3: *mut *mut (),
+    ) -> u32;
+    fn acpi_ev_pci_bar_region_setup(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: *mut (),
+        arg3: *mut *mut (),
+    ) -> u32;
+    fn acpi_ev_data_table_region_setup(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: *mut (),
+        arg3: *mut *mut (),
+    ) -> u32;
+    fn acpi_ev_default_region_setup(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: *mut (),
+        arg3: *mut *mut (),
+    ) -> u32;
+    fn acpi_ns_walk_namespace(
+        arg0: u32,
+        arg1: *mut (),
+        arg2: u32,
+        arg3: u32,
+        arg4: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+        arg5: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+        arg6: *mut (),
+        arg7: *mut *mut (),
+    ) -> u32;
+    fn acpi_ns_attach_object(
+        arg0: *mut acpi_namespace_node,
+        arg1: *mut acpi_operand_object,
+        arg2: u32,
+    ) -> u32;
+    fn acpi_ns_get_attached_object(
+        arg0: *mut acpi_namespace_node,
+    ) -> *mut acpi_operand_object;
     fn acpi_ns_validate_handle(arg0: *mut ()) -> *mut acpi_namespace_node;
-    fn acpi_ex_system_memory_space_handler(arg0: u32, arg1: u64, arg2: u32, arg3: *mut u64, arg4: *mut (), arg5: *mut ()) -> u32;
-    fn acpi_ex_system_io_space_handler(arg0: u32, arg1: u64, arg2: u32, arg3: *mut u64, arg4: *mut (), arg5: *mut ()) -> u32;
-    fn acpi_ex_pci_config_space_handler(arg0: u32, arg1: u64, arg2: u32, arg3: *mut u64, arg4: *mut (), arg5: *mut ()) -> u32;
-    fn acpi_ex_cmos_space_handler(arg0: u32, arg1: u64, arg2: u32, arg3: *mut u64, arg4: *mut (), arg5: *mut ()) -> u32;
-    fn acpi_ex_pci_bar_space_handler(arg0: u32, arg1: u64, arg2: u32, arg3: *mut u64, arg4: *mut (), arg5: *mut ()) -> u32;
-    fn acpi_ex_data_table_space_handler(arg0: u32, arg1: u64, arg2: u32, arg3: *mut u64, arg4: *mut (), arg5: *mut ()) -> u32;
+    fn acpi_ex_system_memory_space_handler(
+        arg0: u32,
+        arg1: u64,
+        arg2: u32,
+        arg3: *mut u64,
+        arg4: *mut (),
+        arg5: *mut (),
+    ) -> u32;
+    fn acpi_ex_system_io_space_handler(
+        arg0: u32,
+        arg1: u64,
+        arg2: u32,
+        arg3: *mut u64,
+        arg4: *mut (),
+        arg5: *mut (),
+    ) -> u32;
+    fn acpi_ex_pci_config_space_handler(
+        arg0: u32,
+        arg1: u64,
+        arg2: u32,
+        arg3: *mut u64,
+        arg4: *mut (),
+        arg5: *mut (),
+    ) -> u32;
+    fn acpi_ex_cmos_space_handler(
+        arg0: u32,
+        arg1: u64,
+        arg2: u32,
+        arg3: *mut u64,
+        arg4: *mut (),
+        arg5: *mut (),
+    ) -> u32;
+    fn acpi_ex_pci_bar_space_handler(
+        arg0: u32,
+        arg1: u64,
+        arg2: u32,
+        arg3: *mut u64,
+        arg4: *mut (),
+        arg5: *mut (),
+    ) -> u32;
+    fn acpi_ex_data_table_space_handler(
+        arg0: u32,
+        arg1: u64,
+        arg2: u32,
+        arg3: *mut u64,
+        arg4: *mut (),
+        arg5: *mut (),
+    ) -> u32;
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -1957,7 +2235,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1973,7 +2250,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1984,14 +2260,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2000,7 +2274,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2013,14 +2286,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2033,7 +2304,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2052,7 +2322,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2061,7 +2330,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2074,7 +2342,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2085,7 +2352,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2103,7 +2369,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2119,7 +2384,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2130,7 +2394,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2147,7 +2410,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2162,7 +2424,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2174,14 +2435,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2197,7 +2456,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2212,7 +2470,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2225,7 +2482,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2236,7 +2492,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2277,7 +2532,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2299,7 +2553,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2345,7 +2598,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2353,7 +2605,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2370,7 +2621,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2385,7 +2635,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2397,7 +2646,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2415,7 +2663,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2430,7 +2677,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2447,7 +2693,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2458,7 +2703,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2479,7 +2723,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2496,7 +2739,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2518,7 +2760,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2534,7 +2775,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2548,14 +2788,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2570,7 +2808,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2587,7 +2824,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2599,7 +2835,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2633,7 +2868,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2658,7 +2892,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2679,7 +2912,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2702,7 +2934,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2724,7 +2955,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2739,7 +2969,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2760,7 +2989,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2780,7 +3008,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2796,7 +3023,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2809,7 +3035,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2820,7 +3045,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2852,7 +3076,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2911,12 +3134,16 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 10] = [101, 118, 104, 97, 110, 100, 108, 101, 114, 0];
+static _acpi_module_name: [u8; 10] = *b"evhandler\0";
 
 // These are the address spaces that will get default handlers
 #[unsafe(no_mangle)]
-static mut acpi_gbl_default_address_spaces: [u8; 4] = [0, 1, 2, 126];
+static mut acpi_gbl_default_address_spaces: [u8; 4] = [
+    0i32 as u8,
+    1i32 as u8,
+    2i32 as u8,
+    0x7ei32 as u8,
+];
 
 // FUNCTION:    acpi_ev_install_region_handlers
 //
@@ -2927,56 +3154,50 @@ static mut acpi_gbl_default_address_spaces: [u8; 4] = [0, 1, 2, 126];
 // DESCRIPTION: Installs the core subsystem default address space handlers.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ev_install_region_handlers() -> u32 {
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE__121!();
-*__slate_slot_3 = acpi_ut_acquire_mutex(1u32);
-if ACPI_FAILURE!(*__slate_slot_3) != 0 {
-return_ACPI_STATUS__1030!(*__slate_slot_3);
-}
-// All address spaces (PCI Config, EC, SMBus) are scope dependent and
-// registration must occur for a specific device.
-//
-// In the case of the system memory and IO address spaces there is
-// currently no device associated with the address space. For these we
-// use the root.
-//
-// We install the default PCI config space handler at the root so that
-// this space is immediately available even though the we have not
-// enumerated all the PCI Root Buses yet. This is to conform to the ACPI
-// specification which states that the PCI config space must be always
-// available -- even though we are nowhere near ready to find the PCI root
-// buses at this point.
-//
-// NOTE: We ignore AE_ALREADY_EXISTS because this means that a handler
-// has already been installed (via acpi_install_address_space_handler).
-// Similar for AE_SAME_HANDLER.
-*__slate_slot_2 = 0;
-while *__slate_slot_2 < 4 {
-*__slate_slot_3 = acpi_ev_install_space_handler(acpi_gbl_root_node, acpi_gbl_default_address_spaces[*__slate_slot_2 as usize], None, None, core::ptr::null_mut::<()>());
-let __t0: u32 = *__slate_slot_3;
-if __t0 != 0 {
-if __t0 != 25 {
-if __t0 != 7 {
-break;
-}
-}
-}
-*__slate_slot_3 = 0; // These exceptions are all OK
-let __v1: u32 = *__slate_slot_2;
-*__slate_slot_2 = __v1.wrapping_add(1);
-}
-acpi_ut_release_mutex(1u32);
-return_ACPI_STATUS__688!(*__slate_slot_3);
-}
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__119!();
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_NAMESPACE as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__20!(status);
+    }
+    // All address spaces (PCI Config, EC, SMBus) are scope dependent and
+    // registration must occur for a specific device.
+    //
+    // In the case of the system memory and IO address spaces there is
+    // currently no device associated with the address space. For these we
+    // use the root.
+    //
+    // We install the default PCI config space handler at the root so that
+    // this space is immediately available even though the we have not
+    // enumerated all the PCI Root Buses yet. This is to conform to the ACPI
+    // specification which states that the PCI config space must be always
+    // available -- even though we are nowhere near ready to find the PCI root
+    // buses at this point.
+    //
+    // NOTE: We ignore AE_ALREADY_EXISTS because this means that a handler
+    // has already been installed (via acpi_install_address_space_handler).
+    // Similar for AE_SAME_HANDLER.
+    for i in 0..ACPI_NUM_DEFAULT_SPACES as u32 {
+        status = unsafe {
+            acpi_ev_install_space_handler(
+                acpi_gbl_root_node,
+                acpi_gbl_default_address_spaces[i as usize],
+                None,
+                None,
+                core::ptr::null_mut::<()>(),
+            )
+        };
+        match status {
+            0x0000 | 7 | 25 => {
+                status = AE_OK; // These exceptions are all OK
+            }
+            _ => {
+                break;
+            }
+        }
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_NAMESPACE as u32) };
+    return_ACPI_STATUS__282!(status);
 }
 
 // FUNCTION:    acpi_ev_has_default_handler
@@ -2989,27 +3210,34 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Check if the default handler is installed for the requested
 //              space ID.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ev_has_default_handler(node: *mut acpi_namespace_node, space_id: u8) -> u8 {
-let mut handler_obj: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-// Must have an existing internal object
-let obj_desc: *mut acpi_operand_object = unsafe { acpi_ns_get_attached_object(node) };
-if !obj_desc.is_null() {
-handler_obj = unsafe { (*obj_desc).common_notify.handler };
-// Walk the linked list of handlers for this object
-while !handler_obj.is_null() {
-// Validate handler object type before accessing fields
-if ((unsafe { (*handler_obj).common.r#type }) as i32) != 24 {
-break;
-}
-if ((unsafe { (*handler_obj).address_space.space_id }) as i32) == (space_id as i32) {
-if ((unsafe { (*handler_obj).address_space.handler_flags }) as i32) & 1 != 0 {
-return true as u8;
-}
-}
-handler_obj = unsafe { (*handler_obj).address_space.next };
-}
-}
-false as u8
+extern "C" fn acpi_ev_has_default_handler(
+    node: *mut acpi_namespace_node,
+    space_id: u8,
+) -> u8 {
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut handler_obj: *mut acpi_operand_object = core::ptr::null_mut();
+    // Must have an existing internal object
+    obj_desc = unsafe { acpi_ns_get_attached_object(node) };
+    if !::slate_support::opaque_is_null(obj_desc) {
+        handler_obj = unsafe { (*obj_desc).common_notify.handler };
+        // Walk the linked list of handlers for this object
+        while !::slate_support::opaque_is_null(handler_obj) {
+            // Validate handler object type before accessing fields
+            if (unsafe { (*handler_obj).common.r#type as i32 })
+                != ACPI_TYPE_LOCAL_ADDRESS_HANDLER {
+                break;
+            }
+            if (unsafe { (*handler_obj).address_space.space_id as i32 })
+                == (space_id as i32) {
+                if (unsafe { (*handler_obj).address_space.handler_flags as i32 })
+                    & ACPI_ADDR_HANDLER_DEFAULT_INSTALLED != 0 {
+                    return true as u8;
+                }
+            }
+            handler_obj = unsafe { (*handler_obj).address_space.next };
+        }
+    }
+    false as u8
 }
 
 // FUNCTION:    acpi_ev_install_handler
@@ -3026,66 +3254,92 @@ false as u8
 //              to any more regions than the one we are trying to install.
 /// Local prototypes
 #[unsafe(link_section = ".text.slate_distinct.evhandler.acpi_ev_install_handler")]
-extern "C" fn acpi_ev_install_handler(obj_handle: *mut (), level: u32, context: *mut (), return_value: *mut *mut ()) -> u32 {
-let mut status: u32 = 0;
-let handler_obj: *mut acpi_operand_object = context as *mut acpi_operand_object;
-// Parameter validation
-if handler_obj.is_null() {
-return 0;
-}
-// Convert and validate the device handle
-let node: *mut acpi_namespace_node = unsafe { acpi_ns_validate_handle(obj_handle) };
-if node.is_null() {
-return EXCEP_PGM!(1i32);
-}
-// We only care about regions and objects that are allowed to have
-// address space handlers
-if ((unsafe { (*node).r#type }) as i32) != 6 && ((unsafe { (*node).r#type }) as i32) != 10 && node != unsafe { acpi_gbl_root_node } {
-return 0;
-}
-// Check for an existing internal object
-let obj_desc: *mut acpi_operand_object = unsafe { acpi_ns_get_attached_object(node) };
-if obj_desc.is_null() {
-// No object, just exit
-return 0;
-}
-// Devices are handled different than regions
-if ((unsafe { (*obj_desc).common.r#type }) as i32) == 6 {
-// Check if this Device already has a handler for this address space
-let next_handler_obj: *mut acpi_operand_object = acpi_ev_find_region_handler(unsafe { (*handler_obj).address_space.space_id }, unsafe { (*obj_desc).common_notify.handler });
-if !next_handler_obj.is_null() {
-// Found a handler, is it for the same address space?
-loop {
-if ACPI_IS_DEBUG_ENABLED!(2048u32, 4i32) {
-unsafe { acpi_debug_print(2048u32, 233u32, c"acpi_ev_install_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"Found handler for region [%s] in device %p(%p) handler %p\n".as_ptr() as *const u8, acpi_ut_get_region_name((*handler_obj).address_space.space_id), obj_desc, next_handler_obj, handler_obj) };
-}
-if true {
-break;
-}
-}
-// Since the object we found it on was a device, then it means
-// that someone has already installed a handler for the branch
-// of the namespace from this device on. Just bail out telling
-// the walk routine to not traverse this branch. This preserves
-// the scoping rule for handlers.
-return EXCEP_CTL!(6i32);
-}
-// As long as the device didn't have a handler for this space we
-// don't care about it. We just ignore it and proceed.
-return 0;
-}
-// Object is a Region
-if ((unsafe { (*obj_desc).region.space_id }) as i32) != ((unsafe { (*handler_obj).address_space.space_id }) as i32) {
-// This region is for a different address space, just ignore it
-return 0;
-}
-// Now we have a region and it is for the handler's address space type.
-//
-// First disconnect region for any previous handler (if any)
-unsafe { acpi_ev_detach_region(obj_desc, false as u8) };
-// Connect the region to the new handler
-status = unsafe { acpi_ev_attach_region(handler_obj, obj_desc, false as u8) };
-status
+extern "C" fn acpi_ev_install_handler(
+    obj_handle: *mut (),
+    level: u32,
+    context: *mut (),
+    return_value: *mut *mut (),
+) -> u32 {
+    let mut handler_obj: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut next_handler_obj: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    handler_obj = context as *mut acpi_operand_object;
+    // Parameter validation
+    if ::slate_support::opaque_is_null(handler_obj) {
+        return AE_OK;
+    }
+    // Convert and validate the device handle
+    node = unsafe { acpi_ns_validate_handle(obj_handle) };
+    if ::slate_support::opaque_is_null(node) {
+        return AE_BAD_PARAMETER!();
+    }
+    // We only care about regions and objects that are allowed to have
+    // address space handlers
+    if (unsafe { (*node).r#type as i32 }) != ACPI_TYPE_DEVICE
+        && (unsafe { (*node).r#type as i32 }) != ACPI_TYPE_REGION
+        && node != unsafe { acpi_gbl_root_node } {
+        return AE_OK;
+    }
+    // Check for an existing internal object
+    obj_desc = unsafe { acpi_ns_get_attached_object(node) };
+    if ::slate_support::opaque_is_null(obj_desc) {
+        // No object, just exit
+        return AE_OK;
+    }
+    // Devices are handled different than regions
+    if (unsafe { (*obj_desc).common.r#type as i32 }) == ACPI_TYPE_DEVICE {
+        // Check if this Device already has a handler for this address space
+        next_handler_obj = unsafe {
+            acpi_ev_find_region_handler(
+                (*handler_obj).address_space.space_id,
+                (*obj_desc).common_notify.handler,
+            )
+        };
+        if !::slate_support::opaque_is_null(next_handler_obj) {
+            // Found a handler, is it for the same address space?
+            unsafe {
+                ACPI_DEBUG_PRINT__4!(
+                    0x00000800i32 as u32,
+                    0x00000004i32,
+                    233i32,
+                    c"acpi_ev_install_handler".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"Found handler for region [%s] in device %p(%p) handler %p\n"
+                        .as_ptr() as *mut u8,
+                    acpi_ut_get_region_name((*handler_obj).address_space.space_id),
+                    obj_desc,
+                    next_handler_obj,
+                    handler_obj
+                );
+            }
+            // Since the object we found it on was a device, then it means
+            // that someone has already installed a handler for the branch
+            // of the namespace from this device on. Just bail out telling
+            // the walk routine to not traverse this branch. This preserves
+            // the scoping rule for handlers.
+            return AE_CTRL_DEPTH!();
+        }
+        // As long as the device didn't have a handler for this space we
+        // don't care about it. We just ignore it and proceed.
+        return AE_OK;
+    }
+    // Object is a Region
+    if unsafe {
+        ((*obj_desc).region.space_id as i32)
+            != ((*handler_obj).address_space.space_id as i32)
+    } {
+        // This region is for a different address space, just ignore it
+        return AE_OK;
+    }
+    // Now we have a region and it is for the handler's address space type.
+    //
+    // First disconnect region for any previous handler (if any)
+    unsafe { acpi_ev_detach_region(obj_desc, false as u8) };
+    // Connect the region to the new handler
+    status = unsafe { acpi_ev_attach_region(handler_obj, obj_desc, false as u8) };
+    status
 }
 
 // FUNCTION:    acpi_ev_find_region_handler
@@ -3098,20 +3352,25 @@ status
 // DESCRIPTION: Search a handler object list for a match on the address
 //              space ID.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ev_find_region_handler(space_id: u8, mut handler_obj: *mut acpi_operand_object) -> *mut acpi_operand_object {
-// Walk the handler list for this device
-while !handler_obj.is_null() {
-if ((unsafe { (*handler_obj).common.r#type }) as i32) != 24 {
-break;
-}
-// Same space_id indicates a handler is installed
-if ((unsafe { (*handler_obj).address_space.space_id }) as i32) == (space_id as i32) {
-return handler_obj;
-}
-// Next handler object
-handler_obj = unsafe { (*handler_obj).address_space.next };
-}
-core::ptr::null_mut::<acpi_operand_object>()
+extern "C" fn acpi_ev_find_region_handler(
+    space_id: u8,
+    mut handler_obj: *mut acpi_operand_object,
+) -> *mut acpi_operand_object {
+    // Walk the handler list for this device
+    while !::slate_support::opaque_is_null(handler_obj) {
+        if (unsafe { (*handler_obj).common.r#type as i32 })
+            != ACPI_TYPE_LOCAL_ADDRESS_HANDLER {
+            break;
+        }
+        // Same space_id indicates a handler is installed
+        if (unsafe { (*handler_obj).address_space.space_id as i32 })
+            == (space_id as i32) {
+            return handler_obj;
+        }
+        // Next handler object
+        handler_obj = unsafe { (*handler_obj).address_space.next };
+    }
+    core::ptr::null_mut::<acpi_operand_object>()
 }
 
 // FUNCTION:    acpi_ev_install_space_handler
@@ -3127,168 +3386,249 @@ core::ptr::null_mut::<acpi_operand_object>()
 // DESCRIPTION: Install a handler for all op_regions of a given space_id.
 //              Assumes namespace is locked
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ev_install_space_handler(node: *mut acpi_namespace_node, space_id: u8, mut handler: Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>, mut setup: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, context: *mut ()) -> u32 {
-let mut flags: u8 = unsafe { core::mem::zeroed() };
-let mut r#type: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(r#type) as *mut u32;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-let mut handler_obj: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(handler_obj) as *mut *mut acpi_operand_object;
-let mut obj_desc: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(obj_desc) as *mut *mut acpi_operand_object;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-status = 0;
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-flags = 0;
-ACPI_FUNCTION_TRACE__85!();
-// This registration is valid for only the types below and the root.
-// The root node is where the default handlers get installed.
-if ((*node).r#type as i32) != 6 && ((*node).r#type as i32) != 12 && ((*node).r#type as i32) != 13 && node != acpi_gbl_root_node {
-status = EXCEP_PGM!(1i32);
-} else {
-if handler == None {
-flags = 1;
-let __t0: i32 = space_id as i32;
-if __t0 == 0 {
-handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(acpi_ex_system_memory_space_handler as *const ()) };
-setup = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(acpi_ev_system_memory_region_setup as *const ()) };
-} else {
-if __t0 == 1 {
-handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(acpi_ex_system_io_space_handler as *const ()) };
-setup = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(acpi_ev_io_space_region_setup as *const ()) };
-} else {
-if __t0 == 2 {
-handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(acpi_ex_pci_config_space_handler as *const ()) };
-setup = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(acpi_ev_pci_config_region_setup as *const ()) };
-} else {
-if __t0 == 5 {
-handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(acpi_ex_cmos_space_handler as *const ()) };
-setup = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(acpi_ev_cmos_region_setup as *const ()) };
-} else {
-if __t0 == 6 {
-handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(acpi_ex_pci_bar_space_handler as *const ()) };
-setup = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(acpi_ev_pci_bar_region_setup as *const ()) };
-} else {
-if __t0 == 126 {
-handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(acpi_ex_data_table_space_handler as *const ()) };
-setup = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(acpi_ev_data_table_region_setup as *const ()) };
-} else {
-status = EXCEP_PGM!(1i32);
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-// If the caller hasn't specified a setup routine, use the default
-if setup == None {
-setup = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(acpi_ev_default_region_setup as *const ()) };
-}
-// Check for an existing internal object
-*__slate_slot_4 = acpi_ns_get_attached_object(node);
-if !(*__slate_slot_4).is_null() {
-// The attached device object already exists. Now make sure
-// the handler is not already installed.
-*__slate_slot_3 = acpi_ev_find_region_handler(space_id, (*(*__slate_slot_4)).common_notify.handler);
-if !(*__slate_slot_3).is_null() {
-if (*(*__slate_slot_3)).address_space.handler == handler {
-// It is (relatively) OK to attempt to install the SAME
-// handler twice. This can easily happen with the
-// PCI_Config space.
-status = EXCEP_ENV!(25i32);
-break '__join_0;
-} else {
-// A handler is already installed
-status = EXCEP_ENV!(7i32);
-break '__join_0;
-}
-}
-} else {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(2048u32, 4i32) {
-acpi_debug_print(2048u32, 447u32, c"acpi_ev_install_space_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"Creating object on Device %p while installing handler\n".as_ptr() as *const u8, node);
-}
-if true {
-break;
-}
-}
-// obj_desc does not exist, create one
-if ((*node).r#type as i32) == 0 {
-*__slate_slot_1 = 6;
-} else {
-*__slate_slot_1 = (*node).r#type as u32;
-}
-*__slate_slot_4 = acpi_ut_create_internal_object__5!(*__slate_slot_1);
-if (*__slate_slot_4).is_null() {
-status = EXCEP_ENV!(4i32);
-break '__join_0;
-} else {
-// Init new descriptor
-(*(*__slate_slot_4)).common.r#type = *__slate_slot_1 as u8;
-// Attach the new object to the Node
-status = acpi_ns_attach_object(node, *__slate_slot_4, *__slate_slot_1);
-// Remove local reference to the object
-acpi_ut_remove_reference(*__slate_slot_4);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_0;
-}
-}
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(2048u32, 4i32) {
-acpi_debug_print(2048u32, 482u32, c"acpi_ev_install_space_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"Installing address handler for region %s(%X) on Device %4.4s %p(%p)\n".as_ptr() as *const u8, acpi_ut_get_region_name(space_id), space_id as i32, acpi_ut_get_node_name(node as *mut ()), node, *__slate_slot_4);
-}
-if true {
-break;
-}
-}
-// Install the handler
-//
-// At this point there is no existing handler. Just allocate the object
-// for the handler and link it into the list.
-*__slate_slot_3 = acpi_ut_create_internal_object__34!(24i32);
-if (*__slate_slot_3).is_null() {
-status = EXCEP_ENV!(4i32);
-} else {
-// Init handler obj
-status = acpi_os_create_mutex!(core::ptr::addr_of_mut!((*(*__slate_slot_3)).address_space.context_mutex));
-if ACPI_FAILURE!(status) != 0 {
-acpi_ut_remove_reference(*__slate_slot_3);
-} else {
-(*(*__slate_slot_3)).address_space.space_id = space_id;
-(*(*__slate_slot_3)).address_space.handler_flags = flags;
-(*(*__slate_slot_3)).address_space.region_list = core::ptr::null_mut::<acpi_operand_object>();
-(*(*__slate_slot_3)).address_space.node = node;
-(*(*__slate_slot_3)).address_space.handler = handler;
-(*(*__slate_slot_3)).address_space.context = context;
-(*(*__slate_slot_3)).address_space.setup = setup;
-// Install at head of Device.address_space list
-(*(*__slate_slot_3)).address_space.next = (*(*__slate_slot_4)).common_notify.handler;
-// The Device object is the first reference on the handler_obj.
-// Each region that uses the handler adds a reference.
-(*(*__slate_slot_4)).common_notify.handler = *__slate_slot_3;
-// Walk the namespace finding all of the regions this handler will
-// manage.
-//
-// Start at the device and search the branch toward the leaf nodes
-// until either the leaf is encountered or a device is detected that
-// has an address handler of the same type.
-//
-// In either case, back up and search down the remainder of the branch
-status = acpi_ns_walk_namespace(0u32, node as *mut (), 4294967295u32, 1u32, Some(acpi_ev_install_handler), None, *__slate_slot_3 as *mut (), core::ptr::null_mut::<*mut ()>());
-}
-}
-}
-}
-return_ACPI_STATUS__864!(status);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ev_install_space_handler(
+    node: *mut acpi_namespace_node,
+    space_id: u8,
+    mut handler: Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>,
+    mut setup: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+    context: *mut (),
+) -> u32 {
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut handler_obj: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut status: u32 = AE_OK;
+    let mut r#type: u32 = 0;
+    let mut flags: u8 = 0;
+    ACPI_FUNCTION_TRACE__134!();
+    // This registration is valid for only the types below and the root.
+    // The root node is where the default handlers get installed.
+    '__slate_break_0: {
+        if (unsafe { (*node).r#type as i32 }) != ACPI_TYPE_DEVICE
+            && (unsafe { (*node).r#type as i32 }) != ACPI_TYPE_PROCESSOR
+            && (unsafe { (*node).r#type as i32 }) != ACPI_TYPE_THERMAL
+            && node != unsafe { acpi_gbl_root_node } {
+            status = AE_BAD_PARAMETER!();
+        } else {
+            if handler == None {
+                flags = ACPI_ADDR_HANDLER_DEFAULT_INSTALLED as u8;
+                match space_id as i32 {
+                    0 => {
+                        handler = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(
+                                acpi_ex_system_memory_space_handler as *const (),
+                            )
+                        };
+                        setup = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(
+                                acpi_ev_system_memory_region_setup as *const (),
+                            )
+                        };
+                    }
+                    1 => {
+                        handler = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(
+                                acpi_ex_system_io_space_handler as *const (),
+                            )
+                        };
+                        setup = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(
+                                acpi_ev_io_space_region_setup as *const (),
+                            )
+                        };
+                    }
+                    2 => {
+                        handler = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(
+                                acpi_ex_pci_config_space_handler as *const (),
+                            )
+                        };
+                        setup = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(
+                                acpi_ev_pci_config_region_setup as *const (),
+                            )
+                        };
+                    }
+                    5 => {
+                        handler = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(
+                                acpi_ex_cmos_space_handler as *const (),
+                            )
+                        };
+                        setup = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(
+                                acpi_ev_cmos_region_setup as *const (),
+                            )
+                        };
+                    }
+                    6 => {
+                        handler = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(
+                                acpi_ex_pci_bar_space_handler as *const (),
+                            )
+                        };
+                        setup = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(
+                                acpi_ev_pci_bar_region_setup as *const (),
+                            )
+                        };
+                    }
+                    0x7e => {
+                        handler = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u64, u32, *mut u64, *mut (), *mut ()) -> u32>>(
+                                acpi_ex_data_table_space_handler as *const (),
+                            )
+                        };
+                        setup = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(
+                                acpi_ev_data_table_region_setup as *const (),
+                            )
+                        };
+                    }
+                    _ => {
+                        status = AE_BAD_PARAMETER!();
+                        break '__slate_break_0;
+                    }
+                }
+            }
+            // If the caller hasn't specified a setup routine, use the default
+            if setup == None {
+                setup = unsafe {
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>>(
+                        acpi_ev_default_region_setup as *const (),
+                    )
+                };
+            }
+            // Check for an existing internal object
+            obj_desc = unsafe { acpi_ns_get_attached_object(node) };
+            if !::slate_support::opaque_is_null(obj_desc) {
+                // The attached device object already exists. Now make sure
+                // the handler is not already installed.
+                handler_obj = acpi_ev_find_region_handler(
+                    space_id,
+                    unsafe { (*obj_desc).common_notify.handler },
+                );
+                if !::slate_support::opaque_is_null(handler_obj) {
+                    if (unsafe { (*handler_obj).address_space.handler }) == handler {
+                        // It is (relatively) OK to attempt to install the SAME
+                        // handler twice. This can easily happen with the
+                        // PCI_Config space.
+                        status = AE_SAME_HANDLER!();
+                        break '__slate_break_0;
+                    } else {
+                        // A handler is already installed
+                        status = AE_ALREADY_EXISTS!();
+                    }
+                    break '__slate_break_0;
+                }
+            } else {
+                ACPI_DEBUG_PRINT!(
+                    0x00000800i32 as u32,
+                    0x00000004i32,
+                    447i32,
+                    c"acpi_ev_install_space_handler".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"Creating object on Device %p while installing handler\n".as_ptr()
+                        as *mut u8,
+                    node
+                );
+                // obj_desc does not exist, create one
+                if (unsafe { (*node).r#type as i32 }) == ACPI_TYPE_ANY {
+                    r#type = ACPI_TYPE_DEVICE as u32;
+                } else {
+                    r#type = unsafe { (*node).r#type as u32 };
+                }
+                obj_desc = acpi_ut_create_internal_object__2!(r#type);
+                if ::slate_support::opaque_is_null(obj_desc) {
+                    status = AE_NO_MEMORY!();
+                    break '__slate_break_0;
+                }
+                // Init new descriptor
+                unsafe {
+                    (*obj_desc).common.r#type = r#type as u8;
+                }
+                // Attach the new object to the Node
+                status = unsafe { acpi_ns_attach_object(node, obj_desc, r#type) };
+                // Remove local reference to the object
+                unsafe { acpi_ut_remove_reference(obj_desc) };
+                if ACPI_FAILURE!(status) != 0 {
+                    break '__slate_break_0;
+                }
+            }
+            unsafe {
+                ACPI_DEBUG_PRINT__5!(
+                    0x00000800i32 as u32,
+                    0x00000004i32,
+                    482i32,
+                    c"acpi_ev_install_space_handler".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"Installing address handler for region %s(%X) on Device %4.4s %p(%p)\n"
+                        .as_ptr() as *mut u8,
+                    acpi_ut_get_region_name(space_id),
+                    space_id as i32,
+                    acpi_ut_get_node_name(node as *mut ()),
+                    node,
+                    obj_desc
+                );
+            }
+            // Install the handler
+            //
+            // At this point there is no existing handler. Just allocate the object
+            // for the handler and link it into the list.
+            handler_obj = acpi_ut_create_internal_object__30!(
+                ACPI_TYPE_LOCAL_ADDRESS_HANDLER
+            );
+            if ::slate_support::opaque_is_null(handler_obj) {
+                status = AE_NO_MEMORY!();
+            } else {
+                // Init handler obj
+                status = unsafe {
+                    acpi_os_create_mutex!(
+                        core::ptr::addr_of_mut!((*handler_obj).address_space.context_mutex)
+                    )
+                };
+                if ACPI_FAILURE!(status) != 0 {
+                    unsafe { acpi_ut_remove_reference(handler_obj) };
+                } else {
+                    unsafe {
+                        (*handler_obj).address_space.space_id = space_id as u8;
+                        (*handler_obj).address_space.handler_flags = flags;
+                        (*handler_obj).address_space.region_list = core::ptr::null_mut::<acpi_operand_object>();
+                        (*handler_obj).address_space.node = node;
+                        (*handler_obj).address_space.handler = handler;
+                        (*handler_obj).address_space.context = context;
+                        (*handler_obj).address_space.setup = setup;
+                    }
+                    // Install at head of Device.address_space list
+                    unsafe {
+                        (*handler_obj).address_space.next = (*obj_desc).common_notify.handler;
+                    }
+                    // The Device object is the first reference on the handler_obj.
+                    // Each region that uses the handler adds a reference.
+                    unsafe {
+                        (*obj_desc).common_notify.handler = handler_obj;
+                    }
+                    // Walk the namespace finding all of the regions this handler will
+                    // manage.
+                    //
+                    // Start at the device and search the branch toward the leaf nodes
+                    // until either the leaf is encountered or a device is detected that
+                    // has an address handler of the same type.
+                    //
+                    // In either case, back up and search down the remainder of the branch
+                    status = unsafe {
+                        acpi_ns_walk_namespace(
+                            ACPI_TYPE_ANY as u32,
+                            node as *mut (),
+                            ACPI_UINT32_MAX,
+                            ACPI_NS_WALK_UNLOCK as u32,
+                            Some(acpi_ev_install_handler),
+                            None,
+                            handler_obj as *mut (),
+                            core::ptr::null_mut::<*mut ()>(),
+                        )
+                    };
+                }
+            }
+        }
+    }
+    return_ACPI_STATUS__1028!(status);
 }

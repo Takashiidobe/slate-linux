@@ -782,17 +782,28 @@
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-fn readb(mut addr: *const ()) -> u8 {
-let mut ret: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb ({1:r}),{0:l}", lateout(reg) __t0, in(reg) addr as *mut u8, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-ret
+fn readb(addr: *const ()) -> u8 {
+    let mut ret: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "movb ({1:r}),{0:l}",
+                lateout(reg) __t0,
+                in(reg) addr as *mut u8,
+                options(nostack, att_syntax),
+            );
+        }
+        ret = __t0 as u8;
+    }
+    ret
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_check_signature: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym check_signature, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_check_signature: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym check_signature,
+    options(att_syntax),
+);
 
 // check_signature		-	find BIOS signatures
 // @io_addr: mmio address to check
@@ -804,23 +815,32 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_che
 // Returns 1 on a match.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.check_signature.check_signature")]
-extern "C" fn check_signature(mut io_addr: *const (), mut signature: *const u8, mut length: i32) -> i32 {
-loop {
-let __v4: i32 = length;
-length = __v4.wrapping_sub(1);
-if __v4 == 0 {
-break;
-}
-if (readb(io_addr) as i32) != ((unsafe { *signature }) as i32) {
-return 0;
-}
-io_addr = (unsafe { (io_addr as *const u8).wrapping_offset(1 as isize) }) as *const ();
-let __v2: *const u8 = signature;
-signature = __v2.wrapping_offset(1 as isize);
-}
-1
+extern "C" fn check_signature(
+    mut io_addr: *const (),
+    mut signature: *const u8,
+    mut length: i32,
+) -> i32 {
+    loop {
+        let __v0: i32 = length;
+        length = __v0.wrapping_sub(1);
+        if __v0 == 0 {
+            break;
+        }
+        if (readb(io_addr) as i32) != unsafe { *signature as i32 } {
+            return 0;
+        }
+        io_addr = unsafe {
+            (io_addr as *const u8).wrapping_offset(1 as isize) as *const ()
+        };
+        signature = signature.wrapping_offset(1 as isize);
+    }
+    1
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_check_signature_54: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), *const u8, i32) -> i32>, *mut ()>(Some(check_signature)) };
+static mut __UNIQUE_ID_addressable_check_signature_54: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), *const u8, i32) -> i32>, *mut ()>(
+        Some(check_signature),
+    )
+};

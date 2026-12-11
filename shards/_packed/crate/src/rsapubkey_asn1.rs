@@ -282,25 +282,73 @@ struct asn1_decoder {
     actions: *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
 }
 
+const ASN1_UNIV: u32 = 0;
+
+const ASN1_PRIM: u32 = 0;
+
+const ASN1_CONS: u32 = 1;
+
+const ASN1_INT: u32 = 2;
+
+const ASN1_SEQ: u32 = 16;
+
+const ASN1_OP_MATCH: u32 = 0;
+
+const ASN1_OP_MATCH_ACT: u32 = 2;
+
+const ASN1_OP_COMPLETE: u32 = 29;
+
+const ASN1_OP_END_SEQ: u32 = 32;
+
+const ACT_rsa_get_e: u32 = 0;
+
+const ACT_rsa_get_n: u32 = 1;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
-static rsapubkey_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 2]> = __SlateAlign16([unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_e as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(rsa_get_n as *const ()) }]);
+static rsapubkey_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 2]> = __SlateAlign16(
+    unsafe {
+        [
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_e as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                rsa_get_n as *const (),
+            ),
+        ]
+    },
+);
 
 /// RsaPubKey
 /// n
 /// e
-static rsapubkey_machine: [u8; 10] = [0, 48, 2, 2, 1, 2, 2, 0, 32, 29];
+static rsapubkey_machine: [u8; 10] = [
+    ASN1_OP_MATCH as u8,
+    ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32)) as u8,
+    ASN1_OP_MATCH_ACT as u8,
+    ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32)) as u8,
+    ACT_rsa_get_n as u8,
+    ASN1_OP_MATCH_ACT as u8,
+    ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32)) as u8,
+    ACT_rsa_get_e as u8,
+    ASN1_OP_END_SEQ as u8,
+    ASN1_OP_COMPLETE as u8,
+];
 
 #[unsafe(no_mangle)]
-static rsapubkey_decoder: __SlateConst<asn1_decoder> = __SlateConst(asn1_decoder { machine: unsafe { core::ptr::addr_of!(rsapubkey_machine) as *const u8 }, machlen: core::mem::size_of::<[u8; 10]>() as u64, actions: unsafe { core::ptr::addr_of!(rsapubkey_action_table.0) as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32> } });
+static rsapubkey_decoder: __SlateConst<asn1_decoder> = __SlateConst(
+    asn1_decoder {
+        machine: core::ptr::addr_of!(rsapubkey_machine) as *const u8,
+        machlen: core::mem::size_of::<[u8; 10]>() as u64,
+        actions: core::ptr::addr_of!(rsapubkey_action_table.0)
+            as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
+    },
+);

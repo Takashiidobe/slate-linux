@@ -2586,30 +2586,34 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE {
-() => {
-((core::mem::size_of::<[*const u8; 32]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array!() as u64)
-};
+macro_rules! ARRAY_SIZE__2 {
+    () => {
+        ((core::mem::size_of::<[*const u8; 32]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__3!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__3 {
-() => {
-((core::mem::size_of::<[*const u8; 32]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__2!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[*const u8; 32]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array!() as u64)
+    };
 }
 
 macro_rules! __must_be_array {
-() => {
-core::mem::size_of::<__SlateRecord_cmdline_c_121>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_cmdline_c_45>() as i32
+    };
 }
 
-macro_rules! __must_be_array__2 {
-() => {
-core::mem::size_of::<__SlateRecord_cmdline_c_45>() as i32
-};
+macro_rules! __must_be_array__3 {
+    () => {
+        core::mem::size_of::<__SlateRecord_cmdline_c_121>() as i32
+    };
 }
 
 unsafe extern "C" {
@@ -2641,7 +2645,6 @@ struct obs_kernel_param {
     early: i32,
 }
 
-
 // Only for really core code.  See moduleparam.h for the normal way.
 //
 // Force the alignment so the compiler doesn't space elements of the
@@ -2651,28 +2654,25 @@ struct obs_kernel_param {
 // and returns 0 if the option argument is "not handled".
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cmdline_c_45 {
-}
-
+struct __SlateRecord_cmdline_c_45 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cmdline_c_121 {
-}
-
+struct __SlateRecord_cmdline_c_121 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // for FB_MAX
 /// FB_MAX is the maximum number of framebuffer devices and also
 /// the maximum number of video= parameters. Although not directly
 /// related to each other, it makes sense to keep it that way.
 #[unsafe(link_section = ".data..read_mostly")]
-static mut video_options: __SlateAlign16<[*const u8; 32]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut video_options: __SlateAlign16<[*const u8; 32]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(link_section = ".data..read_mostly")]
 static mut video_option: *const u8 = unsafe { core::mem::zeroed() };
@@ -2681,30 +2681,38 @@ static mut video_option: *const u8 = unsafe { core::mem::zeroed() };
 static mut video_of_only: i32 = unsafe { core::mem::zeroed() };
 
 fn __video_get_option_string(name: *const u8) -> *const u8 {
-let mut options: *const u8 = core::ptr::null::<u8>();
-let mut name_len: u64 = 0;
-if !name.is_null() {
-name_len = unsafe { strlen(name) };
-}
-if name_len != 0 {
-let mut i: u32 = 0;
-while (i as u64) < ARRAY_SIZE__3!() {
-if !unsafe { video_options.0[i as usize] }.is_null() {
-if ((unsafe { *unsafe { video_options.0[i as usize] }.wrapping_offset(0 as isize) }) as i32) != 0 {
-let opt: *const u8 = unsafe { video_options.0[i as usize] };
-if (unsafe { strncmp(opt, name, name_len) }) == 0 && ((unsafe { *opt.wrapping_offset(name_len as isize) }) as i32) == 58 {
-options = opt.wrapping_offset(name_len as isize).wrapping_offset(1 as isize);
-}
-}
-}
-i = i.wrapping_add(1);
-}
-}
-// No match, return global options
-if options.is_null() {
-options = unsafe { video_option };
-}
-options
+    let mut options: *const u8 = core::ptr::null::<u8>();
+    let mut name_len: u64 = 0;
+    if !::slate_support::opaque_is_null(name) {
+        name_len = unsafe { strlen(name) };
+    }
+    if name_len != 0 {
+        let mut i: u32 = 0;
+        let mut opt: *const u8 = core::ptr::null();
+        i = 0;
+        while (i as u64) < ARRAY_SIZE__3!() {
+            if !::slate_support::opaque_is_null(unsafe { video_options.0[i as usize] }) {
+                if (unsafe {
+                    *video_options.0[i as usize].wrapping_offset(0 as isize) as i32
+                }) != (b'\0' as i32) {
+                    opt = unsafe { video_options.0[i as usize] };
+                    if (unsafe { strncmp(opt, name, name_len) }) == 0
+                        && (unsafe { *opt.wrapping_offset(name_len as isize) as i32 })
+                            == (b':' as i32) {
+                        options = opt
+                            .wrapping_offset(name_len as isize)
+                            .wrapping_offset(1 as isize);
+                    }
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+    }
+    // No match, return global options
+    if ::slate_support::opaque_is_null(options) {
+        options = unsafe { video_option };
+    }
+    options
 }
 
 /// video_get_options - get kernel boot parameters
@@ -2722,66 +2730,70 @@ options
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.cmdline.video_get_options")]
 extern "C" fn video_get_options(name: *const u8) -> *const u8 {
-__video_get_option_string(name)
+    __video_get_option_string(name)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_video_get_options_626: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> *const u8>, *mut ()>(Some(video_get_options)) };
+static mut __UNIQUE_ID_addressable_video_get_options_626: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> *const u8>, *mut ()>(
+        Some(video_get_options),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_video_get_options: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym video_get_options, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_video_get_options: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym video_get_options,
+    options(att_syntax),
+);
 
 /// Process command line options for video adapters. This function is
 /// a __setup and __init function. It only stores the options. Drivers
 /// have to call video_get_options() as necessary.
 #[unsafe(link_section = ".init.text")]
 extern "C" fn video_setup(options: *mut u8) -> i32 {
-// named
-let mut i: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u64 = core::ptr::addr_of_mut!(i) as *mut u64;
-unsafe {
-'__join_0: {
-if !(options.is_null() || *options == 0) {
-if strncmp(options as *const u8, c"ofonly".as_ptr() as *const u8, 6u64) == 0 {
-video_of_only = 1;
-} else {
-if !strchr(options as *const u8, 58i32).is_null() {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_2 = 0;
-loop {
-if *__slate_slot_2 < ARRAY_SIZE!() {
-if unsafe { video_options.0[*__slate_slot_2 as usize] }.is_null() {
-break;
-} else {
-let __v1: u64 = *__slate_slot_2;
-*__slate_slot_2 = __v1.wrapping_add(1);
-}
-} else {
-break '__join_0;
-}
-}
-video_options.0[*__slate_slot_2 as usize] = options as *const u8;
-} else {
-// global
-video_option = options as *const u8;
-}
-}
-}
-}
-return 1;
-}
+    if !(::slate_support::opaque_is_null(options) || (unsafe { *options }) == 0) {
+        if (unsafe {
+            strncmp(options as *const u8, c"ofonly".as_ptr() as *const u8, 6u64)
+        }) == 0 {
+            unsafe {
+                video_of_only = 1;
+            }
+        } else {
+            if !::slate_support::opaque_is_null(
+                unsafe { strchr(options as *const u8, b':' as i32) },
+            ) {
+                // named
+                for i in 0..ARRAY_SIZE__2!() {
+                    if ::slate_support::opaque_is_null(
+                        unsafe { video_options.0[i as usize] },
+                    ) {
+                        unsafe {
+                            video_options.0[i as usize] = options as *const u8;
+                        }
+                        break;
+                    }
+                }
+            } else {
+                // global
+                unsafe {
+                    video_option = options as *const u8;
+                }
+            }
+        }
+    }
+    1
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_video_setup: [u8; 7] = [118, 105, 100, 101, 111, 61, 0];
+static __setup_str_video_setup: [u8; 7] = *b"video=\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_video_setup: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_video_setup) as *const u8 };
-__t0.setup_func = Some(video_setup);
-__t0.early = 0i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_video_setup) as *const u8;
+    __t0.setup_func = Some(video_setup);
+    __t0.early = 0i32;
+    __t0
 };

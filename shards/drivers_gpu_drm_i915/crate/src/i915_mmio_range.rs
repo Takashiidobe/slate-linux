@@ -276,15 +276,16 @@ struct i915_mmio_range {
     end: u32,
 }
 
-
 #[unsafe(no_mangle)]
-extern "C" fn i915_mmio_range_table_contains(addr: u32, mut table: *const i915_mmio_range) -> bool {
-while (unsafe { (*table).start }) != 0 || (unsafe { (*table).end }) != 0 {
-if addr >= unsafe { (*table).start } && addr <= unsafe { (*table).end } {
-return true;
-}
-let __v0: *const i915_mmio_range = table;
-table = __v0.wrapping_offset(1 as isize);
-}
-false
+extern "C" fn i915_mmio_range_table_contains(
+    addr: u32,
+    mut table: *const i915_mmio_range,
+) -> bool {
+    while (unsafe { (*table).start }) != 0 || (unsafe { (*table).end }) != 0 {
+        if addr >= unsafe { (*table).start } && addr <= unsafe { (*table).end } {
+            return true;
+        }
+        table = table.wrapping_offset(1 as isize);
+    }
+    false
 }

@@ -1344,28 +1344,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1426,7 +1404,6 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Not a typewriter
 // Text file busy
 // No space left on device
@@ -2371,8 +2348,6 @@
 // with files in use.  This means that all of the inodes will not have their
 // i_flags updated.  Hence, i_flags no longer inherit the superblock mount
 // flags, so these have to be checked separately. -- rmk@arm.uk.linux.org
-// 16 bits
-// Device class
 // Device/Port type
 // Root Port
 // Link Control
@@ -2477,161 +2452,263 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
+macro_rules! DBG {
+    ($fmt:expr) => {
+        if 0i32 != 0i32 {
+            printk!($fmt);
+        }
+    };
+}
+
+const EINVAL: i32 = 22i32;
+
+const PCIBIOS_DEVICE_NOT_FOUND: i32 = 0x86i32;
+
+const PCI_CLASS_BRIDGE_HOST: i32 = 0x0600i32;
+
+const PCI_CLASS_DEVICE: i32 = 0x0ai32;
+
+const PCI_CLASS_DISPLAY_VGA: i32 = 0x0300i32;
+
 macro_rules! PCI_CONF1_ADDRESS {
-($bus:expr, $devfn:expr, $reg:expr) => {
-2147483648 | (((($reg) & 3840) << 16i32) as u32) | ($bus) << 16i32 | ($devfn) << 8i32 | ((($reg) & 252) as u32)
-};
+    ($bus:expr, $devfn:expr, $reg:expr) => {
+        0x80000000 | (((($reg) & 0xf00) << 16i32) as u32) | ($bus) << 16i32
+            | ($devfn) << 8i32 | ((($reg) & 0xfc) as u32)
+    };
 }
 
 macro_rules! PCI_CONF2_ADDRESS {
-($dev:expr, $reg:expr) => {
-(49152 | ($dev) << 8i32 | $reg) as u16
-};
+    ($dev:expr, $reg:expr) => {
+        (0xc000 | ($dev) << 8i32 | $reg) as u16
+    };
 }
 
 macro_rules! PCI_FUNC {
-($devfn:expr) => {
-($devfn) & 7
-};
+    ($devfn:expr) => {
+        ($devfn) & 0x07
+    };
 }
 
+const PCI_HAS_IO_ECS: i32 = 0x40000i32;
+
+const PCI_NO_CHECKS: i32 = 0x0400i32;
+
+const PCI_PROBE_CONF1: i32 = 0x0002i32;
+
+const PCI_PROBE_CONF2: i32 = 0x0004i32;
+
 macro_rules! PCI_SLOT {
-($devfn:expr) => {
-($devfn) >> 3i32 & 31
-};
+    ($devfn:expr) => {
+        ($devfn) >> 3i32 & 0x1f
+    };
+}
+
+const PCI_VENDOR_ID_COMPAQ: i32 = 0x0e11i32;
+
+const PCI_VENDOR_ID_INTEL: i32 = 0x8086i32;
+
+const PCI_VENDOR_ID: i32 = 0x00i32;
+
+macro_rules! X86_EFLAGS_IF {
+    () => {
+        _BITUL!(9i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 macro_rules! local_irq_restore {
-($flags:expr) => {
-loop {
-raw_local_irq_restore!($flags);
-if true {
-break;
-}
-}
-};
+    ($flags:expr) => {
+        raw_local_irq_restore!($flags);
+    };
 }
 
 macro_rules! local_irq_save {
-($flags:expr) => {
-loop {
-raw_local_irq_save!($flags);
-if true {
-break;
+    ($flags:expr) => {
+        raw_local_irq_save!($flags);
+    };
 }
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
 }
-};
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! raw_check_bogus_irq_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! raw_local_irq_restore {
-($flags:expr) => {
-loop {
-typecheck!(u64);
-raw_check_bogus_irq_restore!();
-arch_local_irq_restore($flags);
-if true {
-break;
-}
-}
-};
+    ($flags:expr) => {
+        typecheck!(u64);
+        raw_check_bogus_irq_restore!();
+        arch_local_irq_restore($flags);
+    };
 }
 
 macro_rules! raw_local_irq_save {
-($flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = arch_local_irq_save();
-if true {
-break;
-}
-}
-};
+    ($flags:expr) => {
+        typecheck!(u64);
+        $flags = arch_local_irq_save();
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 /// Compatibility cruft
 macro_rules! release_region {
-($start:expr, $n:expr) => {
-unsafe { __release_region(core::ptr::addr_of_mut!(ioport_resource), ($start) as u64, ($n) as u64) };
-};
+    ($start:expr, $n:expr) => {
+        unsafe {
+            __release_region(
+                core::ptr::addr_of_mut!(ioport_resource),
+                ($start) as u64,
+                ($n) as u64,
+            )
+        };
+    };
 }
 
 /// Convenience shorthand with allocation
 macro_rules! request_region {
-($start:expr, $n:expr, $name:expr) => {
-unsafe { __request_region(core::ptr::addr_of_mut!(ioport_resource), ($start) as u64, ($n) as u64, ($name) as *const u8, 0i32) }
-};
+    ($start:expr, $n:expr, $name:expr) => {
+        unsafe {
+            __request_region(
+                core::ptr::addr_of_mut!(ioport_resource),
+                ($start) as u64,
+                ($n) as u64,
+                ($name) as *const u8,
+                0i32,
+            )
+        }
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2641,7 +2718,13 @@ unsafe extern "C" {
     static mut raw_pci_ops: *const pci_raw_ops;
     static mut raw_pci_ext_ops: *const pci_raw_ops;
     static mut port_cf9_safe: bool;
-    fn __request_region(arg0: *mut resource, arg1: u64, arg2: u64, arg3: *const u8, arg4: i32) -> *mut resource;
+    fn __request_region(
+        arg0: *mut resource,
+        arg1: u64,
+        arg2: u64,
+        arg3: *const u8,
+        arg4: i32,
+    ) -> *mut resource;
     fn __release_region(arg0: *mut resource, arg1: u64, arg2: u64);
     fn _printk(arg0: *const u8, ...) -> i32;
     fn _raw_spin_lock_irqsave(arg0: *mut raw_spinlock) -> u64;
@@ -2654,10 +2737,9 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2672,7 +2754,6 @@ struct resource {
     child: *mut resource,
 }
 
-
 // Resource type
 // PCI/ISA I/O ports
 // Resource extended types
@@ -2681,9 +2762,8 @@ struct resource {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2700,28 +2780,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2729,128 +2806,155 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[inline(always)]
 fn native_save_fl() -> u64 {
-let mut flags: u64 = 0;
-// "=rm" is safe here, because "pop" adjusts the stack before
-// it evaluates its effective address -- this is part of the
-// documented behavior of the "pop" instruction.
-unsafe {
-let __t0: u64;
-core::arch::asm!("# __raw_save_flags\n\tpushf ; pop {0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-flags = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-// no input
-flags
+    let mut flags: u64 = 0;
+    // "=rm" is safe here, because "pop" adjusts the stack before
+    // it evaluates its effective address -- this is part of the
+    // documented behavior of the "pop" instruction.
+    unsafe {
+        core::arch::asm!(
+            "# __raw_save_flags\n\tpushf ; pop {0:r}",
+            lateout(reg) flags,
+            options(nostack, att_syntax),
+        );
+    } // no input
+    flags
 }
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 #[inline(always)]
 fn native_irq_disable() {
-unsafe {
-core::arch::asm!("cli", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!("cli", options(nostack, att_syntax));
+    }
 }
 
 #[inline(always)]
 fn native_irq_enable() {
-unsafe {
-core::arch::asm!("sti", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!("sti", options(nostack, att_syntax));
+    }
 }
 
 #[inline(always)]
 fn arch_local_save_flags() -> u64 {
-native_save_fl()
+    native_save_fl()
 }
 
 #[inline(always)]
 fn arch_local_irq_disable() {
-native_irq_disable();
+    native_irq_disable();
 }
 
 #[inline(always)]
 fn arch_local_irq_enable() {
-native_irq_enable();
+    native_irq_enable();
 }
 
 #[inline(always)]
 fn arch_local_irq_save() -> u64 {
-let flags: u64 = arch_local_save_flags();
-arch_local_irq_disable();
-flags
+    let flags: u64 = arch_local_save_flags();
+    arch_local_irq_disable();
+    flags
 }
 
 #[inline(always)]
 fn arch_irqs_disabled_flags(flags: u64) -> i32 {
-(flags & _BITUL!(9i32) == 0) as i32
+    (flags & X86_EFLAGS_IF!() == 0) as i32
 }
 
 #[inline(always)]
 fn arch_local_irq_restore(flags: u64) {
-if arch_irqs_disabled_flags(flags) == 0 {
-arch_local_irq_enable();
-}
-}
-
-#[inline(always)]
-fn __outb(mut value: u8, mut port: u16) {
-unsafe {
-core::arch::asm!("outb %al, %dx", in("ax") (value as u8) as u32, in("dx") port as u16, options(nostack, att_syntax));
-}
+    if arch_irqs_disabled_flags(flags) == 0 {
+        arch_local_irq_enable();
+    }
 }
 
 #[inline(always)]
-fn __inb(mut port: u16) -> u8 {
-let mut value: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("inb %dx, %al", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-value
-}
-
-#[inline(always)]
-fn __outw(mut value: u16, mut port: u16) {
-unsafe {
-core::arch::asm!("outw %ax, %dx", in("ax") value as u16, in("dx") port as u16, options(nostack, att_syntax));
-}
+fn __outb(value: u8, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outb %al, %dx",
+            in("ax") (value as u8) as u32,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn __inw(mut port: u16) -> u16 {
-let mut value: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("inw %dx, %ax", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-value
+fn __inb(port: u16) -> u8 {
+    let mut value: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "inb %dx, %al",
+                lateout("ax") __t0,
+                in("dx") port,
+                options(nostack, att_syntax),
+            );
+        }
+        value = __t0 as u8;
+    }
+    value
 }
 
 #[inline(always)]
-fn __outl(mut value: u32, mut port: u16) {
-unsafe {
-core::arch::asm!("outl %eax, %dx", in("ax") value as u32, in("dx") port as u16, options(nostack, att_syntax));
-}
+fn __outw(value: u16, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outw %ax, %dx",
+            in("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn __inl(mut port: u16) -> u32 {
-let mut value: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("inl %dx, %eax", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
+fn __inw(port: u16) -> u16 {
+    let mut value: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "inw %dx, %ax",
+            lateout("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
+    value
 }
-value
+
+#[inline(always)]
+fn __outl(value: u32, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outl %eax, %dx",
+            in("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
+}
+
+#[inline(always)]
+fn __inl(port: u16) -> u32 {
+    let mut value: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "inl %dx, %eax",
+            lateout("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
+    value
 }
 
 #[repr(C)]
@@ -2860,202 +2964,237 @@ struct pci_raw_ops {
     write: Option<unsafe extern "C" fn(u32, u32, u32, i32, i32, u32) -> i32>,
 }
 
-
 // "PCI MMCONFIG %04x [bus %02x-%02x]"
 // Functions for accessing PCI base (first 256 bytes) and extended
 // (4096 bytes per PCI function) configuration space with type 1
 // accesses.
 #[unsafe(link_section = ".text.slate_distinct.direct.pci_conf1_read")]
-extern "C" fn pci_conf1_read(seg: u32, bus: u32, devfn: u32, reg: i32, len: i32, value: *mut u32) -> i32 {
-let mut flags: u64 = 0;
-if seg != 0 || bus > 255 || devfn > 255 || reg > 4095 {
-unsafe {
-*value = 1i32.wrapping_neg() as u32;
-}
-return 22i32.wrapping_neg();
-}
-raw_spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(pci_config_lock) }, flags);
-__outl(PCI_CONF1_ADDRESS!(bus, devfn, reg), 3320u16);
-match len {
-1 => {
-unsafe {
-*value = __inb(3324i32.wrapping_add(reg & 3) as u16) as u32;
-}
-}
-2 => {
-unsafe {
-*value = __inw(3324i32.wrapping_add(reg & 2) as u16) as u32;
-}
-}
-4 => {
-unsafe {
-*value = __inl(3324u16);
-}
-}
-_ => {
-}
-}
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!(pci_config_lock) }, flags);
-0
+extern "C" fn pci_conf1_read(
+    seg: u32,
+    bus: u32,
+    devfn: u32,
+    reg: i32,
+    len: i32,
+    value: *mut u32,
+) -> i32 {
+    let mut flags: u64 = 0;
+    if seg != 0 || bus > 255 || devfn > 255 || reg > 4095 {
+        unsafe {
+            *value = 4294967295;
+        }
+        return EINVAL.wrapping_neg();
+    }
+    raw_spin_lock_irqsave!(core::ptr::addr_of_mut!(pci_config_lock), flags);
+    __outl(PCI_CONF1_ADDRESS!(bus, devfn, reg), 0xcf8u16);
+    match len {
+        1 => {
+            unsafe {
+                *value = __inb(0xcfci32.wrapping_add(reg & 3) as u16) as u32;
+            }
+        }
+        2 => {
+            unsafe {
+                *value = __inw(0xcfci32.wrapping_add(reg & 2) as u16) as u32;
+            }
+        }
+        4 => {
+            unsafe {
+                *value = __inl(0xcfcu16);
+            }
+        }
+        _ => {}
+    }
+    raw_spin_unlock_irqrestore!(core::ptr::addr_of_mut!(pci_config_lock), flags);
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.direct.pci_conf1_write")]
-extern "C" fn pci_conf1_write(seg: u32, bus: u32, devfn: u32, reg: i32, len: i32, value: u32) -> i32 {
-let mut flags: u64 = 0;
-if seg != 0 || bus > 255 || devfn > 255 || reg > 4095 {
-return 22i32.wrapping_neg();
-}
-raw_spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(pci_config_lock) }, flags);
-__outl(PCI_CONF1_ADDRESS!(bus, devfn, reg), 3320u16);
-match len {
-1 => {
-__outb(value as u8, 3324i32.wrapping_add(reg & 3) as u16);
-}
-2 => {
-__outw(value as u16, 3324i32.wrapping_add(reg & 2) as u16);
-}
-4 => {
-__outl(value, 3324u16);
-}
-_ => {
-}
-}
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!(pci_config_lock) }, flags);
-0
+extern "C" fn pci_conf1_write(
+    seg: u32,
+    bus: u32,
+    devfn: u32,
+    reg: i32,
+    len: i32,
+    value: u32,
+) -> i32 {
+    let mut flags: u64 = 0;
+    if seg != 0 || bus > 255 || devfn > 255 || reg > 4095 {
+        return EINVAL.wrapping_neg();
+    }
+    raw_spin_lock_irqsave!(core::ptr::addr_of_mut!(pci_config_lock), flags);
+    __outl(PCI_CONF1_ADDRESS!(bus, devfn, reg), 0xcf8u16);
+    match len {
+        1 => {
+            __outb(value as u8, 0xcfci32.wrapping_add(reg & 3) as u16);
+        }
+        2 => {
+            __outw(value as u16, 0xcfci32.wrapping_add(reg & 2) as u16);
+        }
+        4 => {
+            __outl(value, 0xcfcu16);
+        }
+        _ => {}
+    }
+    raw_spin_unlock_irqrestore!(core::ptr::addr_of_mut!(pci_config_lock), flags);
+    0
 }
 
 #[unsafe(no_mangle)]
-static pci_direct_conf1: __SlateConst<pci_raw_ops> = __SlateConst(pci_raw_ops { read: Some(pci_conf1_read), write: Some(pci_conf1_write) });
+static pci_direct_conf1: __SlateConst<pci_raw_ops> = __SlateConst(
+    pci_raw_ops {
+        read: Some(pci_conf1_read),
+        write: Some(pci_conf1_write),
+    },
+);
 
 // Functions for accessing PCI configuration space with type 2 accesses
 #[unsafe(link_section = ".text.slate_distinct.direct.pci_conf2_read")]
-extern "C" fn pci_conf2_read(seg: u32, bus: u32, devfn: u32, reg: i32, len: i32, value: *mut u32) -> i32 {
-let mut flags: u64 = 0;
-let mut dev: i32 = 0;
-let mut r#fn: i32 = 0;
-let mut __v0: i64;
-let __ret_warn_on: i32 = (seg != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("512: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 512b - ., 3; .popsection\n# {0}", const 512 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_pci_conf2_read_1, sym __slate_asm_string_pci_conf2_read_2, const 101 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("513: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 513b - ., 4; .popsection\n# {0}", const 513 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if bus > 255 || devfn > 255 || reg > 255 {
-unsafe {
-*value = 1i32.wrapping_neg() as u32;
-}
-return 22i32.wrapping_neg();
-}
-dev = PCI_SLOT!(devfn) as i32;
-r#fn = PCI_FUNC!(devfn) as i32;
-if dev & 16 != 0 {
-return 134;
-}
-raw_spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(pci_config_lock) }, flags);
-__outb((240 | r#fn << 1i32) as u8, 3320u16);
-__outb(bus as u8, 3322u16);
-match len {
-1 => {
-unsafe {
-*value = __inb(PCI_CONF2_ADDRESS!(dev, reg)) as u32;
-}
-}
-2 => {
-unsafe {
-*value = __inw(PCI_CONF2_ADDRESS!(dev, reg)) as u32;
-}
-}
-4 => {
-unsafe {
-*value = __inl(PCI_CONF2_ADDRESS!(dev, reg));
-}
-}
-_ => {
-}
-}
-__outb(0u8, 3320u16);
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!(pci_config_lock) }, flags);
-0
+extern "C" fn pci_conf2_read(
+    seg: u32,
+    bus: u32,
+    devfn: u32,
+    reg: i32,
+    len: i32,
+    value: *mut u32,
+) -> i32 {
+    let mut flags: u64 = 0;
+    let mut dev: i32 = 0;
+    let mut r#fn: i32 = 0;
+    let __ret_warn_on: i32 = (seg != 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "512: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 512b - ., 3; .popsection\n# {0}",
+                const 512i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_pci_conf2_read_0,
+                sym __slate_asm_string_pci_conf2_read_1,
+                const 101i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "513: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 513b - ., 4; .popsection\n# {0}",
+                const 513i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    if bus > 255 || devfn > 255 || reg > 255 {
+        unsafe {
+            *value = 4294967295;
+        }
+        return EINVAL.wrapping_neg();
+    }
+    dev = PCI_SLOT!(devfn) as i32;
+    r#fn = PCI_FUNC!(devfn) as i32;
+    if dev & 0x10 != 0 {
+        return PCIBIOS_DEVICE_NOT_FOUND;
+    }
+    raw_spin_lock_irqsave!(core::ptr::addr_of_mut!(pci_config_lock), flags);
+    __outb((0xf0 | r#fn << 1i32) as u8, 0xcf8u16);
+    __outb(bus as u8, 0xcfau16);
+    match len {
+        1 => {
+            unsafe {
+                *value = __inb(PCI_CONF2_ADDRESS!(dev, reg)) as u32;
+            }
+        }
+        2 => {
+            unsafe {
+                *value = __inw(PCI_CONF2_ADDRESS!(dev, reg)) as u32;
+            }
+        }
+        4 => {
+            unsafe {
+                *value = __inl(PCI_CONF2_ADDRESS!(dev, reg));
+            }
+        }
+        _ => {}
+    }
+    __outb(0u8, 0xcf8u16);
+    raw_spin_unlock_irqrestore!(core::ptr::addr_of_mut!(pci_config_lock), flags);
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.direct.pci_conf2_write")]
-extern "C" fn pci_conf2_write(seg: u32, bus: u32, devfn: u32, reg: i32, len: i32, value: u32) -> i32 {
-let mut flags: u64 = 0;
-let mut dev: i32 = 0;
-let mut r#fn: i32 = 0;
-let mut __v0: i64;
-let __ret_warn_on: i32 = (seg != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("514: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 514b - ., 3; .popsection\n# {0}", const 514 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_pci_conf2_write_1, sym __slate_asm_string_pci_conf2_write_2, const 143 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("515: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 515b - ., 4; .popsection\n# {0}", const 515 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if bus > 255 || devfn > 255 || reg > 255 {
-return 22i32.wrapping_neg();
-}
-dev = PCI_SLOT!(devfn) as i32;
-r#fn = PCI_FUNC!(devfn) as i32;
-if dev & 16 != 0 {
-return 134;
-}
-raw_spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(pci_config_lock) }, flags);
-__outb((240 | r#fn << 1i32) as u8, 3320u16);
-__outb(bus as u8, 3322u16);
-match len {
-1 => {
-__outb(value as u8, PCI_CONF2_ADDRESS!(dev, reg));
-}
-2 => {
-__outw(value as u16, PCI_CONF2_ADDRESS!(dev, reg));
-}
-4 => {
-__outl(value, PCI_CONF2_ADDRESS!(dev, reg));
-}
-_ => {
-}
-}
-__outb(0u8, 3320u16);
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!(pci_config_lock) }, flags);
-0
+extern "C" fn pci_conf2_write(
+    seg: u32,
+    bus: u32,
+    devfn: u32,
+    reg: i32,
+    len: i32,
+    value: u32,
+) -> i32 {
+    let mut flags: u64 = 0;
+    let mut dev: i32 = 0;
+    let mut r#fn: i32 = 0;
+    let __ret_warn_on: i32 = (seg != 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "514: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 514b - ., 3; .popsection\n# {0}",
+                const 514i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_pci_conf2_write_0,
+                sym __slate_asm_string_pci_conf2_write_1,
+                const 143i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "515: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 515b - ., 4; .popsection\n# {0}",
+                const 515i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    if bus > 255 || devfn > 255 || reg > 255 {
+        return EINVAL.wrapping_neg();
+    }
+    dev = PCI_SLOT!(devfn) as i32;
+    r#fn = PCI_FUNC!(devfn) as i32;
+    if dev & 0x10 != 0 {
+        return PCIBIOS_DEVICE_NOT_FOUND;
+    }
+    raw_spin_lock_irqsave!(core::ptr::addr_of_mut!(pci_config_lock), flags);
+    __outb((0xf0 | r#fn << 1i32) as u8, 0xcf8u16);
+    __outb(bus as u8, 0xcfau16);
+    match len {
+        1 => {
+            __outb(value as u8, PCI_CONF2_ADDRESS!(dev, reg));
+        }
+        2 => {
+            __outw(value as u16, PCI_CONF2_ADDRESS!(dev, reg));
+        }
+        4 => {
+            __outl(value, PCI_CONF2_ADDRESS!(dev, reg));
+        }
+        _ => {}
+    }
+    __outb(0u8, 0xcf8u16);
+    raw_spin_unlock_irqrestore!(core::ptr::addr_of_mut!(pci_config_lock), flags);
+    0
 }
 
-static pci_direct_conf2: __SlateConst<pci_raw_ops> = __SlateConst(pci_raw_ops { read: Some(pci_conf2_read), write: Some(pci_conf2_write) });
+static pci_direct_conf2: __SlateConst<pci_raw_ops> = __SlateConst(
+    pci_raw_ops {
+        read: Some(pci_conf2_read),
+        write: Some(pci_conf2_write),
+    },
+);
 
 /// Before we decide to use direct hardware access mechanisms, we try to do some
 /// trivial checks to ensure it at least _seems_ to be working -- we just test
@@ -3067,151 +3206,166 @@ static pci_direct_conf2: __SlateConst<pci_raw_ops> = __SlateConst(pci_raw_ops { 
 /// chipsets (yes, you guessed it, by Intel and Compaq) that have no class ID.
 #[unsafe(link_section = ".init.text")]
 fn pci_sanity_check(o: *const pci_raw_ops) -> i32 {
-let mut x: u32 = 0;
-if (unsafe { pci_probe }) & 1024 != 0 {
-return 1;
-}
-// Assume Type 1 works for newer systems.
-// This handles machines that don't have anything on PCI Bus 0.
-if (unsafe { dmi_get_bios_year() }) >= 2001 {
-return 1;
-}
-for devfn in 0i32..256i32 {
-if (unsafe { unsafe { (*o).read }.unwrap()(0u32, 0u32, devfn as u32, 10i32, 2i32, core::ptr::addr_of_mut!(x)) }) == 0 {
-if x == 1536 || x == 768 {
-return 1;
-}
-if (unsafe { unsafe { (*o).read }.unwrap()(0u32, 0u32, devfn as u32, 0i32, 2i32, core::ptr::addr_of_mut!(x)) }) == 0 {
-if x == 32902 || x == 3601 {
-return 1;
-}
-}
-}
-}
-loop {
-if false {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x014PCI: Sanity check failed\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-0
+    let mut x: u32 = 0;
+    if (unsafe { pci_probe }) & (PCI_NO_CHECKS as u32) != 0 {
+        return 1;
+    }
+    // Assume Type 1 works for newer systems.
+    // This handles machines that don't have anything on PCI Bus 0.
+    if (unsafe { dmi_get_bios_year() }) >= 2001 {
+        return 1;
+    }
+    for devfn in 0i32..0x100i32 {
+        if (unsafe {
+            (*o).read
+                .unwrap()(
+                0u32,
+                0u32,
+                devfn as u32,
+                PCI_CLASS_DEVICE,
+                2i32,
+                core::ptr::addr_of_mut!(x),
+            )
+        }) != 0 {
+            continue;
+        }
+        if x == (PCI_CLASS_BRIDGE_HOST as u32) || x == (PCI_CLASS_DISPLAY_VGA as u32) {
+            return 1;
+        }
+        if (unsafe {
+            (*o).read
+                .unwrap()(
+                0u32,
+                0u32,
+                devfn as u32,
+                PCI_VENDOR_ID,
+                2i32,
+                core::ptr::addr_of_mut!(x),
+            )
+        }) != 0 {
+            continue;
+        }
+        if x == (PCI_VENDOR_ID_INTEL as u32) || x == (PCI_VENDOR_ID_COMPAQ as u32) {
+            return 1;
+        }
+    }
+    DBG!(c"\x014PCI: Sanity check failed\n".as_ptr() as *mut u8);
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
 fn pci_check_type1() -> i32 {
-let mut flags: u64 = 0;
-let mut tmp: u32 = 0;
-let mut works: i32 = 0;
-local_irq_save!(flags);
-__outb(1u8, 3323u16);
-tmp = __inl(3320u16);
-__outl(2147483648u32, 3320u16);
-let __v3: bool = __inl(3320u16) == 2147483648 && pci_sanity_check(unsafe { core::ptr::addr_of!(pci_direct_conf1.0) }) != 0;
-if __v3 {
-works = 1;
-}
-__outl(tmp, 3320u16);
-local_irq_restore!(flags);
-works
+    let mut flags: u64 = 0;
+    let mut tmp: u32 = 0;
+    let mut works: i32 = 0;
+    local_irq_save!(flags);
+    __outb(0x01u8, 0xcfbu16);
+    tmp = __inl(0xcf8u16);
+    __outl(0x80000000u32, 0xcf8u16);
+    if __inl(0xcf8u16) == 0x80000000
+        && pci_sanity_check(core::ptr::addr_of!(pci_direct_conf1.0)) != 0 {
+        works = 1;
+    }
+    __outl(tmp, 0xcf8u16);
+    local_irq_restore!(flags);
+    works
 }
 
 #[unsafe(link_section = ".init.text")]
 fn pci_check_type2() -> i32 {
-let mut flags: u64 = 0;
-let mut works: i32 = 0;
-local_irq_save!(flags);
-__outb(0u8, 3323u16);
-__outb(0u8, 3320u16);
-__outb(0u8, 3322u16);
-let __v3: bool = (__inb(3320u16) as i32) == 0 && (__inb(3322u16) as i32) == 0;
-let __v4: bool = __v3 && pci_sanity_check(unsafe { core::ptr::addr_of!(pci_direct_conf2.0) }) != 0;
-if __v4 {
-works = 1;
-}
-local_irq_restore!(flags);
-works
+    let mut flags: u64 = 0;
+    let mut works: i32 = 0;
+    local_irq_save!(flags);
+    __outb(0x00u8, 0xcfbu16);
+    __outb(0x00u8, 0xcf8u16);
+    __outb(0x00u8, 0xcfau16);
+    if (__inb(0xcf8u16) as i32) == 0x00 && (__inb(0xcfau16) as i32) == 0x00
+        && pci_sanity_check(core::ptr::addr_of!(pci_direct_conf2.0)) != 0 {
+        works = 1;
+    }
+    local_irq_restore!(flags);
+    works
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn pci_direct_init(r#type: i32) {
-if r#type == 0 {
-return;
-}
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016PCI: Using configuration type %d for base access\n".as_ptr() as *const u8, r#type) };
-if r#type == 1 {
-unsafe {
-raw_pci_ops = core::ptr::addr_of!(pci_direct_conf1.0);
-}
-if !unsafe { raw_pci_ext_ops }.is_null() {
-return;
-}
-if (unsafe { pci_probe }) & 262144 == 0 {
-return;
-}
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016PCI: Using configuration type 1 for extended access\n".as_ptr() as *const u8) };
-unsafe {
-raw_pci_ext_ops = core::ptr::addr_of!(pci_direct_conf1.0);
-}
-return;
-}
-unsafe {
-raw_pci_ops = core::ptr::addr_of!(pci_direct_conf2.0);
-}
+    if r#type == 0 {
+        return;
+    }
+    printk__2!(
+        c"\x016PCI: Using configuration type %d for base access\n".as_ptr() as *mut u8,
+        r#type
+    );
+    if r#type == 1 {
+        unsafe {
+            raw_pci_ops = core::ptr::addr_of!(pci_direct_conf1.0);
+        }
+        if !::slate_support::opaque_is_null(unsafe { raw_pci_ext_ops }) {
+            return;
+        }
+        if (unsafe { pci_probe }) & (PCI_HAS_IO_ECS as u32) == 0 {
+            return;
+        }
+        printk!(
+            c"\x016PCI: Using configuration type 1 for extended access\n".as_ptr()
+                as *mut u8
+        );
+        unsafe {
+            raw_pci_ext_ops = core::ptr::addr_of!(pci_direct_conf1.0);
+        }
+        return;
+    }
+    unsafe {
+        raw_pci_ops = core::ptr::addr_of!(pci_direct_conf2.0);
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn pci_direct_probe() -> i32 {
-unsafe {
-if pci_probe & 2 != 0 {
-if !request_region!(3320i32, 8i32, c"PCI conf1".as_ptr() as *mut u8).is_null() {
-if pci_check_type1() != 0 {
-raw_pci_ops = core::ptr::addr_of!(pci_direct_conf1.0);
-port_cf9_safe = true;
-return 1;
-} else {
-release_region!(3320i32, 8i32);
-}
-}
-}
-if pci_probe & 4 == 0 {
-return 0;
-} else {
-if request_region!(3320i32, 4i32, c"PCI conf2".as_ptr() as *mut u8).is_null() {
-return 0;
-} else {
-if !request_region!(49152i32, 4096i32, c"PCI conf2".as_ptr() as *mut u8).is_null() {
-if pci_check_type2() != 0 {
-raw_pci_ops = core::ptr::addr_of!(pci_direct_conf2.0);
-port_cf9_safe = true;
-return 2;
-} else {
-release_region!(49152i32, 4096i32);
-}
-}
-release_region!(3320i32, 4i32);
-return 0;
-}
-}
-}
+    if (unsafe { pci_probe }) & (PCI_PROBE_CONF1 as u32) != 0 {
+        if !::slate_support::opaque_is_null(
+            request_region!(0xcf8i32, 8i32, c"PCI conf1".as_ptr() as *mut u8),
+        ) {
+            if pci_check_type1() != 0 {
+                unsafe {
+                    raw_pci_ops = core::ptr::addr_of!(pci_direct_conf1.0);
+                    port_cf9_safe = true;
+                }
+                return 1;
+            }
+            release_region!(0xcf8i32, 8i32);
+        }
+    }
+    if (unsafe { pci_probe }) & (PCI_PROBE_CONF2 as u32) == 0 {
+        return 0;
+    }
+    if ::slate_support::opaque_is_null(
+        request_region!(0xcf8i32, 4i32, c"PCI conf2".as_ptr() as *mut u8),
+    ) {
+        return 0;
+    }
+    if !::slate_support::opaque_is_null(
+        request_region!(0xc000i32, 0x1000i32, c"PCI conf2".as_ptr() as *mut u8),
+    ) {
+        if pci_check_type2() != 0 {
+            unsafe {
+                raw_pci_ops = core::ptr::addr_of!(pci_direct_conf2.0);
+                port_cf9_safe = true;
+            }
+            return 2;
+        }
+        release_region!(0xc000i32, 0x1000i32);
+    }
+    release_region!(0xcf8i32, 4i32);
+    0
 }
 
-static __slate_asm_string_pci_conf2_read_1: [u8; 1] = *b"\0";
+static __slate_asm_string_pci_conf2_read_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_pci_conf2_read_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/arch/x86/pci/direct.c\0";
+static __slate_asm_string_pci_conf2_read_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/arch/x86/pci/direct.c\0";
 
-static __slate_asm_string_pci_conf2_write_1: [u8; 1] = *b"\0";
+static __slate_asm_string_pci_conf2_write_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_pci_conf2_write_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/arch/x86/pci/direct.c\0";
+static __slate_asm_string_pci_conf2_write_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/arch/x86/pci/direct.c\0";

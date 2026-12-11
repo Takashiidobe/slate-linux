@@ -103,9 +103,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -495,7 +492,6 @@
 // No XENIX semaphores available
 // Is a named type file
 // Remote I/O error
-// Quota exceeded
 // No medium found
 // Wrong medium type
 // Operation Canceled
@@ -625,33 +621,54 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__2 {
-() => {
-((core::mem::size_of::<[*const u8; 134]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__15!() as u64)
-};
+macro_rules! ARRAY_SIZE__7 {
+    () => {
+        ((core::mem::size_of::<[*const u8; 19]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__19!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__6 {
-() => {
-((core::mem::size_of::<[*const u8; 19]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__20!() as u64)
-};
+macro_rules! ARRAY_SIZE__15 {
+    () => {
+        ((core::mem::size_of::<[*const u8; 134]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__16!() as u64)
+    };
 }
+
+const EDQUOT: i32 = 122i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -661,21 +678,21 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__15 {
-() => {
-core::mem::size_of::<__SlateRecord_errname_c_203>() as i32
-};
+macro_rules! __must_be_array__16 {
+    () => {
+        core::mem::size_of::<__SlateRecord_errname_c_203>() as i32
+    };
 }
 
-macro_rules! __must_be_array__20 {
-() => {
-core::mem::size_of::<__SlateRecord_errname_c_205>() as i32
-};
+macro_rules! __must_be_array__19 {
+    () => {
+        core::mem::size_of::<__SlateRecord_errname_c_205>() as i32
+    };
 }
 
 /// abs - return absolute value of an argument
@@ -689,34 +706,29 @@ core::mem::size_of::<__SlateRecord_errname_c_205>() as i32
 /// as there is not enough bits to represent it as a positive number.
 ///
 /// Return: an absolute value of @x.
-macro_rules! abs__2 {
-($x:expr) => {
-{
-let mut __v: i32;
-let __v2: i32 = $x;
-__v = if __v2 < 0 { __v2.wrapping_neg() } else { __v2 };
-__v
-}
-};
+macro_rules! abs {
+    ($x:expr) => {
+        {
+            let mut __v: i32;
+            let __x: i32 = $x;
+            __v = if __x < 0 { __x.wrapping_neg() } else { __x };
+            __v
+        }
+    };
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_errname_c_203 {
-}
-
+struct __SlateRecord_errname_c_203 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_errname_c_205 {
-}
-
+struct __SlateRecord_errname_c_205 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // Ensure these tables do not accidentally become gigantic if some
 // huge errno makes it in. On most architectures, the first table will
@@ -728,195 +740,206 @@ unsafe impl<T> Sync for __SlateAlign16<T> {
 /// ECANCELLED
 /// EREFUSED
 /// EDEADLOCK
-static mut names_0: __SlateAlign16<[*const u8; 134]> = __SlateAlign16({
-let mut __t0: [*const u8; 134] = unsafe { core::mem::zeroed() };
-__t0[1] = (b"-EPERM\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"-ENOENT\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"-ESRCH\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"-EINTR\0".as_ptr() as *mut u8) as *const u8;
-__t0[5] = (b"-EIO\0".as_ptr() as *mut u8) as *const u8;
-__t0[6] = (b"-ENXIO\0".as_ptr() as *mut u8) as *const u8;
-__t0[7] = (b"-E2BIG\0".as_ptr() as *mut u8) as *const u8;
-__t0[8] = (b"-ENOEXEC\0".as_ptr() as *mut u8) as *const u8;
-__t0[9] = (b"-EBADF\0".as_ptr() as *mut u8) as *const u8;
-__t0[10] = (b"-ECHILD\0".as_ptr() as *mut u8) as *const u8;
-__t0[11] = (b"-EAGAIN\0".as_ptr() as *mut u8) as *const u8;
-__t0[12] = (b"-ENOMEM\0".as_ptr() as *mut u8) as *const u8;
-__t0[13] = (b"-EACCES\0".as_ptr() as *mut u8) as *const u8;
-__t0[14] = (b"-EFAULT\0".as_ptr() as *mut u8) as *const u8;
-__t0[15] = (b"-ENOTBLK\0".as_ptr() as *mut u8) as *const u8;
-__t0[16] = (b"-EBUSY\0".as_ptr() as *mut u8) as *const u8;
-__t0[17] = (b"-EEXIST\0".as_ptr() as *mut u8) as *const u8;
-__t0[18] = (b"-EXDEV\0".as_ptr() as *mut u8) as *const u8;
-__t0[19] = (b"-ENODEV\0".as_ptr() as *mut u8) as *const u8;
-__t0[20] = (b"-ENOTDIR\0".as_ptr() as *mut u8) as *const u8;
-__t0[21] = (b"-EISDIR\0".as_ptr() as *mut u8) as *const u8;
-__t0[22] = (b"-EINVAL\0".as_ptr() as *mut u8) as *const u8;
-__t0[23] = (b"-ENFILE\0".as_ptr() as *mut u8) as *const u8;
-__t0[24] = (b"-EMFILE\0".as_ptr() as *mut u8) as *const u8;
-__t0[25] = (b"-ENOTTY\0".as_ptr() as *mut u8) as *const u8;
-__t0[26] = (b"-ETXTBSY\0".as_ptr() as *mut u8) as *const u8;
-__t0[27] = (b"-EFBIG\0".as_ptr() as *mut u8) as *const u8;
-__t0[28] = (b"-ENOSPC\0".as_ptr() as *mut u8) as *const u8;
-__t0[29] = (b"-ESPIPE\0".as_ptr() as *mut u8) as *const u8;
-__t0[30] = (b"-EROFS\0".as_ptr() as *mut u8) as *const u8;
-__t0[31] = (b"-EMLINK\0".as_ptr() as *mut u8) as *const u8;
-__t0[32] = (b"-EPIPE\0".as_ptr() as *mut u8) as *const u8;
-__t0[33] = (b"-EDOM\0".as_ptr() as *mut u8) as *const u8;
-__t0[34] = (b"-ERANGE\0".as_ptr() as *mut u8) as *const u8;
-__t0[35] = (b"-EDEADLK\0".as_ptr() as *mut u8) as *const u8;
-__t0[36] = (b"-ENAMETOOLONG\0".as_ptr() as *mut u8) as *const u8;
-__t0[37] = (b"-ENOLCK\0".as_ptr() as *mut u8) as *const u8;
-__t0[38] = (b"-ENOSYS\0".as_ptr() as *mut u8) as *const u8;
-__t0[39] = (b"-ENOTEMPTY\0".as_ptr() as *mut u8) as *const u8;
-__t0[40] = (b"-ELOOP\0".as_ptr() as *mut u8) as *const u8;
-__t0[42] = (b"-ENOMSG\0".as_ptr() as *mut u8) as *const u8;
-__t0[43] = (b"-EIDRM\0".as_ptr() as *mut u8) as *const u8;
-__t0[44] = (b"-ECHRNG\0".as_ptr() as *mut u8) as *const u8;
-__t0[45] = (b"-EL2NSYNC\0".as_ptr() as *mut u8) as *const u8;
-__t0[46] = (b"-EL3HLT\0".as_ptr() as *mut u8) as *const u8;
-__t0[47] = (b"-EL3RST\0".as_ptr() as *mut u8) as *const u8;
-__t0[48] = (b"-ELNRNG\0".as_ptr() as *mut u8) as *const u8;
-__t0[49] = (b"-EUNATCH\0".as_ptr() as *mut u8) as *const u8;
-__t0[50] = (b"-ENOCSI\0".as_ptr() as *mut u8) as *const u8;
-__t0[51] = (b"-EL2HLT\0".as_ptr() as *mut u8) as *const u8;
-__t0[52] = (b"-EBADE\0".as_ptr() as *mut u8) as *const u8;
-__t0[53] = (b"-EBADR\0".as_ptr() as *mut u8) as *const u8;
-__t0[54] = (b"-EXFULL\0".as_ptr() as *mut u8) as *const u8;
-__t0[55] = (b"-ENOANO\0".as_ptr() as *mut u8) as *const u8;
-__t0[56] = (b"-EBADRQC\0".as_ptr() as *mut u8) as *const u8;
-__t0[57] = (b"-EBADSLT\0".as_ptr() as *mut u8) as *const u8;
-__t0[59] = (b"-EBFONT\0".as_ptr() as *mut u8) as *const u8;
-__t0[60] = (b"-ENOSTR\0".as_ptr() as *mut u8) as *const u8;
-__t0[61] = (b"-ENODATA\0".as_ptr() as *mut u8) as *const u8;
-__t0[62] = (b"-ETIME\0".as_ptr() as *mut u8) as *const u8;
-__t0[63] = (b"-ENOSR\0".as_ptr() as *mut u8) as *const u8;
-__t0[64] = (b"-ENONET\0".as_ptr() as *mut u8) as *const u8;
-__t0[65] = (b"-ENOPKG\0".as_ptr() as *mut u8) as *const u8;
-__t0[66] = (b"-EREMOTE\0".as_ptr() as *mut u8) as *const u8;
-__t0[67] = (b"-ENOLINK\0".as_ptr() as *mut u8) as *const u8;
-__t0[68] = (b"-EADV\0".as_ptr() as *mut u8) as *const u8;
-__t0[69] = (b"-ESRMNT\0".as_ptr() as *mut u8) as *const u8;
-__t0[70] = (b"-ECOMM\0".as_ptr() as *mut u8) as *const u8;
-__t0[71] = (b"-EPROTO\0".as_ptr() as *mut u8) as *const u8;
-__t0[72] = (b"-EMULTIHOP\0".as_ptr() as *mut u8) as *const u8;
-__t0[73] = (b"-EDOTDOT\0".as_ptr() as *mut u8) as *const u8;
-__t0[74] = (b"-EBADMSG\0".as_ptr() as *mut u8) as *const u8;
-__t0[75] = (b"-EOVERFLOW\0".as_ptr() as *mut u8) as *const u8;
-__t0[76] = (b"-ENOTUNIQ\0".as_ptr() as *mut u8) as *const u8;
-__t0[77] = (b"-EBADFD\0".as_ptr() as *mut u8) as *const u8;
-__t0[78] = (b"-EREMCHG\0".as_ptr() as *mut u8) as *const u8;
-__t0[79] = (b"-ELIBACC\0".as_ptr() as *mut u8) as *const u8;
-__t0[80] = (b"-ELIBBAD\0".as_ptr() as *mut u8) as *const u8;
-__t0[81] = (b"-ELIBSCN\0".as_ptr() as *mut u8) as *const u8;
-__t0[82] = (b"-ELIBMAX\0".as_ptr() as *mut u8) as *const u8;
-__t0[83] = (b"-ELIBEXEC\0".as_ptr() as *mut u8) as *const u8;
-__t0[84] = (b"-EILSEQ\0".as_ptr() as *mut u8) as *const u8;
-__t0[85] = (b"-ERESTART\0".as_ptr() as *mut u8) as *const u8;
-__t0[86] = (b"-ESTRPIPE\0".as_ptr() as *mut u8) as *const u8;
-__t0[87] = (b"-EUSERS\0".as_ptr() as *mut u8) as *const u8;
-__t0[88] = (b"-ENOTSOCK\0".as_ptr() as *mut u8) as *const u8;
-__t0[89] = (b"-EDESTADDRREQ\0".as_ptr() as *mut u8) as *const u8;
-__t0[90] = (b"-EMSGSIZE\0".as_ptr() as *mut u8) as *const u8;
-__t0[91] = (b"-EPROTOTYPE\0".as_ptr() as *mut u8) as *const u8;
-__t0[92] = (b"-ENOPROTOOPT\0".as_ptr() as *mut u8) as *const u8;
-__t0[93] = (b"-EPROTONOSUPPORT\0".as_ptr() as *mut u8) as *const u8;
-__t0[94] = (b"-ESOCKTNOSUPPORT\0".as_ptr() as *mut u8) as *const u8;
-__t0[95] = (b"-EOPNOTSUPP\0".as_ptr() as *mut u8) as *const u8;
-__t0[96] = (b"-EPFNOSUPPORT\0".as_ptr() as *mut u8) as *const u8;
-__t0[97] = (b"-EAFNOSUPPORT\0".as_ptr() as *mut u8) as *const u8;
-__t0[98] = (b"-EADDRINUSE\0".as_ptr() as *mut u8) as *const u8;
-__t0[99] = (b"-EADDRNOTAVAIL\0".as_ptr() as *mut u8) as *const u8;
-__t0[100] = (b"-ENETDOWN\0".as_ptr() as *mut u8) as *const u8;
-__t0[101] = (b"-ENETUNREACH\0".as_ptr() as *mut u8) as *const u8;
-__t0[102] = (b"-ENETRESET\0".as_ptr() as *mut u8) as *const u8;
-__t0[103] = (b"-ECONNABORTED\0".as_ptr() as *mut u8) as *const u8;
-__t0[104] = (b"-ECONNRESET\0".as_ptr() as *mut u8) as *const u8;
-__t0[105] = (b"-ENOBUFS\0".as_ptr() as *mut u8) as *const u8;
-__t0[106] = (b"-EISCONN\0".as_ptr() as *mut u8) as *const u8;
-__t0[107] = (b"-ENOTCONN\0".as_ptr() as *mut u8) as *const u8;
-__t0[108] = (b"-ESHUTDOWN\0".as_ptr() as *mut u8) as *const u8;
-__t0[109] = (b"-ETOOMANYREFS\0".as_ptr() as *mut u8) as *const u8;
-__t0[110] = (b"-ETIMEDOUT\0".as_ptr() as *mut u8) as *const u8;
-__t0[111] = (b"-ECONNREFUSED\0".as_ptr() as *mut u8) as *const u8;
-__t0[112] = (b"-EHOSTDOWN\0".as_ptr() as *mut u8) as *const u8;
-__t0[113] = (b"-EHOSTUNREACH\0".as_ptr() as *mut u8) as *const u8;
-__t0[114] = (b"-EALREADY\0".as_ptr() as *mut u8) as *const u8;
-__t0[115] = (b"-EINPROGRESS\0".as_ptr() as *mut u8) as *const u8;
-__t0[116] = (b"-ESTALE\0".as_ptr() as *mut u8) as *const u8;
-__t0[117] = (b"-EUCLEAN\0".as_ptr() as *mut u8) as *const u8;
-__t0[118] = (b"-ENOTNAM\0".as_ptr() as *mut u8) as *const u8;
-__t0[119] = (b"-ENAVAIL\0".as_ptr() as *mut u8) as *const u8;
-__t0[120] = (b"-EISNAM\0".as_ptr() as *mut u8) as *const u8;
-__t0[121] = (b"-EREMOTEIO\0".as_ptr() as *mut u8) as *const u8;
-__t0[122] = (b"-EDQUOT\0".as_ptr() as *mut u8) as *const u8;
-__t0[123] = (b"-ENOMEDIUM\0".as_ptr() as *mut u8) as *const u8;
-__t0[124] = (b"-EMEDIUMTYPE\0".as_ptr() as *mut u8) as *const u8;
-__t0[125] = (b"-ECANCELED\0".as_ptr() as *mut u8) as *const u8;
-__t0[126] = (b"-ENOKEY\0".as_ptr() as *mut u8) as *const u8;
-__t0[127] = (b"-EKEYEXPIRED\0".as_ptr() as *mut u8) as *const u8;
-__t0[128] = (b"-EKEYREVOKED\0".as_ptr() as *mut u8) as *const u8;
-__t0[129] = (b"-EKEYREJECTED\0".as_ptr() as *mut u8) as *const u8;
-__t0[130] = (b"-EOWNERDEAD\0".as_ptr() as *mut u8) as *const u8;
-__t0[131] = (b"-ENOTRECOVERABLE\0".as_ptr() as *mut u8) as *const u8;
-__t0[132] = (b"-ERFKILL\0".as_ptr() as *mut u8) as *const u8;
-__t0[133] = (b"-EHWPOISON\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static mut names_0: __SlateAlign16<[*const u8; 134]> = __SlateAlign16(
+    {
+        let mut __t0: [*const u8; 134] = unsafe { core::mem::zeroed() };
+        __t0[1] = c"-EPERM".as_ptr() as *const u8;
+        __t0[2] = c"-ENOENT".as_ptr() as *const u8;
+        __t0[3] = c"-ESRCH".as_ptr() as *const u8;
+        __t0[4] = c"-EINTR".as_ptr() as *const u8;
+        __t0[5] = c"-EIO".as_ptr() as *const u8;
+        __t0[6] = c"-ENXIO".as_ptr() as *const u8;
+        __t0[7] = c"-E2BIG".as_ptr() as *const u8;
+        __t0[8] = c"-ENOEXEC".as_ptr() as *const u8;
+        __t0[9] = c"-EBADF".as_ptr() as *const u8;
+        __t0[10] = c"-ECHILD".as_ptr() as *const u8;
+        __t0[11] = c"-EAGAIN".as_ptr() as *const u8;
+        __t0[12] = c"-ENOMEM".as_ptr() as *const u8;
+        __t0[13] = c"-EACCES".as_ptr() as *const u8;
+        __t0[14] = c"-EFAULT".as_ptr() as *const u8;
+        __t0[15] = c"-ENOTBLK".as_ptr() as *const u8;
+        __t0[16] = c"-EBUSY".as_ptr() as *const u8;
+        __t0[17] = c"-EEXIST".as_ptr() as *const u8;
+        __t0[18] = c"-EXDEV".as_ptr() as *const u8;
+        __t0[19] = c"-ENODEV".as_ptr() as *const u8;
+        __t0[20] = c"-ENOTDIR".as_ptr() as *const u8;
+        __t0[21] = c"-EISDIR".as_ptr() as *const u8;
+        __t0[22] = c"-EINVAL".as_ptr() as *const u8;
+        __t0[23] = c"-ENFILE".as_ptr() as *const u8;
+        __t0[24] = c"-EMFILE".as_ptr() as *const u8;
+        __t0[25] = c"-ENOTTY".as_ptr() as *const u8;
+        __t0[26] = c"-ETXTBSY".as_ptr() as *const u8;
+        __t0[27] = c"-EFBIG".as_ptr() as *const u8;
+        __t0[28] = c"-ENOSPC".as_ptr() as *const u8;
+        __t0[29] = c"-ESPIPE".as_ptr() as *const u8;
+        __t0[30] = c"-EROFS".as_ptr() as *const u8;
+        __t0[31] = c"-EMLINK".as_ptr() as *const u8;
+        __t0[32] = c"-EPIPE".as_ptr() as *const u8;
+        __t0[33] = c"-EDOM".as_ptr() as *const u8;
+        __t0[34] = c"-ERANGE".as_ptr() as *const u8;
+        __t0[35] = c"-EDEADLK".as_ptr() as *const u8;
+        __t0[36] = c"-ENAMETOOLONG".as_ptr() as *const u8;
+        __t0[37] = c"-ENOLCK".as_ptr() as *const u8;
+        __t0[38] = c"-ENOSYS".as_ptr() as *const u8;
+        __t0[39] = c"-ENOTEMPTY".as_ptr() as *const u8;
+        __t0[40] = c"-ELOOP".as_ptr() as *const u8;
+        __t0[42] = c"-ENOMSG".as_ptr() as *const u8;
+        __t0[43] = c"-EIDRM".as_ptr() as *const u8;
+        __t0[44] = c"-ECHRNG".as_ptr() as *const u8;
+        __t0[45] = c"-EL2NSYNC".as_ptr() as *const u8;
+        __t0[46] = c"-EL3HLT".as_ptr() as *const u8;
+        __t0[47] = c"-EL3RST".as_ptr() as *const u8;
+        __t0[48] = c"-ELNRNG".as_ptr() as *const u8;
+        __t0[49] = c"-EUNATCH".as_ptr() as *const u8;
+        __t0[50] = c"-ENOCSI".as_ptr() as *const u8;
+        __t0[51] = c"-EL2HLT".as_ptr() as *const u8;
+        __t0[52] = c"-EBADE".as_ptr() as *const u8;
+        __t0[53] = c"-EBADR".as_ptr() as *const u8;
+        __t0[54] = c"-EXFULL".as_ptr() as *const u8;
+        __t0[55] = c"-ENOANO".as_ptr() as *const u8;
+        __t0[56] = c"-EBADRQC".as_ptr() as *const u8;
+        __t0[57] = c"-EBADSLT".as_ptr() as *const u8;
+        __t0[59] = c"-EBFONT".as_ptr() as *const u8;
+        __t0[60] = c"-ENOSTR".as_ptr() as *const u8;
+        __t0[61] = c"-ENODATA".as_ptr() as *const u8;
+        __t0[62] = c"-ETIME".as_ptr() as *const u8;
+        __t0[63] = c"-ENOSR".as_ptr() as *const u8;
+        __t0[64] = c"-ENONET".as_ptr() as *const u8;
+        __t0[65] = c"-ENOPKG".as_ptr() as *const u8;
+        __t0[66] = c"-EREMOTE".as_ptr() as *const u8;
+        __t0[67] = c"-ENOLINK".as_ptr() as *const u8;
+        __t0[68] = c"-EADV".as_ptr() as *const u8;
+        __t0[69] = c"-ESRMNT".as_ptr() as *const u8;
+        __t0[70] = c"-ECOMM".as_ptr() as *const u8;
+        __t0[71] = c"-EPROTO".as_ptr() as *const u8;
+        __t0[72] = c"-EMULTIHOP".as_ptr() as *const u8;
+        __t0[73] = c"-EDOTDOT".as_ptr() as *const u8;
+        __t0[74] = c"-EBADMSG".as_ptr() as *const u8;
+        __t0[75] = c"-EOVERFLOW".as_ptr() as *const u8;
+        __t0[76] = c"-ENOTUNIQ".as_ptr() as *const u8;
+        __t0[77] = c"-EBADFD".as_ptr() as *const u8;
+        __t0[78] = c"-EREMCHG".as_ptr() as *const u8;
+        __t0[79] = c"-ELIBACC".as_ptr() as *const u8;
+        __t0[80] = c"-ELIBBAD".as_ptr() as *const u8;
+        __t0[81] = c"-ELIBSCN".as_ptr() as *const u8;
+        __t0[82] = c"-ELIBMAX".as_ptr() as *const u8;
+        __t0[83] = c"-ELIBEXEC".as_ptr() as *const u8;
+        __t0[84] = c"-EILSEQ".as_ptr() as *const u8;
+        __t0[85] = c"-ERESTART".as_ptr() as *const u8;
+        __t0[86] = c"-ESTRPIPE".as_ptr() as *const u8;
+        __t0[87] = c"-EUSERS".as_ptr() as *const u8;
+        __t0[88] = c"-ENOTSOCK".as_ptr() as *const u8;
+        __t0[89] = c"-EDESTADDRREQ".as_ptr() as *const u8;
+        __t0[90] = c"-EMSGSIZE".as_ptr() as *const u8;
+        __t0[91] = c"-EPROTOTYPE".as_ptr() as *const u8;
+        __t0[92] = c"-ENOPROTOOPT".as_ptr() as *const u8;
+        __t0[93] = c"-EPROTONOSUPPORT".as_ptr() as *const u8;
+        __t0[94] = c"-ESOCKTNOSUPPORT".as_ptr() as *const u8;
+        __t0[95] = c"-EOPNOTSUPP".as_ptr() as *const u8;
+        __t0[96] = c"-EPFNOSUPPORT".as_ptr() as *const u8;
+        __t0[97] = c"-EAFNOSUPPORT".as_ptr() as *const u8;
+        __t0[98] = c"-EADDRINUSE".as_ptr() as *const u8;
+        __t0[99] = c"-EADDRNOTAVAIL".as_ptr() as *const u8;
+        __t0[100] = c"-ENETDOWN".as_ptr() as *const u8;
+        __t0[101] = c"-ENETUNREACH".as_ptr() as *const u8;
+        __t0[102] = c"-ENETRESET".as_ptr() as *const u8;
+        __t0[103] = c"-ECONNABORTED".as_ptr() as *const u8;
+        __t0[104] = c"-ECONNRESET".as_ptr() as *const u8;
+        __t0[105] = c"-ENOBUFS".as_ptr() as *const u8;
+        __t0[106] = c"-EISCONN".as_ptr() as *const u8;
+        __t0[107] = c"-ENOTCONN".as_ptr() as *const u8;
+        __t0[108] = c"-ESHUTDOWN".as_ptr() as *const u8;
+        __t0[109] = c"-ETOOMANYREFS".as_ptr() as *const u8;
+        __t0[110] = c"-ETIMEDOUT".as_ptr() as *const u8;
+        __t0[111] = c"-ECONNREFUSED".as_ptr() as *const u8;
+        __t0[112] = c"-EHOSTDOWN".as_ptr() as *const u8;
+        __t0[113] = c"-EHOSTUNREACH".as_ptr() as *const u8;
+        __t0[114] = c"-EALREADY".as_ptr() as *const u8;
+        __t0[115] = c"-EINPROGRESS".as_ptr() as *const u8;
+        __t0[116] = c"-ESTALE".as_ptr() as *const u8;
+        __t0[117] = c"-EUCLEAN".as_ptr() as *const u8;
+        __t0[118] = c"-ENOTNAM".as_ptr() as *const u8;
+        __t0[119] = c"-ENAVAIL".as_ptr() as *const u8;
+        __t0[120] = c"-EISNAM".as_ptr() as *const u8;
+        __t0[121] = c"-EREMOTEIO".as_ptr() as *const u8;
+        __t0[122] = c"-EDQUOT".as_ptr() as *const u8;
+        __t0[123] = c"-ENOMEDIUM".as_ptr() as *const u8;
+        __t0[124] = c"-EMEDIUMTYPE".as_ptr() as *const u8;
+        __t0[125] = c"-ECANCELED".as_ptr() as *const u8;
+        __t0[126] = c"-ENOKEY".as_ptr() as *const u8;
+        __t0[127] = c"-EKEYEXPIRED".as_ptr() as *const u8;
+        __t0[128] = c"-EKEYREVOKED".as_ptr() as *const u8;
+        __t0[129] = c"-EKEYREJECTED".as_ptr() as *const u8;
+        __t0[130] = c"-EOWNERDEAD".as_ptr() as *const u8;
+        __t0[131] = c"-ENOTRECOVERABLE".as_ptr() as *const u8;
+        __t0[132] = c"-ERFKILL".as_ptr() as *const u8;
+        __t0[133] = c"-EHWPOISON".as_ptr() as *const u8;
+        __t0
+    },
+);
 
 // everywhere
-static mut names_512: __SlateAlign16<[*const u8; 19]> = __SlateAlign16({
-let mut __t0: [*const u8; 19] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"-ERESTARTSYS\0".as_ptr() as *mut u8) as *const u8;
-__t0[1] = (b"-ERESTARTNOINTR\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"-ERESTARTNOHAND\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"-ENOIOCTLCMD\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"-ERESTART_RESTARTBLOCK\0".as_ptr() as *mut u8) as *const u8;
-__t0[5] = (b"-EPROBE_DEFER\0".as_ptr() as *mut u8) as *const u8;
-__t0[6] = (b"-EOPENSTALE\0".as_ptr() as *mut u8) as *const u8;
-__t0[7] = (b"-ENOPARAM\0".as_ptr() as *mut u8) as *const u8;
-__t0[9] = (b"-EBADHANDLE\0".as_ptr() as *mut u8) as *const u8;
-__t0[10] = (b"-ENOTSYNC\0".as_ptr() as *mut u8) as *const u8;
-__t0[11] = (b"-EBADCOOKIE\0".as_ptr() as *mut u8) as *const u8;
-__t0[12] = (b"-ENOTSUPP\0".as_ptr() as *mut u8) as *const u8;
-__t0[13] = (b"-ETOOSMALL\0".as_ptr() as *mut u8) as *const u8;
-__t0[14] = (b"-ESERVERFAULT\0".as_ptr() as *mut u8) as *const u8;
-__t0[15] = (b"-EBADTYPE\0".as_ptr() as *mut u8) as *const u8;
-__t0[16] = (b"-EJUKEBOX\0".as_ptr() as *mut u8) as *const u8;
-__t0[17] = (b"-EIOCBQUEUED\0".as_ptr() as *mut u8) as *const u8;
-__t0[18] = (b"-ERECALLCONFLICT\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static mut names_512: __SlateAlign16<[*const u8; 19]> = __SlateAlign16(
+    {
+        let mut __t0: [*const u8; 19] = unsafe { core::mem::zeroed() };
+        __t0[0] = c"-ERESTARTSYS".as_ptr() as *const u8;
+        __t0[1] = c"-ERESTARTNOINTR".as_ptr() as *const u8;
+        __t0[2] = c"-ERESTARTNOHAND".as_ptr() as *const u8;
+        __t0[3] = c"-ENOIOCTLCMD".as_ptr() as *const u8;
+        __t0[4] = c"-ERESTART_RESTARTBLOCK".as_ptr() as *const u8;
+        __t0[5] = c"-EPROBE_DEFER".as_ptr() as *const u8;
+        __t0[6] = c"-EOPENSTALE".as_ptr() as *const u8;
+        __t0[7] = c"-ENOPARAM".as_ptr() as *const u8;
+        __t0[9] = c"-EBADHANDLE".as_ptr() as *const u8;
+        __t0[10] = c"-ENOTSYNC".as_ptr() as *const u8;
+        __t0[11] = c"-EBADCOOKIE".as_ptr() as *const u8;
+        __t0[12] = c"-ENOTSUPP".as_ptr() as *const u8;
+        __t0[13] = c"-ETOOSMALL".as_ptr() as *const u8;
+        __t0[14] = c"-ESERVERFAULT".as_ptr() as *const u8;
+        __t0[15] = c"-EBADTYPE".as_ptr() as *const u8;
+        __t0[16] = c"-EJUKEBOX".as_ptr() as *const u8;
+        __t0[17] = c"-EIOCBQUEUED".as_ptr() as *const u8;
+        __t0[18] = c"-ERECALLCONFLICT".as_ptr() as *const u8;
+        __t0
+    },
+);
 
 fn __errname(err: u32) -> *const u8 {
-if (err as u64) < ARRAY_SIZE__2!() {
-return unsafe { names_0.0[err as usize] };
-}
-if err >= 512 && (err.wrapping_sub(512) as u64) < ARRAY_SIZE__6!() {
-return unsafe { names_512.0[err.wrapping_sub(512) as usize] };
-}
-// But why?
-if IS_ENABLED!() != 0 && err == 122 {
-return c"-EDQUOT".as_ptr() as *const u8;
-}
-// 1133
-core::ptr::null::<u8>()
+    if (err as u64) < ARRAY_SIZE__15!() {
+        return unsafe { names_0.0[err as usize] };
+    }
+    if err >= 512 && (err.wrapping_sub(512) as u64) < ARRAY_SIZE__7!() {
+        return unsafe { names_512.0[err.wrapping_sub(512) as usize] };
+    }
+    // But why?
+    if IS_ENABLED!() != 0 && err == (EDQUOT as u32) {
+        return c"-EDQUOT".as_ptr() as *const u8;
+    } // 1133
+    core::ptr::null::<u8>()
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_errname: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym errname, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_errname: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym errname,
+    options(att_syntax),
+);
 
 /// errname(EIO) -> "EIO"
 /// errname(-EIO) -> "-EIO"
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.errname.errname")]
 extern "C" fn errname(err: i32) -> *const u8 {
-let name: *const u8 = __errname(abs__2!(err) as u32);
-if name.is_null() {
-return core::ptr::null::<u8>();
-}
-if err > 0 { name.wrapping_offset(1 as isize) } else { name }
+    let name: *const u8 = __errname(abs!(err) as u32);
+    if ::slate_support::opaque_is_null(name) {
+        return core::ptr::null::<u8>();
+    }
+    if err > 0 { name.wrapping_offset(1 as isize) } else { name }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_errname_5: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *const u8>, *mut ()>(Some(errname)) };
+static mut __UNIQUE_ID_addressable_errname_5: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *const u8>, *mut ()>(
+        Some(errname),
+    )
+};

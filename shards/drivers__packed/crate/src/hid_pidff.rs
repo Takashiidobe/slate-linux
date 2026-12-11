@@ -139,7 +139,6 @@
 //! a mask operation on a byte.
 //! Defines x86 CPU feature bits
 //! Compile time versions of __arch_hweightN()
-//! Operation not permitted
 //! Value too large for defined data type
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
@@ -573,7 +572,6 @@
 //!
 //! Currently there are no more than 32 base types in arg_type, ret_type and
 //! reg_types.
-//! Delay field (0xA7) missing. Skip it during set effect report upload
 //! USB directions
 //!
 //! This bit flag is used in endpoint descriptors' bEndpointAddress field.
@@ -606,9 +604,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1132,45 +1127,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1248,37 +1204,7 @@
 // @nr: the bit to set
 // @addr: the address to start counting from
 // @value: the value to assign
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1446,21 +1372,15 @@
 // version does not attempt reclaim/compaction at all and is by default used
 // in page fault path, while the non-light is used by khugepaged.
 // No such file or directory
-// I/O error
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Permission denied
 // Bad address
 // Device or resource busy
-// No such device
-// Invalid argument
 // Text file busy
-// No space left on device
 // Math result not representable
 // Operation not supported on transport endpoint
-// Remote I/O error
 // Memory page has hardware error
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
@@ -1830,10 +1750,6 @@
 // __GFP_HIGHMEM and __GFP_MOVABLE that are not permitted. One flag per
 // entry starting with bit 0. Bit is set if the combination is not
 // allowed.
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
-// Dummy dev_printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
 // The bottom two bits of the slot determine how the remaining bits in the
 // slot are interpreted:
 //
@@ -6020,13 +5936,6 @@
 // Fits in 2048B
 // Per-cpu temp buffers used by printf-like helpers to store the bprintf binary
 // arguments representation.
-// Missing Paramter block offset (0x23). Skip it during SET_CONDITION upload
-// Initialise device control field even if logical_minimum != 1
-// Use fixed 0x4000 direction during SET_EFFECT report upload
-// Force all periodic effects to be uploaded as SINE
-// Allow devices with missing negative coefficient in the set condition usage
-// Allow devices with missing negative saturation in the set condition usage
-// Allow devices with missing deadband in the set condition usage
 // to device
 // to host
 // Status Type
@@ -6064,264 +5973,1058 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__4 {
-() => {
-((core::mem::size_of::<[u8; 9]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__44!() as u64)
-};
+macro_rules! ARRAY_SIZE__3 {
+    () => {
+        ((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__88!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__6 {
-() => {
-((core::mem::size_of::<[u8; 11]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__60!() as u64)
-};
+macro_rules! ARRAY_SIZE__11 {
+    () => {
+        ((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__30!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__21 {
-() => {
-((core::mem::size_of::<[u8; 6]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__50!() as u64)
-};
+macro_rules! ARRAY_SIZE__19 {
+    () => {
+        ((core::mem::size_of::<[u8; 6]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__85!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__22 {
-() => {
-((core::mem::size_of::<[u8; 11]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__9!() as u64)
-};
-}
-
-/// ARRAY_SIZE - get the number of elements in array @arr
-/// @arr: array to be sized
-macro_rules! ARRAY_SIZE__31 {
-() => {
-((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__121!() as u64)
-};
+macro_rules! ARRAY_SIZE__30 {
+    () => {
+        ((core::mem::size_of::<[u8; 7]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__31!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__37 {
-() => {
-((core::mem::size_of::<[u8; 1]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__78!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[u8; 6]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__19!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__42 {
-() => {
-((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__91!() as u64)
-};
+macro_rules! ARRAY_SIZE__38 {
+    () => {
+        ((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__95!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__43 {
-() => {
-((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__123!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[u8; 13]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__49!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__48 {
-() => {
-((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__38!() as u64)
-};
+macro_rules! ARRAY_SIZE__44 {
+    () => {
+        ((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__41!() as u64)
+    };
+}
+
+/// ARRAY_SIZE - get the number of elements in array @arr
+/// @arr: array to be sized
+macro_rules! ARRAY_SIZE__45 {
+    () => {
+        ((core::mem::size_of::<[u8; 5]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__4!() as u64)
+    };
+}
+
+/// ARRAY_SIZE - get the number of elements in array @arr
+/// @arr: array to be sized
+macro_rules! ARRAY_SIZE__46 {
+    () => {
+        ((core::mem::size_of::<[u8; 1]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__51!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__50 {
-() => {
-((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__112!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[u8; 1]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__63!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__58 {
-() => {
-((core::mem::size_of::<[u8; 6]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__83!() as u64)
-};
+macro_rules! ARRAY_SIZE__59 {
+    () => {
+        ((core::mem::size_of::<[u8; 9]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__60!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__60 {
-() => {
-((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__16!() as u64)
-};
+macro_rules! ARRAY_SIZE__69 {
+    () => {
+        ((core::mem::size_of::<[u8; 9]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__93!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__61 {
-() => {
-((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__80!() as u64)
-};
+macro_rules! ARRAY_SIZE__70 {
+    () => {
+        ((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__46!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__63 {
-() => {
-((core::mem::size_of::<[u8; 13]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__30!() as u64)
-};
+macro_rules! ARRAY_SIZE__77 {
+    () => {
+        ((core::mem::size_of::<[u8; 11]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__15!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__64 {
-() => {
-((core::mem::size_of::<[u8; 5]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__68!() as u64)
-};
-}
-
-/// ARRAY_SIZE - get the number of elements in array @arr
-/// @arr: array to be sized
-macro_rules! ARRAY_SIZE__66 {
-() => {
-((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__15!() as u64)
-};
+macro_rules! ARRAY_SIZE__81 {
+    () => {
+        ((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__110!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__82 {
-() => {
-((core::mem::size_of::<[u8; 7]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__24!() as u64)
-};
-}
-
-/// ARRAY_SIZE - get the number of elements in array @arr
-/// @arr: array to be sized
-macro_rules! ARRAY_SIZE__83 {
-() => {
-((core::mem::size_of::<[u8; 8]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__113!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__124!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__90 {
-() => {
-((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__99!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[u8; 8]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__48!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__101 {
-() => {
-((core::mem::size_of::<[u8; 9]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__42!() as u64)
-};
+macro_rules! ARRAY_SIZE__93 {
+    () => {
+        ((core::mem::size_of::<[u8; 11]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__122!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__102 {
-() => {
-((core::mem::size_of::<[u8; 5]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__79!() as u64)
-};
+macro_rules! ARRAY_SIZE__95 {
+    () => {
+        ((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__82!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__109 {
-() => {
-((core::mem::size_of::<[u8; 1]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__26!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[u8; 2]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__92!() as u64)
+    };
 }
 
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+/// ARRAY_SIZE - get the number of elements in array @arr
+/// @arr: array to be sized
+macro_rules! ARRAY_SIZE__117 {
+    () => {
+        ((core::mem::size_of::<[u8; 5]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__45!() as u64)
+    };
+}
+
+macro_rules! BIT_WORD {
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const EINVAL: i32 = 22i32;
+
+const EIO: i32 = 5i32;
+
+const ENODEV: i32 = 19i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ENOSPC: i32 = 28i32;
+
+const EPERM: i32 = 1i32;
+
+const EREMOTEIO: i32 = 121i32;
+
+const FF_AUTOCENTER: i32 = 0x61i32;
+
+const FF_CONSTANT: i32 = 0x52i32;
+
+const FF_DAMPER: i32 = 0x55i32;
+
+const FF_FRICTION: i32 = 0x54i32;
+
+const FF_GAIN: i32 = 0x60i32;
+
+const FF_INERTIA: i32 = 0x56i32;
+
+const FF_INFINITE: i32 = 0i32;
+
+const FF_PERIODIC: i32 = 0x51i32;
+
+const FF_RAMP: i32 = 0x57i32;
+
+const FF_SAW_DOWN: i32 = 0x5ci32;
+
+const FF_SAW_UP: i32 = 0x5bi32;
+
+const FF_SINE: i32 = 0x5ai32;
+
+const FF_SPRING: i32 = 0x53i32;
+
+const FF_SQUARE: i32 = 0x58i32;
+
+/// Linux Force Feedback API uses miliseconds as time unit
+macro_rules! FF_TIME_EXPONENT {
+    () => {
+        3i32.wrapping_neg()
+    };
+}
+
+const FF_TRIANGLE: i32 = 0x59i32;
+
+const HID_COLLECTION_LOGICAL: i32 = 2i32;
+
+const HID_MAIN_ITEM_VARIABLE: i32 = 0x002i32;
+
+/// Use fixed 0x4000 direction during SET_EFFECT report upload
+macro_rules! HID_PIDFF_QUIRK_FIX_CONDITIONAL_DIRECTION {
+    () => {
+        BIT!(3i32)
+    };
+}
+
+/// Allow devices with missing deadband in the set condition usage
+macro_rules! HID_PIDFF_QUIRK_MISSING_DEADBAND {
+    () => {
+        BIT!(7i32)
+    };
+}
+
+/// Delay field (0xA7) missing. Skip it during set effect report upload
+macro_rules! HID_PIDFF_QUIRK_MISSING_DELAY {
+    () => {
+        BIT!(0i32)
+    };
+}
+
+/// Allow devices with missing negative coefficient in the set condition usage
+macro_rules! HID_PIDFF_QUIRK_MISSING_NEG_COEFFICIENT {
+    () => {
+        BIT!(5i32)
+    };
+}
+
+/// Allow devices with missing negative saturation in the set condition usage
+macro_rules! HID_PIDFF_QUIRK_MISSING_NEG_SATURATION {
+    () => {
+        BIT!(6i32)
+    };
+}
+
+/// Missing Paramter block offset (0x23). Skip it during SET_CONDITION upload
+macro_rules! HID_PIDFF_QUIRK_MISSING_PBO {
+    () => {
+        BIT!(1i32)
+    };
+}
+
+/// Force all periodic effects to be uploaded as SINE
+macro_rules! HID_PIDFF_QUIRK_PERIODIC_SINE_ONLY {
+    () => {
+        BIT!(4i32)
+    };
+}
+
+/// Initialise device control field even if logical_minimum != 1
+macro_rules! HID_PIDFF_QUIRK_PERMISSIVE_CONTROL {
+    () => {
+        BIT!(2i32)
+    };
+}
+
+const HID_UP_PID: i32 = 0x000f0000i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_block_load) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__82!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        };
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__2 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_set_constant) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__109!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__3 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_device_gain) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__46!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__4 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_set_periodic) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__45!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__5 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_set_condition) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__90!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__6 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_set_ramp) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__70!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__7 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_effect_operation) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__3!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__8 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_pool) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__11!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        };
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__9 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_block_free) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__50!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__10 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_set_effect) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__30!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_FIELDS__11 {
+    ($name:ident, $report:expr, $strict:expr, $pidff:expr) => {
+        unsafe {
+            pidff_find_fields(
+                (*$pidff).$name.as_mut_ptr(),
+                core::ptr::addr_of!(pidff_set_envelope) as *const u8,
+                *(*$pidff).reports.as_mut_ptr().wrapping_offset(($report) as isize),
+                ARRAY_SIZE__117!() as i32,
+                $strict,
+                core::ptr::addr_of_mut!((*$pidff).quirks),
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_GENERAL_DESKTOP {
+    ($keys:ident, $field:ident, $pidff:expr) => {
+        unsafe {
+            pidff_find_special_keys(
+                (*$pidff).$keys.as_mut_ptr(),
+                (*$pidff).$field,
+                core::ptr::addr_of!(pidff_direction_axis) as *const u8,
+                ARRAY_SIZE__69!() as i32,
+                0x00010000u32,
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_SPECIAL_KEYS {
+    ($keys:ident, $field:ident, $pidff:expr) => {
+        unsafe {
+            pidff_find_special_keys(
+                (*$pidff).$keys.as_mut_ptr(),
+                (*$pidff).$field,
+                core::ptr::addr_of!(pidff_block_load_status) as *const u8,
+                ARRAY_SIZE__38!() as i32,
+                0x000f0000u32,
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_SPECIAL_KEYS__2 {
+    ($keys:ident, $field:ident, $pidff:expr) => {
+        unsafe {
+            pidff_find_special_keys(
+                (*$pidff).$keys.as_mut_ptr(),
+                (*$pidff).$field,
+                core::ptr::addr_of!(pidff_device_control) as *const u8,
+                ARRAY_SIZE__37!() as i32,
+                0x000f0000u32,
+            )
+        };
+    };
+}
+
+macro_rules! PIDFF_FIND_SPECIAL_KEYS__3 {
+    ($keys:ident, $field:ident, $pidff:expr) => {
+        unsafe {
+            pidff_find_special_keys(
+                (*$pidff).$keys.as_mut_ptr(),
+                (*$pidff).$field,
+                core::ptr::addr_of!(pidff_effect_operation_status) as *const u8,
+                ARRAY_SIZE__44!() as i32,
+                0x000f0000u32,
+            )
+        }
+    };
+}
+
+macro_rules! PIDFF_FIND_SPECIAL_KEYS__4 {
+    ($keys:ident, $field:ident, $pidff:expr) => {
+        unsafe {
+            pidff_find_special_keys(
+                (*$pidff).$keys.as_mut_ptr(),
+                (*$pidff).$field,
+                core::ptr::addr_of!(pidff_effect_types) as *const u8,
+                ARRAY_SIZE__77!() as i32,
+                0x000f0000u32,
+            )
+        }
+    };
+}
+
+const PIDFF_FIXED_WHEEL_DIRECTION: i32 = 0x4000i32;
+
+macro_rules! PIDFF_MISSING_FIELD {
+    ($quirks:expr) => {
+        let mut __v: u32;
+        no_printk!(
+            c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *mut u8,
+            __stringify__4!()
+        );
+        no_printk!(
+            c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *mut u8,
+            __stringify__4!()
+        );
+        let __v2: *mut u32 = $quirks;
+        let __v3: u32 = ((unsafe { *__v2 as u64 })
+            | HID_PIDFF_QUIRK_MISSING_NEG_COEFFICIENT!()) as u32;
+        unsafe {
+            *__v2 = __v3;
+        }
+        __v = __v3;
+    };
+}
+
+macro_rules! PIDFF_MISSING_FIELD__2 {
+    ($quirks:expr) => {
+        let mut __v: u32;
+        no_printk!(
+            c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *mut u8,
+            __stringify__3!()
+        );
+        no_printk!(
+            c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *mut u8,
+            __stringify__3!()
+        );
+        let __v2: *mut u32 = $quirks;
+        let __v3: u32 = ((unsafe { *__v2 as u64 }) | HID_PIDFF_QUIRK_MISSING_DEADBAND!())
+            as u32;
+        unsafe {
+            *__v2 = __v3;
+        }
+        __v = __v3;
+    };
+}
+
+macro_rules! PIDFF_MISSING_FIELD__3 {
+    ($quirks:expr) => {
+        let mut __v: u32;
+        no_printk!(
+            c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *mut u8,
+            __stringify__5!()
+        );
+        no_printk!(
+            c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *mut u8,
+            __stringify__5!()
+        );
+        let __v2: *mut u32 = $quirks;
+        let __v3: u32 = ((unsafe { *__v2 as u64 })
+            | HID_PIDFF_QUIRK_MISSING_NEG_SATURATION!()) as u32;
+        unsafe {
+            *__v2 = __v3;
+        }
+        __v = __v3;
+    };
+}
+
+macro_rules! PIDFF_MISSING_FIELD__4 {
+    ($quirks:expr) => {
+        let mut __v: u32;
+        no_printk!(
+            c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *mut u8,
+            __stringify__2!()
+        );
+        no_printk!(
+            c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *mut u8,
+            __stringify__2!()
+        );
+        let __v2: *mut u32 = $quirks;
+        let __v3: u32 = ((unsafe { *__v2 as u64 }) | HID_PIDFF_QUIRK_MISSING_DELAY!())
+            as u32;
+        unsafe {
+            *__v2 = __v3;
+        }
+        __v = __v3;
+    };
+}
+
+macro_rules! PIDFF_MISSING_FIELD__5 {
+    ($quirks:expr) => {
+        let mut __v: u32;
+        no_printk!(
+            c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *mut u8,
+            __stringify!()
+        );
+        no_printk!(
+            c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *mut u8,
+            __stringify!()
+        );
+        let __v2: *mut u32 = $quirks;
+        let __v3: u32 = ((unsafe { *__v2 as u64 }) | HID_PIDFF_QUIRK_MISSING_PBO!())
+            as u32;
+        unsafe {
+            *__v2 = __v3;
+        }
+        __v = __v3;
+    };
 }
 
 macro_rules! PIDFF_SET_ENVELOPE_IF_NEEDED {
-($type:ident, $effect:expr, $old:expr, $pidff:expr) => {
-if pidff_needs_set_envelope(unsafe { core::ptr::addr_of_mut!((*$effect).u.$type.envelope) }, if !$old.is_null() { unsafe { core::ptr::addr_of_mut!((*$old).u.$type.envelope) } } else { core::ptr::null_mut::<ff_envelope>() }) != 0 {
-pidff_set_envelope_report($pidff, unsafe { core::ptr::addr_of_mut!((*$effect).u.$type.envelope) });
+    ($type:ident, $effect:expr, $old:expr, $pidff:expr) => {
+        if pidff_needs_set_envelope(
+            unsafe { core::ptr::addr_of_mut!((*$effect).u.$type.envelope) },
+            if !::slate_support::opaque_is_null($old) {
+                unsafe { core::ptr::addr_of_mut!((*$old).u.$type.envelope) }
+            } else {
+                core::ptr::null_mut::<ff_envelope>()
+            },
+        ) != 0 {
+            pidff_set_envelope_report(
+                $pidff,
+                unsafe { core::ptr::addr_of_mut!((*$effect).u.$type.envelope) },
+            );
+        }
+    };
 }
-};
+
+macro_rules! PIDFF_SET_REPORT_IF_NEEDED {
+    ($effect:expr, $old:expr, $pidff:expr) => {
+        let __v: bool = if $old.is_null() {
+            true
+        } else {
+            pidff_needs_set_effect($effect, $old) != 0
+        };
+        if __v {
+            pidff_set_effect_report($pidff, $effect);
+        }
+    };
 }
+
+macro_rules! PIDFF_SET_REPORT_IF_NEEDED__2 {
+    ($effect:expr, $old:expr, $pidff:expr) => {
+        let __v: bool = if $old.is_null() {
+            true
+        } else {
+            pidff_needs_set_condition($effect, $old) != 0
+        };
+        if __v {
+            pidff_set_condition_report($pidff, $effect);
+        }
+    };
+}
+
+macro_rules! PIDFF_SET_REPORT_IF_NEEDED__3 {
+    ($effect:expr, $old:expr, $pidff:expr) => {
+        let __v: bool = if $old.is_null() {
+            true
+        } else {
+            pidff_needs_set_ramp($effect, $old) != 0
+        };
+        if __v {
+            pidff_set_ramp_report($pidff, $effect);
+        }
+    };
+}
+
+macro_rules! PIDFF_SET_REPORT_IF_NEEDED__4 {
+    ($effect:expr, $old:expr, $pidff:expr) => {
+        let __v: bool = if $old.is_null() {
+            true
+        } else {
+            pidff_needs_set_constant($effect, $old) != 0
+        };
+        if __v {
+            pidff_set_constant_report($pidff, $effect);
+        }
+    };
+}
+
+macro_rules! PIDFF_SET_REPORT_IF_NEEDED__5 {
+    ($effect:expr, $old:expr, $pidff:expr) => {
+        let __v: bool = if $old.is_null() {
+            true
+        } else {
+            pidff_needs_set_periodic($effect, $old) != 0
+        };
+        if __v {
+            pidff_set_periodic_report($pidff, $effect);
+        }
+    };
+}
+
+const PID_ATTACK_LEVEL: i32 = 1i32;
+
+const PID_ATTACK_TIME: i32 = 2i32;
+
+const PID_AXES_ENABLE: i32 = 0x55i32;
+
+const PID_BLOCK_FREE: i32 = 5i32;
+
+const PID_BLOCK_LOAD_ERROR: i32 = 2i32;
+
+const PID_BLOCK_LOAD_FULL: i32 = 1i32;
+
+const PID_BLOCK_LOAD_STATUS: i32 = 0x8bi32;
+
+const PID_BLOCK_LOAD_SUCCESS: i32 = 0i32;
+
+const PID_BLOCK_LOAD: i32 = 4i32;
+
+const PID_CONSTANT: i32 = 0i32;
+
+const PID_CP_OFFSET: i32 = 2i32;
+
+const PID_CREATE_NEW_EFFECT: i32 = 7i32;
+
+const PID_DAMPER: i32 = 8i32;
+
+const PID_DEADBAND: i32 = 7i32;
+
+const PID_DEVICE_CONTROL_ARRAY: i32 = 0x96i32;
+
+const PID_DEVICE_CONTROL: i32 = 6i32;
+
+const PID_DEVICE_GAIN_FIELD: i32 = 0i32;
+
+const PID_DEVICE_GAIN: i32 = 2i32;
+
+const PID_DEVICE_MANAGED_POOL: i32 = 2i32;
+
+const PID_DIRECTION_ENABLE: i32 = 5i32;
+
+const PID_DIRECTION: i32 = 0x57i32;
+
+const PID_DURATION: i32 = 1i32;
+
+const PID_EFFECTS_MAX: i32 = 64i32;
+
+const PID_EFFECT_BLOCK_INDEX: i32 = 0i32;
+
+const PID_EFFECT_OPERATION_ARRAY: i32 = 0x78i32;
+
+const PID_EFFECT_OPERATION: i32 = 1i32;
+
+const PID_EFFECT_START: i32 = 0i32;
+
+const PID_EFFECT_STOP: i32 = 1i32;
+
+const PID_EFFECT_TYPE: i32 = 0x25i32;
+
+const PID_ENABLE_ACTUATORS: i32 = 0i32;
+
+const PID_FADE_LEVEL: i32 = 3i32;
+
+const PID_FADE_TIME: i32 = 4i32;
+
+const PID_FRICTION: i32 = 10i32;
+
+const PID_GAIN: i32 = 2i32;
+
+const PID_INERTIA: i32 = 9i32;
+
+const PID_INFINITE: u16 = !0u32 as u16;
+
+const PID_LOOP_COUNT: i32 = 1i32;
+
+const PID_MAGNITUDE: i32 = 1i32;
+
+const PID_NEG_COEFFICIENT: i32 = 4i32;
+
+const PID_NEG_SATURATION: i32 = 6i32;
+
+const PID_OFFSET: i32 = 2i32;
+
+const PID_PARAM_BLOCK_OFFSET: i32 = 1i32;
+
+const PID_PERIOD: i32 = 4i32;
+
+const PID_PHASE: i32 = 3i32;
+
+const PID_POOL: i32 = 3i32;
+
+const PID_POS_COEFFICIENT: i32 = 3i32;
+
+const PID_POS_SATURATION: i32 = 5i32;
+
+const PID_RAMP_END: i32 = 2i32;
+
+const PID_RAMP_START: i32 = 1i32;
+
+const PID_RAMP: i32 = 1i32;
+
+const PID_RAM_POOL_AVAILABLE: i32 = 1i32;
+
+const PID_RAM_POOL_SIZE: i32 = 0i32;
+
+const PID_REQUIRED_REPORTS: i32 = 8i32;
+
+const PID_RESET: i32 = 3i32;
+
+const PID_SAW_DOWN: i32 = 6i32;
+
+const PID_SAW_UP: i32 = 5i32;
+
+const PID_SET_CONDITION: i32 = 9i32;
+
+const PID_SET_CONSTANT: i32 = 11i32;
+
+const PID_SET_EFFECT: i32 = 0i32;
+
+const PID_SET_ENVELOPE: i32 = 8i32;
+
+const PID_SET_PERIODIC: i32 = 10i32;
+
+const PID_SET_RAMP: i32 = 12i32;
+
+const PID_SIMULTANEOUS_MAX: i32 = 1i32;
+
+const PID_SINE: i32 = 3i32;
+
+const PID_SPRING: i32 = 7i32;
+
+const PID_SQUARE: i32 = 2i32;
+
+const PID_START_DELAY: i32 = 6i32;
+
+const PID_STOP_ALL_EFFECTS: i32 = 2i32;
+
+const PID_TRIANGLE: i32 = 4i32;
+
+const PID_TRIGGER_BUTTON: i32 = 3i32;
+
+const PID_TRIGGER_REPEAT_INT: i32 = 4i32;
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+const S16_MAX: i16 = (((!0u32 as u16) as i32) >> 1i32) as i16;
+
+macro_rules! S16_MIN {
+    () => {
+        (((((!0u32 as u16) as i32) >> 1i32) as i16) as i32)
+            .wrapping_neg()
+            .wrapping_sub(1) as i16
+    };
+}
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const U16_MAX: u16 = !0u32 as u16;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -6331,174 +7034,199 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
-macro_rules! __must_be_array__9 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1316>() as i32
-};
+macro_rules! __must_be_array__4 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1487>() as i32
+    };
 }
 
 macro_rules! __must_be_array__15 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1442>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1316>() as i32
+    };
 }
 
-macro_rules! __must_be_array__16 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1332>() as i32
-};
-}
-
-macro_rules! __must_be_array__24 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1431>() as i32
-};
-}
-
-macro_rules! __must_be_array__26 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1447>() as i32
-};
+macro_rules! __must_be_array__19 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1314>() as i32
+    };
 }
 
 macro_rules! __must_be_array__30 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1130>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1491>() as i32
+    };
 }
 
-macro_rules! __must_be_array__38 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1468>() as i32
-};
+macro_rules! __must_be_array__31 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1431>() as i32
+    };
 }
 
-macro_rules! __must_be_array__42 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1345>() as i32
-};
+macro_rules! __must_be_array__41 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1330>() as i32
+    };
 }
 
-macro_rules! __must_be_array__44 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1351>() as i32
-};
+macro_rules! __must_be_array__45 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1455>() as i32
+    };
 }
 
-macro_rules! __must_be_array__50 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1314>() as i32
-};
+macro_rules! __must_be_array__46 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1472>() as i32
+    };
+}
+
+macro_rules! __must_be_array__48 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1476>() as i32
+    };
+}
+
+macro_rules! __must_be_array__49 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1130>() as i32
+    };
+}
+
+macro_rules! __must_be_array__51 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1493>() as i32
+    };
 }
 
 macro_rules! __must_be_array__60 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1374>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1351>() as i32
+    };
 }
 
-macro_rules! __must_be_array__68 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1455>() as i32
-};
+macro_rules! __must_be_array__63 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1447>() as i32
+    };
 }
 
-macro_rules! __must_be_array__78 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1493>() as i32
-};
+macro_rules! __must_be_array__82 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1324>() as i32
+    };
 }
 
-macro_rules! __must_be_array__79 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1487>() as i32
-};
+macro_rules! __must_be_array__85 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_725>() as i32
+    };
 }
 
-macro_rules! __must_be_array__80 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1491>() as i32
-};
+macro_rules! __must_be_array__88 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1442>() as i32
+    };
 }
 
-macro_rules! __must_be_array__83 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_725>() as i32
-};
+macro_rules! __must_be_array__92 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1468>() as i32
+    };
 }
 
-macro_rules! __must_be_array__91 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1436>() as i32
-};
+macro_rules! __must_be_array__93 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1345>() as i32
+    };
 }
 
-macro_rules! __must_be_array__99 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1322>() as i32
-};
+macro_rules! __must_be_array__95 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1322>() as i32
+    };
 }
 
-macro_rules! __must_be_array__112 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1324>() as i32
-};
+macro_rules! __must_be_array__110 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1332>() as i32
+    };
 }
 
-macro_rules! __must_be_array__113 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1476>() as i32
-};
+macro_rules! __must_be_array__122 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1374>() as i32
+    };
 }
 
-macro_rules! __must_be_array__121 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1472>() as i32
-};
-}
-
-macro_rules! __must_be_array__123 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_pidff_c_1330>() as i32
-};
+macro_rules! __must_be_array__124 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_pidff_c_1436>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__2 {
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __sign_use for integer expressions:
@@ -6523,15 +7251,82 @@ ____or!()
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__2 {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
+}
+
+macro_rules! __stringify_1__2 {
+    () => {
+        c"PBO".as_ptr() as *mut u8
+    };
+}
+
+macro_rules! __stringify_1__3 {
+    () => {
+        c"DELAY".as_ptr() as *mut u8
+    };
+}
+
+macro_rules! __stringify_1__6 {
+    () => {
+        c"DEADBAND".as_ptr() as *mut u8
+    };
+}
+
+macro_rules! __stringify_1__8 {
+    () => {
+        c"NEG_COEFFICIENT".as_ptr() as *mut u8
+    };
+}
+
+macro_rules! __stringify_1__10 {
+    () => {
+        c"NEG_SATURATION".as_ptr() as *mut u8
+    };
+}
+
+macro_rules! __stringify {
+    () => {
+        __stringify_1__2!()
+    };
+}
+
+macro_rules! __stringify__2 {
+    () => {
+        __stringify_1__3!()
+    };
+}
+
+macro_rules! __stringify__3 {
+    () => {
+        __stringify_1__6!()
+    };
+}
+
+macro_rules! __stringify__4 {
+    () => {
+        __stringify_1__8!()
+    };
+}
+
+macro_rules! __stringify__5 {
+    () => {
+        __stringify_1__10!()
+    };
 }
 
 macro_rules! __types_ok3__2 {
-($ux:expr, $uy:expr, $uz:expr) => {
-__sign_use__2!($ux) & __sign_use__2!($uy) & __sign_use__2!($uz)
-};
+    ($ux:expr, $uy:expr, $uz:expr) => {
+        __sign_use__2!($ux) & __sign_use__2!($uy) & __sign_use__2!($uz)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -6544,27 +7339,21 @@ __sign_use__2!($ux) & __sign_use__2!($uy) & __sign_use__2!($uz)
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -6577,34 +7366,19 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__2 {
-($ptr:expr) => {
-{
-let mut __v: *mut hid_report;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__7!() as isize)) }) as *mut ()) as *mut hid_report;
-__v
-}
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -6614,60 +7388,356 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__4!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+macro_rules! container_of__3 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__6!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__4 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut hid_report;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__8!() as isize)) as *mut ())
+                    as *mut hid_report
+            };
+            __v
+        }
+    };
+}
+
+macro_rules! dev_dbg {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_no_printk!(c"\x017".as_ptr() as *mut u8, $dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! dev_dbg__4 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2
+        );
+    };
+}
+
+macro_rules! dev_dbg__2 {
+    ($dev:expr, $fmt:expr) => {
+        dev_no_printk__2!(c"\x017".as_ptr() as *mut u8, $dev, $fmt);
+    };
+}
+
+macro_rules! dev_dbg__3 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1
+        );
+    };
+}
+
+macro_rules! dev_err__2 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap!($dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! dev_err {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__2!($dev, $fmt);
+    };
+}
+
+macro_rules! dev_info {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__6!($dev, $fmt);
+    };
+}
+
+/// Dummy dev_printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! dev_no_printk__2 {
+    ($level:expr, $dev:expr, $fmt:expr) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _dev_printk(
+                    ($level) as *const u8,
+                    ($dev) as *const device,
+                    ($fmt) as *const u8,
+                )
+            };
+        }
+    };
+}
+
+/// Dummy dev_printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! dev_no_printk {
+    ($level:expr, $dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _dev_printk(
+                    ($level) as *const u8,
+                    ($dev) as *const device,
+                    ($fmt) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! dev_notice {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__10!($dev, $fmt);
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap__5 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_warn(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__2 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_err(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__10 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_notice(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__6 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_info(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_err(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__4 {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_warn(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_warn {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__5!($dev, $fmt);
+    };
+}
+
+macro_rules! dev_warn__3 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        dev_printk_index_wrap__4!($dev, $fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! dev_warn__2 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap__4!($dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! hid_dbg__3 {
+    ($hid:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        unsafe {
+            dev_dbg__3!(
+                core::ptr::addr_of_mut!((*$hid).dev),
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1
+            );
+        }
+    };
+}
+
+macro_rules! hid_dbg {
+    ($hid:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        unsafe {
+            dev_dbg!(core::ptr::addr_of_mut!((*$hid).dev), $fmt, $__VA_ARGS____0);
+        }
+    };
+}
+
+macro_rules! hid_dbg__4 {
+    ($hid:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        unsafe {
+            dev_dbg__4!(
+                core::ptr::addr_of_mut!((*$hid).dev),
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2
+            );
+        }
+    };
+}
+
+macro_rules! hid_dbg__2 {
+    ($hid:expr, $fmt:expr) => {
+        unsafe {
+            dev_dbg__2!(core::ptr::addr_of_mut!((*$hid).dev), $fmt);
+        }
+    };
+}
+
+macro_rules! hid_err__2 {
+    ($hid:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        unsafe {
+            dev_err__2!(core::ptr::addr_of_mut!((*$hid).dev), $fmt, $__VA_ARGS____0);
+        }
+    };
+}
+
+macro_rules! hid_err {
+    ($hid:expr, $fmt:expr) => {
+        unsafe {
+            dev_err!(core::ptr::addr_of_mut!((*$hid).dev), $fmt);
+        }
+    };
+}
+
+macro_rules! hid_info {
+    ($hid:expr, $fmt:expr) => {
+        unsafe {
+            dev_info!(core::ptr::addr_of_mut!((*$hid).dev), $fmt);
+        }
+    };
+}
+
+macro_rules! hid_notice {
+    ($hid:expr, $fmt:expr) => {
+        unsafe {
+            dev_notice!(core::ptr::addr_of_mut!((*$hid).dev), $fmt);
+        }
+    };
+}
+
+macro_rules! hid_warn__3 {
+    ($hid:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        unsafe {
+            dev_warn__3!(
+                core::ptr::addr_of_mut!((*$hid).dev),
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1
+            );
+        }
+    };
+}
+
+macro_rules! hid_warn__2 {
+    ($hid:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        unsafe {
+            dev_warn__2!(core::ptr::addr_of_mut!((*$hid).dev), $fmt, $__VA_ARGS____0);
+        }
+    };
+}
+
+macro_rules! hid_warn {
+    ($hid:expr, $fmt:expr) => {
+        unsafe {
+            dev_warn!(core::ptr::addr_of_mut!((*$hid).dev), $fmt);
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
-macro_rules! is_signed_type__2 {
-() => {
-1i32.wrapping_neg() < 1
-};
+macro_rules! is_signed_type__3 {
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -6675,9 +7745,9 @@ macro_rules! likely {
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry {
-($ptr:expr, $type:ty) => {
-container_of!($ptr, $type)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__3!($ptr, $type)
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -6685,9 +7755,9 @@ container_of!($ptr, $type)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__2 {
-($ptr:expr) => {
-container_of__2!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__4!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -6695,9 +7765,24 @@ container_of__2!($ptr)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
+}
+
+/// list_first_entry - get the first element from a list
+/// @ptr:	the list head to take the element from.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+///
+/// Note, that list is expected to be not empty.
+macro_rules! list_first_entry__30 {
+    ($ptr:expr, $type:ty) => {
+        unsafe { list_entry!((*$ptr).next, $type) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -6707,42 +7792,111 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_first_entry {
-($ptr:expr) => {
-list_entry__2!(unsafe { (*$ptr).next })
-};
-}
-
-/// list_first_entry - get the first element from a list
-/// @ptr:	the list head to take the element from.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-///
-/// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__43 {
-($ptr:expr, $type:ty) => {
-list_entry!(unsafe { (*$ptr).next }, $type)
-};
+    ($ptr:expr) => {
+        unsafe { list_entry__2!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry {
-($pos:expr, $member:ident) => {
-list_entry__2!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__2!((*$pos).$member.next) }
+    };
 }
 
-macro_rules! offsetof__7 {
-() => {
-core::mem::offset_of!(hid_report, list) as u64
-};
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
 }
 
-macro_rules! offsetof__4 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, list) as u64
-};
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk__2 {
+    ($fmt:expr) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8) };
+        }
+        __v = 0;
+    };
+}
+
+macro_rules! offsetof__8 {
+    () => {
+        core::mem::offset_of!(hid_report, list) as u64
+    };
+}
+
+macro_rules! offsetof__6 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, list) as u64
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -6751,28 +7905,28 @@ core::mem::offset_of!($TYPE, list) as u64
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
     static mut kstat: kernel_stat;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
@@ -6815,24 +7969,21 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6841,13 +7992,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6856,7 +8005,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -6864,20 +8012,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -7002,7 +8147,7 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -7025,11 +8170,11 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
@@ -7039,41 +8184,36 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -7090,39 +8230,32 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7130,19 +8263,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7154,38 +8285,55 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
+#[inline(always)]
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+}
 
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
-}
-
-#[inline(always)]
-fn arch_test_and_clear_bit(mut nr: i64, mut addr: *mut u64) -> bool {
-let mut __v0: bool;
-let mut c: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!("lock  btrq  {2:r}, ({0:r})\nsetc {1}", in(reg) addr, lateout(reg_byte) __t0, in(reg) nr as u64, options(nostack, att_syntax));
-c = (__t0 as u8) != 0;
-}
-__v0 = c;
-__v0
+fn arch_test_and_clear_bit(nr: i64, addr: *mut u64) -> bool {
+    let mut __v0: bool;
+    let mut c: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "lock  btrq  {2:r}, ({0:r})\nsetc {1}",
+                in(reg) addr,
+                lateout(reg_byte) __t0,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        c = __t0 != 0;
+    }
+    __v0 = c;
+    __v0
 }
 
 // __ffs - find first set bit in word
@@ -7198,51 +8346,54 @@ __v0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}", const 2 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}",
+                    const 2i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -7253,15 +8404,21 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn test_and_clear_bit(nr: i64, addr: *mut u64) -> bool {
-kcsan_mb!();
-instrument_atomic_read_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_and_clear_bit(nr, addr)
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_and_clear_bit(nr, addr)
 }
 
 #[repr(C, align(64))]
@@ -7269,7 +8426,6 @@ arch_test_and_clear_bit(nr, addr)
 struct cacheline_padding {
     x: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7279,7 +8435,6 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct orc_entry {
@@ -7287,7 +8442,6 @@ struct orc_entry {
     bp_offset: i16,
     __slate_bits_0: __slate_bits::__SlateBits95U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7297,20 +8451,17 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits96U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -7338,13 +8489,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -7353,13 +8502,11 @@ struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -7372,30 +8519,28 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 fn list_empty(head: *const list_head) -> i32 {
-let mut __v0: *mut list_head;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_22() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *const *mut list_head) };
-(__v0 == (head as *mut list_head)) as i32
+    let mut __v0: *mut list_head;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_22() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*head).next) as *const *mut list_head,
+        )
+    };
+    (__v0 == (head as *mut list_head)) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -7407,80 +8552,89 @@ __v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *c
 // @member:	the name of the list_head within the struct.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_57() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_57() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -7490,25 +8644,21 @@ struct range {
     end: u64,
 }
 
-
 fn div_s64_rem(dividend: i64, divisor: i32, remainder: &mut i32) -> i64 {
-unsafe {
-*(remainder as *mut i32) = (dividend % (divisor as i64)) as i32;
-}
-dividend / (divisor as i64)
+    *remainder = (dividend % (divisor as i64)) as i32;
+    dividend / (divisor as i64)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
 
-
 fn div_s64(dividend: i64, divisor: i32) -> i64 {
-let mut remainder: i32 = 0;
-div_s64_rem(dividend, divisor, unsafe { &mut (*core::ptr::addr_of_mut!(remainder)) })
+    let mut remainder: i32 = 0;
+    div_s64_rem(dividend, divisor, &mut remainder)
 }
 
 // DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
@@ -7542,26 +8692,21 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7570,7 +8715,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7583,7 +8727,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -7593,14 +8736,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7611,7 +8752,6 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __call_single_node {
@@ -7621,7 +8761,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
@@ -7629,13 +8768,11 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7644,7 +8781,6 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -7652,7 +8788,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7663,7 +8798,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7671,19 +8805,15 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7692,7 +8822,6 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -7700,23 +8829,20 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7724,13 +8850,11 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7739,14 +8863,12 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7756,7 +8878,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -7765,20 +8886,17 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7788,18 +8906,13 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7809,19 +8922,15 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7829,7 +8938,6 @@ struct rb_root_cached {
     rb_root: rb_root,
     rb_leftmost: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7842,7 +8950,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -7851,10 +8958,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7864,19 +8970,15 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7885,20 +8987,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7908,19 +9007,15 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7929,12 +9024,9 @@ struct timerqueue_linked_node {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7950,7 +9042,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -7960,15 +9051,13 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7976,7 +9065,6 @@ struct rlimit {
     rlim_cur: u64,
     rlim_max: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7986,13 +9074,11 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8000,7 +9086,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8011,7 +9096,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -8019,7 +9103,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8031,14 +9114,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8050,7 +9131,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -8059,14 +9139,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8076,14 +9154,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8093,7 +9169,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union sigval {
@@ -8101,16 +9176,14 @@ union sigval {
     sival_ptr: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8124,21 +9197,18 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8146,16 +9216,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8165,7 +9233,6 @@ struct syscall_user_dispatch {
     len: u64,
     on_dispatch: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8179,14 +9246,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8196,7 +9261,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -8205,12 +9269,9 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8220,21 +9281,17 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8242,7 +9299,6 @@ union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8253,14 +9309,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8270,14 +9324,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8286,13 +9338,11 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8301,7 +9351,6 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
@@ -8309,14 +9358,12 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8328,7 +9375,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -8337,13 +9383,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8362,20 +9406,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8385,14 +9426,12 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8401,76 +9440,54 @@ union unwind_task_id {
     id: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -8521,42 +9538,29 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8570,14 +9574,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8592,7 +9594,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8624,24 +9625,17 @@ struct sched_statistics {
     nr_wakeups_affine_attempts: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8674,7 +9668,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -8686,7 +9679,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8708,14 +9700,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -8725,12 +9715,9 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8738,12 +9725,9 @@ struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8862,16 +9846,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -8955,7 +9939,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -8964,7 +9947,6 @@ struct __SlateRecord_sched_h_791 {
     exp_hint: u8,
     need_mb: u8,
 }
-
 
 // Per process flags
 // I'm a virtual CPU
@@ -8992,7 +9974,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -9007,14 +9988,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -9141,12 +10120,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -9159,17 +10135,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9178,7 +10152,6 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
@@ -9186,24 +10159,17 @@ struct completion {
     wait: swait_queue_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9215,7 +10181,6 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
@@ -9223,12 +10188,9 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9237,15 +10199,12 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -9255,14 +10214,13 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -9270,7 +10228,6 @@ kt
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9281,12 +10238,9 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9295,7 +10249,6 @@ struct rcu_work {
     rcu: callback_head,
     wq: *mut workqueue_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9308,14 +10261,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9339,7 +10290,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -9352,12 +10302,9 @@ struct srcu_node {
     grphi: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9380,14 +10327,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9399,7 +10345,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe {
@@ -9409,7 +10354,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -9418,7 +10362,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -9426,7 +10369,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9444,14 +10386,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9468,12 +10408,9 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9481,14 +10418,12 @@ struct uprobes_state {
     xol_area: *mut xol_area,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9498,7 +10433,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -9507,7 +10441,6 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
@@ -9515,14 +10448,12 @@ struct __SlateRecord_uprobes_h_44 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_48 {
     reg_offset: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9533,12 +10464,11 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -9546,20 +10476,18 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9568,14 +10496,12 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
     autask: arch_uprobe_task,
     vaddr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9584,29 +10510,24 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9617,25 +10538,19 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9645,12 +10560,9 @@ struct pfnmap_track_ctx {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9660,7 +10572,6 @@ struct mmap_action {
     error_override: i32,
     __slate_bits_0: __slate_bits::__SlateBits398U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9672,7 +10583,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -9681,7 +10591,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9692,14 +10601,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9708,22 +10615,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9732,23 +10635,20 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9759,13 +10659,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9774,19 +10673,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9796,14 +10693,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9820,7 +10715,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -9830,7 +10725,6 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -9838,15 +10732,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9855,17 +10747,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9874,18 +10764,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9894,14 +10782,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9911,14 +10797,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9931,15 +10815,13 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9947,7 +10829,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -9960,14 +10841,13 @@ struct mm_struct {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits429U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9976,7 +10856,6 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -9984,7 +10863,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9995,14 +10873,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10013,12 +10889,9 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -10026,132 +10899,139 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[repr(C)]
@@ -10161,7 +11041,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -10169,20 +11048,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10191,31 +11066,32 @@ struct __SlateRecord_mm_types_h_1062 {
     rb_subtree_last: u64,
 }
 
-
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10228,11 +11104,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -10244,7 +11120,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -10265,47 +11141,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 // __alloc_objs - Allocate objects of a given type using
 // @KMALLOC: which size-based kmalloc wrapper to allocate with.
@@ -10317,7 +11186,7 @@ struct mmu_notifier_subscriptions {
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -10330,18 +11199,13 @@ struct hid_device_id {
     driver_data: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10351,7 +11215,6 @@ struct input_id {
     product: u16,
     version: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10364,12 +11227,9 @@ struct input_absinfo {
     resolution: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10381,7 +11241,6 @@ struct input_keymap_entry {
     scancode: [u8; 32],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_replay {
@@ -10389,14 +11248,12 @@ struct ff_replay {
     delay: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_trigger {
     button: u16,
     interval: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10407,14 +11264,12 @@ struct ff_envelope {
     fade_level: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_constant_effect {
     level: i16,
     envelope: ff_envelope,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10423,7 +11278,6 @@ struct ff_ramp_effect {
     end_level: i16,
     envelope: ff_envelope,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10435,7 +11289,6 @@ struct ff_condition_effect {
     deadband: u16,
     center: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10450,14 +11303,12 @@ struct ff_periodic_effect {
     custom_data: *mut i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_rumble_effect {
     strong_magnitude: u16,
     weak_magnitude: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10470,7 +11321,6 @@ struct ff_haptic_effect {
     retrigger_period: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_effect {
@@ -10482,7 +11332,6 @@ struct ff_effect {
     u: __SlateRecord_input_h_480,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xarray {
@@ -10490,7 +11339,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -10501,7 +11349,6 @@ struct idr {
     idr_base: u32,
     idr_next: u32,
 }
-
 
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
@@ -10515,13 +11362,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10531,7 +11376,6 @@ struct kernfs_elem_attr {
     size: i64,
     notify_next: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10544,12 +11388,11 @@ union __SlateRecord_input_h_480 {
     haptic: ff_haptic_effect,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -10563,7 +11406,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10581,7 +11423,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits471U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10601,7 +11442,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -10612,7 +11452,6 @@ struct kobj_ns_type_operations {
     initial_ns: Option<unsafe extern "C" fn() -> *const ns_common>,
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10626,8 +11465,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -10646,14 +11485,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10665,7 +11502,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10680,30 +11516,21 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10712,12 +11539,9 @@ struct sysfs_ops {
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 // buffer for the variables
 #[repr(C)]
@@ -10733,7 +11557,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits473U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -10742,9 +11565,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10756,7 +11578,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -10765,7 +11586,6 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -10773,7 +11593,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10784,19 +11603,15 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10826,14 +11641,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10852,8 +11665,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits498U2,
     links_count: u32,
     request: u32,
@@ -10871,7 +11684,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits498U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -10883,7 +11695,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10912,7 +11723,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
@@ -10920,14 +11730,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10942,18 +11750,16 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10968,14 +11774,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10991,14 +11795,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11007,29 +11809,24 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11038,12 +11835,9 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11051,7 +11845,6 @@ struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11064,12 +11857,9 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fwnode_handle {
-}
-
+struct fwnode_handle {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11080,7 +11870,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11095,9 +11884,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11107,21 +11895,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11130,13 +11915,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -11148,14 +11931,12 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11167,13 +11948,11 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11181,7 +11960,6 @@ struct assoc_array {
     root: *mut assoc_array_ptr,
     nr_leaves_on_tree: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11191,12 +11969,9 @@ struct key_tag {
     removed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11208,14 +11983,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11224,14 +11997,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11244,7 +12015,6 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_restriction {
@@ -11253,7 +12023,6 @@ struct key_restriction {
     keytype: *mut key_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_78 {
@@ -11261,7 +12030,6 @@ union __SlateRecord_uio_h_78 {
     folioq_slot: u8,
     xarray_start: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11274,8 +12042,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -11286,42 +12054,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -11341,7 +12106,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -11352,7 +12116,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11368,43 +12131,39 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11415,12 +12174,9 @@ struct sighand_struct {
     action: [k_sigaction; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11434,14 +12190,12 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
     expires: u64,
     incr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11450,7 +12204,6 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
@@ -11458,22 +12211,19 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11482,12 +12232,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11496,14 +12243,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11515,14 +12260,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11531,14 +12274,12 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_thread {
     task: *mut task_struct,
     next: *mut core_thread,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11547,21 +12288,17 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11572,12 +12309,11 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -11592,7 +12328,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits281U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -11642,25 +12378,27 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_395() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_395() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -11672,7 +12410,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -11680,22 +12417,18 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11704,12 +12437,9 @@ struct kqid {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11725,7 +12455,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -11740,7 +12469,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -11750,14 +12478,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11772,7 +12499,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -11784,20 +12510,18 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11820,7 +12544,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -11836,14 +12559,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11857,7 +12578,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11875,7 +12595,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -11884,7 +12603,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11896,7 +12614,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -11906,7 +12623,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11941,7 +12657,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -11962,7 +12677,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -11983,7 +12698,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -11992,7 +12707,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -12013,7 +12728,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -12024,14 +12738,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -12040,7 +12752,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12063,7 +12774,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -12084,42 +12794,29 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12127,7 +12824,6 @@ struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12137,12 +12833,9 @@ struct semaphore {
     first_waiter: *mut semaphore_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12151,15 +12844,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12170,14 +12861,12 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
     lock_count: u64,
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12186,29 +12875,29 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_416() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_416() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12217,7 +12906,6 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
@@ -12225,13 +12913,11 @@ struct __SlateRecord_dcache_h_51 {
     len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -12239,9 +12925,7 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12249,7 +12933,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12260,19 +12943,15 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct semaphore_waiter {
-}
-
+struct semaphore_waiter {}
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -12299,12 +12978,9 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
+struct request_queue {}
 
 // non-RWF related bits - start at 16
 #[repr(C)]
@@ -12319,7 +12995,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12344,7 +13019,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -12352,7 +13026,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -12363,7 +13037,6 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12371,18 +13044,13 @@ struct inode_state_flags {
     __state: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12392,8 +13060,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -12424,12 +13092,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -12440,58 +13108,43 @@ struct inode {
     i_private: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
@@ -12502,17 +13155,14 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12525,7 +13175,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12548,9 +13197,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12559,14 +13207,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12575,12 +13221,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12588,7 +13231,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12599,12 +13241,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 // Multigrain timestamps
 //
@@ -12621,7 +13260,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12662,7 +13300,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -12670,14 +13307,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12688,18 +13323,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
@@ -12733,12 +13363,9 @@ struct inode_operations {
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -12773,7 +13400,6 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
@@ -12781,13 +13407,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12796,7 +13420,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12820,7 +13443,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -12828,7 +13450,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12841,7 +13462,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -12850,7 +13470,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12864,14 +13483,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12883,19 +13500,15 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12903,7 +13516,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12914,7 +13526,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -12924,7 +13535,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12937,36 +13547,25 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12974,7 +13573,6 @@ struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12985,19 +13583,15 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -13009,30 +13603,21 @@ struct mod_kallsyms {
     typetab: *mut u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -13094,9 +13679,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13107,7 +13691,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -13116,7 +13699,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13143,7 +13725,6 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -13151,30 +13732,21 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct input_dev_poller {
-}
-
+struct input_dev_poller {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13182,11 +13754,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13195,7 +13766,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13206,12 +13776,9 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct input_mt {
-}
-
+struct input_mt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13219,7 +13786,6 @@ struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13230,7 +13796,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13275,14 +13840,12 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13291,12 +13854,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13322,7 +13882,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits495U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_h_754 {
@@ -13333,14 +13892,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13363,7 +13920,6 @@ struct input_device_id {
     driver_info: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_value {
@@ -13371,7 +13927,6 @@ struct input_value {
     code: u16,
     value: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13428,7 +13983,6 @@ struct input_dev {
     ready: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_handler {
@@ -13449,43 +14003,31 @@ struct input_handler {
     node: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13500,14 +14042,12 @@ struct input_handle {
     h_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_user_namespace_h_26 {
     __slate_anon_0: __SlateRecord_user_namespace_h_27,
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13516,7 +14056,6 @@ struct __SlateRecord_user_namespace_h_27 {
     nr_extents: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_31 {
@@ -13524,12 +14063,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13549,7 +14085,6 @@ struct ff_device {
     effect_owners: [*mut file; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vmem_altmap {
@@ -13561,7 +14096,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -13570,7 +14104,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13586,7 +14119,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -13604,7 +14136,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13626,7 +14157,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -13759,12 +14289,9 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13783,7 +14310,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -13793,14 +14319,12 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13809,18 +14333,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13829,7 +14351,6 @@ union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_645 {
@@ -13837,12 +14358,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13851,7 +14369,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -13859,12 +14376,9 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13877,7 +14391,6 @@ struct ns_common {
     __slate_anon_5: ns_tree,
     ns_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13893,30 +14406,21 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct fs_pin {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13926,13 +14430,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13942,8 +14444,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -13959,19 +14461,17 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13980,24 +14480,17 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14007,7 +14500,6 @@ struct cgroup_file {
     notify_timer: timer_list,
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14021,7 +14513,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -14031,7 +14523,6 @@ struct cgroup_subsys_state {
     kill_finish_work: work_struct,
     rstat_flush_next: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14060,14 +14551,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14078,7 +14567,6 @@ struct css_rstat_cpu {
     owner: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_rstat_base_cpu {
@@ -14088,7 +14576,6 @@ struct cgroup_rstat_base_cpu {
     subtree_bstat: cgroup_base_stat,
     last_subtree_bstat: cgroup_base_stat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14102,138 +14589,129 @@ struct cgroup_freezer_state {
     frozen_nsec: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_hid_pidff_c_725 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_725 {
-}
-
+struct __SlateRecord_hid_pidff_c_1130 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1130 {
-}
-
+struct __SlateRecord_hid_pidff_c_1314 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1314 {
-}
-
+struct __SlateRecord_hid_pidff_c_1316 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1316 {
-}
-
+struct __SlateRecord_hid_pidff_c_1322 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1322 {
-}
-
+struct __SlateRecord_hid_pidff_c_1324 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1324 {
-}
-
+struct __SlateRecord_hid_pidff_c_1330 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1330 {
-}
-
+struct __SlateRecord_hid_pidff_c_1332 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1332 {
-}
-
+struct __SlateRecord_hid_pidff_c_1345 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1345 {
-}
-
+struct __SlateRecord_hid_pidff_c_1351 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1351 {
-}
-
+struct __SlateRecord_hid_pidff_c_1374 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1374 {
-}
-
+struct __SlateRecord_hid_pidff_c_1431 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1431 {
-}
-
+struct __SlateRecord_hid_pidff_c_1436 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1436 {
-}
-
+struct __SlateRecord_hid_pidff_c_1442 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1442 {
-}
-
+struct __SlateRecord_hid_pidff_c_1447 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1447 {
-}
-
+struct __SlateRecord_hid_pidff_c_1455 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1455 {
-}
-
+struct __SlateRecord_hid_pidff_c_1468 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1468 {
-}
-
+struct __SlateRecord_hid_pidff_c_1472 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1472 {
-}
-
+struct __SlateRecord_hid_pidff_c_1476 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1476 {
-}
-
+struct __SlateRecord_hid_pidff_c_1487 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1487 {
-}
-
+struct __SlateRecord_hid_pidff_c_1491 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1491 {
-}
+struct __SlateRecord_hid_pidff_c_1493 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_hid_pidff_c_1493 {
-}
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
 
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const HID_OUTPUT_REPORT: u32 = 1;
+
+const HID_FEATURE_REPORT: u32 = 2;
+
+const HID_REQ_GET_REPORT: u32 = 1;
+
+const HID_REQ_SET_REPORT: u32 = 9;
+
+const PID_AXES_COUNT: u32 = 9;
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -14377,30 +14855,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits96U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits115U0 {
@@ -14513,18 +14970,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits95U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits398U0 {
@@ -14532,6 +14980,102 @@ mod __slate_bits {
         pub hide_from_rmap_until_complete: bool,
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
+    }
+}
+
+impl __slate_bits::__SlateBits96U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits95U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
     }
 }
 
@@ -14579,7 +15123,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -14588,13 +15131,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14621,7 +15163,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14659,7 +15200,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -14669,7 +15209,6 @@ struct cgroup_namespace {
     root_cset: *mut css_set,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fprop_local_percpu {
@@ -14677,7 +15216,6 @@ struct fprop_local_percpu {
     period: u32,
     lock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14690,7 +15228,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -14709,7 +15247,6 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct backing_dev_info {
@@ -14723,7 +15260,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -14734,7 +15271,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -14742,7 +15278,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14753,10 +15288,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -14764,14 +15299,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14781,7 +15315,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14797,7 +15330,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xattr_handler {
@@ -14808,7 +15340,6 @@ struct xattr_handler {
     get: Option<unsafe extern "C" fn(*const xattr_handler, *mut dentry, *mut inode, *const u8, *mut (), u64) -> i32>,
     set: Option<unsafe extern "C" fn(*const xattr_handler, *mut mnt_idmap, *mut dentry, *mut inode, *const u8, *const (), u64, i32) -> i32>,
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -14833,7 +15364,6 @@ struct pid_namespace {
     work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_collection {
@@ -14842,7 +15372,6 @@ struct hid_collection {
     usage: u32,
     level: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14859,7 +15388,6 @@ struct hid_usage {
     hat_dir: i16,
     wheel_accumulated: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14891,7 +15419,6 @@ struct hid_field {
     slot_idx: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_field_entry {
@@ -14901,8 +15428,11 @@ struct hid_field_entry {
     priority: i32,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_hid_pidff_init_with_quirks: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym hid_pidff_init_with_quirks, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_hid_pidff_init_with_quirks: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym hid_pidff_init_with_quirks,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14922,7 +15452,6 @@ struct hid_report {
     tool: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_report_enum {
@@ -14930,7 +15459,6 @@ struct hid_report_enum {
     report_list: list_head,
     report_id_hash: [*mut hid_report; 256],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14943,7 +15471,6 @@ struct hid_input {
     application: u32,
     registered: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15003,13 +15530,11 @@ struct hid_device {
     id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_report_id {
     report_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15018,7 +15543,6 @@ struct hid_usage_id {
     usage_type: u32,
     usage_code: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15048,7 +15572,6 @@ struct hid_driver {
     driver: device_driver,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_ll_driver {
@@ -15067,80 +15590,94 @@ struct hid_ll_driver {
     max_buffer_size: u32,
 }
 
-
 fn hid_device_io_start(hid: *mut hid_device) {
-if unsafe { (*hid).io_started } {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*hid).dev) as *const device, c"io already started\n".as_ptr() as *const u8) };
-return;
-}
-unsafe {
-(*hid).io_started = true;
-}
-unsafe { up(core::ptr::addr_of_mut!((*hid).driver_input_lock)) };
+    if unsafe { (*hid).io_started } {
+        unsafe {
+            dev_warn!(
+                core::ptr::addr_of_mut!((*hid).dev),
+                c"io already started\n".as_ptr() as *mut u8
+            );
+        }
+        return;
+    }
+    unsafe {
+        (*hid).io_started = true;
+    }
+    unsafe { up(core::ptr::addr_of_mut!((*hid).driver_input_lock)) };
 }
 
 fn hid_device_io_stop(hid: *mut hid_device) {
-if !unsafe { (*hid).io_started } {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*hid).dev) as *const device, c"io already stopped\n".as_ptr() as *const u8) };
-return;
-}
-unsafe {
-(*hid).io_started = false;
-}
-unsafe { down(core::ptr::addr_of_mut!((*hid).driver_input_lock)) };
+    if !unsafe { (*hid).io_started } {
+        unsafe {
+            dev_warn!(
+                core::ptr::addr_of_mut!((*hid).dev),
+                c"io already stopped\n".as_ptr() as *mut u8
+            );
+        }
+        return;
+    }
+    unsafe {
+        (*hid).io_started = false;
+    }
+    unsafe { down(core::ptr::addr_of_mut!((*hid).driver_input_lock)) };
 }
 
 fn hid_hw_wait(hdev: *mut hid_device) {
-if (unsafe { (*(*hdev).ll_driver).wait }) != None {
-unsafe { unsafe { (*(*hdev).ll_driver).wait }.unwrap()(hdev) };
-}
+    if (unsafe { (*(*hdev).ll_driver).wait }) != None {
+        unsafe { (*(*hdev).ll_driver).wait.unwrap()(hdev) };
+    }
 }
 
-// Linux Force Feedback API uses miliseconds as time unit
-// Report usage table used to put reports into an array
-static pidff_reports: [u8; 13] = [33, 119, 125, 127, 137, 144, 150, 171, 90, 95, 110, 115, 116];
+static pidff_reports: [u8; 13] = [
+    0x21, 0x77, 0x7d, 0x7f, 137, 144, 150, 171, 0x5a, 0x5f, 0x6e, 0x73, 0x74,
+];
 
 // device_control is really 0x95, but 0x96 specified
 // as it is the usage of the only field in that report.
-// PID special fields
-// Value usage tables used to put fields and values into arrays
-static pidff_set_effect: [u8; 7] = [34, 80, 82, 83, 84, 86, 167];
+static pidff_set_effect: [u8; 7] = [0x22, 0x50, 0x52, 0x53, 0x54, 0x56, 167];
 
-static pidff_set_envelope: [u8; 5] = [34, 91, 92, 93, 94];
+static pidff_set_envelope: [u8; 5] = [0x22, 0x5b, 0x5c, 0x5d, 0x5e];
 
-static pidff_set_condition: [u8; 8] = [34, 35, 96, 97, 98, 99, 100, 101];
+static pidff_set_condition: [u8; 8] = [0x22, 0x23, 0x60, 0x61, 0x62, 0x63, 0x64, 0x65];
 
-static pidff_set_periodic: [u8; 5] = [34, 112, 111, 113, 114];
+static pidff_set_periodic: [u8; 5] = [0x22, 0x70, 0x6f, 0x71, 0x72];
 
-static pidff_set_constant: [u8; 2] = [34, 112];
+static pidff_set_constant: [u8; 2] = [0x22, 0x70];
 
-static pidff_set_ramp: [u8; 3] = [34, 117, 118];
+static pidff_set_ramp: [u8; 3] = [0x22, 0x75, 0x76];
 
-static pidff_block_load: [u8; 2] = [34, 172];
+static pidff_block_load: [u8; 2] = [0x22, 172];
 
-static pidff_effect_operation: [u8; 2] = [34, 124];
+static pidff_effect_operation: [u8; 2] = [0x22, 0x7c];
 
-static pidff_block_free: [u8; 1] = [34];
+static pidff_block_free: [u8; 1] = [0x22];
 
-static pidff_device_gain: [u8; 1] = [126];
+static pidff_device_gain: [u8; 1] = [0x7e];
 
 static pidff_pool: [u8; 3] = [128, 131, 169];
 
-// Special field key tables used to put special field keys into arrays
 static pidff_device_control: [u8; 6] = [151, 152, 153, 154, 155, 156];
 
-static pidff_effect_types: [u8; 11] = [38, 39, 48, 49, 50, 51, 52, 64, 65, 66, 67];
+static pidff_effect_types: [u8; 11] = [
+    0x26, 0x27, 0x30, 0x31, 0x32, 0x33, 0x34, 0x40, 0x41, 0x42, 0x43,
+];
 
 static pidff_block_load_status: [u8; 3] = [140, 141, 142];
 
-static pidff_effect_operation_status: [u8; 2] = [121, 123];
+static pidff_effect_operation_status: [u8; 2] = [0x79, 0x7b];
 
 // AXES_ENABLE and DIRECTION axes
-static pidff_direction_axis: [u8; 9] = [48, 49, 50, 51, 52, 53, 54, 55, 56];
+static pidff_direction_axis: [u8; 9] = [
+    (0x0000ffffi32 & 0x00010030i32) as u8,
+    (0x0000ffffi32 & 0x00010031i32) as u8,
+    (0x0000ffffi32 & 0x00010032i32) as u8,
+    (0x0000ffffi32 & 0x00010033i32) as u8,
+    (0x0000ffffi32 & 0x00010034i32) as u8,
+    (0x0000ffffi32 & 0x00010035i32) as u8,
+    (0x0000ffffi32 & 0x00010036i32) as u8,
+    (0x0000ffffi32 & 0x00010037i32) as u8,
+    (0x0000ffffi32 & 0x00010038i32) as u8,
+];
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15149,7 +15686,6 @@ struct pidff_usage {
     value: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pidff_effect {
@@ -15157,7 +15693,6 @@ struct pidff_effect {
     is_infinite: i32,
     loop_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15200,474 +15735,844 @@ struct pidff_device {
     // usage<->value pairs that pidff_usage values are
 }
 
-
 fn pidff_is_effect_conditional(effect: *mut ff_effect) -> i32 {
-(((unsafe { (*effect).r#type }) as i32) == 83 || ((unsafe { (*effect).r#type }) as i32) == 85 || ((unsafe { (*effect).r#type }) as i32) == 86 || ((unsafe { (*effect).r#type }) as i32) == 84) as i32
+    ((unsafe { (*effect).r#type as i32 }) == FF_SPRING
+        || (unsafe { (*effect).r#type as i32 }) == FF_DAMPER
+        || (unsafe { (*effect).r#type as i32 }) == FF_INERTIA
+        || (unsafe { (*effect).r#type as i32 }) == FF_FRICTION) as i32
 }
 
 fn pidff_is_duration_infinite(duration: u16) -> i32 {
-((duration as i32) == 0 || (duration as i32) == 65535i32) as i32
+    ((duration as i32) == FF_INFINITE || (duration as i32) == (PID_INFINITE as i32))
+        as i32
 }
 
 /// Get PID effect index from FF effect type.
 /// Return 0 if invalid.
 fn pidff_effect_ff_to_pid(effect: *mut ff_effect) -> i32 {
-match (unsafe { (*effect).r#type }) as i32 {
-82 => {
-return 0;
-}
-87 => {
-return 1;
-}
-83 => {
-return 7;
-}
-85 => {
-return 8;
-}
-86 => {
-return 9;
-}
-84 => {
-return 10;
-}
-81 => {
-match (unsafe { (*effect).u.periodic.waveform }) as i32 {
-88 => {
-return 2;
-}
-89 => {
-return 4;
-}
-90 => {
-return 3;
-}
-91 => {
-return 5;
-}
-92 => {
-return 6;
-}
-_ => {
-}
-}
-}
-_ => {
-}
-}
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x013usbhid: invalid effect type\n".as_ptr() as *const u8) };
-22i32.wrapping_neg()
+    match unsafe { (*effect).r#type as i32 } {
+        0x52 => {
+            return PID_CONSTANT;
+        }
+        0x57 => {
+            return PID_RAMP;
+        }
+        0x53 => {
+            return PID_SPRING;
+        }
+        0x55 => {
+            return PID_DAMPER;
+        }
+        0x56 => {
+            return PID_INERTIA;
+        }
+        0x54 => {
+            return PID_FRICTION;
+        }
+        0x51 => {
+            match unsafe { (*effect).u.periodic.waveform as i32 } {
+                0x58 => {
+                    return PID_SQUARE;
+                }
+                0x59 => {
+                    return PID_TRIANGLE;
+                }
+                0x5a => {
+                    return PID_SINE;
+                }
+                0x5b => {
+                    return PID_SAW_UP;
+                }
+                0x5c => {
+                    return PID_SAW_DOWN;
+                }
+                _ => {}
+            }
+        }
+        _ => {}
+    }
+    printk__2!(c"\x013usbhid: invalid effect type\n".as_ptr() as *mut u8);
+    EINVAL.wrapping_neg()
 }
 
 /// Get effect id in the device descriptor.
 /// Return 0 if invalid.
 fn pidff_get_effect_type_id(pidff: *mut pidff_device, effect: *mut ff_effect) -> i32 {
-let mut id: i32 = pidff_effect_ff_to_pid(effect);
-if id < 0 {
-return 0;
-}
-if ((unsafe { (*effect).r#type }) as i32) == 81 && ((unsafe { (*pidff).quirks }) as u64) & BIT!(4i32) != 0 {
-id = 3;
-}
-unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(id as isize) }
+    let mut id: i32 = pidff_effect_ff_to_pid(effect);
+    if id < 0 {
+        return 0;
+    }
+    if (unsafe { (*effect).r#type as i32 }) == FF_PERIODIC
+        && (unsafe { (*pidff).quirks as u64 }) & HID_PIDFF_QUIRK_PERIODIC_SINE_ONLY!()
+            != 0 {
+        id = PID_SINE;
+    }
+    unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(id as isize) }
 }
 
 // Clamp value for a given field
-fn pidff_clamp(__UNIQUE_ID_v__638: i32, field: *mut hid_field) -> i32 {
-let mut __v0: i32;
-let __UNIQUE_ID_l__639: i32 = unsafe { (*field).logical_minimum };
-let __UNIQUE_ID_h__640: i32 = unsafe { (*field).logical_maximum };
-loop {
-if !(!statically_true!(__UNIQUE_ID_l__639 > __UNIQUE_ID_h__640)) {
-unsafe { __compiletime_assert_641() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if __types_ok3__2!(__UNIQUE_ID_v__638, __UNIQUE_ID_l__639, __UNIQUE_ID_h__640) == 0 {
-unsafe { __compiletime_assert_642() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_v__638 >= __UNIQUE_ID_h__640 { __UNIQUE_ID_h__640 } else { if __UNIQUE_ID_v__638 <= __UNIQUE_ID_l__639 { __UNIQUE_ID_l__639 } else { __UNIQUE_ID_v__638 } };
-__v0
+fn pidff_clamp(i: i32, field: *mut hid_field) -> i32 {
+    let mut __v0: i32;
+    let __UNIQUE_ID_v__638: i32 = i;
+    let __UNIQUE_ID_l__639: i32 = unsafe { (*field).logical_minimum };
+    let __UNIQUE_ID_h__640: i32 = unsafe { (*field).logical_maximum };
+    if statically_true!(__UNIQUE_ID_l__639 > __UNIQUE_ID_h__640) {
+        unsafe { __compiletime_assert_641() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if __types_ok3__2!(__UNIQUE_ID_v__638, __UNIQUE_ID_l__639, __UNIQUE_ID_h__640) == 0 {
+        unsafe { __compiletime_assert_642() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_v__638 >= __UNIQUE_ID_h__640 {
+        __UNIQUE_ID_h__640
+    } else if __UNIQUE_ID_v__638 <= __UNIQUE_ID_l__639 {
+        __UNIQUE_ID_l__639
+    } else {
+        __UNIQUE_ID_v__638
+    };
+    __v0 as i32
 }
 
 /// Scale an unsigned value with range 0..max for the given field
 fn pidff_rescale(i: i32, max: i32, field: *mut hid_field) -> i32 {
-// 64 bits needed for big values during rescale
-let result: i64 = unsafe { (*field).logical_maximum }.wrapping_sub(unsafe { (*field).logical_minimum }) as i64;
-div_s64(result.wrapping_mul(i as i64), max).wrapping_add((unsafe { (*field).logical_minimum }) as i64) as i32
+    // 64 bits needed for big values during rescale
+    let result: i64 = unsafe {
+        (*field).logical_maximum.wrapping_sub((*field).logical_minimum) as i64
+    };
+    div_s64(result.wrapping_mul(i as i64), max)
+        .wrapping_add(unsafe { (*field).logical_minimum as i64 }) as i32
 }
 
 /// Scale a signed value in range S16_MIN..S16_MAX for the given field
 fn pidff_rescale_signed(i: i32, field: *mut hid_field) -> i32 {
-if i > 0 {
-return i.wrapping_mul(unsafe { (*field).logical_maximum }) / 32767i32;
-}
-if i < 0 {
-return i.wrapping_mul(unsafe { (*field).logical_minimum }) / ((32767i32.wrapping_neg().wrapping_sub(1) as i16) as i32);
-}
-0
+    if i > 0 {
+        return i.wrapping_mul(unsafe { (*field).logical_maximum }) / (S16_MAX as i32);
+    }
+    if i < 0 {
+        return i.wrapping_mul(unsafe { (*field).logical_minimum }) / (S16_MIN!() as i32);
+    }
+    0
 }
 
 /// Scale time value from Linux default (ms) to field units
 fn pidff_rescale_time(time: u16, field: *mut hid_field) -> u32 {
-let mut scaled_time: u32 = time as u32;
-let mut exponent: i32 = unsafe { (*field).unit_exponent };
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: time field exponent: %d\n".as_ptr() as *const u8, exponent) };
-}
-__v0 = 0;
-while exponent < 3i32.wrapping_neg() {
-scaled_time = scaled_time.wrapping_mul(10);
-exponent = exponent.wrapping_add(1);
-}
-while exponent > 3i32.wrapping_neg() {
-scaled_time /= 10;
-exponent = exponent.wrapping_sub(1);
-}
-let mut __v11: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: time calculated from %d to %d\n".as_ptr() as *const u8, time as i32, scaled_time) };
-}
-__v11 = 0;
-scaled_time
+    let mut scaled_time: u32 = time as u32;
+    let mut exponent: i32 = unsafe { (*field).unit_exponent };
+    no_printk!(c"\x017usbhid: time field exponent: %d\n".as_ptr() as *mut u8, exponent);
+    while exponent < FF_TIME_EXPONENT!() {
+        scaled_time = scaled_time.wrapping_mul(10);
+        exponent = exponent.wrapping_add(1);
+    }
+    while exponent > FF_TIME_EXPONENT!() {
+        scaled_time /= 10;
+        exponent = exponent.wrapping_sub(1);
+    }
+    no_printk!(
+        c"\x017usbhid: time calculated from %d to %d\n".as_ptr() as *mut u8,
+        time as i32,
+        scaled_time
+    );
+    scaled_time
 }
 
 fn pidff_set(usage: *mut pidff_usage, value: u16) {
-unsafe {
-*unsafe { (*usage).value }.wrapping_offset(0 as isize) = pidff_rescale(value as i32, 65535i32, (*usage).field);
-}
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: calculated from %d to %d\n".as_ptr() as *const u8, value as i32, *unsafe { (*usage).value }.wrapping_offset(0 as isize)) };
-}
-__v0 = 0;
+    unsafe {
+        *(*usage).value.wrapping_offset(0 as isize) = pidff_rescale(
+            value as i32,
+            U16_MAX as i32,
+            (*usage).field,
+        );
+        no_printk!(
+            c"\x017usbhid: calculated from %d to %d\n".as_ptr() as *mut u8,
+            value as i32,
+            *(*usage).value.wrapping_offset(0 as isize)
+        );
+    }
 }
 
 fn pidff_set_signed(usage: *mut pidff_usage, value: i16) {
-if (unsafe { (*(*usage).field).logical_minimum }) < 0 {
-unsafe {
-*unsafe { (*usage).value }.wrapping_offset(0 as isize) = pidff_rescale_signed(value as i32, (*usage).field);
-}
-} else {
-if (value as i32) < 0 {
-unsafe {
-*unsafe { (*usage).value }.wrapping_offset(0 as isize) = pidff_rescale((value as i32).wrapping_neg(), ((32767i32.wrapping_neg().wrapping_sub(1) as i16) as i32).wrapping_neg(), (*usage).field);
-}
-} else {
-unsafe {
-*unsafe { (*usage).value }.wrapping_offset(0 as isize) = pidff_rescale(value as i32, 32767i32, (*usage).field);
-}
-}
-}
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: calculated from %d to %d\n".as_ptr() as *const u8, value as i32, *unsafe { (*usage).value }.wrapping_offset(0 as isize)) };
-}
-__v0 = 0;
+    if (unsafe { (*(*usage).field).logical_minimum }) < 0 {
+        unsafe {
+            *(*usage).value.wrapping_offset(0 as isize) = pidff_rescale_signed(
+                value as i32,
+                (*usage).field,
+            );
+        }
+    } else {
+        if (value as i32) < 0 {
+            unsafe {
+                *(*usage).value.wrapping_offset(0 as isize) = pidff_rescale(
+                    (value as i32).wrapping_neg(),
+                    (S16_MIN!() as i32).wrapping_neg(),
+                    (*usage).field,
+                );
+            }
+        } else {
+            unsafe {
+                *(*usage).value.wrapping_offset(0 as isize) = pidff_rescale(
+                    value as i32,
+                    S16_MAX as i32,
+                    (*usage).field,
+                );
+            }
+        }
+    }
+    unsafe {
+        no_printk!(
+            c"\x017usbhid: calculated from %d to %d\n".as_ptr() as *mut u8,
+            value as i32,
+            *(*usage).value.wrapping_offset(0 as isize)
+        );
+    }
 }
 
 fn pidff_set_time(usage: *mut pidff_usage, time: u16) {
-unsafe {
-*unsafe { (*usage).value }.wrapping_offset(0 as isize) = pidff_clamp(pidff_rescale_time(time, (*usage).field) as i32, (*usage).field);
-}
+    unsafe {
+        *(*usage).value.wrapping_offset(0 as isize) = pidff_clamp(
+            pidff_rescale_time(time, (*usage).field) as i32,
+            (*usage).field,
+        );
+    }
 }
 
 fn pidff_set_duration(usage: *mut pidff_usage, duration: u16) {
-// PID defines INFINITE as the max possible value for duration field
-if pidff_is_duration_infinite(duration) != 0 {
-unsafe {
-*unsafe { (*usage).value }.wrapping_offset(0 as isize) = (1u32 << (*(*usage).field).report_size).wrapping_sub(1) as i32;
-}
-return;
-}
-pidff_set_time(usage, duration);
+    // PID defines INFINITE as the max possible value for duration field
+    if pidff_is_duration_infinite(duration) != 0 {
+        unsafe {
+            *(*usage).value.wrapping_offset(0 as isize) = (1u32
+                    << (*(*usage).field).report_size)
+                .wrapping_sub(1) as i32;
+        }
+        return;
+    }
+    pidff_set_time(usage, duration);
 }
 
 fn pidff_set_effect_direction(pidff: *mut pidff_device, effect: *mut ff_effect) {
-let mut direction: u16 = unsafe { (*effect).direction };
-let direction_enable: i32 = 1;
-// Use fixed direction if needed
-let __v0: bool = ((unsafe { (*pidff).quirks }) as u64) & BIT!(3i32) != 0 && pidff_is_effect_conditional(effect) != 0;
-if __v0 {
-direction = 16384;
-}
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(5 as isize)).value }.wrapping_offset(0 as isize) = direction_enable;
-}
-unsafe {
-*unsafe { (*(*pidff).effect_direction).value }.wrapping_offset(0 as isize) = pidff_rescale(direction as i32, 65535i32, (*pidff).effect_direction);
-}
-if direction_enable != 0 {
-return;
-}
-// For use with improved FFB API
-// We want to read the selected axes and their direction from the effect
-// struct and only enable those. For now, enable all axes.
-for i in 0i32..9i32 {
-// HID index starts with 1
-let index: i32 = unsafe { *((*pidff).direction_axis_id.as_mut_ptr() as *mut i32).wrapping_offset(i as isize) }.wrapping_sub(1);
-if index < 0 {
-continue;
-}
-unsafe {
-*unsafe { (*(*pidff).axes_enable).value }.wrapping_offset(index as isize) = 1;
-}
-unsafe {
-*unsafe { (*(*pidff).effect_direction).value }.wrapping_offset(index as isize) = pidff_rescale(direction as i32, 65535i32, (*pidff).effect_direction);
-}
-}
+    let mut direction: u16 = unsafe { (*effect).direction };
+    let direction_enable: i32 = 1;
+    // Use fixed direction if needed
+    if (unsafe { (*pidff).quirks as u64 }) & HID_PIDFF_QUIRK_FIX_CONDITIONAL_DIRECTION!()
+        != 0 && pidff_is_effect_conditional(effect) != 0 {
+        direction = PIDFF_FIXED_WHEEL_DIRECTION as u16;
+    }
+    unsafe {
+        *(*(*pidff).set_effect
+                .as_mut_ptr()
+                .wrapping_offset(PID_DIRECTION_ENABLE as isize)).value
+            .wrapping_offset(0 as isize) = direction_enable;
+        *(*(*pidff).effect_direction).value.wrapping_offset(0 as isize) = pidff_rescale(
+            direction as i32,
+            U16_MAX as i32,
+            (*pidff).effect_direction,
+        );
+    }
+    if direction_enable != 0 {
+        return;
+    }
+    // For use with improved FFB API
+    // We want to read the selected axes and their direction from the effect
+    // struct and only enable those. For now, enable all axes.
+    for i in 0..PID_AXES_COUNT as i32 {
+        // HID index starts with 1
+        let index: i32 = unsafe {
+            (*(*pidff).direction_axis_id.as_mut_ptr().wrapping_offset(i as isize))
+                .wrapping_sub(1)
+        };
+        if index < 0 {
+            continue;
+        }
+        unsafe {
+            *(*(*pidff).axes_enable).value.wrapping_offset(index as isize) = 1;
+            *(*(*pidff).effect_direction).value.wrapping_offset(index as isize) = pidff_rescale(
+                direction as i32,
+                U16_MAX as i32,
+                (*pidff).effect_direction,
+            );
+        }
+    }
 }
 
 /// Send envelope report to the device
 fn pidff_set_envelope_report(pidff: *mut pidff_device, envelope: *mut ff_envelope) {
-unsafe {
-*unsafe { (*((*pidff).set_envelope.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize);
-}
-unsafe {
-*unsafe { (*((*pidff).set_envelope.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.wrapping_offset(0 as isize) = pidff_rescale(if ((*envelope).attack_level as i32) > 32767i32 { 32767i32 } else { (*envelope).attack_level as i32 }, 32767i32, (*((*pidff).set_envelope.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).field);
-}
-unsafe {
-*unsafe { (*((*pidff).set_envelope.as_mut_ptr() as *mut pidff_usage).wrapping_offset(3 as isize)).value }.wrapping_offset(0 as isize) = pidff_rescale(if ((*envelope).fade_level as i32) > 32767i32 { 32767i32 } else { (*envelope).fade_level as i32 }, 32767i32, (*((*pidff).set_envelope.as_mut_ptr() as *mut pidff_usage).wrapping_offset(3 as isize)).field);
-}
-pidff_set_time(unsafe { (*pidff).set_envelope.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(2 as isize), unsafe { (*envelope).attack_length });
-pidff_set_time(unsafe { (*pidff).set_envelope.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(4 as isize), unsafe { (*envelope).fade_length });
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(8 as isize), 9u32) };
+    unsafe {
+        *(*(*pidff).set_envelope
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = *(*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize);
+        *(*(*pidff).set_envelope
+                .as_mut_ptr()
+                .wrapping_offset(PID_ATTACK_LEVEL as isize)).value
+            .wrapping_offset(0 as isize) = pidff_rescale(
+            if ((*envelope).attack_level as i32) > (S16_MAX as i32) {
+                S16_MAX as i32
+            } else {
+                (*envelope).attack_level as i32
+            },
+            S16_MAX as i32,
+            (*(*pidff).set_envelope
+                .as_mut_ptr()
+                .wrapping_offset(PID_ATTACK_LEVEL as isize)).field,
+        );
+        *(*(*pidff).set_envelope
+                .as_mut_ptr()
+                .wrapping_offset(PID_FADE_LEVEL as isize)).value
+            .wrapping_offset(0 as isize) = pidff_rescale(
+            if ((*envelope).fade_level as i32) > (S16_MAX as i32) {
+                S16_MAX as i32
+            } else {
+                (*envelope).fade_level as i32
+            },
+            S16_MAX as i32,
+            (*(*pidff).set_envelope
+                .as_mut_ptr()
+                .wrapping_offset(PID_FADE_LEVEL as isize)).field,
+        );
+    }
+    unsafe {
+        pidff_set_time(
+            (*pidff).set_envelope.as_mut_ptr().wrapping_offset(PID_ATTACK_TIME as isize),
+            (*envelope).attack_length,
+        )
+    };
+    unsafe {
+        pidff_set_time(
+            (*pidff).set_envelope.as_mut_ptr().wrapping_offset(PID_FADE_TIME as isize),
+            (*envelope).fade_length,
+        )
+    };
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_SET_ENVELOPE as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
 }
 
 /// Test if the new envelope differs from old one
 fn pidff_needs_set_envelope(envelope: *mut ff_envelope, old: *mut ff_envelope) -> i32 {
-let needs_new_envelope: i32 = (((unsafe { (*envelope).attack_level }) as i32) != 0 || ((unsafe { (*envelope).fade_level }) as i32) != 0 || ((unsafe { (*envelope).attack_length }) as i32) != 0 || ((unsafe { (*envelope).fade_length }) as i32) != 0) as i32;
-if needs_new_envelope == 0 {
-return 0;
-}
-if old.is_null() {
-return needs_new_envelope;
-}
-(((unsafe { (*envelope).attack_level }) as i32) != ((unsafe { (*old).attack_level }) as i32) || ((unsafe { (*envelope).fade_level }) as i32) != ((unsafe { (*old).fade_level }) as i32) || ((unsafe { (*envelope).attack_length }) as i32) != ((unsafe { (*old).attack_length }) as i32) || ((unsafe { (*envelope).fade_length }) as i32) != ((unsafe { (*old).fade_length }) as i32)) as i32
+    let mut needs_new_envelope: i32 = 0;
+    needs_new_envelope = ((unsafe { (*envelope).attack_level as i32 }) != 0
+        || (unsafe { (*envelope).fade_level as i32 }) != 0
+        || (unsafe { (*envelope).attack_length as i32 }) != 0
+        || (unsafe { (*envelope).fade_length as i32 }) != 0) as i32;
+    if needs_new_envelope == 0 {
+        return 0;
+    }
+    if ::slate_support::opaque_is_null(old) {
+        return needs_new_envelope;
+    }
+    unsafe {
+        (((*envelope).attack_level as i32) != ((*old).attack_level as i32)
+            || ((*envelope).fade_level as i32) != ((*old).fade_level as i32)
+            || ((*envelope).attack_length as i32) != ((*old).attack_length as i32)
+            || ((*envelope).fade_length as i32) != ((*old).fade_length as i32)) as i32
+    }
 }
 
 /// Send constant force report to the device
 fn pidff_set_constant_report(pidff: *mut pidff_device, effect: *mut ff_effect) {
-unsafe {
-*unsafe { (*((*pidff).set_constant.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize);
-}
-pidff_set_signed(unsafe { (*pidff).set_constant.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(1 as isize), unsafe { (*effect).u.constant.level });
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(11 as isize), 9u32) };
+    unsafe {
+        *(*(*pidff).set_constant
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = *(*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize);
+    }
+    unsafe {
+        pidff_set_signed(
+            (*pidff).set_constant.as_mut_ptr().wrapping_offset(PID_MAGNITUDE as isize),
+            (*effect).u.constant.level,
+        )
+    };
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_SET_CONSTANT as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
 }
 
 /// Test if the constant parameters have changed between effects
 fn pidff_needs_set_constant(effect: *mut ff_effect, old: *mut ff_effect) -> i32 {
-(((unsafe { (*effect).u.constant.level }) as i32) != ((unsafe { (*old).u.constant.level }) as i32)) as i32
+    unsafe {
+        (((*effect).u.constant.level as i32) != ((*old).u.constant.level as i32)) as i32
+    }
 }
 
 /// Send set effect report to the device
 fn pidff_set_effect_report(pidff: *mut pidff_device, effect: *mut ff_effect) {
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize);
-}
-unsafe {
-*unsafe { (*(*pidff).set_effect_type).value }.wrapping_offset(0 as isize) = pidff_get_effect_type_id(pidff, effect);
-}
-pidff_set_duration(unsafe { (*pidff).set_effect.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(1 as isize), unsafe { (*effect).replay.length });
-// Some games set this to random values that can be out of range
-let trigger_button_max: i32 = unsafe { (*(*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(3 as isize)).field).logical_maximum };
-if ((unsafe { (*effect).trigger.button }) as i32) <= trigger_button_max {
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(3 as isize)).value }.wrapping_offset(0 as isize) = (*effect).trigger.button as i32;
-}
-pidff_set_time(unsafe { (*pidff).set_effect.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(4 as isize), unsafe { (*effect).trigger.interval });
-} else {
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(3 as isize)).value }.wrapping_offset(0 as isize) = 0;
-}
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(4 as isize)).value }.wrapping_offset(0 as isize) = 0;
-}
-}
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(2 as isize)).value }.wrapping_offset(0 as isize) = (*(*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(2 as isize)).field).logical_maximum;
-}
-pidff_set_effect_direction(pidff, effect);
-// Omit setting delay field if it's missing
-if ((unsafe { (*pidff).quirks }) as u64) & BIT!(0i32) == 0 {
-pidff_set_time(unsafe { (*pidff).set_effect.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(6 as isize), unsafe { (*effect).replay.delay });
-}
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(0 as isize), 9u32) };
+    unsafe {
+        *(*(*pidff).set_effect
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = *(*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize);
+        *(*(*pidff).set_effect_type).value.wrapping_offset(0 as isize) = pidff_get_effect_type_id(
+            pidff,
+            effect,
+        );
+    }
+    unsafe {
+        pidff_set_duration(
+            (*pidff).set_effect.as_mut_ptr().wrapping_offset(PID_DURATION as isize),
+            (*effect).replay.length,
+        )
+    };
+    // Some games set this to random values that can be out of range
+    let trigger_button_max: i32 = unsafe {
+        (*(*(*pidff).set_effect
+            .as_mut_ptr()
+            .wrapping_offset(PID_TRIGGER_BUTTON as isize)).field).logical_maximum
+    };
+    if (unsafe { (*effect).trigger.button as i32 }) <= trigger_button_max {
+        unsafe {
+            *(*(*pidff).set_effect
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_TRIGGER_BUTTON as isize)).value
+                .wrapping_offset(0 as isize) = (*effect).trigger.button as i32;
+        }
+        unsafe {
+            pidff_set_time(
+                (*pidff).set_effect
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_TRIGGER_REPEAT_INT as isize),
+                (*effect).trigger.interval,
+            )
+        };
+    } else {
+        unsafe {
+            *(*(*pidff).set_effect
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_TRIGGER_BUTTON as isize)).value
+                .wrapping_offset(0 as isize) = 0;
+            *(*(*pidff).set_effect
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_TRIGGER_REPEAT_INT as isize)).value
+                .wrapping_offset(0 as isize) = 0;
+        }
+    }
+    unsafe {
+        *(*(*pidff).set_effect.as_mut_ptr().wrapping_offset(PID_GAIN as isize)).value
+            .wrapping_offset(0 as isize) = (*(*(*pidff).set_effect
+            .as_mut_ptr()
+            .wrapping_offset(PID_GAIN as isize)).field).logical_maximum;
+    }
+    pidff_set_effect_direction(pidff, effect);
+    // Omit setting delay field if it's missing
+    if (unsafe { (*pidff).quirks as u64 }) & HID_PIDFF_QUIRK_MISSING_DELAY!() == 0 {
+        unsafe {
+            pidff_set_time(
+                (*pidff).set_effect
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_START_DELAY as isize),
+                (*effect).replay.delay,
+            )
+        };
+    }
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_SET_EFFECT as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
 }
 
 /// Test if the values used in set_effect have changed
 fn pidff_needs_set_effect(effect: *mut ff_effect, old: *mut ff_effect) -> i32 {
-(((unsafe { (*effect).replay.length }) as i32) != ((unsafe { (*old).replay.length }) as i32) || ((unsafe { (*effect).trigger.interval }) as i32) != ((unsafe { (*old).trigger.interval }) as i32) || ((unsafe { (*effect).trigger.button }) as i32) != ((unsafe { (*old).trigger.button }) as i32) || ((unsafe { (*effect).direction }) as i32) != ((unsafe { (*old).direction }) as i32) || ((unsafe { (*effect).replay.delay }) as i32) != ((unsafe { (*old).replay.delay }) as i32)) as i32
+    unsafe {
+        (((*effect).replay.length as i32) != ((*old).replay.length as i32)
+            || ((*effect).trigger.interval as i32) != ((*old).trigger.interval as i32)
+            || ((*effect).trigger.button as i32) != ((*old).trigger.button as i32)
+            || ((*effect).direction as i32) != ((*old).direction as i32)
+            || ((*effect).replay.delay as i32) != ((*old).replay.delay as i32)) as i32
+    }
 }
 
 /// Send periodic effect report to the device
 fn pidff_set_periodic_report(pidff: *mut pidff_device, effect: *mut ff_effect) {
-unsafe {
-*unsafe { (*((*pidff).set_periodic.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize);
-}
-pidff_set_signed(unsafe { (*pidff).set_periodic.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(1 as isize), unsafe { (*effect).u.periodic.magnitude });
-pidff_set_signed(unsafe { (*pidff).set_periodic.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(2 as isize), unsafe { (*effect).u.periodic.offset });
-pidff_set(unsafe { (*pidff).set_periodic.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(3 as isize), unsafe { (*effect).u.periodic.phase });
-pidff_set_time(unsafe { (*pidff).set_periodic.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(4 as isize), unsafe { (*effect).u.periodic.period });
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(10 as isize), 9u32) };
+    unsafe {
+        *(*(*pidff).set_periodic
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = *(*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize);
+    }
+    unsafe {
+        pidff_set_signed(
+            (*pidff).set_periodic.as_mut_ptr().wrapping_offset(PID_MAGNITUDE as isize),
+            (*effect).u.periodic.magnitude,
+        )
+    };
+    unsafe {
+        pidff_set_signed(
+            (*pidff).set_periodic.as_mut_ptr().wrapping_offset(PID_OFFSET as isize),
+            (*effect).u.periodic.offset,
+        )
+    };
+    unsafe {
+        pidff_set(
+            (*pidff).set_periodic.as_mut_ptr().wrapping_offset(PID_PHASE as isize),
+            (*effect).u.periodic.phase,
+        )
+    };
+    unsafe {
+        pidff_set_time(
+            (*pidff).set_periodic.as_mut_ptr().wrapping_offset(PID_PERIOD as isize),
+            (*effect).u.periodic.period,
+        )
+    };
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_SET_PERIODIC as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
 }
 
 /// Test if periodic effect parameters have changed
 fn pidff_needs_set_periodic(effect: *mut ff_effect, old: *mut ff_effect) -> i32 {
-(((unsafe { (*effect).u.periodic.magnitude }) as i32) != ((unsafe { (*old).u.periodic.magnitude }) as i32) || ((unsafe { (*effect).u.periodic.offset }) as i32) != ((unsafe { (*old).u.periodic.offset }) as i32) || ((unsafe { (*effect).u.periodic.phase }) as i32) != ((unsafe { (*old).u.periodic.phase }) as i32) || ((unsafe { (*effect).u.periodic.period }) as i32) != ((unsafe { (*old).u.periodic.period }) as i32)) as i32
+    unsafe {
+        (((*effect).u.periodic.magnitude as i32) != ((*old).u.periodic.magnitude as i32)
+            || ((*effect).u.periodic.offset as i32) != ((*old).u.periodic.offset as i32)
+            || ((*effect).u.periodic.phase as i32) != ((*old).u.periodic.phase as i32)
+            || ((*effect).u.periodic.period as i32) != ((*old).u.periodic.period as i32))
+            as i32
+    }
 }
 
 /// Send condition effect reports to the device
 fn pidff_set_condition_report(pidff: *mut pidff_device, effect: *mut ff_effect) {
-let mut max_axis: i32 = 0;
-// Devices missing Parameter Block Offset can only have one axis
-max_axis = if ((unsafe { (*pidff).quirks }) as u64) & BIT!(1i32) != 0 { 1 } else { 2 };
-unsafe {
-*unsafe { (*((*pidff).set_condition.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize);
-}
-for i in 0..max_axis {
-// Omit Parameter Block Offset if missing
-if ((unsafe { (*pidff).quirks }) as u64) & BIT!(1i32) == 0 {
-unsafe {
-*unsafe { (*((*pidff).set_condition.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.wrapping_offset(0 as isize) = i;
-}
-}
-pidff_set_signed(unsafe { (*pidff).set_condition.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(2 as isize), unsafe { (*((*effect).u.condition.as_mut_ptr() as *mut ff_condition_effect).wrapping_offset(i as isize)).center });
-pidff_set_signed(unsafe { (*pidff).set_condition.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(3 as isize), unsafe { (*((*effect).u.condition.as_mut_ptr() as *mut ff_condition_effect).wrapping_offset(i as isize)).right_coeff });
-pidff_set(unsafe { (*pidff).set_condition.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(5 as isize), unsafe { (*((*effect).u.condition.as_mut_ptr() as *mut ff_condition_effect).wrapping_offset(i as isize)).right_saturation });
-// Omit Negative Coefficient if missing
-if ((unsafe { (*pidff).quirks }) as u64) & BIT!(5i32) == 0 {
-pidff_set_signed(unsafe { (*pidff).set_condition.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(4 as isize), unsafe { (*((*effect).u.condition.as_mut_ptr() as *mut ff_condition_effect).wrapping_offset(i as isize)).left_coeff });
-}
-// Omit Negative Saturation if missing
-if ((unsafe { (*pidff).quirks }) as u64) & BIT!(6i32) == 0 {
-pidff_set_signed(unsafe { (*pidff).set_condition.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(6 as isize), (unsafe { (*((*effect).u.condition.as_mut_ptr() as *mut ff_condition_effect).wrapping_offset(i as isize)).left_saturation }) as i16);
-}
-// Omit Deadband field if missing
-if ((unsafe { (*pidff).quirks }) as u64) & BIT!(7i32) == 0 {
-pidff_set(unsafe { (*pidff).set_condition.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(7 as isize), unsafe { (*((*effect).u.condition.as_mut_ptr() as *mut ff_condition_effect).wrapping_offset(i as isize)).deadband });
-}
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(9 as isize), 9u32) };
-}
+    let mut max_axis: i32 = 0;
+    // Devices missing Parameter Block Offset can only have one axis
+    max_axis = if (unsafe { (*pidff).quirks as u64 }) & HID_PIDFF_QUIRK_MISSING_PBO!()
+        != 0 {
+        1
+    } else {
+        2
+    };
+    unsafe {
+        *(*(*pidff).set_condition
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = *(*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize);
+    }
+    for i in 0..max_axis {
+        // Omit Parameter Block Offset if missing
+        if (unsafe { (*pidff).quirks as u64 }) & HID_PIDFF_QUIRK_MISSING_PBO!() == 0 {
+            unsafe {
+                *(*(*pidff).set_condition
+                        .as_mut_ptr()
+                        .wrapping_offset(PID_PARAM_BLOCK_OFFSET as isize)).value
+                    .wrapping_offset(0 as isize) = i;
+            }
+        }
+        unsafe {
+            pidff_set_signed(
+                (*pidff).set_condition
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_CP_OFFSET as isize),
+                (*(*effect).u.condition.as_mut_ptr().wrapping_offset(i as isize)).center,
+            )
+        };
+        unsafe {
+            pidff_set_signed(
+                (*pidff).set_condition
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_POS_COEFFICIENT as isize),
+                (*(*effect).u.condition
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).right_coeff,
+            )
+        };
+        unsafe {
+            pidff_set(
+                (*pidff).set_condition
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_POS_SATURATION as isize),
+                (*(*effect).u.condition
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).right_saturation,
+            )
+        };
+        // Omit Negative Coefficient if missing
+        if (unsafe { (*pidff).quirks as u64 })
+            & HID_PIDFF_QUIRK_MISSING_NEG_COEFFICIENT!() == 0 {
+            unsafe {
+                pidff_set_signed(
+                    (*pidff).set_condition
+                        .as_mut_ptr()
+                        .wrapping_offset(PID_NEG_COEFFICIENT as isize),
+                    (*(*effect).u.condition
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize)).left_coeff,
+                )
+            };
+        }
+        // Omit Negative Saturation if missing
+        if (unsafe { (*pidff).quirks as u64 })
+            & HID_PIDFF_QUIRK_MISSING_NEG_SATURATION!() == 0 {
+            unsafe {
+                pidff_set_signed(
+                    (*pidff).set_condition
+                        .as_mut_ptr()
+                        .wrapping_offset(PID_NEG_SATURATION as isize),
+                    (*(*effect).u.condition
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize)).left_saturation as i16,
+                )
+            };
+        }
+        // Omit Deadband field if missing
+        if (unsafe { (*pidff).quirks as u64 }) & HID_PIDFF_QUIRK_MISSING_DEADBAND!()
+            == 0 {
+            unsafe {
+                pidff_set(
+                    (*pidff).set_condition
+                        .as_mut_ptr()
+                        .wrapping_offset(PID_DEADBAND as isize),
+                    (*(*effect).u.condition
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize)).deadband,
+                )
+            };
+        }
+        unsafe {
+            hid_hw_request(
+                (*pidff).hid,
+                *(*pidff).reports
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_SET_CONDITION as isize),
+                HID_REQ_SET_REPORT,
+            )
+        };
+    }
 }
 
 /// Test if condition effect parameters have changed
 fn pidff_needs_set_condition(effect: *mut ff_effect, old: *mut ff_effect) -> i32 {
-let mut ret: i32 = 0;
-for i in 0i32..2i32 {
-let cond: *mut ff_condition_effect = unsafe { (*effect).u.condition.as_mut_ptr() as *mut ff_condition_effect }.wrapping_offset(i as isize);
-let old_cond: *mut ff_condition_effect = unsafe { (*old).u.condition.as_mut_ptr() as *mut ff_condition_effect }.wrapping_offset(i as isize);
-ret |= (((unsafe { (*cond).center }) as i32) != ((unsafe { (*old_cond).center }) as i32) || ((unsafe { (*cond).right_coeff }) as i32) != ((unsafe { (*old_cond).right_coeff }) as i32) || ((unsafe { (*cond).left_coeff }) as i32) != ((unsafe { (*old_cond).left_coeff }) as i32) || ((unsafe { (*cond).right_saturation }) as i32) != ((unsafe { (*old_cond).right_saturation }) as i32) || ((unsafe { (*cond).left_saturation }) as i32) != ((unsafe { (*old_cond).left_saturation }) as i32) || ((unsafe { (*cond).deadband }) as i32) != ((unsafe { (*old_cond).deadband }) as i32)) as i32;
-}
-ret
+    let mut ret: i32 = 0;
+    for i in 0i32..2i32 {
+        let cond: *mut ff_condition_effect = unsafe {
+            (*effect).u.condition.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        let old_cond: *mut ff_condition_effect = unsafe {
+            (*old).u.condition.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        ret |= unsafe {
+            (((*cond).center as i32) != ((*old_cond).center as i32)
+                || ((*cond).right_coeff as i32) != ((*old_cond).right_coeff as i32)
+                || ((*cond).left_coeff as i32) != ((*old_cond).left_coeff as i32)
+                || ((*cond).right_saturation as i32)
+                    != ((*old_cond).right_saturation as i32)
+                || ((*cond).left_saturation as i32)
+                    != ((*old_cond).left_saturation as i32)
+                || ((*cond).deadband as i32) != ((*old_cond).deadband as i32)) as i32
+        };
+    }
+    ret
 }
 
 /// Send ramp force report to the device
 fn pidff_set_ramp_report(pidff: *mut pidff_device, effect: *mut ff_effect) {
-unsafe {
-*unsafe { (*((*pidff).set_ramp.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize);
-}
-pidff_set_signed(unsafe { (*pidff).set_ramp.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(1 as isize), unsafe { (*effect).u.ramp.start_level });
-pidff_set_signed(unsafe { (*pidff).set_ramp.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(2 as isize), unsafe { (*effect).u.ramp.end_level });
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(12 as isize), 9u32) };
+    unsafe {
+        *(*(*pidff).set_ramp
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = *(*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize);
+    }
+    unsafe {
+        pidff_set_signed(
+            (*pidff).set_ramp.as_mut_ptr().wrapping_offset(PID_RAMP_START as isize),
+            (*effect).u.ramp.start_level,
+        )
+    };
+    unsafe {
+        pidff_set_signed(
+            (*pidff).set_ramp.as_mut_ptr().wrapping_offset(PID_RAMP_END as isize),
+            (*effect).u.ramp.end_level,
+        )
+    };
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_SET_RAMP as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
 }
 
 /// Test if ramp force parameters have changed
 fn pidff_needs_set_ramp(effect: *mut ff_effect, old: *mut ff_effect) -> i32 {
-(((unsafe { (*effect).u.ramp.start_level }) as i32) != ((unsafe { (*old).u.ramp.start_level }) as i32) || ((unsafe { (*effect).u.ramp.end_level }) as i32) != ((unsafe { (*old).u.ramp.end_level }) as i32)) as i32
+    unsafe {
+        (((*effect).u.ramp.start_level as i32) != ((*old).u.ramp.start_level as i32)
+            || ((*effect).u.ramp.end_level as i32) != ((*old).u.ramp.end_level as i32))
+            as i32
+    }
 }
 
 /// Set device gain
 fn pidff_set_gain_report(pidff: *mut pidff_device, gain: u16) {
-if unsafe { (*((*pidff).device_gain.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).field }.is_null() {
-return;
-}
-pidff_set(unsafe { (*pidff).device_gain.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(0 as isize), gain);
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(2 as isize), 9u32) };
+    if ::slate_support::opaque_is_null(
+        unsafe {
+            (*(*pidff).device_gain
+                .as_mut_ptr()
+                .wrapping_offset(PID_DEVICE_GAIN_FIELD as isize)).field
+        },
+    ) {
+        return;
+    }
+    pidff_set(
+        unsafe {
+            (*pidff).device_gain
+                .as_mut_ptr()
+                .wrapping_offset(PID_DEVICE_GAIN_FIELD as isize)
+        },
+        gain,
+    );
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_DEVICE_GAIN as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
 }
 
 /// Send device control report to the device
 fn pidff_set_device_control(pidff: *mut pidff_device, field: i32) {
-let field_index: i32 = unsafe { *((*pidff).control_id.as_mut_ptr() as *mut i32).wrapping_offset(field as isize) };
-if field_index < 1 {
-return;
-}
-// Detect if the field is a bitmask variable or an array
-if (unsafe { (*(*pidff).device_control).flags }) & 2 != 0 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"DEVICE_CONTROL is a bitmask\n".as_ptr() as *const u8) };
-}
-// Clear current bitmask
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__58!() {
-let index: i32 = unsafe { *((*pidff).control_id.as_mut_ptr() as *mut i32).wrapping_offset(i as isize) };
-if index >= 1 {
-unsafe {
-*unsafe { (*(*pidff).device_control).value }.wrapping_offset(index.wrapping_sub(1) as isize) = 0;
-}
-}
-i = i.wrapping_add(1);
-}
-unsafe {
-*unsafe { (*(*pidff).device_control).value }.wrapping_offset(field_index.wrapping_sub(1) as isize) = 1;
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"DEVICE_CONTROL is an array\n".as_ptr() as *const u8) };
-}
-unsafe {
-*unsafe { (*(*pidff).device_control).value }.wrapping_offset(0 as isize) = field_index;
-}
-}
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(6 as isize), 9u32) };
-hid_hw_wait(unsafe { (*pidff).hid });
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"Device control command 0x%02x sent".as_ptr() as *const u8, pidff_device_control[field as usize] as i32) };
-}
+    let field_index: i32 = unsafe {
+        *(*pidff).control_id.as_mut_ptr().wrapping_offset(field as isize)
+    };
+    if field_index < 1 {
+        return;
+    }
+    // Detect if the field is a bitmask variable or an array
+    if (unsafe { (*(*pidff).device_control).flags }) & (HID_MAIN_ITEM_VARIABLE as u32)
+        != 0 {
+        unsafe {
+            hid_dbg__2!(
+                (*pidff).hid,
+                c"DEVICE_CONTROL is a bitmask\n".as_ptr() as *mut u8
+            );
+        }
+        // Clear current bitmask
+        let mut i: i32 = 0;
+        while (i as u64) < ARRAY_SIZE__19!() {
+            let index: i32 = unsafe {
+                *(*pidff).control_id.as_mut_ptr().wrapping_offset(i as isize)
+            };
+            if !(index < 1) {
+                unsafe {
+                    *(*(*pidff).device_control).value
+                        .wrapping_offset(index.wrapping_sub(1) as isize) = 0;
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        unsafe {
+            *(*(*pidff).device_control).value
+                .wrapping_offset(field_index.wrapping_sub(1) as isize) = 1;
+        }
+    } else {
+        unsafe {
+            hid_dbg__2!(
+                (*pidff).hid,
+                c"DEVICE_CONTROL is an array\n".as_ptr() as *mut u8
+            );
+            *(*(*pidff).device_control).value.wrapping_offset(0 as isize) = field_index;
+        }
+    }
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_DEVICE_CONTROL as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
+    hid_hw_wait(unsafe { (*pidff).hid });
+    unsafe {
+        hid_dbg!(
+            (*pidff).hid,
+            c"Device control command 0x%02x sent".as_ptr() as *mut u8,
+            pidff_device_control[field as usize] as i32
+        );
+    }
 }
 
 /// Reset the device, stop all effects, enable actuators
 fn pidff_reset(pidff: *mut pidff_device) {
-// We reset twice as sometimes hid_wait_io isn't waiting long enough
-pidff_set_device_control(pidff, 3i32);
-pidff_set_device_control(pidff, 3i32);
-unsafe {
-(*pidff).effect_count = 0;
-}
-pidff_set_device_control(pidff, 2i32);
-pidff_set_device_control(pidff, 0i32);
+    // We reset twice as sometimes hid_wait_io isn't waiting long enough
+    pidff_set_device_control(pidff, PID_RESET);
+    pidff_set_device_control(pidff, PID_RESET);
+    unsafe {
+        (*pidff).effect_count = 0;
+    }
+    pidff_set_device_control(pidff, PID_STOP_ALL_EFFECTS);
+    pidff_set_device_control(pidff, PID_ENABLE_ACTUATORS);
 }
 
 /// Fetch pool report
 fn pidff_fetch_pool(pidff: *mut pidff_device) {
-let hid: *mut hid_device = unsafe { (*pidff).hid };
-// Repeat if PID_SIMULTANEOUS_MAX < 2 to make sure it's correct
-for i in 0i32..20i32 {
-unsafe { hid_hw_request(hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(3 as isize), 1u32) };
-hid_hw_wait(hid);
-if unsafe { (*((*pidff).pool.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.is_null() {
-return;
-}
-if (unsafe { *unsafe { (*((*pidff).pool.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.wrapping_offset(0 as isize) }) >= 2 {
-return;
-}
-}
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*hid).dev) as *const device, c"device reports %d simultaneous effects\n".as_ptr() as *const u8, *unsafe { (*((*pidff).pool.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.wrapping_offset(0 as isize)) };
+    let hid: *mut hid_device = unsafe { (*pidff).hid };
+    // Repeat if PID_SIMULTANEOUS_MAX < 2 to make sure it's correct
+    for i in 0i32..20i32 {
+        unsafe {
+            hid_hw_request(
+                hid,
+                *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_POOL as isize),
+                HID_REQ_GET_REPORT,
+            )
+        };
+        hid_hw_wait(hid);
+        if ::slate_support::opaque_is_null(
+            unsafe {
+                (*(*pidff).pool
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_SIMULTANEOUS_MAX as isize)).value
+            },
+        ) {
+            return;
+        }
+        if (unsafe {
+            *(*(*pidff).pool
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_SIMULTANEOUS_MAX as isize)).value
+                .wrapping_offset(0 as isize)
+        }) >= 2 {
+            return;
+        }
+    }
+    unsafe {
+        hid_warn__2!(
+            hid,
+            c"device reports %d simultaneous effects\n".as_ptr() as *mut u8,
+            *(*(*pidff).pool
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_SIMULTANEOUS_MAX as isize)).value
+                .wrapping_offset(0 as isize)
+        );
+    }
 }
 
 /// Send a request for effect upload to the device
@@ -15678,969 +16583,1379 @@ unsafe { _dev_warn(core::ptr::addr_of_mut!((*hid).dev) as *const device, c"devic
 /// is full. Upon unknown response the function will retry for 60 times, if
 /// still unsuccessful -EIO is returned.
 fn pidff_request_effect_upload(pidff: *mut pidff_device, efnum: i32) -> i32 {
-unsafe {
-*unsafe { (*(*pidff).create_new_effect_type).value }.wrapping_offset(0 as isize) = efnum;
-}
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(7 as isize), 9u32) };
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"create_new_effect sent, type: %d\n".as_ptr() as *const u8, efnum) };
-}
-unsafe {
-*unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = 0;
-}
-unsafe {
-*unsafe { (*(*pidff).block_load_status).value }.wrapping_offset(0 as isize) = 0;
-}
-hid_hw_wait(unsafe { (*pidff).hid });
-for i in 0i32..60i32 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"pid_block_load requested\n".as_ptr() as *const u8) };
-}
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(4 as isize), 1u32) };
-hid_hw_wait(unsafe { (*pidff).hid });
-if (unsafe { *unsafe { (*(*pidff).block_load_status).value }.wrapping_offset(0 as isize) }) == unsafe { *((*pidff).status_id.as_mut_ptr() as *mut i32).wrapping_offset(0 as isize) } {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"device reported free memory: %d bytes\n".as_ptr() as *const u8, if !unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.is_null() { *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.wrapping_offset(0 as isize) } else { 1i32.wrapping_neg() }) };
-}
-return 0;
-}
-if (unsafe { *unsafe { (*(*pidff).block_load_status).value }.wrapping_offset(0 as isize) }) == unsafe { *((*pidff).status_id.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) } {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"not enough memory free: %d bytes\n".as_ptr() as *const u8, if !unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.is_null() { *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.wrapping_offset(0 as isize) } else { 1i32.wrapping_neg() }) };
-}
-return 28i32.wrapping_neg();
-}
-if (unsafe { *unsafe { (*(*pidff).block_load_status).value }.wrapping_offset(0 as isize) }) == unsafe { *((*pidff).status_id.as_mut_ptr() as *mut i32).wrapping_offset(2 as isize) } {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"device error during effect creation\n".as_ptr() as *const u8) };
-}
-return 121i32.wrapping_neg();
-}
-}
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"pid_block_load failed 60 times\n".as_ptr() as *const u8) };
-5i32.wrapping_neg()
+    unsafe {
+        *(*(*pidff).create_new_effect_type).value.wrapping_offset(0 as isize) = efnum;
+    }
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports
+                .as_mut_ptr()
+                .wrapping_offset(PID_CREATE_NEW_EFFECT as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
+    unsafe {
+        hid_dbg!(
+            (*pidff).hid,
+            c"create_new_effect sent, type: %d\n".as_ptr() as *mut u8,
+            efnum
+        );
+        *(*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = 0;
+        *(*(*pidff).block_load_status).value.wrapping_offset(0 as isize) = 0;
+    }
+    hid_hw_wait(unsafe { (*pidff).hid });
+    for i in 0i32..60i32 {
+        unsafe {
+            hid_dbg__2!((*pidff).hid, c"pid_block_load requested\n".as_ptr() as *mut u8);
+        }
+        unsafe {
+            hid_hw_request(
+                (*pidff).hid,
+                *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_BLOCK_LOAD as isize),
+                HID_REQ_GET_REPORT,
+            )
+        };
+        hid_hw_wait(unsafe { (*pidff).hid });
+        if unsafe {
+            *(*(*pidff).block_load_status).value.wrapping_offset(0 as isize)
+                == *(*pidff).status_id
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_BLOCK_LOAD_SUCCESS as isize)
+        } {
+            unsafe {
+                hid_dbg!(
+                    (*pidff).hid,
+                    c"device reported free memory: %d bytes\n".as_ptr() as *mut u8,
+                    if !::slate_support::opaque_is_null(
+                        (*(*pidff).block_load
+                            .as_mut_ptr()
+                            .wrapping_offset(PID_RAM_POOL_AVAILABLE as isize)).value,
+                    ) {
+                        *(*(*pidff).block_load
+                                .as_mut_ptr()
+                                .wrapping_offset(PID_RAM_POOL_AVAILABLE as isize)).value
+                            .wrapping_offset(0 as isize)
+                    } else {
+                        1i32.wrapping_neg()
+                    }
+                );
+            }
+            return 0;
+        }
+        if unsafe {
+            *(*(*pidff).block_load_status).value.wrapping_offset(0 as isize)
+                == *(*pidff).status_id
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_BLOCK_LOAD_FULL as isize)
+        } {
+            unsafe {
+                hid_dbg!(
+                    (*pidff).hid,
+                    c"not enough memory free: %d bytes\n".as_ptr() as *mut u8,
+                    if !::slate_support::opaque_is_null(
+                        (*(*pidff).block_load
+                            .as_mut_ptr()
+                            .wrapping_offset(PID_RAM_POOL_AVAILABLE as isize)).value,
+                    ) {
+                        *(*(*pidff).block_load
+                                .as_mut_ptr()
+                                .wrapping_offset(PID_RAM_POOL_AVAILABLE as isize)).value
+                            .wrapping_offset(0 as isize)
+                    } else {
+                        1i32.wrapping_neg()
+                    }
+                );
+            }
+            return ENOSPC.wrapping_neg();
+        }
+        if unsafe {
+            *(*(*pidff).block_load_status).value.wrapping_offset(0 as isize)
+                == *(*pidff).status_id
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_BLOCK_LOAD_ERROR as isize)
+        } {
+            unsafe {
+                hid_dbg__2!(
+                    (*pidff).hid,
+                    c"device error during effect creation\n".as_ptr() as *mut u8
+                );
+            }
+            return EREMOTEIO.wrapping_neg();
+        }
+    }
+    unsafe {
+        hid_err!((*pidff).hid, c"pid_block_load failed 60 times\n".as_ptr() as *mut u8);
+    }
+    EIO.wrapping_neg()
 }
 
 fn pidff_needs_playback(pidff: *mut pidff_device, effect_id: i32, n: i32) -> i32 {
-((unsafe { (*((*pidff).effect.as_mut_ptr() as *mut pidff_effect).wrapping_offset(effect_id as isize)).is_infinite }) == 0 || (unsafe { (*((*pidff).effect.as_mut_ptr() as *mut pidff_effect).wrapping_offset(effect_id as isize)).loop_count }) != (n as u32)) as i32
+    ((unsafe {
+        (*(*pidff).effect.as_mut_ptr().wrapping_offset(effect_id as isize)).is_infinite
+    }) == 0
+        || (unsafe {
+            (*(*pidff).effect
+                .as_mut_ptr()
+                .wrapping_offset(effect_id as isize)).loop_count
+        }) != (n as u32)) as i32
 }
 
 /// Play the effect with PID id n times
 fn pidff_playback_pid(pidff: *mut pidff_device, pid_id: i32, n: i32) {
-unsafe {
-*unsafe { (*((*pidff).effect_operation.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = pid_id;
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"%s PID effect %d".as_ptr() as *const u8, if n == 0 { c"stopping".as_ptr() as *mut u8 } else { c"playing".as_ptr() as *mut u8 }, pid_id) };
-}
-if n == 0 {
-unsafe {
-*unsafe { (*(*pidff).effect_operation_status).value }.wrapping_offset(0 as isize) = *((*pidff).operation_id.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize);
-}
-} else {
-unsafe {
-*unsafe { (*(*pidff).effect_operation_status).value }.wrapping_offset(0 as isize) = *((*pidff).operation_id.as_mut_ptr() as *mut i32).wrapping_offset(0 as isize);
-}
-unsafe {
-*unsafe { (*((*pidff).effect_operation.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.wrapping_offset(0 as isize) = pidff_clamp(n, (*((*pidff).effect_operation.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).field);
-}
-}
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(1 as isize), 9u32) };
+    unsafe {
+        *(*(*pidff).effect_operation
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = pid_id;
+        hid_dbg__3!(
+            (*pidff).hid,
+            c"%s PID effect %d".as_ptr() as *mut u8,
+            if n == 0 {
+                c"stopping".as_ptr() as *mut u8
+            } else {
+                c"playing".as_ptr() as *mut u8
+            },
+            pid_id
+        );
+    }
+    if n == 0 {
+        unsafe {
+            *(*(*pidff).effect_operation_status).value.wrapping_offset(0 as isize) = *(*pidff).operation_id
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_STOP as isize);
+        }
+    } else {
+        unsafe {
+            *(*(*pidff).effect_operation_status).value.wrapping_offset(0 as isize) = *(*pidff).operation_id
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_START as isize);
+            *(*(*pidff).effect_operation
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_LOOP_COUNT as isize)).value
+                .wrapping_offset(0 as isize) = pidff_clamp(
+                n,
+                (*(*pidff).effect_operation
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_LOOP_COUNT as isize)).field,
+            );
+        }
+    }
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_OPERATION as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
 }
 
 /// Play the effect with effect id @effect_id for @value times
 #[unsafe(link_section = ".text.slate_distinct.hid_pidff.pidff_playback")]
 extern "C" fn pidff_playback(dev: *mut input_dev, effect_id: i32, value: i32) -> i32 {
-let pidff: *mut pidff_device = (unsafe { (*(*dev).ff).private }) as *mut pidff_device;
-if pidff_needs_playback(pidff, effect_id, value) == 0 {
-return 0;
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"requesting %s on FF effect %d".as_ptr() as *const u8, if value == 0 { c"stop".as_ptr() as *mut u8 } else { c"playback".as_ptr() as *mut u8 }, effect_id) };
-}
-unsafe {
-(*((*pidff).effect.as_mut_ptr() as *mut pidff_effect).wrapping_offset(effect_id as isize)).loop_count = value as u32;
-}
-pidff_playback_pid(pidff, unsafe { (*((*pidff).effect.as_mut_ptr() as *mut pidff_effect).wrapping_offset(effect_id as isize)).pid_id }, value);
-0
+    let pidff: *mut pidff_device = unsafe { (*(*dev).ff).private as *mut pidff_device };
+    if pidff_needs_playback(pidff, effect_id, value) == 0 {
+        return 0;
+    }
+    unsafe {
+        hid_dbg__3!(
+            (*pidff).hid,
+            c"requesting %s on FF effect %d".as_ptr() as *mut u8,
+            if value == 0 {
+                c"stop".as_ptr() as *mut u8
+            } else {
+                c"playback".as_ptr() as *mut u8
+            },
+            effect_id
+        );
+        (*(*pidff).effect.as_mut_ptr().wrapping_offset(effect_id as isize)).loop_count = value
+            as u32;
+    }
+    pidff_playback_pid(
+        pidff,
+        unsafe {
+            (*(*pidff).effect.as_mut_ptr().wrapping_offset(effect_id as isize)).pid_id
+        },
+        value,
+    );
+    0
 }
 
 /// Erase effect with PID id
 /// Decrease the device effect counter
 fn pidff_erase_pid(pidff: *mut pidff_device, pid_id: i32) {
-unsafe {
-*unsafe { (*((*pidff).block_free.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = pid_id;
-}
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(5 as isize), 9u32) };
+    unsafe {
+        *(*(*pidff).block_free
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = pid_id;
+    }
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_BLOCK_FREE as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
 }
 
 /// Stop and erase effect with effect_id
 #[unsafe(link_section = ".text.slate_distinct.hid_pidff.pidff_erase_effect")]
 extern "C" fn pidff_erase_effect(dev: *mut input_dev, effect_id: i32) -> i32 {
-let pidff: *mut pidff_device = (unsafe { (*(*dev).ff).private }) as *mut pidff_device;
-let pid_id: i32 = unsafe { (*((*pidff).effect.as_mut_ptr() as *mut pidff_effect).wrapping_offset(effect_id as isize)).pid_id };
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"starting to erase %d/%d\n".as_ptr() as *const u8, effect_id, pid_id) };
-}
-// Wait for the queue to clear. We do not want
-// a full fifo to prevent the effect removal.
-hid_hw_wait(unsafe { (*pidff).hid });
-pidff_playback_pid(pidff, pid_id, 0i32);
-pidff_erase_pid(pidff, pid_id);
-if ((unsafe { (*pidff).effect_count }) as i32) > 0 {
-unsafe {
-(*pidff).effect_count = ((*pidff).effect_count as i32).wrapping_sub(1) as u8;
-}
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"current effect count: %d".as_ptr() as *const u8, (*pidff).effect_count as i32) };
-}
-0
+    let pidff: *mut pidff_device = unsafe { (*(*dev).ff).private as *mut pidff_device };
+    let pid_id: i32 = unsafe {
+        (*(*pidff).effect.as_mut_ptr().wrapping_offset(effect_id as isize)).pid_id
+    };
+    unsafe {
+        hid_dbg__3!(
+            (*pidff).hid,
+            c"starting to erase %d/%d\n".as_ptr() as *mut u8,
+            effect_id,
+            pid_id
+        );
+    }
+    // Wait for the queue to clear. We do not want
+    // a full fifo to prevent the effect removal.
+    hid_hw_wait(unsafe { (*pidff).hid });
+    pidff_playback_pid(pidff, pid_id, 0i32);
+    pidff_erase_pid(pidff, pid_id);
+    if (unsafe { (*pidff).effect_count as i32 }) > 0 {
+        unsafe {
+            (*pidff).effect_count = ((*pidff).effect_count as i32).wrapping_sub(1) as u8;
+        }
+    }
+    unsafe {
+        hid_dbg!(
+            (*pidff).hid,
+            c"current effect count: %d".as_ptr() as *mut u8,
+            (*pidff).effect_count as i32
+        );
+    }
+    0
 }
 
 /// Effect upload handler
 #[unsafe(link_section = ".text.slate_distinct.hid_pidff.pidff_upload_effect")]
-extern "C" fn pidff_upload_effect(dev: *mut input_dev, new: *mut ff_effect, old: *mut ff_effect) -> i32 {
-let pidff: *mut pidff_device = (unsafe { (*(*dev).ff).private }) as *mut pidff_device;
-let type_id: i32 = pidff_get_effect_type_id(pidff, new);
-if type_id == 0 {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"effect type not supported\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-if (unsafe { (*pidff).effect_count }) == 0 {
-pidff_reset(pidff);
-}
-if old.is_null() {
-let error: i32 = pidff_request_effect_upload(pidff, type_id);
-if error != 0 {
-return error;
-}
-unsafe {
-(*pidff).effect_count = ((*pidff).effect_count as i32).wrapping_add(1) as u8;
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"current effect count: %d".as_ptr() as *const u8, (*pidff).effect_count as i32) };
-}
-unsafe {
-(*((*pidff).effect.as_mut_ptr() as *mut pidff_effect).wrapping_offset(((*new).id as i32) as isize)).loop_count = 0;
-}
-unsafe {
-(*((*pidff).effect.as_mut_ptr() as *mut pidff_effect).wrapping_offset(((*new).id as i32) as isize)).pid_id = *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize);
-}
-}
-unsafe {
-(*((*pidff).effect.as_mut_ptr() as *mut pidff_effect).wrapping_offset(((*new).id as i32) as isize)).is_infinite = pidff_is_duration_infinite((*new).replay.length);
-}
-unsafe {
-*unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = (*((*pidff).effect.as_mut_ptr() as *mut pidff_effect).wrapping_offset(((*new).id as i32) as isize)).pid_id;
-}
-let __v4: bool = old.is_null() || pidff_needs_set_effect(new, old) != 0;
-if __v4 {
-pidff_set_effect_report(pidff, new);
-}
-match (unsafe { (*new).r#type }) as i32 {
-82 => {
-let __v5: bool = old.is_null() || pidff_needs_set_constant(new, old) != 0;
-if __v5 {
-pidff_set_constant_report(pidff, new);
-}
-PIDFF_SET_ENVELOPE_IF_NEEDED!(constant, new, old, pidff);
-}
-81 => {
-let __v7: bool = old.is_null() || pidff_needs_set_periodic(new, old) != 0;
-if __v7 {
-pidff_set_periodic_report(pidff, new);
-}
-PIDFF_SET_ENVELOPE_IF_NEEDED!(periodic, new, old, pidff);
-}
-87 => {
-let __v8: bool = old.is_null() || pidff_needs_set_ramp(new, old) != 0;
-if __v8 {
-pidff_set_ramp_report(pidff, new);
-}
-PIDFF_SET_ENVELOPE_IF_NEEDED!(ramp, new, old, pidff);
-}
-83..=86 => {
-let __v9: bool = old.is_null() || pidff_needs_set_condition(new, old) != 0;
-if __v9 {
-pidff_set_condition_report(pidff, new);
-}
-}
-_ => {
-}
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"uploaded\n".as_ptr() as *const u8) };
-}
-0
+extern "C" fn pidff_upload_effect(
+    dev: *mut input_dev,
+    new: *mut ff_effect,
+    old: *mut ff_effect,
+) -> i32 {
+    let mut pidff: *mut pidff_device = unsafe {
+        (*(*dev).ff).private as *mut pidff_device
+    };
+    let type_id: i32 = pidff_get_effect_type_id(pidff, new);
+    if type_id == 0 {
+        unsafe {
+            hid_err!((*pidff).hid, c"effect type not supported\n".as_ptr() as *mut u8);
+        }
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { (*pidff).effect_count }) == 0 {
+        pidff_reset(pidff);
+    }
+    if ::slate_support::opaque_is_null(old) {
+        let error: i32 = pidff_request_effect_upload(pidff, type_id);
+        if error != 0 {
+            return error;
+        }
+        unsafe {
+            (*pidff).effect_count = ((*pidff).effect_count as i32).wrapping_add(1) as u8;
+            hid_dbg!(
+                (*pidff).hid,
+                c"current effect count: %d".as_ptr() as *mut u8,
+                (*pidff).effect_count as i32
+            );
+            (*(*pidff).effect
+                .as_mut_ptr()
+                .wrapping_offset((*new).id as isize)).loop_count = 0;
+            (*(*pidff).effect.as_mut_ptr().wrapping_offset((*new).id as isize)).pid_id = *(*(*pidff).block_load
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+                .wrapping_offset(0 as isize);
+        }
+    }
+    unsafe {
+        (*(*pidff).effect
+            .as_mut_ptr()
+            .wrapping_offset((*new).id as isize)).is_infinite = pidff_is_duration_infinite(
+            (*new).replay.length,
+        );
+        *(*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = (*(*pidff).effect
+            .as_mut_ptr()
+            .wrapping_offset((*new).id as isize)).pid_id;
+    }
+    PIDFF_SET_REPORT_IF_NEEDED!(new, old, pidff);
+    match unsafe { (*new).r#type as i32 } {
+        0x52 => {
+            PIDFF_SET_REPORT_IF_NEEDED__4!(new, old, pidff);
+            PIDFF_SET_ENVELOPE_IF_NEEDED!(constant, new, old, pidff);
+        }
+        0x51 => {
+            PIDFF_SET_REPORT_IF_NEEDED__5!(new, old, pidff);
+            PIDFF_SET_ENVELOPE_IF_NEEDED!(periodic, new, old, pidff);
+        }
+        0x57 => {
+            PIDFF_SET_REPORT_IF_NEEDED__3!(new, old, pidff);
+            PIDFF_SET_ENVELOPE_IF_NEEDED!(ramp, new, old, pidff);
+        }
+        0x53..=0x56 => {
+            PIDFF_SET_REPORT_IF_NEEDED__2!(new, old, pidff);
+        }
+        _ => {}
+    }
+    unsafe {
+        hid_dbg__2!((*pidff).hid, c"uploaded\n".as_ptr() as *mut u8);
+    }
+    0
 }
 
 /// set_gain() handler
 #[unsafe(link_section = ".text.slate_distinct.hid_pidff.pidff_set_gain")]
 extern "C" fn pidff_set_gain(dev: *mut input_dev, gain: u16) {
-pidff_set_gain_report((unsafe { (*(*dev).ff).private }) as *mut pidff_device, gain);
+    pidff_set_gain_report(unsafe { (*(*dev).ff).private as *mut pidff_device }, gain);
 }
 
 fn pidff_autocenter(pidff: *mut pidff_device, magnitude: u16) {
-let field: *mut hid_field = unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).field };
-if magnitude == 0 {
-pidff_playback_pid(pidff, unsafe { (*field).logical_minimum }, 0i32);
-return;
-}
-pidff_playback_pid(pidff, unsafe { (*field).logical_minimum }, 1i32);
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) = (*(*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).field).logical_minimum;
-}
-unsafe {
-*unsafe { (*(*pidff).set_effect_type).value }.wrapping_offset(0 as isize) = *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(7 as isize);
-}
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.wrapping_offset(0 as isize) = 0;
-}
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(3 as isize)).value }.wrapping_offset(0 as isize) = 0;
-}
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(4 as isize)).value }.wrapping_offset(0 as isize) = 0;
-}
-pidff_set(unsafe { (*pidff).set_effect.as_mut_ptr() as *mut pidff_usage }.wrapping_offset(2 as isize), magnitude);
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(5 as isize)).value }.wrapping_offset(0 as isize) = 1;
-}
-// Omit setting delay field if it's missing
-if ((unsafe { (*pidff).quirks }) as u64) & BIT!(0i32) == 0 {
-unsafe {
-*unsafe { (*((*pidff).set_effect.as_mut_ptr() as *mut pidff_usage).wrapping_offset(6 as isize)).value }.wrapping_offset(0 as isize) = 0;
-}
-}
-unsafe { hid_hw_request((*pidff).hid, *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(0 as isize), 9u32) };
+    let field: *mut hid_field = unsafe {
+        (*(*pidff).block_load
+            .as_mut_ptr()
+            .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).field
+    };
+    if magnitude == 0 {
+        pidff_playback_pid(pidff, unsafe { (*field).logical_minimum }, 0i32);
+        return;
+    }
+    pidff_playback_pid(pidff, unsafe { (*field).logical_minimum }, 1i32);
+    unsafe {
+        *(*(*pidff).set_effect
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize) = (*(*(*pidff).block_load
+            .as_mut_ptr()
+            .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).field).logical_minimum;
+        *(*(*pidff).set_effect_type).value.wrapping_offset(0 as isize) = *(*pidff).type_id
+            .as_mut_ptr()
+            .wrapping_offset(PID_SPRING as isize);
+        *(*(*pidff).set_effect.as_mut_ptr().wrapping_offset(PID_DURATION as isize)).value
+            .wrapping_offset(0 as isize) = 0;
+        *(*(*pidff).set_effect
+                .as_mut_ptr()
+                .wrapping_offset(PID_TRIGGER_BUTTON as isize)).value
+            .wrapping_offset(0 as isize) = 0;
+        *(*(*pidff).set_effect
+                .as_mut_ptr()
+                .wrapping_offset(PID_TRIGGER_REPEAT_INT as isize)).value
+            .wrapping_offset(0 as isize) = 0;
+    }
+    pidff_set(
+        unsafe { (*pidff).set_effect.as_mut_ptr().wrapping_offset(PID_GAIN as isize) },
+        magnitude,
+    );
+    unsafe {
+        *(*(*pidff).set_effect
+                .as_mut_ptr()
+                .wrapping_offset(PID_DIRECTION_ENABLE as isize)).value
+            .wrapping_offset(0 as isize) = 1;
+    }
+    // Omit setting delay field if it's missing
+    if (unsafe { (*pidff).quirks as u64 }) & HID_PIDFF_QUIRK_MISSING_DELAY!() == 0 {
+        unsafe {
+            *(*(*pidff).set_effect
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_START_DELAY as isize)).value
+                .wrapping_offset(0 as isize) = 0;
+        }
+    }
+    unsafe {
+        hid_hw_request(
+            (*pidff).hid,
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_SET_EFFECT as isize),
+            HID_REQ_SET_REPORT,
+        )
+    };
 }
 
 /// pidff_set_autocenter() handler
 #[unsafe(link_section = ".text.slate_distinct.hid_pidff.pidff_set_autocenter")]
 extern "C" fn pidff_set_autocenter(dev: *mut input_dev, magnitude: u16) {
-pidff_autocenter((unsafe { (*(*dev).ff).private }) as *mut pidff_device, magnitude);
+    pidff_autocenter(unsafe { (*(*dev).ff).private as *mut pidff_device }, magnitude);
 }
 
 /// Find specific usage in a given hid_field
 fn pidff_find_usage(fld: *mut hid_field, usage_code: u32) -> i32 {
-let mut i: i32 = 0;
-while (i as u32) < unsafe { (*fld).maxusage } {
-if (unsafe { (*unsafe { (*fld).usage }.wrapping_offset(i as isize)).hid }) == usage_code {
-return i;
-}
-i = i.wrapping_add(1);
-}
-1i32.wrapping_neg()
+    let mut i: i32 = 0;
+    while (i as u32) < unsafe { (*fld).maxusage } {
+        if (unsafe { (*(*fld).usage.wrapping_offset(i as isize)).hid }) == usage_code {
+            return i;
+        }
+        i = i.wrapping_add(1);
+    }
+    -1
 }
 
 /// Find hid_field with a specific usage. Return the usage index as well
-fn pidff_find_field_with_usage(usage_index: &mut i32, report: *mut hid_report, usage_code: u32) -> i32 {
-let mut i: i32 = 0;
-while (i as u32) < unsafe { (*report).maxfield } {
-let fld: *mut hid_field = unsafe { *((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize) };
-if (unsafe { (*fld).maxusage }) != unsafe { (*fld).report_count } {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: maxusage and report_count do not match, skipping\n".as_ptr() as *const u8) };
-}
-__v0 = 0;
-} else {
-let index: i32 = pidff_find_usage(fld, usage_code);
-if index >= 0 {
-unsafe {
-*(usage_index as *mut i32) = index;
-}
-return i;
-}
-}
-i = i.wrapping_add(1);
-}
-1i32.wrapping_neg()
+fn pidff_find_field_with_usage(
+    usage_index: &mut i32,
+    report: *mut hid_report,
+    usage_code: u32,
+) -> i32 {
+    let mut i: i32 = 0;
+    while (i as u32) < unsafe { (*report).maxfield } {
+        let fld: *mut hid_field = unsafe {
+            *(*report).field.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        if unsafe { (*fld).maxusage != (*fld).report_count } {
+            no_printk__2!(
+                c"\x017usbhid: maxusage and report_count do not match, skipping\n"
+                    .as_ptr() as *mut u8
+            );
+        } else {
+            let index: i32 = pidff_find_usage(fld, usage_code);
+            if index >= 0 {
+                *usage_index = index;
+                return i;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    -1
 }
 
 /// Find fields from a report and fill a pidff_usage
-fn pidff_find_fields(usage: *mut pidff_usage, table: *const u8, report: *mut hid_report, count: i32, strict: i32, quirks: *mut u32) -> i32 {
-if report.is_null() {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: %s, null report\n".as_ptr() as *const u8, c"pidff_find_fields".as_ptr() as *mut u8) };
-}
-__v0 = 0;
-return 1i32.wrapping_neg();
-}
-for i in 0..count {
-let mut index: i32 = 0;
-let found: i32 = pidff_find_field_with_usage(unsafe { &mut (*core::ptr::addr_of_mut!(index)) }, report, (983040 | ((unsafe { *table.wrapping_offset(i as isize) }) as i32)) as u32);
-if found >= 0 {
-let mut __v1: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: found %d at %d->%d\n".as_ptr() as *const u8, i, found, index) };
-}
-__v1 = 0;
-unsafe {
-(*usage.wrapping_offset(i as isize)).field = *((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(found as isize);
-}
-unsafe {
-(*usage.wrapping_offset(i as isize)).value = unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(found as isize))).value }.wrapping_offset(index as isize);
-}
-continue;
-}
-// Field quirks auto-detection
-if ((unsafe { *table.wrapping_offset(i as isize) }) as i32) == ((unsafe { pidff_set_effect[6] }) as i32) {
-let mut __v3: u32;
-let mut __v4: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *const u8, c"DELAY".as_ptr() as *mut u8) };
-}
-__v4 = 0;
-let mut __v5: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *const u8, c"DELAY".as_ptr() as *mut u8) };
-}
-__v5 = 0;
-let __v7: u32 = unsafe { *quirks };
-let __v8: u32 = ((__v7 as u64) | BIT!(0i32)) as u32;
-unsafe {
-*quirks = __v8;
-}
-__v3 = __v8;
-} else {
-if ((unsafe { *table.wrapping_offset(i as isize) }) as i32) == ((unsafe { pidff_set_condition[1] }) as i32) {
-let mut __v9: u32;
-let mut __v10: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *const u8, c"PBO".as_ptr() as *mut u8) };
-}
-__v10 = 0;
-let mut __v11: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *const u8, c"PBO".as_ptr() as *mut u8) };
-}
-__v11 = 0;
-let __v13: u32 = unsafe { *quirks };
-let __v14: u32 = ((__v13 as u64) | BIT!(1i32)) as u32;
-unsafe {
-*quirks = __v14;
-}
-__v9 = __v14;
-} else {
-if ((unsafe { *table.wrapping_offset(i as isize) }) as i32) == ((unsafe { pidff_set_condition[4] }) as i32) {
-let mut __v15: u32;
-let mut __v16: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *const u8, c"NEG_COEFFICIENT".as_ptr() as *mut u8) };
-}
-__v16 = 0;
-let mut __v17: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *const u8, c"NEG_COEFFICIENT".as_ptr() as *mut u8) };
-}
-__v17 = 0;
-let __v19: u32 = unsafe { *quirks };
-let __v20: u32 = ((__v19 as u64) | BIT!(5i32)) as u32;
-unsafe {
-*quirks = __v20;
-}
-__v15 = __v20;
-} else {
-if ((unsafe { *table.wrapping_offset(i as isize) }) as i32) == ((unsafe { pidff_set_condition[6] }) as i32) {
-let mut __v21: u32;
-let mut __v22: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *const u8, c"NEG_SATURATION".as_ptr() as *mut u8) };
-}
-__v22 = 0;
-let mut __v23: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *const u8, c"NEG_SATURATION".as_ptr() as *mut u8) };
-}
-__v23 = 0;
-let __v25: u32 = unsafe { *quirks };
-let __v26: u32 = ((__v25 as u64) | BIT!(6i32)) as u32;
-unsafe {
-*quirks = __v26;
-}
-__v21 = __v26;
-} else {
-if ((unsafe { *table.wrapping_offset(i as isize) }) as i32) == ((unsafe { pidff_set_condition[7] }) as i32) {
-let mut __v27: u32;
-let mut __v28: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: %s field not found, but that's OK\n".as_ptr() as *const u8, c"DEADBAND".as_ptr() as *mut u8) };
-}
-__v28 = 0;
-let mut __v29: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: Setting MISSING_%s quirk\n".as_ptr() as *const u8, c"DEADBAND".as_ptr() as *mut u8) };
-}
-__v29 = 0;
-let __v31: u32 = unsafe { *quirks };
-let __v32: u32 = ((__v31 as u64) | BIT!(7i32)) as u32;
-unsafe {
-*quirks = __v32;
-}
-__v27 = __v32;
-} else {
-if strict != 0 {
-let mut __v33: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: failed to locate %d\n".as_ptr() as *const u8, i) };
-}
-__v33 = 0;
-return 1i32.wrapping_neg();
-}
-}
-}
-}
-}
-}
-}
-0
+fn pidff_find_fields(
+    usage: *mut pidff_usage,
+    table: *const u8,
+    report: *mut hid_report,
+    count: i32,
+    strict: i32,
+    quirks: *mut u32,
+) -> i32 {
+    if ::slate_support::opaque_is_null(report) {
+        no_printk!(
+            c"\x017usbhid: %s, null report\n".as_ptr() as *mut u8,
+            c"pidff_find_fields".as_ptr() as *mut u8
+        );
+        return -1;
+    }
+    for i in 0..count {
+        let mut index: i32 = 0;
+        let found: i32 = {
+            let __t0 = (HID_UP_PID
+                | unsafe { *table.wrapping_offset(i as isize) as i32 }) as u32;
+            pidff_find_field_with_usage(&mut index, report, __t0)
+        };
+        if found >= 0 {
+            no_printk!(
+                c"\x017usbhid: found %d at %d->%d\n".as_ptr() as *mut u8,
+                i,
+                found,
+                index
+            );
+            unsafe {
+                (*usage.wrapping_offset(i as isize)).field = *(*report).field
+                    .as_mut_ptr()
+                    .wrapping_offset(found as isize);
+                (*usage.wrapping_offset(i as isize)).value = (*(*(*report).field
+                        .as_mut_ptr()
+                        .wrapping_offset(found as isize))).value
+                    .wrapping_offset(index as isize);
+            }
+            continue;
+        }
+        // Field quirks auto-detection
+        if (unsafe { *table.wrapping_offset(i as isize) as i32 })
+            == (pidff_set_effect[PID_START_DELAY as usize] as i32) {
+            PIDFF_MISSING_FIELD__4!(quirks);
+        } else {
+            if (unsafe { *table.wrapping_offset(i as isize) as i32 })
+                == (pidff_set_condition[PID_PARAM_BLOCK_OFFSET as usize] as i32) {
+                PIDFF_MISSING_FIELD__5!(quirks);
+            } else {
+                if (unsafe { *table.wrapping_offset(i as isize) as i32 })
+                    == (pidff_set_condition[PID_NEG_COEFFICIENT as usize] as i32) {
+                    PIDFF_MISSING_FIELD!(quirks);
+                } else {
+                    if (unsafe { *table.wrapping_offset(i as isize) as i32 })
+                        == (pidff_set_condition[PID_NEG_SATURATION as usize] as i32) {
+                        PIDFF_MISSING_FIELD__3!(quirks);
+                    } else {
+                        if (unsafe { *table.wrapping_offset(i as isize) as i32 })
+                            == (pidff_set_condition[PID_DEADBAND as usize] as i32) {
+                            PIDFF_MISSING_FIELD__2!(quirks);
+                        } else {
+                            if strict != 0 {
+                                no_printk!(
+                                    c"\x017usbhid: failed to locate %d\n".as_ptr() as *mut u8,
+                                    i
+                                );
+                                return -1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    0
 }
 
 /// Return index into pidff_reports for the given usage
 fn pidff_check_usage(usage: i32) -> i32 {
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__63!() {
-if usage == 983040 | ((unsafe { pidff_reports[i as usize] }) as i32) {
-return i;
-}
-i = i.wrapping_add(1);
-}
-1i32.wrapping_neg()
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__43!() {
+        if usage == HID_UP_PID | (pidff_reports[i as usize] as i32) {
+            return i;
+        }
+        i = i.wrapping_add(1);
+    }
+    -1
 }
 
 /// Find the reports and fill pidff->reports[]
 /// report_type specifies either OUTPUT or FEATURE reports
 fn pidff_find_reports(hid: *mut hid_device, report_type: i32, pidff: *mut pidff_device) {
-let mut report: *mut hid_report = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-report = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(report_type as isize)).report_list) });
-while list_entry_is_head!(report, unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(report_type as isize)).report_list) }, list) == 0 {
-if (unsafe { (*report).maxfield }) >= 1 {
-ret = pidff_check_usage((unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(0 as isize))).logical }) as i32);
-if ret != 1i32.wrapping_neg() {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*hid).dev) as *const device, c"found usage 0x%02x from field->logical\n".as_ptr() as *const u8, pidff_reports[ret as usize] as i32) };
-}
-unsafe {
-*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(ret as isize) = report;
-}
-} else {
-// Sometimes logical collections are stacked to indicate
-// different usages for the report and the field, in which
-// case we want the usage of the parent. However, Linux HID
-// implementation hides this fact, so we have to dig it up
-// ourselves
-i = (unsafe { (*unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(0 as isize))).usage }.wrapping_offset(0 as isize)).collection_index }) as i32;
-if !(i <= 0 || (unsafe { (*unsafe { (*hid).collection }.wrapping_offset(i.wrapping_sub(1) as isize)).r#type }) != 2) {
-ret = pidff_check_usage((unsafe { (*unsafe { (*hid).collection }.wrapping_offset(i.wrapping_sub(1) as isize)).usage }) as i32);
-if ret != 1i32.wrapping_neg() && unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(ret as isize) }.is_null() {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*hid).dev) as *const device, c"found usage 0x%02x from collection array\n".as_ptr() as *const u8, pidff_reports[ret as usize] as i32) };
-}
-unsafe {
-*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(ret as isize) = report;
-}
-}
-}
-}
-}
-report = list_next_entry!(report, list);
-}
+    let mut report: *mut hid_report = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    report = unsafe {
+        list_first_entry!(
+            core::ptr::addr_of_mut!((*(*hid).report_enum
+                .as_mut_ptr()
+                .wrapping_offset(report_type as isize)).report_list)
+        )
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            report,
+            core::ptr::addr_of_mut!((*(*hid).report_enum
+                .as_mut_ptr()
+                .wrapping_offset(report_type as isize)).report_list),
+            list
+        )
+    }) == 0 {
+        if !((unsafe { (*report).maxfield }) < 1) {
+            ret = pidff_check_usage(
+                unsafe {
+                    (*(*(*report).field
+                        .as_mut_ptr()
+                        .wrapping_offset(0 as isize))).logical as i32
+                },
+            );
+            if ret != -1 {
+                hid_dbg!(
+                    hid,
+                    c"found usage 0x%02x from field->logical\n".as_ptr() as *mut u8,
+                    pidff_reports[ret as usize] as i32
+                );
+                unsafe {
+                    *(*pidff).reports.as_mut_ptr().wrapping_offset(ret as isize) = report;
+                }
+            } else {
+                // Sometimes logical collections are stacked to indicate
+                // different usages for the report and the field, in which
+                // case we want the usage of the parent. However, Linux HID
+                // implementation hides this fact, so we have to dig it up
+                // ourselves
+                i = unsafe {
+                    (*(*(*(*report).field
+                            .as_mut_ptr()
+                            .wrapping_offset(0 as isize))).usage
+                        .wrapping_offset(0 as isize)).collection_index as i32
+                };
+                if !(i <= 0
+                    || (unsafe {
+                        (*(*hid).collection
+                            .wrapping_offset(i.wrapping_sub(1) as isize)).r#type
+                    }) != (HID_COLLECTION_LOGICAL as u32)) {
+                    ret = pidff_check_usage(
+                        unsafe {
+                            (*(*hid).collection
+                                .wrapping_offset(i.wrapping_sub(1) as isize)).usage as i32
+                        },
+                    );
+                    if ret != -1
+                        && ::slate_support::opaque_is_null(
+                            unsafe {
+                                *(*pidff).reports.as_mut_ptr().wrapping_offset(ret as isize)
+                            },
+                        ) {
+                        hid_dbg!(
+                            hid,
+                            c"found usage 0x%02x from collection array\n".as_ptr()
+                                as *mut u8,
+                            pidff_reports[ret as usize] as i32
+                        );
+                        unsafe {
+                            *(*pidff).reports
+                                .as_mut_ptr()
+                                .wrapping_offset(ret as isize) = report;
+                        }
+                    }
+                }
+            }
+        }
+        report = list_next_entry!(report, list);
+    }
 }
 
 /// Test if the required reports have been found
 fn pidff_reports_ok(pidff: *mut pidff_device) -> i32 {
-for i in 0i32..8i32 {
-if unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(i as isize) }.is_null() {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"%d missing\n".as_ptr() as *const u8, i) };
-}
-return 0;
-}
-}
-1
+    for i in 0..PID_REQUIRED_REPORTS {
+        if ::slate_support::opaque_is_null(
+            unsafe { *(*pidff).reports.as_mut_ptr().wrapping_offset(i as isize) },
+        ) {
+            unsafe {
+                hid_dbg!((*pidff).hid, c"%d missing\n".as_ptr() as *mut u8, i);
+            }
+            return 0;
+        }
+    }
+    1
 }
 
 /// Find a field with a specific usage within a report
-fn pidff_find_special_field(report: *mut hid_report, usage: i32, enforce_min: i32) -> *mut hid_field {
-if report.is_null() {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: %s, null report\n".as_ptr() as *const u8, c"pidff_find_special_field".as_ptr() as *mut u8) };
-}
-__v0 = 0;
-return core::ptr::null_mut::<hid_field>();
-}
-let mut i: i32 = 0;
-while (i as u32) < unsafe { (*report).maxfield } {
-if (unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).logical }) == ((983040 | usage) as u32) && (unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).report_count }) > 0 {
-if enforce_min == 0 || (unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).logical_minimum }) == 1 {
-return unsafe { *((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize) };
-}
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x013usbhid: logical_minimum is not 1 as it should be\n".as_ptr() as *const u8) };
-return core::ptr::null_mut::<hid_field>();
-}
-i = i.wrapping_add(1);
-}
-core::ptr::null_mut::<hid_field>()
+fn pidff_find_special_field(
+    report: *mut hid_report,
+    usage: i32,
+    enforce_min: i32,
+) -> *mut hid_field {
+    if ::slate_support::opaque_is_null(report) {
+        no_printk!(
+            c"\x017usbhid: %s, null report\n".as_ptr() as *mut u8,
+            c"pidff_find_special_field".as_ptr() as *mut u8
+        );
+        return core::ptr::null_mut::<hid_field>();
+    }
+    let mut i: i32 = 0;
+    while (i as u32) < unsafe { (*report).maxfield } {
+        if (unsafe {
+            (*(*(*report).field.as_mut_ptr().wrapping_offset(i as isize))).logical
+        }) == ((HID_UP_PID | usage) as u32)
+            && (unsafe {
+                (*(*(*report).field
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize))).report_count
+            }) > 0 {
+            if enforce_min == 0
+                || (unsafe {
+                    (*(*(*report).field
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize))).logical_minimum
+                }) == 1 {
+                return unsafe {
+                    *(*report).field.as_mut_ptr().wrapping_offset(i as isize)
+                };
+            }
+            printk__2!(
+                c"\x013usbhid: logical_minimum is not 1 as it should be\n".as_ptr()
+                    as *mut u8
+            );
+            return core::ptr::null_mut::<hid_field>();
+        }
+        i = i.wrapping_add(1);
+    }
+    core::ptr::null_mut::<hid_field>()
 }
 
 /// Fill a pidff->*_id struct table
-fn pidff_find_special_keys(keys: *mut i32, fld: *mut hid_field, usagetable: *const u8, count: i32, usage_page: u32) -> i32 {
-let mut found: i32 = 0;
-if fld.is_null() {
-return 0;
-}
-for i in 0..count {
-unsafe {
-*keys.wrapping_offset(i as isize) = pidff_find_usage(fld, usage_page | ((*usagetable.wrapping_offset(i as isize) as i32) as u32)).wrapping_add(1);
-}
-if (unsafe { *keys.wrapping_offset(i as isize) }) != 0 {
-found = found.wrapping_add(1);
-}
-}
-found
+fn pidff_find_special_keys(
+    keys: *mut i32,
+    fld: *mut hid_field,
+    usagetable: *const u8,
+    count: i32,
+    usage_page: u32,
+) -> i32 {
+    let mut found: i32 = 0;
+    if ::slate_support::opaque_is_null(fld) {
+        return 0;
+    }
+    for i in 0..count {
+        unsafe {
+            *keys.wrapping_offset(i as isize) = pidff_find_usage(
+                    fld,
+                    usage_page | (*usagetable.wrapping_offset(i as isize) as u32),
+                )
+                .wrapping_add(1);
+        }
+        if (unsafe { *keys.wrapping_offset(i as isize) }) != 0 {
+            found = found.wrapping_add(1);
+        }
+    }
+    found
 }
 
 /// Find and check the special fields
-fn pidff_find_special_fields(pidff: *mut pidff_device) -> i32 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"finding special fields\n".as_ptr() as *const u8) };
-}
-unsafe {
-(*pidff).create_new_effect_type = pidff_find_special_field(*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(7 as isize), 37i32, 1i32);
-}
-unsafe {
-(*pidff).set_effect_type = pidff_find_special_field(*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(0 as isize), 37i32, 1i32);
-}
-unsafe {
-(*pidff).axes_enable = pidff_find_special_field(*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(0 as isize), 85i32, 0i32);
-}
-unsafe {
-(*pidff).effect_direction = pidff_find_special_field(*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(0 as isize), 87i32, 0i32);
-}
-unsafe {
-(*pidff).device_control = pidff_find_special_field(*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(6 as isize), 150i32, 1i32);
-}
-// Detect and set permissive control quirk
-if unsafe { (*pidff).device_control }.is_null() {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017usbhid: Setting PERMISSIVE_CONTROL quirk\n".as_ptr() as *const u8) };
-}
-__v0 = 0;
-let __v2: u32 = unsafe { (*pidff).quirks };
-let __v3: u32 = ((__v2 as u64) | BIT!(2i32)) as u32;
-unsafe {
-(*pidff).quirks = __v3;
-}
-unsafe {
-(*pidff).device_control = pidff_find_special_field(*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(6 as isize), 150i32, 0i32);
-}
-}
-unsafe {
-(*pidff).block_load_status = pidff_find_special_field(*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(4 as isize), 139i32, 1i32);
-}
-unsafe {
-(*pidff).effect_operation_status = pidff_find_special_field(*((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(1 as isize), 120i32, 1i32);
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"search done\n".as_ptr() as *const u8) };
-}
-if unsafe { (*pidff).create_new_effect_type }.is_null() || unsafe { (*pidff).set_effect_type }.is_null() {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"effect lists not found\n".as_ptr() as *const u8) };
-return 1i32.wrapping_neg();
-}
-if unsafe { (*pidff).effect_direction }.is_null() {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"direction field not found\n".as_ptr() as *const u8) };
-return 1i32.wrapping_neg();
-}
-if unsafe { (*pidff).device_control }.is_null() {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"device control field not found\n".as_ptr() as *const u8) };
-return 1i32.wrapping_neg();
-}
-if unsafe { (*pidff).block_load_status }.is_null() {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"block load status field not found\n".as_ptr() as *const u8) };
-return 1i32.wrapping_neg();
-}
-if unsafe { (*pidff).effect_operation_status }.is_null() {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"effect operation field not found\n".as_ptr() as *const u8) };
-return 1i32.wrapping_neg();
-}
-pidff_find_special_keys(unsafe { (*pidff).control_id.as_mut_ptr() as *mut i32 }, unsafe { (*pidff).device_control }, unsafe { core::ptr::addr_of!(pidff_device_control) as *const u8 }, ARRAY_SIZE__21!() as i32, 983040u32);
-if pidff_find_special_keys(unsafe { (*pidff).type_id.as_mut_ptr() as *mut i32 }, unsafe { (*pidff).create_new_effect_type }, unsafe { core::ptr::addr_of!(pidff_effect_types) as *const u8 }, ARRAY_SIZE__22!() as i32, 983040u32) == 0 {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"no effect types found\n".as_ptr() as *const u8) };
-return 1i32.wrapping_neg();
-}
-if (pidff_find_special_keys(unsafe { (*pidff).status_id.as_mut_ptr() as *mut i32 }, unsafe { (*pidff).block_load_status }, unsafe { core::ptr::addr_of!(pidff_block_load_status) as *const u8 }, ARRAY_SIZE__90!() as i32, 983040u32) as u64) != ARRAY_SIZE__50!() {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"block load status identifiers not found\n".as_ptr() as *const u8) };
-return 1i32.wrapping_neg();
-}
-if (pidff_find_special_keys(unsafe { (*pidff).operation_id.as_mut_ptr() as *mut i32 }, unsafe { (*pidff).effect_operation_status }, unsafe { core::ptr::addr_of!(pidff_effect_operation_status) as *const u8 }, ARRAY_SIZE__43!() as i32, 983040u32) as u64) != ARRAY_SIZE__60!() {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"effect operation identifiers not found\n".as_ptr() as *const u8) };
-return 1i32.wrapping_neg();
-}
-if unsafe { (*pidff).axes_enable }.is_null() {
-while false {
-}
-unsafe { _dev_info(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"axes enable field not found!\n".as_ptr() as *const u8) };
-return 0;
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"axes enable report count: %u\n".as_ptr() as *const u8, (*(*pidff).axes_enable).report_count) };
-}
-let found: u32 = pidff_find_special_keys(unsafe { (*pidff).direction_axis_id.as_mut_ptr() as *mut i32 }, unsafe { (*pidff).axes_enable }, unsafe { core::ptr::addr_of!(pidff_direction_axis) as *const u8 }, ARRAY_SIZE__101!() as i32, 65536u32) as u32;
-unsafe {
-(*pidff).axis_count = found as u8;
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"found direction axes: %u".as_ptr() as *const u8, found) };
-}
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__4!() {
-if (unsafe { *((*pidff).direction_axis_id.as_mut_ptr() as *mut i32).wrapping_offset(i as isize) }) != 0 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"axis %d, usage: 0x%04x, index: %d".as_ptr() as *const u8, i.wrapping_add(1), pidff_direction_axis[i as usize] as i32, *((*pidff).direction_axis_id.as_mut_ptr() as *mut i32).wrapping_offset(i as isize)) };
-}
-}
-i = i.wrapping_add(1);
-}
-if !unsafe { (*pidff).axes_enable }.is_null() && found != unsafe { (*(*pidff).axes_enable).report_count } {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"axes_enable: %u != direction axes: %u".as_ptr() as *const u8, (*(*pidff).axes_enable).report_count, found) };
-}
-0
+fn pidff_find_special_fields(mut pidff: *mut pidff_device) -> i32 {
+    unsafe {
+        hid_dbg__2!((*pidff).hid, c"finding special fields\n".as_ptr() as *mut u8);
+        (*pidff).create_new_effect_type = pidff_find_special_field(
+            *(*pidff).reports
+                .as_mut_ptr()
+                .wrapping_offset(PID_CREATE_NEW_EFFECT as isize),
+            PID_EFFECT_TYPE,
+            1i32,
+        );
+        (*pidff).set_effect_type = pidff_find_special_field(
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_SET_EFFECT as isize),
+            PID_EFFECT_TYPE,
+            1i32,
+        );
+        (*pidff).axes_enable = pidff_find_special_field(
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_SET_EFFECT as isize),
+            PID_AXES_ENABLE,
+            0i32,
+        );
+        (*pidff).effect_direction = pidff_find_special_field(
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_SET_EFFECT as isize),
+            PID_DIRECTION,
+            0i32,
+        );
+        (*pidff).device_control = pidff_find_special_field(
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_DEVICE_CONTROL as isize),
+            PID_DEVICE_CONTROL_ARRAY,
+            1i32,
+        );
+    }
+    // Detect and set permissive control quirk
+    if ::slate_support::opaque_is_null(unsafe { (*pidff).device_control }) {
+        no_printk__2!(
+            c"\x017usbhid: Setting PERMISSIVE_CONTROL quirk\n".as_ptr() as *mut u8
+        );
+        unsafe {
+            (*pidff).quirks = (((*pidff).quirks as u64)
+                | HID_PIDFF_QUIRK_PERMISSIVE_CONTROL!()) as u32;
+            (*pidff).device_control = pidff_find_special_field(
+                *(*pidff).reports
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_DEVICE_CONTROL as isize),
+                PID_DEVICE_CONTROL_ARRAY,
+                0i32,
+            );
+        }
+    }
+    unsafe {
+        (*pidff).block_load_status = pidff_find_special_field(
+            *(*pidff).reports.as_mut_ptr().wrapping_offset(PID_BLOCK_LOAD as isize),
+            PID_BLOCK_LOAD_STATUS,
+            1i32,
+        );
+        (*pidff).effect_operation_status = pidff_find_special_field(
+            *(*pidff).reports
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_OPERATION as isize),
+            PID_EFFECT_OPERATION_ARRAY,
+            1i32,
+        );
+        hid_dbg__2!((*pidff).hid, c"search done\n".as_ptr() as *mut u8);
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*pidff).create_new_effect_type })
+        || ::slate_support::opaque_is_null(unsafe { (*pidff).set_effect_type }) {
+        unsafe {
+            hid_err!((*pidff).hid, c"effect lists not found\n".as_ptr() as *mut u8);
+        }
+        return -1;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*pidff).effect_direction }) {
+        unsafe {
+            hid_err!((*pidff).hid, c"direction field not found\n".as_ptr() as *mut u8);
+        }
+        return -1;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*pidff).device_control }) {
+        unsafe {
+            hid_err!(
+                (*pidff).hid,
+                c"device control field not found\n".as_ptr() as *mut u8
+            );
+        }
+        return -1;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*pidff).block_load_status }) {
+        unsafe {
+            hid_err!(
+                (*pidff).hid,
+                c"block load status field not found\n".as_ptr() as *mut u8
+            );
+        }
+        return -1;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*pidff).effect_operation_status }) {
+        unsafe {
+            hid_err!(
+                (*pidff).hid,
+                c"effect operation field not found\n".as_ptr() as *mut u8
+            );
+        }
+        return -1;
+    }
+    PIDFF_FIND_SPECIAL_KEYS__2!(control_id, device_control, pidff);
+    if PIDFF_FIND_SPECIAL_KEYS__4!(type_id, create_new_effect_type, pidff) == 0 {
+        unsafe {
+            hid_err!((*pidff).hid, c"no effect types found\n".as_ptr() as *mut u8);
+        }
+        return -1;
+    }
+    if (PIDFF_FIND_SPECIAL_KEYS!(status_id, block_load_status, pidff) as u64)
+        != ARRAY_SIZE__95!() {
+        unsafe {
+            hid_err!(
+                (*pidff).hid,
+                c"block load status identifiers not found\n".as_ptr() as *mut u8
+            );
+        }
+        return -1;
+    }
+    if (PIDFF_FIND_SPECIAL_KEYS__3!(operation_id, effect_operation_status, pidff) as u64)
+        != ARRAY_SIZE__81!() {
+        unsafe {
+            hid_err!(
+                (*pidff).hid,
+                c"effect operation identifiers not found\n".as_ptr() as *mut u8
+            );
+        }
+        return -1;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*pidff).axes_enable }) {
+        unsafe {
+            hid_info!(
+                (*pidff).hid,
+                c"axes enable field not found!\n".as_ptr() as *mut u8
+            );
+        }
+        return 0;
+    }
+    unsafe {
+        hid_dbg!(
+            (*pidff).hid,
+            c"axes enable report count: %u\n".as_ptr() as *mut u8,
+            (*(*pidff).axes_enable).report_count
+        );
+    }
+    let found: u32 = PIDFF_FIND_GENERAL_DESKTOP!(direction_axis_id, axes_enable, pidff)
+        as u32;
+    unsafe {
+        (*pidff).axis_count = found as u8;
+        hid_dbg!((*pidff).hid, c"found direction axes: %u".as_ptr() as *mut u8, found);
+    }
+    let mut i: i32 = 0;
+    while (i as u64) < ARRAY_SIZE__59!() {
+        if (unsafe {
+            *(*pidff).direction_axis_id.as_mut_ptr().wrapping_offset(i as isize)
+        }) != 0 {
+            unsafe {
+                hid_dbg__4!(
+                    (*pidff).hid,
+                    c"axis %d, usage: 0x%04x, index: %d".as_ptr() as *mut u8,
+                    i.wrapping_add(1),
+                    pidff_direction_axis[i as usize] as i32,
+                    *(*pidff).direction_axis_id.as_mut_ptr().wrapping_offset(i as isize)
+                );
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*pidff).axes_enable })
+        && found != unsafe { (*(*pidff).axes_enable).report_count } {
+        unsafe {
+            hid_warn__3!(
+                (*pidff).hid,
+                c"axes_enable: %u != direction axes: %u".as_ptr() as *mut u8,
+                (*(*pidff).axes_enable).report_count,
+                found
+            );
+        }
+    }
+    0
 }
 
 /// Find the implemented effect types
 fn pidff_find_effects(pidff: *mut pidff_device, dev: *mut input_dev) -> i32 {
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__6!() {
-let pidff_type: i32 = unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(i as isize) };
-if (unsafe { (*unsafe { (*(*pidff).set_effect_type).usage }.wrapping_offset(pidff_type as isize)).hid }) != unsafe { (*unsafe { (*(*pidff).create_new_effect_type).usage }.wrapping_offset(pidff_type as isize)).hid } {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"effect type number %d is invalid\n".as_ptr() as *const u8, i) };
-return 1i32.wrapping_neg();
-}
-i = i.wrapping_add(1);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(0 as isize) }) != 0 {
-set_bit(82i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) }) != 0 {
-set_bit(87i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(2 as isize) }) != 0 {
-set_bit(88i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-set_bit(81i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(3 as isize) }) != 0 {
-set_bit(90i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-set_bit(81i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(4 as isize) }) != 0 {
-set_bit(89i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-set_bit(81i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(5 as isize) }) != 0 {
-set_bit(91i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-set_bit(81i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(6 as isize) }) != 0 {
-set_bit(92i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-set_bit(81i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(7 as isize) }) != 0 {
-set_bit(83i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(8 as isize) }) != 0 {
-set_bit(85i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(9 as isize) }) != 0 {
-set_bit(86i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-if (unsafe { *((*pidff).type_id.as_mut_ptr() as *mut i32).wrapping_offset(10 as isize) }) != 0 {
-set_bit(84i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-0
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__93!() {
+        let pidff_type: i32 = unsafe {
+            *(*pidff).type_id.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        if unsafe {
+            (*(*(*pidff).set_effect_type).usage.wrapping_offset(pidff_type as isize)).hid
+                != (*(*(*pidff).create_new_effect_type).usage
+                    .wrapping_offset(pidff_type as isize)).hid
+        } {
+            unsafe {
+                hid_err__2!(
+                    (*pidff).hid,
+                    c"effect type number %d is invalid\n".as_ptr() as *mut u8,
+                    i
+                );
+            }
+            return -1;
+        }
+        i = i.wrapping_add(1);
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_CONSTANT as isize) })
+        != 0 {
+        set_bit(FF_CONSTANT as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_RAMP as isize) })
+        != 0 {
+        set_bit(FF_RAMP as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_SQUARE as isize) })
+        != 0 {
+        set_bit(FF_SQUARE as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+        set_bit(FF_PERIODIC as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_SINE as isize) })
+        != 0 {
+        set_bit(FF_SINE as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+        set_bit(FF_PERIODIC as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_TRIANGLE as isize) })
+        != 0 {
+        set_bit(FF_TRIANGLE as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+        set_bit(FF_PERIODIC as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_SAW_UP as isize) })
+        != 0 {
+        set_bit(FF_SAW_UP as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+        set_bit(FF_PERIODIC as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_SAW_DOWN as isize) })
+        != 0 {
+        set_bit(FF_SAW_DOWN as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+        set_bit(FF_PERIODIC as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_SPRING as isize) })
+        != 0 {
+        set_bit(FF_SPRING as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_DAMPER as isize) })
+        != 0 {
+        set_bit(FF_DAMPER as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_INERTIA as isize) })
+        != 0 {
+        set_bit(FF_INERTIA as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    if (unsafe { *(*pidff).type_id.as_mut_ptr().wrapping_offset(PID_FRICTION as isize) })
+        != 0 {
+        set_bit(FF_FRICTION as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    0
 }
 
 /// Fill and check the pidff_usages
-fn pidff_init_fields(pidff: *mut pidff_device, dev: *mut input_dev) -> i32 {
-if pidff_find_fields(unsafe { (*pidff).set_effect.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_set_effect) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(0 as isize) }, ARRAY_SIZE__82!() as i32, 1i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) }) != 0 {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"unknown set_effect report layout\n".as_ptr() as *const u8) };
-return 19i32.wrapping_neg();
-}
-pidff_find_fields(unsafe { (*pidff).block_load.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_block_load) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(4 as isize) }, ARRAY_SIZE__42!() as i32, 0i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) });
-if unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.is_null() {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"unknown pid_block_load report layout\n".as_ptr() as *const u8) };
-return 19i32.wrapping_neg();
-}
-if pidff_find_fields(unsafe { (*pidff).effect_operation.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_effect_operation) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(1 as isize) }, ARRAY_SIZE__66!() as i32, 1i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) }) != 0 {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"unknown effect_operation report layout\n".as_ptr() as *const u8) };
-return 19i32.wrapping_neg();
-}
-if pidff_find_fields(unsafe { (*pidff).block_free.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_block_free) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(5 as isize) }, ARRAY_SIZE__109!() as i32, 1i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) }) != 0 {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"unknown pid_block_free report layout\n".as_ptr() as *const u8) };
-return 19i32.wrapping_neg();
-}
-let __v4: bool = pidff_find_special_fields(pidff) != 0 || pidff_find_effects(pidff, dev) != 0;
-if __v4 {
-return 19i32.wrapping_neg();
-}
-if pidff_find_fields(unsafe { (*pidff).set_envelope.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_set_envelope) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(8 as isize) }, ARRAY_SIZE__64!() as i32, 1i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) }) != 0 {
-if test_and_clear_bit(82i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64) {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"has constant effect but no envelope\n".as_ptr() as *const u8) };
-}
-if test_and_clear_bit(87i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64) {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"has ramp effect but no envelope\n".as_ptr() as *const u8) };
-}
-if test_and_clear_bit(81i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64) {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"has periodic effect but no envelope\n".as_ptr() as *const u8) };
-}
-}
-let __v8: bool = pidff_find_fields(unsafe { (*pidff).set_constant.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_set_constant) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(11 as isize) }, ARRAY_SIZE__48!() as i32, 1i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) }) != 0 && test_and_clear_bit(82i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-if __v8 {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"unknown constant effect layout\n".as_ptr() as *const u8) };
-}
-let __v10: bool = pidff_find_fields(unsafe { (*pidff).set_ramp.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_set_ramp) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(12 as isize) }, ARRAY_SIZE__31!() as i32, 1i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) }) != 0 && test_and_clear_bit(87i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-if __v10 {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"unknown ramp effect layout\n".as_ptr() as *const u8) };
-}
-if pidff_find_fields(unsafe { (*pidff).set_condition.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_set_condition) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(9 as isize) }, ARRAY_SIZE__83!() as i32, 1i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) }) != 0 {
-let mut test: bool = false;
-let __v12: bool = test_and_clear_bit(83i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-test = (test as i32) | (__v12 as i32) != 0;
-let __v15: bool = test_and_clear_bit(85i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-test = (test as i32) | (__v15 as i32) != 0;
-let __v18: bool = test_and_clear_bit(84i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-test = (test as i32) | (__v18 as i32) != 0;
-let __v21: bool = test_and_clear_bit(86i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-test = (test as i32) | (__v21 as i32) != 0;
-if test {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"unknown condition effect layout\n".as_ptr() as *const u8) };
-}
-}
-let __v25: bool = pidff_find_fields(unsafe { (*pidff).set_periodic.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_set_periodic) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(10 as isize) }, ARRAY_SIZE__102!() as i32, 1i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) }) != 0 && test_and_clear_bit(81i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-if __v25 {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"unknown periodic effect layout\n".as_ptr() as *const u8) };
-}
-pidff_find_fields(unsafe { (*pidff).pool.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_pool) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(3 as isize) }, ARRAY_SIZE__61!() as i32, 0i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) });
-if pidff_find_fields(unsafe { (*pidff).device_gain.as_mut_ptr() as *mut pidff_usage }, unsafe { core::ptr::addr_of!(pidff_device_gain) as *const u8 }, unsafe { *((*pidff).reports.as_mut_ptr() as *mut *mut hid_report).wrapping_offset(2 as isize) }, ARRAY_SIZE__37!() as i32, 1i32, unsafe { core::ptr::addr_of_mut!((*pidff).quirks) }) == 0 {
-set_bit(96i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-0
+fn pidff_init_fields(mut pidff: *mut pidff_device, dev: *mut input_dev) -> i32 {
+    if PIDFF_FIND_FIELDS__10!(set_effect, PID_SET_EFFECT, 1i32, pidff) != 0 {
+        unsafe {
+            hid_err!(
+                (*pidff).hid,
+                c"unknown set_effect report layout\n".as_ptr() as *mut u8
+            );
+        }
+        return ENODEV.wrapping_neg();
+    }
+    PIDFF_FIND_FIELDS!(block_load, PID_BLOCK_LOAD, 0i32, pidff);
+    if ::slate_support::opaque_is_null(
+        unsafe {
+            (*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+        },
+    ) {
+        unsafe {
+            hid_err!(
+                (*pidff).hid,
+                c"unknown pid_block_load report layout\n".as_ptr() as *mut u8
+            );
+        }
+        return ENODEV.wrapping_neg();
+    }
+    if PIDFF_FIND_FIELDS__7!(effect_operation, PID_EFFECT_OPERATION, 1i32, pidff) != 0 {
+        unsafe {
+            hid_err!(
+                (*pidff).hid,
+                c"unknown effect_operation report layout\n".as_ptr() as *mut u8
+            );
+        }
+        return ENODEV.wrapping_neg();
+    }
+    if PIDFF_FIND_FIELDS__9!(block_free, PID_BLOCK_FREE, 1i32, pidff) != 0 {
+        unsafe {
+            hid_err!(
+                (*pidff).hid,
+                c"unknown pid_block_free report layout\n".as_ptr() as *mut u8
+            );
+        }
+        return ENODEV.wrapping_neg();
+    }
+    if pidff_find_special_fields(pidff) != 0 || pidff_find_effects(pidff, dev) != 0 {
+        return ENODEV.wrapping_neg();
+    }
+    if PIDFF_FIND_FIELDS__11!(set_envelope, PID_SET_ENVELOPE, 1i32, pidff) != 0 {
+        if test_and_clear_bit(FF_CONSTANT as i64, unsafe { (*dev).ffbit.as_mut_ptr() }) {
+            unsafe {
+                hid_warn!(
+                    (*pidff).hid,
+                    c"has constant effect but no envelope\n".as_ptr() as *mut u8
+                );
+            }
+        }
+        if test_and_clear_bit(FF_RAMP as i64, unsafe { (*dev).ffbit.as_mut_ptr() }) {
+            unsafe {
+                hid_warn!(
+                    (*pidff).hid,
+                    c"has ramp effect but no envelope\n".as_ptr() as *mut u8
+                );
+            }
+        }
+        if test_and_clear_bit(FF_PERIODIC as i64, unsafe { (*dev).ffbit.as_mut_ptr() }) {
+            unsafe {
+                hid_warn!(
+                    (*pidff).hid,
+                    c"has periodic effect but no envelope\n".as_ptr() as *mut u8
+                );
+            }
+        }
+    }
+    if PIDFF_FIND_FIELDS__2!(set_constant, PID_SET_CONSTANT, 1i32, pidff) != 0
+        && test_and_clear_bit(FF_CONSTANT as i64, unsafe { (*dev).ffbit.as_mut_ptr() }) {
+        unsafe {
+            hid_warn!(
+                (*pidff).hid,
+                c"unknown constant effect layout\n".as_ptr() as *mut u8
+            );
+        }
+    }
+    if PIDFF_FIND_FIELDS__6!(set_ramp, PID_SET_RAMP, 1i32, pidff) != 0
+        && test_and_clear_bit(FF_RAMP as i64, unsafe { (*dev).ffbit.as_mut_ptr() }) {
+        unsafe {
+            hid_warn!((*pidff).hid, c"unknown ramp effect layout\n".as_ptr() as *mut u8);
+        }
+    }
+    if PIDFF_FIND_FIELDS__5!(set_condition, PID_SET_CONDITION, 1i32, pidff) != 0 {
+        let mut test: bool = false;
+        test = (test as i32)
+            | (test_and_clear_bit(FF_SPRING as i64, unsafe { (*dev).ffbit.as_mut_ptr() })
+                as i32) != 0;
+        test = (test as i32)
+            | (test_and_clear_bit(FF_DAMPER as i64, unsafe { (*dev).ffbit.as_mut_ptr() })
+                as i32) != 0;
+        test = (test as i32)
+            | (test_and_clear_bit(
+                FF_FRICTION as i64,
+                unsafe { (*dev).ffbit.as_mut_ptr() },
+            ) as i32) != 0;
+        test = (test as i32)
+            | (test_and_clear_bit(
+                FF_INERTIA as i64,
+                unsafe { (*dev).ffbit.as_mut_ptr() },
+            ) as i32) != 0;
+        if test {
+            unsafe {
+                hid_warn!(
+                    (*pidff).hid,
+                    c"unknown condition effect layout\n".as_ptr() as *mut u8
+                );
+            }
+        }
+    }
+    if PIDFF_FIND_FIELDS__4!(set_periodic, PID_SET_PERIODIC, 1i32, pidff) != 0
+        && test_and_clear_bit(FF_PERIODIC as i64, unsafe { (*dev).ffbit.as_mut_ptr() }) {
+        unsafe {
+            hid_warn!(
+                (*pidff).hid,
+                c"unknown periodic effect layout\n".as_ptr() as *mut u8
+            );
+        }
+    }
+    PIDFF_FIND_FIELDS__8!(pool, PID_POOL, 0i32, pidff);
+    if PIDFF_FIND_FIELDS__3!(device_gain, PID_DEVICE_GAIN, 1i32, pidff) == 0 {
+        set_bit(FF_GAIN as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    }
+    0
 }
 
 /// Test if autocenter modification is using the supported method
 fn pidff_check_autocenter(pidff: *mut pidff_device, dev: *mut input_dev) -> i32 {
-let mut error: i32 = 0;
-// Let's find out if autocenter modification is supported
-// Specification doesn't specify anything, so we request an
-// effect upload and cancel it immediately. If the approved
-// effect id was one above the minimum, then we assume the first
-// effect id is a built-in spring type effect used for autocenter
-error = pidff_request_effect_upload(pidff, 1i32);
-if error != 0 {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"upload request failed\n".as_ptr() as *const u8) };
-return error;
-}
-if (unsafe { *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) }) == unsafe { (*(*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).field).logical_minimum }.wrapping_add(1) {
-pidff_autocenter(pidff, 65535u16);
-set_bit(97i64, (unsafe { (*dev).ffbit.as_mut_ptr() as *mut u64 }) as *mut u64);
-} else {
-while false {
-}
-unsafe { _dev_notice(core::ptr::addr_of_mut!((*(*pidff).hid).dev) as *const device, c"device has unknown autocenter control method\n".as_ptr() as *const u8) };
-}
-pidff_erase_pid(pidff, unsafe { *unsafe { (*((*pidff).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.wrapping_offset(0 as isize) });
-0
+    let mut error: i32 = 0;
+    // Let's find out if autocenter modification is supported
+    // Specification doesn't specify anything, so we request an
+    // effect upload and cancel it immediately. If the approved
+    // effect id was one above the minimum, then we assume the first
+    // effect id is a built-in spring type effect used for autocenter
+    error = pidff_request_effect_upload(pidff, 1i32);
+    if error != 0 {
+        unsafe {
+            hid_err!((*pidff).hid, c"upload request failed\n".as_ptr() as *mut u8);
+        }
+        return error;
+    }
+    if unsafe {
+        *(*(*pidff).block_load
+                .as_mut_ptr()
+                .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+            .wrapping_offset(0 as isize)
+            == (*(*(*pidff).block_load
+                    .as_mut_ptr()
+                    .wrapping_offset(
+                        PID_EFFECT_BLOCK_INDEX as isize,
+                    )).field).logical_minimum
+                .wrapping_add(1)
+    } {
+        pidff_autocenter(pidff, U16_MAX);
+        set_bit(FF_AUTOCENTER as i64, unsafe { (*dev).ffbit.as_mut_ptr() });
+    } else {
+        unsafe {
+            hid_notice!(
+                (*pidff).hid,
+                c"device has unknown autocenter control method\n".as_ptr() as *mut u8
+            );
+        }
+    }
+    pidff_erase_pid(
+        pidff,
+        unsafe {
+            *(*(*pidff).block_load
+                    .as_mut_ptr()
+                    .wrapping_offset(PID_EFFECT_BLOCK_INDEX as isize)).value
+                .wrapping_offset(0 as isize)
+        },
+    );
+    0
 }
 
 /// Check if the device is PID and initialize it
 /// Set initial quirks
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_pidff.hid_pidff_init_with_quirks")]
-extern "C" fn hid_pidff_init_with_quirks(hid: *mut hid_device, initial_quirks: u32) -> i32 {
-let mut __slate_compound_12: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_14: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut error: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut i32 = core::ptr::addr_of_mut!(error) as *mut i32;
-let mut max_effects: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut i32 = core::ptr::addr_of_mut!(max_effects) as *mut i32;
-let mut ff: core::mem::MaybeUninit<*mut ff_device> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut ff_device = core::ptr::addr_of_mut!(ff) as *mut *mut ff_device;
-let mut dev: core::mem::MaybeUninit<*mut input_dev> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *mut input_dev = core::ptr::addr_of_mut!(dev) as *mut *mut input_dev;
-let mut hidinput: core::mem::MaybeUninit<*mut hid_input> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut hid_input = core::ptr::addr_of_mut!(hidinput) as *mut *mut hid_input;
-let mut pidff: core::mem::MaybeUninit<*mut pidff_device> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut pidff_device = core::ptr::addr_of_mut!(pidff) as *mut *mut pidff_device;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-if list_empty(core::ptr::addr_of_mut!((*hid).inputs) as *const list_head) != 0 {
-while false {
-}
-_dev_err(core::ptr::addr_of_mut!((*hid).dev) as *const device, c"no inputs found\n".as_ptr() as *const u8);
-return 19i32.wrapping_neg();
-} else {
-*__slate_slot_10 = list_first_entry__43!(core::ptr::addr_of_mut!((*hid).inputs), hid_input);
-*__slate_slot_9 = (*(*__slate_slot_10)).input;
-if list_empty(core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(1 as isize)).report_list) as *const list_head) != 0 {
-return 19i32.wrapping_neg();
-} else {
-__obj_size = size_mul(core::mem::size_of::<pidff_device>() as u64, 1u64);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_0 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_1 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_12 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_12)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_1 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_14 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_14)
-});
-}
-*__slate_slot_11 = *__slate_slot_1 as *mut pidff_device;
-if (*__slate_slot_11).is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*(*__slate_slot_11)).hid = hid;
-(*(*__slate_slot_11)).quirks = initial_quirks;
-(*(*__slate_slot_11)).effect_count = 0;
-hid_device_io_start(hid);
-pidff_find_reports(hid, 1i32, *__slate_slot_11);
-pidff_find_reports(hid, 2i32, *__slate_slot_11);
-if pidff_reports_ok(*__slate_slot_11) == 0 {
-*__slate_slot_6 = 19i32.wrapping_neg();
-} else {
-*__slate_slot_6 = pidff_init_fields(*__slate_slot_11, *__slate_slot_9);
-if *__slate_slot_6 == 0 {
-// pool report is sometimes messed up, refetch it
-pidff_fetch_pool(*__slate_slot_11);
-pidff_set_gain_report(*__slate_slot_11, 65535u16);
-*__slate_slot_6 = pidff_check_autocenter(*__slate_slot_11, *__slate_slot_9);
-if *__slate_slot_6 == 0 {
-*__slate_slot_7 = unsafe { (*(*((*(*__slate_slot_11)).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).field).logical_maximum }.wrapping_sub((*(*((*(*__slate_slot_11)).block_load.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).field).logical_minimum).wrapping_add(1);
-if *__slate_slot_7 > 64 {
-*__slate_slot_7 = 64;
-}
-if !unsafe { (*((*(*__slate_slot_11)).pool.as_mut_ptr() as *mut pidff_usage).wrapping_offset(1 as isize)).value }.is_null() {
-}
-if !unsafe { (*((*(*__slate_slot_11)).pool.as_mut_ptr() as *mut pidff_usage).wrapping_offset(0 as isize)).value }.is_null() {
-}
-if !unsafe { (*((*(*__slate_slot_11)).pool.as_mut_ptr() as *mut pidff_usage).wrapping_offset(2 as isize)).value }.is_null() && *unsafe { (*((*(*__slate_slot_11)).pool.as_mut_ptr() as *mut pidff_usage).wrapping_offset(2 as isize)).value }.wrapping_offset(0 as isize) == 0 {
-*__slate_slot_6 = 1i32.wrapping_neg();
-while false {
-}
-_dev_notice(core::ptr::addr_of_mut!((*hid).dev) as *const device, c"device does not support device managed pool\n".as_ptr() as *const u8);
-} else {
-*__slate_slot_6 = input_ff_create(*__slate_slot_9, *__slate_slot_7 as u32);
-if *__slate_slot_6 == 0 {
-*__slate_slot_8 = (*(*__slate_slot_9)).ff;
-(*(*__slate_slot_8)).private = *__slate_slot_11 as *mut ();
-(*(*__slate_slot_8)).upload = Some(pidff_upload_effect);
-(*(*__slate_slot_8)).erase = Some(pidff_erase_effect);
-(*(*__slate_slot_8)).set_gain = Some(pidff_set_gain);
-(*(*__slate_slot_8)).set_autocenter = Some(pidff_set_autocenter);
-(*(*__slate_slot_8)).playback = Some(pidff_playback);
-while false {
-}
-_dev_info(core::ptr::addr_of_mut!((*(*__slate_slot_9)).dev) as *const device, c"Force feedback for USB HID PID devices by Anssi Hannula\n".as_ptr() as *const u8);
-hid_device_io_stop(hid);
-return 0;
-}
-}
-}
-}
-}
-hid_device_io_stop(hid);
-kfree(*__slate_slot_11 as *const ());
-return *__slate_slot_6;
-}
-}
-}
-}
+extern "C" fn hid_pidff_init_with_quirks(
+    hid: *mut hid_device,
+    initial_quirks: u32,
+) -> i32 {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut pidff: *mut pidff_device = core::ptr::null_mut();
+    let mut hidinput: *mut hid_input = core::ptr::null_mut();
+    let mut dev: *mut input_dev = core::ptr::null_mut();
+    let mut ff: *mut ff_device = core::ptr::null_mut();
+    let mut max_effects: i32 = 0;
+    let mut error: i32 = 0;
+    if list_empty(unsafe { core::ptr::addr_of_mut!((*hid).inputs) as *const list_head })
+        != 0 {
+        hid_err!(hid, c"no inputs found\n".as_ptr() as *mut u8);
+        return ENODEV.wrapping_neg();
+    }
+    hidinput = unsafe {
+        list_first_entry__30!(core::ptr::addr_of_mut!((*hid).inputs), hid_input)
+    };
+    dev = unsafe { (*hidinput).input };
+    hid_dbg__2!(hid, c"starting pid init\n".as_ptr() as *mut u8);
+    if list_empty(
+        unsafe {
+            core::ptr::addr_of_mut!((*(*hid).report_enum
+                .as_mut_ptr()
+                .wrapping_offset((HID_OUTPUT_REPORT as i32) as isize)).report_list)
+                as *const list_head
+        },
+    ) != 0 {
+        hid_dbg__2!(hid, c"not a PID device, no output report\n".as_ptr() as *mut u8);
+        return ENODEV.wrapping_neg();
+    }
+    let mut __v1: *mut pidff_device;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<pidff_device>() as u64, 1u64);
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    __v1 = __v2 as *mut pidff_device;
+    pidff = __v1;
+    if ::slate_support::opaque_is_null(pidff) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*pidff).hid = hid;
+        (*pidff).quirks = initial_quirks;
+        (*pidff).effect_count = 0;
+    }
+    hid_device_io_start(hid);
+    pidff_find_reports(hid, HID_OUTPUT_REPORT as i32, pidff);
+    pidff_find_reports(hid, HID_FEATURE_REPORT as i32, pidff);
+    if pidff_reports_ok(pidff) == 0 {
+        hid_dbg__2!(hid, c"reports not ok, aborting\n".as_ptr() as *mut u8);
+        error = ENODEV.wrapping_neg();
+    } else {
+        error = pidff_init_fields(pidff, dev);
+        if error == 0 {
+            // pool report is sometimes messed up, refetch it
+            pidff_fetch_pool(pidff);
+            pidff_set_gain_report(pidff, U16_MAX);
+            error = pidff_check_autocenter(pidff, dev);
+            if error == 0 {
+                max_effects = unsafe {
+                    (*(*(*pidff).block_load
+                            .as_mut_ptr()
+                            .wrapping_offset(
+                                PID_EFFECT_BLOCK_INDEX as isize,
+                            )).field).logical_maximum
+                        .wrapping_sub(
+                            (*(*(*pidff).block_load
+                                .as_mut_ptr()
+                                .wrapping_offset(
+                                    PID_EFFECT_BLOCK_INDEX as isize,
+                                )).field).logical_minimum,
+                        )
+                        .wrapping_add(1)
+                };
+                hid_dbg!(hid, c"max effects is %d\n".as_ptr() as *mut u8, max_effects);
+                if max_effects > PID_EFFECTS_MAX {
+                    max_effects = PID_EFFECTS_MAX;
+                }
+                if !::slate_support::opaque_is_null(
+                    unsafe {
+                        (*(*pidff).pool
+                            .as_mut_ptr()
+                            .wrapping_offset(PID_SIMULTANEOUS_MAX as isize)).value
+                    },
+                ) {
+                    unsafe {
+                        hid_dbg!(
+                            hid,
+                            c"max simultaneous effects is %d\n".as_ptr() as *mut u8,
+                            *(*(*pidff).pool
+                                    .as_mut_ptr()
+                                    .wrapping_offset(PID_SIMULTANEOUS_MAX as isize)).value
+                                .wrapping_offset(0 as isize)
+                        );
+                    }
+                }
+                if !::slate_support::opaque_is_null(
+                    unsafe {
+                        (*(*pidff).pool
+                            .as_mut_ptr()
+                            .wrapping_offset(PID_RAM_POOL_SIZE as isize)).value
+                    },
+                ) {
+                    unsafe {
+                        hid_dbg!(
+                            hid,
+                            c"device memory size is %d bytes\n".as_ptr() as *mut u8,
+                            *(*(*pidff).pool
+                                    .as_mut_ptr()
+                                    .wrapping_offset(PID_RAM_POOL_SIZE as isize)).value
+                                .wrapping_offset(0 as isize)
+                        );
+                    }
+                }
+                if !::slate_support::opaque_is_null(
+                    unsafe {
+                        (*(*pidff).pool
+                            .as_mut_ptr()
+                            .wrapping_offset(PID_DEVICE_MANAGED_POOL as isize)).value
+                    },
+                )
+                    && (unsafe {
+                        *(*(*pidff).pool
+                                .as_mut_ptr()
+                                .wrapping_offset(PID_DEVICE_MANAGED_POOL as isize)).value
+                            .wrapping_offset(0 as isize)
+                    }) == 0 {
+                    error = EPERM.wrapping_neg();
+                    hid_notice!(
+                        hid,
+                        c"device does not support device managed pool\n".as_ptr()
+                            as *mut u8
+                    );
+                } else {
+                    error = unsafe { input_ff_create(dev, max_effects as u32) };
+                    if error == 0 {
+                        ff = unsafe { (*dev).ff };
+                        unsafe {
+                            (*ff).private = pidff as *mut ();
+                            (*ff).upload = Some(pidff_upload_effect);
+                            (*ff).erase = Some(pidff_erase_effect);
+                            (*ff).set_gain = Some(pidff_set_gain);
+                            (*ff).set_autocenter = Some(pidff_set_autocenter);
+                            (*ff).playback = Some(pidff_playback);
+                        }
+                        hid_info!(
+                            dev,
+                            c"Force feedback for USB HID PID devices by Anssi Hannula\n"
+                                .as_ptr() as *mut u8
+                        );
+                        unsafe {
+                            hid_dbg!(
+                                dev,
+                                c"Active quirks mask: 0x%08x\n".as_ptr() as *mut u8,
+                                (*pidff).quirks
+                            );
+                        }
+                        hid_device_io_stop(hid);
+                        return 0;
+                    }
+                }
+            }
+        }
+    }
+    hid_device_io_stop(hid);
+    unsafe { kfree(pidff as *const ()) };
+    error
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hid_pidff_init_with_quirks_643: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device, u32) -> i32>, *mut ()>(Some(hid_pidff_init_with_quirks)) };
+static mut __UNIQUE_ID_addressable_hid_pidff_init_with_quirks_643: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device, u32) -> i32>, *mut ()>(
+        Some(hid_pidff_init_with_quirks),
+    )
+};
 
 /// Check if the device is PID and initialize it
 /// Wrapper made to keep the compatibility with old
@@ -16648,13 +17963,13 @@ static mut __UNIQUE_ID_addressable_hid_pidff_init_with_quirks_643: *mut () = uns
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_pidff.hid_pidff_init")]
 extern "C" fn hid_pidff_init(hid: *mut hid_device) -> i32 {
-hid_pidff_init_with_quirks(hid, 0u32)
+    hid_pidff_init_with_quirks(hid, 0u32)
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

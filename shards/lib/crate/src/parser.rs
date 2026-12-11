@@ -1334,8 +1334,6 @@
 // Try again
 // Out of memory
 // Device or resource busy
-// Invalid argument
-// Math result not representable
 // Concatenate two parameters, but allow them to be expanded beforehand.
 // Generate a per-CPU add to memory instruction and optimize code
 // if one is added or subtracted.
@@ -1755,27 +1753,55 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
+const EINVAL: i32 = 22i32;
+
+const ERANGE: i32 = 34i32;
+
+macro_rules! GFP_KERNEL {
+    () => {
+        ((BIT!(___GFP_DIRECT_RECLAIM_BIT as i32)
+            | BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            | (BIT!(___GFP_IO_BIT as i32) as u32) | (BIT!(___GFP_FS_BIT as i32) as u32)
+    };
+}
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
+
+macro_rules! INT_MIN {
+    () => {
+        ((!0u32 >> 1i32) as i32).wrapping_neg().wrapping_sub(1)
+    };
+}
+
+const NUMBER_BUF_LEN: i32 = 24i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 unsafe extern "C" {
@@ -1792,7 +1818,7 @@ unsafe extern "C" {
 }
 
 fn isdigit(c: i32) -> i32 {
-(48 <= c && c <= 57) as i32
+    ((b'0' as i32) <= c && c <= (b'9' as i32)) as i32
 }
 
 #[repr(C)]
@@ -1802,26 +1828,28 @@ struct match_token {
     pattern: *const u8,
 }
 
+const MAX_OPT_ARGS: u32 = 3;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_parser_h_28 {
+struct __SlateRecord_parser_h_25 {
     from: *mut u8,
     to: *mut u8,
 }
 
-
-// max size needed by different bases to express U64
-// HEX: "0xFFFFFFFFFFFFFFFF" --> 18
-// DEC: "18446744073709551615" --> 20
-// OCT: "01777777777777777777777" --> 23
-// pick the max one to define NUMBER_BUF_LEN
 /// match_one - Determines if a string matches a simple pattern
 /// @s: the string to examine for presence of the pattern
 /// @p: the string containing the pattern
@@ -1831,97 +1859,130 @@ struct __SlateRecord_parser_h_28 {
 /// Description: Determines if the pattern @p is present in string @s. Can only
 /// match extremely simple token=arg style patterns. If the pattern is found,
 /// the location(s) of the arguments will be returned in the @args array.
-fn match_one(mut s: *mut u8, mut p: *const u8, args: *mut __SlateRecord_parser_h_28) -> i32 {
-let mut str_len: u64 = unsafe { core::mem::zeroed() };
-let mut len: i32 = unsafe { core::mem::zeroed() };
-let mut argc: i32 = unsafe { core::mem::zeroed() };
-let mut meta: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut u8 = core::ptr::addr_of_mut!(meta) as *mut *mut u8;
-unsafe {
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-argc = 0;
-if p.is_null() {
-return 1;
-} else {
-while true {
-len = 1i32.wrapping_neg();
-*__slate_slot_13 = strchr(p, 37i32);
-if (*__slate_slot_13).is_null() {
-return (strcmp(p, s as *const u8) == 0) as i32;
-} else {
-if strncmp(p, s as *const u8, ((*__slate_slot_13).offset_from(p as *mut u8) as i64) as u64) != 0 {
-return 0;
-} else {
-let __v10: *mut u8 = s;
-s = __v10.wrapping_offset(((*__slate_slot_13).offset_from(p as *mut u8) as i64) as isize);
-p = (*__slate_slot_13).wrapping_offset(1 as isize) as *const u8;
-if isdigit(*p as i32) != 0 {
-len = simple_strtoul(p, core::ptr::addr_of_mut!(p) as *mut *mut u8, 10u32) as i32;
-} else {
-if (*p as i32) == 37 {
-let __v8: *mut u8 = s;
-s = __v8.wrapping_offset(1 as isize);
-if (*__v8 as i32) != 37 {
-return 0;
-} else {
-let __v6: *const u8 = p;
-p = __v6.wrapping_offset(1 as isize);
-continue;
-}
-}
-}
-if argc >= 3 {
-return 0;
-} else {
-'__join_2: {
-(*args.wrapping_offset(argc as isize)).from = s;
-let __v4: *const u8 = p;
-p = __v4.wrapping_offset(1 as isize);
-let __t0: i32 = *__v4 as i32;
-if __t0 == 115 {
-str_len = strlen(s as *const u8);
-if str_len == 0 {
-return 0;
-} else {
-if len == 1i32.wrapping_neg() || (len as u64) > str_len {
-len = str_len as i32;
-}
-(*args.wrapping_offset(argc as isize)).to = s.wrapping_offset(len as isize);
-break '__join_2;
-}
-} else {
-if __t0 == 100 {
-simple_strtol(s as *const u8, core::ptr::addr_of_mut!((*args.wrapping_offset(argc as isize)).to), 0u32);
-} else {
-if __t0 == 117 {
-simple_strtoul(s as *const u8, core::ptr::addr_of_mut!((*args.wrapping_offset(argc as isize)).to), 0u32);
-} else {
-if __t0 == 111 {
-simple_strtoul(s as *const u8, core::ptr::addr_of_mut!((*args.wrapping_offset(argc as isize)).to), 8u32);
-} else {
-if __t0 == 120 {
-simple_strtoul(s as *const u8, core::ptr::addr_of_mut!((*args.wrapping_offset(argc as isize)).to), 16u32);
-} else {
-return 0;
-}
-}
-}
-}
-}
-if (*args.wrapping_offset(argc as isize)).to == (*args.wrapping_offset(argc as isize)).from {
-return 0;
-}
-}
-s = (*args.wrapping_offset(argc as isize)).to;
-argc = argc.wrapping_add(1);
-}
-}
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+fn match_one(
+    mut s: *mut u8,
+    mut p: *const u8,
+    args: *mut __SlateRecord_parser_h_25,
+) -> i32 {
+    let mut meta: *mut u8 = core::ptr::null_mut();
+    let mut argc: i32 = 0;
+    if ::slate_support::opaque_is_null(p) {
+        return 1;
+    }
+    loop {
+        let mut len: i32 = -1;
+        meta = unsafe { strchr(p, b'%' as i32) };
+        if ::slate_support::opaque_is_null(meta) {
+            return ((unsafe { strcmp(p, s as *const u8) }) == 0) as i32;
+        }
+        if (unsafe {
+            strncmp(p, s as *const u8, (meta.offset_from(p as *mut u8) as i64) as u64)
+        }) != 0 {
+            return 0;
+        }
+        s = s
+            .wrapping_offset(
+                unsafe { (meta.offset_from(p as *mut u8) as i64) as isize },
+            );
+        p = meta.wrapping_offset(1 as isize) as *const u8;
+        if isdigit(unsafe { *p as i32 }) != 0 {
+            len = unsafe {
+                simple_strtoul(p, core::ptr::addr_of_mut!(p) as *mut *mut u8, 10u32)
+                    as i32
+            };
+        } else {
+            if (unsafe { *p as i32 }) == (b'%' as i32) {
+                let __v0: *mut u8 = s;
+                s = __v0.wrapping_offset(1 as isize);
+                if (unsafe { *__v0 as i32 }) != (b'%' as i32) {
+                    return 0;
+                }
+                p = p.wrapping_offset(1 as isize);
+                continue;
+            }
+        }
+        if argc >= (MAX_OPT_ARGS as i32) {
+            return 0;
+        }
+        unsafe {
+            (*args.wrapping_offset(argc as isize)).from = s;
+        }
+        let __v2: *const u8 = p;
+        p = __v2.wrapping_offset(1 as isize);
+        '__join_0: {
+            let __t0: i32 = unsafe { *__v2 as i32 };
+            if __t0 == (b's' as i32) {
+                let str_len: u64 = unsafe { strlen(s as *const u8) };
+                if str_len == 0 {
+                    return 0;
+                } else {
+                    if len == -1 || (len as u64) > str_len {
+                        len = str_len as i32;
+                    }
+                    unsafe {
+                        (*args.wrapping_offset(argc as isize)).to = s
+                            .wrapping_offset(len as isize);
+                    }
+                    break '__join_0;
+                }
+            } else {
+                if __t0 == (b'd' as i32) {
+                    unsafe {
+                        simple_strtol(
+                            s as *const u8,
+                            core::ptr::addr_of_mut!((*args
+                                .wrapping_offset(argc as isize)).to),
+                            0u32,
+                        )
+                    };
+                } else {
+                    if __t0 == (b'u' as i32) {
+                        unsafe {
+                            simple_strtoul(
+                                s as *const u8,
+                                core::ptr::addr_of_mut!((*args
+                                    .wrapping_offset(argc as isize)).to),
+                                0u32,
+                            )
+                        };
+                    } else {
+                        if __t0 == (b'o' as i32) {
+                            unsafe {
+                                simple_strtoul(
+                                    s as *const u8,
+                                    core::ptr::addr_of_mut!((*args
+                                        .wrapping_offset(argc as isize)).to),
+                                    8u32,
+                                )
+                            };
+                        } else {
+                            if __t0 == (b'x' as i32) {
+                                unsafe {
+                                    simple_strtoul(
+                                        s as *const u8,
+                                        core::ptr::addr_of_mut!((*args
+                                            .wrapping_offset(argc as isize)).to),
+                                        16u32,
+                                    )
+                                };
+                            } else {
+                                return 0;
+                            }
+                        }
+                    }
+                }
+            }
+            if unsafe {
+                (*args.wrapping_offset(argc as isize)).to
+                    == (*args.wrapping_offset(argc as isize)).from
+            } {
+                return 0;
+            }
+        }
+        s = unsafe { (*args.wrapping_offset(argc as isize)).to };
+        argc = argc.wrapping_add(1);
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 /// match_token - Find a token (and optional args) in a string
@@ -1938,19 +1999,26 @@ unsafe { core::mem::zeroed() }
 /// tokens, and whose locations will be returned in the @args array.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.parser.match_token")]
-extern "C" fn match_token(s: *mut u8, table: *const match_token, args: *mut __SlateRecord_parser_h_28) -> i32 {
-let mut p: *const match_token = unsafe { core::mem::zeroed() };
-p = table;
-while match_one(s, unsafe { (*p).pattern }, args) == 0 {
-let __v1: *const match_token = p;
-p = __v1.wrapping_offset(1 as isize);
-}
-unsafe { (*p).token }
+extern "C" fn match_token(
+    s: *mut u8,
+    table: *const match_token,
+    args: *mut __SlateRecord_parser_h_25,
+) -> i32 {
+    let mut p: *const match_token = core::ptr::null();
+    p = table;
+    while match_one(s, unsafe { (*p).pattern }, args) == 0 {
+        p = p.wrapping_offset(1 as isize);
+    }
+    unsafe { (*p).token }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_match_token_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const match_token, *mut __SlateRecord_parser_h_28) -> i32>, *mut ()>(Some(match_token)) };
+static mut __UNIQUE_ID_addressable_match_token_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const match_token, *mut __SlateRecord_parser_h_25) -> i32>, *mut ()>(
+        Some(match_token),
+    )
+};
 
 /// match_number - scan a number in the given base from a substring_t
 /// @s: substring to be scanned
@@ -1962,27 +2030,38 @@ static mut __UNIQUE_ID_addressable_match_token_210: *mut () = unsafe { core::mem
 ///
 /// Return: On success, sets @result to the integer represented by the
 /// string and returns 0. Returns -EINVAL or -ERANGE on failure.
-fn match_number(s: *mut __SlateRecord_parser_h_28, result: *mut i32, base: i32) -> i32 {
-let mut endp: *mut u8 = unsafe { core::mem::zeroed() };
-let mut buf: __SlateAlign16<[u8; 24]> = __SlateAlign16([0u8; 24]);
-let mut ret: i32 = 0;
-let mut val: i64 = 0;
-if match_strlcpy(buf.0.as_mut_ptr() as *mut u8, s as *const __SlateRecord_parser_h_28, 24u64) >= 24 {
-return 34i32.wrapping_neg();
-}
-val = unsafe { simple_strtol(buf.0.as_mut_ptr() as *const u8, core::ptr::addr_of_mut!(endp), base as u32) };
-if endp == (buf.0.as_mut_ptr() as *mut u8) {
-ret = 22i32.wrapping_neg();
-} else {
-if val < (2147483647i32.wrapping_neg().wrapping_sub(1) as i64) || val > 2147483647i64 {
-ret = 34i32.wrapping_neg();
-} else {
-unsafe {
-*result = val as i32;
-}
-}
-}
-ret
+fn match_number(s: *mut __SlateRecord_parser_h_25, result: *mut i32, base: i32) -> i32 {
+    let mut endp: *mut u8 = core::ptr::null_mut();
+    let mut buf: __SlateAlign16<[u8; 24]> = __SlateAlign16([0u8; 24]);
+    let mut ret: i32 = 0;
+    let mut val: i64 = 0;
+    if match_strlcpy(
+        buf.0.as_mut_ptr(),
+        s as *const __SlateRecord_parser_h_25,
+        NUMBER_BUF_LEN as u64,
+    ) >= (NUMBER_BUF_LEN as u64) {
+        return ERANGE.wrapping_neg();
+    }
+    ret = 0;
+    val = unsafe {
+        simple_strtol(
+            buf.0.as_mut_ptr() as *const u8,
+            core::ptr::addr_of_mut!(endp),
+            base as u32,
+        )
+    };
+    if endp == buf.0.as_mut_ptr() {
+        ret = EINVAL.wrapping_neg();
+    } else {
+        if val < (INT_MIN!() as i64) || val > (INT_MAX as i64) {
+            ret = ERANGE.wrapping_neg();
+        } else {
+            unsafe {
+                *result = val as i32;
+            }
+        }
+    }
+    ret
 }
 
 /// match_u64int - scan a number in the given base from a substring_t
@@ -1995,20 +2074,30 @@ ret
 ///
 /// Return: On success, sets @result to the integer represented by the
 /// string and returns 0. Returns -EINVAL or -ERANGE on failure.
-fn match_u64int(s: *mut __SlateRecord_parser_h_28, result: *mut u64, base: i32) -> i32 {
-let mut buf: __SlateAlign16<[u8; 24]> = __SlateAlign16([0u8; 24]);
-let mut ret: i32 = 0;
-let mut val: u64 = 0;
-if match_strlcpy(buf.0.as_mut_ptr() as *mut u8, s as *const __SlateRecord_parser_h_28, 24u64) >= 24 {
-return 34i32.wrapping_neg();
-}
-ret = unsafe { kstrtoull(buf.0.as_mut_ptr() as *const u8, base as u32, core::ptr::addr_of_mut!(val)) };
-if ret == 0 {
-unsafe {
-*result = val;
-}
-}
-ret
+fn match_u64int(s: *mut __SlateRecord_parser_h_25, result: *mut u64, base: i32) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 24]> = __SlateAlign16([0u8; 24]);
+    let mut ret: i32 = 0;
+    let mut val: u64 = 0;
+    if match_strlcpy(
+        buf.0.as_mut_ptr(),
+        s as *const __SlateRecord_parser_h_25,
+        NUMBER_BUF_LEN as u64,
+    ) >= (NUMBER_BUF_LEN as u64) {
+        return ERANGE.wrapping_neg();
+    }
+    ret = unsafe {
+        kstrtoull(
+            buf.0.as_mut_ptr() as *const u8,
+            base as u32,
+            core::ptr::addr_of_mut!(val),
+        )
+    };
+    if ret == 0 {
+        unsafe {
+            *result = val;
+        }
+    }
+    ret
 }
 
 /// match_int - scan a decimal representation of an integer from a substring_t
@@ -2021,13 +2110,17 @@ ret
 /// and returns 0. Returns -EINVAL or -ERANGE on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.parser.match_int")]
-extern "C" fn match_int(s: *mut __SlateRecord_parser_h_28, result: *mut i32) -> i32 {
-match_number(s, result, 0i32)
+extern "C" fn match_int(s: *mut __SlateRecord_parser_h_25, result: *mut i32) -> i32 {
+    match_number(s, result, 0i32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_match_int_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_28, *mut i32) -> i32>, *mut ()>(Some(match_int)) };
+static mut __UNIQUE_ID_addressable_match_int_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_25, *mut i32) -> i32>, *mut ()>(
+        Some(match_int),
+    )
+};
 
 /// match_uint - scan a decimal representation of an integer from a substring_t
 /// @s: substring_t to be scanned
@@ -2039,19 +2132,39 @@ static mut __UNIQUE_ID_addressable_match_int_211: *mut () = unsafe { core::mem::
 /// and returns 0. Returns -EINVAL or -ERANGE on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.parser.match_uint")]
-extern "C" fn match_uint(s: *mut __SlateRecord_parser_h_28, result: *mut u32) -> i32 {
-let mut buf: __SlateAlign16<[u8; 24]> = __SlateAlign16([0u8; 24]);
-if match_strlcpy(buf.0.as_mut_ptr() as *mut u8, s as *const __SlateRecord_parser_h_28, 24u64) >= 24 {
-return 34i32.wrapping_neg();
-}
-unsafe { kstrtouint(buf.0.as_mut_ptr() as *const u8, 10u32, result) }
+extern "C" fn match_uint(s: *mut __SlateRecord_parser_h_25, result: *mut u32) -> i32 {
+    let mut buf: __SlateAlign16<[u8; 24]> = __SlateAlign16([0u8; 24]);
+    if match_strlcpy(
+        buf.0.as_mut_ptr(),
+        s as *const __SlateRecord_parser_h_25,
+        NUMBER_BUF_LEN as u64,
+    ) >= (NUMBER_BUF_LEN as u64) {
+        return ERANGE.wrapping_neg();
+    }
+    unsafe { kstrtouint(buf.0.as_mut_ptr() as *const u8, 10u32, result) }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_match_token: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_int: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_uint: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_octal: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_hex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_wildcard: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_strlcpy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_strdup: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous", sym match_token, sym match_int, sym match_uint, sym match_u64, sym match_octal, sym match_hex, sym match_wildcard, sym match_strlcpy, sym match_strdup, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_match_token: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_int: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_uint: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_octal: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_hex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_wildcard: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_strlcpy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_match_strdup: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous",
+    sym match_token,
+    sym match_int,
+    sym match_uint,
+    sym match_u64,
+    sym match_octal,
+    sym match_hex,
+    sym match_wildcard,
+    sym match_strlcpy,
+    sym match_strdup,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_match_uint_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_28, *mut u32) -> i32>, *mut ()>(Some(match_uint)) };
+static mut __UNIQUE_ID_addressable_match_uint_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_25, *mut u32) -> i32>, *mut ()>(
+        Some(match_uint),
+    )
+};
 
 /// match_u64 - scan a decimal representation of a u64 from
 ///                  a substring_t
@@ -2065,13 +2178,17 @@ static mut __UNIQUE_ID_addressable_match_uint_212: *mut () = unsafe { core::mem:
 /// and returns 0. Returns -EINVAL or -ERANGE on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.parser.match_u64")]
-extern "C" fn match_u64(s: *mut __SlateRecord_parser_h_28, result: *mut u64) -> i32 {
-match_u64int(s, result, 0i32)
+extern "C" fn match_u64(s: *mut __SlateRecord_parser_h_25, result: *mut u64) -> i32 {
+    match_u64int(s, result, 0i32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_match_u64_213: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_28, *mut u64) -> i32>, *mut ()>(Some(match_u64)) };
+static mut __UNIQUE_ID_addressable_match_u64_213: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_25, *mut u64) -> i32>, *mut ()>(
+        Some(match_u64),
+    )
+};
 
 /// match_octal - scan an octal representation of an integer from a substring_t
 /// @s: substring_t to be scanned
@@ -2083,13 +2200,17 @@ static mut __UNIQUE_ID_addressable_match_u64_213: *mut () = unsafe { core::mem::
 /// and returns 0. Returns -EINVAL or -ERANGE on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.parser.match_octal")]
-extern "C" fn match_octal(s: *mut __SlateRecord_parser_h_28, result: *mut i32) -> i32 {
-match_number(s, result, 8i32)
+extern "C" fn match_octal(s: *mut __SlateRecord_parser_h_25, result: *mut i32) -> i32 {
+    match_number(s, result, 8i32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_match_octal_214: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_28, *mut i32) -> i32>, *mut ()>(Some(match_octal)) };
+static mut __UNIQUE_ID_addressable_match_octal_214: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_25, *mut i32) -> i32>, *mut ()>(
+        Some(match_octal),
+    )
+};
 
 /// match_hex - scan a hex representation of an integer from a substring_t
 /// @s: substring_t to be scanned
@@ -2101,13 +2222,17 @@ static mut __UNIQUE_ID_addressable_match_octal_214: *mut () = unsafe { core::mem
 /// and returns 0. Returns -EINVAL or -ERANGE on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.parser.match_hex")]
-extern "C" fn match_hex(s: *mut __SlateRecord_parser_h_28, result: *mut i32) -> i32 {
-match_number(s, result, 16i32)
+extern "C" fn match_hex(s: *mut __SlateRecord_parser_h_25, result: *mut i32) -> i32 {
+    match_number(s, result, 16i32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_match_hex_215: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_28, *mut i32) -> i32>, *mut ()>(Some(match_hex)) };
+static mut __UNIQUE_ID_addressable_match_hex_215: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_parser_h_25, *mut i32) -> i32>, *mut ()>(
+        Some(match_hex),
+    )
+};
 
 /// match_wildcard - parse if a string matches given wildcard pattern
 /// @pattern: wildcard pattern
@@ -2123,56 +2248,53 @@ static mut __UNIQUE_ID_addressable_match_hex_215: *mut () = unsafe { core::mem::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.parser.match_wildcard")]
 extern "C" fn match_wildcard(mut pattern: *const u8, mut str: *const u8) -> bool {
-let mut s: *const u8 = str;
-let mut p: *const u8 = pattern;
-let mut star: bool = false;
-while (unsafe { *s }) != 0 {
-match (unsafe { *p }) as i32 {
-63 => {
-let __v0: *const u8 = s;
-s = __v0.wrapping_offset(1 as isize);
-let __v2: *const u8 = p;
-p = __v2.wrapping_offset(1 as isize);
-}
-42 => {
-star = true;
-str = s;
-let __v5: *const u8 = p;
-let __v6: *const u8 = __v5.wrapping_offset(1 as isize);
-p = __v6;
-if (unsafe { *__v6 }) == 0 {
-return true;
-}
-pattern = p;
-}
-_ => {
-if ((unsafe { *s }) as i32) == ((unsafe { *p }) as i32) {
-let __v7: *const u8 = s;
-s = __v7.wrapping_offset(1 as isize);
-let __v9: *const u8 = p;
-p = __v9.wrapping_offset(1 as isize);
-} else {
-if !star {
-return false;
-}
-let __v11: *const u8 = str;
-str = __v11.wrapping_offset(1 as isize);
-s = str;
-p = pattern;
-}
-}
-}
-}
-while ((unsafe { *p }) as i32) == 42 {
-let __v14: *const u8 = p;
-p = __v14.wrapping_offset(1 as isize);
-}
-(unsafe { *p }) == 0
+    let mut s: *const u8 = str;
+    let mut p: *const u8 = pattern;
+    let mut star: bool = false;
+    while (unsafe { *s }) != 0 {
+        match unsafe { *p as i32 } {
+            63 => {
+                s = s.wrapping_offset(1 as isize);
+                p = p.wrapping_offset(1 as isize);
+            }
+            42 => {
+                star = true;
+                str = s;
+                let __v1: *const u8 = p.wrapping_offset(1 as isize);
+                p = __v1;
+                if (unsafe { *__v1 }) == 0 {
+                    return true;
+                }
+                pattern = p;
+            }
+            _ => {
+                if unsafe { (*s as i32) == (*p as i32) } {
+                    s = s.wrapping_offset(1 as isize);
+                    p = p.wrapping_offset(1 as isize);
+                } else {
+                    if !star {
+                        return false;
+                    }
+                    str = str.wrapping_offset(1 as isize);
+                    s = str;
+                    p = pattern;
+                }
+            }
+        }
+    }
+    while (unsafe { *p as i32 }) == (b'*' as i32) {
+        p = p.wrapping_offset(1 as isize);
+    }
+    (unsafe { *p }) == 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_match_wildcard_216: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(Some(match_wildcard)) };
+static mut __UNIQUE_ID_addressable_match_wildcard_216: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(
+        Some(match_wildcard),
+    )
+};
 
 /// match_strlcpy - Copy the characters from a substring_t to a sized buffer
 /// @dest: where to copy to
@@ -2186,21 +2308,31 @@ static mut __UNIQUE_ID_addressable_match_wildcard_216: *mut () = unsafe { core::
 /// Return: length of @src.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.parser.match_strlcpy")]
-extern "C" fn match_strlcpy(dest: *mut u8, src: *const __SlateRecord_parser_h_28, size: u64) -> u64 {
-let ret: u64 = ((unsafe { unsafe { (*src).to }.offset_from((*src).from as *mut u8) }) as i64) as u64;
-if size != 0 {
-let len: u64 = if ret >= size { size.wrapping_sub(1) } else { ret };
-unsafe { memcpy(dest as *mut (), (*src).from as *const (), len) };
-unsafe {
-*dest.wrapping_offset(len as isize) = 0;
-}
-}
-ret
+extern "C" fn match_strlcpy(
+    dest: *mut u8,
+    src: *const __SlateRecord_parser_h_25,
+    size: u64,
+) -> u64 {
+    let ret: u64 = unsafe {
+        ((*src).to.offset_from((*src).from as *mut u8) as i64) as u64
+    };
+    if size != 0 {
+        let len: u64 = if ret >= size { size.wrapping_sub(1) } else { ret };
+        unsafe { memcpy(dest as *mut (), (*src).from as *const (), len) };
+        unsafe {
+            *dest.wrapping_offset(len as isize) = b'\0';
+        }
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_match_strlcpy_217: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const __SlateRecord_parser_h_28, u64) -> u64>, *mut ()>(Some(match_strlcpy)) };
+static mut __UNIQUE_ID_addressable_match_strlcpy_217: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const __SlateRecord_parser_h_25, u64) -> u64>, *mut ()>(
+        Some(match_strlcpy),
+    )
+};
 
 /// match_strdup - allocate a new string with the contents of a substring_t
 /// @s: &substring_t to copy
@@ -2213,10 +2345,20 @@ static mut __UNIQUE_ID_addressable_match_strlcpy_217: *mut () = unsafe { core::m
 /// %NULL on error.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.parser.match_strdup")]
-extern "C" fn match_strdup(s: *const __SlateRecord_parser_h_28) -> *mut u8 {
-unsafe { kmemdup_nul((*s).from as *const u8, (unsafe { (*s).to }.offset_from((*s).from as *mut u8) as i64) as u64, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32)) }
+extern "C" fn match_strdup(s: *const __SlateRecord_parser_h_25) -> *mut u8 {
+    unsafe {
+        kmemdup_nul(
+            (*s).from as *const u8,
+            ((*s).to.offset_from((*s).from as *mut u8) as i64) as u64,
+            GFP_KERNEL!(),
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_match_strdup_218: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const __SlateRecord_parser_h_28) -> *mut u8>, *mut ()>(Some(match_strdup)) };
+static mut __UNIQUE_ID_addressable_match_strdup_218: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const __SlateRecord_parser_h_25) -> *mut u8>, *mut ()>(
+        Some(match_strdup),
+    )
+};

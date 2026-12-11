@@ -113,13 +113,6 @@
 //! the actual limit depends on eventual architecture constraints vs. VDSO.
 //! Internal kernel timer frequency
 //! Sign Flag
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
 //! See linux/instrumentation.h
@@ -607,16 +600,6 @@
 //! Legacy last prefixes
 //! REX2 M0
 //! Kprobe status flags
-//! Video mode flags
-//!
-//! bit compatible with the xrandr RR_ definitions (bits 0-13)
-//!
-//! ABI warning: Existing userspace really expects
-//! the mode flags to match the xrandr definitions. Any
-//! changes that don't match the xrandr definitions will
-//! likely need a new client cap or some other mechanism
-//! to avoid breaking existing userspace. This includes
-//! allocating new flags in the previously unused bits!
 //! VESA Display Stream Compression DSC 1.2 constants
 //!  + ((B + 0.000122)*4096))
 //! Number of bits in the handle that stack depot doesn't use. Users may store
@@ -677,9 +660,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1554,7 +1534,6 @@
 // bf(3) = 2
 // bf(4) = 3
 // ... and so on.
-// No such file or directory
 // I/O error
 // No such device or address
 // Argument list too long
@@ -1589,37 +1568,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2116,8 +2065,6 @@
 // mask of flags supported by the kernel
 // The maximum constant udelay/ndelay value picked out of thin air to prevent
 // too long constant udelays/ndelays.
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
 // Generate SD flag bits
 // Implementation specific max size
 // Flexible array members are not allowed to be part of a union under
@@ -2226,196 +2173,223 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__3 {
-() => {
-((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__74!() as u64)
-};
+macro_rules! ARRAY_SIZE__30 {
+    () => {
+        ((core::mem::size_of::<[__SlateRecord_intel_bios_c_748; 4]>() as u64)
+                / (core::mem::size_of::<__SlateRecord_intel_bios_c_748>() as u64))
+            .wrapping_add(__must_be_array__193!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__5 {
-() => {
-((core::mem::size_of::<[i32; 3]>() as u64) / (core::mem::size_of::<i32>() as u64)).wrapping_add(__must_be_array__94!() as u64)
-};
+macro_rules! ARRAY_SIZE__33 {
+    () => {
+        ((core::mem::size_of::<[u8; 13]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__203!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__24 {
-() => {
-((core::mem::size_of::<[u8; 11]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__53!() as u64)
-};
+macro_rules! ARRAY_SIZE__41 {
+    () => {
+        ((core::mem::size_of::<[u8; 5]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__92!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__31 {
-() => {
-((core::mem::size_of::<[u8; 15]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__27!() as u64)
-};
+macro_rules! ARRAY_SIZE__58 {
+    () => {
+        ((core::mem::size_of::<[[i32; 3]; 5]>() as u64)
+                / (core::mem::size_of::<[i32; 3]>() as u64))
+            .wrapping_add(__must_be_array__100!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__34 {
-() => {
-((core::mem::size_of::<[u8; 7]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__175!() as u64)
-};
+macro_rules! ARRAY_SIZE__66 {
+    () => {
+        ((core::mem::size_of::<[u8; 9]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__171!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__46 {
-() => {
-((core::mem::size_of::<[[i32; 3]; 9]>() as u64) / (core::mem::size_of::<[i32; 3]>() as u64)).wrapping_add(__must_be_array__130!() as u64)
-};
+macro_rules! ARRAY_SIZE__74 {
+    () => {
+        ((core::mem::size_of::<[u8; 3]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__122!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__55 {
-() => {
-((core::mem::size_of::<[__SlateRecord_intel_bios_c_754; 4]>() as u64) / (core::mem::size_of::<__SlateRecord_intel_bios_c_754>() as u64)).wrapping_add(__must_be_array__20!() as u64)
-};
+macro_rules! ARRAY_SIZE__76 {
+    () => {
+        ((core::mem::size_of::<[i32; 3]>() as u64)
+                / (core::mem::size_of::<i32>() as u64))
+            .wrapping_add(__must_be_array__77!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__61 {
-() => {
-((core::mem::size_of::<[bdb_edid_dtd; 4]>() as u64) / (core::mem::size_of::<bdb_edid_dtd>() as u64)).wrapping_add(__must_be_array__69!() as u64)
-};
+macro_rules! ARRAY_SIZE__79 {
+    () => {
+        ((core::mem::size_of::<[u8; 11]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__109!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__72 {
-() => {
-((core::mem::size_of::<[u8; 5]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__76!() as u64)
-};
+macro_rules! ARRAY_SIZE__86 {
+    () => {
+        ((core::mem::size_of::<[u8; 7]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__104!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__85 {
-() => {
-((core::mem::size_of::<[[i32; 3]; 7]>() as u64) / (core::mem::size_of::<[i32; 3]>() as u64)).wrapping_add(__must_be_array__156!() as u64)
-};
-}
-
-/// ARRAY_SIZE - get the number of elements in array @arr
-/// @arr: array to be sized
-macro_rules! ARRAY_SIZE__99 {
-() => {
-((core::mem::size_of::<[u8; 11]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__141!() as u64)
-};
-}
-
-/// ARRAY_SIZE - get the number of elements in array @arr
-/// @arr: array to be sized
-macro_rules! ARRAY_SIZE__106 {
-() => {
-((core::mem::size_of::<[u8; 9]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__66!() as u64)
-};
+macro_rules! ARRAY_SIZE__87 {
+    () => {
+        ((core::mem::size_of::<[i32; 3]>() as u64)
+                / (core::mem::size_of::<i32>() as u64))
+            .wrapping_add(__must_be_array__17!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__107 {
-() => {
-((core::mem::size_of::<[[i32; 3]; 9]>() as u64) / (core::mem::size_of::<[i32; 3]>() as u64)).wrapping_add(__must_be_array__28!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[u8; 15]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__117!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__130 {
-() => {
-((core::mem::size_of::<[i32; 3]>() as u64) / (core::mem::size_of::<i32>() as u64)).wrapping_add(__must_be_array__185!() as u64)
-};
+macro_rules! ARRAY_SIZE__117 {
+    () => {
+        ((core::mem::size_of::<[[i32; 3]; 9]>() as u64)
+                / (core::mem::size_of::<[i32; 3]>() as u64))
+            .wrapping_add(__must_be_array__124!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__134 {
-() => {
-((core::mem::size_of::<[i32; 3]>() as u64) / (core::mem::size_of::<i32>() as u64)).wrapping_add(__must_be_array__86!() as u64)
-};
+macro_rules! ARRAY_SIZE__119 {
+    () => {
+        ((core::mem::size_of::<[i32; 3]>() as u64)
+                / (core::mem::size_of::<i32>() as u64))
+            .wrapping_add(__must_be_array__6!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__136 {
-() => {
-((core::mem::size_of::<[u8; 13]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__65!() as u64)
-};
+macro_rules! ARRAY_SIZE__120 {
+    () => {
+        ((core::mem::size_of::<[bdb_edid_dtd; 4]>() as u64)
+                / (core::mem::size_of::<bdb_edid_dtd>() as u64))
+            .wrapping_add(__must_be_array__166!() as u64)
+    };
+}
+
+/// ARRAY_SIZE - get the number of elements in array @arr
+/// @arr: array to be sized
+macro_rules! ARRAY_SIZE__137 {
+    () => {
+        ((core::mem::size_of::<[u8; 11]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__188!() as u64)
+    };
+}
+
+/// ARRAY_SIZE - get the number of elements in array @arr
+/// @arr: array to be sized
+macro_rules! ARRAY_SIZE__148 {
+    () => {
+        ((core::mem::size_of::<[u8; 13]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__177!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__163 {
-() => {
-((core::mem::size_of::<[u8; 5]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__178!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[i32; 3]>() as u64)
+                / (core::mem::size_of::<i32>() as u64))
+            .wrapping_add(__must_be_array__79!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__179 {
-() => {
-((core::mem::size_of::<[__SlateRecord_intel_bios_c_168; 16]>() as u64) / (core::mem::size_of::<__SlateRecord_intel_bios_c_168>() as u64)).wrapping_add(__must_be_array__128!() as u64)
-};
+macro_rules! ARRAY_SIZE__172 {
+    () => {
+        ((core::mem::size_of::<[u8; 9]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__51!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__182 {
-() => {
-((core::mem::size_of::<[u8; 9]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__138!() as u64)
-};
+macro_rules! ARRAY_SIZE__178 {
+    () => {
+        ((core::mem::size_of::<[__SlateRecord_intel_bios_c_165; 16]>() as u64)
+                / (core::mem::size_of::<__SlateRecord_intel_bios_c_165>() as u64))
+            .wrapping_add(__must_be_array__71!() as u64)
+    };
+}
+
+/// ARRAY_SIZE - get the number of elements in array @arr
+/// @arr: array to be sized
+macro_rules! ARRAY_SIZE__184 {
+    () => {
+        ((core::mem::size_of::<[[i32; 3]; 7]>() as u64)
+                / (core::mem::size_of::<[i32; 3]>() as u64))
+            .wrapping_add(__must_be_array__170!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__189 {
-() => {
-((core::mem::size_of::<[[i32; 3]; 5]>() as u64) / (core::mem::size_of::<[i32; 3]>() as u64)).wrapping_add(__must_be_array__77!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[[i32; 3]; 9]>() as u64)
+                / (core::mem::size_of::<[i32; 3]>() as u64))
+            .wrapping_add(__must_be_array__142!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__200 {
-() => {
-((core::mem::size_of::<[i32; 3]>() as u64) / (core::mem::size_of::<i32>() as u64)).wrapping_add(__must_be_array__153!() as u64)
-};
+macro_rules! ARRAY_SIZE__193 {
+    () => {
+        ((core::mem::size_of::<[u8; 5]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__15!() as u64)
+    };
 }
 
-/// ARRAY_SIZE - get the number of elements in array @arr
-/// @arr: array to be sized
-macro_rules! ARRAY_SIZE__204 {
-() => {
-((core::mem::size_of::<[u8; 13]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__202!() as u64)
-};
-}
+const BDB_BACKLIGHT_TYPE_PWM: i32 = 2i32;
 
-macro_rules! BITS_PER_TYPE__2 {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
-}
+const BDB_DRIVER_FEATURE_INT_LVDS: i32 = 1i32;
 
-/// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
-/// following examples generate compiler warnings due to -Wshift-count-overflow:
-///
-/// - BIT_U8(8)
-/// - BIT_U32(-1)
-/// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__110 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2508>() as i32
-};
+const BDB_DRIVER_FEATURE_INT_SDVO_LVDS: i32 = 3i32;
+
+macro_rules! BITS_PER_TYPE {
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2424,10 +2398,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2508>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__528 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2509>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__34 {
+    () => {
+        BUILD_BUG_ON_ZERO__3220!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2436,10 +2410,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2509>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__587 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2513>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__253 {
+    () => {
+        BUILD_BUG_ON_ZERO__945!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2448,10 +2422,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2513>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__651 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2517>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__708 {
+    () => {
+        BUILD_BUG_ON_ZERO__2057!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2460,10 +2434,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2517>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__816 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2510>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__782 {
+    () => {
+        BUILD_BUG_ON_ZERO__1393!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2472,10 +2446,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2510>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__826 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2512>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__914 {
+    () => {
+        BUILD_BUG_ON_ZERO__1826!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2484,10 +2458,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2512>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__854 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2516>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__949 {
+    () => {
+        BUILD_BUG_ON_ZERO__1277!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2496,10 +2470,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2516>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__896 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2511>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__1052 {
+    () => {
+        BUILD_BUG_ON_ZERO__4005!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2508,10 +2482,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2511>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__976 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2514>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__1060 {
+    () => {
+        BUILD_BUG_ON_ZERO__2020!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2520,10 +2494,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2514>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__1150 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2507>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__1220 {
+    () => {
+        BUILD_BUG_ON_ZERO__4327!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2532,10 +2506,10 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2507>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__1247 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2515>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__1316 {
+    () => {
+        BUILD_BUG_ON_ZERO__957!()
+    };
 }
 
 /// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
@@ -2544,202 +2518,439 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2515>() as i32
 /// - BIT_U8(8)
 /// - BIT_U32(-1)
 /// - BIT_U32(40)
-macro_rules! BIT_INPUT_CHECK__1398 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2518>() as i32
-};
+macro_rules! BIT_INPUT_CHECK__1474 {
+    () => {
+        BUILD_BUG_ON_ZERO__2042!()
+    };
 }
 
-macro_rules! BIT_TYPE__48 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__110!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+/// Fixed-type variants of BIT(), with additional checks like GENMASK_TYPE(). The
+/// following examples generate compiler warnings due to -Wshift-count-overflow:
+///
+/// - BIT_U8(8)
+/// - BIT_U32(-1)
+/// - BIT_U32(40)
+macro_rules! BIT_INPUT_CHECK__1497 {
+    () => {
+        BUILD_BUG_ON_ZERO__2703!()
+    };
 }
 
-macro_rules! BIT_TYPE__132 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__1398!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__177 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__1052!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__273 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__1150!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__188 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__949!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__342 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__528!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__205 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__708!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__400 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__816!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__407 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__1220!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__527 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__976!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__489 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__1497!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__548 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__854!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__537 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__1474!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__605 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__587!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__540 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__34!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__1435 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__896!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__740 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__253!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__1478 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__651!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__994 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__1060!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__1488 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__826!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__1102 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__914!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_TYPE__1509 {
-($type:ty, $nr:expr) => {
-(BIT_INPUT_CHECK__1247!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
-};
+macro_rules! BIT_TYPE__1123 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__782!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_U32__8 {
-($nr:expr) => {
-BIT_TYPE__1478!(u32, $nr)
-};
+macro_rules! BIT_TYPE__1223 {
+    ($type:ty, $nr:expr) => {
+        (BIT_INPUT_CHECK__1316!() as u64).wrapping_add(BIT_ULL!($nr)) as $type
+    };
 }
 
-macro_rules! BIT_U32__449 {
-($nr:expr) => {
-BIT_TYPE__400!(u32, $nr)
-};
+macro_rules! BIT_U32__233 {
+    ($nr:expr) => {
+        BIT_TYPE__740!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__594 {
-($nr:expr) => {
-BIT_TYPE__342!(u32, $nr)
-};
+macro_rules! BIT_U32__276 {
+    ($nr:expr) => {
+        BIT_TYPE__994!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__619 {
-($nr:expr) => {
-BIT_TYPE__1488!(u32, $nr)
-};
+macro_rules! BIT_U32__428 {
+    ($nr:expr) => {
+        BIT_TYPE__407!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__721 {
-($nr:expr) => {
-BIT_TYPE__548!(u32, $nr)
-};
+macro_rules! BIT_U32__440 {
+    ($nr:expr) => {
+        BIT_TYPE__1123!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__756 {
-($nr:expr) => {
-BIT_TYPE__527!(u32, $nr)
-};
+macro_rules! BIT_U32__453 {
+    ($nr:expr) => {
+        BIT_TYPE__1223!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__875 {
-($nr:expr) => {
-BIT_TYPE__273!(u32, $nr)
-};
+macro_rules! BIT_U32__469 {
+    ($nr:expr) => {
+        BIT_TYPE__1102!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__931 {
-($nr:expr) => {
-BIT_TYPE__605!(u32, $nr)
-};
+macro_rules! BIT_U32__665 {
+    ($nr:expr) => {
+        BIT_TYPE__537!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__1093 {
-($nr:expr) => {
-BIT_TYPE__132!(u32, $nr)
-};
+macro_rules! BIT_U32__713 {
+    ($nr:expr) => {
+        BIT_TYPE__177!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__1154 {
-($nr:expr) => {
-BIT_TYPE__1509!(u32, $nr)
-};
+macro_rules! BIT_U32__915 {
+    ($nr:expr) => {
+        BIT_TYPE__188!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__1186 {
-($nr:expr) => {
-BIT_TYPE__48!(u32, $nr)
-};
+macro_rules! BIT_U32__948 {
+    ($nr:expr) => {
+        BIT_TYPE__205!(u32, $nr)
+    };
 }
 
-macro_rules! BIT_U32__1201 {
-($nr:expr) => {
-BIT_TYPE__1435!(u32, $nr)
-};
+macro_rules! BIT_U32__1095 {
+    ($nr:expr) => {
+        BIT_TYPE__489!(u32, $nr)
+    };
+}
+
+macro_rules! BIT_U32__1432 {
+    ($nr:expr) => {
+        BIT_TYPE__540!(u32, $nr)
+    };
 }
 
 macro_rules! BIT_ULL {
-($nr:expr) => {
-ULL!() << $nr
-};
+    ($nr:expr) => {
+        ULL!() << $nr
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
-}
-
-macro_rules! BIT__2 {
-($nr:expr) => {
-UL!() << (($nr) as i32)
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__945 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2507>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__957 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2509>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1277 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2512>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1393 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2514>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__1826 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2510>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__2020 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2517>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__2042 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2518>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__2057 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2516>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__2609 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2549>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__2703 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2508>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__3220 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2511>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__4005 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2515>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__4327 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2513>() as i32
+    };
+}
+
+const DEVICE_HANDLE_LFP1: i32 = 0x0008i32;
+
+const DEVICE_HANDLE_LFP2: i32 = 0x0080i32;
+
+const DEVICE_PORT_DVOB: i32 = 0x01i32;
+
+const DEVICE_PORT_DVOC: i32 = 0x02i32;
+
+const DEVICE_TYPE_ANALOG_OUTPUT: i32 = 1i32 << 0i32;
+
+const DEVICE_TYPE_DISPLAYPORT_OUTPUT: i32 = 1i32 << 2i32;
+
+const DEVICE_TYPE_INTERNAL_CONNECTOR: i32 = 1i32 << 12i32;
+
+const DEVICE_TYPE_INT_LFP: i32 = 0x1022i32;
+
+const DEVICE_TYPE_LFP: i32 = 0x22i32;
+
+const DEVICE_TYPE_MIPI_OUTPUT: i32 = 1i32 << 10i32;
+
+const DEVICE_TYPE_NOT_HDMI_OUTPUT: i32 = 1i32 << 11i32;
+
+const DEVICE_TYPE_TMDS_DVI_SIGNALING: i32 = 1i32 << 4i32;
+
 macro_rules! DISPLAY_INFO {
-($__display:expr) => {
-unsafe { (*$__display).info.__device_info }
-};
+    ($__display:expr) => {
+        unsafe { (*$__display).info.__device_info }
+    };
 }
 
 macro_rules! DISPLAY_RUNTIME_INFO {
-($__display:expr) => {
-unsafe { core::ptr::addr_of_mut!((*$__display).info.__runtime_info) }
-};
+    ($__display:expr) => {
+        unsafe { core::ptr::addr_of_mut!((*$__display).info.__runtime_info) }
+    };
 }
 
 macro_rules! DISPLAY_VER {
-($__display:expr) => {
-unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).ip.ver }
-};
+    ($__display:expr) => {
+        unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).ip.ver }
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__202 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2549>() as i32
-};
+const DP_TRAIN_PRE_EMPH_LEVEL_0: i32 = 0i32 << 3i32;
+
+const DP_TRAIN_PRE_EMPH_LEVEL_1: i32 = 1i32 << 3i32;
+
+const DP_TRAIN_PRE_EMPH_LEVEL_2: i32 = 2i32 << 3i32;
+
+const DP_TRAIN_PRE_EMPH_LEVEL_3: i32 = 3i32 << 3i32;
+
+const DP_TRAIN_VOLTAGE_SWING_LEVEL_0: i32 = 0i32 << 0i32;
+
+const DP_TRAIN_VOLTAGE_SWING_LEVEL_1: i32 = 1i32 << 0i32;
+
+const DP_TRAIN_VOLTAGE_SWING_LEVEL_2: i32 = 2i32 << 0i32;
+
+const DP_TRAIN_VOLTAGE_SWING_LEVEL_3: i32 = 3i32 << 0i32;
+
+const DRM_MODE_FLAG_NHSYNC: i32 = 1i32 << 1i32;
+
+const DRM_MODE_FLAG_NVSYNC: i32 = 1i32 << 3i32;
+
+const DRM_MODE_FLAG_PHSYNC: i32 = 1i32 << 0i32;
+
+const DRM_MODE_FLAG_PVSYNC: i32 = 1i32 << 2i32;
+
+const DRM_MODE_TYPE_PREFERRED: i32 = 1i32 << 3i32;
+
+const DVO_PORT_DPA: i32 = 10i32;
+
+const DVO_PORT_HDMIA: i32 = 0i32;
+
+const DVO_PORT_HDMIE: i32 = 12i32;
+
+const DVO_PORT_HDMIF: i32 = 14i32;
+
+const DVO_PORT_MIPIA: i32 = 21i32;
+
+const ENOENT: i32 = 2i32;
+
+macro_rules! GENMASK_INPUT_CHECK__279 {
+    () => {
+        BUILD_BUG_ON_ZERO__2609!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2750,187 +2961,305 @@ core::mem::size_of::<__SlateRecord_intel_bios_c_2549>() as i32
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__298 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__202!() as $t).wrapping_add(type_max__3!() << $l & type_max__3!() >> BITS_PER_TYPE__2!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__180 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__279!() as $t)
+            .wrapping_add(
+                type_max__3!() << $l
+                    & type_max__3!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
-macro_rules! GENMASK__6 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__298!(u64, $h, $l)
-};
+macro_rules! GENMASK__12 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__180!(u64, $h, $l)
+    };
 }
+
+const GMBUS_PIN_VGADDC: i32 = 2i32;
 
 macro_rules! HAS_DDI {
-($__display:expr) => {
-(unsafe { (*DISPLAY_INFO!($__display)).__slate_bits_0.__get_has_ddi() }) as i32
-};
+    ($__display:expr) => {
+        unsafe { (*DISPLAY_INFO!($__display)).__slate_bits_0.__get_has_ddi() as i32 }
+    };
 }
 
 macro_rules! HAS_DISPLAY {
-($__display:expr) => {
-((unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).pipe_mask }) as i32) != 0
-};
+    ($__display:expr) => {
+        (unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).pipe_mask as i32 }) != 0
+    };
 }
 
 macro_rules! HAS_LSPCON {
-($__display:expr) => {
-IS_DISPLAY_VER!($__display, 9i32, 10i32)
-};
+    ($__display:expr) => {
+        IS_DISPLAY_VER!($__display, 9i32, 10i32)
+    };
 }
 
 macro_rules! HAS_PCH_CNP {
-($display:expr) => {
-(INTEL_PCH_TYPE!($display) as i32) == 6
-};
+    ($display:expr) => {
+        INTEL_PCH_TYPE!($display) == PCH_CNP
+    };
 }
 
 macro_rules! HAS_PCH_SPLIT {
-($display:expr) => {
-(INTEL_PCH_TYPE!($display) as i32) != 0
-};
+    ($display:expr) => {
+        INTEL_PCH_TYPE!($display) != PCH_NONE
+    };
 }
 
 macro_rules! HAS_PCH_TGP {
-($display:expr) => {
-(INTEL_PCH_TYPE!($display) as i32) == 8
-};
+    ($display:expr) => {
+        INTEL_PCH_TYPE!($display) == PCH_TGP
+    };
 }
 
 macro_rules! INTEL_PCH_TYPE {
-($_display:expr) => {
-unsafe { (*$_display).pch_type }
-};
+    ($_display:expr) => {
+        unsafe { (*$_display).pch_type }
+    };
 }
 
 macro_rules! IS_DISPLAY_VER {
-($__display:expr, $from:expr, $until:expr) => {
-(DISPLAY_VER!($__display) as i32) >= $from && (DISPLAY_VER!($__display) as i32) <= $until
-};
+    ($__display:expr, $from:expr, $until:expr) => {
+        (DISPLAY_VER!($__display) as i32) >= $from
+            && (DISPLAY_VER!($__display) as i32) <= $until
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const LEGACY_CHILD_DEVICE_CONFIG_SIZE: i32 = 33i32;
+
+const MAX_MIPI_CONFIGURATIONS: i32 = 6i32;
+
+const MIPI_DSI_GENERIC_PANEL_ID: i32 = 1i32;
+
+const MIPI_DSI_UNDEFINED_PANEL_ID: i32 = 0i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const TARGET_ADDR1: i32 = 0x70i32;
+
+const TARGET_ADDR2: i32 = 0x72i32;
+
 macro_rules! ULL {
-() => {
-_ULL!()
-};
+    () => {
+        _ULL!()
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 /// bits
 macro_rules! VBT_DSC_LINE_BUFFER_DEPTH {
-($vbt_value:expr) => {
-$vbt_value.wrapping_add(8)
-};
+    ($vbt_value:expr) => {
+        $vbt_value.wrapping_add(8)
+    };
 }
 
 macro_rules! VBT_DSC_MAX_BPP {
-($vbt_value:expr) => {
-6i32.wrapping_add((($vbt_value) as i32).wrapping_mul(2))
-};
+    ($vbt_value:expr) => {
+        6i32.wrapping_add((($vbt_value) as i32).wrapping_mul(2))
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
 macro_rules! _ULL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __cmp_once {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = ($x) as $type;
-let __v3: $type = $y;
-__v = if __v2 < __v3 { __v2 } else { __v3 };
-__v
-}
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = ($x) as $type;
+            let __UNIQUE_ID_y__1: $type = $y;
+            __v = if __UNIQUE_ID_x__1 < __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
 
 /// Conversion functions/macros from various pointer types to struct
 /// intel_display pointer.
 macro_rules! __drm_device_to_intel_display {
-($p:expr) => {
-{
-let __v: *mut intel_display = if !$p.is_null() {
-unsafe { __drm_to_display($p) }
-} else {
-core::ptr::null_mut::<intel_display>()
-};
-__v
-}
-};
+    ($p:expr) => {
+        {
+            let __v: *mut intel_display = if !::slate_support::opaque_is_null($p) {
+                unsafe { __drm_to_display($p) }
+            } else {
+                core::ptr::null_mut::<intel_display>()
+            };
+            __v
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2940,180 +3269,205 @@ __v
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
-macro_rules! __must_be_array__20 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_774>() as i32
-};
+macro_rules! __must_be_array__6 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2422>() as i32
+    };
 }
 
-macro_rules! __must_be_array__21 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_490_4>() as i32
-};
+macro_rules! __must_be_array__15 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2292>() as i32
+    };
 }
 
-macro_rules! __must_be_array__27 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2289>() as i32
-};
+macro_rules! __must_be_array__17 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2432>() as i32
+    };
 }
 
-macro_rules! __must_be_array__28 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2416>() as i32
-};
+macro_rules! __must_be_array__51 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_3727>() as i32
+    };
 }
 
-macro_rules! __must_be_array__53 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2286>() as i32
-};
-}
-
-macro_rules! __must_be_array__65 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2278>() as i32
-};
-}
-
-macro_rules! __must_be_array__66 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_3736>() as i32
-};
-}
-
-macro_rules! __must_be_array__69 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_1157>() as i32
-};
-}
-
-macro_rules! __must_be_array__74 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2210>() as i32
-};
-}
-
-macro_rules! __must_be_array__76 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2292>() as i32
-};
+macro_rules! __must_be_array__71 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_521>() as i32
+    };
 }
 
 macro_rules! __must_be_array__77 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2426>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2417>() as i32
+    };
 }
 
-macro_rules! __must_be_array__86 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2417>() as i32
-};
+macro_rules! __must_be_array__78 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_490_4>() as i32
+    };
 }
 
-macro_rules! __must_be_array__94 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2427>() as i32
-};
+macro_rules! __must_be_array__79 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2427>() as i32
+    };
 }
 
-macro_rules! __must_be_array__128 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_521>() as i32
-};
+macro_rules! __must_be_array__92 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_3733>() as i32
+    };
 }
 
-macro_rules! __must_be_array__130 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2431>() as i32
-};
+macro_rules! __must_be_array__100 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2426>() as i32
+    };
 }
 
-macro_rules! __must_be_array__138 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_3727>() as i32
-};
+macro_rules! __must_be_array__104 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_3730>() as i32
+    };
 }
 
-macro_rules! __must_be_array__141 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2283>() as i32
-};
+macro_rules! __must_be_array__109 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2283>() as i32
+    };
 }
 
-macro_rules! __must_be_array__153 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2422>() as i32
-};
+macro_rules! __must_be_array__117 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2289>() as i32
+    };
 }
 
-macro_rules! __must_be_array__156 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2421>() as i32
-};
+macro_rules! __must_be_array__122 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2210>() as i32
+    };
 }
 
-macro_rules! __must_be_array__175 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_3730>() as i32
-};
+macro_rules! __must_be_array__124 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2416>() as i32
+    };
 }
 
-macro_rules! __must_be_array__178 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_3733>() as i32
-};
+macro_rules! __must_be_array__142 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2431>() as i32
+    };
 }
 
-macro_rules! __must_be_array__185 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2432>() as i32
-};
+macro_rules! __must_be_array__166 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_1157>() as i32
+    };
 }
 
-macro_rules! __must_be_array__202 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_bios_c_2275>() as i32
-};
+macro_rules! __must_be_array__170 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2421>() as i32
+    };
+}
+
+macro_rules! __must_be_array__171 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_3736>() as i32
+    };
+}
+
+macro_rules! __must_be_array__177 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2278>() as i32
+    };
+}
+
+macro_rules! __must_be_array__188 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2286>() as i32
+    };
+}
+
+macro_rules! __must_be_array__193 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_774>() as i32
+    };
+}
+
+macro_rules! __must_be_array__203 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_bios_c_2275>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __sign_use for integer expressions:
@@ -3137,10 +3491,20 @@ ____or!()
 /// Pointers end up being checked by the normal C type rules at the actual
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
-macro_rules! __sign_use__4 {
-($ux:expr) => {
-if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+macro_rules! __sign_use__5 {
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -3165,9 +3529,16 @@ if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -3193,27 +3564,31 @@ if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max__2 {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type__3!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type__3!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max__2 {
-() => {
-__type_half_max__2!().wrapping_sub(1).wrapping_add(__type_half_max__2!())
-};
+    () => {
+        __type_half_max__2!().wrapping_sub(1).wrapping_add(__type_half_max__2!())
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! __types_ok__6 {
-($ux:expr, $uy:expr) => {
-__sign_use__4!($ux) & __sign_use__4!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__5!($ux) & __sign_use__5!($uy)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -3226,41 +3601,15 @@ __sign_use__4!($ux) & __sign_use__4!($uy)
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_add_overflow() - Calculate addition with overflow checking
@@ -3273,17 +3622,17 @@ while false {
 /// *@d holds the results of the attempted addition, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_add_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) + (($b) as i128);
+                unsafe {
+                    *$d = __t as u64;
+                }
+                ((__t as u64) as i128) != __t
+            },
+        )
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -3296,51 +3645,19 @@ __t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__12 {
-($ptr:expr) => {
-{
-let mut __v: *mut bdb_block_entry;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__69!() as isize)) }) as *mut ()) as *mut bdb_block_entry;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__21 {
-($ptr:expr) => {
-{
-let mut __v: *mut intel_bios_encoder_data;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__23!() as isize)) }) as *mut ()) as *mut intel_bios_encoder_data;
-__v
-}
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -3351,13 +3668,38 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__4!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__4!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__18 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *const intel_bios_encoder_data;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__16!() as isize)) as *mut ())
+                    as *const intel_bios_encoder_data
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -3368,13 +3710,38 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__2 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__5!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__3!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__34 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut bdb_block_entry;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__34!() as isize)) as *mut ())
+                    as *mut bdb_block_entry
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -3385,13 +3752,17 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__41 {
-($ptr:expr) => {
-{
-let mut __v: *const intel_bios_encoder_data;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__23!() as isize)) }) as *mut ()) as *const intel_bios_encoder_data;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut intel_bios_encoder_data;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__16!() as isize)) as *mut ())
+                    as *mut intel_bios_encoder_data
+            };
+            __v
+        }
+    };
 }
 
 /// debugfs_create_file - create a file in the debugfs filesystem
@@ -3429,9 +3800,205 @@ __v
 /// passed to them could be an error and they don't crash in that case.
 /// Drivers should generally work fine even if debugfs fails to init anyway.
 macro_rules! debugfs_create_file {
-($name:expr, $mode:expr, $parent:expr, $data:expr, $fops:expr) => {
-unsafe { debugfs_create_file_full(($name) as *const u8, ($mode) as u16, $parent, ($data) as *mut (), core::ptr::null::<()>(), $fops) };
-};
+    ($name:expr, $mode:expr, $parent:expr, $data:expr, $fops:expr) => {
+        unsafe {
+            debugfs_create_file_full(
+                ($name) as *const u8,
+                ($mode) as u16,
+                $parent,
+                ($data) as *mut (),
+                core::ptr::null::<()>(),
+                $fops,
+            )
+        };
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap__6 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_warn(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__2 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_err(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__4 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_info(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_err(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! drm_dbg_kms {
+    ($drm:expr, $fmt:expr) => {
+        drm_dev_dbg__2!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__14 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr, $__VA_ARGS____11:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9,
+            $__VA_ARGS____10,
+            $__VA_ARGS____11
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__2 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__8 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr, $__VA_ARGS____11:expr, $__VA_ARGS____12:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9,
+            $__VA_ARGS____10,
+            $__VA_ARGS____11,
+            $__VA_ARGS____12
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__3 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__6 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__4 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__7 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5
+        );
+    };
+}
+
+macro_rules! drm_dev_dbg {
+    ($dev:expr, $cat:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                ($dev) as *const device,
+                ($cat) as u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! drm_dev_dbg__2 {
+    ($dev:expr, $cat:expr, $fmt:expr) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                ($dev) as *const device,
+                ($cat) as u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -3444,75 +4011,79 @@ unsafe { debugfs_create_file_full(($name) as *const u8, ($mode) as u16, $parent,
 /// elements, at the end of structure @p.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! flex_array_size__2 {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<u8>() as u64).wrapping_add(__must_be_array__21!() as u64))
-};
-}
-
-/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-/// bool and also pointer types.
-macro_rules! is_signed_type__2 {
-() => {
-1i32.wrapping_neg() < 1
-};
+macro_rules! flex_array_size__3 {
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<u8>() as u64)
+                .wrapping_add(__must_be_array__78!() as u64),
+        )
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__3 {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__2 {
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
 /// @ptr:	the &struct list_head pointer.
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__9 {
-($ptr:expr) => {
-container_of__12!($ptr)
-};
+macro_rules! list_entry__10 {
+    ($ptr:expr) => {
+        container_of__34!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
 /// @ptr:	the &struct list_head pointer.
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__13 {
-($ptr:expr) => {
-container_of__41!($ptr)
-};
+macro_rules! list_entry__11 {
+    ($ptr:expr) => {
+        container_of__18!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
 /// @ptr:	the &struct list_head pointer.
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__14 {
-($ptr:expr) => {
-container_of__21!($ptr)
-};
+macro_rules! list_entry__12 {
+    ($ptr:expr) => {
+        container_of__41!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -3520,9 +4091,12 @@ container_of__21!($ptr)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -3530,9 +4104,36 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head__2 {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head(unsafe { core::ptr::addr_of!((*$pos).$member) }, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of!((*$pos).$member) },
+            ($head) as *const list_head,
+        )
+    };
+}
+
+/// list_first_entry - get the first element from a list
+/// @ptr:	the list head to take the element from.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+///
+/// Note, that list is expected to be not empty.
+macro_rules! list_first_entry__7 {
+    ($ptr:expr) => {
+        unsafe { list_entry__10!((*$ptr).next) }
+    };
+}
+
+/// list_first_entry - get the first element from a list
+/// @ptr:	the list head to take the element from.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+///
+/// Note, that list is expected to be not empty.
+macro_rules! list_first_entry__4 {
+    ($ptr:expr) => {
+        unsafe { list_entry__12!((*$ptr).next) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -3542,60 +4143,36 @@ list_is_head(unsafe { core::ptr::addr_of!((*$pos).$member) }, ($head) as *const 
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_first_entry__3 {
-($ptr:expr) => {
-list_entry__13!(unsafe { (*$ptr).next })
-};
-}
-
-/// list_first_entry - get the first element from a list
-/// @ptr:	the list head to take the element from.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-///
-/// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__5 {
-($ptr:expr) => {
-list_entry__14!(unsafe { (*$ptr).next })
-};
-}
-
-/// list_first_entry - get the first element from a list
-/// @ptr:	the list head to take the element from.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-///
-/// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__8 {
-($ptr:expr) => {
-list_entry__9!(unsafe { (*$ptr).next })
-};
+    ($ptr:expr) => {
+        unsafe { list_entry__11!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__7 {
-($pos:expr, $member:ident) => {
-list_entry__9!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__6 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__10!((*$pos).$member.next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry__4 {
-($pos:expr, $member:ident) => {
-list_entry__14!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__12!((*$pos).$member.next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry__5 {
-($pos:expr, $member:ident) => {
-list_entry__13!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__11!((*$pos).$member.next) }
+    };
 }
 
 /// min_t - return minimum of two values, using the specified type
@@ -3603,51 +4180,66 @@ list_entry__13!(unsafe { (*$pos).$member.next })
 /// @x: first value
 /// @y: second value
 macro_rules! min_t {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once!($type, $x, $y)
+    };
+}
+
+macro_rules! offsetof__34 {
+    () => {
+        0u64
+    };
+}
+
+macro_rules! offsetof__3 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, dp) as u64
+    };
 }
 
 macro_rules! offsetof__4 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, dp) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, hdmi) as u64
+    };
 }
 
-macro_rules! offsetof__5 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, hdmi) as u64
-};
+macro_rules! offsetof__16 {
+    () => {
+        core::mem::offset_of!(intel_bios_encoder_data, node) as u64
+    };
 }
 
-macro_rules! offsetof__23 {
-() => {
-core::mem::offset_of!(intel_bios_encoder_data, node) as u64
-};
-}
-
-macro_rules! offsetof__56 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, vbt_size) as u64
-};
-}
-
-macro_rules! offsetof__69 {
-() => {
-0u64
-};
-}
-
-macro_rules! port_name__2 {
-($p:expr) => {
-$p.wrapping_add(65)
-};
+macro_rules! offsetof__57 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, vbt_size) as u64
+    };
 }
 
 macro_rules! port_name {
-($p:expr) => {
-(($p) as i32).wrapping_add(65)
-};
+    ($p:expr) => {
+        $p.wrapping_add(b'A' as i32)
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
 }
 
 /// range_overflows() - Check if a range is out of bounds
@@ -3661,18 +4253,18 @@ macro_rules! port_name {
 ///
 /// Returns: true if the range is out of bounds.
 macro_rules! range_overflows {
-($start:expr, $size:expr, $max:expr) => {
-{
-let mut __v: bool;
-let mut __v2: u64 = $start;
-let mut __v3: u64 = $size;
-let mut __v4: u64 = $max;
-core::ptr::addr_of_mut!(__v2) == core::ptr::addr_of_mut!(__v3);
-core::ptr::addr_of_mut!(__v2) == core::ptr::addr_of_mut!(__v4);
-__v = __v2 >= __v4 || __v3 > __v4.wrapping_sub(__v2);
-__v
-}
-};
+    ($start:expr, $size:expr, $max:expr) => {
+        {
+            let mut __v: bool;
+            let mut start__: u64 = $start;
+            let mut size__: u64 = $size;
+            let mut max__: u64 = ($max) as u64;
+            core::ptr::addr_of_mut!(start__) == core::ptr::addr_of_mut!(size__);
+            core::ptr::addr_of_mut!(start__) == core::ptr::addr_of_mut!(max__);
+            __v = start__ >= max__ || size__ > max__.wrapping_sub(start__);
+            __v
+        }
+    };
 }
 
 /// range_overflows_t() - Check if a range is out of bounds
@@ -3685,9 +4277,9 @@ __v
 ///
 /// Returns: true if the range is out of bounds.
 macro_rules! range_overflows_t {
-($type:ty, $start:expr, $size:expr, $max:expr) => {
-range_overflows!(($start) as $type, ($size) as $type, ($max) as $type)
-};
+    ($type:ty, $start:expr, $size:expr, $max:expr) => {
+        range_overflows!(($start) as $type, ($size) as $type, $max)
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -3696,9 +4288,9 @@ range_overflows!(($start) as $type, ($size) as $type, ($max) as $type)
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -3710,10 +4302,10 @@ macro_rules! statically_true {
 /// array of @count number of @member elements.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! struct_size__3 {
-($count:expr) => {
-size_add(24u64, flex_array_size__2!($count))
-};
+macro_rules! struct_size {
+    ($count:expr) => {
+        size_add(24u64, flex_array_size__3!($count))
+    };
 }
 
 /// struct_size_t() - Calculate size of structure with trailing flexible array
@@ -3728,69 +4320,60 @@ size_add(24u64, flex_array_size__2!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size_t__2 {
-($count:expr) => {
-struct_size__3!($count)
-};
+    ($count:expr) => {
+        struct_size!($count)
+    };
 }
 
 /// swap - swap values of @a and @b
 /// @a: first value
 /// @b: second value
-macro_rules! swap__3 {
-($a:expr, $b:expr) => {
-loop {
-let __tmp: *const u8 = unsafe { $a };
-unsafe {
-$a = $b;
-}
-unsafe {
-$b = __tmp;
-}
-if true {
-break;
-}
-}
-};
-}
-
-/// Convert various pointer types to struct intel_display pointer.
-macro_rules! to_intel_display {
-($p:expr) => {
-__drm_device_to_intel_display!(unsafe { (*$p).base.dev })
-};
+macro_rules! swap__2 {
+    ($a:expr, $b:expr) => {
+        let __tmp: *const u8 = $a;
+        $a = $b;
+        $b = __tmp;
+    };
 }
 
 /// Convert various pointer types to struct intel_display pointer.
 macro_rules! to_intel_display__5 {
-($p:expr) => {
-__drm_device_to_intel_display!(unsafe { (*(*$p).uapi.crtc).dev })
-};
+    ($p:expr) => {
+        unsafe { __drm_device_to_intel_display!((*(*$p).uapi.crtc).dev) }
+    };
+}
+
+/// Convert various pointer types to struct intel_display pointer.
+macro_rules! to_intel_display {
+    ($p:expr) => {
+        unsafe { __drm_device_to_intel_display!((*$p).base.dev) }
+    };
 }
 
 macro_rules! type_max__3 {
-() => {
-__type_max__2!()
-};
+    () => {
+        __type_max__2!()
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut __SCK__WARN_trap: static_call_key;
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
     static mut kstat: kernel_stat;
@@ -3821,24 +4404,62 @@ unsafe extern "C" {
     fn seq_read(arg0: *mut file, arg1: *mut u8, arg2: u64, arg3: *mut i64) -> i64;
     fn seq_lseek(arg0: *mut file, arg1: i64, arg2: i32) -> i64;
     fn seq_write(arg0: *mut seq_file, arg1: *const (), arg2: u64) -> i32;
-    fn single_open(arg0: *mut file, arg1: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>, arg2: *mut ()) -> i32;
+    fn single_open(
+        arg0: *mut file,
+        arg1: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
+        arg2: *mut (),
+    ) -> i32;
     fn single_release(arg0: *mut inode, arg1: *mut file) -> i32;
-    fn debugfs_create_file_full(arg0: *const u8, arg1: u16, arg2: *mut dentry, arg3: *mut (), arg4: *const (), arg5: *const file_operations) -> *mut dentry;
-    fn debugfs_create_file_short(arg0: *const u8, arg1: u16, arg2: *mut dentry, arg3: *mut (), arg4: *const (), arg5: *const debugfs_short_fops) -> *mut dentry;
-    fn request_firmware(arg0: *mut *const firmware, arg1: *const u8, arg2: *mut device) -> i32;
+    fn debugfs_create_file_full(
+        arg0: *const u8,
+        arg1: u16,
+        arg2: *mut dentry,
+        arg3: *mut (),
+        arg4: *const (),
+        arg5: *const file_operations,
+    ) -> *mut dentry;
+    fn debugfs_create_file_short(
+        arg0: *const u8,
+        arg1: u16,
+        arg2: *mut dentry,
+        arg3: *mut (),
+        arg4: *const (),
+        arg5: *const debugfs_short_fops,
+    ) -> *mut dentry;
+    fn request_firmware(
+        arg0: *mut *const firmware,
+        arg1: *const u8,
+        arg2: *mut device,
+    ) -> i32;
     fn release_firmware(arg0: *const firmware);
     fn _dev_err(arg0: *const device, arg1: *const u8, ...);
     fn _dev_warn(arg0: *const device, arg1: *const u8, ...);
     fn _dev_info(arg0: *const device, arg1: *const u8, ...);
     fn dev_driver_string(arg0: *const device) -> *const u8;
     fn acpi_dev_get_pci_dev(arg0: *mut acpi_device) -> *mut pci_dev;
-    fn acpi_create_platform_device(arg0: *mut acpi_device, arg1: *const property_entry) -> *mut platform_device;
+    fn acpi_create_platform_device(
+        arg0: *mut acpi_device,
+        arg1: *const property_entry,
+    ) -> *mut platform_device;
     fn drm_dsc_dp_rc_buffer_size(arg0: u8, arg1: u8) -> i32;
     fn drm_edid_get_product_id(arg0: *const drm_edid, arg1: *mut drm_edid_product_id);
-    fn drm_edid_print_product_id(arg0: *mut drm_printer, arg1: *const drm_edid_product_id, arg2: bool);
-    fn drm_modeset_lock(arg0: *mut drm_modeset_lock, arg1: *mut drm_modeset_acquire_ctx) -> i32;
+    fn drm_edid_print_product_id(
+        arg0: *mut drm_printer,
+        arg1: *const drm_edid_product_id,
+        arg2: bool,
+    );
+    fn drm_modeset_lock(
+        arg0: *mut drm_modeset_lock,
+        arg1: *mut drm_modeset_acquire_ctx,
+    ) -> i32;
     fn __drm_printfn_dbg(arg0: *mut drm_printer, arg1: *mut va_format);
-    fn __drm_dev_dbg(arg0: *mut _ddebug, arg1: *const device, arg2: u32, arg3: *const u8, ...);
+    fn __drm_dev_dbg(
+        arg0: *mut _ddebug,
+        arg1: *const device,
+        arg2: u32,
+        arg3: *const u8,
+        ...
+    );
     fn intel_port_to_phy(arg0: *mut intel_display, arg1: i32) -> i32;
     fn intel_phy_is_tc(arg0: *mut intel_display, arg1: i32) -> bool;
     fn intel_port_to_power_domain(arg0: *mut intel_digital_port) -> u32;
@@ -3861,7 +4482,12 @@ unsafe extern "C" {
     fn intel_rom_size(arg0: *mut intel_rom) -> u64;
     fn intel_rom_free(arg0: *mut intel_rom);
     fn intel_dsc_line_slice_count(arg0: *const intel_dsc_slice_config) -> i32;
-    fn intel_dsc_get_slice_config(arg0: *mut intel_display, arg1: i32, arg2: i32, arg3: *mut intel_dsc_slice_config) -> bool;
+    fn intel_dsc_get_slice_config(
+        arg0: *mut intel_display,
+        arg1: i32,
+        arg2: i32,
+        arg3: *mut intel_dsc_slice_config,
+    ) -> bool;
     fn __compiletime_assert_690();
     fn __compiletime_assert_694();
     fn __compiletime_assert_695();
@@ -3883,24 +4509,21 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3909,13 +4532,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3924,7 +4545,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -3932,20 +4552,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct cacheline_padding {
     x: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3954,7 +4571,6 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
@@ -3962,14 +4578,12 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -3981,21 +4595,17 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely__2!(overflow) != 0
+    unlikely__2!(overflow) != 0
 }
 
 // check_sub_overflow() - Calculate subtraction with overflow checking
@@ -4009,20 +4619,20 @@ unlikely__2!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
 fn size_add(addend1: u64, addend2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 // __set_flex_counter() - Set the counter associated with the given flexible
@@ -4040,19 +4650,15 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -4069,64 +4675,54 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4134,19 +4730,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4155,22 +4749,6 @@ struct va_format {
     va: *mut core::ffi::VaList<'static>,
 }
 
-
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -4209,77 +4787,87 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_0() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -4289,20 +4877,17 @@ struct range {
     end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -4330,13 +4915,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -4344,7 +4927,6 @@ struct __SlateRecord_pgtable_types_h_295 {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -4354,14 +4936,12 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits126U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key {
-    enabled: __SlateRecord_types_h_190,
+    enabled: __SlateRecord_types_h_188,
     __slate_anon_1: __SlateRecord_jump_label_h_95,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4371,20 +4951,17 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_true {
     key: static_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_false {
     key: static_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4394,7 +4971,6 @@ union __SlateRecord_jump_label_h_95 {
     next: *mut static_key_mod,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct orc_entry {
@@ -4403,19 +4979,15 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits133U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_key_mod {
-}
-
+struct static_key_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -4428,144 +5000,118 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_14() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_15() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_14() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_15() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_16() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_16() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 fn list_add_tail(new: *mut list_head, head: *mut list_head) {
-__list_add(new, unsafe { (*head).prev }, head);
+    __list_add(new, unsafe { (*head).prev }, head);
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_19() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_19() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).next = ((256i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).next = (((0x100i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 fn list_empty(head: *const list_head) -> i32 {
-let mut __v0: *mut list_head;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_20() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *const *mut list_head) };
-(__v0 == (head as *mut list_head)) as i32
+    let mut __v0: *mut list_head;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_20() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*head).next) as *const *mut list_head,
+        )
+    };
+    (__v0 == (head as *mut list_head)) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -4603,7 +5149,6 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct codetag {
@@ -4614,21 +5159,18 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4636,12 +5178,9 @@ struct llist_node {
     next: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4652,7 +5191,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_29 {
@@ -4660,7 +5198,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4673,7 +5210,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -4683,14 +5219,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4701,7 +5235,6 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -4709,7 +5242,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4720,7 +5252,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4729,7 +5260,6 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -4737,9 +5267,8 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -4748,13 +5277,11 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4762,12 +5289,9 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4775,28 +5299,22 @@ struct rwlock {
     raw_lock: qrwlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4809,12 +5327,9 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4824,10 +5339,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4837,13 +5351,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4852,12 +5364,9 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4865,20 +5374,17 @@ struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct plist_head {
     node_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4888,7 +5394,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -4896,7 +5401,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4906,13 +5410,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4921,13 +5423,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4936,12 +5436,9 @@ struct timerqueue_linked_node {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4957,7 +5454,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -4967,28 +5463,23 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4996,7 +5487,6 @@ struct rlimit {
     rlim_cur: u64,
     rlim_max: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5006,13 +5496,11 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5020,7 +5508,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5034,14 +5521,12 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5052,7 +5537,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -5060,7 +5544,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5072,14 +5555,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5091,7 +5572,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -5100,14 +5580,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5117,14 +5595,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5134,31 +5610,27 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5166,16 +5638,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5186,14 +5656,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5203,7 +5671,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -5211,7 +5678,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5225,14 +5691,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5242,7 +5706,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -5250,7 +5713,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5260,21 +5722,17 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5282,12 +5740,9 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5296,14 +5751,12 @@ struct rseq_ids {
     node_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5314,14 +5767,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5331,7 +5782,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -5339,14 +5789,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5358,7 +5806,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_74 {
@@ -5366,14 +5813,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5383,13 +5828,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5408,20 +5851,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5430,20 +5870,17 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5453,7 +5890,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -5461,16 +5897,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5478,7 +5912,6 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -5529,48 +5962,33 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5584,24 +6002,17 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5610,30 +6021,21 @@ struct load_weight {
     inv_weight: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct rcu_node {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5649,12 +6051,9 @@ struct sched_avg {
     util_est: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5685,7 +6084,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5718,7 +6116,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -5730,7 +6127,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5752,24 +6148,17 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5777,7 +6166,6 @@ union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -5787,19 +6175,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5918,16 +6302,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -6011,7 +6395,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -6040,7 +6423,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -6055,12 +6437,9 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6068,7 +6447,6 @@ struct old_timespec32 {
     tv_sec: i32,
     tv_nsec: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6078,7 +6456,6 @@ struct __SlateRecord_sched_h_791 {
     exp_hint: u8,
     need_mb: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6092,8 +6469,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -6112,7 +6489,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_entry {
@@ -6122,14 +6498,12 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
     lock: spinlock,
     head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6138,12 +6512,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6152,14 +6523,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6170,7 +6539,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6185,27 +6553,20 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6214,19 +6575,15 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6234,7 +6591,6 @@ struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -6356,9 +6712,7 @@ struct rcu_gp_seq {
 // This is a simple wrapper around rcu_dereference_check().
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -6371,17 +6725,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
@@ -6389,7 +6741,7 @@ struct rw_semaphore {
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -6401,7 +6753,6 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_work {
@@ -6409,7 +6760,6 @@ struct rcu_work {
     rcu: callback_head,
     wq: *mut workqueue_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6422,14 +6772,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6453,12 +6801,9 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6471,7 +6816,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6494,14 +6838,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6513,7 +6856,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct notifier_block {
@@ -6522,14 +6864,12 @@ struct notifier_block {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blocking_notifier_head {
     rwsem: rw_semaphore,
     head: *mut notifier_block,
 }
-
 
 // Suits me
 // Don't call further
@@ -6538,7 +6878,6 @@ struct blocking_notifier_head {
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6549,12 +6888,9 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6564,12 +6900,9 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6578,7 +6911,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6596,14 +6928,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6620,13 +6950,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6637,12 +6965,11 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -6650,43 +6977,37 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6694,7 +7015,6 @@ union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6704,7 +7024,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -6713,7 +7032,6 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
@@ -6721,14 +7039,12 @@ struct __SlateRecord_uprobes_h_44 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_48 {
     reg_offset: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6739,19 +7055,15 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6760,7 +7072,6 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
@@ -6768,14 +7079,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6785,12 +7094,9 @@ struct pfnmap_track_ctx {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6801,15 +7107,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits426U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6820,19 +7124,16 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6849,7 +7150,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -6859,15 +7160,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6875,7 +7174,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -6895,7 +7193,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -6904,7 +7201,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6915,14 +7211,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6931,22 +7225,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6955,14 +7245,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6971,7 +7259,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -7000,7 +7287,6 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -7008,19 +7294,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7030,7 +7314,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -7038,14 +7321,12 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7054,15 +7335,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7071,17 +7350,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7090,18 +7367,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7110,14 +7385,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7127,14 +7400,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7147,13 +7418,11 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7162,20 +7431,17 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -7187,7 +7453,6 @@ union __SlateRecord_mm_types_h_830 {
     map_kernel: __SlateRecord_mm_types_h_841,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_831 {
@@ -7197,14 +7462,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7215,7 +7478,6 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct exception_table_entry {
@@ -7224,21 +7486,18 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7247,7 +7506,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -7255,20 +7513,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7276,7 +7530,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7291,18 +7544,13 @@ struct ctl_table {
     extra2: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7315,11 +7563,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -7331,7 +7579,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -7352,47 +7600,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7400,7 +7641,6 @@ struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7416,14 +7656,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7432,16 +7670,14 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7450,7 +7686,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -7458,7 +7693,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7470,14 +7704,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7486,7 +7718,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7499,8 +7730,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -7511,48 +7742,43 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -7572,7 +7798,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -7583,14 +7808,12 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7606,30 +7829,30 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -7641,14 +7864,12 @@ struct sighand_struct {
     action: [k_sigaction; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7659,7 +7880,6 @@ struct __SlateRecord_sysctl_h_255 {
     count: i32,
     nreg: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7673,7 +7893,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -7681,40 +7900,31 @@ struct cpu_itimer {
     incr: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7723,14 +7933,12 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
     __slate_anon_0: __SlateRecord_key_h_118,
     x: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7739,21 +7947,19 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -7768,7 +7974,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits296U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -7818,7 +8024,6 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -7826,12 +8031,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7840,14 +8042,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7859,14 +8059,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7875,21 +8073,23 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_359() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_359() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
@@ -7899,16 +8099,13 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7919,7 +8116,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pid_h_62 {
@@ -7929,7 +8125,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -7937,16 +8132,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7954,7 +8147,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7970,7 +8162,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -7985,7 +8176,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -7995,7 +8185,7 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
@@ -8003,12 +8193,9 @@ struct dquot {
     dq_dqb: mem_dqblk,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8023,12 +8210,9 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8041,11 +8225,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8068,7 +8251,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -8084,14 +8266,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8105,7 +8285,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8123,15 +8302,13 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8141,7 +8318,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8153,7 +8329,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -8163,7 +8338,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8198,7 +8372,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -8219,7 +8392,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -8240,7 +8413,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -8249,7 +8422,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -8270,7 +8443,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -8281,14 +8453,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -8297,7 +8467,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8320,7 +8489,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -8341,14 +8509,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8357,15 +8523,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8376,84 +8540,67 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_384() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_384() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -8462,14 +8609,13 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits588U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8478,14 +8624,12 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
     lock_count: u64,
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8494,12 +8638,9 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -8507,28 +8648,40 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[repr(C)]
@@ -8538,7 +8691,6 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
@@ -8546,116 +8698,108 @@ struct __SlateRecord_dcache_h_51 {
     len: u32,
 }
 
-
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_390() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}", const 391 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_390() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}",
+                const 391i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8663,7 +8807,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8674,31 +8817,32 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 // __alloc_objs - Allocate objects of a given type using
 // @KMALLOC: which size-based kmalloc wrapper to allocate with.
@@ -8721,15 +8865,14 @@ struct fs_context {
 // __counted_by()).
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -8756,7 +8899,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8770,7 +8912,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8795,7 +8936,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -8803,7 +8943,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -8814,7 +8954,6 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8822,18 +8961,13 @@ struct inode_state_flags {
     __state: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8843,8 +8977,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -8875,12 +9009,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -8891,7 +9025,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -8901,17 +9034,14 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8924,7 +9054,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8947,27 +9076,20 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 // Multigrain timestamps
 //
@@ -8985,22 +9107,19 @@ struct dir_context {
     dt_flags_mask: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9041,7 +9160,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9073,7 +9191,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -9108,12 +9225,9 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9121,7 +9235,6 @@ struct offset_ctx {
     mt: maple_tree,
     next_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9140,14 +9253,12 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9156,7 +9267,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -9164,12 +9274,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9177,7 +9284,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9188,7 +9294,6 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -9198,7 +9303,6 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct debugfs_short_fops {
@@ -9206,7 +9310,6 @@ struct debugfs_short_fops {
     write: Option<unsafe extern "C" fn(*mut file, *const u8, u64, *mut i64) -> i64>,
     llseek: Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9216,7 +9319,6 @@ struct firmware {
     r#priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -9224,14 +9326,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9242,18 +9342,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9268,7 +9363,6 @@ struct resource {
     child: *mut resource,
 }
 
-
 // Resource type
 // PCI/ISA I/O ports
 // Resource extended types
@@ -9276,9 +9370,7 @@ struct resource {
 // No address assigned yet
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9287,7 +9379,6 @@ struct idr {
     idr_base: u32,
     idr_next: u32,
 }
-
 
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
@@ -9298,7 +9389,6 @@ struct ida {
     xa: xarray,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_dir {
@@ -9308,13 +9398,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9325,12 +9413,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -9345,18 +9432,13 @@ struct kernfs_node {
     rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9375,12 +9457,9 @@ struct kernfs_open_file {
     vm_ops: *const vm_operations_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9400,7 +9479,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -9412,14 +9490,12 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9432,7 +9508,6 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -9440,7 +9515,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9455,12 +9529,9 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9468,7 +9539,6 @@ struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -9484,9 +9554,8 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits600U0,
 }
 
-
 fn kobject_name(kobj: *const kobject) -> *const u8 {
-unsafe { (*kobj).name }
+    unsafe { (*kobj).name }
 }
 
 #[repr(C)]
@@ -9497,9 +9566,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9508,14 +9576,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9527,7 +9593,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -9535,7 +9600,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9546,13 +9610,11 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9582,14 +9644,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9608,8 +9668,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits677U2,
     links_count: u32,
     request: u32,
@@ -9627,7 +9687,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits677U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -9640,12 +9699,9 @@ struct dev_pm_domain {
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9674,7 +9730,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -9688,10 +9743,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9700,14 +9754,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9720,13 +9772,11 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9735,7 +9785,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9759,7 +9808,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -9771,7 +9819,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -9780,7 +9827,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9794,12 +9840,9 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9808,7 +9851,6 @@ struct kparam_string {
     string: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_58 {
@@ -9816,14 +9858,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9836,7 +9876,6 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_array {
@@ -9847,7 +9886,6 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_78 {
@@ -9856,13 +9894,11 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9875,14 +9911,12 @@ struct _ddebug {
     key: __SlateRecord_dynamic_debug_h_55,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9893,7 +9927,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -9901,7 +9934,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9912,7 +9944,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9925,14 +9956,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9943,14 +9972,12 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dynamic_debug_h_55 {
     dd_key_true: static_key_true,
     dd_key_false: static_key_false,
 }
-
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -9961,7 +9988,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10023,9 +10049,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10036,12 +10061,9 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10051,7 +10073,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10078,12 +10099,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10091,41 +10109,30 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10135,7 +10142,6 @@ struct device_attribute {
     __slate_anon_2: __SlateRecord_device_h_114,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_dma_parameters {
@@ -10144,19 +10150,15 @@ struct device_dma_parameters {
     segment_boundary_mask: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10167,30 +10169,21 @@ struct dev_links_info {
     status: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10199,7 +10192,6 @@ struct dev_msi_info {
     data: *mut msi_device_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_108 {
@@ -10207,14 +10199,12 @@ union __SlateRecord_device_h_108 {
     show_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *mut u8) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_114 {
     store: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>,
     store_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *const u8, u64) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10225,7 +10215,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10270,7 +10259,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -10295,13 +10283,12 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits674U0,
 }
 
-
 fn dev_name(dev: *const device) -> *const u8 {
-// Use the init name until the kobject becomes available
-if !unsafe { (*dev).init_name }.is_null() {
-return unsafe { (*dev).init_name };
-}
-kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
+    // Use the init name until the kobject becomes available
+    if !::slate_support::opaque_is_null(unsafe { (*dev).init_name }) {
+        return unsafe { (*dev).init_name };
+    }
+    kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
 }
 
 #[repr(C)]
@@ -10311,21 +10298,16 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
+struct io_tlb_mem {}
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
-
-fn dev_get_drvdata(dev: *const device) -> *mut () {
-unsafe { (*dev).driver_data }
+fn dev_get_drvdata(dev: &device) -> *mut () {
+    (*dev).driver_data
 }
 
 #[repr(C)]
@@ -10339,7 +10321,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -10348,7 +10329,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -10356,7 +10336,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10386,7 +10365,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node_ref_args {
@@ -10396,14 +10374,12 @@ struct software_node_ref_args {
     args: [u64; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_property_h_397 {
     pointer: *const (),
     value: __SlateRecord_property_h_399,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10415,7 +10391,6 @@ union __SlateRecord_property_h_399 {
     str: [*const u8; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct property_entry {
@@ -10426,7 +10401,6 @@ struct property_entry {
     __slate_anon_4: __SlateRecord_property_h_397,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node {
@@ -10435,14 +10409,12 @@ struct software_node {
     properties: *const property_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_910 {
     r#type: u32,
     value: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10452,7 +10424,6 @@ struct __SlateRecord_actypes_h_915 {
     pointer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_921 {
@@ -10460,7 +10431,6 @@ struct __SlateRecord_actypes_h_921 {
     length: u32,
     pointer: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10470,7 +10440,6 @@ struct __SlateRecord_actypes_h_927 {
     elements: *mut acpi_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_933 {
@@ -10478,7 +10447,6 @@ struct __SlateRecord_actypes_h_933 {
     actual_type: u32,
     handle: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10489,7 +10457,6 @@ struct __SlateRecord_actypes_h_939 {
     pblk_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_946 {
@@ -10498,12 +10465,9 @@ struct __SlateRecord_actypes_h_946 {
     resource_order: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 // Fixed by ACPI spec
 #[repr(C)]
@@ -10519,7 +10483,6 @@ union acpi_object {
     power_resource: __SlateRecord_actypes_h_946,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_hotplug_profile {
@@ -10528,7 +10491,6 @@ struct acpi_hotplug_profile {
     notify_online: Option<unsafe extern "C" fn(*mut acpi_device)>,
     __slate_bits_0: __slate_bits::__SlateBits779U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10544,7 +10506,6 @@ struct acpi_scan_handler {
     hotplug: acpi_hotplug_profile,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_hotplug_context {
@@ -10554,13 +10515,11 @@ struct acpi_hotplug_context {
     fixup: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_status {
     __slate_bits_0: __slate_bits::__SlateBits785U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10568,20 +10527,17 @@ struct acpi_device_flags {
     __slate_bits_0: __slate_bits::__SlateBits786U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_dir {
     entry: *mut proc_dir_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_pnp_type {
     __slate_bits_0: __slate_bits::__SlateBits790U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10594,20 +10550,17 @@ struct acpi_device_pnp {
     ids: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power_flags {
     __slate_bits_0: __slate_bits::__SlateBits792U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_249 {
     __slate_bits_0: __slate_bits::__SlateBits794U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10618,7 +10571,6 @@ struct acpi_device_power_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power {
@@ -10628,20 +10580,17 @@ struct acpi_device_power {
     state_for_enumeration: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf_flags {
     __slate_bits_0: __slate_bits::__SlateBits796U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_281 {
     __slate_bits_0: __slate_bits::__SlateBits798U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10652,7 +10601,6 @@ struct acpi_device_perf_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf {
@@ -10662,13 +10610,11 @@ struct acpi_device_perf {
     states: *mut acpi_device_perf_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_wakeup_flags {
     __slate_bits_0: __slate_bits::__SlateBits800U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10676,7 +10622,6 @@ struct acpi_device_wakeup_context {
     func: Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>,
     dev: *mut device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10692,12 +10637,9 @@ struct acpi_device_wakeup {
     enable_count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct acpi_gpio_mapping {
-}
-
+struct acpi_gpio_mapping {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10707,7 +10649,6 @@ struct acpi_device_data {
     of_compatible: *const acpi_object,
     subnodes: list_head,
 }
-
 
 // The maximum expected number of CSI-2 data lanes.
 //
@@ -10728,7 +10669,6 @@ struct acpi_device_software_node_port {
     remote_ep: [software_node_ref_args; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_software_nodes {
@@ -10739,12 +10679,9 @@ struct acpi_device_software_nodes {
     num_ports: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct platform_device {
-}
-
+struct platform_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10775,7 +10712,6 @@ struct acpi_device {
     physical_node_lock: mutex,
     remove: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10863,14 +10799,12 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10879,36 +10813,25 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10916,18 +10839,16 @@ struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10936,14 +10857,12 @@ union __SlateRecord_user_namespace_h_26 {
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_27 {
     extent: [uid_gid_extent; 5],
     nr_extents: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10952,12 +10871,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10971,14 +10887,12 @@ struct ns_common {
     ns_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_interrupt_h_125 {
     dev_id: *mut (),
     percpu_dev_id: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10994,7 +10908,6 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_extent {
@@ -11003,13 +10916,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11019,8 +10930,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -11036,19 +10947,17 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -11068,7 +10977,6 @@ struct irqaction {
     dir: *mut proc_dir_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_affinity_notify {
@@ -11079,7 +10987,6 @@ struct irq_affinity_notify {
     release: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_stat {
@@ -11087,24 +10994,17 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11117,7 +11017,6 @@ struct kthread_worker {
     current_work: *mut kthread_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kthread_work {
@@ -11127,12 +11026,9 @@ struct kthread_work {
     canceling: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11142,7 +11038,6 @@ struct cgroup_file {
     notify_timer: timer_list,
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11156,7 +11051,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -11167,14 +11062,12 @@ struct cgroup_subsys_state {
     rstat_flush_next: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_0: __SlateRecord_cgroup_defs_h_645,
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11183,12 +11076,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11197,7 +11087,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -11205,12 +11094,9 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11239,14 +11125,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11255,7 +11139,6 @@ union __SlateRecord_memremap_h_143 {
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_memremap_h_145 {
@@ -11263,12 +11146,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11278,7 +11158,6 @@ struct css_rstat_cpu {
     lnode: llist_node,
     owner: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11290,14 +11169,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11309,30 +11186,21 @@ struct cgroup_rstat_base_cpu {
     last_subtree_bstat: cgroup_base_stat,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct swap_cluster_info {
-}
-
+struct swap_cluster_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11346,18 +11214,13 @@ struct cgroup_freezer_state {
     frozen_nsec: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct regulator {
-}
-
+struct regulator {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11403,7 +11266,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -11412,13 +11274,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11445,7 +11306,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11483,7 +11343,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -11492,7 +11351,6 @@ struct cgroup_namespace {
     ucounts: *mut ucounts,
     root_cset: *mut css_set,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11505,12 +11363,9 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_parent_ops {
-}
-
+struct msi_parent_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11520,7 +11375,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11536,7 +11390,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -11554,7 +11407,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11576,7 +11428,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -11631,7 +11482,6 @@ struct fprop_local_percpu {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdi_writeback {
@@ -11643,7 +11493,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -11662,7 +11512,6 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct backing_dev_info {
@@ -11676,7 +11525,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -11687,14 +11536,12 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i2c_h_551 {
     xfer: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
     master_xfer: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11703,7 +11550,6 @@ union __SlateRecord_i2c_h_557 {
     master_xfer_atomic: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -11711,7 +11557,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11722,10 +11567,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -11733,7 +11578,7 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
@@ -11741,24 +11586,17 @@ struct block_device {
     bd_device: device,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct gpio_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gpio_desc {
-}
-
+struct pinctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pinctrl {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct pinctrl_state {
-}
-
+struct pinctrl_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11768,7 +11606,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11784,7 +11621,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_page_queue {
@@ -11792,7 +11628,6 @@ struct wait_page_queue {
     bit_nr: i32,
     wait: wait_queue_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11808,14 +11643,12 @@ struct readahead_control {
     _pflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_214 {
     x: u16,
     y: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11824,20 +11657,17 @@ struct __SlateRecord_hdmi_h_217 {
     y: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct reclaim_state {
     reclaimed: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct swap_sequential_cluster {
     next: [u32; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11854,7 +11684,7 @@ struct swap_info_struct {
     nonfull_clusters: [list_head; 1],
     frag_clusters: [list_head; 1],
     pages: u32,
-    inuse_pages: __SlateRecord_types_h_197,
+    inuse_pages: __SlateRecord_types_h_195,
     global_cluster: *mut swap_sequential_cluster,
     global_cluster_lock: spinlock,
     swap_extent_root: rb_root,
@@ -11869,7 +11699,6 @@ struct swap_info_struct {
     ops: *const swap_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rt_mutex_base {
@@ -11878,20 +11707,17 @@ struct rt_mutex_base {
     owner: *mut task_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rt_mutex {
     rtmutex: rt_mutex_base,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_hdmi_h_406 {
     hdmi_type1: hdr_static_metadata,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11902,7 +11728,6 @@ struct property {
     next: *mut property,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_419 {
@@ -11911,7 +11736,6 @@ struct __SlateRecord_hdmi_h_419 {
     length: u8,
     oui: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11929,12 +11753,9 @@ struct device_node {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_file {
-}
-
+struct drm_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11944,12 +11765,9 @@ struct of_phandle_args {
     args: [u32; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_master {
-}
-
+struct drm_master {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11959,14 +11777,12 @@ struct irq_fwspec {
     param: [u32; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_fwspec_info {
     flags: u64,
     affinity: *const cpumask,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11984,12 +11800,9 @@ struct irq_domain_ops {
     get_fwspec_info: Option<unsafe extern "C" fn(*mut irq_fwspec, *mut irq_fwspec_info) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct fs_pin {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12016,7 +11829,6 @@ struct irq_domain {
     revmap: [*mut irq_data; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_msg {
@@ -12025,7 +11837,6 @@ struct i2c_msg {
     len: u16,
     buf: *mut u8,
 }
-
 
 // Data for SMBus Messages
 // As specified in SMBus standard
@@ -12037,12 +11848,9 @@ union i2c_smbus_data {
     block: [u8; 34],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_connector_helper_funcs {
-}
-
+struct drm_connector_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12054,7 +11862,6 @@ struct i2c_algorithm {
     functionality: Option<unsafe extern "C" fn(*mut i2c_adapter) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_lock_operations {
@@ -12062,7 +11869,6 @@ struct i2c_lock_operations {
     trylock_bus: Option<unsafe extern "C" fn(*mut i2c_adapter, u32) -> i32>,
     unlock_bus: Option<unsafe extern "C" fn(*mut i2c_adapter, u32)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12082,7 +11888,6 @@ struct i2c_bus_recovery_info {
     pins_gpio: *mut pinctrl_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_adapter_quirks {
@@ -12093,7 +11898,6 @@ struct i2c_adapter_quirks {
     max_comb_1st_msg_len: u16,
     max_comb_2nd_msg_len: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12122,7 +11926,6 @@ struct i2c_adapter {
     addrs_in_instantiation: [u64; 2],
 }
 
-
 // Adapter locking functions, exported for shared pin cases
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12132,30 +11935,21 @@ struct hdmi_any_infoframe {
     length: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_privacy_screen {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_privacy_screen {
-}
-
+struct drm_edid {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_edid {
-}
-
+struct hdmi_codec_daifmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hdmi_codec_daifmt {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct hdmi_codec_params {
-}
-
+struct hdmi_codec_params {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12182,7 +11976,6 @@ struct hdmi_avi_infoframe {
     right_bar: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_drm_infoframe {
@@ -12199,7 +11992,6 @@ struct hdmi_drm_infoframe {
     max_fall: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_spd_infoframe {
@@ -12210,7 +12002,6 @@ struct hdmi_spd_infoframe {
     product: [u8; 16],
     sdi: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12228,7 +12019,6 @@ struct hdmi_audio_infoframe {
     downmix_inhibit: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_vendor_infoframe {
@@ -12241,7 +12031,6 @@ struct hdmi_vendor_infoframe {
     s3d_ext_data: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdr_static_metadata {
@@ -12252,7 +12041,6 @@ struct hdr_static_metadata {
     min_cll: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdr_sink_metadata {
@@ -12260,14 +12048,12 @@ struct hdr_sink_metadata {
     __slate_anon_1: __SlateRecord_hdmi_h_406,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union hdmi_vendor_any_infoframe {
     any: __SlateRecord_hdmi_h_419,
     hdmi: hdmi_vendor_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12280,7 +12066,6 @@ union hdmi_infoframe {
     drm: hdmi_drm_infoframe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_object {
@@ -12291,7 +12076,6 @@ struct drm_mode_object {
     free_cb: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_object_properties {
@@ -12299,7 +12083,6 @@ struct drm_object_properties {
     properties: [*mut drm_property; 64],
     values: [u64; 64],
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -12324,7 +12107,6 @@ struct pid_namespace {
     work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_connector_h_1088 {
@@ -12334,7 +12116,6 @@ struct __SlateRecord_drm_connector_h_1088 {
     hdmi: drm_connector_hdmi_infoframe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_clip_rect {
@@ -12343,7 +12124,6 @@ struct drm_clip_rect {
     x2: u16,
     y2: u16,
 }
-
 
 // When adding a new stereo mode don't forget to adjust DRM_MODE_FLAGS_3D_MAX
 // (define not exposed to user space).
@@ -12364,7 +12144,6 @@ struct drm_mode_fb_cmd2 {
     modifier: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_property {
@@ -12378,7 +12157,6 @@ struct drm_property {
     enum_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_property_blob {
@@ -12390,12 +12168,9 @@ struct drm_property_blob {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_writeback_job {
-}
-
+struct drm_writeback_job {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12404,7 +12179,6 @@ struct drm_scrambling {
     low_rates: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_scdc {
@@ -12412,7 +12186,6 @@ struct drm_scdc {
     read_request: bool,
     scrambling: drm_scrambling,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12428,7 +12201,6 @@ struct drm_hdmi_dsc_cap {
     total_chunk_kbytes: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_hdmi_info {
@@ -12441,7 +12213,6 @@ struct drm_hdmi_info {
     dsc_cap: drm_hdmi_dsc_cap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_monitor_range_info {
@@ -12449,14 +12220,12 @@ struct drm_monitor_range_info {
     max_vfreq: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_luminance_range_info {
     min_luminance: u32,
     max_luminance: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12467,7 +12236,6 @@ struct drm_amd_vsdb_info {
     luminance_range1: drm_luminance_range_info,
     luminance_range2: drm_luminance_range_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12506,14 +12274,12 @@ struct drm_display_info {
     panel_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_connector_h_2062 {
     lock: mutex,
     audio: drm_connector_hdmi_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12523,7 +12289,6 @@ struct drm_connector_tv_margins {
     right: u32,
     top: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12541,14 +12306,12 @@ struct drm_tv_connector_state {
     hue: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_infoframe {
     data: hdmi_infoframe,
     set: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12560,7 +12323,6 @@ struct drm_connector_hdmi_state {
     output_format: u32,
     tmds_char_rate: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12588,7 +12350,6 @@ struct drm_connector_state {
     hdmi: drm_connector_hdmi_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_audio_funcs {
@@ -12598,12 +12359,9 @@ struct drm_connector_hdmi_audio_funcs {
     mute_stream: Option<unsafe extern "C" fn(*mut drm_connector, bool, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cec_adapter {
-}
-
+struct cec_adapter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12612,14 +12370,12 @@ struct drm_connector_cec_funcs {
     phys_addr_set: Option<unsafe extern "C" fn(*mut drm_connector, u16)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_infoframe_funcs {
     clear_infoframe: Option<unsafe extern "C" fn(*mut drm_connector) -> i32>,
     write_infoframe: Option<unsafe extern "C" fn(*mut drm_connector, *const u8, u64) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12632,7 +12388,6 @@ struct drm_connector_hdmi_funcs {
     hdr_drm: drm_connector_infoframe_funcs,
     spd: drm_connector_infoframe_funcs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12656,7 +12411,6 @@ struct drm_connector_funcs {
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_connector, *mut dentry)>,
     color_format: Option<unsafe extern "C" fn(*const drm_connector_state) -> u32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12682,7 +12436,6 @@ struct drm_cmdline_mode {
     tv_mode_specified: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_audio {
@@ -12695,7 +12448,6 @@ struct drm_connector_hdmi_audio {
     dai_port: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi {
@@ -12706,7 +12458,6 @@ struct drm_connector_hdmi {
     infoframes: __SlateRecord_drm_connector_h_2062,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_cec {
@@ -12714,7 +12465,6 @@ struct drm_connector_cec {
     funcs: *const drm_connector_cec_funcs,
     data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12793,7 +12543,6 @@ struct drm_connector {
     cec: drm_connector_cec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_tile_group {
@@ -12802,7 +12551,6 @@ struct drm_tile_group {
     id: i32,
     group_data: [u8; 9],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12816,7 +12564,6 @@ struct drm_dp_vsc_sdp {
     dynamic_range: u32,
     content_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12833,7 +12580,6 @@ struct drm_dp_as_sdp {
     coasting_vtotal: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_aux_msg {
@@ -12844,7 +12590,6 @@ struct drm_dp_aux_msg {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_aux_cec {
@@ -12853,7 +12598,6 @@ struct drm_dp_aux_cec {
     connector: *mut drm_connector,
     unregister_work: delayed_work,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12877,7 +12621,6 @@ struct drm_dp_aux {
     dpcd_probe_disabled: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_dpcd_ident {
@@ -12888,48 +12631,33 @@ struct drm_dp_dpcd_ident {
     sw_minor_rev: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_mode_config_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_mode_config_helper_funcs {
-}
-
+struct drm_driver {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_driver {
-}
-
+struct drm_minor {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_minor {
-}
-
+struct drm_vblank_crtc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vblank_crtc {
-}
-
+struct drm_vma_offset_manager {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vma_offset_manager {
-}
-
+struct drm_vram_mm {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vram_mm {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_fb_helper {
-}
-
+struct drm_fb_helper {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12939,7 +12667,6 @@ struct __SlateRecord_drm_device_h_113 {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_print_h_181 {
@@ -12947,6 +12674,12 @@ struct __SlateRecord_drm_print_h_181 {
     counter: u32,
 }
 
+impl __SlateRecord_drm_print_h_181 {
+    const ZERO: Self = Self {
+        series: 0u32,
+        counter: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12954,7 +12687,6 @@ struct drm_dp_desc {
     ident: drm_dp_dpcd_ident,
     quirks: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12964,7 +12696,6 @@ struct drm_edp_backlight_info {
     max: u32,
     __slate_bits_0: __slate_bits::__SlateBits1020U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12977,7 +12708,6 @@ struct drm_dp_phy_test_params {
     enhanced_frame_cap: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dsc_rc_range_parameters {
@@ -12985,7 +12715,6 @@ struct drm_dsc_rc_range_parameters {
     range_max_qp: u8,
     range_bpg_offset: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13034,7 +12763,6 @@ struct drm_dsc_config {
     second_line_offset_adj: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct drm_edid_product_id {
@@ -13045,9 +12773,18 @@ struct drm_edid_product_id {
     year_of_manufacture: u8,
 }
 
+impl drm_edid_product_id {
+    const ZERO: Self = Self {
+        manufacturer_name: 0u16,
+        product_code: 0u16,
+        serial_number: 0u32,
+        week_of_manufacture: 0u8,
+        year_of_manufacture: 0u8,
+    };
+}
 
 fn fxp_q4_from_int(val_int: i32) -> i32 {
-val_int << 4i32
+    val_int << 4i32
 }
 
 #[repr(C)]
@@ -13056,7 +12793,6 @@ struct ww_mutex {
     base: mutex,
     ctx: *mut ww_acquire_ctx,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13067,7 +12803,6 @@ struct ww_acquire_ctx {
     wounded: u16,
     is_wait_die: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13080,12 +12815,9 @@ struct drm_modeset_acquire_ctx {
     interruptible: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_display_parent_interface {
-}
-
+struct intel_display_parent_interface {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13094,7 +12826,6 @@ struct drm_modeset_lock {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_device_h_117 {
@@ -13102,13 +12833,11 @@ union __SlateRecord_intel_display_device_h_117 {
     bitmap: [u64; 2],
 }
 
-
 #[repr(C, align(8))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_device_h_118 {
     __slate_bits_0: __slate_bits::__SlateBits1071U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13123,7 +12852,6 @@ struct drm_mode_config_funcs {
     atomic_state_free: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_display_ip_ver {
@@ -13131,7 +12859,6 @@ struct intel_display_ip_ver {
     rel: u16,
     step: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13248,14 +12975,12 @@ struct drm_mode_config {
     helper_private: *const drm_mode_config_helper_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_device_h_320 {
     size: u16,
     slice_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13265,7 +12990,6 @@ struct __SlateRecord_intel_display_device_h_337 {
     degamma_lut_tests: u32,
     gamma_lut_tests: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13287,7 +13011,7 @@ struct drm_device {
     anon_inode: *mut inode,
     unique: *mut u8,
     master_mutex: mutex,
-    open_count: __SlateRecord_types_h_190,
+    open_count: __SlateRecord_types_h_188,
     filelist_mutex: mutex,
     filelist: list_head,
     filelist_internal: list_head,
@@ -13313,18 +13037,13 @@ struct drm_device {
     gem_lru_mutex: mutex,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct i915_power_well {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_power_well {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ref_tracker {
-}
-
+struct ref_tracker {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13338,47 +13057,68 @@ struct drm_printer {
     category: u32,
 }
 
-
-fn drm_dbg_printer(drm: *mut drm_device, category: u32, prefix: *const u8) -> drm_printer {
-let mut __v0: u64;
-let mut __here: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea 0(%rip), {0:r}", lateout(reg) __t0, options(pure, nomem, nostack, att_syntax));
-__here = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
+impl drm_printer {
+    const ZERO: Self = Self {
+        printfn: None,
+        puts: None,
+        arg: core::ptr::null_mut(),
+        origin: core::ptr::null(),
+        prefix: core::ptr::null(),
+        line: __SlateRecord_drm_print_h_181::ZERO,
+        category: 0u32,
+    };
 }
-__v0 = __here;
-let p: drm_printer = {
-let mut __t1: drm_printer = unsafe { core::mem::zeroed() };
-__t1.printfn = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut drm_printer, *mut va_format)>>(__drm_printfn_dbg as *const ()) };
-__t1.arg = drm as *mut ();
-__t1.origin = __v0 as *const ();
-__t1.prefix = prefix;
-__t1.category = category;
-__t1
-};
-// it's fine as we will be inlined
-return p;
+
+fn drm_dbg_printer(
+    drm: *mut drm_device,
+    category: u32,
+    prefix: *const u8,
+) -> drm_printer {
+    let mut __v0: u64;
+    let mut __here: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "lea 0(%rip), {0:r}",
+            lateout(reg) __here,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    __v0 = __here;
+    let p: drm_printer = {
+        let mut __t0: drm_printer = unsafe { core::mem::zeroed() };
+        __t0.printfn = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut drm_printer, *mut va_format)>>(
+                __drm_printfn_dbg as *const (),
+            )
+        };
+        __t0.arg = drm as *mut ();
+        __t0.origin = __v0 as *const ();
+        __t0.prefix = prefix;
+        __t0.category = category;
+        __t0
+    }; // it's fine as we will be inlined
+    return p;
 }
 
 fn __drm_to_dev(drm: *const drm_device) -> *mut device {
-if !drm.is_null() { unsafe { (*drm).dev } } else { core::ptr::null_mut::<device>() }
+    if !::slate_support::opaque_is_null(drm) {
+        unsafe { (*drm).dev }
+    } else {
+        core::ptr::null_mut::<device>()
+    }
 }
 
 // Helper for struct drm_device based logging.
 // Helper for struct drm_device based WARNs
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_i915_reg_defs_h_14 {
+struct __SlateRecord_i915_reg_defs_h_12 {
     reg: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dpll_funcs {
-}
-
+struct intel_dpll_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13390,7 +13130,6 @@ struct intel_cdclk_config {
     voltage_level: u8,
     joined_mbus: bool,
 }
-
 
 // Platform group aliases
 // g45 and gm45
@@ -13418,7 +13157,6 @@ struct intel_display_platforms {
     __slate_anon_0: __SlateRecord_intel_display_device_h_117,
 }
 
-
 // Keep in alphabetical order
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13440,7 +13178,6 @@ struct intel_display_runtime_info {
     has_dbuf_overlap_detection: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_display_device_info {
@@ -13454,7 +13191,6 @@ struct intel_display_device_info {
     cursor_offsets: [u32; 4],
     color: __SlateRecord_intel_display_device_h_337,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13489,13 +13225,11 @@ struct intel_display_params {
     enable_dmc_wl: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_power_domain_mask {
     bits: [u64; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13504,7 +13238,6 @@ struct intel_dc3co_state {
     allowed: bool,
     trigger: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13527,14 +13260,12 @@ struct i915_power_domains {
     power_wells: *mut i915_power_well,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_dpll_mgr_h_252 {
     mplla: [u16; 10],
     mpllb: [u16; 11],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13544,13 +13275,11 @@ struct intel_c20pll_vdr_state {
     hdmi_rate: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_display_power_domain_set {
     mask: intel_power_domain_mask,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13558,7 +13287,6 @@ union __SlateRecord_intel_dpll_mgr_h_264 {
     c10: intel_c10pll_state,
     c20: intel_c20pll_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13571,7 +13299,6 @@ struct intel_dmc_wl {
     work: delayed_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i9xx_dpll_hw_state {
@@ -13580,7 +13307,6 @@ struct i9xx_dpll_hw_state {
     fp0: u32,
     fp1: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13595,14 +13321,12 @@ union __SlateRecord_intel_dpll_mgr_h_285 {
     ltpll: intel_lt_phy_pll_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hsw_dpll_hw_state {
     wrpll: u32,
     spll: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13611,7 +13335,6 @@ struct skl_dpll_hw_state {
     cfgcr1: u32,
     cfgcr2: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13629,24 +13352,17 @@ struct bxt_dpll_hw_state {
     pcsdw12: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct intel_dsb {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dsb {
-}
-
+struct intel_fbc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_fbc {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct intel_global_commit {
-}
-
+struct intel_global_commit {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13668,7 +13384,6 @@ struct icl_dpll_hw_state {
     mg_pll_tdc_coldst_bias_mask: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_mpllb_state {
@@ -13683,7 +13398,6 @@ struct intel_mpllb_state {
     mpllb_sscstep: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_c10pll_state {
@@ -13691,7 +13405,6 @@ struct intel_c10pll_state {
     cmn: u8,
     pll: [u8; 20],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13701,7 +13414,6 @@ struct intel_c20pll_state {
     __slate_anon_2: __SlateRecord_intel_dpll_mgr_h_252,
     vdr: intel_c20pll_vdr_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13713,12 +13425,9 @@ struct intel_cx0pll_state {
     tbt_mode: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hotplug_slot {
-}
-
+struct hotplug_slot {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13732,37 +13441,27 @@ struct intel_lt_phy_pll_state {
     lane_count: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pcie_bwctrl_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pcie_bwctrl_data {
-}
-
+struct pcie_link_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pcie_link_state {
-}
-
+struct pci_sriov {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pci_sriov {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcec_ea {
-}
-
+struct rcec_ea {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dpll_hw_state {
     __slate_anon_0: __SlateRecord_intel_dpll_mgr_h_285,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13771,14 +13470,12 @@ union __SlateRecord_pci_h_547 {
     physfn: *mut pci_dev,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dpll_state {
     pipe_mask: u8,
     hw_state: intel_dpll_hw_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13791,7 +13488,6 @@ struct dpll_info {
     is_alt_port_dpll: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dpll {
@@ -13803,14 +13499,12 @@ struct intel_dpll {
     wakeref: *mut ref_tracker,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_global_state_funcs {
     atomic_duplicate_state: Option<unsafe extern "C" fn(*mut intel_global_obj) -> *mut intel_global_state>,
     atomic_destroy_state: Option<unsafe extern "C" fn(*mut intel_global_obj, *mut intel_global_state)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13819,7 +13513,6 @@ struct intel_global_obj {
     state: *mut intel_global_state,
     funcs: *const intel_global_state_funcs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13831,7 +13524,6 @@ struct intel_global_state {
     changed: bool,
     serialized: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13845,7 +13537,6 @@ struct pci_device_id {
     driver_data: u64,
     override_only: u32,
 }
-
 
 // The PCI interface treats multi-function devices as independent
 // devices.  The slot/function address of each device is encoded
@@ -13868,7 +13559,6 @@ struct pci_slot {
     kobj: kobject,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pci_vpd {
@@ -13876,7 +13566,6 @@ struct pci_vpd {
     len: u32,
     cap: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13927,7 +13616,7 @@ struct pci_dev {
     driver_exclusive_resource: resource,
     __slate_bits_3: __slate_bits::__SlateBits810U3,
     dev_flags: u16,
-    enable_cnt: __SlateRecord_types_h_190,
+    enable_cnt: __SlateRecord_types_h_188,
     pcie_cap_lock: spinlock,
     saved_config_space: [u32; 16],
     saved_cap_space: hlist_head,
@@ -13952,7 +13641,6 @@ struct pci_dev {
     reset_methods: [u8; 8],
     wake: *mut gpio_desc,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13981,12 +13669,9 @@ struct pci_bus {
     __slate_bits_0: __slate_bits::__SlateBits456U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_audio_component {
-}
-
+struct i915_audio_component {}
 
 // Error values that may be returned by PCI functions
 #[repr(C)]
@@ -13999,66 +13684,45 @@ struct pci_ops {
     write: Option<unsafe extern "C" fn(*mut pci_bus, u32, i32, i32, u32) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct intel_audio_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_audio_funcs {
-}
-
+struct intel_cdclk_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_cdclk_funcs {
-}
-
+struct intel_cdclk_vals {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_cdclk_vals {
-}
-
+struct intel_color_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_color_funcs {
-}
-
+struct intel_dmc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dmc {
-}
-
+struct intel_dpll_global_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dpll_global_funcs {
-}
-
+struct intel_dpll_mgr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dpll_mgr {
-}
-
+struct intel_fbdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_fbdev {
-}
-
+struct intel_fdi_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_fdi_funcs {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct intel_hotplug_irq_funcs {
-}
-
+struct intel_hotplug_irq_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14067,18 +13731,13 @@ struct pci_dynids {
     list: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct intel_opregion {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_opregion {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct intel_overlay {
-}
-
+struct intel_overlay {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14091,7 +13750,6 @@ struct pci_error_handlers {
     resume: Option<unsafe extern "C" fn(*mut pci_dev)>,
     cor_error_detected: Option<unsafe extern "C" fn(*mut pci_dev)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14114,14 +13772,13 @@ struct pci_driver {
     driver_managed_dma: bool,
 }
 
-
 // Allow INTx interrupts
 // Allow MSI interrupts
 // Allow MSI-X interrupts
 // These helpers provide future and backwards compatibility
 // for accessing popular PCI BAR info
-fn pci_get_drvdata(pdev: &mut pci_dev) -> *mut () {
-dev_get_drvdata((unsafe { core::ptr::addr_of_mut!((*(pdev as *mut pci_dev)).dev) }) as *const device)
+fn pci_get_drvdata(pdev: &pci_dev) -> *mut () {
+    dev_get_drvdata(&(*pdev).dev)
 }
 
 #[repr(C)]
@@ -14134,14 +13791,12 @@ struct ilk_wm_values {
     partitioning: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_120 {
     platdev: *mut platform_device,
     irq: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14150,14 +13805,12 @@ struct g4x_pipe_wm {
     fbc: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_141 {
     nssc: i32,
     ssc: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14167,13 +13820,11 @@ struct g4x_sr_wm {
     fbc: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vlv_wm_ddl_values {
     plane: [u8; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14184,7 +13835,6 @@ struct __SlateRecord_intel_display_core_h_170 {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vlv_wm_values {
@@ -14194,7 +13844,6 @@ struct vlv_wm_values {
     level: u8,
     cxsr: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14207,7 +13856,6 @@ struct sdvo_device_mapping {
     ddc_pin: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct g4x_wm_values {
@@ -14219,7 +13867,6 @@ struct g4x_wm_values {
     fbc_en: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_core_h_280 {
@@ -14228,7 +13875,6 @@ union __SlateRecord_intel_display_core_h_280 {
     g4x: g4x_wm_values,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_314 {
@@ -14236,13 +13882,11 @@ struct __SlateRecord_intel_display_core_h_314 {
     allowed_task: *mut task_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_319 {
     lock: mutex,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14255,14 +13899,12 @@ struct __SlateRecord_intel_display_core_h_324 {
     num_psf_gv_points: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_bw_info {
     deratedbw: [u32; 8],
     num_planes: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14276,14 +13918,12 @@ struct __SlateRecord_intel_display_core_h_340 {
     skl_preferred_vco_freq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_357 {
     funcs: *const intel_color_funcs,
     glk_linear_degamma_lut: *mut drm_property_blob,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14292,20 +13932,17 @@ struct __SlateRecord_intel_display_core_h_364 {
     obj: intel_global_obj,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_371 {
     obj: intel_global_obj,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_375 {
     phy_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14314,13 +13951,11 @@ struct __SlateRecord_intel_display_core_h_383 {
     wakeref: *mut ref_tracker,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_388 {
     mmio_base: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14328,12 +13963,9 @@ struct __SlateRecord_intel_display_core_h_393 {
     info: *const dram_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dram_info {
-}
-
+struct dram_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14342,7 +13974,6 @@ struct __SlateRecord_intel_display_core_h_397 {
     sys_cache: sys_cache_cfg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_cache_cfg {
@@ -14350,13 +13981,11 @@ struct sys_cache_cfg {
     id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_408 {
     fbdev: *mut intel_fbdev,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14366,13 +13995,11 @@ struct __SlateRecord_intel_display_core_h_413 {
     rx_config: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_421 {
     obj_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14383,12 +14010,9 @@ struct __SlateRecord_intel_display_core_h_425 {
     wait_queue: wait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_gmbus {
-}
-
+struct intel_gmbus {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14399,19 +14023,15 @@ struct __SlateRecord_intel_display_core_h_443 {
     hdcp_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_hdcp_gsc_context {
-}
-
+struct intel_hdcp_gsc_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_457 {
     state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14420,13 +14040,11 @@ struct __SlateRecord_intel_display_core_h_467 {
     __runtime_info: intel_display_runtime_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_475 {
     false_color: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14444,19 +14062,15 @@ struct __SlateRecord_intel_display_core_h_479 {
     pipestat_irq_mask: [u32; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_display_irq_funcs {
-}
-
+struct intel_display_irq_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_521 {
     funcs: *const intel_modeset_funcs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14465,7 +14079,6 @@ struct __SlateRecord_intel_display_core_h_526 {
     disable: [bool; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_532 {
@@ -14473,7 +14086,6 @@ struct __SlateRecord_intel_display_core_h_532 {
     lock: mutex,
     obj: intel_global_obj,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14484,14 +14096,12 @@ struct __SlateRecord_intel_display_core_h_541 {
     chv_phy_assert: [bool; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_553 {
     mmio_base: u32,
     mutex: mutex,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14500,20 +14110,17 @@ struct __SlateRecord_intel_display_core_h_560 {
     force_audio: *mut drm_property,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_565 {
     mask: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_569 {
     count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14527,7 +14134,6 @@ struct __SlateRecord_intel_display_core_h_573 {
     saveGCDGMBUS: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_585 {
@@ -14535,20 +14141,17 @@ struct __SlateRecord_intel_display_core_h_585 {
     block_time_us: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_596 {
     lock: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_601 {
     phy_failed_calibration: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14557,14 +14160,12 @@ struct __SlateRecord_intel_display_core_h_609 {
     bxt_phy_grc: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_619 {
     hpll_freq: u32,
     czclk_freq: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14575,12 +14176,9 @@ struct __SlateRecord_intel_display_core_h_624 {
     unordered: *mut workqueue_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_dp_tunnel_mgr {
-}
-
+struct drm_dp_tunnel_mgr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14588,7 +14186,6 @@ struct skl_ddb_entry {
     start: u16,
     end: u16,
 }
-
 
 // Amount of PSF GV points, BSpec precisely defines this
 #[repr(C)]
@@ -14601,7 +14198,6 @@ struct intel_modeset_funcs {
     crtc_disable: Option<unsafe extern "C" fn(*mut intel_atomic_state, *mut intel_crtc)>,
     commit_modeset_enables: Option<unsafe extern "C" fn(*mut intel_atomic_state)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14616,7 +14212,6 @@ struct intel_wm_funcs {
     sanitize: Option<unsafe extern "C" fn(*mut intel_display)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_audio_state {
@@ -14624,7 +14219,6 @@ struct intel_audio_state {
     eld: [u8; 128],
     needs_cpu_transcoder_id: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14639,7 +14233,6 @@ struct intel_audio {
     lpe: __SlateRecord_intel_display_core_h_120,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dpll_global {
@@ -14652,14 +14245,12 @@ struct intel_dpll_global {
     pch_ssc_use: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_frontbuffer_tracking {
     lock: spinlock,
     busy_bits: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14669,18 +14260,13 @@ union __SlateRecord_pm_qos_h_109 {
     freq: freq_qos_request,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct msi_msg {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_msg {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_desc {
-}
-
+struct msi_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14706,7 +14292,6 @@ struct intel_hotplug {
     ignore_long_hpd: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_vbt_data {
@@ -14722,7 +14307,6 @@ struct intel_vbt_data {
     sdvo_mappings: [sdvo_device_mapping; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_wm {
@@ -14736,7 +14320,6 @@ struct intel_wm {
     wm_mutex: mutex,
     ipc_enabled: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14796,7 +14379,6 @@ struct intel_display {
     psr_dc5_dc6_wa_work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_qos_constraints {
@@ -14808,14 +14390,12 @@ struct pm_qos_constraints {
     notifiers: *mut blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_qos_request {
     node: plist_node,
     qos: *mut pm_qos_constraints,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14824,12 +14404,9 @@ struct pm_qos_flags_request {
     flags: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gpio_device {
-}
-
+struct gpio_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14837,7 +14414,6 @@ struct pm_qos_flags {
     list: list_head,
     effective_flags: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14848,7 +14424,6 @@ struct freq_constraints {
     max_freq_notifiers: blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct freq_qos_request {
@@ -14857,7 +14432,6 @@ struct freq_qos_request {
     qos: *mut freq_constraints,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_qos_request {
@@ -14865,7 +14439,6 @@ struct dev_pm_qos_request {
     data: __SlateRecord_pm_qos_h_109,
     dev: *mut device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14879,7 +14452,6 @@ struct dev_pm_qos {
     flags_req: *mut dev_pm_qos_request,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cdev {
@@ -14890,7 +14462,6 @@ struct cdev {
     dev: u32,
     count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14903,14 +14474,12 @@ struct irq_common_data {
     effective_affinity: [cpumask; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_pwm_h_348 {
     nonatomic_lock: mutex,
     atomic_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14924,7 +14493,6 @@ struct irq_data {
     parent_data: *mut irq_data,
     chip_data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14966,13 +14534,11 @@ struct irq_chip {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irqstat {
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14981,12 +14547,9 @@ struct irq_redirect {
     target_cpu: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dma_fence {
-}
-
+struct dma_fence {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -15004,7 +14567,7 @@ struct irq_desc {
     last_unhandled: u64,
     irq_count: u32,
     irqs_unhandled: u32,
-    threads_handled: __SlateRecord_types_h_190,
+    threads_handled: __SlateRecord_types_h_188,
     threads_handled_last: i32,
     lock: raw_spinlock,
     percpu_enabled: *mut cpumask,
@@ -15013,14 +14576,14 @@ struct irq_desc {
     affinity_notify: *mut irq_affinity_notify,
     pending_mask: [cpumask; 1],
     threads_oneshot: u64,
-    threads_active: __SlateRecord_types_h_190,
+    threads_active: __SlateRecord_types_h_188,
     wait_for_threads: wait_queue_head,
     nr_actions: u32,
     no_suspend_depth: u32,
     cond_suspend_depth: u32,
     force_resume_depth: u32,
     dir: *mut proc_dir_entry,
-    refcnt: __SlateRecord_types_h_202,
+    refcnt: __SlateRecord_types_h_200,
     rcu: callback_head,
     kobj: kobject,
     request_mutex: mutex,
@@ -15029,7 +14592,6 @@ struct irq_desc {
     name: *const u8,
     resend_node: hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15042,12 +14604,9 @@ struct irq_chip_regs {
     r#type: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_plane_helper_funcs {
-}
-
+struct drm_plane_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15059,7 +14618,6 @@ struct irq_chip_type {
     mask_cache_priv: u32,
     mask_cache: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15084,7 +14642,6 @@ struct irq_chip_generic {
     chip_types: [irq_chip_type; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_domain_chip_generic {
@@ -15097,24 +14654,17 @@ struct irq_domain_chip_generic {
     gc: [*mut irq_chip_generic; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_self_refresh_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_self_refresh_data {
-}
-
+struct drm_pending_vblank_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_pending_vblank_event {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_crtc_helper_funcs {
-}
-
+struct drm_crtc_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15147,10 +14697,9 @@ struct gpio_chip {
     can_sleep: bool,
 }
 
-
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_687: [u8; 19] = [105, 57, 49, 53, 46, 105, 109, 112, 111, 114, 116, 95, 110, 115, 61, 80, 87, 77, 0];
+static __UNIQUE_ID_modinfo_687: [u8; 19] = *b"i915.import_ns=PWM\0";
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15159,7 +14708,6 @@ struct pwm_args {
     polarity: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pwm_waveform {
@@ -15167,7 +14715,6 @@ struct pwm_waveform {
     duty_length_ns: u64,
     duty_offset_ns: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15178,7 +14725,6 @@ struct pwm_state {
     enabled: bool,
     usage_power: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15192,14 +14738,12 @@ struct pwm_device {
     last: pwm_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pwm_capture {
     period: u32,
     duty_cycle: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15215,7 +14759,6 @@ struct pwm_ops {
     apply: Option<unsafe extern "C" fn(*mut pwm_chip, *mut pwm_device, *const pwm_state) -> i32>,
     get_state: Option<unsafe extern "C" fn(*mut pwm_chip, *mut pwm_device, *mut pwm_state) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15234,7 +14777,6 @@ struct pwm_chip {
     __slate_anon_11: __SlateRecord_pwm_h_348,
     pwms: [pwm_device; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15275,7 +14817,6 @@ struct drm_display_mode {
     picture_aspect_ratio: u32,
 }
 
-
 // DRM_MODE_FMT - printf string for &struct drm_display_mode
 // DRM_MODE_ARG - printf arguments for &struct drm_display_mode
 // @m: display mode
@@ -15286,7 +14827,6 @@ struct kmsg_dump_detail {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kmsg_dumper {
@@ -15296,7 +14836,6 @@ struct kmsg_dumper {
     registered: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_rect {
@@ -15305,7 +14844,6 @@ struct drm_rect {
     x2: i32,
     y2: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15343,7 +14881,6 @@ struct drm_plane_state {
     __slate_bits_0: __slate_bits::__SlateBits1257U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_plane_funcs {
@@ -15363,7 +14900,6 @@ struct drm_plane_funcs {
     format_mod_supported: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
     format_mod_supported_async: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15401,7 +14937,6 @@ struct drm_plane {
     kmsg_panic: kmsg_dumper,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_crtc_crc_entry {
@@ -15409,7 +14944,6 @@ struct drm_crtc_crc_entry {
     frame: u32,
     crcs: [u32; 10],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15425,12 +14959,9 @@ struct drm_crtc_crc {
     wq: wait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_dp_tunnel {
-}
-
+struct drm_dp_tunnel {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15460,7 +14991,6 @@ struct drm_crtc_state {
     commit: *mut drm_crtc_commit,
     state: *mut drm_atomic_commit,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15492,12 +15022,9 @@ struct drm_crtc_funcs {
     get_vblank_timestamp: Option<unsafe extern "C" fn(*mut drm_crtc, *mut i32, *mut i64, bool) -> bool>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_encoder_helper_funcs {
-}
-
+struct drm_encoder_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15506,12 +15033,9 @@ union __SlateRecord_drm_fourcc_h_77 {
     char_per_block: [u8; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_gem_object {
-}
-
+struct drm_gem_object {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15551,18 +15075,13 @@ struct drm_crtc {
     self_refresh_data: *mut drm_self_refresh_data,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct backlight_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backlight_device {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct display_timing {
-}
-
+struct display_timing {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15575,7 +15094,6 @@ struct drm_mode_set {
     connectors: *mut *mut drm_connector,
     num_connectors: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15590,7 +15108,6 @@ struct drm_crtc_commit {
     abort_completion: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_colorops_state {
@@ -15600,7 +15117,6 @@ struct __drm_colorops_state {
     new_state: *mut drm_colorop_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_planes_state {
@@ -15609,7 +15125,6 @@ struct __drm_planes_state {
     old_state: *mut drm_plane_state,
     new_state: *mut drm_plane_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15623,7 +15138,6 @@ struct __drm_crtcs_state {
     last_vblank_count: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_connnectors_state {
@@ -15634,7 +15148,6 @@ struct __drm_connnectors_state {
     out_fence_ptr: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_private_state_funcs {
@@ -15643,7 +15156,6 @@ struct drm_private_state_funcs {
     atomic_destroy_state: Option<unsafe extern "C" fn(*mut drm_private_obj, *mut drm_private_state)>,
     atomic_print_state: Option<unsafe extern "C" fn(*mut drm_printer, *const drm_private_state)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15655,14 +15167,12 @@ struct drm_private_obj {
     funcs: *const drm_private_state_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_private_state {
     state: *mut drm_atomic_commit,
     obj: *mut drm_private_obj,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15672,7 +15182,6 @@ struct __drm_private_objs_state {
     old_state: *mut drm_private_state,
     new_state: *mut drm_private_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15691,7 +15200,6 @@ struct drm_atomic_commit {
     fake_commit: *mut drm_crtc_commit,
     commit_work: work_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15719,7 +15227,6 @@ struct drm_dp_mst_port {
     fec_capable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_sideband_msg_hdr {
@@ -15733,7 +15240,6 @@ struct drm_dp_sideband_msg_hdr {
     eomt: bool,
     seqno: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15749,7 +15255,6 @@ struct drm_dp_sideband_msg_rx {
     initial_hdr: drm_dp_sideband_msg_hdr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_mst_branch {
@@ -15763,9 +15268,8 @@ struct drm_dp_mst_branch {
     port_parent: *mut drm_dp_mst_port,
     mgr: *mut drm_dp_mst_topology_mgr,
     link_address_sent: bool,
-    guid: __SlateRecord_uuid_h_17,
+    guid: __SlateRecord_uuid_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15773,7 +15277,6 @@ struct drm_dp_mst_topology_cbs {
     add_connector: Option<unsafe extern "C" fn(*mut drm_dp_mst_topology_mgr, *mut drm_dp_mst_port, *const u8) -> *mut drm_connector>,
     poll_hpd_irq: Option<unsafe extern "C" fn(*mut drm_dp_mst_topology_mgr)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15811,14 +15314,12 @@ struct drm_dp_mst_topology_mgr {
     up_req_work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_tunnel_ref {
     tunnel: *mut drm_dp_tunnel,
     tracker: *mut ref_tracker,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15833,13 +15334,11 @@ struct drm_colorop_state {
     state: *mut drm_atomic_commit,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_colorop_funcs {
     destroy: Option<unsafe extern "C" fn(*mut drm_colorop)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15866,13 +15365,11 @@ struct drm_colorop {
     funcs: *const drm_colorop_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_dsi_vbt_defs_h_50 {
     __slate_bits_0: __slate_bits::__SlateBits1334U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15880,13 +15377,11 @@ struct __SlateRecord_intel_dsi_vbt_defs_h_84 {
     __slate_bits_0: __slate_bits::__SlateBits1335U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_dsi_vbt_defs_h_102 {
     __slate_bits_0: __slate_bits::__SlateBits1336U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15894,20 +15389,17 @@ struct __SlateRecord_intel_dsi_vbt_defs_h_113 {
     __slate_bits_0: __slate_bits::__SlateBits1337U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_dsi_vbt_defs_h_122 {
     __slate_bits_0: __slate_bits::__SlateBits1338U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_dsi_vbt_defs_h_140 {
     __slate_bits_0: __slate_bits::__SlateBits1339U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15919,48 +15411,33 @@ struct drm_encoder_funcs {
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_encoder, *mut dentry)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct cec_notifier {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cec_notifier {
-}
-
+struct intel_ddi_buf_trans {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_ddi_buf_trans {
-}
-
+struct intel_dp_link_caps {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dp_link_caps {
-}
-
+struct intel_dp_link_training {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dp_link_training {
-}
-
+struct intel_global_objs_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_global_objs_state {
-}
-
+struct intel_hdcp_shim {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_hdcp_shim {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct intel_tc_port {
-}
-
+struct intel_tc_port {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15981,7 +15458,6 @@ struct drm_encoder {
     debugfs_entry: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_format_info {
@@ -15998,7 +15474,6 @@ struct drm_format_info {
     is_color_indexed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_framebuffer_funcs {
@@ -16006,7 +15481,6 @@ struct drm_framebuffer_funcs {
     create_handle: Option<unsafe extern "C" fn(*mut drm_framebuffer, *mut drm_file, *mut u32) -> i32>,
     dirty: Option<unsafe extern "C" fn(*mut drm_framebuffer, *mut drm_file, u32, u32, *mut drm_clip_rect, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16025,7 +15499,6 @@ struct __SlateRecord_intel_display_types_h_345 {
     pipe_joiner_enable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_360 {
@@ -16037,7 +15510,6 @@ struct __SlateRecord_intel_display_types_h_360 {
     tp2_tp3_wakeup_time_us: i32,
     psr2_tp2_tp3_wakeup_time_us: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16051,7 +15523,6 @@ struct __SlateRecord_intel_display_types_h_370 {
     controller: i8,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16068,7 +15539,6 @@ struct __SlateRecord_intel_display_types_h_382 {
     deassert_seq: *mut u8,
     orientation: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16095,7 +15565,6 @@ struct __SlateRecord_intel_display_types_h_407 {
     power: Option<unsafe extern "C" fn(*mut intel_connector, bool)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_types_h_427 {
@@ -16103,14 +15572,12 @@ union __SlateRecord_intel_display_types_h_427 {
     intel_cap: __SlateRecord_intel_display_types_h_432,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_428 {
     info: drm_edp_backlight_info,
     luminance_control_support: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16122,7 +15589,6 @@ struct __SlateRecord_intel_display_types_h_432 {
     supports_sdp_colorimetry: bool,
     supports_tone_mapping: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16144,7 +15610,6 @@ struct drm_framebuffer {
     obj: [*mut drm_gem_object; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_559 {
@@ -16157,7 +15622,6 @@ struct __SlateRecord_intel_display_types_h_559 {
     psr_caps: __SlateRecord_intel_display_types_h_588,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_568 {
@@ -16165,14 +15629,12 @@ struct __SlateRecord_intel_display_types_h_568 {
     max_line_width: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_569 {
     rgb_yuv444: i32,
     yuv422_420: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16184,7 +15646,6 @@ struct __SlateRecord_intel_display_types_h_576 {
     su_w_granularity: u16,
     su_y_granularity: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16198,14 +15659,12 @@ struct __SlateRecord_intel_display_types_h_588 {
     sync_latency: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_602 {
     port: *mut drm_dp_mst_port,
     dp: *mut intel_dp,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16220,13 +15679,11 @@ struct drm_panel_funcs {
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_panel, *mut dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_607 {
     force_bpp_x16: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16245,18 +15702,13 @@ struct drm_panel {
     refcount: kref,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct intel_dp_tunnel_inherited_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dp_tunnel_inherited_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct i915_vma {
-}
-
+struct i915_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16268,7 +15720,6 @@ struct drm_vblank_work {
     node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_cert_rx {
@@ -16278,14 +15729,12 @@ struct hdcp2_cert_rx {
     dcp_signature: [u8; 384],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_streamid_type {
     stream_id: u8,
     stream_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16294,7 +15743,6 @@ struct hdcp2_tx_caps {
     tx_cap_mask: [u8; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_ake_init {
@@ -16302,7 +15750,6 @@ struct hdcp2_ake_init {
     r_tx: [u8; 8],
     tx_caps: hdcp2_tx_caps,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16313,14 +15760,12 @@ struct hdcp2_ake_send_cert {
     rx_caps: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_853 {
     wm0: skl_wm_level,
     trans_wm: skl_wm_level,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16329,14 +15774,12 @@ struct hdcp2_ake_no_stored_km {
     e_kpub_km: [u8; 128],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_ake_send_hprime {
     msg_id: u8,
     h_prime: [u8; 32],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16345,7 +15788,6 @@ struct hdcp2_ake_send_pairing_info {
     e_kh_km: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_lc_init {
@@ -16353,14 +15795,12 @@ struct hdcp2_lc_init {
     r_n: [u8; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_lc_send_lprime {
     msg_id: u8,
     l_prime: [u8; 32],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16371,14 +15811,12 @@ union __SlateRecord_intel_display_types_h_899 {
     g4x: __SlateRecord_intel_display_types_h_955,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_922 {
     intermediate: intel_pipe_wm,
     optimal: intel_pipe_wm,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16392,7 +15830,6 @@ struct __SlateRecord_intel_display_types_h_927 {
     plane_interim_ddb: [u16; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_948 {
@@ -16402,7 +15839,6 @@ struct __SlateRecord_intel_display_types_h_948 {
     fifo_state: vlv_fifo_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_955 {
@@ -16411,7 +15847,6 @@ struct __SlateRecord_intel_display_types_h_955 {
     optimal: g4x_wm_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_ske_send_eks {
@@ -16419,7 +15854,6 @@ struct hdcp2_ske_send_eks {
     e_dkey_ks: [u8; 16],
     riv: [u8; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16431,14 +15865,12 @@ struct hdcp2_rep_send_receiverid_list {
     receiver_ids: [u8; 155],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_rep_send_ack {
     msg_id: u8,
     v: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16456,14 +15888,12 @@ struct __SlateRecord_intel_display_types_h_1036 {
     sharpness_strength: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct icl_port_dpll {
     pll: *mut intel_dpll,
     hw_state: intel_dpll_hw_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16472,7 +15902,6 @@ struct __SlateRecord_intel_display_types_h_1171 {
     div: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1230 {
@@ -16480,7 +15909,6 @@ struct __SlateRecord_intel_display_types_h_1230 {
     pgm_ratios: u32,
     lvds_border_bits: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16491,14 +15919,12 @@ struct __SlateRecord_intel_display_types_h_1237 {
     force_thru: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_types_h_1277 {
     csc_mode: u32,
     cgm_mode: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16513,7 +15939,6 @@ struct __SlateRecord_intel_display_types_h_1303 {
     as_sdp: drm_dp_as_sdp,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1347 {
@@ -16524,7 +15949,6 @@ struct __SlateRecord_intel_display_types_h_1347 {
     config: drm_dsc_config,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dsc_slice_config {
@@ -16532,7 +15956,6 @@ struct intel_dsc_slice_config {
     streams_per_pipe: i32,
     slices_per_stream: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16549,7 +15972,6 @@ struct __SlateRecord_intel_display_types_h_1401 {
     dc_balance: __SlateRecord_intel_display_types_h_1406,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1406 {
@@ -16563,7 +15985,6 @@ struct __SlateRecord_intel_display_types_h_1406 {
     vblank_target: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1416 {
@@ -16572,7 +15993,6 @@ struct __SlateRecord_intel_display_types_h_1416 {
     cmrr_m: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1422 {
@@ -16580,7 +16000,6 @@ struct __SlateRecord_intel_display_types_h_1422 {
     link_count: u8,
     pixel_overlap: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16593,14 +16012,12 @@ struct __SlateRecord_intel_display_types_h_1437 {
     lfps_half_cycle_num_of_syms: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_rep_stream_ready {
     msg_id: u8,
     m_prime: [u8; 32],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16614,13 +16031,11 @@ struct hdcp_port_data {
     streams: *mut hdcp2_streamid_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1535 {
     active: __SlateRecord_intel_display_types_h_1537,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16629,7 +16044,6 @@ union __SlateRecord_intel_display_types_h_1537 {
     vlv: vlv_wm_state,
     g4x: g4x_wm_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16644,13 +16058,11 @@ struct __SlateRecord_intel_display_types_h_1544 {
     m2_n2: intel_link_m_n,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1554 {
     flip_count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16662,13 +16074,11 @@ struct __SlateRecord_intel_display_types_h_1560 {
     scanline_start: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1588 {
     enabled: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16687,14 +16097,12 @@ struct i915_hdcp_ops {
     close_hdcp_session: Option<unsafe extern "C" fn(*mut device, *mut hdcp_port_data) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1683 {
     r#type: u32,
     max_tmds_clock: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16703,7 +16111,6 @@ struct i915_hdcp_arbiter {
     ops: *const i915_hdcp_ops,
     mutex: mutex,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -16759,7 +16166,6 @@ struct mipi_config {
     stdby_r_n: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct mipi_pps_data {
@@ -16769,7 +16175,6 @@ struct mipi_pps_data {
     panel_off_delay: u16,
     panel_power_cycle_delay: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16814,7 +16219,6 @@ struct intel_encoder {
     devdata: *const intel_bios_encoder_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_panel_bl_funcs {
@@ -16826,14 +16230,12 @@ struct intel_panel_bl_funcs {
     hz_to_pwm: Option<unsafe extern "C" fn(*mut intel_connector, u32) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_types_h_1728 {
     vlv_pps_pipe: i32,
     pps_idx: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16845,7 +16247,6 @@ struct intel_pps_delays {
     power_cycle: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1848 {
@@ -16856,7 +16257,6 @@ struct __SlateRecord_intel_display_types_h_1848 {
     caps: *mut intel_dp_link_caps,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1885 {
@@ -16864,7 +16264,6 @@ struct __SlateRecord_intel_display_types_h_1885 {
     mgr: drm_dp_mst_topology_mgr,
     active_streams: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16879,7 +16278,6 @@ struct __SlateRecord_intel_display_types_h_1919 {
     rgb_to_ycbcr: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1953 {
@@ -16889,13 +16287,11 @@ struct __SlateRecord_intel_display_types_h_1953 {
     sink_alpm_error: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1963 {
     mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16914,7 +16310,6 @@ struct intel_vbt_panel_data {
     dsi: __SlateRecord_intel_display_types_h_382,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_2000 {
@@ -16925,12 +16320,9 @@ struct __SlateRecord_intel_display_types_h_2000 {
     mst_type1_capable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_rom {
-}
-
+struct intel_rom {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16941,7 +16333,6 @@ struct intel_panel {
     backlight: __SlateRecord_intel_display_types_h_407,
     vbt: intel_vbt_panel_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16960,13 +16351,12 @@ struct intel_hdcp {
     seq_num_v: u32,
     seq_num_m: u32,
     cp_irq_queue: wait_queue_head,
-    cp_irq_count: __SlateRecord_types_h_190,
+    cp_irq_count: __SlateRecord_types_h_188,
     cp_irq_count_cached: i32,
     cpu_transcoder: i32,
     stream_transcoder: i32,
     force_hdcp14: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16988,7 +16378,6 @@ struct intel_connector {
     hdcp: intel_hdcp,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dpll {
@@ -17002,7 +16391,6 @@ struct dpll {
     m: i32,
     p: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17021,7 +16409,6 @@ struct intel_atomic_state {
     cleanup_work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_initial_plane_config {
@@ -17032,7 +16419,6 @@ struct intel_initial_plane_config {
     rotation: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_scaler {
@@ -17042,14 +16428,12 @@ struct intel_scaler {
     vscale: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_vbt_defs_h_478 {
     device_id: [u8; 10],
     __slate_anon_1: __SlateRecord_intel_vbt_defs_h_480,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -17061,14 +16445,12 @@ struct __SlateRecord_intel_vbt_defs_h_480 {
     reserved5: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_vbt_defs_h_517 {
     __slate_anon_0: __SlateRecord_intel_vbt_defs_h_518,
     __slate_anon_1: __SlateRecord_intel_vbt_defs_h_524,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17079,7 +16461,6 @@ struct __SlateRecord_intel_vbt_defs_h_518 {
     ddc2_pin: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_vbt_defs_h_524 {
@@ -17088,14 +16469,12 @@ struct __SlateRecord_intel_vbt_defs_h_524 {
     dongle_detect: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_vbt_defs_h_548 {
     dvo2_wiring: u8,
     mipi_bridge_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17104,7 +16483,6 @@ struct intel_crtc_scaler_state {
     scaler_users: u32,
     scaler_id: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17116,7 +16494,6 @@ struct intel_wm_level {
     fbc_val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_pipe_wm {
@@ -17126,7 +16503,6 @@ struct intel_pipe_wm {
     sprites_enabled: bool,
     sprites_scaled: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17141,7 +16517,6 @@ struct skl_wm_level {
     can_sagv: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct skl_plane_wm {
@@ -17150,14 +16525,12 @@ struct skl_plane_wm {
     sagv: __SlateRecord_intel_display_types_h_853,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct skl_pipe_wm {
     planes: [skl_plane_wm; 8],
     use_sagv_wm: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17168,13 +16541,11 @@ struct vlv_wm_state {
     cxsr: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vlv_fifo_state {
     plane: [u16; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17187,14 +16558,12 @@ struct g4x_wm_state {
     fbc_en: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_crtc_wm_state {
     __slate_anon_0: __SlateRecord_intel_display_types_h_899,
     need_postvbl_update: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17206,7 +16575,6 @@ struct intel_link_m_n {
     link_n: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_csc_matrix {
@@ -17214,7 +16582,6 @@ struct intel_csc_matrix {
     preoff: [u16; 3],
     postoff: [u16; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17224,7 +16591,6 @@ struct scaler_filter_coeff {
     mantissa: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_casf {
@@ -17233,7 +16599,6 @@ struct intel_casf {
     win_size: u8,
     enable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17369,7 +16734,6 @@ struct intel_crtc_state {
     plane_color_changed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_pipe_crc {
@@ -17378,7 +16742,6 @@ struct intel_pipe_crc {
     source: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_flipq {
@@ -17386,7 +16749,6 @@ struct intel_flipq {
     flipq_id: u32,
     tail: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17420,16 +16782,14 @@ struct intel_crtc {
     cmtg: __SlateRecord_intel_display_types_h_1588,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_hdmi {
-    hdmi_reg: __SlateRecord_i915_reg_defs_h_14,
+    hdmi_reg: __SlateRecord_i915_reg_defs_h_12,
     dp_dual_mode: __SlateRecord_intel_display_types_h_1683,
     attached_connector: *mut intel_connector,
     cec_notifier: *mut cec_notifier,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17442,7 +16802,6 @@ struct intel_dp_compliance_data {
     phytest: drm_dp_phy_test_params,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dp_compliance {
@@ -17453,14 +16812,12 @@ struct intel_dp_compliance {
     test_lane_count: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dp_pcon_frl {
     is_trained: bool,
     trained_rate_gbps: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17483,7 +16840,6 @@ struct intel_pps {
     pps_delays: intel_pps_delays,
     bios_pps_delays: intel_pps_delays,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17527,11 +16883,10 @@ struct intel_psr {
     vblank_wakeref: *mut ref_tracker,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dp {
-    output_reg: __SlateRecord_i915_reg_defs_h_14,
+    output_reg: __SlateRecord_i915_reg_defs_h_12,
     DP: u32,
     link_rate: i32,
     lane_count: u8,
@@ -17571,8 +16926,8 @@ struct intel_dp {
     mst: __SlateRecord_intel_display_types_h_1885,
     get_aux_clock_divider: Option<unsafe extern "C" fn(*mut intel_dp, i32) -> u32>,
     get_aux_send_ctl: Option<unsafe extern "C" fn(*mut intel_dp, i32, u32) -> u32>,
-    aux_ch_ctl_reg: Option<unsafe extern "C" fn(*mut intel_dp) -> __SlateRecord_i915_reg_defs_h_14>,
-    aux_ch_data_reg: Option<unsafe extern "C" fn(*mut intel_dp, i32) -> __SlateRecord_i915_reg_defs_h_14>,
+    aux_ch_ctl_reg: Option<unsafe extern "C" fn(*mut intel_dp) -> __SlateRecord_i915_reg_defs_h_12>,
+    aux_ch_data_reg: Option<unsafe extern "C" fn(*mut intel_dp, i32) -> __SlateRecord_i915_reg_defs_h_12>,
     prepare_link_retrain: Option<unsafe extern "C" fn(*mut intel_dp, *const intel_crtc_state)>,
     set_link_train: Option<unsafe extern "C" fn(*mut intel_dp, *const intel_crtc_state, u8)>,
     set_idle_link_train: Option<unsafe extern "C" fn(*mut intel_dp, *const intel_crtc_state)>,
@@ -17598,7 +16953,6 @@ struct intel_dp {
     quirks: __SlateRecord_intel_display_types_h_1963,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_lspcon {
@@ -17607,7 +16961,6 @@ struct intel_lspcon {
     mode: u32,
     vendor: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17637,7 +16990,6 @@ struct intel_digital_port {
     unlock: Option<unsafe extern "C" fn(*mut intel_digital_port)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dp_mst_encoder {
@@ -17647,13 +16999,12 @@ struct intel_dp_mst_encoder {
     connector: *mut intel_connector,
 }
 
-
-fn dp_to_dig_port(intel_dp: *mut intel_dp) -> *mut intel_digital_port {
-container_of!(intel_dp, intel_digital_port)
+fn dp_to_dig_port(intel_dp: &[intel_dp]) -> *mut intel_digital_port {
+    container_of__2!(intel_dp.as_ptr() as *mut intel_dp, intel_digital_port)
 }
 
-fn hdmi_to_dig_port(intel_hdmi: *mut intel_hdmi) -> *mut intel_digital_port {
-container_of__2!(intel_hdmi, intel_digital_port)
+fn hdmi_to_dig_port(intel_hdmi: &[intel_hdmi]) -> *mut intel_digital_port {
+    container_of!(intel_hdmi.as_ptr() as *mut intel_hdmi, intel_digital_port)
 }
 
 // Helper for generic association. Map types to conversion functions/macros.
@@ -17667,13 +17018,11 @@ struct bdb_edid_pnp_id {
     mfg_year: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdb_edid_product_name {
     name: [u8; 13],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -17696,7 +17045,6 @@ struct bdb_edid_dtd {
     __slate_bits_4: __slate_bits::__SlateBits1448U4,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct vbt_header {
@@ -17710,7 +17058,6 @@ struct vbt_header {
     aim_offset: [u32; 4],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct bdb_header {
@@ -17720,7 +17067,6 @@ struct bdb_header {
     bdb_size: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdb_general_features {
@@ -17729,20 +17075,14 @@ struct bdb_general_features {
     __slate_bits_1: __slate_bits::__SlateBits1452U1,
 }
 
-
-// Add the device class for LFP, TV, HDMI
-// dvo_port BDB 155+
-// 193+
 // 193+
 // N/A
-// N/A
 // 217+
 // 217+
 // 217+
 // 217+
 // 217+
 // 217+
-// 171+
 // 171+
 // 171+
 // 171+
@@ -17782,7 +17122,6 @@ struct child_device_config {
     __slate_bits_3: __slate_bits::__SlateBits1454U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdb_general_definitions {
@@ -17793,7 +17132,6 @@ struct bdb_general_definitions {
     devices: [u8; 0],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct psr_table {
@@ -17802,14 +17140,12 @@ struct psr_table {
     tp2_tp3_wakeup_time: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct bdb_psr {
     psr_table: [psr_table; 16],
     psr2_tp2_tp3_wakeup_time: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -17828,243 +17164,343 @@ struct bdb_driver_features {
     __slate_bits_3: __slate_bits::__SlateBits1464U3,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_intel_bios_c_490_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_490_4 {
-}
-
+struct __SlateRecord_intel_bios_c_521 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_521 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_754 {
+struct __SlateRecord_intel_bios_c_748 {
     name: *const u8,
     get_panel_type: Option<unsafe extern "C" fn(*mut intel_display, *const intel_bios_encoder_data, *const drm_edid, bool) -> i32>,
     panel_type: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_intel_bios_c_774 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_774 {
-}
-
+struct __SlateRecord_intel_bios_c_1157 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_1157 {
-}
-
+struct __SlateRecord_intel_bios_c_2210 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2210 {
-}
-
+struct __SlateRecord_intel_bios_c_2275 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2275 {
-}
-
+struct __SlateRecord_intel_bios_c_2278 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2278 {
-}
-
+struct __SlateRecord_intel_bios_c_2283 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2283 {
-}
-
+struct __SlateRecord_intel_bios_c_2286 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2286 {
-}
-
+struct __SlateRecord_intel_bios_c_2289 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2289 {
-}
-
+struct __SlateRecord_intel_bios_c_2292 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2292 {
-}
-
+struct __SlateRecord_intel_bios_c_2416 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2416 {
-}
-
+struct __SlateRecord_intel_bios_c_2417 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2417 {
-}
-
+struct __SlateRecord_intel_bios_c_2421 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2421 {
-}
-
+struct __SlateRecord_intel_bios_c_2422 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2422 {
-}
-
+struct __SlateRecord_intel_bios_c_2426 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2426 {
-}
-
+struct __SlateRecord_intel_bios_c_2427 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2427 {
-}
-
+struct __SlateRecord_intel_bios_c_2431 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2431 {
-}
-
+struct __SlateRecord_intel_bios_c_2432 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2432 {
-}
-
+struct __SlateRecord_intel_bios_c_2507 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2507 {
-}
-
+struct __SlateRecord_intel_bios_c_2508 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2508 {
-}
-
+struct __SlateRecord_intel_bios_c_2509 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2509 {
-}
-
+struct __SlateRecord_intel_bios_c_2510 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2510 {
-}
-
+struct __SlateRecord_intel_bios_c_2511 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2511 {
-}
-
+struct __SlateRecord_intel_bios_c_2512 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2512 {
-}
-
+struct __SlateRecord_intel_bios_c_2513 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2513 {
-}
-
+struct __SlateRecord_intel_bios_c_2514 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2514 {
-}
-
+struct __SlateRecord_intel_bios_c_2515 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2515 {
-}
-
+struct __SlateRecord_intel_bios_c_2516 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2516 {
-}
-
+struct __SlateRecord_intel_bios_c_2517 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2517 {
-}
-
+struct __SlateRecord_intel_bios_c_2518 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2518 {
-}
-
+struct __SlateRecord_intel_bios_c_2549 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_2549 {
-}
-
+struct __SlateRecord_intel_bios_c_3727 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_3727 {
-}
-
+struct __SlateRecord_intel_bios_c_3730 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_3730 {
-}
-
+struct __SlateRecord_intel_bios_c_3733 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_3733 {
-}
+struct __SlateRecord_intel_bios_c_3736 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_3736 {
-}
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
 
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const DRM_MODE_PANEL_ORIENTATION_UNKNOWN: i32 = -1;
+
+const DRM_MODE_PANEL_ORIENTATION_BOTTOM_UP: i32 = 1;
+
+const DRM_MODE_PANEL_ORIENTATION_LEFT_UP: i32 = 2;
+
+const DRM_MODE_PANEL_ORIENTATION_RIGHT_UP: i32 = 3;
+
+const DRM_UT_KMS: u32 = 2;
+
+const PORT_NONE: i32 = -1;
+
+const PORT_A: i32 = 0;
+
+const PORT_B: i32 = 1;
+
+const PORT_C: i32 = 2;
+
+const PORT_E: i32 = 4;
+
+const PORT_F: i32 = 5;
+
+const I915_MAX_PORTS: i32 = 9;
+
+const AUX_CH_NONE: i32 = -1;
+
+const PCH_NONE: i32 = 0;
+
+const PCH_CNP: i32 = 6;
+
+const PCH_ICP: i32 = 7;
+
+const PCH_TGP: i32 = 8;
+
+const PCH_DG1: i32 = 1024;
+
+const PCH_MTL: i32 = 1026;
+
+const INTEL_BACKLIGHT_DISPLAY_DDI: u32 = 2;
+
+const MIPI_SEQ_END: u32 = 0;
+
+const MIPI_SEQ_DEASSERT_RESET: u32 = 1;
+
+const MIPI_SEQ_INIT_OTP: u32 = 2;
+
+const MIPI_SEQ_DISPLAY_ON: u32 = 3;
+
+const MIPI_SEQ_ASSERT_RESET: u32 = 5;
+
+const MIPI_SEQ_TEAR_ON: u32 = 8;
+
+const MIPI_SEQ_TEAR_OFF: u32 = 9;
+
+const MIPI_SEQ_MAX: u32 = 12;
+
+const MIPI_SEQ_ELEM_END: u32 = 0;
+
+const DRRS_TYPE_NONE: u32 = 0;
+
+const DRRS_TYPE_STATIC: u32 = 1;
+
+const DRRS_TYPE_SEAMLESS: u32 = 2;
+
+const BDB_GENERAL_FEATURES: u32 = 1;
+
+const BDB_GENERAL_DEFINITIONS: u32 = 2;
+
+const BDB_PSR: u32 = 9;
+
+const BDB_DRIVER_FEATURES: u32 = 12;
+
+const BDB_SDVO_LVDS_OPTIONS: u32 = 22;
+
+const BDB_SDVO_LVDS_DTD: u32 = 23;
+
+const BDB_EDP: u32 = 27;
+
+const BDB_LFP_OPTIONS: u32 = 40;
+
+const BDB_LFP_DATA_PTRS: u32 = 41;
+
+const BDB_LFP_DATA: u32 = 42;
+
+const BDB_LFP_BACKLIGHT: u32 = 43;
+
+const BDB_LFP_POWER: u32 = 44;
+
+const BDB_MIPI_CONFIG: u32 = 52;
+
+const BDB_MIPI_SEQUENCE: u32 = 53;
+
+const BDB_COMPRESSION_PARAMETERS: u32 = 56;
+
+const BDB_GENERIC_DTD: u32 = 58;
+
+const DDC_BUS_DDI_B: u32 = 1;
+
+const DDC_BUS_DDI_C: u32 = 2;
+
+const DDC_BUS_DDI_D: u32 = 3;
+
+const DDC_BUS_DDI_F: u32 = 4;
+
+const ICL_DDC_BUS_DDI_A: u32 = 1;
+
+const ICL_DDC_BUS_DDI_B: u32 = 2;
+
+const TGL_DDC_BUS_DDI_C: u32 = 3;
+
+const RKL_DDC_BUS_DDI_D: u32 = 3;
+
+const RKL_DDC_BUS_DDI_E: u32 = 4;
+
+const ICL_DDC_BUS_PORT_1: u32 = 4;
+
+const ICL_DDC_BUS_PORT_2: u32 = 5;
+
+const ICL_DDC_BUS_PORT_3: u32 = 6;
+
+const ICL_DDC_BUS_PORT_4: u32 = 7;
+
+const TGL_DDC_BUS_PORT_5: u32 = 8;
+
+const TGL_DDC_BUS_PORT_6: u32 = 9;
+
+const ADLS_DDC_BUS_PORT_TC1: u32 = 2;
+
+const ADLS_DDC_BUS_PORT_TC2: u32 = 3;
+
+const ADLS_DDC_BUS_PORT_TC3: u32 = 4;
+
+const ADLS_DDC_BUS_PORT_TC4: u32 = 5;
+
+const ADLP_DDC_BUS_PORT_TC1: u32 = 3;
+
+const ADLP_DDC_BUS_PORT_TC2: u32 = 4;
+
+const ADLP_DDC_BUS_PORT_TC3: u32 = 5;
+
+const ADLP_DDC_BUS_PORT_TC4: u32 = 6;
+
+const PANEL_TYPE_OPREGION: u32 = 0;
+
+const PANEL_TYPE_VBT: u32 = 1;
+
+const PANEL_TYPE_PNPID: u32 = 2;
+
+const PANEL_TYPE_FALLBACK: u32 = 3;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -18208,30 +17644,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits126U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits134U0 {
@@ -18344,18 +17759,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits133U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits426U0 {
@@ -18364,90 +17770,17 @@ mod __slate_bits {
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1452U0 {
-        #[bits(2)]
-        pub panel_fitting: u8,
-        #[bits(1)]
-        pub flexaim: u8,
-        #[bits(1)]
-        pub msg_enable: u8,
-        #[bits(3)]
-        pub clear_screen: u8,
-        #[bits(1)]
-        pub color_flip: u8,
-        #[bits(1)]
-        pub download_ext_vbt: u8,
-        #[bits(1)]
-        pub enable_ssc: u8,
-        #[bits(1)]
-        pub ssc_freq: u8,
-        #[bits(1)]
-        pub enable_lfp_on_override: u8,
-        #[bits(1)]
-        pub disable_ssc_ddt: u8,
-        #[bits(1)]
-        pub underscan_vga_timings: u8,
-        #[bits(1)]
-        pub display_clock_mode: u8,
-        #[bits(1)]
-        pub vbios_hotplug_support: u8,
-        #[bits(1)]
-        pub disable_smooth_vision: u8,
-        #[bits(1)]
-        pub single_dvi: u8,
-        #[bits(1)]
-        pub rotate_180: u8,
-        #[bits(1)]
-        pub fdi_rx_polarity_inverted: u8,
-        #[bits(1)]
-        pub vbios_extended_mode: u8,
-        #[bits(1)]
-        pub copy_ilfp_dtd_to_sdvo_lvds_dtd: u8,
-        #[bits(1)]
-        pub panel_best_fit_timing: u8,
-        #[bits(1)]
-        pub ignore_strap_state: u8,
+        pub bytes: [u8; 3],
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1452U1 {
-        #[bits(1)]
-        pub int_crt_support: u8,
-        #[bits(1)]
-        pub int_tv_support: u8,
-        #[bits(1)]
-        pub int_efp_support: u8,
-        #[bits(1)]
-        pub dp_ssc_enable: u8,
-        #[bits(1)]
-        pub dp_ssc_freq: u8,
-        #[bits(1)]
-        pub dp_ssc_dongle_supported: u8,
-        #[bits(2)]
-        pub rsvd11: u8,
-        #[bits(7)]
-        pub tc_hpd_retry_timeout: u8,
-        #[bits(1)]
-        pub rsvd12: u8,
-        #[bits(2)]
-        pub afc_startup_config: u8,
-        #[bits(6)]
-        pub rsvd13: u8,
+        pub bytes: [u8; 3],
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1462U0 {
-        #[bits(1)]
-        pub full_link: u8,
-        #[bits(1)]
-        pub require_aux_to_wakeup: u8,
-        #[bits(6)]
-        pub feature_bits_rsvd: u8,
-        #[bits(4)]
-        pub idle_frames: u8,
-        #[bits(3)]
-        pub lines_to_wait: u8,
-        #[bits(1)]
-        pub wait_times_rsvd: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1464U0 {
@@ -18468,44 +17801,9 @@ mod __slate_bits {
         #[bits(1)]
         pub primary_lfp_id: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1464U1 {
-        #[bits(1)]
-        pub enable_lfp_primary: u16,
-        #[bits(1)]
-        pub selective_mode_pruning: u16,
-        #[bits(1)]
-        pub dual_frequency: u16,
-        #[bits(1)]
-        pub render_clock_freq: u16,
-        #[bits(1)]
-        pub nt_clone_support: u16,
-        #[bits(1)]
-        pub power_scheme_ui: u16,
-        #[bits(1)]
-        pub sprite_display_assign: u16,
-        #[bits(1)]
-        pub cui_aspect_scaling: u16,
-        #[bits(1)]
-        pub preserve_aspect_ratio: u16,
-        #[bits(1)]
-        pub sdvo_device_power_down: u16,
-        #[bits(1)]
-        pub crt_hotplug: u16,
-        #[bits(2)]
-        pub lvds_config: u16,
-        #[bits(1)]
-        pub tv_hotplug: u16,
-        #[bits(2)]
-        pub hdmi_config: u16,
-        #[bits(1)]
-        pub static_display: u8,
-        #[bits(1)]
-        pub embedded_platform: u8,
-        #[bits(1)]
-        pub display_subsystem_enable: u8,
-        #[bits(5)]
-        pub reserved0: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1464U2 {
@@ -18518,40 +17816,9 @@ mod __slate_bits {
         #[bits(5)]
         pub reserved1: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1464U3 {
-        #[bits(1)]
-        pub rmpm_enabled: u16,
-        #[bits(1)]
-        pub s2ddt_enabled: u16,
-        #[bits(1)]
-        pub dpst_enabled: u16,
-        #[bits(1)]
-        pub bltclt_enabled: u16,
-        #[bits(1)]
-        pub adb_enabled: u16,
-        #[bits(1)]
-        pub drrs_enabled: u16,
-        #[bits(1)]
-        pub grs_enabled: u16,
-        #[bits(1)]
-        pub gpmt_enabled: u16,
-        #[bits(1)]
-        pub tbt_enabled: u16,
-        #[bits(1)]
-        pub psr_enabled: u16,
-        #[bits(1)]
-        pub ips_enabled: u16,
-        #[bits(1)]
-        pub dfps_enabled: u16,
-        #[bits(1)]
-        pub dmrrs_enabled: u16,
-        #[bits(1)]
-        pub adt_enabled: u16,
-        #[bits(1)]
-        pub hpd_wake: u16,
-        #[bits(1)]
-        pub pc_feature_valid: u16,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1448U0 {
@@ -18567,20 +17834,9 @@ mod __slate_bits {
         #[bits(4)]
         pub vactive_hi: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1448U2 {
-        #[bits(4)]
-        pub vsync_pulse_width_lo: u8,
-        #[bits(4)]
-        pub vsync_off_lo: u8,
-        #[bits(2)]
-        pub vsync_pulse_width_hi: u8,
-        #[bits(2)]
-        pub vsync_off_hi: u8,
-        #[bits(2)]
-        pub hsync_pulse_width_hi: u8,
-        #[bits(2)]
-        pub hsync_off_hi: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1448U3 {
@@ -18602,16 +17858,9 @@ mod __slate_bits {
         #[bits(1)]
         pub non_interlaced: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1468U0 {
-        #[bits(4)]
-        pub rate: u8,
-        #[bits(4)]
-        pub lanes: u8,
-        #[bits(4)]
-        pub preemphasis: u8,
-        #[bits(4)]
-        pub vswing: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1470U0 {
@@ -18712,58 +17961,17 @@ mod __slate_bits {
         #[bits(4)]
         pub tcon_aggressiveness: u8,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1334U0 {
-        #[bits(1)]
-        pub enable_dithering: u32,
-        #[bits(1)]
-        pub rsvd1: u32,
-        #[bits(1)]
-        pub is_bridge: u32,
-        #[bits(2)]
-        pub panel_arch_type: u32,
-        #[bits(1)]
-        pub is_cmd_mode: u32,
-        #[bits(2)]
-        pub video_transfer_mode: u32,
-        #[bits(1)]
-        pub cabc_supported: u32,
-        #[bits(1)]
-        pub pwm_blc: u32,
-        #[bits(4)]
-        pub videomode_color_format: u32,
-        #[bits(2)]
-        pub rotation: u32,
-        #[bits(1)]
-        pub bta_disable: u32,
-        #[bits(15)]
-        pub rsvd2: u32,
+        pub bytes: [u8; 4],
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1335U0 {
-        #[bits(2)]
-        pub dual_link: u16,
-        #[bits(2)]
-        pub lane_cnt: u16,
-        #[bits(3)]
-        pub pixel_overlap: u16,
-        #[bits(1)]
-        pub rgb_flip: u16,
-        #[bits(2)]
-        pub dl_dcs_cabc_ports: u16,
-        #[bits(2)]
-        pub dl_dcs_backlight_ports: u16,
-        #[bits(1)]
-        pub port_sync: u16,
-        #[bits(3)]
-        pub rsvd3: u16,
+        pub bytes: [u8; 2],
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1336U0 {
-        #[bits(1)]
-        pub dsi_usage: u16,
-        #[bits(15)]
-        pub rsvd4: u16,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1337U0 {
@@ -18772,59 +17980,21 @@ mod __slate_bits {
         #[bits(6)]
         pub rsvd6: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1338U0 {
-        #[bits(1)]
-        pub dphy_param_valid: u16,
-        #[bits(1)]
-        pub eot_pkt_disabled: u16,
-        #[bits(1)]
-        pub enable_clk_stop: u16,
-        #[bits(1)]
-        pub blanking_packets_during_bllp: u16,
-        #[bits(1)]
-        pub lp_clock_during_lpm: u16,
-        #[bits(11)]
-        pub rsvd7: u16,
+        pub bytes: [u8; 2],
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1339U0 {
-        #[bits(6)]
-        pub prepare_cnt: u32,
-        #[bits(2)]
-        pub rsvd8: u32,
-        #[bits(8)]
-        pub clk_zero_cnt: u32,
-        #[bits(5)]
-        pub trail_cnt: u32,
-        #[bits(3)]
-        pub rsvd9: u32,
-        #[bits(6)]
-        pub exit_zero_cnt: u32,
-        #[bits(2)]
-        pub rsvd10: u32,
+        pub bytes: [u8; 4],
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1496U0 {
-        #[bits(4)]
-        pub version_major: u8,
-        #[bits(4)]
-        pub version_minor: u8,
-        #[bits(2)]
-        pub rc_buffer_block_size: u8,
-        #[bits(6)]
-        pub reserved1: u8,
+        pub bytes: [u8; 2],
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1496U1 {
-        #[bits(4)]
-        pub line_buffer_depth: u8,
-        #[bits(4)]
-        pub reserved2: u8,
-        #[bits(1)]
-        pub block_prediction_enable: u8,
-        #[bits(7)]
-        pub reserved3: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1496U2 {
@@ -18864,46 +18034,9 @@ mod __slate_bits {
         #[bits(5, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits810U1 {
-        #[bits(5)]
-        pub pme_support: u32,
-        #[bits(1)]
-        pub pme_poll: u32,
-        #[bits(1)]
-        pub pinned: u32,
-        #[bits(1)]
-        pub config_rrs_sv: u32,
-        #[bits(1)]
-        pub imm_ready: u32,
-        #[bits(1)]
-        pub d1_support: u32,
-        #[bits(1)]
-        pub d2_support: u32,
-        #[bits(1)]
-        pub no_d1d2: u32,
-        #[bits(1)]
-        pub no_d3cold: u32,
-        #[bits(1)]
-        pub bridge_d3: u32,
-        #[bits(1)]
-        pub d3cold_allowed: u32,
-        #[bits(1)]
-        pub mmio_always_on: u32,
-        #[bits(1)]
-        pub wakeup_prepared: u32,
-        #[bits(1)]
-        pub skip_bus_pm: u32,
-        #[bits(1)]
-        pub ignore_hotplug: u32,
-        #[bits(1)]
-        pub hotplug_user_indicators: u32,
-        #[bits(1)]
-        pub clear_retrain_link: u32,
-        #[bits(1)]
-        pub no_bw_notif: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_18: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits810U2 {
@@ -18920,94 +18053,9 @@ mod __slate_bits {
         #[bits(1, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 6], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits810U3 {
-        #[bits(1)]
-        pub transparent: u32,
-        #[bits(1)]
-        pub io_window: u32,
-        #[bits(1)]
-        pub pref_window: u32,
-        #[bits(1)]
-        pub pref_64_window: u32,
-        #[bits(1)]
-        pub multifunction: u32,
-        #[bits(1)]
-        pub is_busmaster: u32,
-        #[bits(1)]
-        pub no_msi: u32,
-        #[bits(1)]
-        pub block_cfg_access: u32,
-        #[bits(1)]
-        pub broken_parity_status: u32,
-        #[bits(2)]
-        pub irq_reroute_variant: u32,
-        #[bits(1)]
-        pub msi_enabled: u32,
-        #[bits(1)]
-        pub msix_enabled: u32,
-        #[bits(1)]
-        pub ari_enabled: u32,
-        #[bits(1)]
-        pub ats_enabled: u32,
-        #[bits(1)]
-        pub pasid_enabled: u32,
-        #[bits(1)]
-        pub pri_enabled: u32,
-        #[bits(1)]
-        pub tph_enabled: u32,
-        #[bits(1)]
-        pub fm_enabled: u32,
-        #[bits(1)]
-        pub is_managed: u32,
-        #[bits(1)]
-        pub is_msi_managed: u32,
-        #[bits(1)]
-        pub needs_freset: u32,
-        #[bits(1)]
-        pub state_saved: u32,
-        #[bits(1)]
-        pub is_physfn: u32,
-        #[bits(1)]
-        pub is_virtfn: u32,
-        #[bits(1)]
-        pub is_hotplug_bridge: u32,
-        #[bits(1)]
-        pub is_pciehp: u32,
-        #[bits(1)]
-        pub shpc_managed: u32,
-        #[bits(1)]
-        pub is_thunderbolt: u32,
-        #[bits(1)]
-        pub is_cxl: u32,
-        #[bits(1)]
-        pub untrusted: u32,
-        #[bits(1)]
-        pub external_facing: u32,
-        #[bits(1)]
-        pub broken_intx_masking: u32,
-        #[bits(1)]
-        pub io_window_1k: u32,
-        #[bits(1)]
-        pub irq_managed: u32,
-        #[bits(1)]
-        pub non_compliant_bars: u32,
-        #[bits(1)]
-        pub is_probed: u32,
-        #[bits(1)]
-        pub link_active_reporting: u32,
-        #[bits(1)]
-        pub no_vf_scan: u32,
-        #[bits(1)]
-        pub no_command_memory: u32,
-        #[bits(1)]
-        pub rom_bar_overlap: u32,
-        #[bits(1)]
-        pub rom_attr_enabled: u32,
-        #[bits(1)]
-        pub non_mappable_bars: u32,
-        #[bits(5, access = na)]
-        pub __slate_pad_42: u8,
+        pub bytes: [u8; 6],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits810U4 {
@@ -19181,144 +18229,9 @@ mod __slate_bits {
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 9], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1071U0 {
-        #[bits(1)]
-        pub g4x: u64,
-        #[bits(1)]
-        pub mobile: u64,
-        #[bits(1)]
-        pub dgfx: u64,
-        #[bits(1)]
-        pub i830: u64,
-        #[bits(1)]
-        pub i845g: u64,
-        #[bits(1)]
-        pub i85x: u64,
-        #[bits(1)]
-        pub i865g: u64,
-        #[bits(1)]
-        pub i915g: u64,
-        #[bits(1)]
-        pub i915gm: u64,
-        #[bits(1)]
-        pub i945g: u64,
-        #[bits(1)]
-        pub i945gm: u64,
-        #[bits(1)]
-        pub g33: u64,
-        #[bits(1)]
-        pub pineview: u64,
-        #[bits(1)]
-        pub i965g: u64,
-        #[bits(1)]
-        pub i965gm: u64,
-        #[bits(1)]
-        pub g45: u64,
-        #[bits(1)]
-        pub gm45: u64,
-        #[bits(1)]
-        pub ironlake: u64,
-        #[bits(1)]
-        pub sandybridge: u64,
-        #[bits(1)]
-        pub ivybridge: u64,
-        #[bits(1)]
-        pub valleyview: u64,
-        #[bits(1)]
-        pub haswell: u64,
-        #[bits(1)]
-        pub haswell_ult: u64,
-        #[bits(1)]
-        pub haswell_ulx: u64,
-        #[bits(1)]
-        pub broadwell: u64,
-        #[bits(1)]
-        pub broadwell_ult: u64,
-        #[bits(1)]
-        pub broadwell_ulx: u64,
-        #[bits(1)]
-        pub cherryview: u64,
-        #[bits(1)]
-        pub skylake: u64,
-        #[bits(1)]
-        pub skylake_ult: u64,
-        #[bits(1)]
-        pub skylake_ulx: u64,
-        #[bits(1)]
-        pub broxton: u64,
-        #[bits(1)]
-        pub kabylake: u64,
-        #[bits(1)]
-        pub kabylake_ult: u64,
-        #[bits(1)]
-        pub kabylake_ulx: u64,
-        #[bits(1)]
-        pub geminilake: u64,
-        #[bits(1)]
-        pub coffeelake: u64,
-        #[bits(1)]
-        pub coffeelake_ult: u64,
-        #[bits(1)]
-        pub coffeelake_ulx: u64,
-        #[bits(1)]
-        pub cometlake: u64,
-        #[bits(1)]
-        pub cometlake_ult: u64,
-        #[bits(1)]
-        pub cometlake_ulx: u64,
-        #[bits(1)]
-        pub icelake: u64,
-        #[bits(1)]
-        pub icelake_port_f: u64,
-        #[bits(1)]
-        pub jasperlake: u64,
-        #[bits(1)]
-        pub elkhartlake: u64,
-        #[bits(1)]
-        pub tigerlake: u64,
-        #[bits(1)]
-        pub tigerlake_uy: u64,
-        #[bits(1)]
-        pub rocketlake: u64,
-        #[bits(1)]
-        pub dg1: u64,
-        #[bits(1)]
-        pub alderlake_s: u64,
-        #[bits(1)]
-        pub alderlake_s_raptorlake_s: u64,
-        #[bits(1)]
-        pub alderlake_p: u64,
-        #[bits(1)]
-        pub alderlake_p_alderlake_n: u64,
-        #[bits(1)]
-        pub alderlake_p_raptorlake_p: u64,
-        #[bits(1)]
-        pub alderlake_p_raptorlake_u: u64,
-        #[bits(1)]
-        pub dg2: u64,
-        #[bits(1)]
-        pub dg2_g10: u64,
-        #[bits(1)]
-        pub dg2_g11: u64,
-        #[bits(1)]
-        pub dg2_g12: u64,
-        #[bits(1)]
-        pub meteorlake: u64,
-        #[bits(1)]
-        pub meteorlake_u: u64,
-        #[bits(1)]
-        pub lunarlake: u64,
-        #[bits(1)]
-        pub battlemage: u64,
-        #[bits(1)]
-        pub pantherlake: u64,
-        #[bits(1)]
-        pub pantherlake_wildcatlake: u64,
-        #[bits(1)]
-        pub novalake: u64,
-        #[bits(5, access = na)]
-        pub __slate_pad_67: u8,
+        pub bytes: [u8; 9],
     }
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1074U0 {
@@ -19404,80 +18317,17 @@ mod __slate_bits {
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1456U0 {
-        #[bits(3)]
-        pub dp_onboard_redriver_preemph: u8,
-        #[bits(3)]
-        pub dp_onboard_redriver_vswing: u8,
-        #[bits(1)]
-        pub dp_onboard_redriver_present: u8,
-        #[bits(1)]
-        pub reserved0: u8,
-        #[bits(3)]
-        pub dp_ondock_redriver_preemph: u8,
-        #[bits(3)]
-        pub dp_ondock_redriver_vswing: u8,
-        #[bits(1)]
-        pub dp_ondock_redriver_present: u8,
-        #[bits(1)]
-        pub reserved1: u8,
-        #[bits(5)]
-        pub hdmi_level_shifter_value: u8,
-        #[bits(3)]
-        pub hdmi_max_data_rate: u8,
+        pub bytes: [u8; 3],
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1456U1 {
-        #[bits(1)]
-        pub edidless_efp: u8,
-        #[bits(1)]
-        pub compression_enable: u8,
-        #[bits(1)]
-        pub compression_method_cps: u8,
-        #[bits(1)]
-        pub ganged_edp: u8,
-        #[bits(1)]
-        pub lttpr_non_transparent: u8,
-        #[bits(1)]
-        pub disable_compression_for_ext_disp: u8,
-        #[bits(2)]
-        pub reserved2: u8,
-        #[bits(4)]
-        pub compression_structure_index: u8,
-        #[bits(4)]
-        pub reserved3: u8,
-        #[bits(4)]
-        pub hdmi_max_frl_rate: u8,
-        #[bits(1)]
-        pub hdmi_max_frl_rate_valid: u8,
-        #[bits(3)]
-        pub reserved4: u8,
+        pub bytes: [u8; 3],
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1459U0 {
-        #[bits(1)]
-        pub efp_routed: u8,
-        #[bits(1)]
-        pub lane_reversal: u8,
-        #[bits(1)]
-        pub lspcon: u8,
-        #[bits(1)]
-        pub iboost: u8,
-        #[bits(1)]
-        pub hpd_invert: u8,
-        #[bits(1)]
-        pub use_vbt_vswing: u8,
-        #[bits(2)]
-        pub dp_max_lane_count: u8,
-        #[bits(1)]
-        pub hdmi_support: u8,
-        #[bits(1)]
-        pub dp_support: u8,
-        #[bits(1)]
-        pub tmds_support: u8,
-        #[bits(5)]
-        pub support_reserved: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1454U0 {
@@ -19505,23 +18355,13 @@ mod __slate_bits {
         #[bits(4)]
         pub dp_port_trace_length: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1454U2 {
-        #[bits(4)]
-        pub dp_iboost_level: u8,
-        #[bits(4)]
-        pub hdmi_iboost_level: u8,
-        #[bits(3)]
-        pub dp_max_link_rate: u8,
-        #[bits(5)]
-        pub dp_max_link_rate_reserved: u8,
+        pub bytes: [u8; 2],
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1454U3 {
-        #[bits(12)]
-        pub edp_data_rate_override: u32,
-        #[bits(20)]
-        pub edp_data_rate_override_reserved: u32,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1169U0 {
@@ -19562,6 +18402,1914 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits126U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits133U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1452U0 {
+    const fn __get_panel_fitting(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 2) as u8
+    }
+    const fn __set_panel_fitting(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 2, value as u128)
+    }
+    const fn __get_flexaim(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 1) as u8
+    }
+    const fn __set_flexaim(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_msg_enable(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 1) as u8
+    }
+    const fn __set_msg_enable(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_clear_screen(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 3) as u8
+    }
+    const fn __set_clear_screen(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 3, value as u128)
+    }
+    const fn __get_color_flip(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 7, 1) as u8
+    }
+    const fn __set_color_flip(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_download_ext_vbt(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 1) as u8
+    }
+    const fn __set_download_ext_vbt(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_enable_ssc(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 9, 1) as u8
+    }
+    const fn __set_enable_ssc(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_ssc_freq(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 10, 1) as u8
+    }
+    const fn __set_ssc_freq(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_enable_lfp_on_override(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 11, 1) as u8
+    }
+    const fn __set_enable_lfp_on_override(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_disable_ssc_ddt(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 1) as u8
+    }
+    const fn __set_disable_ssc_ddt(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_underscan_vga_timings(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 13, 1) as u8
+    }
+    const fn __set_underscan_vga_timings(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_display_clock_mode(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 14, 1) as u8
+    }
+    const fn __set_display_clock_mode(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_vbios_hotplug_support(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 15, 1) as u8
+    }
+    const fn __set_vbios_hotplug_support(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_disable_smooth_vision(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 1) as u8
+    }
+    const fn __set_disable_smooth_vision(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_single_dvi(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 17, 1) as u8
+    }
+    const fn __set_single_dvi(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_rotate_180(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 18, 1) as u8
+    }
+    const fn __set_rotate_180(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_fdi_rx_polarity_inverted(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 19, 1) as u8
+    }
+    const fn __set_fdi_rx_polarity_inverted(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_vbios_extended_mode(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 20, 1) as u8
+    }
+    const fn __set_vbios_extended_mode(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_copy_ilfp_dtd_to_sdvo_lvds_dtd(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 21, 1) as u8
+    }
+    const fn __set_copy_ilfp_dtd_to_sdvo_lvds_dtd(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_panel_best_fit_timing(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 22, 1) as u8
+    }
+    const fn __set_panel_best_fit_timing(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_ignore_strap_state(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 23, 1) as u8
+    }
+    const fn __set_ignore_strap_state(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1452U1 {
+    const fn __get_int_crt_support(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 1) as u8
+    }
+    const fn __set_int_crt_support(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_int_tv_support(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 1, 1) as u8
+    }
+    const fn __set_int_tv_support(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_int_efp_support(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 1) as u8
+    }
+    const fn __set_int_efp_support(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_dp_ssc_enable(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 1) as u8
+    }
+    const fn __set_dp_ssc_enable(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_dp_ssc_freq(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 1) as u8
+    }
+    const fn __set_dp_ssc_freq(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_dp_ssc_dongle_supported(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 5, 1) as u8
+    }
+    const fn __set_dp_ssc_dongle_supported(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_rsvd11(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 6, 2) as u8
+    }
+    const fn __set_rsvd11(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_tc_hpd_retry_timeout(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 7) as u8
+    }
+    const fn __set_tc_hpd_retry_timeout(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 7, value as u128)
+    }
+    const fn __get_rsvd12(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 15, 1) as u8
+    }
+    const fn __set_rsvd12(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_afc_startup_config(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 2) as u8
+    }
+    const fn __set_afc_startup_config(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 2, value as u128)
+    }
+    const fn __get_rsvd13(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 18, 6) as u8
+    }
+    const fn __set_rsvd13(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 18, 6, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1462U0 {
+    const fn __get_full_link(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 1) as u8
+    }
+    const fn __set_full_link(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_require_aux_to_wakeup(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 1, 1) as u8
+    }
+    const fn __set_require_aux_to_wakeup(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_feature_bits_rsvd(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 6) as u8
+    }
+    const fn __set_feature_bits_rsvd(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 6, value as u128)
+    }
+    const fn __get_idle_frames(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 4) as u8
+    }
+    const fn __set_idle_frames(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_lines_to_wait(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 3) as u8
+    }
+    const fn __set_lines_to_wait(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 3, value as u128)
+    }
+    const fn __get_wait_times_rsvd(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 15, 1) as u8
+    }
+    const fn __set_wait_times_rsvd(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1464U1 {
+    const fn __get_enable_lfp_primary(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 1) as u16
+    }
+    const fn __set_enable_lfp_primary(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_selective_mode_pruning(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 1, 1) as u16
+    }
+    const fn __set_selective_mode_pruning(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_dual_frequency(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 2, 1) as u16
+    }
+    const fn __set_dual_frequency(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_render_clock_freq(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 3, 1) as u16
+    }
+    const fn __set_render_clock_freq(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_nt_clone_support(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 4, 1) as u16
+    }
+    const fn __set_nt_clone_support(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_power_scheme_ui(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 5, 1) as u16
+    }
+    const fn __set_power_scheme_ui(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_sprite_display_assign(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 6, 1) as u16
+    }
+    const fn __set_sprite_display_assign(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_cui_aspect_scaling(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 7, 1) as u16
+    }
+    const fn __set_cui_aspect_scaling(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_preserve_aspect_ratio(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 1) as u16
+    }
+    const fn __set_preserve_aspect_ratio(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_sdvo_device_power_down(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 9, 1) as u16
+    }
+    const fn __set_sdvo_device_power_down(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_crt_hotplug(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 10, 1) as u16
+    }
+    const fn __set_crt_hotplug(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_lvds_config(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 11, 2) as u16
+    }
+    const fn __set_lvds_config(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 11, 2, value as u128)
+    }
+    const fn __get_tv_hotplug(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 1) as u16
+    }
+    const fn __set_tv_hotplug(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_hdmi_config(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 14, 2) as u16
+    }
+    const fn __set_hdmi_config(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 14, 2, value as u128)
+    }
+    const fn __get_static_display(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 1) as u8
+    }
+    const fn __set_static_display(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_embedded_platform(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 17, 1) as u8
+    }
+    const fn __set_embedded_platform(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_display_subsystem_enable(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 18, 1) as u8
+    }
+    const fn __set_display_subsystem_enable(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_reserved0(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 19, 5) as u8
+    }
+    const fn __set_reserved0(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 19, 5, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1464U3 {
+    const fn __get_rmpm_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 1) as u16
+    }
+    const fn __set_rmpm_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_s2ddt_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 1, 1) as u16
+    }
+    const fn __set_s2ddt_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_dpst_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 2, 1) as u16
+    }
+    const fn __set_dpst_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_bltclt_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 3, 1) as u16
+    }
+    const fn __set_bltclt_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_adb_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 4, 1) as u16
+    }
+    const fn __set_adb_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_drrs_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 5, 1) as u16
+    }
+    const fn __set_drrs_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_grs_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 6, 1) as u16
+    }
+    const fn __set_grs_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_gpmt_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 7, 1) as u16
+    }
+    const fn __set_gpmt_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_tbt_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 1) as u16
+    }
+    const fn __set_tbt_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_psr_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 9, 1) as u16
+    }
+    const fn __set_psr_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_ips_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 10, 1) as u16
+    }
+    const fn __set_ips_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_dfps_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 11, 1) as u16
+    }
+    const fn __set_dfps_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_dmrrs_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_dmrrs_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_adt_enabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 1) as u16
+    }
+    const fn __set_adt_enabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_hpd_wake(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 14, 1) as u16
+    }
+    const fn __set_hpd_wake(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_pc_feature_valid(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_pc_feature_valid(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1448U2 {
+    const fn __get_vsync_pulse_width_lo(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 4) as u8
+    }
+    const fn __set_vsync_pulse_width_lo(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_vsync_off_lo(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 4) as u8
+    }
+    const fn __set_vsync_off_lo(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_vsync_pulse_width_hi(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 2) as u8
+    }
+    const fn __set_vsync_pulse_width_hi(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 2, value as u128)
+    }
+    const fn __get_vsync_off_hi(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 10, 2) as u8
+    }
+    const fn __set_vsync_off_hi(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 10, 2, value as u128)
+    }
+    const fn __get_hsync_pulse_width_hi(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 2) as u8
+    }
+    const fn __set_hsync_pulse_width_hi(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 2, value as u128)
+    }
+    const fn __get_hsync_off_hi(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 14, 2) as u8
+    }
+    const fn __set_hsync_off_hi(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 14, 2, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1468U0 {
+    const fn __get_rate(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 4) as u8
+    }
+    const fn __set_rate(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_lanes(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 4) as u8
+    }
+    const fn __set_lanes(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_preemphasis(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 4) as u8
+    }
+    const fn __set_preemphasis(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_vswing(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 4) as u8
+    }
+    const fn __set_vswing(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 4, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1334U0 {
+    const fn __get_enable_dithering(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_enable_dithering(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_rsvd1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_rsvd1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_is_bridge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_is_bridge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_panel_arch_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 2) as u32
+    }
+    const fn __set_panel_arch_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 2, value as u128)
+    }
+    const fn __get_is_cmd_mode(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_is_cmd_mode(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_video_transfer_mode(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 2) as u32
+    }
+    const fn __set_video_transfer_mode(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_cabc_supported(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_cabc_supported(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_pwm_blc(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_pwm_blc(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_videomode_color_format(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 4) as u32
+    }
+    const fn __set_videomode_color_format(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 4, value as u128)
+    }
+    const fn __get_rotation(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 2) as u32
+    }
+    const fn __set_rotation(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 2, value as u128)
+    }
+    const fn __get_bta_disable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_bta_disable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_rsvd2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 15) as u32
+    }
+    const fn __set_rsvd2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 15, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1335U0 {
+    const fn __get_dual_link(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 2) as u16
+    }
+    const fn __set_dual_link(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 2, value as u128)
+    }
+    const fn __get_lane_cnt(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 2, 2) as u16
+    }
+    const fn __set_lane_cnt(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 2, 2, value as u128)
+    }
+    const fn __get_pixel_overlap(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 4, 3) as u16
+    }
+    const fn __set_pixel_overlap(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 4, 3, value as u128)
+    }
+    const fn __get_rgb_flip(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 7, 1) as u16
+    }
+    const fn __set_rgb_flip(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_dl_dcs_cabc_ports(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 2) as u16
+    }
+    const fn __set_dl_dcs_cabc_ports(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 2, value as u128)
+    }
+    const fn __get_dl_dcs_backlight_ports(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 10, 2) as u16
+    }
+    const fn __set_dl_dcs_backlight_ports(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 10, 2, value as u128)
+    }
+    const fn __get_port_sync(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_port_sync(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_rsvd3(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 3) as u16
+    }
+    const fn __set_rsvd3(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 3, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1336U0 {
+    const fn __get_dsi_usage(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 1) as u16
+    }
+    const fn __set_dsi_usage(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_rsvd4(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 1, 15) as u16
+    }
+    const fn __set_rsvd4(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 1, 15, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1338U0 {
+    const fn __get_dphy_param_valid(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 1) as u16
+    }
+    const fn __set_dphy_param_valid(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_eot_pkt_disabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 1, 1) as u16
+    }
+    const fn __set_eot_pkt_disabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_enable_clk_stop(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 2, 1) as u16
+    }
+    const fn __set_enable_clk_stop(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_blanking_packets_during_bllp(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 3, 1) as u16
+    }
+    const fn __set_blanking_packets_during_bllp(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_lp_clock_during_lpm(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 4, 1) as u16
+    }
+    const fn __set_lp_clock_during_lpm(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_rsvd7(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 5, 11) as u16
+    }
+    const fn __set_rsvd7(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 5, 11, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1339U0 {
+    const fn __get_prepare_cnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 6) as u32
+    }
+    const fn __set_prepare_cnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 6, value as u128)
+    }
+    const fn __get_rsvd8(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 2) as u32
+    }
+    const fn __set_rsvd8(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_clk_zero_cnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 8) as u32
+    }
+    const fn __set_clk_zero_cnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 8, value as u128)
+    }
+    const fn __get_trail_cnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 5) as u32
+    }
+    const fn __set_trail_cnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 5, value as u128)
+    }
+    const fn __get_rsvd9(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 3) as u32
+    }
+    const fn __set_rsvd9(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 3, value as u128)
+    }
+    const fn __get_exit_zero_cnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 24, 6) as u32
+    }
+    const fn __set_exit_zero_cnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 24, 6, value as u128)
+    }
+    const fn __get_rsvd10(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 30, 2) as u32
+    }
+    const fn __set_rsvd10(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 30, 2, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1496U0 {
+    const fn __get_version_major(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 4) as u8
+    }
+    const fn __set_version_major(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_version_minor(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 4) as u8
+    }
+    const fn __set_version_minor(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_rc_buffer_block_size(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 2) as u8
+    }
+    const fn __set_rc_buffer_block_size(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 2, value as u128)
+    }
+    const fn __get_reserved1(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 10, 6) as u8
+    }
+    const fn __set_reserved1(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 10, 6, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1496U1 {
+    const fn __get_line_buffer_depth(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 4) as u8
+    }
+    const fn __set_line_buffer_depth(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_reserved2(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 4) as u8
+    }
+    const fn __set_reserved2(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_block_prediction_enable(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 1) as u8
+    }
+    const fn __set_block_prediction_enable(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_reserved3(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 9, 7) as u8
+    }
+    const fn __set_reserved3(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 9, 7, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits810U1 {
+    const fn __get_pme_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 5) as u32
+    }
+    const fn __set_pme_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 5, value as u128)
+    }
+    const fn __get_pme_poll(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_pme_poll(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_pinned(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_pinned(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_config_rrs_sv(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_config_rrs_sv(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_imm_ready(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_imm_ready(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_d1_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_d1_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_d2_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 1) as u32
+    }
+    const fn __set_d2_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_no_d1d2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_no_d1d2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_no_d3cold(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_no_d3cold(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_bridge_d3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_bridge_d3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_d3cold_allowed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_d3cold_allowed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_mmio_always_on(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_mmio_always_on(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_wakeup_prepared(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_wakeup_prepared(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_skip_bus_pm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 1) as u32
+    }
+    const fn __set_skip_bus_pm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_ignore_hotplug(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 18, 1) as u32
+    }
+    const fn __set_ignore_hotplug(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_hotplug_user_indicators(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 19, 1) as u32
+    }
+    const fn __set_hotplug_user_indicators(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_clear_retrain_link(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 1) as u32
+    }
+    const fn __set_clear_retrain_link(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_no_bw_notif(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 1) as u32
+    }
+    const fn __set_no_bw_notif(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits810U3 {
+    const fn __get_transparent(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_transparent(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_io_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_io_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_pref_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_pref_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_pref_64_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 1) as u32
+    }
+    const fn __set_pref_64_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_multifunction(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 1) as u32
+    }
+    const fn __set_multifunction(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_is_busmaster(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_is_busmaster(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_no_msi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_no_msi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_block_cfg_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_block_cfg_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_broken_parity_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_broken_parity_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_irq_reroute_variant(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 2) as u32
+    }
+    const fn __set_irq_reroute_variant(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 2, value as u128)
+    }
+    const fn __get_msi_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_msi_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_msix_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_msix_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_ari_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_ari_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_ats_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_ats_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_pasid_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_pasid_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_pri_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_pri_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_tph_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 1) as u32
+    }
+    const fn __set_tph_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_fm_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 18, 1) as u32
+    }
+    const fn __set_fm_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_is_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 19, 1) as u32
+    }
+    const fn __set_is_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_is_msi_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 1) as u32
+    }
+    const fn __set_is_msi_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_needs_freset(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 1) as u32
+    }
+    const fn __set_needs_freset(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_state_saved(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 22, 1) as u32
+    }
+    const fn __set_state_saved(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_is_physfn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 23, 1) as u32
+    }
+    const fn __set_is_physfn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_is_virtfn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 24, 1) as u32
+    }
+    const fn __set_is_virtfn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 24, 1, value as u128)
+    }
+    const fn __get_is_hotplug_bridge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 25, 1) as u32
+    }
+    const fn __set_is_hotplug_bridge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 25, 1, value as u128)
+    }
+    const fn __get_is_pciehp(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 26, 1) as u32
+    }
+    const fn __set_is_pciehp(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 26, 1, value as u128)
+    }
+    const fn __get_shpc_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 27, 1) as u32
+    }
+    const fn __set_shpc_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 27, 1, value as u128)
+    }
+    const fn __get_is_thunderbolt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 28, 1) as u32
+    }
+    const fn __set_is_thunderbolt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 28, 1, value as u128)
+    }
+    const fn __get_is_cxl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 29, 1) as u32
+    }
+    const fn __set_is_cxl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 29, 1, value as u128)
+    }
+    const fn __get_untrusted(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 30, 1) as u32
+    }
+    const fn __set_untrusted(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 30, 1, value as u128)
+    }
+    const fn __get_external_facing(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 31, 1) as u32
+    }
+    const fn __set_external_facing(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 31, 1, value as u128)
+    }
+    const fn __get_broken_intx_masking(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 1) as u32
+    }
+    const fn __set_broken_intx_masking(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_io_window_1k(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 33, 1) as u32
+    }
+    const fn __set_io_window_1k(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 33, 1, value as u128)
+    }
+    const fn __get_irq_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 34, 1) as u32
+    }
+    const fn __set_irq_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 34, 1, value as u128)
+    }
+    const fn __get_non_compliant_bars(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 35, 1) as u32
+    }
+    const fn __set_non_compliant_bars(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 35, 1, value as u128)
+    }
+    const fn __get_is_probed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 36, 1) as u32
+    }
+    const fn __set_is_probed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 36, 1, value as u128)
+    }
+    const fn __get_link_active_reporting(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 37, 1) as u32
+    }
+    const fn __set_link_active_reporting(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 37, 1, value as u128)
+    }
+    const fn __get_no_vf_scan(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 38, 1) as u32
+    }
+    const fn __set_no_vf_scan(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 38, 1, value as u128)
+    }
+    const fn __get_no_command_memory(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 39, 1) as u32
+    }
+    const fn __set_no_command_memory(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 39, 1, value as u128)
+    }
+    const fn __get_rom_bar_overlap(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 1) as u32
+    }
+    const fn __set_rom_bar_overlap(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 1, value as u128)
+    }
+    const fn __get_rom_attr_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 41, 1) as u32
+    }
+    const fn __set_rom_attr_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 41, 1, value as u128)
+    }
+    const fn __get_non_mappable_bars(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 42, 1) as u32
+    }
+    const fn __set_non_mappable_bars(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 42, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1071U0 {
+    const fn __get_g4x(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 0, 1) as u64
+    }
+    const fn __set_g4x(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_mobile(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 1, 1) as u64
+    }
+    const fn __set_mobile(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_dgfx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 2, 1) as u64
+    }
+    const fn __set_dgfx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_i830(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 3, 1) as u64
+    }
+    const fn __set_i830(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_i845g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 4, 1) as u64
+    }
+    const fn __set_i845g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_i85x(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 5, 1) as u64
+    }
+    const fn __set_i85x(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_i865g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 6, 1) as u64
+    }
+    const fn __set_i865g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_i915g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 7, 1) as u64
+    }
+    const fn __set_i915g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_i915gm(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 8, 1) as u64
+    }
+    const fn __set_i915gm(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_i945g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 9, 1) as u64
+    }
+    const fn __set_i945g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_i945gm(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 10, 1) as u64
+    }
+    const fn __set_i945gm(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_g33(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 11, 1) as u64
+    }
+    const fn __set_g33(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_pineview(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 12, 1) as u64
+    }
+    const fn __set_pineview(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_i965g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 13, 1) as u64
+    }
+    const fn __set_i965g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_i965gm(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 14, 1) as u64
+    }
+    const fn __set_i965gm(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_g45(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 15, 1) as u64
+    }
+    const fn __set_g45(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_gm45(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 16, 1) as u64
+    }
+    const fn __set_gm45(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_ironlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 17, 1) as u64
+    }
+    const fn __set_ironlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_sandybridge(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 18, 1) as u64
+    }
+    const fn __set_sandybridge(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_ivybridge(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 19, 1) as u64
+    }
+    const fn __set_ivybridge(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_valleyview(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 20, 1) as u64
+    }
+    const fn __set_valleyview(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_haswell(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 21, 1) as u64
+    }
+    const fn __set_haswell(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_haswell_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 22, 1) as u64
+    }
+    const fn __set_haswell_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_haswell_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 23, 1) as u64
+    }
+    const fn __set_haswell_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_broadwell(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 24, 1) as u64
+    }
+    const fn __set_broadwell(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 24, 1, value as u128)
+    }
+    const fn __get_broadwell_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 25, 1) as u64
+    }
+    const fn __set_broadwell_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 25, 1, value as u128)
+    }
+    const fn __get_broadwell_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 26, 1) as u64
+    }
+    const fn __set_broadwell_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 26, 1, value as u128)
+    }
+    const fn __get_cherryview(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 27, 1) as u64
+    }
+    const fn __set_cherryview(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 27, 1, value as u128)
+    }
+    const fn __get_skylake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 28, 1) as u64
+    }
+    const fn __set_skylake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 28, 1, value as u128)
+    }
+    const fn __get_skylake_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 29, 1) as u64
+    }
+    const fn __set_skylake_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 29, 1, value as u128)
+    }
+    const fn __get_skylake_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 30, 1) as u64
+    }
+    const fn __set_skylake_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 30, 1, value as u128)
+    }
+    const fn __get_broxton(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 31, 1) as u64
+    }
+    const fn __set_broxton(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 31, 1, value as u128)
+    }
+    const fn __get_kabylake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 32, 1) as u64
+    }
+    const fn __set_kabylake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_kabylake_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 33, 1) as u64
+    }
+    const fn __set_kabylake_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 33, 1, value as u128)
+    }
+    const fn __get_kabylake_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 34, 1) as u64
+    }
+    const fn __set_kabylake_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 34, 1, value as u128)
+    }
+    const fn __get_geminilake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 35, 1) as u64
+    }
+    const fn __set_geminilake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 35, 1, value as u128)
+    }
+    const fn __get_coffeelake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 36, 1) as u64
+    }
+    const fn __set_coffeelake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 36, 1, value as u128)
+    }
+    const fn __get_coffeelake_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 37, 1) as u64
+    }
+    const fn __set_coffeelake_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 37, 1, value as u128)
+    }
+    const fn __get_coffeelake_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 38, 1) as u64
+    }
+    const fn __set_coffeelake_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 38, 1, value as u128)
+    }
+    const fn __get_cometlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 39, 1) as u64
+    }
+    const fn __set_cometlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 39, 1, value as u128)
+    }
+    const fn __get_cometlake_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 40, 1) as u64
+    }
+    const fn __set_cometlake_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 40, 1, value as u128)
+    }
+    const fn __get_cometlake_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 41, 1) as u64
+    }
+    const fn __set_cometlake_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 41, 1, value as u128)
+    }
+    const fn __get_icelake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 42, 1) as u64
+    }
+    const fn __set_icelake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 42, 1, value as u128)
+    }
+    const fn __get_icelake_port_f(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 43, 1) as u64
+    }
+    const fn __set_icelake_port_f(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 43, 1, value as u128)
+    }
+    const fn __get_jasperlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 44, 1) as u64
+    }
+    const fn __set_jasperlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 44, 1, value as u128)
+    }
+    const fn __get_elkhartlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 45, 1) as u64
+    }
+    const fn __set_elkhartlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 45, 1, value as u128)
+    }
+    const fn __get_tigerlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 46, 1) as u64
+    }
+    const fn __set_tigerlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 46, 1, value as u128)
+    }
+    const fn __get_tigerlake_uy(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 47, 1) as u64
+    }
+    const fn __set_tigerlake_uy(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 47, 1, value as u128)
+    }
+    const fn __get_rocketlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 48, 1) as u64
+    }
+    const fn __set_rocketlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 48, 1, value as u128)
+    }
+    const fn __get_dg1(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 49, 1) as u64
+    }
+    const fn __set_dg1(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 49, 1, value as u128)
+    }
+    const fn __get_alderlake_s(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 50, 1) as u64
+    }
+    const fn __set_alderlake_s(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 50, 1, value as u128)
+    }
+    const fn __get_alderlake_s_raptorlake_s(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 51, 1) as u64
+    }
+    const fn __set_alderlake_s_raptorlake_s(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 51, 1, value as u128)
+    }
+    const fn __get_alderlake_p(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 52, 1) as u64
+    }
+    const fn __set_alderlake_p(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 52, 1, value as u128)
+    }
+    const fn __get_alderlake_p_alderlake_n(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 53, 1) as u64
+    }
+    const fn __set_alderlake_p_alderlake_n(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 53, 1, value as u128)
+    }
+    const fn __get_alderlake_p_raptorlake_p(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 54, 1) as u64
+    }
+    const fn __set_alderlake_p_raptorlake_p(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 54, 1, value as u128)
+    }
+    const fn __get_alderlake_p_raptorlake_u(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 55, 1) as u64
+    }
+    const fn __set_alderlake_p_raptorlake_u(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 55, 1, value as u128)
+    }
+    const fn __get_dg2(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 56, 1) as u64
+    }
+    const fn __set_dg2(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 56, 1, value as u128)
+    }
+    const fn __get_dg2_g10(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 57, 1) as u64
+    }
+    const fn __set_dg2_g10(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 57, 1, value as u128)
+    }
+    const fn __get_dg2_g11(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 58, 1) as u64
+    }
+    const fn __set_dg2_g11(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 58, 1, value as u128)
+    }
+    const fn __get_dg2_g12(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 59, 1) as u64
+    }
+    const fn __set_dg2_g12(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 59, 1, value as u128)
+    }
+    const fn __get_meteorlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 60, 1) as u64
+    }
+    const fn __set_meteorlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 60, 1, value as u128)
+    }
+    const fn __get_meteorlake_u(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 61, 1) as u64
+    }
+    const fn __set_meteorlake_u(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 61, 1, value as u128)
+    }
+    const fn __get_lunarlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 62, 1) as u64
+    }
+    const fn __set_lunarlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 62, 1, value as u128)
+    }
+    const fn __get_battlemage(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 63, 1) as u64
+    }
+    const fn __set_battlemage(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 63, 1, value as u128)
+    }
+    const fn __get_pantherlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 64, 1) as u64
+    }
+    const fn __set_pantherlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 64, 1, value as u128)
+    }
+    const fn __get_pantherlake_wildcatlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 65, 1) as u64
+    }
+    const fn __set_pantherlake_wildcatlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 65, 1, value as u128)
+    }
+    const fn __get_novalake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 66, 1) as u64
+    }
+    const fn __set_novalake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 66, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1456U0 {
+    const fn __get_dp_onboard_redriver_preemph(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 3) as u8
+    }
+    const fn __set_dp_onboard_redriver_preemph(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 3, value as u128)
+    }
+    const fn __get_dp_onboard_redriver_vswing(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 3) as u8
+    }
+    const fn __set_dp_onboard_redriver_vswing(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 3, value as u128)
+    }
+    const fn __get_dp_onboard_redriver_present(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 6, 1) as u8
+    }
+    const fn __set_dp_onboard_redriver_present(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_reserved0(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 7, 1) as u8
+    }
+    const fn __set_reserved0(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_dp_ondock_redriver_preemph(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 3) as u8
+    }
+    const fn __set_dp_ondock_redriver_preemph(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_dp_ondock_redriver_vswing(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 11, 3) as u8
+    }
+    const fn __set_dp_ondock_redriver_vswing(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 11, 3, value as u128)
+    }
+    const fn __get_dp_ondock_redriver_present(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 14, 1) as u8
+    }
+    const fn __set_dp_ondock_redriver_present(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_reserved1(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 15, 1) as u8
+    }
+    const fn __set_reserved1(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_hdmi_level_shifter_value(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 5) as u8
+    }
+    const fn __set_hdmi_level_shifter_value(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 5, value as u128)
+    }
+    const fn __get_hdmi_max_data_rate(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 21, 3) as u8
+    }
+    const fn __set_hdmi_max_data_rate(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 21, 3, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1456U1 {
+    const fn __get_edidless_efp(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 1) as u8
+    }
+    const fn __set_edidless_efp(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_compression_enable(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 1, 1) as u8
+    }
+    const fn __set_compression_enable(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_compression_method_cps(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 1) as u8
+    }
+    const fn __set_compression_method_cps(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_ganged_edp(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 1) as u8
+    }
+    const fn __set_ganged_edp(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_lttpr_non_transparent(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 1) as u8
+    }
+    const fn __set_lttpr_non_transparent(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_disable_compression_for_ext_disp(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 5, 1) as u8
+    }
+    const fn __set_disable_compression_for_ext_disp(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_reserved2(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 6, 2) as u8
+    }
+    const fn __set_reserved2(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_compression_structure_index(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 4) as u8
+    }
+    const fn __set_compression_structure_index(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_reserved3(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 4) as u8
+    }
+    const fn __set_reserved3(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 4, value as u128)
+    }
+    const fn __get_hdmi_max_frl_rate(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 4) as u8
+    }
+    const fn __set_hdmi_max_frl_rate(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_hdmi_max_frl_rate_valid(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 20, 1) as u8
+    }
+    const fn __set_hdmi_max_frl_rate_valid(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_reserved4(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 21, 3) as u8
+    }
+    const fn __set_reserved4(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 21, 3, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1459U0 {
+    const fn __get_efp_routed(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 1) as u8
+    }
+    const fn __set_efp_routed(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_lane_reversal(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 1, 1) as u8
+    }
+    const fn __set_lane_reversal(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_lspcon(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 1) as u8
+    }
+    const fn __set_lspcon(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_iboost(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 1) as u8
+    }
+    const fn __set_iboost(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_hpd_invert(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 1) as u8
+    }
+    const fn __set_hpd_invert(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_use_vbt_vswing(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 5, 1) as u8
+    }
+    const fn __set_use_vbt_vswing(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_dp_max_lane_count(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 6, 2) as u8
+    }
+    const fn __set_dp_max_lane_count(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_hdmi_support(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 1) as u8
+    }
+    const fn __set_hdmi_support(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_dp_support(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 9, 1) as u8
+    }
+    const fn __set_dp_support(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_tmds_support(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 10, 1) as u8
+    }
+    const fn __set_tmds_support(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_support_reserved(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 11, 5) as u8
+    }
+    const fn __set_support_reserved(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 11, 5, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1454U2 {
+    const fn __get_dp_iboost_level(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 4) as u8
+    }
+    const fn __set_dp_iboost_level(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_hdmi_iboost_level(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 4) as u8
+    }
+    const fn __set_hdmi_iboost_level(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_dp_max_link_rate(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 3) as u8
+    }
+    const fn __set_dp_max_link_rate(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_dp_max_link_rate_reserved(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 11, 5) as u8
+    }
+    const fn __set_dp_max_link_rate_reserved(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 11, 5, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1454U3 {
+    const fn __get_edp_data_rate_override(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 12) as u32
+    }
+    const fn __set_edp_data_rate_override(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 12, value as u128)
+    }
+    const fn __get_edp_data_rate_override_reserved(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 20) as u32
+    }
+    const fn __set_edp_data_rate_override_reserved(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 20, value as u128)
+    }
+}
+
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct bdb_sdvo_lvds_options {
@@ -19580,13 +20328,11 @@ struct bdb_sdvo_lvds_options {
     panel_misc_bits_4: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdb_sdvo_lvds_dtd {
     dtd: [bdb_edid_dtd; 4],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19598,13 +20344,11 @@ struct edp_power_seq {
     t11_t12: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edp_fast_link_params {
     __slate_bits_0: __slate_bits::__SlateBits1468U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19613,13 +20357,11 @@ struct edp_pwm_delays {
     backlight_disable_to_pwm_off: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edp_full_link_params {
     __slate_bits_0: __slate_bits::__SlateBits1470U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19632,7 +20374,6 @@ struct edp_apical_params {
     ambient_light: u32,
     backlight_scale: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19659,7 +20400,6 @@ struct bdb_edp {
     pipe_joiner_enable: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct bdb_lfp_options {
@@ -19679,14 +20419,12 @@ struct bdb_lfp_options {
     position: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct lfp_data_ptr_table {
     offset: u16,
     table_size: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19696,7 +20434,6 @@ struct lfp_data_ptr {
     panel_pnp_id: lfp_data_ptr_table,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdb_lfp_data_ptrs {
@@ -19704,7 +20441,6 @@ struct bdb_lfp_data_ptrs {
     ptr: [lfp_data_ptr; 16],
     panel_name: lfp_data_ptr_table,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19724,7 +20460,6 @@ struct fp_timing {
     terminator: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lfp_data_entry {
@@ -19733,13 +20468,11 @@ struct lfp_data_entry {
     pnp_id: bdb_edid_pnp_id,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdb_lfp_data {
     data: [lfp_data_entry; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19749,7 +20482,6 @@ struct lfp_black_border {
     left: u8,
     right: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19763,7 +20495,6 @@ struct bdb_lfp_data_tail {
     gpu_dithering_for_banding_artifacts: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct lfp_backlight_data_entry {
@@ -19774,13 +20505,11 @@ struct lfp_backlight_data_entry {
     i2c_command: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lfp_backlight_control_method {
     __slate_bits_0: __slate_bits::__SlateBits1483U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19788,7 +20517,6 @@ struct lfp_brightness_level {
     level: u16,
     reserved: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19803,13 +20531,11 @@ struct bdb_lfp_backlight {
     hdr_dpcd_refresh_timeout: [u16; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lfp_power_features {
     __slate_bits_0: __slate_bits::__SlateBits1486U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19818,13 +20544,11 @@ struct als_data_entry {
     lux: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aggressiveness_profile_entry {
     __slate_bits_0: __slate_bits::__SlateBits1488U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19832,13 +20556,11 @@ struct aggressiveness_profile2_entry {
     __slate_bits_0: __slate_bits::__SlateBits1489U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aggressiveness_profile3_entry {
     __slate_bits_0: __slate_bits::__SlateBits1490U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19846,13 +20568,11 @@ struct aggressiveness_profile4_entry {
     __slate_bits_0: __slate_bits::__SlateBits1491U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct panel_identification {
     __slate_bits_0: __slate_bits::__SlateBits1492U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19884,7 +20604,6 @@ struct bdb_lfp_power {
     tcon_backlight_xpst_coexistence: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdb_mipi_config {
@@ -19894,14 +20613,12 @@ struct bdb_mipi_config {
     pmic_i2c_bus_number: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdb_mipi_sequence {
     version: u8,
     data: [u8; 0],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19915,14 +20632,12 @@ struct dsc_compression_parameters_entry {
     slice_height: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct bdb_compression_parameters {
     entry_size: u16,
     data: [dsc_compression_parameters_entry; 16],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19942,14 +20657,12 @@ struct generic_dtd_entry {
     rsvd: [u8; 3],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct bdb_generic_dtd {
     gdtd_size: u16,
     dtd: [generic_dtd_entry; 0],
 }
-
 
 // DOC: Video BIOS Table (VBT)
 //
@@ -19980,55 +20693,62 @@ struct intel_bios_encoder_data {
     node: list_head,
 }
 
-
 /// Get BDB block size given a pointer to Block ID.
 fn _get_blocksize(block_base: *const u8) -> u32 {
-// The MIPI Sequence Block v3+ has a separate size field.
-if ((unsafe { *block_base }) as i32) == 53 && ((unsafe { *block_base.wrapping_offset(3 as isize) }) as i32) >= 3 {
-return unsafe { *(block_base.wrapping_offset(4 as isize) as *const u32) };
-} else {
-return (unsafe { *(block_base.wrapping_offset(1 as isize) as *const u16) }) as u32;
-}
+    // The MIPI Sequence Block v3+ has a separate size field.
+    if (unsafe { *block_base as i32 }) == (BDB_MIPI_SEQUENCE as i32)
+        && (unsafe { *block_base.wrapping_offset(3 as isize) as i32 }) >= 3 {
+        return unsafe { *(block_base.wrapping_offset(4 as isize) as *const u32) };
+    } else {
+        return unsafe { *(block_base.wrapping_offset(1 as isize) as *const u16) as u32 };
+    }
 }
 
 /// Get BDB block size give a pointer to data after Block ID and Block Size.
 fn get_blocksize(block_data: *const ()) -> u32 {
-_get_blocksize(((unsafe { (block_data as *const u8).wrapping_offset(-(3 as isize)) }) as *const ()) as *const u8)
+    _get_blocksize(
+        unsafe {
+            ((block_data as *const u8).wrapping_offset(-(3 as isize)) as *const ())
+                as *const u8
+        },
+    )
 }
 
 fn find_raw_section(_bdb: *const (), section_id: u32) -> *const () {
-let base: *const u8 = _bdb as *const u8;
-let mut index: i32 = 0;
-let mut total: u32 = 0;
-let mut current_size: u32 = 0;
-let mut current_id: u32 = 0;
-// skip to first section
-index = index.wrapping_add((unsafe { (*(_bdb as *const bdb_header)).header_size }) as i32);
-total = (unsafe { (*(_bdb as *const bdb_header)).bdb_size }) as u32;
-// walk the sections looking for section_id
-while (index.wrapping_add(3) as u32) < total {
-current_id = (unsafe { *base.wrapping_offset(index as isize) }) as u32;
-current_size = _get_blocksize(base.wrapping_offset(index as isize));
-index = index.wrapping_add(3);
-if (index as u32).wrapping_add(current_size) > total {
-return core::ptr::null::<()>();
-}
-if (current_id as u32) == (section_id as u32) {
-return base.wrapping_offset(index as isize) as *const ();
-}
-index = (index as u32).wrapping_add(current_size) as i32;
-}
-core::ptr::null::<()>()
+    let bdb: *const bdb_header = _bdb as *const bdb_header;
+    let base: *const u8 = _bdb as *const u8;
+    let mut index: i32 = 0;
+    let mut total: u32 = 0;
+    let mut current_size: u32 = 0;
+    let mut current_id: u32 = 0;
+    // skip to first section
+    index = index.wrapping_add(unsafe { (*bdb).header_size as i32 });
+    total = unsafe { (*bdb).bdb_size as u32 };
+    // walk the sections looking for section_id
+    while (index.wrapping_add(3) as u32) < total {
+        current_id = unsafe { *base.wrapping_offset(index as isize) as u32 };
+        current_size = _get_blocksize(base.wrapping_offset(index as isize));
+        index = index.wrapping_add(3);
+        if (index as u32).wrapping_add(current_size) > total {
+            return core::ptr::null::<()>();
+        }
+        if current_id == section_id {
+            return base.wrapping_offset(index as isize) as *const ();
+        }
+        index = (index as u32).wrapping_add(current_size) as i32;
+    }
+    core::ptr::null::<()>()
 }
 
 /// Offset from the start of BDB to the start of the
 /// block data (just past the block header).
 fn raw_block_offset(bdb: *const (), section_id: u32) -> u32 {
-let block: *const () = find_raw_section(bdb, section_id);
-if block.is_null() {
-return 0;
-}
-((unsafe { (block as *const u8).offset_from(bdb as *const u8) }) as i64) as u32
+    let mut block: *const () = core::ptr::null();
+    block = find_raw_section(bdb, section_id);
+    if ::slate_support::opaque_is_null(block) {
+        return 0;
+    }
+    unsafe { ((block as *const u8).offset_from(bdb as *const u8) as i64) as u32 }
 }
 
 #[repr(C)]
@@ -20039,2139 +20759,3398 @@ struct bdb_block_entry {
     data: [u8; 0],
 }
 
-
 fn bdb_find_section(display: *mut intel_display, section_id: u32) -> *const () {
-let mut entry: *mut bdb_block_entry = unsafe { core::mem::zeroed() };
-entry = list_first_entry__8!(unsafe { core::ptr::addr_of_mut!((*display).vbt.bdb_blocks) });
-while list_entry_is_head!(entry, unsafe { core::ptr::addr_of_mut!((*display).vbt.bdb_blocks) }, node) == 0 {
-if ((unsafe { (*entry).section_id }) as u32) == (section_id as u32) {
-return unsafe { core::ptr::addr_of_mut!((*entry).data) as *mut u8 }.wrapping_offset(3 as isize) as *const ();
-}
-entry = list_next_entry__7!(entry, node);
-}
-core::ptr::null::<()>()
+    let mut entry: *mut bdb_block_entry = core::ptr::null_mut();
+    entry = unsafe {
+        list_first_entry__7!(core::ptr::addr_of_mut!((*display).vbt.bdb_blocks))
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            entry,
+            core::ptr::addr_of_mut!((*display).vbt.bdb_blocks),
+            node
+        )
+    }) == 0 {
+        if (unsafe { (*entry).section_id }) == section_id {
+            return unsafe {
+                (core::ptr::addr_of_mut!((*entry).data) as *mut u8)
+                    .wrapping_offset(3 as isize) as *const ()
+            };
+        }
+        entry = list_next_entry__6!(entry, node);
+    }
+    core::ptr::null::<()>()
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_bios_c_168 {
+struct __SlateRecord_intel_bios_c_165 {
     section_id: u32,
     min_size: u64,
 }
 
-
 /// BDB_LFP_DATA depends on BDB_LFP_DATA_PTRS,
 /// so keep the two ordered.
 /// special case
-static bdb_blocks: __SlateAlign16<[__SlateRecord_intel_bios_c_168; 16]> = __SlateAlign16([{
-let mut __t0: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t0.section_id = 1u32;
-__t0.min_size = core::mem::size_of::<bdb_general_features>() as u64;
-__t0
-}, {
-let mut __t1: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t1.section_id = 2u32;
-__t1.min_size = 5u64;
-__t1
-}, {
-let mut __t2: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t2.section_id = 9u32;
-__t2.min_size = core::mem::size_of::<bdb_psr>() as u64;
-__t2
-}, {
-let mut __t3: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t3.section_id = 12u32;
-__t3.min_size = core::mem::size_of::<bdb_driver_features>() as u64;
-__t3
-}, {
-let mut __t4: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t4.section_id = 22u32;
-__t4.min_size = core::mem::size_of::<bdb_sdvo_lvds_options>() as u64;
-__t4
-}, {
-let mut __t5: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t5.section_id = 23u32;
-__t5.min_size = core::mem::size_of::<bdb_sdvo_lvds_dtd>() as u64;
-__t5
-}, {
-let mut __t6: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t6.section_id = 27u32;
-__t6.min_size = core::mem::size_of::<bdb_edp>() as u64;
-__t6
-}, {
-let mut __t7: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t7.section_id = 40u32;
-__t7.min_size = core::mem::size_of::<bdb_lfp_options>() as u64;
-__t7
-}, {
-let mut __t8: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t8.section_id = 41u32;
-__t8.min_size = core::mem::size_of::<bdb_lfp_data_ptrs>() as u64;
-__t8
-}, {
-let mut __t9: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t9.section_id = 42u32;
-__t9.min_size = 0u64;
-__t9
-}, {
-let mut __t10: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t10.section_id = 43u32;
-__t10.min_size = core::mem::size_of::<bdb_lfp_backlight>() as u64;
-__t10
-}, {
-let mut __t11: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t11.section_id = 44u32;
-__t11.min_size = core::mem::size_of::<bdb_lfp_power>() as u64;
-__t11
-}, {
-let mut __t12: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t12.section_id = 52u32;
-__t12.min_size = core::mem::size_of::<bdb_mipi_config>() as u64;
-__t12
-}, {
-let mut __t13: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t13.section_id = 53u32;
-__t13.min_size = 1u64;
-__t13
-}, {
-let mut __t14: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t14.section_id = 56u32;
-__t14.min_size = core::mem::size_of::<bdb_compression_parameters>() as u64;
-__t14
-}, {
-let mut __t15: __SlateRecord_intel_bios_c_168 = unsafe { core::mem::zeroed() };
-__t15.section_id = 58u32;
-__t15.min_size = 2u64;
-__t15
-}]);
+static bdb_blocks: __SlateAlign16<[__SlateRecord_intel_bios_c_165; 16]> = __SlateAlign16(
+    [
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_GENERAL_FEATURES,
+            min_size: core::mem::size_of::<bdb_general_features>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_GENERAL_DEFINITIONS,
+            min_size: 5u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_PSR,
+            min_size: core::mem::size_of::<bdb_psr>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_DRIVER_FEATURES,
+            min_size: core::mem::size_of::<bdb_driver_features>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_SDVO_LVDS_OPTIONS,
+            min_size: core::mem::size_of::<bdb_sdvo_lvds_options>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_SDVO_LVDS_DTD,
+            min_size: core::mem::size_of::<bdb_sdvo_lvds_dtd>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_EDP,
+            min_size: core::mem::size_of::<bdb_edp>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_LFP_OPTIONS,
+            min_size: core::mem::size_of::<bdb_lfp_options>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_LFP_DATA_PTRS,
+            min_size: core::mem::size_of::<bdb_lfp_data_ptrs>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_LFP_DATA,
+            min_size: 0u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_LFP_BACKLIGHT,
+            min_size: core::mem::size_of::<bdb_lfp_backlight>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_LFP_POWER,
+            min_size: core::mem::size_of::<bdb_lfp_power>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_MIPI_CONFIG,
+            min_size: core::mem::size_of::<bdb_mipi_config>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_MIPI_SEQUENCE,
+            min_size: 1u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_COMPRESSION_PARAMETERS,
+            min_size: core::mem::size_of::<bdb_compression_parameters>() as u64,
+        },
+        __SlateRecord_intel_bios_c_165 {
+            section_id: BDB_GENERIC_DTD,
+            min_size: 2u64,
+        },
+    ],
+);
 
 fn lfp_data_min_size(display: *mut intel_display) -> u64 {
-let mut size: u64 = core::mem::size_of::<bdb_lfp_data>() as u64;
-let ptrs: *const bdb_lfp_data_ptrs = bdb_find_section(display, 41u32) as *const bdb_lfp_data_ptrs;
-if ptrs.is_null() {
-return 0;
-}
-if (unsafe { (*ptrs).panel_name.table_size }) != 0 {
-let mut __v0: u64;
-let __UNIQUE_ID_x__688: u64 = size;
-let __UNIQUE_ID_y__689: u64 = (((unsafe { (*ptrs).panel_name.offset }) as i32) as u64).wrapping_add(core::mem::size_of::<bdb_lfp_data_tail>() as u64);
-loop {
-if __types_ok__6!(__UNIQUE_ID_x__688, __UNIQUE_ID_y__689) == 0 {
-unsafe { __compiletime_assert_690() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__688 > __UNIQUE_ID_y__689 { __UNIQUE_ID_x__688 } else { __UNIQUE_ID_y__689 };
-size = __v0;
-}
-size
+    let mut ptrs: *const bdb_lfp_data_ptrs = core::ptr::null();
+    let mut size: u64 = 0;
+    ptrs = bdb_find_section(display, BDB_LFP_DATA_PTRS) as *const bdb_lfp_data_ptrs;
+    if ::slate_support::opaque_is_null(ptrs) {
+        return 0;
+    }
+    size = core::mem::size_of::<bdb_lfp_data>() as u64;
+    if (unsafe { (*ptrs).panel_name.table_size }) != 0 {
+        let mut __v0: u64;
+        let __UNIQUE_ID_x__688: u64 = size;
+        let __UNIQUE_ID_y__689: u64 = unsafe {
+            ((*ptrs).panel_name.offset as u64)
+                .wrapping_add(core::mem::size_of::<bdb_lfp_data_tail>() as u64)
+        };
+        if __types_ok__6!(__UNIQUE_ID_x__688, __UNIQUE_ID_y__689) == 0 {
+            unsafe { __compiletime_assert_690() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = if __UNIQUE_ID_x__688 > __UNIQUE_ID_y__689 {
+            __UNIQUE_ID_x__688
+        } else {
+            __UNIQUE_ID_y__689
+        };
+        size = __v0;
+    }
+    size
 }
 
 fn validate_lfp_data_ptrs(bdb: *const (), ptrs: *const bdb_lfp_data_ptrs) -> bool {
-let mut fp_timing_size: i32 = 0;
-let mut dvo_timing_size: i32 = 0;
-let mut panel_pnp_id_size: i32 = 0;
-let mut panel_name_size: i32 = 0;
-let mut data_block_size: i32 = 0;
-let mut lfp_data_size: i32 = 0;
-// make sure the table entries have uniform size
-let mut i: i32 = 1;
-let data_block: *const () = find_raw_section(bdb, 42u32);
-if data_block.is_null() {
-return false;
-}
-data_block_size = get_blocksize(data_block) as i32;
-if data_block_size == 0 {
-return false;
-}
-// always 3 indicating the presence of fp_timing+dvo_timing+panel_pnp_id
-if ((unsafe { (*ptrs).num_entries }) as i32) != 3 {
-return false;
-}
-fp_timing_size = (unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(0 as isize)).fp_timing.table_size }) as i32;
-dvo_timing_size = (unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(0 as isize)).dvo_timing.table_size }) as i32;
-panel_pnp_id_size = (unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(0 as isize)).panel_pnp_id.table_size }) as i32;
-panel_name_size = (unsafe { (*ptrs).panel_name.table_size }) as i32;
-// fp_timing has variable size
-if fp_timing_size < 32 || (dvo_timing_size as u64) != (core::mem::size_of::<bdb_edid_dtd>() as u64) || (panel_pnp_id_size as u64) != (core::mem::size_of::<bdb_edid_pnp_id>() as u64) {
-return false;
-}
-// panel_name is not present in old VBTs
-if panel_name_size != 0 && (panel_name_size as u64) != (core::mem::size_of::<bdb_edid_product_name>() as u64) {
-return false;
-}
-lfp_data_size = ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(1 as isize)).fp_timing.offset }) as i32).wrapping_sub((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(0 as isize)).fp_timing.offset }) as i32);
-if 16i32.wrapping_mul(lfp_data_size) > data_block_size {
-return false;
-}
-while i < 16 {
-if ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).fp_timing.table_size }) as i32) != fp_timing_size || ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).dvo_timing.table_size }) as i32) != dvo_timing_size || ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).panel_pnp_id.table_size }) as i32) != panel_pnp_id_size {
-return false;
-}
-if ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).fp_timing.offset }) as i32).wrapping_sub((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i.wrapping_sub(1) as isize)).fp_timing.offset }) as i32) != lfp_data_size || ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).dvo_timing.offset }) as i32).wrapping_sub((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i.wrapping_sub(1) as isize)).dvo_timing.offset }) as i32) != lfp_data_size || ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).panel_pnp_id.offset }) as i32).wrapping_sub((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i.wrapping_sub(1) as isize)).panel_pnp_id.offset }) as i32) != lfp_data_size {
-return false;
-}
-i = i.wrapping_add(1);
-}
-// Except for vlv/chv machines all real VBTs seem to have 6
-// unaccounted bytes in the fp_timing table. And it doesn't
-// appear to be a really intentional hole as the fp_timing
-// 0xffff terminator is always within those 6 missing bytes.
-if fp_timing_size.wrapping_add(6).wrapping_add(dvo_timing_size).wrapping_add(panel_pnp_id_size) == lfp_data_size {
-fp_timing_size = fp_timing_size.wrapping_add(6);
-}
-if fp_timing_size.wrapping_add(dvo_timing_size).wrapping_add(panel_pnp_id_size) != lfp_data_size {
-return false;
-}
-if ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(0 as isize)).fp_timing.offset }) as i32).wrapping_add(fp_timing_size) != ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(0 as isize)).dvo_timing.offset }) as i32) || ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(0 as isize)).dvo_timing.offset }) as i32).wrapping_add(dvo_timing_size) != ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(0 as isize)).panel_pnp_id.offset }) as i32) || ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(0 as isize)).panel_pnp_id.offset }) as i32).wrapping_add(panel_pnp_id_size) != lfp_data_size {
-return false;
-}
-// make sure the tables fit inside the data block
-i = 0;
-while i < 16 {
-if ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).fp_timing.offset }) as i32).wrapping_add(fp_timing_size) > data_block_size || ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).dvo_timing.offset }) as i32).wrapping_add(dvo_timing_size) > data_block_size || ((unsafe { (*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).panel_pnp_id.offset }) as i32).wrapping_add(panel_pnp_id_size) > data_block_size {
-return false;
-}
-i = i.wrapping_add(1);
-}
-if ((unsafe { (*ptrs).panel_name.offset }) as i32).wrapping_add(16i32.wrapping_mul(panel_name_size)) > data_block_size {
-return false;
-}
-// make sure fp_timing terminators are present at expected locations
-i = 0;
-while i < 16 {
-let t: *const u16 = ((unsafe { (((((data_block as *const u8).wrapping_offset(((*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(i as isize)).fp_timing.offset as i32) as isize) as *const ()) as *const u8).wrapping_offset(fp_timing_size as isize) as *const ()) as *const u8).wrapping_offset(-(2 as isize)) }) as *const ()) as *const u16;
-if ((unsafe { *t }) as i32) != 65535 {
-return false;
-}
-i = i.wrapping_add(1);
-}
-true
+    let mut fp_timing_size: i32 = 0;
+    let mut dvo_timing_size: i32 = 0;
+    let mut panel_pnp_id_size: i32 = 0;
+    let mut panel_name_size: i32 = 0;
+    let mut data_block_size: i32 = 0;
+    let mut lfp_data_size: i32 = 0;
+    let mut data_block: *const () = core::ptr::null();
+    data_block = find_raw_section(bdb, BDB_LFP_DATA);
+    if ::slate_support::opaque_is_null(data_block) {
+        return false;
+    }
+    data_block_size = get_blocksize(data_block) as i32;
+    if data_block_size == 0 {
+        return false;
+    }
+    // always 3 indicating the presence of fp_timing+dvo_timing+panel_pnp_id
+    if (unsafe { (*ptrs).num_entries as i32 }) != 3 {
+        return false;
+    }
+    fp_timing_size = unsafe {
+        (*(*ptrs).ptr.as_ptr().wrapping_offset(0 as isize)).fp_timing.table_size as i32
+    };
+    dvo_timing_size = unsafe {
+        (*(*ptrs).ptr.as_ptr().wrapping_offset(0 as isize)).dvo_timing.table_size as i32
+    };
+    panel_pnp_id_size = unsafe {
+        (*(*ptrs).ptr.as_ptr().wrapping_offset(0 as isize)).panel_pnp_id.table_size
+            as i32
+    };
+    panel_name_size = unsafe { (*ptrs).panel_name.table_size as i32 };
+    // fp_timing has variable size
+    if fp_timing_size < 32
+        || (dvo_timing_size as u64) != (core::mem::size_of::<bdb_edid_dtd>() as u64)
+        || (panel_pnp_id_size as u64)
+            != (core::mem::size_of::<bdb_edid_pnp_id>() as u64) {
+        return false;
+    }
+    // panel_name is not present in old VBTs
+    if panel_name_size != 0
+        && (panel_name_size as u64)
+            != (core::mem::size_of::<bdb_edid_product_name>() as u64) {
+        return false;
+    }
+    lfp_data_size = unsafe {
+        ((*(*ptrs).ptr.as_ptr().wrapping_offset(1 as isize)).fp_timing.offset as i32)
+            .wrapping_sub(
+                (*(*ptrs).ptr.as_ptr().wrapping_offset(0 as isize)).fp_timing.offset
+                    as i32,
+            )
+    };
+    if 16i32.wrapping_mul(lfp_data_size) > data_block_size {
+        return false;
+    }
+    // make sure the table entries have uniform size
+    for i in 1i32..16i32 {
+        if (unsafe {
+            (*(*ptrs).ptr.as_ptr().wrapping_offset(i as isize)).fp_timing.table_size
+                as i32
+        }) != fp_timing_size
+            || (unsafe {
+                (*(*ptrs).ptr.as_ptr().wrapping_offset(i as isize)).dvo_timing.table_size
+                    as i32
+            }) != dvo_timing_size
+            || (unsafe {
+                (*(*ptrs).ptr
+                    .as_ptr()
+                    .wrapping_offset(i as isize)).panel_pnp_id.table_size as i32
+            }) != panel_pnp_id_size {
+            return false;
+        }
+        if (unsafe {
+            ((*(*ptrs).ptr.as_ptr().wrapping_offset(i as isize)).fp_timing.offset as i32)
+                .wrapping_sub(
+                    (*(*ptrs).ptr
+                        .as_ptr()
+                        .wrapping_offset(i.wrapping_sub(1) as isize)).fp_timing.offset
+                        as i32,
+                )
+        }) != lfp_data_size
+            || (unsafe {
+                ((*(*ptrs).ptr.as_ptr().wrapping_offset(i as isize)).dvo_timing.offset
+                        as i32)
+                    .wrapping_sub(
+                        (*(*ptrs).ptr
+                            .as_ptr()
+                            .wrapping_offset(
+                                i.wrapping_sub(1) as isize,
+                            )).dvo_timing.offset as i32,
+                    )
+            }) != lfp_data_size
+            || (unsafe {
+                ((*(*ptrs).ptr.as_ptr().wrapping_offset(i as isize)).panel_pnp_id.offset
+                        as i32)
+                    .wrapping_sub(
+                        (*(*ptrs).ptr
+                            .as_ptr()
+                            .wrapping_offset(
+                                i.wrapping_sub(1) as isize,
+                            )).panel_pnp_id.offset as i32,
+                    )
+            }) != lfp_data_size {
+            return false;
+        }
+    }
+    // Except for vlv/chv machines all real VBTs seem to have 6
+    // unaccounted bytes in the fp_timing table. And it doesn't
+    // appear to be a really intentional hole as the fp_timing
+    // 0xffff terminator is always within those 6 missing bytes.
+    if fp_timing_size
+        .wrapping_add(6)
+        .wrapping_add(dvo_timing_size)
+        .wrapping_add(panel_pnp_id_size) == lfp_data_size {
+        fp_timing_size = fp_timing_size.wrapping_add(6);
+    }
+    if fp_timing_size.wrapping_add(dvo_timing_size).wrapping_add(panel_pnp_id_size)
+        != lfp_data_size {
+        return false;
+    }
+    if (unsafe {
+        ((*(*ptrs).ptr.as_ptr().wrapping_offset(0 as isize)).fp_timing.offset as i32)
+            .wrapping_add(fp_timing_size)
+            != ((*(*ptrs).ptr.as_ptr().wrapping_offset(0 as isize)).dvo_timing.offset
+                as i32)
+            || ((*(*ptrs).ptr.as_ptr().wrapping_offset(0 as isize)).dvo_timing.offset
+                    as i32)
+                .wrapping_add(dvo_timing_size)
+                != ((*(*ptrs).ptr
+                    .as_ptr()
+                    .wrapping_offset(0 as isize)).panel_pnp_id.offset as i32)
+    })
+        || (unsafe {
+            ((*(*ptrs).ptr.as_ptr().wrapping_offset(0 as isize)).panel_pnp_id.offset
+                    as i32)
+                .wrapping_add(panel_pnp_id_size)
+        }) != lfp_data_size {
+        return false;
+    }
+    // make sure the tables fit inside the data block
+    for i in 0i32..16i32 {
+        if (unsafe {
+            ((*(*ptrs).ptr.as_ptr().wrapping_offset(i as isize)).fp_timing.offset as i32)
+                .wrapping_add(fp_timing_size)
+        }) > data_block_size
+            || (unsafe {
+                ((*(*ptrs).ptr.as_ptr().wrapping_offset(i as isize)).dvo_timing.offset
+                        as i32)
+                    .wrapping_add(dvo_timing_size)
+            }) > data_block_size
+            || (unsafe {
+                ((*(*ptrs).ptr.as_ptr().wrapping_offset(i as isize)).panel_pnp_id.offset
+                        as i32)
+                    .wrapping_add(panel_pnp_id_size)
+            }) > data_block_size {
+            return false;
+        }
+    }
+    if (unsafe {
+        ((*ptrs).panel_name.offset as i32)
+            .wrapping_add(16i32.wrapping_mul(panel_name_size))
+    }) > data_block_size {
+        return false;
+    }
+    // make sure fp_timing terminators are present at expected locations
+    for i in 0i32..16i32 {
+        let t: *const u16 = unsafe {
+            ((((((data_block as *const u8)
+                        .wrapping_offset(
+                            (*(*ptrs).ptr
+                                .as_ptr()
+                                .wrapping_offset(i as isize)).fp_timing.offset as isize,
+                        ) as *const ()) as *const u8)
+                    .wrapping_offset(fp_timing_size as isize) as *const ()) as *const u8)
+                .wrapping_offset(-(2 as isize)) as *const ()) as *const u16
+        };
+        if (unsafe { *t as i32 }) != 0xffff {
+            return false;
+        }
+    }
+    true
 }
 
 /// make the data table offsets relative to the data block
 fn fixup_lfp_data_ptrs(bdb: *const (), ptrs_block: *mut ()) -> bool {
-let ptrs: *mut bdb_lfp_data_ptrs = ptrs_block as *mut bdb_lfp_data_ptrs;
-let offset: u32 = raw_block_offset(bdb, 42u32);
-for i in 0i32..16i32 {
-if (((unsafe { (*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(i as isize)).fp_timing.offset }) as i32) as u32) < offset || (((unsafe { (*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(i as isize)).dvo_timing.offset }) as i32) as u32) < offset || (((unsafe { (*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(i as isize)).panel_pnp_id.offset }) as i32) as u32) < offset {
-return false;
-}
-let __v0: *mut lfp_data_ptr = unsafe { (*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr }.wrapping_offset(i as isize);
-unsafe {
-(*__v0).fp_timing.offset = (((*__v0).fp_timing.offset as i32) as u32).wrapping_sub(offset) as u16;
-}
-let __v3: *mut lfp_data_ptr = unsafe { (*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr }.wrapping_offset(i as isize);
-unsafe {
-(*__v3).dvo_timing.offset = (((*__v3).dvo_timing.offset as i32) as u32).wrapping_sub(offset) as u16;
-}
-let __v6: *mut lfp_data_ptr = unsafe { (*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr }.wrapping_offset(i as isize);
-unsafe {
-(*__v6).panel_pnp_id.offset = (((*__v6).panel_pnp_id.offset as i32) as u32).wrapping_sub(offset) as u16;
-}
-}
-if (unsafe { (*ptrs).panel_name.table_size }) != 0 {
-if (((unsafe { (*ptrs).panel_name.offset }) as i32) as u32) < offset {
-return false;
-}
-unsafe {
-(*ptrs).panel_name.offset = (((*ptrs).panel_name.offset as i32) as u32).wrapping_sub(offset) as u16;
-}
-}
-validate_lfp_data_ptrs(bdb, ptrs as *const bdb_lfp_data_ptrs)
+    let ptrs: *mut bdb_lfp_data_ptrs = ptrs_block as *mut bdb_lfp_data_ptrs;
+    let mut offset: u32 = 0;
+    offset = raw_block_offset(bdb, BDB_LFP_DATA);
+    for i in 0i32..16i32 {
+        if (unsafe {
+            (*(*ptrs).ptr.as_mut_ptr().wrapping_offset(i as isize)).fp_timing.offset
+                as u32
+        }) < offset
+            || (unsafe {
+                (*(*ptrs).ptr.as_mut_ptr().wrapping_offset(i as isize)).dvo_timing.offset
+                    as u32
+            }) < offset
+            || (unsafe {
+                (*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).panel_pnp_id.offset as u32
+            }) < offset {
+            return false;
+        }
+        unsafe {
+            (*(*ptrs).ptr.as_mut_ptr().wrapping_offset(i as isize)).fp_timing.offset = ((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).fp_timing.offset as u32)
+                .wrapping_sub(offset) as u16;
+            (*(*ptrs).ptr.as_mut_ptr().wrapping_offset(i as isize)).dvo_timing.offset = ((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).dvo_timing.offset as u32)
+                .wrapping_sub(offset) as u16;
+            (*(*ptrs).ptr
+                .as_mut_ptr()
+                .wrapping_offset(i as isize)).panel_pnp_id.offset = ((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).panel_pnp_id.offset as u32)
+                .wrapping_sub(offset) as u16;
+        }
+    }
+    if (unsafe { (*ptrs).panel_name.table_size }) != 0 {
+        if (unsafe { (*ptrs).panel_name.offset as u32 }) < offset {
+            return false;
+        }
+        unsafe {
+            (*ptrs).panel_name.offset = ((*ptrs).panel_name.offset as u32)
+                .wrapping_sub(offset) as u16;
+        }
+    }
+    validate_lfp_data_ptrs(bdb, ptrs as *const bdb_lfp_data_ptrs)
 }
 
-fn make_lfp_data_ptr(table: *mut lfp_data_ptr_table, table_size: i32, total_size: i32) -> i32 {
-if total_size < table_size {
-return total_size;
-}
-unsafe {
-(*table).table_size = table_size as u8;
-}
-unsafe {
-(*table).offset = total_size.wrapping_sub(table_size) as u16;
-}
-total_size.wrapping_sub(table_size)
+fn make_lfp_data_ptr(
+    table: *mut lfp_data_ptr_table,
+    table_size: i32,
+    total_size: i32,
+) -> i32 {
+    if total_size < table_size {
+        return total_size;
+    }
+    unsafe {
+        (*table).table_size = table_size as u8;
+        (*table).offset = total_size.wrapping_sub(table_size) as u16;
+    }
+    total_size.wrapping_sub(table_size)
 }
 
-fn next_lfp_data_ptr(next: *mut lfp_data_ptr_table, prev: *const lfp_data_ptr_table, size: i32) {
-unsafe {
-(*next).table_size = (*prev).table_size;
-}
-unsafe {
-(*next).offset = ((*prev).offset as i32).wrapping_add(size) as u16;
-}
+fn next_lfp_data_ptr(
+    next: *mut lfp_data_ptr_table,
+    prev: *const lfp_data_ptr_table,
+    size: i32,
+) {
+    unsafe {
+        (*next).table_size = (*prev).table_size;
+        (*next).offset = ((*prev).offset as i32).wrapping_add(size) as u16;
+    }
 }
 
 fn generate_lfp_data_ptrs(display: *mut intel_display, bdb: *const ()) -> *mut () {
-let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut i: i32 = 1;
-let mut size: i32 = 0;
-let mut table_size: i32 = core::mem::size_of::<bdb_edid_pnp_id>() as i32;
-let mut block_size: i32 = 0;
-let mut offset: i32 = 0;
-let fp_timing_size: i32 = 38;
-let mut ptrs: *mut bdb_lfp_data_ptrs = unsafe { core::mem::zeroed() };
-// The hardcoded fp_timing_size is only valid for
-// modernish VBTs. All older VBTs definitely should
-// include block 41 and thus we don't need to
-// generate one.
-if ((unsafe { (*display).vbt.version }) as i32) < 155 {
-return core::ptr::null_mut::<()>();
-}
-let block: *const () = find_raw_section(bdb, 42u32);
-if block.is_null() {
-return core::ptr::null_mut::<()>();
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Generating LFP data table pointers\n".as_ptr() as *const u8) };
-block_size = get_blocksize(block) as i32;
-size = (fp_timing_size as u64).wrapping_add(core::mem::size_of::<bdb_edid_dtd>() as u64).wrapping_add(core::mem::size_of::<bdb_edid_pnp_id>() as u64) as i32;
-if size.wrapping_mul(16) > block_size {
-return core::ptr::null_mut::<()>();
-}
-let mut __v0: *mut ();
-let mut __v1: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof((core::mem::size_of::<bdb_lfp_data_ptrs>() as u64).wrapping_add(3), 3264u32, unsafe { *{
-__slate_compound_2 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_2)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof((core::mem::size_of::<bdb_lfp_data_ptrs>() as u64).wrapping_add(3), 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-}
-__v1 = _res;
-__v0 = __v1;
-let ptrs_block: *mut () = __v0;
-if ptrs_block.is_null() {
-return core::ptr::null_mut::<()>();
-}
-unsafe {
-*(((ptrs_block as *const u8).wrapping_offset(0 as isize) as *mut ()) as *mut u8) = 41;
-}
-unsafe {
-*(((ptrs_block as *const u8).wrapping_offset(1 as isize) as *mut ()) as *mut u16) = core::mem::size_of::<bdb_lfp_data_ptrs>() as u16;
-}
-ptrs = ((unsafe { (ptrs_block as *const u8).wrapping_offset(3 as isize) }) as *mut ()) as *mut bdb_lfp_data_ptrs;
-size = make_lfp_data_ptr(unsafe { core::ptr::addr_of_mut!((*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(0 as isize)).panel_pnp_id) }, table_size, size);
-table_size = core::mem::size_of::<bdb_edid_dtd>() as i32;
-size = make_lfp_data_ptr(unsafe { core::ptr::addr_of_mut!((*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(0 as isize)).dvo_timing) }, table_size, size);
-table_size = fp_timing_size;
-size = make_lfp_data_ptr(unsafe { core::ptr::addr_of_mut!((*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(0 as isize)).fp_timing) }, table_size, size);
-if (unsafe { (*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(0 as isize)).fp_timing.table_size }) != 0 {
-unsafe {
-(*ptrs).num_entries = ((*ptrs).num_entries as i32).wrapping_add(1) as u8;
-}
-}
-if (unsafe { (*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(0 as isize)).dvo_timing.table_size }) != 0 {
-unsafe {
-(*ptrs).num_entries = ((*ptrs).num_entries as i32).wrapping_add(1) as u8;
-}
-}
-if (unsafe { (*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(0 as isize)).panel_pnp_id.table_size }) != 0 {
-unsafe {
-(*ptrs).num_entries = ((*ptrs).num_entries as i32).wrapping_add(1) as u8;
-}
-}
-if size != 0 || ((unsafe { (*ptrs).num_entries }) as i32) != 3 {
-unsafe { kfree(ptrs_block as *const ()) };
-return core::ptr::null_mut::<()>();
-}
-size = (fp_timing_size as u64).wrapping_add(core::mem::size_of::<bdb_edid_dtd>() as u64).wrapping_add(core::mem::size_of::<bdb_edid_pnp_id>() as u64) as i32;
-while i < 16 {
-next_lfp_data_ptr(unsafe { core::ptr::addr_of_mut!((*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(i as isize)).fp_timing) }, (unsafe { core::ptr::addr_of_mut!((*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(i.wrapping_sub(1) as isize)).fp_timing) }) as *const lfp_data_ptr_table, size);
-next_lfp_data_ptr(unsafe { core::ptr::addr_of_mut!((*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(i as isize)).dvo_timing) }, (unsafe { core::ptr::addr_of_mut!((*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(i.wrapping_sub(1) as isize)).dvo_timing) }) as *const lfp_data_ptr_table, size);
-next_lfp_data_ptr(unsafe { core::ptr::addr_of_mut!((*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(i as isize)).panel_pnp_id) }, (unsafe { core::ptr::addr_of_mut!((*((*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr).wrapping_offset(i.wrapping_sub(1) as isize)).panel_pnp_id) }) as *const lfp_data_ptr_table, size);
-i = i.wrapping_add(1);
-}
-table_size = core::mem::size_of::<bdb_edid_product_name>() as i32;
-if 16i32.wrapping_mul(size.wrapping_add(table_size)) <= block_size {
-unsafe {
-(*ptrs).panel_name.table_size = table_size as u8;
-}
-unsafe {
-(*ptrs).panel_name.offset = size.wrapping_mul(16) as u16;
-}
-}
-offset = ((unsafe { (block as *const u8).offset_from(bdb as *const u8) }) as i64) as i32;
-i = 0;
-while i < 16 {
-let __v17: *mut lfp_data_ptr = unsafe { (*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr }.wrapping_offset(i as isize);
-unsafe {
-(*__v17).fp_timing.offset = ((*__v17).fp_timing.offset as i32).wrapping_add(offset) as u16;
-}
-let __v20: *mut lfp_data_ptr = unsafe { (*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr }.wrapping_offset(i as isize);
-unsafe {
-(*__v20).dvo_timing.offset = ((*__v20).dvo_timing.offset as i32).wrapping_add(offset) as u16;
-}
-let __v23: *mut lfp_data_ptr = unsafe { (*ptrs).ptr.as_mut_ptr() as *mut lfp_data_ptr }.wrapping_offset(i as isize);
-unsafe {
-(*__v23).panel_pnp_id.offset = ((*__v23).panel_pnp_id.offset as i32).wrapping_add(offset) as u16;
-}
-i = i.wrapping_add(1);
-}
-if (unsafe { (*ptrs).panel_name.table_size }) != 0 {
-unsafe {
-(*ptrs).panel_name.offset = ((*ptrs).panel_name.offset as i32).wrapping_add(offset) as u16;
-}
-}
-ptrs_block
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut size: i32 = 0;
+    let mut table_size: i32 = 0;
+    let mut block_size: i32 = 0;
+    let mut offset: i32 = 0;
+    let mut fp_timing_size: i32 = 0;
+    let mut ptrs: *mut bdb_lfp_data_ptrs = core::ptr::null_mut();
+    let mut block: *const () = core::ptr::null();
+    let mut ptrs_block: *mut () = core::ptr::null_mut();
+    // The hardcoded fp_timing_size is only valid for
+    // modernish VBTs. All older VBTs definitely should
+    // include block 41 and thus we don't need to
+    // generate one.
+    if (unsafe { (*display).vbt.version as i32 }) < 155 {
+        return core::ptr::null_mut::<()>();
+    }
+    fp_timing_size = 38;
+    block = find_raw_section(bdb, BDB_LFP_DATA);
+    if ::slate_support::opaque_is_null(block) {
+        return core::ptr::null_mut::<()>();
+    }
+    unsafe {
+        drm_dbg_kms!(
+            (*display).drm,
+            c"Generating LFP data table pointers\n".as_ptr() as *mut u8
+        );
+    }
+    block_size = get_blocksize(block) as i32;
+    size = (fp_timing_size as u64)
+        .wrapping_add(core::mem::size_of::<bdb_edid_dtd>() as u64)
+        .wrapping_add(core::mem::size_of::<bdb_edid_pnp_id>() as u64) as i32;
+    if size.wrapping_mul(16) > block_size {
+        return core::ptr::null_mut::<()>();
+    }
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            (core::mem::size_of::<bdb_lfp_data_ptrs>() as u64).wrapping_add(3),
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_2)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            (core::mem::size_of::<bdb_lfp_data_ptrs>() as u64).wrapping_add(3),
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    ptrs_block = __v0;
+    if ::slate_support::opaque_is_null(ptrs_block) {
+        return core::ptr::null_mut::<()>();
+    }
+    unsafe {
+        *(((ptrs_block as *const u8).wrapping_offset(0 as isize) as *mut ())
+            as *mut u8) = BDB_LFP_DATA_PTRS as u8;
+        *(((ptrs_block as *const u8).wrapping_offset(1 as isize) as *mut ())
+            as *mut u16) = core::mem::size_of::<bdb_lfp_data_ptrs>() as u16;
+    }
+    ptrs = unsafe {
+        ((ptrs_block as *const u8).wrapping_offset(3 as isize) as *mut ())
+            as *mut bdb_lfp_data_ptrs
+    };
+    table_size = core::mem::size_of::<bdb_edid_pnp_id>() as i32;
+    size = make_lfp_data_ptr(
+        unsafe {
+            core::ptr::addr_of_mut!((*(*ptrs).ptr
+                .as_mut_ptr()
+                .wrapping_offset(0 as isize)).panel_pnp_id)
+        },
+        table_size,
+        size,
+    );
+    table_size = core::mem::size_of::<bdb_edid_dtd>() as i32;
+    size = make_lfp_data_ptr(
+        unsafe {
+            core::ptr::addr_of_mut!((*(*ptrs).ptr
+                .as_mut_ptr()
+                .wrapping_offset(0 as isize)).dvo_timing)
+        },
+        table_size,
+        size,
+    );
+    table_size = fp_timing_size;
+    size = make_lfp_data_ptr(
+        unsafe {
+            core::ptr::addr_of_mut!((*(*ptrs).ptr
+                .as_mut_ptr()
+                .wrapping_offset(0 as isize)).fp_timing)
+        },
+        table_size,
+        size,
+    );
+    if (unsafe {
+        (*(*ptrs).ptr.as_mut_ptr().wrapping_offset(0 as isize)).fp_timing.table_size
+    }) != 0 {
+        unsafe {
+            (*ptrs).num_entries = ((*ptrs).num_entries as i32).wrapping_add(1) as u8;
+        }
+    }
+    if (unsafe {
+        (*(*ptrs).ptr.as_mut_ptr().wrapping_offset(0 as isize)).dvo_timing.table_size
+    }) != 0 {
+        unsafe {
+            (*ptrs).num_entries = ((*ptrs).num_entries as i32).wrapping_add(1) as u8;
+        }
+    }
+    if (unsafe {
+        (*(*ptrs).ptr.as_mut_ptr().wrapping_offset(0 as isize)).panel_pnp_id.table_size
+    }) != 0 {
+        unsafe {
+            (*ptrs).num_entries = ((*ptrs).num_entries as i32).wrapping_add(1) as u8;
+        }
+    }
+    if size != 0 || (unsafe { (*ptrs).num_entries as i32 }) != 3 {
+        unsafe { kfree(ptrs_block as *const ()) };
+        return core::ptr::null_mut::<()>();
+    }
+    size = (fp_timing_size as u64)
+        .wrapping_add(core::mem::size_of::<bdb_edid_dtd>() as u64)
+        .wrapping_add(core::mem::size_of::<bdb_edid_pnp_id>() as u64) as i32;
+    for i in 1i32..16i32 {
+        unsafe {
+            next_lfp_data_ptr(
+                core::ptr::addr_of_mut!((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).fp_timing),
+                core::ptr::addr_of_mut!((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i.wrapping_sub(1) as isize)).fp_timing)
+                    as *const lfp_data_ptr_table,
+                size,
+            )
+        };
+        unsafe {
+            next_lfp_data_ptr(
+                core::ptr::addr_of_mut!((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).dvo_timing),
+                core::ptr::addr_of_mut!((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i.wrapping_sub(1) as isize)).dvo_timing)
+                    as *const lfp_data_ptr_table,
+                size,
+            )
+        };
+        unsafe {
+            next_lfp_data_ptr(
+                core::ptr::addr_of_mut!((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).panel_pnp_id),
+                core::ptr::addr_of_mut!((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i.wrapping_sub(1) as isize)).panel_pnp_id)
+                    as *const lfp_data_ptr_table,
+                size,
+            )
+        };
+    }
+    table_size = core::mem::size_of::<bdb_edid_product_name>() as i32;
+    if 16i32.wrapping_mul(size.wrapping_add(table_size)) <= block_size {
+        unsafe {
+            (*ptrs).panel_name.table_size = table_size as u8;
+            (*ptrs).panel_name.offset = size.wrapping_mul(16) as u16;
+        }
+    }
+    offset = unsafe {
+        ((block as *const u8).offset_from(bdb as *const u8) as i64) as i32
+    };
+    for i in 0i32..16i32 {
+        unsafe {
+            (*(*ptrs).ptr.as_mut_ptr().wrapping_offset(i as isize)).fp_timing.offset = ((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).fp_timing.offset as i32)
+                .wrapping_add(offset) as u16;
+            (*(*ptrs).ptr.as_mut_ptr().wrapping_offset(i as isize)).dvo_timing.offset = ((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).dvo_timing.offset as i32)
+                .wrapping_add(offset) as u16;
+            (*(*ptrs).ptr
+                .as_mut_ptr()
+                .wrapping_offset(i as isize)).panel_pnp_id.offset = ((*(*ptrs).ptr
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).panel_pnp_id.offset as i32)
+                .wrapping_add(offset) as u16;
+        }
+    }
+    if (unsafe { (*ptrs).panel_name.table_size }) != 0 {
+        unsafe {
+            (*ptrs).panel_name.offset = ((*ptrs).panel_name.offset as i32)
+                .wrapping_add(offset) as u16;
+        }
+    }
+    ptrs_block
 }
 
-fn init_bdb_block(display: *mut intel_display, bdb: *const (), section_id: u32, min_size: u64) {
-let mut __slate_compound_13: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_15: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_18: u64 = unsafe { core::mem::zeroed() };
-let mut entry: *mut bdb_block_entry = unsafe { core::mem::zeroed() };
-let mut temp_block: *mut () = core::ptr::null_mut::<()>();
-let mut block: *const () = unsafe { core::mem::zeroed() };
-let mut block_size: u64 = 0;
-block = find_raw_section(bdb, section_id);
-// Modern VBTs lack the LFP data table pointers block, make one up
-if block.is_null() && (section_id as u32) == 41 {
-temp_block = generate_lfp_data_ptrs(display, bdb);
-if !temp_block.is_null() {
-block = ((unsafe { (temp_block as *const u8).wrapping_offset(3 as isize) }) as *mut ()) as *const ();
-}
-}
-if block.is_null() {
-return;
-}
-let mut __v0: i64;
-let __ret_warn_on: i32 = (min_size == 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] Block %d min_size is zero\n".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), section_id as u32) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_init_bdb_block_3, sym __slate_asm_string_init_bdb_block_4, const 479 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), section_id as u32) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-block_size = get_blocksize(block) as u64;
-// Version number and new block size are considered
-// part of the header for MIPI sequenece block v3+.
-if (section_id as u32) == 53 && ((unsafe { *(block as *const u8) }) as i32) >= 3 {
-block_size = block_size.wrapping_add(5);
-}
-let mut __v8: *mut bdb_block_entry;
-let mut __count: u64 = 0;
-let mut __v9: u64;
-let __UNIQUE_ID_x__692: u64 = min_size;
-let __UNIQUE_ID_y__693: u64 = block_size;
-loop {
-if __types_ok__6!(__UNIQUE_ID_x__692, __UNIQUE_ID_y__693) == 0 {
-unsafe { __compiletime_assert_694() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v9 = if __UNIQUE_ID_x__692 > __UNIQUE_ID_y__693 { __UNIQUE_ID_x__692 } else { __UNIQUE_ID_y__693 };
-__count = __v9.wrapping_add(3);
-let __obj_size: u64 = struct_size_t__2!(__count);
-let mut __v11: *mut ();
-let mut __v12: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_13 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_13)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_15 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_15)
-} });
-}
-__v12 = _res;
-__v11 = __v12;
-let __obj_ptr: *mut bdb_block_entry = __v11 as *mut bdb_block_entry;
-if !__obj_ptr.is_null() {
-let mut __v16: u64;
-let __v17: u64 = __count;
-unsafe {
-*core::ptr::addr_of_mut!(*{
-__slate_compound_18 = 0u64;
-core::ptr::addr_of_mut!(__slate_compound_18)
-}) = __v17;
-}
-__v16 = __v17;
-}
-__v8 = __obj_ptr;
-entry = __v8;
-if entry.is_null() {
-unsafe { kfree(temp_block as *const ()) };
-return;
-}
-unsafe {
-(*entry).section_id = section_id;
-}
-unsafe { memcpy((core::ptr::addr_of_mut!((*entry).data) as *mut u8) as *mut (), (block as *const u8).wrapping_offset(-(3 as isize)) as *const (), block_size.wrapping_add(3)) };
-unsafe { kfree(temp_block as *const ()) };
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Found BDB block %d (size %zu, min size %zu)\n".as_ptr() as *const u8, section_id as u32, block_size, min_size) };
-let __v19: bool = (section_id as u32) == 41 && !fixup_lfp_data_ptrs(bdb, unsafe { core::ptr::addr_of_mut!((*entry).data) as *mut u8 }.wrapping_offset(3 as isize) as *mut ());
-if __v19 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* VBT has malformed LFP data table pointers\n".as_ptr() as *const u8) };
-unsafe { kfree(entry as *const ()) };
-return;
-}
-list_add_tail(unsafe { core::ptr::addr_of_mut!((*entry).node) }, unsafe { core::ptr::addr_of_mut!((*display).vbt.bdb_blocks) });
+fn init_bdb_block(
+    display: *mut intel_display,
+    bdb: *const (),
+    section_id: u32,
+    min_size: u64,
+) {
+    let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_10: u64 = unsafe { core::mem::zeroed() };
+    let mut entry: *mut bdb_block_entry = core::ptr::null_mut();
+    let mut temp_block: *mut () = core::ptr::null_mut::<()>();
+    let mut block: *const () = core::ptr::null();
+    let mut block_size: u64 = 0;
+    block = find_raw_section(bdb, section_id);
+    // Modern VBTs lack the LFP data table pointers block, make one up
+    if ::slate_support::opaque_is_null(block) && section_id == BDB_LFP_DATA_PTRS {
+        temp_block = generate_lfp_data_ptrs(display, bdb);
+        if !::slate_support::opaque_is_null(temp_block) {
+            block = unsafe {
+                ((temp_block as *const u8).wrapping_offset(3 as isize) as *mut ())
+                    as *const ()
+            };
+        }
+    }
+    if ::slate_support::opaque_is_null(block) {
+        return;
+    }
+    let __ret_warn_on: i32 = (min_size == 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s %s: [drm] Block %d min_size is zero\n".as_ptr() as *const u8,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                section_id,
+            )
+        };
+        let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v0 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v1: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_init_bdb_block_2,
+                sym __slate_asm_string_init_bdb_block_3,
+                const 479i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v1 = bug;
+        unsafe {
+            __v0
+                .unwrap()(
+                __v1,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                section_id,
+            )
+        };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    block_size = get_blocksize(block) as u64;
+    // Version number and new block size are considered
+    // part of the header for MIPI sequenece block v3+.
+    if section_id == BDB_MIPI_SEQUENCE
+        && (unsafe { *(block as *const u8) as i32 }) >= 3 {
+        block_size = block_size.wrapping_add(5);
+    }
+    let mut __v4: *mut bdb_block_entry;
+    let mut __v5: u64;
+    let __UNIQUE_ID_x__692: u64 = min_size;
+    let __UNIQUE_ID_y__693: u64 = block_size;
+    if __types_ok__6!(__UNIQUE_ID_x__692, __UNIQUE_ID_y__693) == 0 {
+        unsafe { __compiletime_assert_694() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v5 = if __UNIQUE_ID_x__692 > __UNIQUE_ID_y__693 {
+        __UNIQUE_ID_x__692
+    } else {
+        __UNIQUE_ID_y__693
+    };
+    let __count: u64 = __v5.wrapping_add(3);
+    let __obj_size: u64 = struct_size_t__2!(__count);
+    let mut __v6: *mut ();
+    let mut __v7: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_8 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_8)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_9 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_9)
+                }
+            },
+        );
+    }
+    __v7 = _res;
+    __v6 = __v7;
+    let __obj_ptr: *mut bdb_block_entry = __v6 as *mut bdb_block_entry;
+    if !::slate_support::opaque_is_null(__obj_ptr) {
+        unsafe {
+            *core::ptr::addr_of_mut!(*{
+                __slate_compound_10 = 0u64;
+                core::ptr::addr_of_mut!(__slate_compound_10)
+            }) = __count;
+        }
+        __count;
+    }
+    __v4 = __obj_ptr;
+    entry = __v4;
+    if ::slate_support::opaque_is_null(entry) {
+        unsafe { kfree(temp_block as *const ()) };
+        return;
+    }
+    unsafe {
+        (*entry).section_id = section_id;
+    }
+    unsafe {
+        memcpy(
+            core::ptr::addr_of_mut!((*entry).data) as *mut (),
+            (block as *const u8).wrapping_offset(-(3 as isize)) as *const (),
+            block_size.wrapping_add(3),
+        )
+    };
+    unsafe { kfree(temp_block as *const ()) };
+    unsafe {
+        drm_dbg_kms__4!(
+            (*display).drm,
+            c"Found BDB block %d (size %zu, min size %zu)\n".as_ptr() as *mut u8,
+            section_id,
+            block_size,
+            min_size
+        );
+    }
+    if section_id == BDB_LFP_DATA_PTRS
+        && !fixup_lfp_data_ptrs(
+            bdb,
+            unsafe {
+                (core::ptr::addr_of_mut!((*entry).data) as *mut u8)
+                    .wrapping_offset(3 as isize) as *mut ()
+            },
+        ) {
+        dev_printk_index_wrap__2!(
+            __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+            c"[drm] *ERROR* VBT has malformed LFP data table pointers\n".as_ptr()
+                as *mut u8
+        );
+        unsafe { kfree(entry as *const ()) };
+        return;
+    }
+    unsafe {
+        list_add_tail(
+            core::ptr::addr_of_mut!((*entry).node),
+            core::ptr::addr_of_mut!((*display).vbt.bdb_blocks),
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_691: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_691: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 fn init_bdb_blocks(display: *mut intel_display, bdb: *const ()) {
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__179!() {
-let section_id: u32 = unsafe { bdb_blocks.0[i as usize].section_id };
-let mut min_size: u64 = unsafe { bdb_blocks.0[i as usize].min_size };
-if (section_id as u32) == 42 {
-min_size = lfp_data_min_size(display);
-}
-init_bdb_block(display, bdb, section_id, min_size);
-i = i.wrapping_add(1);
-}
-}
-
-fn fill_detail_timing_data(display: *mut intel_display, panel_fixed_mode: *mut drm_display_mode, dvo_timing: *const bdb_edid_dtd) {
-unsafe {
-(*panel_fixed_mode).hdisplay = (((*dvo_timing).__slate_bits_0.__get_hactive_hi() as i32) << 8i32 | ((*dvo_timing).hactive_lo as i32)) as u16;
-}
-unsafe {
-(*panel_fixed_mode).hsync_start = ((*panel_fixed_mode).hdisplay as i32).wrapping_add(((*dvo_timing).__slate_bits_2.__get_hsync_off_hi() as i32) << 8i32 | ((*dvo_timing).hsync_off_lo as i32)) as u16;
-}
-unsafe {
-(*panel_fixed_mode).hsync_end = ((*panel_fixed_mode).hsync_start as i32).wrapping_add(((*dvo_timing).__slate_bits_2.__get_hsync_pulse_width_hi() as i32) << 8i32 | ((*dvo_timing).hsync_pulse_width_lo as i32)) as u16;
-}
-unsafe {
-(*panel_fixed_mode).htotal = ((*panel_fixed_mode).hdisplay as i32).wrapping_add(((*dvo_timing).__slate_bits_0.__get_hblank_hi() as i32) << 8i32 | ((*dvo_timing).hblank_lo as i32)) as u16;
-}
-unsafe {
-(*panel_fixed_mode).vdisplay = (((*dvo_timing).__slate_bits_1.__get_vactive_hi() as i32) << 8i32 | ((*dvo_timing).vactive_lo as i32)) as u16;
-}
-unsafe {
-(*panel_fixed_mode).vsync_start = ((*panel_fixed_mode).vdisplay as i32).wrapping_add(((*dvo_timing).__slate_bits_2.__get_vsync_off_hi() as i32) << 4i32 | ((*dvo_timing).__slate_bits_2.__get_vsync_off_lo() as i32)) as u16;
-}
-unsafe {
-(*panel_fixed_mode).vsync_end = ((*panel_fixed_mode).vsync_start as i32).wrapping_add(((*dvo_timing).__slate_bits_2.__get_vsync_pulse_width_hi() as i32) << 4i32 | ((*dvo_timing).__slate_bits_2.__get_vsync_pulse_width_lo() as i32)) as u16;
-}
-unsafe {
-(*panel_fixed_mode).vtotal = ((*panel_fixed_mode).vdisplay as i32).wrapping_add(((*dvo_timing).__slate_bits_1.__get_vblank_hi() as i32) << 8i32 | ((*dvo_timing).vblank_lo as i32)) as u16;
-}
-unsafe {
-(*panel_fixed_mode).clock = ((*dvo_timing).clock as i32).wrapping_mul(10);
-}
-unsafe {
-(*panel_fixed_mode).r#type = 8u8;
-}
-if ((unsafe { (*dvo_timing).__slate_bits_4.__get_hsync_positive() }) as i32) != 0 {
-unsafe {
-(*panel_fixed_mode).flags = (*panel_fixed_mode).flags | 1u32;
-}
-} else {
-unsafe {
-(*panel_fixed_mode).flags = (*panel_fixed_mode).flags | 2u32;
-}
-}
-if ((unsafe { (*dvo_timing).__slate_bits_4.__get_vsync_positive() }) as i32) != 0 {
-unsafe {
-(*panel_fixed_mode).flags = (*panel_fixed_mode).flags | 4u32;
-}
-} else {
-unsafe {
-(*panel_fixed_mode).flags = (*panel_fixed_mode).flags | 8u32;
-}
-}
-unsafe {
-(*panel_fixed_mode).width_mm = (((*dvo_timing).__slate_bits_3.__get_himage_hi() as i32) << 8i32 | ((*dvo_timing).himage_lo as i32)) as u16;
-}
-unsafe {
-(*panel_fixed_mode).height_mm = (((*dvo_timing).__slate_bits_3.__get_vimage_hi() as i32) << 8i32 | ((*dvo_timing).vimage_lo as i32)) as u16;
-}
-// Some VBTs have bogus h/vsync_end values
-if ((unsafe { (*panel_fixed_mode).hsync_end }) as i32) > ((unsafe { (*panel_fixed_mode).htotal }) as i32) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"reducing hsync_end %d->%d\n".as_ptr() as *const u8, (*panel_fixed_mode).hsync_end as i32, (*panel_fixed_mode).htotal as i32) };
-unsafe {
-(*panel_fixed_mode).hsync_end = (*panel_fixed_mode).htotal;
-}
-}
-if ((unsafe { (*panel_fixed_mode).vsync_end }) as i32) > ((unsafe { (*panel_fixed_mode).vtotal }) as i32) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"reducing vsync_end %d->%d\n".as_ptr() as *const u8, (*panel_fixed_mode).vsync_end as i32, (*panel_fixed_mode).vtotal as i32) };
-unsafe {
-(*panel_fixed_mode).vsync_end = (*panel_fixed_mode).vtotal;
-}
-}
-unsafe { drm_mode_set_name(panel_fixed_mode) };
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__178!() {
+        let section_id: u32 = bdb_blocks.0[i as usize].section_id;
+        let mut min_size: u64 = bdb_blocks.0[i as usize].min_size;
+        if section_id == BDB_LFP_DATA {
+            min_size = lfp_data_min_size(display);
+        }
+        init_bdb_block(display, bdb, section_id, min_size);
+        i = i.wrapping_add(1);
+    }
 }
 
-fn get_lfp_dvo_timing(data: *const bdb_lfp_data, ptrs: *const bdb_lfp_data_ptrs, index: i32) -> *const bdb_edid_dtd {
-((unsafe { (data as *const u8).wrapping_offset(((*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(index as isize)).dvo_timing.offset as i32) as isize) }) as *const ()) as *const bdb_edid_dtd
+fn fill_detail_timing_data(
+    display: *mut intel_display,
+    panel_fixed_mode: *mut drm_display_mode,
+    dvo_timing: *const bdb_edid_dtd,
+) {
+    unsafe {
+        (*panel_fixed_mode).hdisplay = (((*dvo_timing).__slate_bits_0.__get_hactive_hi()
+            as i32) << 8i32 | ((*dvo_timing).hactive_lo as i32)) as u16;
+        (*panel_fixed_mode).hsync_start = ((*panel_fixed_mode).hdisplay as i32)
+            .wrapping_add(
+                ((*dvo_timing).__slate_bits_2.__get_hsync_off_hi() as i32) << 8i32
+                    | ((*dvo_timing).hsync_off_lo as i32),
+            ) as u16;
+        (*panel_fixed_mode).hsync_end = ((*panel_fixed_mode).hsync_start as i32)
+            .wrapping_add(
+                ((*dvo_timing).__slate_bits_2.__get_hsync_pulse_width_hi() as i32)
+                    << 8i32 | ((*dvo_timing).hsync_pulse_width_lo as i32),
+            ) as u16;
+        (*panel_fixed_mode).htotal = ((*panel_fixed_mode).hdisplay as i32)
+            .wrapping_add(
+                ((*dvo_timing).__slate_bits_0.__get_hblank_hi() as i32) << 8i32
+                    | ((*dvo_timing).hblank_lo as i32),
+            ) as u16;
+        (*panel_fixed_mode).vdisplay = (((*dvo_timing).__slate_bits_1.__get_vactive_hi()
+            as i32) << 8i32 | ((*dvo_timing).vactive_lo as i32)) as u16;
+        (*panel_fixed_mode).vsync_start = ((*panel_fixed_mode).vdisplay as i32)
+            .wrapping_add(
+                ((*dvo_timing).__slate_bits_2.__get_vsync_off_hi() as i32) << 4i32
+                    | ((*dvo_timing).__slate_bits_2.__get_vsync_off_lo() as i32),
+            ) as u16;
+        (*panel_fixed_mode).vsync_end = ((*panel_fixed_mode).vsync_start as i32)
+            .wrapping_add(
+                ((*dvo_timing).__slate_bits_2.__get_vsync_pulse_width_hi() as i32)
+                    << 4i32
+                    | ((*dvo_timing).__slate_bits_2.__get_vsync_pulse_width_lo() as i32),
+            ) as u16;
+        (*panel_fixed_mode).vtotal = ((*panel_fixed_mode).vdisplay as i32)
+            .wrapping_add(
+                ((*dvo_timing).__slate_bits_1.__get_vblank_hi() as i32) << 8i32
+                    | ((*dvo_timing).vblank_lo as i32),
+            ) as u16;
+        (*panel_fixed_mode).clock = ((*dvo_timing).clock as i32).wrapping_mul(10);
+        (*panel_fixed_mode).r#type = DRM_MODE_TYPE_PREFERRED as u8;
+    }
+    if (unsafe { (*dvo_timing).__slate_bits_4.__get_hsync_positive() as i32 }) != 0 {
+        unsafe {
+            (*panel_fixed_mode).flags |= DRM_MODE_FLAG_PHSYNC as u32;
+        }
+    } else {
+        unsafe {
+            (*panel_fixed_mode).flags |= DRM_MODE_FLAG_NHSYNC as u32;
+        }
+    }
+    if (unsafe { (*dvo_timing).__slate_bits_4.__get_vsync_positive() as i32 }) != 0 {
+        unsafe {
+            (*panel_fixed_mode).flags |= DRM_MODE_FLAG_PVSYNC as u32;
+        }
+    } else {
+        unsafe {
+            (*panel_fixed_mode).flags |= DRM_MODE_FLAG_NVSYNC as u32;
+        }
+    }
+    unsafe {
+        (*panel_fixed_mode).width_mm = (((*dvo_timing).__slate_bits_3.__get_himage_hi()
+            as i32) << 8i32 | ((*dvo_timing).himage_lo as i32)) as u16;
+        (*panel_fixed_mode).height_mm = (((*dvo_timing).__slate_bits_3.__get_vimage_hi()
+            as i32) << 8i32 | ((*dvo_timing).vimage_lo as i32)) as u16;
+    }
+    // Some VBTs have bogus h/vsync_end values
+    if unsafe {
+        ((*panel_fixed_mode).hsync_end as i32) > ((*panel_fixed_mode).htotal as i32)
+    } {
+        unsafe {
+            drm_dbg_kms__3!(
+                (*display).drm,
+                c"reducing hsync_end %d->%d\n".as_ptr() as *mut u8,
+                (*panel_fixed_mode).hsync_end as i32,
+                (*panel_fixed_mode).htotal as i32
+            );
+            (*panel_fixed_mode).hsync_end = (*panel_fixed_mode).htotal;
+        }
+    }
+    if unsafe {
+        ((*panel_fixed_mode).vsync_end as i32) > ((*panel_fixed_mode).vtotal as i32)
+    } {
+        unsafe {
+            drm_dbg_kms__3!(
+                (*display).drm,
+                c"reducing vsync_end %d->%d\n".as_ptr() as *mut u8,
+                (*panel_fixed_mode).vsync_end as i32,
+                (*panel_fixed_mode).vtotal as i32
+            );
+            (*panel_fixed_mode).vsync_end = (*panel_fixed_mode).vtotal;
+        }
+    }
+    unsafe { drm_mode_set_name(panel_fixed_mode) };
 }
 
-fn get_lfp_fp_timing(data: *const bdb_lfp_data, ptrs: *const bdb_lfp_data_ptrs, index: i32) -> *const fp_timing {
-((unsafe { (data as *const u8).wrapping_offset(((*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(index as isize)).fp_timing.offset as i32) as isize) }) as *const ()) as *const fp_timing
+fn get_lfp_dvo_timing(
+    data: *const bdb_lfp_data,
+    ptrs: *const bdb_lfp_data_ptrs,
+    index: i32,
+) -> *const bdb_edid_dtd {
+    unsafe {
+        (((data as *const ()) as *const u8)
+            .wrapping_offset(
+                (*(*ptrs).ptr.as_ptr().wrapping_offset(index as isize)).dvo_timing.offset
+                    as isize,
+            ) as *const ()) as *const bdb_edid_dtd
+    }
 }
 
-fn get_lfp_pnp_id(data: *const bdb_lfp_data, ptrs: *const bdb_lfp_data_ptrs, index: i32) -> *const drm_edid_product_id {
-// These two are supposed to have the same layout in memory.
-loop {
-if ((const { core::mem::size_of::<bdb_edid_pnp_id>() }) as u64) != ((const { core::mem::size_of::<drm_edid_product_id>() }) as u64) {
-unsafe { __compiletime_assert_695() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-((unsafe { (data as *const u8).wrapping_offset(((*((*ptrs).ptr.as_ptr() as *const lfp_data_ptr).wrapping_offset(index as isize)).panel_pnp_id.offset as i32) as isize) }) as *const ()) as *const drm_edid_product_id
+fn get_lfp_fp_timing(
+    data: *const bdb_lfp_data,
+    ptrs: *const bdb_lfp_data_ptrs,
+    index: i32,
+) -> *const fp_timing {
+    unsafe {
+        (((data as *const ()) as *const u8)
+            .wrapping_offset(
+                (*(*ptrs).ptr.as_ptr().wrapping_offset(index as isize)).fp_timing.offset
+                    as isize,
+            ) as *const ()) as *const fp_timing
+    }
 }
 
-fn get_lfp_data_tail(data: *const bdb_lfp_data, ptrs: *const bdb_lfp_data_ptrs) -> *const bdb_lfp_data_tail {
-if (unsafe { (*ptrs).panel_name.table_size }) != 0 {
-return ((unsafe { (data as *const u8).wrapping_offset(((*ptrs).panel_name.offset as i32) as isize) }) as *const ()) as *const bdb_lfp_data_tail;
-} else {
-return core::ptr::null::<bdb_lfp_data_tail>();
+fn get_lfp_pnp_id(
+    data: *const bdb_lfp_data,
+    ptrs: *const bdb_lfp_data_ptrs,
+    index: i32,
+) -> *const drm_edid_product_id {
+    // These two are supposed to have the same layout in memory.
+    if ((const { core::mem::size_of::<bdb_edid_pnp_id>() }) as u64)
+        != ((const { core::mem::size_of::<drm_edid_product_id>() }) as u64) {
+        unsafe { __compiletime_assert_695() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        (((data as *const ()) as *const u8)
+            .wrapping_offset(
+                (*(*ptrs).ptr
+                    .as_ptr()
+                    .wrapping_offset(index as isize)).panel_pnp_id.offset as isize,
+            ) as *const ()) as *const drm_edid_product_id
+    }
 }
+
+fn get_lfp_data_tail(
+    data: *const bdb_lfp_data,
+    ptrs: *const bdb_lfp_data_ptrs,
+) -> *const bdb_lfp_data_tail {
+    if (unsafe { (*ptrs).panel_name.table_size }) != 0 {
+        return unsafe {
+            (((data as *const ()) as *const u8)
+                .wrapping_offset((*ptrs).panel_name.offset as isize) as *const ())
+                as *const bdb_lfp_data_tail
+        };
+    } else {
+        return core::ptr::null::<bdb_lfp_data_tail>();
+    }
 }
 
 fn is_panel_type_valid(panel_type: i32) -> bool {
-panel_type >= 0 && panel_type < 16
+    panel_type >= 0 && panel_type < 16
 }
 
 fn is_panel_type_pnp(panel_type: i32) -> bool {
-panel_type == 255
+    panel_type == 0xff
 }
 
 fn is_panel_type_valid_or_pnp(panel_type: i32) -> bool {
-is_panel_type_valid(panel_type) || is_panel_type_pnp(panel_type)
+    is_panel_type_valid(panel_type) || is_panel_type_pnp(panel_type)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.intel_bios.opregion_get_panel_type")]
-extern "C" fn opregion_get_panel_type(display: *mut intel_display, devdata: *const intel_bios_encoder_data, drm_edid: *const drm_edid, use_fallback: bool) -> i32 {
-unsafe { intel_opregion_get_panel_type(display) }
+extern "C" fn opregion_get_panel_type(
+    display: *mut intel_display,
+    devdata: *const intel_bios_encoder_data,
+    drm_edid: *const drm_edid,
+    use_fallback: bool,
+) -> i32 {
+    unsafe { intel_opregion_get_panel_type(display) }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.intel_bios.vbt_get_panel_type")]
-extern "C" fn vbt_get_panel_type(display: *mut intel_display, devdata: *const intel_bios_encoder_data, drm_edid: *const drm_edid, use_fallback: bool) -> i32 {
-let lfp_options: *const bdb_lfp_options = bdb_find_section(display, 40u32) as *const bdb_lfp_options;
-if lfp_options.is_null() {
-return 1i32.wrapping_neg();
-}
-if !is_panel_type_valid_or_pnp((unsafe { (*lfp_options).panel_type }) as i32) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Invalid VBT panel type 0x%x\n".as_ptr() as *const u8, (*lfp_options).panel_type as i32) };
-return 1i32.wrapping_neg();
-}
-if !devdata.is_null() && ((unsafe { (*devdata).child.handle }) as i32) == 128 {
-if !is_panel_type_valid_or_pnp((unsafe { (*lfp_options).panel_type2 }) as i32) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Invalid VBT panel type 2 0x%x\n".as_ptr() as *const u8, (*lfp_options).panel_type2 as i32) };
-return 1i32.wrapping_neg();
-}
-return (unsafe { (*lfp_options).panel_type2 }) as i32;
-}
-let mut __v0: i64;
-let __ret_warn_on: i32 = (!devdata.is_null() && ((unsafe { (*devdata).child.handle }) as i32) != 8) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(devdata && devdata->child.handle != 0x0008)".as_ptr() as *mut u8) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_vbt_get_panel_type_3, sym __slate_asm_string_vbt_get_panel_type_4, const 675 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(devdata && devdata->child.handle != 0x0008)".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-(unsafe { (*lfp_options).panel_type }) as i32
+extern "C" fn vbt_get_panel_type(
+    display: *mut intel_display,
+    devdata: *const intel_bios_encoder_data,
+    drm_edid: *const drm_edid,
+    use_fallback: bool,
+) -> i32 {
+    let mut lfp_options: *const bdb_lfp_options = core::ptr::null();
+    lfp_options = bdb_find_section(display, BDB_LFP_OPTIONS) as *const bdb_lfp_options;
+    if ::slate_support::opaque_is_null(lfp_options) {
+        return -1;
+    }
+    if !is_panel_type_valid_or_pnp(unsafe { (*lfp_options).panel_type as i32 }) {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"Invalid VBT panel type 0x%x\n".as_ptr() as *mut u8,
+                (*lfp_options).panel_type as i32
+            );
+        }
+        return -1;
+    }
+    if !::slate_support::opaque_is_null(devdata)
+        && (unsafe { (*devdata).child.handle as i32 }) == DEVICE_HANDLE_LFP2 {
+        if !is_panel_type_valid_or_pnp(unsafe { (*lfp_options).panel_type2 as i32 }) {
+            unsafe {
+                drm_dbg_kms__2!(
+                    (*display).drm,
+                    c"Invalid VBT panel type 2 0x%x\n".as_ptr() as *mut u8,
+                    (*lfp_options).panel_type2 as i32
+                );
+            }
+            return -1;
+        }
+        return unsafe { (*lfp_options).panel_type2 as i32 };
+    }
+    let __ret_warn_on: i32 = (!::slate_support::opaque_is_null(devdata)
+        && (unsafe { (*devdata).child.handle as i32 }) != DEVICE_HANDLE_LFP1) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s %s: [drm] %s".as_ptr() as *const u8,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                c"drm_WARN_ON(devdata && devdata->child.handle != 0x0008)".as_ptr()
+                    as *mut u8,
+            )
+        };
+        let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v0 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v1: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_vbt_get_panel_type_2,
+                sym __slate_asm_string_vbt_get_panel_type_3,
+                const 675i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v1 = bug;
+        unsafe {
+            __v0
+                .unwrap()(
+                __v1,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                c"drm_WARN_ON(devdata && devdata->child.handle != 0x0008)".as_ptr()
+                    as *mut u8,
+            )
+        };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    unsafe { (*lfp_options).panel_type as i32 }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_696: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_696: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[unsafe(link_section = ".text.slate_distinct.intel_bios.pnpid_get_panel_type")]
-extern "C" fn pnpid_get_panel_type(display: *mut intel_display, devdata: *const intel_bios_encoder_data, drm_edid: *const drm_edid, use_fallback: bool) -> i32 {
-let mut product_id: drm_edid_product_id = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(product_id) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 10usize);
-}
-let mut product_id_nodate: drm_edid_product_id = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(product_id_nodate) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 10usize);
-}
-let mut p: drm_printer = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(p) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 56usize);
-}
-let mut best: i32 = 1i32.wrapping_neg();
-if drm_edid.is_null() {
-return 1i32.wrapping_neg();
-}
-unsafe { drm_edid_get_product_id(drm_edid, core::ptr::addr_of_mut!(product_id)) };
-product_id_nodate = product_id;
-product_id_nodate.week_of_manufacture = 0;
-product_id_nodate.year_of_manufacture = 0;
-p = drm_dbg_printer(unsafe { (*display).drm }, 2u32, c"EDID".as_ptr() as *const u8);
-unsafe { drm_edid_print_product_id(core::ptr::addr_of_mut!(p), core::ptr::addr_of_mut!(product_id) as *const drm_edid_product_id, true) };
-let ptrs: *const bdb_lfp_data_ptrs = bdb_find_section(display, 41u32) as *const bdb_lfp_data_ptrs;
-if ptrs.is_null() {
-return 1i32.wrapping_neg();
-}
-let data: *const bdb_lfp_data = bdb_find_section(display, 42u32) as *const bdb_lfp_data;
-if data.is_null() {
-return 1i32.wrapping_neg();
-}
-for i in 0i32..16i32 {
-let vbt_id: *const drm_edid_product_id = get_lfp_pnp_id(data, ptrs, i);
-// full match?
-if (unsafe { memcmp(vbt_id as *const (), core::ptr::addr_of_mut!(product_id) as *const (), core::mem::size_of::<drm_edid_product_id>() as u64) }) == 0 {
-return i;
-}
-// Accept a match w/o date if no full match is found,
-// and the VBT entry does not specify a date.
-let __v0: bool = best < 0 && (unsafe { memcmp(vbt_id as *const (), core::ptr::addr_of_mut!(product_id_nodate) as *const (), core::mem::size_of::<drm_edid_product_id>() as u64) }) == 0;
-if __v0 {
-best = i;
-}
-}
-best
+extern "C" fn pnpid_get_panel_type(
+    display: *mut intel_display,
+    devdata: *const intel_bios_encoder_data,
+    drm_edid: *const drm_edid,
+    use_fallback: bool,
+) -> i32 {
+    let mut data: *const bdb_lfp_data = core::ptr::null();
+    let mut ptrs: *const bdb_lfp_data_ptrs = core::ptr::null();
+    let mut product_id: drm_edid_product_id = drm_edid_product_id::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(product_id) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 10usize) };
+    }
+    let mut product_id_nodate: drm_edid_product_id = drm_edid_product_id::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(product_id_nodate) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 10usize) };
+    }
+    let mut p: drm_printer = drm_printer::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(p) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 56usize) };
+    }
+    let mut best: i32 = -1;
+    if ::slate_support::opaque_is_null(drm_edid) {
+        return -1;
+    }
+    unsafe { drm_edid_get_product_id(drm_edid, core::ptr::addr_of_mut!(product_id)) };
+    product_id_nodate = product_id;
+    product_id_nodate.week_of_manufacture = 0;
+    product_id_nodate.year_of_manufacture = 0;
+    p = drm_dbg_printer(
+        unsafe { (*display).drm },
+        DRM_UT_KMS,
+        c"EDID".as_ptr() as *const u8,
+    );
+    unsafe {
+        drm_edid_print_product_id(
+            core::ptr::addr_of_mut!(p),
+            core::ptr::addr_of_mut!(product_id) as *const drm_edid_product_id,
+            true,
+        )
+    };
+    ptrs = bdb_find_section(display, BDB_LFP_DATA_PTRS) as *const bdb_lfp_data_ptrs;
+    if ::slate_support::opaque_is_null(ptrs) {
+        return -1;
+    }
+    data = bdb_find_section(display, BDB_LFP_DATA) as *const bdb_lfp_data;
+    if ::slate_support::opaque_is_null(data) {
+        return -1;
+    }
+    for i in 0i32..16i32 {
+        let vbt_id: *const drm_edid_product_id = get_lfp_pnp_id(data, ptrs, i);
+        // full match?
+        if (unsafe {
+            memcmp(
+                vbt_id as *const (),
+                core::ptr::addr_of_mut!(product_id) as *const (),
+                core::mem::size_of::<drm_edid_product_id>() as u64,
+            )
+        }) == 0 {
+            return i;
+        }
+        // Accept a match w/o date if no full match is found,
+        // and the VBT entry does not specify a date.
+        if best < 0
+            && (unsafe {
+                memcmp(
+                    vbt_id as *const (),
+                    core::ptr::addr_of_mut!(product_id_nodate) as *const (),
+                    core::mem::size_of::<drm_edid_product_id>() as u64,
+                )
+            }) == 0 {
+            best = i;
+        }
+    }
+    best
 }
 
 #[unsafe(link_section = ".text.slate_distinct.intel_bios.fallback_get_panel_type")]
-extern "C" fn fallback_get_panel_type(display: *mut intel_display, devdata: *const intel_bios_encoder_data, drm_edid: *const drm_edid, use_fallback: bool) -> i32 {
-if use_fallback { 0 } else { 1i32.wrapping_neg() }
+extern "C" fn fallback_get_panel_type(
+    display: *mut intel_display,
+    devdata: *const intel_bios_encoder_data,
+    drm_edid: *const drm_edid,
+    use_fallback: bool,
+) -> i32 {
+    if use_fallback { 0 } else { -1 }
 }
 
-fn get_panel_type(display: *mut intel_display, devdata: *const intel_bios_encoder_data, drm_edid: *const drm_edid, use_fallback: bool) -> i32 {
-let mut panel_types: __SlateAlign16<[__SlateRecord_intel_bios_c_754; 4]> = __SlateAlign16([{
-let mut __t0: __SlateRecord_intel_bios_c_754 = unsafe { core::mem::zeroed() };
-__t0.name = c"OpRegion".as_ptr() as *const u8;
-__t0.get_panel_type = Some(opregion_get_panel_type);
-__t0
-}, {
-let mut __t1: __SlateRecord_intel_bios_c_754 = unsafe { core::mem::zeroed() };
-__t1.name = c"VBT".as_ptr() as *const u8;
-__t1.get_panel_type = Some(vbt_get_panel_type);
-__t1
-}, {
-let mut __t2: __SlateRecord_intel_bios_c_754 = unsafe { core::mem::zeroed() };
-__t2.name = c"PNPID".as_ptr() as *const u8;
-__t2.get_panel_type = Some(pnpid_get_panel_type);
-__t2
-}, {
-let mut __t3: __SlateRecord_intel_bios_c_754 = unsafe { core::mem::zeroed() };
-__t3.name = c"fallback".as_ptr() as *const u8;
-__t3.get_panel_type = Some(fallback_get_panel_type);
-__t3
-}]);
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__55!() {
-panel_types.0[i as usize].panel_type = unsafe { panel_types.0[i as usize].get_panel_type.unwrap()(display, devdata, drm_edid, use_fallback) };
-let mut __v0: i64;
-let __ret_warn_on: i32 = (panel_types.0[i as usize].panel_type > 15 && panel_types.0[i as usize].panel_type != 255) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(panel_types[i].panel_type > 0xf && panel_types[i].panel_type != 0xff)".as_ptr() as *mut u8) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t4: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t4, sym __slate_asm_string_get_panel_type_3, sym __slate_asm_string_get_panel_type_4, const 779 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t4 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(panel_types[i].panel_type > 0xf && panel_types[i].panel_type != 0xff)".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if panel_types.0[i as usize].panel_type >= 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Panel type (%s): %d\n".as_ptr() as *const u8, panel_types.0[i as usize].name, panel_types.0[i as usize].panel_type) };
-}
-i = i.wrapping_add(1);
-}
-if is_panel_type_valid(panel_types.0[0].panel_type) {
-i = 0;
-} else {
-let __v9: bool = is_panel_type_pnp(panel_types.0[1].panel_type) && is_panel_type_valid(panel_types.0[2].panel_type);
-if __v9 {
-i = 2;
-} else {
-if is_panel_type_valid(panel_types.0[1].panel_type) {
-i = 1;
-} else {
-i = 3;
-}
-}
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Selected panel type (%s): %d\n".as_ptr() as *const u8, panel_types.0[i as usize].name, panel_types.0[i as usize].panel_type) };
-panel_types.0[i as usize].panel_type
+fn get_panel_type(
+    display: *mut intel_display,
+    devdata: *const intel_bios_encoder_data,
+    drm_edid: *const drm_edid,
+    use_fallback: bool,
+) -> i32 {
+    let mut panel_types: __SlateAlign16<[__SlateRecord_intel_bios_c_748; 4]> = __SlateAlign16(
+        [
+            {
+                let mut __t0: __SlateRecord_intel_bios_c_748 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.name = c"OpRegion".as_ptr() as *const u8;
+                __t0.get_panel_type = Some(opregion_get_panel_type);
+                __t0
+            },
+            {
+                let mut __t1: __SlateRecord_intel_bios_c_748 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t1.name = c"VBT".as_ptr() as *const u8;
+                __t1.get_panel_type = Some(vbt_get_panel_type);
+                __t1
+            },
+            {
+                let mut __t2: __SlateRecord_intel_bios_c_748 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t2.name = c"PNPID".as_ptr() as *const u8;
+                __t2.get_panel_type = Some(pnpid_get_panel_type);
+                __t2
+            },
+            {
+                let mut __t3: __SlateRecord_intel_bios_c_748 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t3.name = c"fallback".as_ptr() as *const u8;
+                __t3.get_panel_type = Some(fallback_get_panel_type);
+                __t3
+            },
+        ],
+    );
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__30!() {
+        panel_types.0[i as usize].panel_type = unsafe {
+            panel_types.0[i as usize].get_panel_type
+                .unwrap()(display, devdata, drm_edid, use_fallback)
+        };
+        let __ret_warn_on: i32 = (panel_types.0[i as usize].panel_type > 0xf
+            && panel_types.0[i as usize].panel_type != 0xff) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+            unsafe {
+                __WARN_validate_printf(
+                    c"%s %s: [drm] %s".as_ptr() as *const u8,
+                    dev_driver_string(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    dev_name(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    c"drm_WARN_ON(panel_types[i].panel_type > 0xf && panel_types[i].panel_type != 0xff)"
+                        .as_ptr() as *mut u8,
+                )
+            };
+            let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+            __v0 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                    __SCT__WARN_trap as *const (),
+                )
+            };
+            let mut __v1: *mut bug_entry;
+            let mut bug: *mut bug_entry = core::ptr::null_mut();
+            unsafe {
+                core::arch::asm!(
+                    "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                    lateout(reg) bug,
+                    sym __slate_asm_string_get_panel_type_2,
+                    sym __slate_asm_string_get_panel_type_3,
+                    const 779i32,
+                    const 2321i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v1 = bug;
+            unsafe {
+                __v0
+                    .unwrap()(
+                    __v1,
+                    dev_driver_string(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    dev_name(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    c"drm_WARN_ON(panel_types[i].panel_type > 0xf && panel_types[i].panel_type != 0xff)"
+                        .as_ptr() as *mut u8,
+                )
+            };
+            unsafe {
+                core::arch::asm!("", options(att_syntax));
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        if panel_types.0[i as usize].panel_type >= 0 {
+            unsafe {
+                drm_dbg_kms__3!(
+                    (*display).drm,
+                    c"Panel type (%s): %d\n".as_ptr() as *mut u8,
+                    panel_types.0[i as usize].name,
+                    panel_types.0[i as usize].panel_type
+                );
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if is_panel_type_valid(panel_types.0[0].panel_type) {
+        i = PANEL_TYPE_OPREGION as i32;
+    } else {
+        if is_panel_type_pnp(panel_types.0[1].panel_type)
+            && is_panel_type_valid(panel_types.0[2].panel_type) {
+            i = PANEL_TYPE_PNPID as i32;
+        } else {
+            if is_panel_type_valid(panel_types.0[1].panel_type) {
+                i = PANEL_TYPE_VBT as i32;
+            } else {
+                i = PANEL_TYPE_FALLBACK as i32;
+            }
+        }
+    }
+    unsafe {
+        drm_dbg_kms__3!(
+            (*display).drm,
+            c"Selected panel type (%s): %d\n".as_ptr() as *mut u8,
+            panel_types.0[i as usize].name,
+            panel_types.0[i as usize].panel_type
+        );
+    }
+    panel_types.0[i as usize].panel_type
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_697: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_697: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 fn panel_bits(value: u32, panel_type: i32, num_bits: i32) -> u32 {
-(((value >> panel_type.wrapping_mul(num_bits)) as u64) & BIT!(num_bits).wrapping_sub(1)) as u32
+    (((value >> panel_type.wrapping_mul(num_bits)) as u64)
+        & BIT!(num_bits).wrapping_sub(1)) as u32
 }
 
 fn panel_bool(value: u32, panel_type: i32) -> bool {
-panel_bits(value, panel_type, 1i32) != 0
+    panel_bits(value, panel_type, 1i32) != 0
 }
 
 /// Parse general panel options
 fn parse_panel_options(display: *mut intel_display, panel: *mut intel_panel) {
-let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
-let mut drrs_mode: i32 = 0;
-let lfp_options: *const bdb_lfp_options = bdb_find_section(display, 40u32) as *const bdb_lfp_options;
-if lfp_options.is_null() {
-return;
-}
-unsafe {
-let __t0 = ((*lfp_options).__slate_bits_0.__get_pixel_dither() as i32) as u32;
-(*panel).vbt.__slate_bits_0.__set_lvds_dither(__t0);
-}
-// Empirical evidence indicates the block size can be
-// either 4,14,16,24+ bytes. For older VBTs no clear
-// relationship between the block size vs. BDB version.
-if get_blocksize(lfp_options as *const ()) < 16 {
-return;
-}
-drrs_mode = panel_bits(unsafe { (*lfp_options).dps_panel_type_bits }, panel_type, 2i32) as i32;
-// VBT has static DRRS = 0 and seamless DRRS = 2.
-// The below piece of code is required to adjust vbt.drrs_type
-// to match the enum drrs_support_type.
-match drrs_mode {
-0 => {
-unsafe {
-(*panel).vbt.drrs_type = 1;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"DRRS supported mode is static\n".as_ptr() as *const u8) };
-}
-2 => {
-unsafe {
-(*panel).vbt.drrs_type = 2;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"DRRS supported mode is seamless\n".as_ptr() as *const u8) };
-}
-_ => {
-unsafe {
-(*panel).vbt.drrs_type = 0;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"DRRS not supported (VBT input)\n".as_ptr() as *const u8) };
-}
-}
+    let mut lfp_options: *const bdb_lfp_options = core::ptr::null();
+    let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
+    let mut drrs_mode: i32 = 0;
+    lfp_options = bdb_find_section(display, BDB_LFP_OPTIONS) as *const bdb_lfp_options;
+    if ::slate_support::opaque_is_null(lfp_options) {
+        return;
+    }
+    unsafe {
+        (*panel).vbt.__slate_bits_0
+            .__set_lvds_dither((*lfp_options).__slate_bits_0.__get_pixel_dither() as u32)
+    };
+    // Empirical evidence indicates the block size can be
+    // either 4,14,16,24+ bytes. For older VBTs no clear
+    // relationship between the block size vs. BDB version.
+    if get_blocksize(lfp_options as *const ()) < 16 {
+        return;
+    }
+    drrs_mode = panel_bits(
+        unsafe { (*lfp_options).dps_panel_type_bits },
+        panel_type,
+        2i32,
+    ) as i32;
+    // VBT has static DRRS = 0 and seamless DRRS = 2.
+    // The below piece of code is required to adjust vbt.drrs_type
+    // to match the enum drrs_support_type.
+    match drrs_mode {
+        0 => {
+            unsafe {
+                (*panel).vbt.drrs_type = DRRS_TYPE_STATIC;
+                drm_dbg_kms!(
+                    (*display).drm,
+                    c"DRRS supported mode is static\n".as_ptr() as *mut u8
+                );
+            }
+        }
+        2 => {
+            unsafe {
+                (*panel).vbt.drrs_type = DRRS_TYPE_SEAMLESS;
+                drm_dbg_kms!(
+                    (*display).drm,
+                    c"DRRS supported mode is seamless\n".as_ptr() as *mut u8
+                );
+            }
+        }
+        _ => {
+            unsafe {
+                (*panel).vbt.drrs_type = DRRS_TYPE_NONE;
+                drm_dbg_kms!(
+                    (*display).drm,
+                    c"DRRS not supported (VBT input)\n".as_ptr() as *mut u8
+                );
+            }
+        }
+    }
 }
 
-fn parse_lfp_panel_dtd(display: *mut intel_display, panel: *mut intel_panel, lfp_data: *const bdb_lfp_data, lfp_data_ptrs: *const bdb_lfp_data_ptrs) {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
-let panel_dvo_timing: *const bdb_edid_dtd = get_lfp_dvo_timing(lfp_data, lfp_data_ptrs, panel_type);
-let mut __v0: *mut drm_display_mode;
-let __obj_size: u64 = size_mul(core::mem::size_of::<drm_display_mode>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut drm_display_mode;
-let panel_fixed_mode: *mut drm_display_mode = __v0;
-if panel_fixed_mode.is_null() {
-return;
-}
-fill_detail_timing_data(display, panel_fixed_mode, panel_dvo_timing);
-unsafe {
-(*panel).vbt.lfp_vbt_mode = panel_fixed_mode;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Found panel mode in BIOS VBT legacy lfp table: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n".as_ptr() as *const u8, (*panel_fixed_mode).name.as_mut_ptr() as *mut u8, drm_mode_vrefresh(panel_fixed_mode as *const drm_display_mode), (*panel_fixed_mode).clock, (*panel_fixed_mode).hdisplay as i32, (*panel_fixed_mode).hsync_start as i32, (*panel_fixed_mode).hsync_end as i32, (*panel_fixed_mode).htotal as i32, (*panel_fixed_mode).vdisplay as i32, (*panel_fixed_mode).vsync_start as i32, (*panel_fixed_mode).vsync_end as i32, (*panel_fixed_mode).vtotal as i32, (*panel_fixed_mode).r#type as i32, (*panel_fixed_mode).flags) };
-let fp_timing: *const fp_timing = get_lfp_fp_timing(lfp_data, lfp_data_ptrs, panel_type);
-// check the resolution, just to be sure
-if ((unsafe { (*fp_timing).x_res }) as i32) == ((unsafe { (*panel_fixed_mode).hdisplay }) as i32) && ((unsafe { (*fp_timing).y_res }) as i32) == ((unsafe { (*panel_fixed_mode).vdisplay }) as i32) {
-unsafe {
-(*panel).vbt.bios_lvds_val = (*fp_timing).lvds_reg_val;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT initial LVDS value %x\n".as_ptr() as *const u8, (*panel).vbt.bios_lvds_val) };
-}
+fn parse_lfp_panel_dtd(
+    display: *mut intel_display,
+    panel: *mut intel_panel,
+    lfp_data: *const bdb_lfp_data,
+    lfp_data_ptrs: *const bdb_lfp_data_ptrs,
+) {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut panel_dvo_timing: *const bdb_edid_dtd = core::ptr::null();
+    let mut fp_timing: *const fp_timing = core::ptr::null();
+    let mut panel_fixed_mode: *mut drm_display_mode = core::ptr::null_mut();
+    let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
+    panel_dvo_timing = get_lfp_dvo_timing(lfp_data, lfp_data_ptrs, panel_type);
+    let mut __v0: *mut drm_display_mode;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<drm_display_mode>() as u64,
+        1u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut drm_display_mode;
+    panel_fixed_mode = __v0;
+    if ::slate_support::opaque_is_null(panel_fixed_mode) {
+        return;
+    }
+    fill_detail_timing_data(display, panel_fixed_mode, panel_dvo_timing);
+    unsafe {
+        (*panel).vbt.lfp_vbt_mode = panel_fixed_mode;
+        drm_dbg_kms__8!(
+            (*display).drm,
+            c"Found panel mode in BIOS VBT legacy lfp table: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n"
+                .as_ptr() as *mut u8,
+            (*panel_fixed_mode).name.as_mut_ptr(),
+            drm_mode_vrefresh(panel_fixed_mode as *const drm_display_mode),
+            (*panel_fixed_mode).clock,
+            (*panel_fixed_mode).hdisplay as i32,
+            (*panel_fixed_mode).hsync_start as i32,
+            (*panel_fixed_mode).hsync_end as i32,
+            (*panel_fixed_mode).htotal as i32,
+            (*panel_fixed_mode).vdisplay as i32,
+            (*panel_fixed_mode).vsync_start as i32,
+            (*panel_fixed_mode).vsync_end as i32,
+            (*panel_fixed_mode).vtotal as i32,
+            (*panel_fixed_mode).r#type as i32,
+            (*panel_fixed_mode).flags
+        );
+    }
+    fp_timing = get_lfp_fp_timing(lfp_data, lfp_data_ptrs, panel_type);
+    // check the resolution, just to be sure
+    if unsafe {
+        ((*fp_timing).x_res as i32) == ((*panel_fixed_mode).hdisplay as i32)
+            && ((*fp_timing).y_res as i32) == ((*panel_fixed_mode).vdisplay as i32)
+    } {
+        unsafe {
+            (*panel).vbt.bios_lvds_val = (*fp_timing).lvds_reg_val;
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"VBT initial LVDS value %x\n".as_ptr() as *mut u8,
+                (*panel).vbt.bios_lvds_val
+            );
+        }
+    }
 }
 
 fn parse_lfp_data(display: *mut intel_display, panel: *mut intel_panel) {
-let mut tail: *const bdb_lfp_data_tail = unsafe { core::mem::zeroed() };
-let mut p: drm_printer = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(p) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 56usize);
-}
-let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
-let ptrs: *const bdb_lfp_data_ptrs = bdb_find_section(display, 41u32) as *const bdb_lfp_data_ptrs;
-if ptrs.is_null() {
-return;
-}
-let data: *const bdb_lfp_data = bdb_find_section(display, 42u32) as *const bdb_lfp_data;
-if data.is_null() {
-return;
-}
-if unsafe { (*panel).vbt.lfp_vbt_mode }.is_null() {
-parse_lfp_panel_dtd(display, panel, data, ptrs);
-}
-let pnp_id: *const drm_edid_product_id = get_lfp_pnp_id(data, ptrs, panel_type);
-p = drm_dbg_printer(unsafe { (*display).drm }, 2u32, c"Panel".as_ptr() as *const u8);
-unsafe { drm_edid_print_product_id(core::ptr::addr_of_mut!(p), pnp_id, false) };
-tail = get_lfp_data_tail(data, ptrs);
-if tail.is_null() {
-return;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Panel name: %.*s\n".as_ptr() as *const u8, core::mem::size_of::<[u8; 13]>() as i32, (*(core::ptr::addr_of!((*tail).panel_name) as *const bdb_edid_product_name).wrapping_offset(panel_type as isize)).name.as_ptr() as *const u8) };
-if ((unsafe { (*display).vbt.version }) as i32) >= 188 {
-unsafe {
-(*panel).vbt.seamless_drrs_min_refresh_rate = (core::ptr::addr_of!((*tail).seamless_drrs_min_refresh_rate) as *const u8).wrapping_offset(panel_type as isize).read_unaligned();
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Seamless DRRS min refresh rate: %d Hz\n".as_ptr() as *const u8, (*panel).vbt.seamless_drrs_min_refresh_rate as i32) };
-}
+    let mut data: *const bdb_lfp_data = core::ptr::null();
+    let mut tail: *const bdb_lfp_data_tail = core::ptr::null();
+    let mut ptrs: *const bdb_lfp_data_ptrs = core::ptr::null();
+    let mut pnp_id: *const drm_edid_product_id = core::ptr::null();
+    let mut p: drm_printer = drm_printer::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(p) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 56usize) };
+    }
+    let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
+    ptrs = bdb_find_section(display, BDB_LFP_DATA_PTRS) as *const bdb_lfp_data_ptrs;
+    if ::slate_support::opaque_is_null(ptrs) {
+        return;
+    }
+    data = bdb_find_section(display, BDB_LFP_DATA) as *const bdb_lfp_data;
+    if ::slate_support::opaque_is_null(data) {
+        return;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*panel).vbt.lfp_vbt_mode }) {
+        parse_lfp_panel_dtd(display, panel, data, ptrs);
+    }
+    pnp_id = get_lfp_pnp_id(data, ptrs, panel_type);
+    p = drm_dbg_printer(
+        unsafe { (*display).drm },
+        DRM_UT_KMS,
+        c"Panel".as_ptr() as *const u8,
+    );
+    unsafe { drm_edid_print_product_id(core::ptr::addr_of_mut!(p), pnp_id, false) };
+    tail = get_lfp_data_tail(data, ptrs);
+    if ::slate_support::opaque_is_null(tail) {
+        return;
+    }
+    unsafe {
+        drm_dbg_kms__3!(
+            (*display).drm,
+            c"Panel name: %.*s\n".as_ptr() as *mut u8,
+            core::mem::size_of::<[u8; 13]>() as i32,
+            core::ptr::addr_of!((*(core::ptr::addr_of!((*tail).panel_name)
+                    as *const bdb_edid_product_name)
+                .wrapping_offset(panel_type as isize)).name) as *const u8
+        );
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 188 {
+        unsafe {
+            (*panel).vbt.seamless_drrs_min_refresh_rate = (core::ptr::addr_of!((*tail).seamless_drrs_min_refresh_rate)
+                    as *const u8)
+                .wrapping_offset(panel_type as isize)
+                .read_unaligned();
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"Seamless DRRS min refresh rate: %d Hz\n".as_ptr() as *mut u8,
+                (*panel).vbt.seamless_drrs_min_refresh_rate as i32
+            );
+        }
+    }
 }
 
 fn parse_generic_dtd(display: *mut intel_display, panel: *mut intel_panel) {
-let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut generic_dtd: *const bdb_generic_dtd = unsafe { core::mem::zeroed() };
-let mut num_dtd: i32 = 0;
-// Older VBTs provided DTD information for internal displays through
-// the "LFP panel tables" block (42).  As of VBT revision 229 the
-// DTD information should be provided via a newer "generic DTD"
-// block (58).  Just to be safe, we'll try the new generic DTD block
-// first on VBT >= 229, but still fall back to trying the old LFP
-// block if that fails.
-if ((unsafe { (*display).vbt.version }) as i32) < 229 {
-return;
-}
-generic_dtd = bdb_find_section(display, 58u32) as *const bdb_generic_dtd;
-if generic_dtd.is_null() {
-return;
-}
-if (((unsafe { (*generic_dtd).gdtd_size }) as i32) as u64) < (core::mem::size_of::<generic_dtd_entry>() as u64) {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* GDTD size %u is too small.\n".as_ptr() as *const u8, (*generic_dtd).gdtd_size as i32) };
-return;
-} else {
-if (((unsafe { (*generic_dtd).gdtd_size }) as i32) as u64) != (core::mem::size_of::<generic_dtd_entry>() as u64) {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Unexpected GDTD size %u\n".as_ptr() as *const u8, (*generic_dtd).gdtd_size as i32) };
-// DTD has unknown fields, but keep going
-}
-}
-num_dtd = ((get_blocksize(generic_dtd as *const ()) as u64).wrapping_sub(2) / (((unsafe { (*generic_dtd).gdtd_size }) as i32) as u64)) as i32;
-if (unsafe { (*panel).vbt.panel_type }) >= num_dtd {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Panel type %d not found in table of %d DTD's\n".as_ptr() as *const u8, (*panel).vbt.panel_type, num_dtd) };
-return;
-}
-let dtd: *const generic_dtd_entry = unsafe { core::ptr::addr_of!((*generic_dtd).dtd) as *const generic_dtd_entry }.wrapping_offset((unsafe { (*panel).vbt.panel_type }) as isize);
-let mut __v3: *mut drm_display_mode;
-let __obj_size: u64 = size_mul(core::mem::size_of::<drm_display_mode>() as u64, 1u64);
-let mut __v4: *mut ();
-let mut __v5: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_6 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_6)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_8 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_8)
-} });
-}
-__v5 = _res;
-__v4 = __v5;
-__v3 = __v4 as *mut drm_display_mode;
-let panel_fixed_mode: *mut drm_display_mode = __v3;
-if panel_fixed_mode.is_null() {
-return;
-}
-unsafe {
-(*panel_fixed_mode).hdisplay = (*dtd).hactive;
-}
-unsafe {
-(*panel_fixed_mode).hsync_start = ((*panel_fixed_mode).hdisplay as i32).wrapping_add((*dtd).hfront_porch as i32) as u16;
-}
-unsafe {
-(*panel_fixed_mode).hsync_end = ((*panel_fixed_mode).hsync_start as i32).wrapping_add((*dtd).hsync as i32) as u16;
-}
-unsafe {
-(*panel_fixed_mode).htotal = ((*panel_fixed_mode).hdisplay as i32).wrapping_add((*dtd).hblank as i32) as u16;
-}
-unsafe {
-(*panel_fixed_mode).vdisplay = (*dtd).vactive;
-}
-unsafe {
-(*panel_fixed_mode).vsync_start = ((*panel_fixed_mode).vdisplay as i32).wrapping_add((*dtd).vfront_porch as i32) as u16;
-}
-unsafe {
-(*panel_fixed_mode).vsync_end = ((*panel_fixed_mode).vsync_start as i32).wrapping_add((*dtd).vsync as i32) as u16;
-}
-unsafe {
-(*panel_fixed_mode).vtotal = ((*panel_fixed_mode).vdisplay as i32).wrapping_add((*dtd).vblank as i32) as u16;
-}
-unsafe {
-(*panel_fixed_mode).clock = (*dtd).pixel_clock as i32;
-}
-unsafe {
-(*panel_fixed_mode).width_mm = (*dtd).width_mm;
-}
-unsafe {
-(*panel_fixed_mode).height_mm = (*dtd).height_mm;
-}
-unsafe {
-(*panel_fixed_mode).r#type = 8u8;
-}
-unsafe { drm_mode_set_name(panel_fixed_mode) };
-if ((unsafe { (*dtd).__slate_bits_0.__get_hsync_positive_polarity() }) as i32) != 0 {
-unsafe {
-(*panel_fixed_mode).flags = (*panel_fixed_mode).flags | 1u32;
-}
-} else {
-unsafe {
-(*panel_fixed_mode).flags = (*panel_fixed_mode).flags | 2u32;
-}
-}
-if ((unsafe { (*dtd).__slate_bits_0.__get_vsync_positive_polarity() }) as i32) != 0 {
-unsafe {
-(*panel_fixed_mode).flags = (*panel_fixed_mode).flags | 4u32;
-}
-} else {
-unsafe {
-(*panel_fixed_mode).flags = (*panel_fixed_mode).flags | 8u32;
-}
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Found panel mode in BIOS VBT generic dtd table: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n".as_ptr() as *const u8, (*panel_fixed_mode).name.as_mut_ptr() as *mut u8, drm_mode_vrefresh(panel_fixed_mode as *const drm_display_mode), (*panel_fixed_mode).clock, (*panel_fixed_mode).hdisplay as i32, (*panel_fixed_mode).hsync_start as i32, (*panel_fixed_mode).hsync_end as i32, (*panel_fixed_mode).htotal as i32, (*panel_fixed_mode).vdisplay as i32, (*panel_fixed_mode).vsync_start as i32, (*panel_fixed_mode).vsync_end as i32, (*panel_fixed_mode).vtotal as i32, (*panel_fixed_mode).r#type as i32, (*panel_fixed_mode).flags) };
-unsafe {
-(*panel).vbt.lfp_vbt_mode = panel_fixed_mode;
-}
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut generic_dtd: *const bdb_generic_dtd = core::ptr::null();
+    let mut dtd: *const generic_dtd_entry = core::ptr::null();
+    let mut panel_fixed_mode: *mut drm_display_mode = core::ptr::null_mut();
+    let mut num_dtd: i32 = 0;
+    // Older VBTs provided DTD information for internal displays through
+    // the "LFP panel tables" block (42).  As of VBT revision 229 the
+    // DTD information should be provided via a newer "generic DTD"
+    // block (58).  Just to be safe, we'll try the new generic DTD block
+    // first on VBT >= 229, but still fall back to trying the old LFP
+    // block if that fails.
+    if (unsafe { (*display).vbt.version as i32 }) < 229 {
+        return;
+    }
+    generic_dtd = bdb_find_section(display, BDB_GENERIC_DTD) as *const bdb_generic_dtd;
+    if ::slate_support::opaque_is_null(generic_dtd) {
+        return;
+    }
+    if (unsafe { (*generic_dtd).gdtd_size as u64 })
+        < (core::mem::size_of::<generic_dtd_entry>() as u64) {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*display).drm as *const drm_device),
+                c"[drm] *ERROR* GDTD size %u is too small.\n".as_ptr() as *mut u8,
+                (*generic_dtd).gdtd_size as i32
+            );
+        }
+        return;
+    } else {
+        if (unsafe { (*generic_dtd).gdtd_size as u64 })
+            != (core::mem::size_of::<generic_dtd_entry>() as u64) {
+            unsafe {
+                dev_printk_index_wrap!(
+                    __drm_to_dev((*display).drm as *const drm_device),
+                    c"[drm] *ERROR* Unexpected GDTD size %u\n".as_ptr() as *mut u8,
+                    (*generic_dtd).gdtd_size as i32
+                );
+            }
+            // DTD has unknown fields, but keep going
+        }
+    }
+    num_dtd = ((get_blocksize(generic_dtd as *const ()) as u64).wrapping_sub(2)
+        / unsafe { (*generic_dtd).gdtd_size as u64 }) as i32;
+    if (unsafe { (*panel).vbt.panel_type }) >= num_dtd {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*display).drm as *const drm_device),
+                c"[drm] *ERROR* Panel type %d not found in table of %d DTD's\n".as_ptr()
+                    as *mut u8,
+                (*panel).vbt.panel_type,
+                num_dtd
+            );
+        }
+        return;
+    }
+    dtd = unsafe {
+        (core::ptr::addr_of!((*generic_dtd).dtd) as *const generic_dtd_entry)
+            .wrapping_offset((*panel).vbt.panel_type as isize)
+    };
+    let mut __v0: *mut drm_display_mode;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<drm_display_mode>() as u64,
+        1u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut drm_display_mode;
+    panel_fixed_mode = __v0;
+    if ::slate_support::opaque_is_null(panel_fixed_mode) {
+        return;
+    }
+    unsafe {
+        (*panel_fixed_mode).hdisplay = (*dtd).hactive;
+        (*panel_fixed_mode).hsync_start = ((*panel_fixed_mode).hdisplay as i32)
+            .wrapping_add((*dtd).hfront_porch as i32) as u16;
+        (*panel_fixed_mode).hsync_end = ((*panel_fixed_mode).hsync_start as i32)
+            .wrapping_add((*dtd).hsync as i32) as u16;
+        (*panel_fixed_mode).htotal = ((*panel_fixed_mode).hdisplay as i32)
+            .wrapping_add((*dtd).hblank as i32) as u16;
+        (*panel_fixed_mode).vdisplay = (*dtd).vactive;
+        (*panel_fixed_mode).vsync_start = ((*panel_fixed_mode).vdisplay as i32)
+            .wrapping_add((*dtd).vfront_porch as i32) as u16;
+        (*panel_fixed_mode).vsync_end = ((*panel_fixed_mode).vsync_start as i32)
+            .wrapping_add((*dtd).vsync as i32) as u16;
+        (*panel_fixed_mode).vtotal = ((*panel_fixed_mode).vdisplay as i32)
+            .wrapping_add((*dtd).vblank as i32) as u16;
+        (*panel_fixed_mode).clock = (*dtd).pixel_clock as i32;
+        (*panel_fixed_mode).width_mm = (*dtd).width_mm;
+        (*panel_fixed_mode).height_mm = (*dtd).height_mm;
+        (*panel_fixed_mode).r#type = DRM_MODE_TYPE_PREFERRED as u8;
+    }
+    unsafe { drm_mode_set_name(panel_fixed_mode) };
+    if (unsafe { (*dtd).__slate_bits_0.__get_hsync_positive_polarity() as i32 }) != 0 {
+        unsafe {
+            (*panel_fixed_mode).flags |= DRM_MODE_FLAG_PHSYNC as u32;
+        }
+    } else {
+        unsafe {
+            (*panel_fixed_mode).flags |= DRM_MODE_FLAG_NHSYNC as u32;
+        }
+    }
+    if (unsafe { (*dtd).__slate_bits_0.__get_vsync_positive_polarity() as i32 }) != 0 {
+        unsafe {
+            (*panel_fixed_mode).flags |= DRM_MODE_FLAG_PVSYNC as u32;
+        }
+    } else {
+        unsafe {
+            (*panel_fixed_mode).flags |= DRM_MODE_FLAG_NVSYNC as u32;
+        }
+    }
+    unsafe {
+        drm_dbg_kms__8!(
+            (*display).drm,
+            c"Found panel mode in BIOS VBT generic dtd table: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n"
+                .as_ptr() as *mut u8,
+            (*panel_fixed_mode).name.as_mut_ptr(),
+            drm_mode_vrefresh(panel_fixed_mode as *const drm_display_mode),
+            (*panel_fixed_mode).clock,
+            (*panel_fixed_mode).hdisplay as i32,
+            (*panel_fixed_mode).hsync_start as i32,
+            (*panel_fixed_mode).hsync_end as i32,
+            (*panel_fixed_mode).htotal as i32,
+            (*panel_fixed_mode).vdisplay as i32,
+            (*panel_fixed_mode).vsync_start as i32,
+            (*panel_fixed_mode).vsync_end as i32,
+            (*panel_fixed_mode).vtotal as i32,
+            (*panel_fixed_mode).r#type as i32,
+            (*panel_fixed_mode).flags
+        );
+        (*panel).vbt.lfp_vbt_mode = panel_fixed_mode;
+    }
 }
 
 fn parse_lfp_backlight(display: *mut intel_display, panel: *mut intel_panel) {
-let mut backlight_data: *const bdb_lfp_backlight = unsafe { core::mem::zeroed() };
-let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
-let mut level: u16 = 0;
-backlight_data = bdb_find_section(display, 43u32) as *const bdb_lfp_backlight;
-if backlight_data.is_null() {
-return;
-}
-if (((unsafe { (*backlight_data).entry_size }) as i32) as u64) != (core::mem::size_of::<lfp_backlight_data_entry>() as u64) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Unsupported backlight data entry size %u\n".as_ptr() as *const u8, (*backlight_data).entry_size as i32) };
-return;
-}
-let entry: *const lfp_backlight_data_entry = unsafe { core::ptr::addr_of!((*backlight_data).data) as *const lfp_backlight_data_entry }.wrapping_offset(panel_type as isize);
-unsafe {
-(*panel).vbt.backlight.present = ((*entry).__slate_bits_0.__get_type() as i32) == 2;
-}
-if !unsafe { (*panel).vbt.backlight.present } {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"PWM backlight not present in VBT (type %u)\n".as_ptr() as *const u8, (*entry).__slate_bits_0.__get_type() as i32) };
-return;
-}
-unsafe {
-(*panel).vbt.backlight.r#type = 2;
-}
-unsafe {
-(*panel).vbt.backlight.controller = 0;
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 191 {
-let method: *const lfp_backlight_control_method = unsafe { core::ptr::addr_of!((*backlight_data).backlight_control) as *const lfp_backlight_control_method }.wrapping_offset(panel_type as isize);
-unsafe {
-(*panel).vbt.backlight.r#type = ((*method).__slate_bits_0.__get_type() as i32) as u32;
-}
-unsafe {
-(*panel).vbt.backlight.controller = ((*method).__slate_bits_0.__get_controller() as i32) as i8;
-}
-}
-unsafe {
-(*panel).vbt.backlight.pwm_freq_hz = (*entry).pwm_freq_hz;
-}
-unsafe {
-(*panel).vbt.backlight.active_low_pwm = ((*entry).__slate_bits_0.__get_active_low_pwm() as i32) != 0;
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 234 {
-let mut min_level: u16 = 0;
-let mut scale: bool = false;
-level = unsafe { core::ptr::addr_of!((*(core::ptr::addr_of!((*backlight_data).brightness_level) as *const lfp_brightness_level).wrapping_offset(panel_type as isize)).level).read_unaligned() };
-min_level = unsafe { core::ptr::addr_of!((*(core::ptr::addr_of!((*backlight_data).brightness_min_level) as *const lfp_brightness_level).wrapping_offset(panel_type as isize)).level).read_unaligned() };
-if ((unsafe { (*display).vbt.version }) as i32) >= 236 {
-scale = ((unsafe { (core::ptr::addr_of!((*backlight_data).brightness_precision_bits) as *const u8).wrapping_offset(panel_type as isize).read_unaligned() }) as i32) == 16;
-} else {
-scale = (level as i32) > 255;
-}
-if scale {
-min_level = ((min_level as i32) / 255) as u16;
-}
-if (min_level as i32) > 255 {
-while false {
-}
-unsafe { _dev_warn(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] Brightness min level > 255\n".as_ptr() as *const u8) };
-level = 255;
-}
-unsafe {
-(*panel).vbt.backlight.min_brightness = min_level as u8;
-}
-unsafe {
-(*panel).vbt.backlight.brightness_precision_bits = (core::ptr::addr_of!((*backlight_data).brightness_precision_bits) as *const u8).wrapping_offset(panel_type as isize).read_unaligned() as u16;
-}
-} else {
-level = (unsafe { (core::ptr::addr_of!((*backlight_data).level) as *const u8).wrapping_offset(panel_type as isize).read_unaligned() }) as u16;
-unsafe {
-(*panel).vbt.backlight.min_brightness = (*entry).min_brightness;
-}
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 239 {
-unsafe {
-(*panel).vbt.backlight.hdr_dpcd_refresh_timeout = (((core::ptr::addr_of!((*backlight_data).hdr_dpcd_refresh_timeout) as *const u16).wrapping_offset(panel_type as isize).read_unaligned() as i32).wrapping_add(100).wrapping_sub(1) / 100) as u16;
-}
-} else {
-unsafe {
-(*panel).vbt.backlight.hdr_dpcd_refresh_timeout = 30;
-}
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT backlight PWM modulation frequency %u Hz, active %s, min brightness %u, level %u, controller %u\n".as_ptr() as *const u8, (*panel).vbt.backlight.pwm_freq_hz as i32, if (*panel).vbt.backlight.active_low_pwm { c"low".as_ptr() as *mut u8 } else { c"high".as_ptr() as *mut u8 }, (*panel).vbt.backlight.min_brightness as i32, level as i32, (*panel).vbt.backlight.controller as i32) };
+    let mut backlight_data: *const bdb_lfp_backlight = core::ptr::null();
+    let mut entry: *const lfp_backlight_data_entry = core::ptr::null();
+    let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
+    let mut level: u16 = 0;
+    backlight_data = bdb_find_section(display, BDB_LFP_BACKLIGHT)
+        as *const bdb_lfp_backlight;
+    if ::slate_support::opaque_is_null(backlight_data) {
+        return;
+    }
+    if (unsafe { (*backlight_data).entry_size as u64 })
+        != (core::mem::size_of::<lfp_backlight_data_entry>() as u64) {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"Unsupported backlight data entry size %u\n".as_ptr() as *mut u8,
+                (*backlight_data).entry_size as i32
+            );
+        }
+        return;
+    }
+    entry = unsafe {
+        (core::ptr::addr_of!((*backlight_data).data) as *const lfp_backlight_data_entry)
+            .wrapping_offset(panel_type as isize)
+    };
+    unsafe {
+        (*panel).vbt.backlight.present = ((*entry).__slate_bits_0.__get_type() as i32)
+            == BDB_BACKLIGHT_TYPE_PWM;
+    }
+    if !unsafe { (*panel).vbt.backlight.present } {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"PWM backlight not present in VBT (type %u)\n".as_ptr() as *mut u8,
+                (*entry).__slate_bits_0.__get_type() as i32
+            );
+        }
+        return;
+    }
+    unsafe {
+        (*panel).vbt.backlight.r#type = INTEL_BACKLIGHT_DISPLAY_DDI;
+        (*panel).vbt.backlight.controller = 0;
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 191 {
+        let mut method: *const lfp_backlight_control_method = core::ptr::null();
+        method = unsafe {
+            (core::ptr::addr_of!((*backlight_data).backlight_control)
+                    as *const lfp_backlight_control_method)
+                .wrapping_offset(panel_type as isize)
+        };
+        unsafe {
+            (*panel).vbt.backlight.r#type = (*method).__slate_bits_0.__get_type() as u32;
+            (*panel).vbt.backlight.controller = (*method).__slate_bits_0
+                .__get_controller() as i8;
+        }
+    }
+    unsafe {
+        (*panel).vbt.backlight.pwm_freq_hz = (*entry).pwm_freq_hz;
+        (*panel).vbt.backlight.active_low_pwm = ((*entry).__slate_bits_0
+            .__get_active_low_pwm() as i32) != 0;
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 234 {
+        let mut min_level: u16 = 0;
+        let mut scale: bool = false;
+        level = unsafe {
+            core::ptr::addr_of!((*(core::ptr::addr_of!((*backlight_data).brightness_level)
+                        as *const lfp_brightness_level)
+                    .wrapping_offset(panel_type as isize)).level)
+                .read_unaligned()
+        };
+        min_level = unsafe {
+            core::ptr::addr_of!((*(core::ptr::addr_of!((*backlight_data).brightness_min_level)
+                        as *const lfp_brightness_level)
+                    .wrapping_offset(panel_type as isize)).level)
+                .read_unaligned()
+        };
+        if (unsafe { (*display).vbt.version as i32 }) >= 236 {
+            scale = (unsafe {
+                (core::ptr::addr_of!((*backlight_data).brightness_precision_bits)
+                        as *const u8)
+                    .wrapping_offset(panel_type as isize)
+                    .read_unaligned() as i32
+            }) == 16;
+        } else {
+            scale = (level as i32) > 255;
+        }
+        if scale {
+            min_level = ((min_level as i32) / 255) as u16;
+        }
+        if (min_level as i32) > 255 {
+            dev_printk_index_wrap__6!(
+                __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+                c"[drm] Brightness min level > 255\n".as_ptr() as *mut u8
+            );
+            level = 255;
+        }
+        unsafe {
+            (*panel).vbt.backlight.min_brightness = min_level as u8;
+            (*panel).vbt.backlight.brightness_precision_bits = (core::ptr::addr_of!((*backlight_data).brightness_precision_bits)
+                    as *const u8)
+                .wrapping_offset(panel_type as isize)
+                .read_unaligned() as u16;
+        }
+    } else {
+        level = unsafe {
+            (core::ptr::addr_of!((*backlight_data).level) as *const u8)
+                .wrapping_offset(panel_type as isize)
+                .read_unaligned() as u16
+        };
+        unsafe {
+            (*panel).vbt.backlight.min_brightness = (*entry).min_brightness;
+        }
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 239 {
+        unsafe {
+            (*panel).vbt.backlight.hdr_dpcd_refresh_timeout = (((core::ptr::addr_of!((*backlight_data).hdr_dpcd_refresh_timeout)
+                        as *const u16)
+                    .wrapping_offset(panel_type as isize)
+                    .read_unaligned() as i32)
+                .wrapping_add(100)
+                .wrapping_sub(1) / 100) as u16;
+        }
+    } else {
+        unsafe {
+            (*panel).vbt.backlight.hdr_dpcd_refresh_timeout = 30;
+        }
+    }
+    unsafe {
+        drm_dbg_kms__6!(
+            (*display).drm,
+            c"VBT backlight PWM modulation frequency %u Hz, active %s, min brightness %u, level %u, controller %u\n"
+                .as_ptr() as *mut u8,
+            (*panel).vbt.backlight.pwm_freq_hz as i32,
+            if (*panel).vbt.backlight.active_low_pwm {
+                c"low".as_ptr() as *mut u8
+            } else {
+                c"high".as_ptr() as *mut u8
+            },
+            (*panel).vbt.backlight.min_brightness as i32,
+            level as i32,
+            (*panel).vbt.backlight.controller as i32
+        );
+    }
 }
 
 fn parse_sdvo_lvds_data(display: *mut intel_display, panel: *mut intel_panel) {
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut index: i32 = unsafe { (*display).params.vbt_sdvo_panel_type };
-if index == 2i32.wrapping_neg() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Ignore SDVO LVDS mode from BIOS VBT tables.\n".as_ptr() as *const u8) };
-return;
-}
-if index == 1i32.wrapping_neg() {
-let sdvo_lvds_options: *const bdb_sdvo_lvds_options = bdb_find_section(display, 22u32) as *const bdb_sdvo_lvds_options;
-if sdvo_lvds_options.is_null() {
-return;
-}
-index = (unsafe { (*sdvo_lvds_options).panel_type }) as i32;
-}
-let dtd: *const bdb_sdvo_lvds_dtd = bdb_find_section(display, 23u32) as *const bdb_sdvo_lvds_dtd;
-if dtd.is_null() {
-return;
-}
-// This should not happen, as long as the panel_type
-// enumeration doesn't grow over 4 items.  But if it does, it
-// could lead to hard-to-detect bugs, so better double-check
-// it here to be sure.
-if (index as u64) >= ARRAY_SIZE__61!() {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* index %d is larger than dtd->dtd[4] array\n".as_ptr() as *const u8, index) };
-return;
-}
-let mut __v1: *mut drm_display_mode;
-let __obj_size: u64 = size_mul(core::mem::size_of::<drm_display_mode>() as u64, 1u64);
-let mut __v2: *mut ();
-let mut __v3: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_6 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_6)
-} });
-}
-__v3 = _res;
-__v2 = __v3;
-__v1 = __v2 as *mut drm_display_mode;
-let panel_fixed_mode: *mut drm_display_mode = __v1;
-if panel_fixed_mode.is_null() {
-return;
-}
-fill_detail_timing_data(display, panel_fixed_mode, unsafe { (*dtd).dtd.as_ptr() as *const bdb_edid_dtd }.wrapping_offset(index as isize));
-unsafe {
-(*panel).vbt.sdvo_lvds_vbt_mode = panel_fixed_mode;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Found SDVO LVDS mode in BIOS VBT tables: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n".as_ptr() as *const u8, (*panel_fixed_mode).name.as_mut_ptr() as *mut u8, drm_mode_vrefresh(panel_fixed_mode as *const drm_display_mode), (*panel_fixed_mode).clock, (*panel_fixed_mode).hdisplay as i32, (*panel_fixed_mode).hsync_start as i32, (*panel_fixed_mode).hsync_end as i32, (*panel_fixed_mode).htotal as i32, (*panel_fixed_mode).vdisplay as i32, (*panel_fixed_mode).vsync_start as i32, (*panel_fixed_mode).vsync_end as i32, (*panel_fixed_mode).vtotal as i32, (*panel_fixed_mode).r#type as i32, (*panel_fixed_mode).flags) };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut dtd: *const bdb_sdvo_lvds_dtd = core::ptr::null();
+    let mut panel_fixed_mode: *mut drm_display_mode = core::ptr::null_mut();
+    let mut index: i32 = 0;
+    index = unsafe { (*display).params.vbt_sdvo_panel_type };
+    if index == -2 {
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"Ignore SDVO LVDS mode from BIOS VBT tables.\n".as_ptr() as *mut u8
+            );
+        }
+        return;
+    }
+    if index == -1 {
+        let mut sdvo_lvds_options: *const bdb_sdvo_lvds_options = core::ptr::null();
+        sdvo_lvds_options = bdb_find_section(display, BDB_SDVO_LVDS_OPTIONS)
+            as *const bdb_sdvo_lvds_options;
+        if ::slate_support::opaque_is_null(sdvo_lvds_options) {
+            return;
+        }
+        index = unsafe { (*sdvo_lvds_options).panel_type as i32 };
+    }
+    dtd = bdb_find_section(display, BDB_SDVO_LVDS_DTD) as *const bdb_sdvo_lvds_dtd;
+    if ::slate_support::opaque_is_null(dtd) {
+        return;
+    }
+    // This should not happen, as long as the panel_type
+    // enumeration doesn't grow over 4 items.  But if it does, it
+    // could lead to hard-to-detect bugs, so better double-check
+    // it here to be sure.
+    if (index as u64) >= ARRAY_SIZE__120!() {
+        dev_printk_index_wrap!(
+            __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+            c"[drm] *ERROR* index %d is larger than dtd->dtd[4] array\n".as_ptr()
+                as *mut u8,
+            index
+        );
+        return;
+    }
+    let mut __v0: *mut drm_display_mode;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<drm_display_mode>() as u64,
+        1u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut drm_display_mode;
+    panel_fixed_mode = __v0;
+    if ::slate_support::opaque_is_null(panel_fixed_mode) {
+        return;
+    }
+    fill_detail_timing_data(
+        display,
+        panel_fixed_mode,
+        unsafe { (*dtd).dtd.as_ptr().wrapping_offset(index as isize) },
+    );
+    unsafe {
+        (*panel).vbt.sdvo_lvds_vbt_mode = panel_fixed_mode;
+        drm_dbg_kms__8!(
+            (*display).drm,
+            c"Found SDVO LVDS mode in BIOS VBT tables: \"%s\": %d %d %d %d %d %d %d %d %d %d 0x%x 0x%x\n"
+                .as_ptr() as *mut u8,
+            (*panel_fixed_mode).name.as_mut_ptr(),
+            drm_mode_vrefresh(panel_fixed_mode as *const drm_display_mode),
+            (*panel_fixed_mode).clock,
+            (*panel_fixed_mode).hdisplay as i32,
+            (*panel_fixed_mode).hsync_start as i32,
+            (*panel_fixed_mode).hsync_end as i32,
+            (*panel_fixed_mode).htotal as i32,
+            (*panel_fixed_mode).vdisplay as i32,
+            (*panel_fixed_mode).vsync_start as i32,
+            (*panel_fixed_mode).vsync_end as i32,
+            (*panel_fixed_mode).vtotal as i32,
+            (*panel_fixed_mode).r#type as i32,
+            (*panel_fixed_mode).flags
+        );
+    }
 }
 
 fn intel_bios_ssc_frequency(display: *mut intel_display, alternate: bool) -> i32 {
-match DISPLAY_VER!(display) as i32 {
-2 => {
-return if alternate { 66667 } else { 48000 };
-}
-3 | 4 => {
-return if alternate { 100000 } else { 96000 };
-}
-_ => {
-return if alternate { 100000 } else { 120000 };
-}
-}
-unsafe { core::mem::zeroed() }
+    match DISPLAY_VER!(display) as i32 {
+        2 => {
+            return if alternate { 66667 } else { 48000 };
+        }
+        3 | 4 => {
+            return if alternate { 100000 } else { 96000 };
+        }
+        _ => {
+            return if alternate { 100000 } else { 120000 };
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn parse_general_features(display: *mut intel_display) {
-let general: *const bdb_general_features = bdb_find_section(display, 1u32) as *const bdb_general_features;
-if general.is_null() {
-return;
-}
-unsafe {
-let __t0 = ((*general).__slate_bits_1.__get_int_tv_support() as i32) as u32;
-(*display).vbt.__slate_bits_0.__set_int_tv_support(__t0);
-}
-// int_crt_support can't be trusted on earlier platforms
-if ((unsafe { (*display).vbt.version }) as i32) >= 155 && (HAS_DDI!(display) != 0 || ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_valleyview() }) as i32) != 0) {
-unsafe {
-let __t1 = ((*general).__slate_bits_1.__get_int_crt_support() as i32) as u32;
-(*display).vbt.__slate_bits_0.__set_int_crt_support(__t1);
-}
-}
-unsafe {
-let __t2 = ((*general).__slate_bits_0.__get_enable_ssc() as i32) as u32;
-(*display).vbt.__slate_bits_0.__set_lvds_use_ssc(__t2);
-}
-unsafe {
-(*display).vbt.lvds_ssc_freq = intel_bios_ssc_frequency(display, ((*general).__slate_bits_0.__get_ssc_freq() as i32) != 0);
-}
-unsafe {
-let __t3 = ((*general).__slate_bits_0.__get_display_clock_mode() as i32) as u32;
-(*display).vbt.__slate_bits_0.__set_display_clock_mode(__t3);
-}
-unsafe {
-let __t4 = ((*general).__slate_bits_0.__get_fdi_rx_polarity_inverted() as i32) as u32;
-(*display).vbt.__slate_bits_0.__set_fdi_rx_polarity_inverted(__t4);
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 181 {
-unsafe {
-(*display).vbt.orientation = (if ((*general).__slate_bits_0.__get_rotate_180() as i32) != 0 { 1i32 } else { 0i32 }) as i32;
-}
-} else {
-unsafe {
-(*display).vbt.orientation = -1;
-}
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 249 && ((unsafe { (*general).__slate_bits_1.__get_afc_startup_config() }) as i32) != 0 {
-unsafe {
-(*display).vbt.override_afc_startup = true;
-}
-unsafe {
-(*display).vbt.override_afc_startup_val = (if ((*general).__slate_bits_1.__get_afc_startup_config() as i32) == 1 { 0i32 } else { 7i32 }) as u8;
-}
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"BDB_GENERAL_FEATURES int_tv_support %d int_crt_support %d lvds_use_ssc %d lvds_ssc_freq %d display_clock_mode %d fdi_rx_polarity_inverted %d\n".as_ptr() as *const u8, (*display).vbt.__slate_bits_0.__get_int_tv_support() as i32, (*display).vbt.__slate_bits_0.__get_int_crt_support() as i32, (*display).vbt.__slate_bits_0.__get_lvds_use_ssc() as i32, (*display).vbt.lvds_ssc_freq, (*display).vbt.__slate_bits_0.__get_display_clock_mode() as i32, (*display).vbt.__slate_bits_0.__get_fdi_rx_polarity_inverted() as i32) };
+    let mut general: *const bdb_general_features = core::ptr::null();
+    general = bdb_find_section(display, BDB_GENERAL_FEATURES)
+        as *const bdb_general_features;
+    if ::slate_support::opaque_is_null(general) {
+        return;
+    }
+    unsafe {
+        (*display).vbt.__slate_bits_0
+            .__set_int_tv_support(
+                (*general).__slate_bits_1.__get_int_tv_support() as u32,
+            )
+    };
+    // int_crt_support can't be trusted on earlier platforms
+    if (unsafe { (*display).vbt.version as i32 }) >= 155
+        && (HAS_DDI!(display) != 0
+            || (unsafe {
+                (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                    .__get_valleyview() as i32
+            }) != 0) {
+        unsafe {
+            (*display).vbt.__slate_bits_0
+                .__set_int_crt_support(
+                    (*general).__slate_bits_1.__get_int_crt_support() as u32,
+                )
+        };
+    }
+    unsafe {
+        (*display).vbt.__slate_bits_0
+            .__set_lvds_use_ssc((*general).__slate_bits_0.__get_enable_ssc() as u32)
+    };
+    unsafe {
+        (*display).vbt.lvds_ssc_freq = intel_bios_ssc_frequency(
+            display,
+            ((*general).__slate_bits_0.__get_ssc_freq() as i32) != 0,
+        );
+    }
+    unsafe {
+        (*display).vbt.__slate_bits_0
+            .__set_display_clock_mode(
+                (*general).__slate_bits_0.__get_display_clock_mode() as u32,
+            )
+    };
+    unsafe {
+        (*display).vbt.__slate_bits_0
+            .__set_fdi_rx_polarity_inverted(
+                (*general).__slate_bits_0.__get_fdi_rx_polarity_inverted() as u32,
+            )
+    };
+    if (unsafe { (*display).vbt.version as i32 }) >= 181 {
+        unsafe {
+            (*display).vbt.orientation = (((*general).__slate_bits_0.__get_rotate_180()
+                as i32) != 0) as i32;
+        }
+    } else {
+        unsafe {
+            (*display).vbt.orientation = DRM_MODE_PANEL_ORIENTATION_UNKNOWN;
+        }
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 249
+        && (unsafe { (*general).__slate_bits_1.__get_afc_startup_config() as i32 })
+            != 0 {
+        unsafe {
+            (*display).vbt.override_afc_startup = true;
+            (*display).vbt.override_afc_startup_val = (if ((*general).__slate_bits_1
+                .__get_afc_startup_config() as i32) == 1 {
+                0i32
+            } else {
+                7i32
+            }) as u8;
+        }
+    }
+    unsafe {
+        drm_dbg_kms__7!(
+            (*display).drm,
+            c"BDB_GENERAL_FEATURES int_tv_support %d int_crt_support %d lvds_use_ssc %d lvds_ssc_freq %d display_clock_mode %d fdi_rx_polarity_inverted %d\n"
+                .as_ptr() as *mut u8,
+            (*display).vbt.__slate_bits_0.__get_int_tv_support() as i32,
+            (*display).vbt.__slate_bits_0.__get_int_crt_support() as i32,
+            (*display).vbt.__slate_bits_0.__get_lvds_use_ssc() as i32,
+            (*display).vbt.lvds_ssc_freq,
+            (*display).vbt.__slate_bits_0.__get_display_clock_mode() as i32,
+            (*display).vbt.__slate_bits_0.__get_fdi_rx_polarity_inverted() as i32
+        );
+    }
 }
 
-fn child_device_ptr(defs: *const bdb_general_definitions, i: i32) -> *const child_device_config {
-(unsafe { core::ptr::addr_of!((*defs).devices) as *const u8 }.wrapping_offset(i.wrapping_mul((unsafe { (*defs).child_dev_size }) as i32) as isize) as *const ()) as *const child_device_config
+fn child_device_ptr(
+    defs: *const bdb_general_definitions,
+    i: i32,
+) -> *const child_device_config {
+    unsafe {
+        ((core::ptr::addr_of!((*defs).devices) as *const u8)
+            .wrapping_offset(i.wrapping_mul((*defs).child_dev_size as i32) as isize)
+            as *const ()) as *const child_device_config
+    }
 }
 
 fn parse_sdvo_device_mapping(display: *mut intel_display) {
-let mut devdata: *const intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-let mut count: i32 = 0;
-// Only parse SDVO mappings on gens that could have SDVO. This isn't
-// accurate and doesn't have to be, as long as it's not too strict.
-if !IS_DISPLAY_VER!(display, 3i32, 7i32) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Skipping SDVO device mapping\n".as_ptr() as *const u8) };
-return;
-}
-devdata = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head__2!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-let child: *const child_device_config = unsafe { core::ptr::addr_of!((*devdata).child) };
-if ((unsafe { (*child).target_addr }) as i32) != 112 && ((unsafe { (*child).target_addr }) as i32) != 114 {
-// If the target address is neither 0x70 nor 0x72,
-// it is not a SDVO device. Skip it.
-} else {
-if ((unsafe { (*child).dvo_port }) as i32) != 1 && ((unsafe { (*child).dvo_port }) as i32) != 2 {
-// skip the incorrect SDVO port
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Incorrect SDVO port. Skip it\n".as_ptr() as *const u8) };
-} else {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"the SDVO device with target addr %2x is found on %s port\n".as_ptr() as *const u8, (*child).target_addr as i32, if ((*child).dvo_port as i32) == 1 { c"SDVOB".as_ptr() as *mut u8 } else { c"SDVOC".as_ptr() as *mut u8 }) };
-let mapping__0: *mut sdvo_device_mapping = unsafe { (*display).vbt.sdvo_mappings.as_mut_ptr() as *mut sdvo_device_mapping }.wrapping_offset(((unsafe { (*child).dvo_port }) as i32).wrapping_sub(1) as isize);
-if (unsafe { (*mapping__0).initialized }) == 0 {
-unsafe {
-(*mapping__0).dvo_port = (*child).dvo_port;
-}
-unsafe {
-(*mapping__0).target_addr = (*child).target_addr;
-}
-unsafe {
-(*mapping__0).dvo_wiring = (*child).dvo_wiring;
-}
-unsafe {
-(*mapping__0).ddc_pin = (*child).ddc_pin;
-}
-unsafe {
-(*mapping__0).i2c_pin = (*child).i2c_pin;
-}
-unsafe {
-(*mapping__0).initialized = 1;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"SDVO device: dvo=%x, addr=%x, wiring=%d, ddc_pin=%d, i2c_pin=%d\n".as_ptr() as *const u8, (*mapping__0).dvo_port as i32, (*mapping__0).target_addr as i32, (*mapping__0).dvo_wiring as i32, (*mapping__0).ddc_pin as i32, (*mapping__0).i2c_pin as i32) };
-} else {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Maybe one SDVO port is shared by two SDVO device.\n".as_ptr() as *const u8) };
-}
-if (unsafe { (*child).__slate_anon_10.__slate_anon_0.target2_addr }) != 0 {
-// Maybe this is a SDVO device with multiple inputs
-//
-// And the mapping info is not added
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"there exists the target2_addr. Maybe this is a SDVO device with multiple inputs.\n".as_ptr() as *const u8) };
-}
-count = count.wrapping_add(1);
-}
-}
-devdata = list_next_entry__5!(devdata, node);
-}
-if count == 0 {
-// No SDVO device info is found
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"No SDVO device info is found in VBT\n".as_ptr() as *const u8) };
-}
+    let mut devdata: *const intel_bios_encoder_data = core::ptr::null();
+    let mut count: i32 = 0;
+    // Only parse SDVO mappings on gens that could have SDVO. This isn't
+    // accurate and doesn't have to be, as long as it's not too strict.
+    if !IS_DISPLAY_VER!(display, 3i32, 7i32) {
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"Skipping SDVO device mapping\n".as_ptr() as *mut u8
+            );
+        }
+        return;
+    }
+    devdata = unsafe {
+        list_first_entry__3!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head__2!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        let child: *const child_device_config = unsafe {
+            core::ptr::addr_of!((*devdata).child)
+        };
+        let mut mapping__0: *mut sdvo_device_mapping = core::ptr::null_mut();
+        if (unsafe { (*child).target_addr as i32 }) != TARGET_ADDR1
+            && (unsafe { (*child).target_addr as i32 }) != TARGET_ADDR2 {
+            // If the target address is neither 0x70 nor 0x72,
+            // it is not a SDVO device. Skip it.
+        } else {
+            if (unsafe { (*child).dvo_port as i32 }) != DEVICE_PORT_DVOB
+                && (unsafe { (*child).dvo_port as i32 }) != DEVICE_PORT_DVOC {
+                // skip the incorrect SDVO port
+                unsafe {
+                    drm_dbg_kms!(
+                        (*display).drm,
+                        c"Incorrect SDVO port. Skip it\n".as_ptr() as *mut u8
+                    );
+                }
+            } else {
+                unsafe {
+                    drm_dbg_kms__3!(
+                        (*display).drm,
+                        c"the SDVO device with target addr %2x is found on %s port\n"
+                            .as_ptr() as *mut u8,
+                        (*child).target_addr as i32,
+                        if ((*child).dvo_port as i32) == DEVICE_PORT_DVOB {
+                            c"SDVOB".as_ptr() as *mut u8
+                        } else {
+                            c"SDVOC".as_ptr() as *mut u8
+                        }
+                    );
+                }
+                mapping__0 = unsafe {
+                    (*display).vbt.sdvo_mappings
+                        .as_mut_ptr()
+                        .wrapping_offset(
+                            ((*child).dvo_port as i32).wrapping_sub(1) as isize,
+                        )
+                };
+                if (unsafe { (*mapping__0).initialized }) == 0 {
+                    unsafe {
+                        (*mapping__0).dvo_port = (*child).dvo_port;
+                        (*mapping__0).target_addr = (*child).target_addr;
+                        (*mapping__0).dvo_wiring = (*child).dvo_wiring;
+                        (*mapping__0).ddc_pin = (*child).ddc_pin;
+                        (*mapping__0).i2c_pin = (*child).i2c_pin;
+                        (*mapping__0).initialized = 1;
+                        drm_dbg_kms__6!(
+                            (*display).drm,
+                            c"SDVO device: dvo=%x, addr=%x, wiring=%d, ddc_pin=%d, i2c_pin=%d\n"
+                                .as_ptr() as *mut u8,
+                            (*mapping__0).dvo_port as i32,
+                            (*mapping__0).target_addr as i32,
+                            (*mapping__0).dvo_wiring as i32,
+                            (*mapping__0).ddc_pin as i32,
+                            (*mapping__0).i2c_pin as i32
+                        );
+                    }
+                } else {
+                    unsafe {
+                        drm_dbg_kms!(
+                            (*display).drm,
+                            c"Maybe one SDVO port is shared by two SDVO device.\n"
+                                .as_ptr() as *mut u8
+                        );
+                    }
+                }
+                if (unsafe { (*child).__slate_anon_10.__slate_anon_0.target2_addr })
+                    != 0 {
+                    // Maybe this is a SDVO device with multiple inputs
+                    //
+                    // And the mapping info is not added
+                    unsafe {
+                        drm_dbg_kms!(
+                            (*display).drm,
+                            c"there exists the target2_addr. Maybe this is a SDVO device with multiple inputs.\n"
+                                .as_ptr() as *mut u8
+                        );
+                    }
+                }
+                count = count.wrapping_add(1);
+            }
+        }
+        devdata = list_next_entry__5!(devdata, node);
+    }
+    if count == 0 {
+        // No SDVO device info is found
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"No SDVO device info is found in VBT\n".as_ptr() as *mut u8
+            );
+        }
+    }
 }
 
 fn parse_driver_features(display: *mut intel_display) {
-let driver: *const bdb_driver_features = bdb_find_section(display, 12u32) as *const bdb_driver_features;
-if driver.is_null() {
-return;
-}
-if (DISPLAY_VER!(display) as i32) >= 5 {
-// Note that we consider BDB_DRIVER_FEATURE_INT_SDVO_LVDS
-// to mean "eDP". The VBT spec doesn't agree with that
-// interpretation, but real world VBTs seem to.
-if ((unsafe { (*driver).__slate_bits_1.__get_lvds_config() }) as i32) != 1 {
-unsafe {
-(*display).vbt.__slate_bits_0.__set_int_lvds_support(0u32);
-}
-}
-} else {
-// FIXME it's not clear which BDB version has the LVDS config
-// bits defined. Revision history in the VBT spec says:
-// "0.92 | Add two definitions for VBT value of LVDS Active
-//  Config (00b and 11b values defined) | 06/13/2005"
-// but does not the specify the BDB version.
-//
-// So far version 134 (on i945gm) is the oldest VBT observed
-// in the wild with the bits correctly populated. Version
-// 108 (on i85x) does not have the bits correctly populated.
-if ((unsafe { (*display).vbt.version }) as i32) >= 134 && ((unsafe { (*driver).__slate_bits_1.__get_lvds_config() }) as i32) != 1 && ((unsafe { (*driver).__slate_bits_1.__get_lvds_config() }) as i32) != 3 {
-unsafe {
-(*display).vbt.__slate_bits_0.__set_int_lvds_support(0u32);
-}
-}
-}
+    let mut driver: *const bdb_driver_features = core::ptr::null();
+    driver = bdb_find_section(display, BDB_DRIVER_FEATURES)
+        as *const bdb_driver_features;
+    if ::slate_support::opaque_is_null(driver) {
+        return;
+    }
+    if (DISPLAY_VER!(display) as i32) >= 5 {
+        // Note that we consider BDB_DRIVER_FEATURE_INT_SDVO_LVDS
+        // to mean "eDP". The VBT spec doesn't agree with that
+        // interpretation, but real world VBTs seem to.
+        if (unsafe { (*driver).__slate_bits_1.__get_lvds_config() as i32 })
+            != BDB_DRIVER_FEATURE_INT_LVDS {
+            unsafe { (*display).vbt.__slate_bits_0.__set_int_lvds_support(0u32) };
+        }
+    } else {
+        // FIXME it's not clear which BDB version has the LVDS config
+        // bits defined. Revision history in the VBT spec says:
+        // "0.92 | Add two definitions for VBT value of LVDS Active
+        //  Config (00b and 11b values defined) | 06/13/2005"
+        // but does not the specify the BDB version.
+        //
+        // So far version 134 (on i945gm) is the oldest VBT observed
+        // in the wild with the bits correctly populated. Version
+        // 108 (on i85x) does not have the bits correctly populated.
+        if (unsafe { (*display).vbt.version as i32 }) >= 134
+            && (unsafe { (*driver).__slate_bits_1.__get_lvds_config() as i32 })
+                != BDB_DRIVER_FEATURE_INT_LVDS
+            && (unsafe { (*driver).__slate_bits_1.__get_lvds_config() as i32 })
+                != BDB_DRIVER_FEATURE_INT_SDVO_LVDS {
+            unsafe { (*display).vbt.__slate_bits_0.__set_int_lvds_support(0u32) };
+        }
+    }
 }
 
 fn parse_panel_driver_features(display: *mut intel_display, panel: *mut intel_panel) {
-let driver: *const bdb_driver_features = bdb_find_section(display, 12u32) as *const bdb_driver_features;
-if driver.is_null() {
-return;
-}
-if ((unsafe { (*display).vbt.version }) as i32) < 228 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"DRRS State Enabled:%d\n".as_ptr() as *const u8, (*driver).__slate_bits_3.__get_drrs_enabled() as i32) };
-// If DRRS is not supported, drrs_type has to be set to 0.
-// This is because, VBT is configured in such a way that
-// static DRRS is 0 and DRRS not supported is represented by
-// driver->drrs_enabled=false
-if ((unsafe { (*driver).__slate_bits_3.__get_drrs_enabled() }) as i32) == 0 && ((unsafe { (*panel).vbt.drrs_type }) as u32) != 0 {
-// FIXME Should DMRRS perhaps be treated as seamless
-// but without the automatic downclocking?
-if ((unsafe { (*driver).__slate_bits_3.__get_dmrrs_enabled() }) as i32) != 0 {
-unsafe {
-(*panel).vbt.drrs_type = 1;
-}
-} else {
-unsafe {
-(*panel).vbt.drrs_type = 0;
-}
-}
-}
-unsafe {
-(*panel).vbt.psr.enable = ((*driver).__slate_bits_3.__get_psr_enabled() as i32) != 0;
-}
-}
+    let mut driver: *const bdb_driver_features = core::ptr::null();
+    driver = bdb_find_section(display, BDB_DRIVER_FEATURES)
+        as *const bdb_driver_features;
+    if ::slate_support::opaque_is_null(driver) {
+        return;
+    }
+    if (unsafe { (*display).vbt.version as i32 }) < 228 {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"DRRS State Enabled:%d\n".as_ptr() as *mut u8,
+                (*driver).__slate_bits_3.__get_drrs_enabled() as i32
+            );
+        }
+        // If DRRS is not supported, drrs_type has to be set to 0.
+        // This is because, VBT is configured in such a way that
+        // static DRRS is 0 and DRRS not supported is represented by
+        // driver->drrs_enabled=false
+        if (unsafe { (*driver).__slate_bits_3.__get_drrs_enabled() as i32 }) == 0
+            && (unsafe { (*panel).vbt.drrs_type }) != DRRS_TYPE_NONE {
+            // FIXME Should DMRRS perhaps be treated as seamless
+            // but without the automatic downclocking?
+            if (unsafe { (*driver).__slate_bits_3.__get_dmrrs_enabled() as i32 }) != 0 {
+                unsafe {
+                    (*panel).vbt.drrs_type = DRRS_TYPE_STATIC;
+                }
+            } else {
+                unsafe {
+                    (*panel).vbt.drrs_type = DRRS_TYPE_NONE;
+                }
+            }
+        }
+        unsafe {
+            (*panel).vbt.psr.enable = ((*driver).__slate_bits_3.__get_psr_enabled()
+                as i32) != 0;
+        }
+    }
 }
 
-fn parse_power_conservation_features(display: *mut intel_display, panel: *mut intel_panel) {
-let panel_type: u8 = (unsafe { (*panel).vbt.panel_type }) as u8;
-unsafe {
-(*panel).vbt.vrr = true;
-}
-// matches Windows behaviour
-if ((unsafe { (*display).vbt.version }) as i32) < 228 {
-return;
-}
-let power: *const bdb_lfp_power = bdb_find_section(display, 44u32) as *const bdb_lfp_power;
-if power.is_null() {
-return;
-}
-unsafe {
-(*panel).vbt.psr.enable = panel_bool((*power).psr as u32, panel_type as i32);
-}
-// If DRRS is not supported, drrs_type has to be set to 0.
-// This is because, VBT is configured in such a way that
-// static DRRS is 0 and DRRS not supported is represented by
-// power->drrs & BIT(panel_type)=false
-if !panel_bool((unsafe { (*power).drrs }) as u32, panel_type as i32) && ((unsafe { (*panel).vbt.drrs_type }) as u32) != 0 {
-// FIXME Should DMRRS perhaps be treated as seamless
-// but without the automatic downclocking?
-if panel_bool((unsafe { (*power).dmrrs }) as u32, panel_type as i32) {
-unsafe {
-(*panel).vbt.drrs_type = 1;
-}
-} else {
-unsafe {
-(*panel).vbt.drrs_type = 0;
-}
-}
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 232 {
-unsafe {
-(*panel).vbt.edp.hobl = panel_bool((*power).hobl as u32, panel_type as i32);
-}
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 233 {
-unsafe {
-(*panel).vbt.vrr = panel_bool((*power).vrr_feature_enabled as u32, panel_type as i32);
-}
-}
+fn parse_power_conservation_features(
+    display: *mut intel_display,
+    panel: *mut intel_panel,
+) {
+    let mut power: *const bdb_lfp_power = core::ptr::null();
+    let panel_type: u8 = unsafe { (*panel).vbt.panel_type as u8 };
+    unsafe {
+        (*panel).vbt.vrr = true;
+    } // matches Windows behaviour
+    if (unsafe { (*display).vbt.version as i32 }) < 228 {
+        return;
+    }
+    power = bdb_find_section(display, BDB_LFP_POWER) as *const bdb_lfp_power;
+    if ::slate_support::opaque_is_null(power) {
+        return;
+    }
+    unsafe {
+        (*panel).vbt.psr.enable = panel_bool((*power).psr as u32, panel_type as i32);
+    }
+    // If DRRS is not supported, drrs_type has to be set to 0.
+    // This is because, VBT is configured in such a way that
+    // static DRRS is 0 and DRRS not supported is represented by
+    // power->drrs & BIT(panel_type)=false
+    if !panel_bool(unsafe { (*power).drrs as u32 }, panel_type as i32)
+        && (unsafe { (*panel).vbt.drrs_type }) != DRRS_TYPE_NONE {
+        // FIXME Should DMRRS perhaps be treated as seamless
+        // but without the automatic downclocking?
+        if panel_bool(unsafe { (*power).dmrrs as u32 }, panel_type as i32) {
+            unsafe {
+                (*panel).vbt.drrs_type = DRRS_TYPE_STATIC;
+            }
+        } else {
+            unsafe {
+                (*panel).vbt.drrs_type = DRRS_TYPE_NONE;
+            }
+        }
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 232 {
+        unsafe {
+            (*panel).vbt.edp.hobl = panel_bool((*power).hobl as u32, panel_type as i32);
+        }
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 233 {
+        unsafe {
+            (*panel).vbt.vrr = panel_bool(
+                (*power).vrr_feature_enabled as u32,
+                panel_type as i32,
+            );
+        }
+    }
 }
 
 fn vbt_edp_to_pps_delays(pps: *mut intel_pps_delays, edp_pps: *const edp_power_seq) {
-unsafe {
-(*pps).power_up = (*edp_pps).t1_t3;
-}
-unsafe {
-(*pps).backlight_on = (*edp_pps).t8;
-}
-unsafe {
-(*pps).backlight_off = (*edp_pps).t9;
-}
-unsafe {
-(*pps).power_down = (*edp_pps).t10;
-}
-unsafe {
-(*pps).power_cycle = (*edp_pps).t11_t12;
-}
+    unsafe {
+        (*pps).power_up = (*edp_pps).t1_t3;
+        (*pps).backlight_on = (*edp_pps).t8;
+        (*pps).backlight_off = (*edp_pps).t9;
+        (*pps).power_down = (*edp_pps).t10;
+        (*pps).power_cycle = (*edp_pps).t11_t12;
+    }
 }
 
 fn parse_edp(display: *mut intel_display, panel: *mut intel_panel) {
-let mut edp: *const bdb_edp = unsafe { core::mem::zeroed() };
-let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
-edp = bdb_find_section(display, 27u32) as *const bdb_edp;
-if edp.is_null() {
-return;
-}
-match panel_bits(unsafe { (*edp).color_depth }, panel_type, 2i32) {
-0 => {
-unsafe {
-(*panel).vbt.edp.bpp = 18;
-}
-}
-1 => {
-unsafe {
-(*panel).vbt.edp.bpp = 24;
-}
-}
-2 => {
-unsafe {
-(*panel).vbt.edp.bpp = 30;
-}
-}
-_ => {
-}
-}
-// Get the eDP sequencing and link info
-let edp_link_params: *const edp_fast_link_params = unsafe { core::ptr::addr_of!((*edp).fast_link_params) as *const edp_fast_link_params }.wrapping_offset(panel_type as isize);
-vbt_edp_to_pps_delays(unsafe { core::ptr::addr_of_mut!((*panel).vbt.edp.pps) }, unsafe { core::ptr::addr_of!((*edp).power_seqs) as *const edp_power_seq }.wrapping_offset(panel_type as isize));
-if ((unsafe { (*display).vbt.version }) as i32) >= 224 {
-unsafe {
-(*panel).vbt.edp.rate = ((core::ptr::addr_of!((*edp).edp_fast_link_training_rate) as *const u16).wrapping_offset(panel_type as isize).read_unaligned() as i32).wrapping_mul(20);
-}
-} else {
-match (unsafe { (*edp_link_params).__slate_bits_0.__get_rate() }) as i32 {
-0 => {
-unsafe {
-(*panel).vbt.edp.rate = 162000;
-}
-}
-1 => {
-unsafe {
-(*panel).vbt.edp.rate = 270000;
-}
-}
-2 => {
-unsafe {
-(*panel).vbt.edp.rate = 540000;
-}
-}
-_ => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT has unknown eDP link rate value %u\n".as_ptr() as *const u8, (*edp_link_params).__slate_bits_0.__get_rate() as i32) };
-}
-}
-}
-match (unsafe { (*edp_link_params).__slate_bits_0.__get_lanes() }) as i32 {
-0 => {
-unsafe {
-(*panel).vbt.edp.lanes = 1;
-}
-}
-1 => {
-unsafe {
-(*panel).vbt.edp.lanes = 2;
-}
-}
-3 => {
-unsafe {
-(*panel).vbt.edp.lanes = 4;
-}
-}
-_ => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT has unknown eDP lane count value %u\n".as_ptr() as *const u8, (*edp_link_params).__slate_bits_0.__get_lanes() as i32) };
-}
-}
-match (unsafe { (*edp_link_params).__slate_bits_0.__get_preemphasis() }) as i32 {
-0 => {
-unsafe {
-(*panel).vbt.edp.preemphasis = 0i32;
-}
-}
-1 => {
-unsafe {
-(*panel).vbt.edp.preemphasis = 8i32;
-}
-}
-2 => {
-unsafe {
-(*panel).vbt.edp.preemphasis = 16i32;
-}
-}
-3 => {
-unsafe {
-(*panel).vbt.edp.preemphasis = 24i32;
-}
-}
-_ => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT has unknown eDP pre-emphasis value %u\n".as_ptr() as *const u8, (*edp_link_params).__slate_bits_0.__get_preemphasis() as i32) };
-}
-}
-match (unsafe { (*edp_link_params).__slate_bits_0.__get_vswing() }) as i32 {
-0 => {
-unsafe {
-(*panel).vbt.edp.vswing = 0i32;
-}
-}
-1 => {
-unsafe {
-(*panel).vbt.edp.vswing = 1i32;
-}
-}
-2 => {
-unsafe {
-(*panel).vbt.edp.vswing = 2i32;
-}
-}
-3 => {
-unsafe {
-(*panel).vbt.edp.vswing = 3i32;
-}
-}
-_ => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT has unknown eDP voltage swing value %u\n".as_ptr() as *const u8, (*edp_link_params).__slate_bits_0.__get_vswing() as i32) };
-}
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 173 {
-let mut vswing: u8 = 0;
-// Don't read from VBT if module parameter has valid value
-if (unsafe { (*display).params.edp_vswing }) != 0 {
-unsafe {
-(*panel).vbt.edp.low_vswing = (*display).params.edp_vswing == 1;
-}
-} else {
-vswing = ((unsafe { (*edp).edp_vswing_preemph }) >> panel_type.wrapping_mul(4) & 15) as u8;
-unsafe {
-(*panel).vbt.edp.low_vswing = (vswing as i32) == 0;
-}
-}
-}
-unsafe {
-(*panel).vbt.edp.drrs_msa_timing_delay = panel_bits((*edp).sdrrs_msa_timing_delay, panel_type, 2i32) as u8;
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 244 {
-unsafe {
-(*panel).vbt.edp.max_link_rate = ((core::ptr::addr_of!((*edp).edp_max_port_link_rate) as *const u16).wrapping_offset(panel_type as isize).read_unaligned() as i32).wrapping_mul(20);
-}
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 251 {
-unsafe {
-(*panel).vbt.edp.dsc_disable = panel_bool((*edp).edp_dsc_disable as u32, panel_type);
-}
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 261 {
-unsafe {
-(*panel).vbt.edp.pipe_joiner_enable = panel_bool((*edp).pipe_joiner_enable as u32, panel_type);
-}
-}
+    let mut edp: *const bdb_edp = core::ptr::null();
+    let mut edp_link_params: *const edp_fast_link_params = core::ptr::null();
+    let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
+    edp = bdb_find_section(display, BDB_EDP) as *const bdb_edp;
+    if ::slate_support::opaque_is_null(edp) {
+        return;
+    }
+    match panel_bits(unsafe { (*edp).color_depth }, panel_type, 2i32) {
+        0 => {
+            unsafe {
+                (*panel).vbt.edp.bpp = 18;
+            }
+        }
+        1 => {
+            unsafe {
+                (*panel).vbt.edp.bpp = 24;
+            }
+        }
+        2 => {
+            unsafe {
+                (*panel).vbt.edp.bpp = 30;
+            }
+        }
+        _ => {}
+    }
+    // Get the eDP sequencing and link info
+    edp_link_params = unsafe {
+        (core::ptr::addr_of!((*edp).fast_link_params) as *const edp_fast_link_params)
+            .wrapping_offset(panel_type as isize)
+    };
+    unsafe {
+        vbt_edp_to_pps_delays(
+            core::ptr::addr_of_mut!((*panel).vbt.edp.pps),
+            (core::ptr::addr_of!((*edp).power_seqs) as *const edp_power_seq)
+                .wrapping_offset(panel_type as isize),
+        )
+    };
+    if (unsafe { (*display).vbt.version as i32 }) >= 224 {
+        unsafe {
+            (*panel).vbt.edp.rate = ((core::ptr::addr_of!((*edp).edp_fast_link_training_rate)
+                        as *const u16)
+                    .wrapping_offset(panel_type as isize)
+                    .read_unaligned() as i32)
+                .wrapping_mul(20);
+        }
+    } else {
+        match unsafe { (*edp_link_params).__slate_bits_0.__get_rate() as i32 } {
+            0 => {
+                unsafe {
+                    (*panel).vbt.edp.rate = 162000;
+                }
+            }
+            1 => {
+                unsafe {
+                    (*panel).vbt.edp.rate = 270000;
+                }
+            }
+            2 => {
+                unsafe {
+                    (*panel).vbt.edp.rate = 540000;
+                }
+            }
+            _ => {
+                unsafe {
+                    drm_dbg_kms__2!(
+                        (*display).drm,
+                        c"VBT has unknown eDP link rate value %u\n".as_ptr() as *mut u8,
+                        (*edp_link_params).__slate_bits_0.__get_rate() as i32
+                    );
+                }
+            }
+        }
+    }
+    match unsafe { (*edp_link_params).__slate_bits_0.__get_lanes() as i32 } {
+        0 => {
+            unsafe {
+                (*panel).vbt.edp.lanes = 1;
+            }
+        }
+        1 => {
+            unsafe {
+                (*panel).vbt.edp.lanes = 2;
+            }
+        }
+        3 => {
+            unsafe {
+                (*panel).vbt.edp.lanes = 4;
+            }
+        }
+        _ => {
+            unsafe {
+                drm_dbg_kms__2!(
+                    (*display).drm,
+                    c"VBT has unknown eDP lane count value %u\n".as_ptr() as *mut u8,
+                    (*edp_link_params).__slate_bits_0.__get_lanes() as i32
+                );
+            }
+        }
+    }
+    match unsafe { (*edp_link_params).__slate_bits_0.__get_preemphasis() as i32 } {
+        0 => {
+            unsafe {
+                (*panel).vbt.edp.preemphasis = DP_TRAIN_PRE_EMPH_LEVEL_0;
+            }
+        }
+        1 => {
+            unsafe {
+                (*panel).vbt.edp.preemphasis = DP_TRAIN_PRE_EMPH_LEVEL_1;
+            }
+        }
+        2 => {
+            unsafe {
+                (*panel).vbt.edp.preemphasis = DP_TRAIN_PRE_EMPH_LEVEL_2;
+            }
+        }
+        3 => {
+            unsafe {
+                (*panel).vbt.edp.preemphasis = DP_TRAIN_PRE_EMPH_LEVEL_3;
+            }
+        }
+        _ => {
+            unsafe {
+                drm_dbg_kms__2!(
+                    (*display).drm,
+                    c"VBT has unknown eDP pre-emphasis value %u\n".as_ptr() as *mut u8,
+                    (*edp_link_params).__slate_bits_0.__get_preemphasis() as i32
+                );
+            }
+        }
+    }
+    match unsafe { (*edp_link_params).__slate_bits_0.__get_vswing() as i32 } {
+        0 => {
+            unsafe {
+                (*panel).vbt.edp.vswing = DP_TRAIN_VOLTAGE_SWING_LEVEL_0;
+            }
+        }
+        1 => {
+            unsafe {
+                (*panel).vbt.edp.vswing = DP_TRAIN_VOLTAGE_SWING_LEVEL_1;
+            }
+        }
+        2 => {
+            unsafe {
+                (*panel).vbt.edp.vswing = DP_TRAIN_VOLTAGE_SWING_LEVEL_2;
+            }
+        }
+        3 => {
+            unsafe {
+                (*panel).vbt.edp.vswing = DP_TRAIN_VOLTAGE_SWING_LEVEL_3;
+            }
+        }
+        _ => {
+            unsafe {
+                drm_dbg_kms__2!(
+                    (*display).drm,
+                    c"VBT has unknown eDP voltage swing value %u\n".as_ptr() as *mut u8,
+                    (*edp_link_params).__slate_bits_0.__get_vswing() as i32
+                );
+            }
+        }
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 173 {
+        let mut vswing: u8 = 0;
+        // Don't read from VBT if module parameter has valid value
+        if (unsafe { (*display).params.edp_vswing }) != 0 {
+            unsafe {
+                (*panel).vbt.edp.low_vswing = (*display).params.edp_vswing == 1;
+            }
+        } else {
+            vswing = ((unsafe { (*edp).edp_vswing_preemph })
+                >> panel_type.wrapping_mul(4) & 0xf) as u8;
+            unsafe {
+                (*panel).vbt.edp.low_vswing = (vswing as i32) == 0;
+            }
+        }
+    }
+    unsafe {
+        (*panel).vbt.edp.drrs_msa_timing_delay = panel_bits(
+            (*edp).sdrrs_msa_timing_delay,
+            panel_type,
+            2i32,
+        ) as u8;
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 244 {
+        unsafe {
+            (*panel).vbt.edp.max_link_rate = ((core::ptr::addr_of!((*edp).edp_max_port_link_rate)
+                        as *const u16)
+                    .wrapping_offset(panel_type as isize)
+                    .read_unaligned() as i32)
+                .wrapping_mul(20);
+        }
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 251 {
+        unsafe {
+            (*panel).vbt.edp.dsc_disable = panel_bool(
+                (*edp).edp_dsc_disable as u32,
+                panel_type,
+            );
+        }
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 261 {
+        unsafe {
+            (*panel).vbt.edp.pipe_joiner_enable = panel_bool(
+                (*edp).pipe_joiner_enable as u32,
+                panel_type,
+            );
+        }
+    }
 }
 
 fn parse_psr(display: *mut intel_display, panel: *mut intel_panel) {
-let mut psr: *const bdb_psr = unsafe { core::mem::zeroed() };
-let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
-psr = bdb_find_section(display, 9u32) as *const bdb_psr;
-if psr.is_null() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"No PSR BDB found.\n".as_ptr() as *const u8) };
-return;
-}
-let psr_table: *const psr_table = unsafe { core::ptr::addr_of!((*psr).psr_table) as *const psr_table }.wrapping_offset(panel_type as isize);
-unsafe {
-(*panel).vbt.psr.full_link = ((*psr_table).__slate_bits_0.__get_full_link() as i32) != 0;
-}
-unsafe {
-(*panel).vbt.psr.require_aux_wakeup = ((*psr_table).__slate_bits_0.__get_require_aux_to_wakeup() as i32) != 0;
-}
-unsafe {
-(*panel).vbt.psr.idle_frames = (*psr_table).__slate_bits_0.__get_idle_frames() as i32;
-}
-// New psr options 0=500us, 1=100us, 2=2500us, 3=0us
-// Old decimal value is wake up time in multiples of 100 us.
-if ((unsafe { (*display).vbt.version }) as i32) >= 205 && ((DISPLAY_VER!(display) as i32) >= 9 && ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_broxton() }) as i32) == 0) {
-match (unsafe { (*psr_table).tp1_wakeup_time }) as i32 {
-0 => {
-unsafe {
-(*panel).vbt.psr.tp1_wakeup_time_us = 500;
-}
-}
-1 => {
-unsafe {
-(*panel).vbt.psr.tp1_wakeup_time_us = 100;
-}
-}
-3 => {
-unsafe {
-(*panel).vbt.psr.tp1_wakeup_time_us = 0;
-}
-}
-2 => {
-unsafe {
-(*panel).vbt.psr.tp1_wakeup_time_us = 2500;
-}
-}
-_ => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT tp1 wakeup time value %d is outside range[0-3], defaulting to max value 2500us\n".as_ptr() as *const u8, (*psr_table).tp1_wakeup_time as i32) };
-unsafe {
-(*panel).vbt.psr.tp1_wakeup_time_us = 2500;
-}
-}
-}
-match (unsafe { (*psr_table).tp2_tp3_wakeup_time }) as i32 {
-0 => {
-unsafe {
-(*panel).vbt.psr.tp2_tp3_wakeup_time_us = 500;
-}
-}
-1 => {
-unsafe {
-(*panel).vbt.psr.tp2_tp3_wakeup_time_us = 100;
-}
-}
-3 => {
-unsafe {
-(*panel).vbt.psr.tp2_tp3_wakeup_time_us = 0;
-}
-}
-2 => {
-unsafe {
-(*panel).vbt.psr.tp2_tp3_wakeup_time_us = 2500;
-}
-}
-_ => {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT tp2_tp3 wakeup time value %d is outside range[0-3], defaulting to max value 2500us\n".as_ptr() as *const u8, (*psr_table).tp2_tp3_wakeup_time as i32) };
-unsafe {
-(*panel).vbt.psr.tp2_tp3_wakeup_time_us = 2500;
-}
-}
-}
-} else {
-unsafe {
-(*panel).vbt.psr.tp1_wakeup_time_us = ((*psr_table).tp1_wakeup_time as i32).wrapping_mul(100);
-}
-unsafe {
-(*panel).vbt.psr.tp2_tp3_wakeup_time_us = ((*psr_table).tp2_tp3_wakeup_time as i32).wrapping_mul(100);
-}
-}
-if ((unsafe { (*display).vbt.version }) as i32) >= 226 {
-let mut wakeup_time: u32 = unsafe { (*psr).psr2_tp2_tp3_wakeup_time };
-wakeup_time = panel_bits(wakeup_time, panel_type, 2i32);
-match wakeup_time {
-0 => {
-wakeup_time = 500;
-}
-1 => {
-wakeup_time = 100;
-}
-3 => {
-wakeup_time = 50;
-}
-_ => {
-wakeup_time = 2500;
-}
-}
-unsafe {
-(*panel).vbt.psr.psr2_tp2_tp3_wakeup_time_us = wakeup_time as i32;
-}
-} else {
-// Reusing PSR1 wakeup time for PSR2 in older VBTs
-unsafe {
-(*panel).vbt.psr.psr2_tp2_tp3_wakeup_time_us = (*panel).vbt.psr.tp2_tp3_wakeup_time_us;
-}
-}
+    let mut psr: *const bdb_psr = core::ptr::null();
+    let mut psr_table: *const psr_table = core::ptr::null();
+    let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
+    psr = bdb_find_section(display, BDB_PSR) as *const bdb_psr;
+    if ::slate_support::opaque_is_null(psr) {
+        unsafe {
+            drm_dbg_kms!((*display).drm, c"No PSR BDB found.\n".as_ptr() as *mut u8);
+        }
+        return;
+    }
+    psr_table = unsafe {
+        (core::ptr::addr_of!((*psr).psr_table) as *const psr_table)
+            .wrapping_offset(panel_type as isize)
+    };
+    unsafe {
+        (*panel).vbt.psr.full_link = ((*psr_table).__slate_bits_0.__get_full_link()
+            as i32) != 0;
+        (*panel).vbt.psr.require_aux_wakeup = ((*psr_table).__slate_bits_0
+            .__get_require_aux_to_wakeup() as i32) != 0;
+        (*panel).vbt.psr.idle_frames = (*psr_table).__slate_bits_0.__get_idle_frames()
+            as i32;
+    }
+    // New psr options 0=500us, 1=100us, 2=2500us, 3=0us
+    // Old decimal value is wake up time in multiples of 100 us.
+    if (unsafe { (*display).vbt.version as i32 }) >= 205
+        && ((DISPLAY_VER!(display) as i32) >= 9
+            && (unsafe {
+                (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                    .__get_broxton() as i32
+            }) == 0) {
+        match unsafe { (*psr_table).tp1_wakeup_time as i32 } {
+            0 => {
+                unsafe {
+                    (*panel).vbt.psr.tp1_wakeup_time_us = 500;
+                }
+            }
+            1 => {
+                unsafe {
+                    (*panel).vbt.psr.tp1_wakeup_time_us = 100;
+                }
+            }
+            3 => {
+                unsafe {
+                    (*panel).vbt.psr.tp1_wakeup_time_us = 0;
+                }
+            }
+            2 => {
+                unsafe {
+                    (*panel).vbt.psr.tp1_wakeup_time_us = 2500;
+                }
+            }
+            _ => {
+                unsafe {
+                    drm_dbg_kms__2!(
+                        (*display).drm,
+                        c"VBT tp1 wakeup time value %d is outside range[0-3], defaulting to max value 2500us\n"
+                            .as_ptr() as *mut u8,
+                        (*psr_table).tp1_wakeup_time as i32
+                    );
+                    (*panel).vbt.psr.tp1_wakeup_time_us = 2500;
+                }
+            }
+        }
+        match unsafe { (*psr_table).tp2_tp3_wakeup_time as i32 } {
+            0 => {
+                unsafe {
+                    (*panel).vbt.psr.tp2_tp3_wakeup_time_us = 500;
+                }
+            }
+            1 => {
+                unsafe {
+                    (*panel).vbt.psr.tp2_tp3_wakeup_time_us = 100;
+                }
+            }
+            3 => {
+                unsafe {
+                    (*panel).vbt.psr.tp2_tp3_wakeup_time_us = 0;
+                }
+            }
+            2 => {
+                unsafe {
+                    (*panel).vbt.psr.tp2_tp3_wakeup_time_us = 2500;
+                }
+            }
+            _ => {
+                unsafe {
+                    drm_dbg_kms__2!(
+                        (*display).drm,
+                        c"VBT tp2_tp3 wakeup time value %d is outside range[0-3], defaulting to max value 2500us\n"
+                            .as_ptr() as *mut u8,
+                        (*psr_table).tp2_tp3_wakeup_time as i32
+                    );
+                    (*panel).vbt.psr.tp2_tp3_wakeup_time_us = 2500;
+                }
+            }
+        }
+    } else {
+        unsafe {
+            (*panel).vbt.psr.tp1_wakeup_time_us = ((*psr_table).tp1_wakeup_time as i32)
+                .wrapping_mul(100);
+            (*panel).vbt.psr.tp2_tp3_wakeup_time_us = ((*psr_table).tp2_tp3_wakeup_time
+                    as i32)
+                .wrapping_mul(100);
+        }
+    }
+    if (unsafe { (*display).vbt.version as i32 }) >= 226 {
+        let mut wakeup_time: u32 = unsafe { (*psr).psr2_tp2_tp3_wakeup_time };
+        wakeup_time = panel_bits(wakeup_time, panel_type, 2i32);
+        match wakeup_time {
+            0 => {
+                wakeup_time = 500;
+            }
+            1 => {
+                wakeup_time = 100;
+            }
+            3 => {
+                wakeup_time = 50;
+            }
+            _ => {
+                wakeup_time = 2500;
+            }
+        }
+        unsafe {
+            (*panel).vbt.psr.psr2_tp2_tp3_wakeup_time_us = wakeup_time as i32;
+        }
+    } else {
+        // Reusing PSR1 wakeup time for PSR2 in older VBTs
+        unsafe {
+            (*panel).vbt.psr.psr2_tp2_tp3_wakeup_time_us = (*panel).vbt.psr.tp2_tp3_wakeup_time_us;
+        }
+    }
 }
 
-fn parse_dsi_backlight_ports(display: *mut intel_display, panel: *mut intel_panel, port: i32) {
-let port_bc: i32 = (if (DISPLAY_VER!(display) as i32) >= 11 { 1i32 } else { 2i32 }) as i32;
-if ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_2.__slate_bits_0)).__get_dual_link() }) as i32) == 0 || ((unsafe { (*display).vbt.version }) as i32) < 197 {
-unsafe {
-(*panel).vbt.dsi.bl_ports = BIT__2!(port) as u16;
-}
-if ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_1.__slate_bits_0)).__get_cabc_supported() }) as i32) != 0 {
-unsafe {
-(*panel).vbt.dsi.cabc_ports = BIT__2!(port) as u16;
-}
-}
-return;
-}
-match (unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_2.__slate_bits_0)).__get_dl_dcs_backlight_ports() }) as i32 {
-0 => {
-unsafe {
-(*panel).vbt.dsi.bl_ports = BIT!(0i32) as u16;
-}
-}
-1 => {
-unsafe {
-(*panel).vbt.dsi.bl_ports = BIT__2!(port_bc) as u16;
-}
-}
-_ => {
-unsafe {
-(*panel).vbt.dsi.bl_ports = (BIT!(0i32) | BIT__2!(port_bc)) as u16;
-}
-}
-}
-if ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_1.__slate_bits_0)).__get_cabc_supported() }) as i32) == 0 {
-return;
-}
-match (unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_2.__slate_bits_0)).__get_dl_dcs_cabc_ports() }) as i32 {
-0 => {
-unsafe {
-(*panel).vbt.dsi.cabc_ports = BIT!(0i32) as u16;
-}
-}
-1 => {
-unsafe {
-(*panel).vbt.dsi.cabc_ports = BIT__2!(port_bc) as u16;
-}
-}
-_ => {
-unsafe {
-(*panel).vbt.dsi.cabc_ports = (BIT!(0i32) | BIT__2!(port_bc)) as u16;
-}
-}
-}
+fn parse_dsi_backlight_ports(
+    display: *mut intel_display,
+    panel: *mut intel_panel,
+    port: i32,
+) {
+    let port_bc: i32 = if (DISPLAY_VER!(display) as i32) >= 11 {
+        PORT_B
+    } else {
+        PORT_C
+    };
+    if (unsafe {
+        core::ptr::read_unaligned(
+                core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_2.__slate_bits_0),
+            )
+            .__get_dual_link() as i32
+    }) == 0 || (unsafe { (*display).vbt.version as i32 }) < 197 {
+        unsafe {
+            (*panel).vbt.dsi.bl_ports = BIT!(port) as u16;
+        }
+        if (unsafe {
+            core::ptr::read_unaligned(
+                    core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_1.__slate_bits_0),
+                )
+                .__get_cabc_supported() as i32
+        }) != 0 {
+            unsafe {
+                (*panel).vbt.dsi.cabc_ports = BIT!(port) as u16;
+            }
+        }
+        return;
+    }
+    match unsafe {
+        core::ptr::read_unaligned(
+                core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_2.__slate_bits_0),
+            )
+            .__get_dl_dcs_backlight_ports() as i32
+    } {
+        0x00 => {
+            unsafe {
+                (*panel).vbt.dsi.bl_ports = BIT!(PORT_A) as u16;
+            }
+        }
+        0x01 => {
+            unsafe {
+                (*panel).vbt.dsi.bl_ports = BIT!(port_bc) as u16;
+            }
+        }
+        _ => {
+            unsafe {
+                (*panel).vbt.dsi.bl_ports = (BIT!(PORT_A) | BIT!(port_bc)) as u16;
+            }
+        }
+    }
+    if (unsafe {
+        core::ptr::read_unaligned(
+                core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_1.__slate_bits_0),
+            )
+            .__get_cabc_supported() as i32
+    }) == 0 {
+        return;
+    }
+    match unsafe {
+        core::ptr::read_unaligned(
+                core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_2.__slate_bits_0),
+            )
+            .__get_dl_dcs_cabc_ports() as i32
+    } {
+        0x00 => {
+            unsafe {
+                (*panel).vbt.dsi.cabc_ports = BIT!(PORT_A) as u16;
+            }
+        }
+        0x01 => {
+            unsafe {
+                (*panel).vbt.dsi.cabc_ports = BIT!(port_bc) as u16;
+            }
+        }
+        _ => {
+            unsafe {
+                (*panel).vbt.dsi.cabc_ports = (BIT!(PORT_A) | BIT!(port_bc)) as u16;
+            }
+        }
+    }
 }
 
 fn parse_mipi_config(display: *mut intel_display, panel: *mut intel_panel) {
-let mut config: *const mipi_config = unsafe { core::mem::zeroed() };
-let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
-let mut port: i32 = 0;
-// parse MIPI blocks only if LFP type is MIPI
-if !intel_bios_is_dsi_present(display, core::ptr::addr_of_mut!(port)) {
-return;
-}
-// Initialize this to undefined indicating no generic MIPI support
-unsafe {
-(*panel).vbt.dsi.panel_id = 0;
-}
-let start: *const bdb_mipi_config = bdb_find_section(display, 52u32) as *const bdb_mipi_config;
-if start.is_null() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"No MIPI config BDB found".as_ptr() as *const u8) };
-return;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Found MIPI Config block, panel index = %d\n".as_ptr() as *const u8, panel_type) };
-// get hold of the correct configuration block and pps data as per
-// the panel_type as index
-config = unsafe { (*start).config.as_ptr() as *const mipi_config }.wrapping_offset(panel_type as isize);
-let pps: *const mipi_pps_data = unsafe { (*start).pps.as_ptr() as *const mipi_pps_data }.wrapping_offset(panel_type as isize);
-// store as of now full data. Trim when we realise all is not needed
-unsafe {
-(*panel).vbt.dsi.config = alloc_hooks!(kmemdup_noprof(config as *const (), core::mem::size_of::<mipi_config>() as u64, 3264u32)) as *mut mipi_config;
-}
-if unsafe { (*panel).vbt.dsi.config }.is_null() {
-return;
-}
-unsafe {
-(*panel).vbt.dsi.pps = alloc_hooks!(kmemdup_noprof(pps as *const (), core::mem::size_of::<mipi_pps_data>() as u64, 3264u32)) as *mut mipi_pps_data;
-}
-if unsafe { (*panel).vbt.dsi.pps }.is_null() {
-unsafe { kfree((*panel).vbt.dsi.config as *const ()) };
-return;
-}
-parse_dsi_backlight_ports(display, panel, port);
-// FIXME is the 90 vs. 270 correct?
-match (unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*config).__slate_anon_1.__slate_bits_0)).__get_rotation() }) as i32 {
-0 => {
-unsafe {
-(*panel).vbt.dsi.orientation = -1;
-}
-// Most (all?) VBTs claim 0 degrees despite having
-// an upside down panel, thus we do not trust this.
-}
-1 => {
-unsafe {
-(*panel).vbt.dsi.orientation = 3;
-}
-}
-2 => {
-unsafe {
-(*panel).vbt.dsi.orientation = 1;
-}
-}
-3 => {
-unsafe {
-(*panel).vbt.dsi.orientation = 2;
-}
-}
-_ => {
-}
-}
-// We have mandatory mipi config blocks. Initialize as generic panel
-unsafe {
-(*panel).vbt.dsi.panel_id = 1;
-}
+    let mut start: *const bdb_mipi_config = core::ptr::null();
+    let mut config: *const mipi_config = core::ptr::null();
+    let mut pps: *const mipi_pps_data = core::ptr::null();
+    let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
+    let mut port: i32 = 0;
+    // parse MIPI blocks only if LFP type is MIPI
+    if !intel_bios_is_dsi_present(display, core::ptr::addr_of_mut!(port)) {
+        return;
+    }
+    // Initialize this to undefined indicating no generic MIPI support
+    unsafe {
+        (*panel).vbt.dsi.panel_id = MIPI_DSI_UNDEFINED_PANEL_ID as u16;
+    }
+    start = bdb_find_section(display, BDB_MIPI_CONFIG) as *const bdb_mipi_config;
+    if ::slate_support::opaque_is_null(start) {
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"No MIPI config BDB found".as_ptr() as *mut u8
+            );
+        }
+        return;
+    }
+    unsafe {
+        drm_dbg_kms__2!(
+            (*display).drm,
+            c"Found MIPI Config block, panel index = %d\n".as_ptr() as *mut u8,
+            panel_type
+        );
+    }
+    // get hold of the correct configuration block and pps data as per
+    // the panel_type as index
+    config = unsafe { (*start).config.as_ptr().wrapping_offset(panel_type as isize) };
+    pps = unsafe { (*start).pps.as_ptr().wrapping_offset(panel_type as isize) };
+    // store as of now full data. Trim when we realise all is not needed
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmemdup_noprof(
+                config as *const (),
+                core::mem::size_of::<mipi_config>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmemdup_noprof(
+                config as *const (),
+                core::mem::size_of::<mipi_config>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    unsafe {
+        (*panel).vbt.dsi.config = __v0 as *mut mipi_config;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*panel).vbt.dsi.config }) {
+        return;
+    }
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmemdup_noprof(
+                pps as *const (),
+                core::mem::size_of::<mipi_pps_data>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmemdup_noprof(
+                pps as *const (),
+                core::mem::size_of::<mipi_pps_data>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    unsafe {
+        (*panel).vbt.dsi.pps = __v2 as *mut mipi_pps_data;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*panel).vbt.dsi.pps }) {
+        unsafe { kfree((*panel).vbt.dsi.config as *const ()) };
+        return;
+    }
+    parse_dsi_backlight_ports(display, panel, port);
+    // FIXME is the 90 vs. 270 correct?
+    match unsafe {
+        core::ptr::read_unaligned(
+                core::ptr::addr_of!((*config).__slate_anon_1.__slate_bits_0),
+            )
+            .__get_rotation() as i32
+    } {
+        0x0 => {
+            unsafe {
+                (*panel).vbt.dsi.orientation = DRM_MODE_PANEL_ORIENTATION_UNKNOWN;
+            }
+            // Most (all?) VBTs claim 0 degrees despite having
+            // an upside down panel, thus we do not trust this.
+        }
+        0x1 => {
+            unsafe {
+                (*panel).vbt.dsi.orientation = DRM_MODE_PANEL_ORIENTATION_RIGHT_UP;
+            }
+        }
+        0x2 => {
+            unsafe {
+                (*panel).vbt.dsi.orientation = DRM_MODE_PANEL_ORIENTATION_BOTTOM_UP;
+            }
+        }
+        0x3 => {
+            unsafe {
+                (*panel).vbt.dsi.orientation = DRM_MODE_PANEL_ORIENTATION_LEFT_UP;
+            }
+        }
+        _ => {}
+    }
+    // We have mandatory mipi config blocks. Initialize as generic panel
+    unsafe {
+        (*panel).vbt.dsi.panel_id = MIPI_DSI_GENERIC_PANEL_ID as u16;
+    }
 }
 
 /// Find the sequence block and size for the given panel.
-fn find_panel_sequence_block(display: *mut intel_display, sequence: *const bdb_mipi_sequence, panel_id: u16, seq_size: &mut u32) -> *const u8 {
-let total: u32 = get_blocksize(sequence as *const ());
-let mut data: *const u8 = unsafe { core::ptr::addr_of!((*sequence).data) as *const u8 }.wrapping_offset(0 as isize);
-let mut current_id: u8 = 0;
-let mut current_size: u32 = 0;
-let header_size: i32 = if ((unsafe { (*sequence).version }) as i32) >= 3 { 5 } else { 3 };
-let mut index: i32 = 0;
-let mut i: i32 = 0;
-// skip new block size
-if ((unsafe { (*sequence).version }) as i32) >= 3 {
-let __v0: *const u8 = data;
-data = __v0.wrapping_offset(4 as isize);
-}
-while i < 6 && (index as u32) < total {
-if (index.wrapping_add(header_size) as u32) > total {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Invalid sequence block (header)\n".as_ptr() as *const u8) };
-return core::ptr::null::<u8>();
-}
-current_id = unsafe { *data.wrapping_offset(index as isize) };
-if ((unsafe { (*sequence).version }) as i32) >= 3 {
-current_size = unsafe { *(data.wrapping_offset(index as isize).wrapping_offset(1 as isize) as *const u32) };
-} else {
-current_size = (unsafe { *(data.wrapping_offset(index as isize).wrapping_offset(1 as isize) as *const u16) }) as u32;
-}
-index = index.wrapping_add(header_size);
-if (index as u32).wrapping_add(current_size) > total {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Invalid sequence block\n".as_ptr() as *const u8) };
-return core::ptr::null::<u8>();
-}
-if (current_id as i32) == (panel_id as i32) {
-unsafe {
-*(seq_size as *mut u32) = current_size;
-}
-return data.wrapping_offset(index as isize);
-}
-index = (index as u32).wrapping_add(current_size) as i32;
-i = i.wrapping_add(1);
-}
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Sequence block detected but no valid configuration\n".as_ptr() as *const u8) };
-core::ptr::null::<u8>()
-}
-
-fn goto_next_sequence(display: *mut intel_display, data: *const u8, mut index: i32, total: i32) -> i32 {
-let mut len: u16 = 0;
-// Skip Sequence Byte.
-index = index.wrapping_add(1);
-while index < total {
-let operation_byte: u8 = unsafe { *data.wrapping_offset(index as isize) };
-index = index.wrapping_add(1);
-match operation_byte as i32 {
-0 => {
-return index;
-}
-1 => {
-if index.wrapping_add(4) > total {
-return 0;
-}
-len = ((unsafe { *(data.wrapping_offset(index as isize).wrapping_offset(2 as isize) as *const u16) }) as i32).wrapping_add(4) as u16;
-}
-2 => {
-len = 4;
-}
-3 => {
-len = 2;
-}
-4 => {
-if index.wrapping_add(7) > total {
-return 0;
-}
-len = ((unsafe { *data.wrapping_offset(index as isize).wrapping_offset(6 as isize) }) as i32).wrapping_add(7) as u16;
-}
-_ => {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Unknown operation byte\n".as_ptr() as *const u8) };
-return 0;
-}
-}
-index = index.wrapping_add(len as i32);
-}
-0
+fn find_panel_sequence_block(
+    display: *mut intel_display,
+    sequence: *const bdb_mipi_sequence,
+    panel_id: u16,
+    seq_size: &mut u32,
+) -> *const u8 {
+    let total: u32 = get_blocksize(sequence as *const ());
+    let mut data: *const u8 = unsafe {
+        (core::ptr::addr_of!((*sequence).data) as *const u8).wrapping_offset(0 as isize)
+    };
+    let mut current_id: u8 = 0;
+    let mut current_size: u32 = 0;
+    let header_size: i32 = if (unsafe { (*sequence).version as i32 }) >= 3 {
+        5
+    } else {
+        3
+    };
+    let mut index: i32 = 0;
+    let mut i: i32 = 0;
+    // skip new block size
+    if (unsafe { (*sequence).version as i32 }) >= 3 {
+        data = data.wrapping_offset(4 as isize);
+    }
+    i = 0;
+    while i < MAX_MIPI_CONFIGURATIONS && (index as u32) < total {
+        if (index.wrapping_add(header_size) as u32) > total {
+            dev_printk_index_wrap__2!(
+                __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+                c"[drm] *ERROR* Invalid sequence block (header)\n".as_ptr() as *mut u8
+            );
+            return core::ptr::null::<u8>();
+        }
+        current_id = unsafe { *data.wrapping_offset(index as isize) };
+        if (unsafe { (*sequence).version as i32 }) >= 3 {
+            current_size = unsafe {
+                *(data.wrapping_offset(index as isize).wrapping_offset(1 as isize)
+                    as *const u32)
+            };
+        } else {
+            current_size = unsafe {
+                *(data.wrapping_offset(index as isize).wrapping_offset(1 as isize)
+                    as *const u16) as u32
+            };
+        }
+        index = index.wrapping_add(header_size);
+        if (index as u32).wrapping_add(current_size) > total {
+            dev_printk_index_wrap__2!(
+                __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+                c"[drm] *ERROR* Invalid sequence block\n".as_ptr() as *mut u8
+            );
+            return core::ptr::null::<u8>();
+        }
+        if (current_id as i32) == (panel_id as i32) {
+            *seq_size = current_size;
+            return data.wrapping_offset(index as isize);
+        }
+        index = (index as u32).wrapping_add(current_size) as i32;
+        i = i.wrapping_add(1);
+    }
+    dev_printk_index_wrap__2!(
+        __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+        c"[drm] *ERROR* Sequence block detected but no valid configuration\n".as_ptr()
+            as *mut u8
+    );
+    core::ptr::null::<u8>()
 }
 
-fn goto_next_sequence_v3(display: *mut intel_display, data: *const u8, mut index: i32, total: i32) -> i32 {
-let mut seq_end: i32 = 0;
-let mut len: u16 = 0;
-let mut size_of_sequence: u32 = 0;
-// Could skip sequence based on Size of Sequence alone, but also do some
-// checking on the structure.
-if total < 5 {
-while false {
+fn goto_next_sequence(
+    display: *mut intel_display,
+    data: *const u8,
+    mut index: i32,
+    total: i32,
+) -> i32 {
+    let mut len: u16 = 0;
+    // Skip Sequence Byte.
+    index = index.wrapping_add(1);
+    while index < total {
+        let operation_byte: u8 = unsafe { *data.wrapping_offset(index as isize) };
+        index = index.wrapping_add(1);
+        match operation_byte as i32 {
+            0 => {
+                return index;
+            }
+            1 => {
+                if index.wrapping_add(4) > total {
+                    return 0;
+                }
+                len = unsafe {
+                    (*(data.wrapping_offset(index as isize).wrapping_offset(2 as isize)
+                            as *const u16) as i32)
+                        .wrapping_add(4) as u16
+                };
+            }
+            2 => {
+                len = 4;
+            }
+            3 => {
+                len = 2;
+            }
+            4 => {
+                if index.wrapping_add(7) > total {
+                    return 0;
+                }
+                len = unsafe {
+                    (*data.wrapping_offset(index as isize).wrapping_offset(6 as isize)
+                            as i32)
+                        .wrapping_add(7) as u16
+                };
+            }
+            _ => {
+                dev_printk_index_wrap__2!(
+                    __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+                    c"[drm] *ERROR* Unknown operation byte\n".as_ptr() as *mut u8
+                );
+                return 0;
+            }
+        }
+        index = index.wrapping_add(len as i32);
+    }
+    0
 }
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Too small sequence size\n".as_ptr() as *const u8) };
-return 0;
-}
-// Skip Sequence Byte.
-index = index.wrapping_add(1);
-// Size of Sequence. Excludes the Sequence Byte and the size itself,
-// includes MIPI_SEQ_ELEM_END byte, excludes the final MIPI_SEQ_END
-// byte.
-size_of_sequence = unsafe { *(data.wrapping_offset(index as isize) as *const u32) };
-index = index.wrapping_add(4);
-seq_end = (index as u32).wrapping_add(size_of_sequence) as i32;
-if seq_end > total {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Invalid sequence size\n".as_ptr() as *const u8) };
-return 0;
-}
-while index < total {
-let operation_byte: u8 = unsafe { *data.wrapping_offset(index as isize) };
-index = index.wrapping_add(1);
-if (operation_byte as i32) == 0 {
-if index != seq_end {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Invalid element structure\n".as_ptr() as *const u8) };
-return 0;
-}
-return index;
-}
-len = (unsafe { *data.wrapping_offset(index as isize) }) as u16;
-index = index.wrapping_add(1);
-// FIXME: Would be nice to check elements like for v1/v2 in
-// goto_next_sequence() above.
-match operation_byte as i32 {
-1..=6 => {
-}
-_ => {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Unknown operation byte %u\n".as_ptr() as *const u8, operation_byte as i32) };
-}
-}
-index = index.wrapping_add(len as i32);
-}
-0
+
+fn goto_next_sequence_v3(
+    display: *mut intel_display,
+    data: *const u8,
+    mut index: i32,
+    total: i32,
+) -> i32 {
+    let mut seq_end: i32 = 0;
+    let mut len: u16 = 0;
+    let mut size_of_sequence: u32 = 0;
+    // Could skip sequence based on Size of Sequence alone, but also do some
+    // checking on the structure.
+    if total < 5 {
+        dev_printk_index_wrap__2!(
+            __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+            c"[drm] *ERROR* Too small sequence size\n".as_ptr() as *mut u8
+        );
+        return 0;
+    }
+    // Skip Sequence Byte.
+    index = index.wrapping_add(1);
+    // Size of Sequence. Excludes the Sequence Byte and the size itself,
+    // includes MIPI_SEQ_ELEM_END byte, excludes the final MIPI_SEQ_END
+    // byte.
+    size_of_sequence = unsafe { *(data.wrapping_offset(index as isize) as *const u32) };
+    index = index.wrapping_add(4);
+    seq_end = (index as u32).wrapping_add(size_of_sequence) as i32;
+    if seq_end > total {
+        dev_printk_index_wrap__2!(
+            __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+            c"[drm] *ERROR* Invalid sequence size\n".as_ptr() as *mut u8
+        );
+        return 0;
+    }
+    while index < total {
+        let operation_byte: u8 = unsafe { *data.wrapping_offset(index as isize) };
+        index = index.wrapping_add(1);
+        if (operation_byte as i32) == (MIPI_SEQ_ELEM_END as i32) {
+            if index != seq_end {
+                dev_printk_index_wrap__2!(
+                    __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+                    c"[drm] *ERROR* Invalid element structure\n".as_ptr() as *mut u8
+                );
+                return 0;
+            }
+            return index;
+        }
+        len = unsafe { *data.wrapping_offset(index as isize) as u16 };
+        index = index.wrapping_add(1);
+        // FIXME: Would be nice to check elements like for v1/v2 in
+        // goto_next_sequence() above.
+        match operation_byte as i32 {
+            1..=6 => {}
+            _ => {
+                dev_printk_index_wrap!(
+                    __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+                    c"[drm] *ERROR* Unknown operation byte %u\n".as_ptr() as *mut u8,
+                    operation_byte as i32
+                );
+            }
+        }
+        index = index.wrapping_add(len as i32);
+    }
+    0
 }
 
 /// Get len of pre-fixed deassert fragment from a v1 init OTP sequence,
 /// skip all delay + gpio operands and stop at the first DSI packet op.
-fn get_init_otp_deassert_fragment_len(display: *mut intel_display, panel: *mut intel_panel) -> i32 {
-let data: *const u8 = unsafe { *((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset(2 as isize) };
-// index = 1 to skip sequence byte
-let mut index: i32 = 1;
-let mut len: i32 = 0;
-let mut __v0: i64;
-let __ret_warn_on: i32 = (data.is_null() || ((unsafe { (*panel).vbt.dsi.seq_version }) as i32) >= 3) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(!data || panel->vbt.dsi.seq_version >= 3)".as_ptr() as *mut u8) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_get_init_otp_deassert_fragment_len_3, sym __slate_asm_string_get_init_otp_deassert_fragment_len_4, const 1963 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(!data || panel->vbt.dsi.seq_version >= 3)".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return 0;
-}
-while ((unsafe { *data.wrapping_offset(index as isize) }) as i32) != 0 {
-match (unsafe { *data.wrapping_offset(index as isize) }) as i32 {
-1 => {
-return if index == 1 { 0 } else { index };
-}
-2 => {
-len = 5; // 1 byte for operand + uint32
-}
-3 => {
-len = 3; // 1 byte for op, 1 for gpio_nr, 1 for value
-}
-_ => {
-return 0;
-}
-}
-index = index.wrapping_add(len);
-}
-0
+fn get_init_otp_deassert_fragment_len(
+    display: *mut intel_display,
+    panel: *mut intel_panel,
+) -> i32 {
+    let data: *const u8 = unsafe {
+        *(*panel).vbt.dsi.sequence
+            .as_mut_ptr()
+            .wrapping_offset((MIPI_SEQ_INIT_OTP as i32) as isize)
+    };
+    let mut index: i32 = 0;
+    let mut len: i32 = 0;
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (::slate_support::opaque_is_null(data)
+        || (unsafe { (*panel).vbt.dsi.seq_version as i32 }) >= 3) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s %s: [drm] %s".as_ptr() as *const u8,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                c"drm_WARN_ON(!data || panel->vbt.dsi.seq_version >= 3)".as_ptr()
+                    as *mut u8,
+            )
+        };
+        let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v1 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v2: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_get_init_otp_deassert_fragment_len_3,
+                sym __slate_asm_string_get_init_otp_deassert_fragment_len_4,
+                const 1963i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v2 = bug;
+        unsafe {
+            __v1
+                .unwrap()(
+                __v2,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                c"drm_WARN_ON(!data || panel->vbt.dsi.seq_version >= 3)".as_ptr()
+                    as *mut u8,
+            )
+        };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return 0;
+    }
+    // index = 1 to skip sequence byte
+    index = 1;
+    while (unsafe { *data.wrapping_offset(index as isize) as i32 })
+        != (MIPI_SEQ_ELEM_END as i32) {
+        match unsafe { *data.wrapping_offset(index as isize) as i32 } {
+            1 => {
+                return if index == 1 { 0 } else { index };
+            }
+            2 => {
+                len = 5; // 1 byte for operand + uint32
+            }
+            3 => {
+                len = 3; // 1 byte for op, 1 for gpio_nr, 1 for value
+            }
+            _ => {
+                return 0;
+            }
+        }
+        index = index.wrapping_add(len);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_698: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_698: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 /// Some v1/v2 VBT MIPI sequences do the deassert in the init OTP sequence.
 /// The deassert must be done before calling intel_dsi_device_ready, so for
 /// these devices we split the init OTP sequence into a deassert sequence and
 /// the actual init OTP part.
 fn vlv_fixup_mipi_sequences(display: *mut intel_display, panel: *mut intel_panel) {
-let mut len: i32 = 0;
-// Limit this to v1/v2 vid-mode sequences
-if ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_1.__slate_bits_0)).__get_is_cmd_mode() }) as i32) != 0 || ((unsafe { (*panel).vbt.dsi.seq_version }) as i32) >= 3 {
-return;
-}
-// Only do this if there are otp and assert seqs and no deassert seq
-if unsafe { *((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset(2 as isize) }.is_null() || unsafe { *((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset(5 as isize) }.is_null() || !unsafe { *((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset(1 as isize) }.is_null() {
-return;
-}
-// The deassert-sequence ends at the first DSI packet
-len = get_init_otp_deassert_fragment_len(display, panel);
-if len == 0 {
-return;
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Using init OTP fragment to deassert reset\n".as_ptr() as *const u8) };
-// Copy the fragment, update seq byte and terminate it
-let init_otp: *mut u8 = (unsafe { *((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset(2 as isize) }) as *mut u8;
-unsafe {
-(*panel).vbt.dsi.deassert_seq = alloc_hooks!(kmemdup_noprof(init_otp as *const (), len.wrapping_add(1) as u64, 3264u32)) as *mut u8;
-}
-if unsafe { (*panel).vbt.dsi.deassert_seq }.is_null() {
-return;
-}
-unsafe {
-*unsafe { (*panel).vbt.dsi.deassert_seq }.wrapping_offset(0 as isize) = 1;
-}
-unsafe {
-*unsafe { (*panel).vbt.dsi.deassert_seq }.wrapping_offset(len as isize) = 0;
-}
-// Use the copy for deassert
-unsafe {
-*((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset(1 as isize) = (*panel).vbt.dsi.deassert_seq as *const u8;
-}
-// Replace the last byte of the fragment with init OTP seq byte
-unsafe {
-*init_otp.wrapping_offset(len.wrapping_sub(1) as isize) = 2;
-}
-// And make MIPI_MIPI_SEQ_INIT_OTP point to it
-unsafe {
-*((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset(2 as isize) = init_otp.wrapping_offset(len as isize).wrapping_offset(-(1 as isize)) as *const u8;
-}
+    let mut init_otp: *mut u8 = core::ptr::null_mut();
+    let mut len: i32 = 0;
+    // Limit this to v1/v2 vid-mode sequences
+    if (unsafe {
+        core::ptr::read_unaligned(
+                core::ptr::addr_of!((*(*panel).vbt.dsi.config).__slate_anon_1.__slate_bits_0),
+            )
+            .__get_is_cmd_mode() as i32
+    }) != 0 || (unsafe { (*panel).vbt.dsi.seq_version as i32 }) >= 3 {
+        return;
+    }
+    // Only do this if there are otp and assert seqs and no deassert seq
+    if ::slate_support::opaque_is_null(
+        unsafe {
+            *(*panel).vbt.dsi.sequence
+                .as_mut_ptr()
+                .wrapping_offset((MIPI_SEQ_INIT_OTP as i32) as isize)
+        },
+    )
+        || ::slate_support::opaque_is_null(
+            unsafe {
+                *(*panel).vbt.dsi.sequence
+                    .as_mut_ptr()
+                    .wrapping_offset((MIPI_SEQ_ASSERT_RESET as i32) as isize)
+            },
+        )
+        || !::slate_support::opaque_is_null(
+            unsafe {
+                *(*panel).vbt.dsi.sequence
+                    .as_mut_ptr()
+                    .wrapping_offset((MIPI_SEQ_DEASSERT_RESET as i32) as isize)
+            },
+        ) {
+        return;
+    }
+    // The deassert-sequence ends at the first DSI packet
+    len = get_init_otp_deassert_fragment_len(display, panel);
+    if len == 0 {
+        return;
+    }
+    unsafe {
+        drm_dbg_kms!(
+            (*display).drm,
+            c"Using init OTP fragment to deassert reset\n".as_ptr() as *mut u8
+        );
+    }
+    // Copy the fragment, update seq byte and terminate it
+    init_otp = unsafe {
+        *(*panel).vbt.dsi.sequence
+            .as_mut_ptr()
+            .wrapping_offset((MIPI_SEQ_INIT_OTP as i32) as isize) as *mut u8
+    };
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmemdup_noprof(
+                init_otp as *const (),
+                len.wrapping_add(1) as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmemdup_noprof(
+                init_otp as *const (),
+                len.wrapping_add(1) as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    unsafe {
+        (*panel).vbt.dsi.deassert_seq = __v0 as *mut u8;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*panel).vbt.dsi.deassert_seq }) {
+        return;
+    }
+    unsafe {
+        *(*panel).vbt.dsi.deassert_seq.wrapping_offset(0 as isize) = MIPI_SEQ_DEASSERT_RESET
+            as u8;
+        *(*panel).vbt.dsi.deassert_seq.wrapping_offset(len as isize) = MIPI_SEQ_ELEM_END
+            as u8;
+    }
+    // Use the copy for deassert
+    unsafe {
+        *(*panel).vbt.dsi.sequence
+            .as_mut_ptr()
+            .wrapping_offset((MIPI_SEQ_DEASSERT_RESET as i32) as isize) = (*panel).vbt.dsi.deassert_seq
+            as *const u8;
+    }
+    // Replace the last byte of the fragment with init OTP seq byte
+    unsafe {
+        *init_otp.wrapping_offset(len.wrapping_sub(1) as isize) = MIPI_SEQ_INIT_OTP
+            as u8;
+    }
+    // And make MIPI_MIPI_SEQ_INIT_OTP point to it
+    unsafe {
+        *(*panel).vbt.dsi.sequence
+            .as_mut_ptr()
+            .wrapping_offset((MIPI_SEQ_INIT_OTP as i32) as isize) = init_otp
+            .wrapping_offset(len as isize)
+            .wrapping_offset(-(1 as isize)) as *const u8;
+    }
 }
 
 /// Some machines (eg. Lenovo 82TQ) appear to have broken
@@ -22187,170 +24166,357 @@ unsafe {
 ///       or examine the contents of the sequences to
 ///       avoid false positives?
 fn icl_fixup_mipi_sequences(display: *mut intel_display, panel: *mut intel_panel) {
-if unsafe { *((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset(2 as isize) }.is_null() && !unsafe { *((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset(3 as isize) }.is_null() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Broken VBT: Swapping INIT_OTP and DISPLAY_ON sequences\n".as_ptr() as *const u8) };
-swap__3!(*unsafe { (*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8 }.wrapping_offset(2 as isize), *unsafe { (*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8 }.wrapping_offset(3 as isize));
-}
+    if ::slate_support::opaque_is_null(
+        unsafe {
+            *(*panel).vbt.dsi.sequence
+                .as_mut_ptr()
+                .wrapping_offset((MIPI_SEQ_INIT_OTP as i32) as isize)
+        },
+    )
+        && !::slate_support::opaque_is_null(
+            unsafe {
+                *(*panel).vbt.dsi.sequence
+                    .as_mut_ptr()
+                    .wrapping_offset((MIPI_SEQ_DISPLAY_ON as i32) as isize)
+            },
+        ) {
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"Broken VBT: Swapping INIT_OTP and DISPLAY_ON sequences\n".as_ptr()
+                    as *mut u8
+            );
+            swap__2!(
+                *(*panel).vbt.dsi.sequence
+                    .as_mut_ptr()
+                    .wrapping_offset((MIPI_SEQ_INIT_OTP as i32) as isize),
+                *(*panel).vbt.dsi.sequence
+                    .as_mut_ptr()
+                    .wrapping_offset((MIPI_SEQ_DISPLAY_ON as i32) as isize)
+            );
+        }
+    }
 }
 
 fn fixup_mipi_sequences(display: *mut intel_display, panel: *mut intel_panel) {
-if (DISPLAY_VER!(display) as i32) >= 11 {
-icl_fixup_mipi_sequences(display, panel);
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_valleyview() }) as i32) != 0 {
-vlv_fixup_mipi_sequences(display, panel);
-}
-}
+    if (DISPLAY_VER!(display) as i32) >= 11 {
+        icl_fixup_mipi_sequences(display, panel);
+    } else {
+        if (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                .__get_valleyview() as i32
+        }) != 0 {
+            vlv_fixup_mipi_sequences(display, panel);
+        }
+    }
 }
 
 fn parse_mipi_sequence(display: *mut intel_display, panel: *mut intel_panel) {
-let mut seq_id: u8 = unsafe { core::mem::zeroed() };
-let mut index: i32 = unsafe { core::mem::zeroed() };
-let mut data: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut u8 = core::ptr::addr_of_mut!(data) as *mut *mut u8;
-let mut seq_size: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u32 = core::ptr::addr_of_mut!(seq_size) as *mut u32;
-let mut seq_data: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *const u8 = core::ptr::addr_of_mut!(seq_data) as *mut *const u8;
-let mut sequence: core::mem::MaybeUninit<*const bdb_mipi_sequence> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *const bdb_mipi_sequence = core::ptr::addr_of_mut!(sequence) as *mut *const bdb_mipi_sequence;
-let mut panel_type: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-panel_type = (*panel).vbt.panel_type;
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-index = 0;
-// Only our generic panel driver uses the sequence block.
-if ((*panel).vbt.dsi.panel_id as i32) != 1 {
-return;
-} else {
-*__slate_slot_5 = bdb_find_section(display, 53u32) as *const bdb_mipi_sequence;
-if (*__slate_slot_5).is_null() {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"No MIPI Sequence found, parsing complete\n".as_ptr() as *const u8);
-return;
-} else {
-// Fail gracefully for forward incompatible sequence block.
-if ((*(*__slate_slot_5)).version as i32) >= 4 {
-while false {
-}
-_dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Unable to parse MIPI Sequence Block v%u\n".as_ptr() as *const u8, (*(*__slate_slot_5)).version as i32);
-return;
-} else {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Found MIPI sequence block v%u\n".as_ptr() as *const u8, (*(*__slate_slot_5)).version as i32);
-*__slate_slot_4 = find_panel_sequence_block(display, *__slate_slot_5, panel_type as u16, &mut (*core::ptr::addr_of_mut!(*__slate_slot_3)));
-if (*__slate_slot_4).is_null() {
-return;
-} else {
-*__slate_slot_2 = alloc_hooks!(kmemdup_noprof(*__slate_slot_4 as *const (), *__slate_slot_3 as u64, 3264u32)) as *mut u8;
-if (*__slate_slot_2).is_null() {
-return;
-} else {
-// Parse the sequences, store pointers to each sequence.
-'__join_0: {
-'__join_11: {
-loop {
-seq_id = *(*__slate_slot_2).wrapping_offset(index as isize);
-if (seq_id as i32) == 0 {
-(*panel).vbt.dsi.data = *__slate_slot_2;
-(*panel).vbt.dsi.size = *__slate_slot_3;
-(*panel).vbt.dsi.seq_version = (*(*__slate_slot_5)).version;
-fixup_mipi_sequences(display, panel);
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"MIPI related VBT parsing complete\n".as_ptr() as *const u8);
-return;
-} else {
-if (seq_id as i32) >= 12 {
-break '__join_11;
-} else {
-// Log about presence of sequences we won't run.
-if (seq_id as i32) == 8 || (seq_id as i32) == 9 {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Unsupported sequence %u\n".as_ptr() as *const u8, seq_id as i32);
-}
-*((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8).wrapping_offset((seq_id as i32) as isize) = (*__slate_slot_2).wrapping_offset(index as isize) as *const u8;
-if ((*(*__slate_slot_5)).version as i32) >= 3 {
-index = goto_next_sequence_v3(display, *__slate_slot_2 as *const u8, index, *__slate_slot_3 as i32);
-} else {
-index = goto_next_sequence(display, *__slate_slot_2 as *const u8, index, *__slate_slot_3 as i32);
-}
-if index == 0 {
-break;
-}
-}
-}
-}
-while false {
-}
-_dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Invalid sequence %u\n".as_ptr() as *const u8, seq_id as i32);
-break '__join_0;
-}
-while false {
-}
-_dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Unknown sequence %u\n".as_ptr() as *const u8, seq_id as i32);
-}
-kfree(*__slate_slot_2 as *const ());
-memset(((*panel).vbt.dsi.sequence.as_mut_ptr() as *mut *const u8) as *mut (), 0i32, core::mem::size_of::<[*const u8; 12]>() as u64);
-}
-}
-}
-}
-}
-}
+    let panel_type: i32 = unsafe { (*panel).vbt.panel_type };
+    let mut sequence: *const bdb_mipi_sequence = core::ptr::null();
+    let mut seq_data: *const u8 = core::ptr::null();
+    let mut seq_size: u32 = 0;
+    let mut data: *mut u8 = core::ptr::null_mut();
+    let mut index: i32 = 0;
+    // Only our generic panel driver uses the sequence block.
+    if (unsafe { (*panel).vbt.dsi.panel_id as i32 }) != MIPI_DSI_GENERIC_PANEL_ID {
+        return;
+    }
+    sequence = bdb_find_section(display, BDB_MIPI_SEQUENCE) as *const bdb_mipi_sequence;
+    if ::slate_support::opaque_is_null(sequence) {
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"No MIPI Sequence found, parsing complete\n".as_ptr() as *mut u8
+            );
+        }
+        return;
+    }
+    // Fail gracefully for forward incompatible sequence block.
+    if (unsafe { (*sequence).version as i32 }) >= 4 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*display).drm as *const drm_device),
+                c"[drm] *ERROR* Unable to parse MIPI Sequence Block v%u\n".as_ptr()
+                    as *mut u8,
+                (*sequence).version as i32
+            );
+        }
+        return;
+    }
+    unsafe {
+        drm_dbg_kms__2!(
+            (*display).drm,
+            c"Found MIPI sequence block v%u\n".as_ptr() as *mut u8,
+            (*sequence).version as i32
+        );
+    }
+    seq_data = find_panel_sequence_block(
+        display,
+        sequence,
+        panel_type as u16,
+        &mut seq_size,
+    );
+    if ::slate_support::opaque_is_null(seq_data) {
+        return;
+    }
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmemdup_noprof(
+                seq_data as *const (),
+                seq_size as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmemdup_noprof(
+                seq_data as *const (),
+                seq_size as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    data = __v0 as *mut u8;
+    if ::slate_support::opaque_is_null(data) {
+        return;
+    }
+    // Parse the sequences, store pointers to each sequence.
+    '__slate_break_2: {
+        loop {
+            let seq_id: u8 = unsafe { *data.wrapping_offset(index as isize) };
+            if (seq_id as i32) == (MIPI_SEQ_END as i32) {
+                break;
+            }
+            if (seq_id as i32) >= (MIPI_SEQ_MAX as i32) {
+                dev_printk_index_wrap!(
+                    __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+                    c"[drm] *ERROR* Unknown sequence %u\n".as_ptr() as *mut u8,
+                    seq_id as i32
+                );
+                break '__slate_break_2;
+            }
+            // Log about presence of sequences we won't run.
+            if (seq_id as i32) == (MIPI_SEQ_TEAR_ON as i32)
+                || (seq_id as i32) == (MIPI_SEQ_TEAR_OFF as i32) {
+                unsafe {
+                    drm_dbg_kms__2!(
+                        (*display).drm,
+                        c"Unsupported sequence %u\n".as_ptr() as *mut u8,
+                        seq_id as i32
+                    );
+                }
+            }
+            unsafe {
+                *(*panel).vbt.dsi.sequence
+                    .as_mut_ptr()
+                    .wrapping_offset(seq_id as isize) = data
+                    .wrapping_offset(index as isize) as *const u8;
+            }
+            if (unsafe { (*sequence).version as i32 }) >= 3 {
+                index = goto_next_sequence_v3(
+                    display,
+                    data as *const u8,
+                    index,
+                    seq_size as i32,
+                );
+            } else {
+                index = goto_next_sequence(
+                    display,
+                    data as *const u8,
+                    index,
+                    seq_size as i32,
+                );
+            }
+            if index == 0 {
+                dev_printk_index_wrap!(
+                    __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+                    c"[drm] *ERROR* Invalid sequence %u\n".as_ptr() as *mut u8,
+                    seq_id as i32
+                );
+                break '__slate_break_2;
+            }
+        }
+        unsafe {
+            (*panel).vbt.dsi.data = data;
+            (*panel).vbt.dsi.size = seq_size;
+            (*panel).vbt.dsi.seq_version = (*sequence).version;
+        }
+        fixup_mipi_sequences(display, panel);
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"MIPI related VBT parsing complete\n".as_ptr() as *mut u8
+            );
+        }
+        return;
+    }
+    unsafe { kfree(data as *const ()) };
+    unsafe {
+        memset(
+            (*panel).vbt.dsi.sequence.as_mut_ptr() as *mut (),
+            0i32,
+            core::mem::size_of::<[*const u8; 12]>() as u64,
+        )
+    };
 }
 
 fn parse_compression_parameters(display: *mut intel_display) {
-let mut params: *const bdb_compression_parameters = unsafe { core::mem::zeroed() };
-let mut devdata: *mut intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-let mut block_size: u16 = 0;
-let mut index: i32 = 0;
-if ((unsafe { (*display).vbt.version }) as i32) < 198 {
-return;
-}
-params = bdb_find_section(display, 56u32) as *const bdb_compression_parameters;
-if !params.is_null() {
-// Sanity checks
-if (((unsafe { (*params).entry_size }) as i32) as u64) != (core::mem::size_of::<dsc_compression_parameters_entry>() as u64) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT: unsupported compression param entry size\n".as_ptr() as *const u8) };
-return;
-}
-block_size = get_blocksize(params as *const ()) as u16;
-if ((block_size as i32) as u64) < (core::mem::size_of::<bdb_compression_parameters>() as u64) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT: expected 16 compression param entries\n".as_ptr() as *const u8) };
-return;
-}
-}
-devdata = list_first_entry__5!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-let child: *const child_device_config = (unsafe { core::ptr::addr_of_mut!((*devdata).child) }) as *const child_device_config;
-if ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*child).__slate_anon_2.__slate_anon_1.__slate_bits_1)).__get_compression_enable() }) as i32) != 0 {
-if params.is_null() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT: compression params not available\n".as_ptr() as *const u8) };
-} else {
-if ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*child).__slate_anon_2.__slate_anon_1.__slate_bits_1)).__get_compression_method_cps() }) as i32) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT: CPS compression not supported\n".as_ptr() as *const u8) };
-} else {
-index = (unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*child).__slate_anon_2.__slate_anon_1.__slate_bits_1)).__get_compression_structure_index() }) as i32;
-unsafe {
-(*devdata).dsc = alloc_hooks!(kmemdup_noprof((core::ptr::addr_of!((*params).data) as *const dsc_compression_parameters_entry).wrapping_offset(index as isize) as *const (), core::mem::size_of::<dsc_compression_parameters_entry>() as u64, 3264u32)) as *mut dsc_compression_parameters_entry;
-}
-}
-}
-}
-devdata = list_next_entry__4!(devdata, node);
-}
+    let mut params: *const bdb_compression_parameters = core::ptr::null();
+    let mut devdata: *mut intel_bios_encoder_data = core::ptr::null_mut();
+    let mut block_size: u16 = 0;
+    let mut index: i32 = 0;
+    if (unsafe { (*display).vbt.version as i32 }) < 198 {
+        return;
+    }
+    params = bdb_find_section(display, BDB_COMPRESSION_PARAMETERS)
+        as *const bdb_compression_parameters;
+    if !::slate_support::opaque_is_null(params) {
+        // Sanity checks
+        if (unsafe { (*params).entry_size as u64 })
+            != (core::mem::size_of::<dsc_compression_parameters_entry>() as u64) {
+            unsafe {
+                drm_dbg_kms!(
+                    (*display).drm,
+                    c"VBT: unsupported compression param entry size\n".as_ptr()
+                        as *mut u8
+                );
+            }
+            return;
+        }
+        block_size = get_blocksize(params as *const ()) as u16;
+        if (block_size as u64)
+            < (core::mem::size_of::<bdb_compression_parameters>() as u64) {
+            unsafe {
+                drm_dbg_kms!(
+                    (*display).drm,
+                    c"VBT: expected 16 compression param entries\n".as_ptr() as *mut u8
+                );
+            }
+            return;
+        }
+    }
+    devdata = unsafe {
+        list_first_entry__4!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        let child: *const child_device_config = unsafe {
+            core::ptr::addr_of_mut!((*devdata).child) as *const child_device_config
+        };
+        if (unsafe {
+            core::ptr::read_unaligned(
+                    core::ptr::addr_of!((*child).__slate_anon_2.__slate_anon_1.__slate_bits_1),
+                )
+                .__get_compression_enable() as i32
+        }) != 0 {
+            if ::slate_support::opaque_is_null(params) {
+                unsafe {
+                    drm_dbg_kms!(
+                        (*display).drm,
+                        c"VBT: compression params not available\n".as_ptr() as *mut u8
+                    );
+                }
+            } else {
+                if (unsafe {
+                    core::ptr::read_unaligned(
+                            core::ptr::addr_of!((*child).__slate_anon_2.__slate_anon_1.__slate_bits_1),
+                        )
+                        .__get_compression_method_cps() as i32
+                }) != 0 {
+                    unsafe {
+                        drm_dbg_kms!(
+                            (*display).drm,
+                            c"VBT: CPS compression not supported\n".as_ptr() as *mut u8
+                        );
+                    }
+                } else {
+                    index = unsafe {
+                        core::ptr::read_unaligned(
+                                core::ptr::addr_of!((*child).__slate_anon_2.__slate_anon_1.__slate_bits_1),
+                            )
+                            .__get_compression_structure_index() as i32
+                    };
+                    let mut __v2: *mut ();
+                    let mut __v3: *mut ();
+                    let mut _res: *mut () = core::ptr::null_mut();
+                    if mem_alloc_profiling_enabled() {
+                        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                        _old = core::ptr::null_mut::<alloc_tag>();
+                        _res = unsafe {
+                            kmemdup_noprof(
+                                (core::ptr::addr_of!((*params).data)
+                                        as *const dsc_compression_parameters_entry)
+                                    .wrapping_offset(index as isize) as *const (),
+                                core::mem::size_of::<dsc_compression_parameters_entry>()
+                                    as u64,
+                                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                            )
+                        };
+                        alloc_tag_restore!();
+                    } else {
+                        _res = unsafe {
+                            kmemdup_noprof(
+                                (core::ptr::addr_of!((*params).data)
+                                        as *const dsc_compression_parameters_entry)
+                                    .wrapping_offset(index as isize) as *const (),
+                                core::mem::size_of::<dsc_compression_parameters_entry>()
+                                    as u64,
+                                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                            )
+                        };
+                    }
+                    __v3 = _res;
+                    __v2 = __v3;
+                    unsafe {
+                        (*devdata).dsc = __v2 as *mut dsc_compression_parameters_entry;
+                    }
+                }
+            }
+        }
+        devdata = list_next_entry__4!(devdata, node);
+    }
 }
 
 fn translate_iboost(display: *mut intel_display, val: u8) -> u8 {
-// See VBT spec
-if ((val as i32) as u64) >= ARRAY_SIZE__3!() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Unsupported I_boost value found in VBT (%d), display may not work properly\n".as_ptr() as *const u8, val as i32) };
-return 0;
-}
-unsafe { mapping[(val as i32) as usize] }
+    // See VBT spec
+    if (val as u64) >= ARRAY_SIZE__74!() {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"Unsupported I_boost value found in VBT (%d), display may not work properly\n"
+                    .as_ptr() as *mut u8,
+                val as i32
+            );
+        }
+        return 0;
+    }
+    mapping[val as usize]
 }
 
 static mapping: [u8; 3] = [1, 3, 7];
@@ -22358,925 +24524,1475 @@ static mapping: [u8; 3] = [1, 3, 7];
 /// N/A
 /// sic
 /// sic
-static cnp_ddc_pin_map: [u8; 5] = [0, 1, 2, 4, 3];
+static cnp_ddc_pin_map: [u8; 5] = [
+    0,
+    DDC_BUS_DDI_B as u8,
+    DDC_BUS_DDI_C as u8,
+    DDC_BUS_DDI_F as u8,
+    DDC_BUS_DDI_D as u8,
+];
 
-static icp_ddc_pin_map: [u8; 15] = {
-let mut __t0: [u8; 15] = unsafe { core::mem::zeroed() };
-__t0[1] = 1u8;
-__t0[2] = 2u8;
-__t0[3] = 3u8;
-__t0[9] = 4u8;
-__t0[10] = 5u8;
-__t0[11] = 6u8;
-__t0[12] = 7u8;
-__t0[13] = 8u8;
-__t0[14] = 9u8;
-__t0
-};
+static icp_ddc_pin_map: [u8; 15] = [
+    0,
+    ICL_DDC_BUS_DDI_A as u8,
+    ICL_DDC_BUS_DDI_B as u8,
+    TGL_DDC_BUS_DDI_C as u8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    ICL_DDC_BUS_PORT_1 as u8,
+    ICL_DDC_BUS_PORT_2 as u8,
+    ICL_DDC_BUS_PORT_3 as u8,
+    ICL_DDC_BUS_PORT_4 as u8,
+    TGL_DDC_BUS_PORT_5 as u8,
+    TGL_DDC_BUS_PORT_6 as u8,
+];
 
-static rkl_pch_tgp_ddc_pin_map: [u8; 11] = {
-let mut __t0: [u8; 11] = unsafe { core::mem::zeroed() };
-__t0[1] = 1u8;
-__t0[2] = 2u8;
-__t0[9] = 3u8;
-__t0[10] = 4u8;
-__t0
-};
+static rkl_pch_tgp_ddc_pin_map: [u8; 11] = [
+    0,
+    ICL_DDC_BUS_DDI_A as u8,
+    ICL_DDC_BUS_DDI_B as u8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    RKL_DDC_BUS_DDI_D as u8,
+    RKL_DDC_BUS_DDI_E as u8,
+];
 
-static adls_ddc_pin_map: [u8; 13] = {
-let mut __t0: [u8; 13] = unsafe { core::mem::zeroed() };
-__t0[1] = 1u8;
-__t0[9] = 2u8;
-__t0[10] = 3u8;
-__t0[11] = 4u8;
-__t0[12] = 5u8;
-__t0
-};
+static adls_ddc_pin_map: [u8; 13] = [
+    0,
+    ICL_DDC_BUS_DDI_A as u8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    ADLS_DDC_BUS_PORT_TC1 as u8,
+    ADLS_DDC_BUS_PORT_TC2 as u8,
+    ADLS_DDC_BUS_PORT_TC3 as u8,
+    ADLS_DDC_BUS_PORT_TC4 as u8,
+];
 
-static gen9bc_tgp_ddc_pin_map: [u8; 11] = {
-let mut __t0: [u8; 11] = unsafe { core::mem::zeroed() };
-__t0[2] = 1u8;
-__t0[9] = 2u8;
-__t0[10] = 3u8;
-__t0
-};
+static gen9bc_tgp_ddc_pin_map: [u8; 11] = [
+    0,
+    0,
+    DDC_BUS_DDI_B as u8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    DDC_BUS_DDI_C as u8,
+    DDC_BUS_DDI_D as u8,
+];
 
-static adlp_ddc_pin_map: [u8; 13] = {
-let mut __t0: [u8; 13] = unsafe { core::mem::zeroed() };
-__t0[1] = 1u8;
-__t0[2] = 2u8;
-__t0[9] = 3u8;
-__t0[10] = 4u8;
-__t0[11] = 5u8;
-__t0[12] = 6u8;
-__t0
-};
+static adlp_ddc_pin_map: [u8; 13] = [
+    0,
+    ICL_DDC_BUS_DDI_A as u8,
+    ICL_DDC_BUS_DDI_B as u8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    ADLP_DDC_BUS_PORT_TC1 as u8,
+    ADLP_DDC_BUS_PORT_TC2 as u8,
+    ADLP_DDC_BUS_PORT_TC3 as u8,
+    ADLP_DDC_BUS_PORT_TC4 as u8,
+];
 
 fn map_ddc_pin(display: *mut intel_display, vbt_pin: u8) -> u8 {
-let mut ddc_pin_map: *const u8 = unsafe { core::mem::zeroed() };
-let mut n_entries: i32 = 0;
-if (INTEL_PCH_TYPE!(display) as i32) >= 1026 || ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_alderlake_p() }) as i32) != 0 {
-ddc_pin_map = unsafe { core::ptr::addr_of!(adlp_ddc_pin_map) as *const u8 };
-n_entries = ARRAY_SIZE__204!() as i32;
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_alderlake_s() }) as i32) != 0 {
-ddc_pin_map = unsafe { core::ptr::addr_of!(adls_ddc_pin_map) as *const u8 };
-n_entries = ARRAY_SIZE__136!() as i32;
-} else {
-if (INTEL_PCH_TYPE!(display) as i32) >= 1024 {
-return vbt_pin;
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_rocketlake() }) as i32) != 0 && (INTEL_PCH_TYPE!(display) as i32) == 8 {
-ddc_pin_map = unsafe { core::ptr::addr_of!(rkl_pch_tgp_ddc_pin_map) as *const u8 };
-n_entries = ARRAY_SIZE__99!() as i32;
-} else {
-if HAS_PCH_TGP!(display) && (DISPLAY_VER!(display) as i32) == 9 {
-ddc_pin_map = unsafe { core::ptr::addr_of!(gen9bc_tgp_ddc_pin_map) as *const u8 };
-n_entries = ARRAY_SIZE__24!() as i32;
-} else {
-if (INTEL_PCH_TYPE!(display) as i32) >= 7 {
-ddc_pin_map = unsafe { core::ptr::addr_of!(icp_ddc_pin_map) as *const u8 };
-n_entries = ARRAY_SIZE__31!() as i32;
-} else {
-if HAS_PCH_CNP!(display) {
-ddc_pin_map = unsafe { core::ptr::addr_of!(cnp_ddc_pin_map) as *const u8 };
-n_entries = ARRAY_SIZE__72!() as i32;
-} else {
-// Assuming direct map
-return vbt_pin;
-}
-}
-}
-}
-}
-}
-}
-for i in 0..n_entries {
-if ((unsafe { *ddc_pin_map.wrapping_offset(i as isize) }) as i32) == (vbt_pin as i32) {
-return i as u8;
-}
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Ignoring alternate pin: VBT claims DDC pin %d, which is not valid for this platform\n".as_ptr() as *const u8, vbt_pin as i32) };
-0
+    let mut ddc_pin_map: *const u8 = core::ptr::null();
+    let mut n_entries: i32 = 0;
+    if INTEL_PCH_TYPE!(display) >= PCH_MTL
+        || (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                .__get_alderlake_p() as i32
+        }) != 0 {
+        ddc_pin_map = core::ptr::addr_of!(adlp_ddc_pin_map) as *const u8;
+        n_entries = ARRAY_SIZE__33!() as i32;
+    } else {
+        if (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                .__get_alderlake_s() as i32
+        }) != 0 {
+            ddc_pin_map = core::ptr::addr_of!(adls_ddc_pin_map) as *const u8;
+            n_entries = ARRAY_SIZE__148!() as i32;
+        } else {
+            if INTEL_PCH_TYPE!(display) >= PCH_DG1 {
+                return vbt_pin;
+            } else {
+                if (unsafe {
+                    (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                        .__get_rocketlake() as i32
+                }) != 0 && INTEL_PCH_TYPE!(display) == PCH_TGP {
+                    ddc_pin_map = core::ptr::addr_of!(rkl_pch_tgp_ddc_pin_map)
+                        as *const u8;
+                    n_entries = ARRAY_SIZE__79!() as i32;
+                } else {
+                    if HAS_PCH_TGP!(display) && (DISPLAY_VER!(display) as i32) == 9 {
+                        ddc_pin_map = core::ptr::addr_of!(gen9bc_tgp_ddc_pin_map)
+                            as *const u8;
+                        n_entries = ARRAY_SIZE__137!() as i32;
+                    } else {
+                        if INTEL_PCH_TYPE!(display) >= PCH_ICP {
+                            ddc_pin_map = core::ptr::addr_of!(icp_ddc_pin_map)
+                                as *const u8;
+                            n_entries = ARRAY_SIZE__107!() as i32;
+                        } else {
+                            if HAS_PCH_CNP!(display) {
+                                ddc_pin_map = core::ptr::addr_of!(cnp_ddc_pin_map)
+                                    as *const u8;
+                                n_entries = ARRAY_SIZE__193!() as i32;
+                            } else {
+                                // Assuming direct map
+                                return vbt_pin;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for i in 0..n_entries {
+        if (unsafe { *ddc_pin_map.wrapping_offset(i as isize) as i32 })
+            == (vbt_pin as i32) {
+            return i as u8;
+        }
+    }
+    unsafe {
+        drm_dbg_kms__2!(
+            (*display).drm,
+            c"Ignoring alternate pin: VBT claims DDC pin %d, which is not valid for this platform\n"
+                .as_ptr() as *mut u8,
+            vbt_pin as i32
+        );
+    }
+    0
 }
 
 fn dvo_port_type(dvo_port: u8) -> u8 {
-match dvo_port as i32 {
-0..=3 | 12 | 14 | 16 | 18 | 20 => {
-return 0;
-}
-7..=11 | 13 | 15 | 17 | 19 => {
-return 10;
-}
-21..=24 => {
-return 21;
-}
-_ => {
-return dvo_port;
-}
-}
-unsafe { core::mem::zeroed() }
+    match dvo_port as i32 {
+        0..=3 | 12 | 14 | 16 | 18 | 20 => {
+            return DVO_PORT_HDMIA as u8;
+        }
+        7..=11 | 13 | 15 | 17 | 19 => {
+            return DVO_PORT_DPA as u8;
+        }
+        21..=24 => {
+            return DVO_PORT_MIPIA as u8;
+        }
+        _ => {
+            return dvo_port;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
-fn __dvo_port_to_port(n_ports: i32, n_dvo: i32, port_mapping__0: *const [i32; 3], dvo_port: u8) -> i32 {
-let mut port: i32 = 0;
-while (port as i32) < n_ports {
-for i in 0..n_dvo {
-if (unsafe { *((*port_mapping__0.wrapping_offset((port as i32) as isize)).as_ptr() as *const i32).wrapping_offset(i as isize) }) == 1i32.wrapping_neg() {
-break;
-}
-if (dvo_port as i32) == unsafe { *((*port_mapping__0.wrapping_offset((port as i32) as isize)).as_ptr() as *const i32).wrapping_offset(i as isize) } {
-return port;
-}
-}
-port = (port as i32).wrapping_add(1) as i32;
-}
--1
+fn __dvo_port_to_port(
+    n_ports: i32,
+    n_dvo: i32,
+    port_mapping__0: &[[i32; 3]],
+    dvo_port: u8,
+) -> i32 {
+    let mut port: i32 = 0;
+    port = PORT_A;
+    while port < n_ports {
+        for i in 0..n_dvo {
+            if (unsafe {
+                *port_mapping__0[port as usize].as_ptr().wrapping_offset(i as isize)
+            }) == -1 {
+                break;
+            }
+            if (dvo_port as i32)
+                == unsafe {
+                    *port_mapping__0[port as usize].as_ptr().wrapping_offset(i as isize)
+                } {
+                return port;
+            }
+        }
+        port = port.wrapping_add(1);
+    }
+    PORT_NONE
 }
 
 fn dvo_port_to_port(display: *mut intel_display, dvo_port: u8) -> i32 {
-// Each DDI port can have more than one value on the "DVO Port" field,
-// so look for all the possible values for each port.
-// RKL VBT uses PHY based mapping. Combo PHYs A,B,C,D
-// map to DDI A,B,TC1,TC2 respectively.
-// Alderlake S ports used in the driver are PORT_A, PORT_D, PORT_E,
-// PORT_F and PORT_G, we need to map that to correct VBT sections.
-if (DISPLAY_VER!(display) as i32) >= 13 {
-return __dvo_port_to_port(ARRAY_SIZE__107!() as i32, ARRAY_SIZE__134!() as i32, unsafe { core::ptr::addr_of!(xelpd_port_mapping.0) as *const [i32; 3] }, dvo_port);
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_alderlake_s() }) as i32) != 0 {
-return __dvo_port_to_port(ARRAY_SIZE__85!() as i32, ARRAY_SIZE__200!() as i32, unsafe { core::ptr::addr_of!(adls_port_mapping.0) as *const [i32; 3] }, dvo_port);
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_dg1() }) as i32) != 0 || ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_rocketlake() }) as i32) != 0 {
-return __dvo_port_to_port(ARRAY_SIZE__189!() as i32, ARRAY_SIZE__5!() as i32, unsafe { core::ptr::addr_of!(rkl_port_mapping.0) as *const [i32; 3] }, dvo_port);
-} else {
-return __dvo_port_to_port(ARRAY_SIZE__46!() as i32, ARRAY_SIZE__130!() as i32, unsafe { core::ptr::addr_of!(port_mapping.0) as *const [i32; 3] }, dvo_port);
-}
-}
-}
+    // Each DDI port can have more than one value on the "DVO Port" field,
+    // so look for all the possible values for each port.
+    // RKL VBT uses PHY based mapping. Combo PHYs A,B,C,D
+    // map to DDI A,B,TC1,TC2 respectively.
+    // Alderlake S ports used in the driver are PORT_A, PORT_D, PORT_E,
+    // PORT_F and PORT_G, we need to map that to correct VBT sections.
+    if (DISPLAY_VER!(display) as i32) >= 13 {
+        return __dvo_port_to_port(
+            ARRAY_SIZE__117!() as i32,
+            ARRAY_SIZE__76!() as i32,
+            xelpd_port_mapping.0.as_slice(),
+            dvo_port,
+        );
+    } else {
+        if (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                .__get_alderlake_s() as i32
+        }) != 0 {
+            return __dvo_port_to_port(
+                ARRAY_SIZE__184!() as i32,
+                ARRAY_SIZE__119!() as i32,
+                adls_port_mapping.0.as_slice(),
+                dvo_port,
+            );
+        } else {
+            if (unsafe {
+                (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                    .__get_dg1() as i32
+            }) != 0
+                || (unsafe {
+                    (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                        .__get_rocketlake() as i32
+                }) != 0 {
+                return __dvo_port_to_port(
+                    ARRAY_SIZE__58!() as i32,
+                    ARRAY_SIZE__163!() as i32,
+                    rkl_port_mapping.0.as_slice(),
+                    dvo_port,
+                );
+            } else {
+                return __dvo_port_to_port(
+                    ARRAY_SIZE__189!() as i32,
+                    ARRAY_SIZE__87!() as i32,
+                    port_mapping.0.as_slice(),
+                    dvo_port,
+                );
+            }
+        }
+    }
 }
 
-static port_mapping: __SlateAlign16<[[i32; 3]; 9]> = __SlateAlign16([[0i32, 10i32, 1i32.wrapping_neg()], [1i32, 7i32, 1i32.wrapping_neg()], [2i32, 8i32, 1i32.wrapping_neg()], [3i32, 9i32, 1i32.wrapping_neg()], [12i32, 11i32, 6i32], [14i32, 13i32, 1i32.wrapping_neg()], [16i32, 15i32, 1i32.wrapping_neg()], [18i32, 17i32, 1i32.wrapping_neg()], [20i32, 19i32, 1i32.wrapping_neg()]]);
+static port_mapping: __SlateAlign16<[[i32; 3]; 9]> = __SlateAlign16(
+    [
+        [0i32, 10i32, -1i32],
+        [1i32, 7i32, -1i32],
+        [2i32, 8i32, -1i32],
+        [3i32, 9i32, -1i32],
+        [12i32, 11i32, 6i32],
+        [14i32, 13i32, -1i32],
+        [16i32, 15i32, -1i32],
+        [18i32, 17i32, -1i32],
+        [20i32, 19i32, -1i32],
+    ],
+);
 
-static rkl_port_mapping: __SlateAlign16<[[i32; 3]; 5]> = __SlateAlign16([[0i32, 10i32, 1i32.wrapping_neg()], [1i32, 7i32, 1i32.wrapping_neg()], {
-let mut __t0: [i32; 3] = unsafe { core::mem::zeroed() };
-__t0[0] = 1i32.wrapping_neg();
-__t0
-}, [2i32, 8i32, 1i32.wrapping_neg()], [3i32, 9i32, 1i32.wrapping_neg()]]);
+static rkl_port_mapping: __SlateAlign16<[[i32; 3]; 5]> = __SlateAlign16(
+    [
+        [0i32, 10i32, -1i32],
+        [1i32, 7i32, -1i32],
+        [-1i32, 0i32, 0i32],
+        [2i32, 8i32, -1i32],
+        [3i32, 9i32, -1i32],
+    ],
+);
 
-static adls_port_mapping: __SlateAlign16<[[i32; 3]; 7]> = __SlateAlign16([[0i32, 10i32, 1i32.wrapping_neg()], {
-let mut __t0: [i32; 3] = unsafe { core::mem::zeroed() };
-__t0[0] = 1i32.wrapping_neg();
-__t0
-}, {
-let mut __t1: [i32; 3] = unsafe { core::mem::zeroed() };
-__t1[0] = 1i32.wrapping_neg();
-__t1
-}, [1i32, 7i32, 1i32.wrapping_neg()], [2i32, 8i32, 1i32.wrapping_neg()], [3i32, 9i32, 1i32.wrapping_neg()], [12i32, 11i32, 1i32.wrapping_neg()]]);
+static adls_port_mapping: __SlateAlign16<[[i32; 3]; 7]> = __SlateAlign16(
+    [
+        [0i32, 10i32, -1i32],
+        [-1i32, 0i32, 0i32],
+        [-1i32, 0i32, 0i32],
+        [1i32, 7i32, -1i32],
+        [2i32, 8i32, -1i32],
+        [3i32, 9i32, -1i32],
+        [12i32, 11i32, -1i32],
+    ],
+);
 
-static xelpd_port_mapping: __SlateAlign16<[[i32; 3]; 9]> = __SlateAlign16([[0i32, 10i32, 1i32.wrapping_neg()], [1i32, 7i32, 1i32.wrapping_neg()], [2i32, 8i32, 1i32.wrapping_neg()], [14i32, 13i32, 1i32.wrapping_neg()], [16i32, 15i32, 1i32.wrapping_neg()], [18i32, 17i32, 1i32.wrapping_neg()], [20i32, 19i32, 1i32.wrapping_neg()], [3i32, 9i32, 1i32.wrapping_neg()], [12i32, 11i32, 1i32.wrapping_neg()]]);
+static xelpd_port_mapping: __SlateAlign16<[[i32; 3]; 9]> = __SlateAlign16(
+    [
+        [0i32, 10i32, -1i32],
+        [1i32, 7i32, -1i32],
+        [2i32, 8i32, -1i32],
+        [14i32, 13i32, -1i32],
+        [16i32, 15i32, -1i32],
+        [18i32, 17i32, -1i32],
+        [20i32, 19i32, -1i32],
+        [3i32, 9i32, -1i32],
+        [12i32, 11i32, -1i32],
+    ],
+);
 
 fn dsi_dvo_port_to_port(display: *mut intel_display, dvo_port: u8) -> i32 {
-match dvo_port as i32 {
-21 => {
-return 0;
-}
-23 => {
-if (DISPLAY_VER!(display) as i32) >= 11 {
-return 1;
-} else {
-return 2;
-}
-}
-_ => {
-return -1;
-}
-}
-unsafe { core::mem::zeroed() }
+    match dvo_port as i32 {
+        21 => {
+            return PORT_A;
+        }
+        23 => {
+            if (DISPLAY_VER!(display) as i32) >= 11 {
+                return PORT_B;
+            } else {
+                return PORT_C;
+            }
+            return PORT_NONE;
+        }
+        _ => {
+            return PORT_NONE;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn intel_bios_encoder_port(devdata: *const intel_bios_encoder_data) -> i32 {
-let display: *mut intel_display = unsafe { (*devdata).display };
-let child: *const child_device_config = unsafe { core::ptr::addr_of!((*devdata).child) };
-let mut port: i32 = dvo_port_to_port(display, unsafe { (*child).dvo_port });
-if (port as i32) == -1 && (DISPLAY_VER!(display) as i32) >= 11 {
-port = dsi_dvo_port_to_port(display, unsafe { (*child).dvo_port });
-}
-port
+    let display: *mut intel_display = unsafe { (*devdata).display };
+    let child: *const child_device_config = unsafe {
+        core::ptr::addr_of!((*devdata).child)
+    };
+    let mut port: i32 = 0;
+    port = dvo_port_to_port(display, unsafe { (*child).dvo_port });
+    if port == PORT_NONE && (DISPLAY_VER!(display) as i32) >= 11 {
+        port = dsi_dvo_port_to_port(display, unsafe { (*child).dvo_port });
+    }
+    port
 }
 
 fn parse_bdb_230_dp_max_link_rate(vbt_max_link_rate: i32) -> i32 {
-match vbt_max_link_rate {
-7 => {
-return 2000000;
-}
-6 => {
-return 1350000;
-}
-5 => {
-return 1000000;
-}
-4 => {
-return 810000;
-}
-3 => {
-return 540000;
-}
-2 => {
-return 270000;
-}
-1 => {
-return 162000;
-}
-_ => {
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
+    match vbt_max_link_rate {
+        7 => {
+            return 2000000;
+        }
+        6 => {
+            return 1350000;
+        }
+        5 => {
+            return 1000000;
+        }
+        4 => {
+            return 810000;
+        }
+        3 => {
+            return 540000;
+        }
+        2 => {
+            return 270000;
+        }
+        1 => {
+            return 162000;
+        }
+        _ => {
+            return 0;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn parse_bdb_216_dp_max_link_rate(vbt_max_link_rate: i32) -> i32 {
-match vbt_max_link_rate {
-1 => {
-return 540000;
-}
-2 => {
-return 270000;
-}
-3 => {
-return 162000;
-}
-_ => {
-return 810000;
-}
-}
-unsafe { core::mem::zeroed() }
+    match vbt_max_link_rate {
+        1 => {
+            return 540000;
+        }
+        2 => {
+            return 270000;
+        }
+        3 => {
+            return 162000;
+        }
+        _ => {
+            return 810000;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn edp_rate_override_mask(rate: i32) -> u32 {
-match rate {
-2000000 => {
-return BIT_U32__875!(11i32);
-}
-1350000 => {
-return BIT_U32__1186!(10i32);
-}
-1000000 => {
-return BIT_U32__594!(9i32);
-}
-810000 => {
-return BIT_U32__449!(8i32);
-}
-675000 => {
-return BIT_U32__1201!(7i32);
-}
-540000 => {
-return BIT_U32__619!(6i32);
-}
-432000 => {
-return BIT_U32__931!(5i32);
-}
-324000 => {
-return BIT_U32__756!(4i32);
-}
-270000 => {
-return BIT_U32__1154!(3i32);
-}
-243000 => {
-return BIT_U32__721!(2i32);
-}
-216000 => {
-return BIT_U32__8!(1i32);
-}
-162000 => {
-return BIT_U32__1093!(0i32);
-}
-_ => {
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn intel_bios_dp_max_link_rate(devdata: *const intel_bios_encoder_data) -> i32 {
-if devdata.is_null() || ((unsafe { (*(*devdata).display).vbt.version }) as i32) < 216 {
-return 0;
-}
-if ((unsafe { (*(*devdata).display).vbt.version }) as i32) >= 230 {
-return parse_bdb_230_dp_max_link_rate((unsafe { (*devdata).child.__slate_bits_2.__get_dp_max_link_rate() }) as i32);
-} else {
-return parse_bdb_216_dp_max_link_rate((unsafe { (*devdata).child.__slate_bits_2.__get_dp_max_link_rate() }) as i32);
-}
+    match rate {
+        2000000 => {
+            return BIT_U32__233!(11i32);
+        }
+        1350000 => {
+            return BIT_U32__1095!(10i32);
+        }
+        1000000 => {
+            return BIT_U32__453!(9i32);
+        }
+        810000 => {
+            return BIT_U32__469!(8i32);
+        }
+        675000 => {
+            return BIT_U32__1432!(7i32);
+        }
+        540000 => {
+            return BIT_U32__915!(6i32);
+        }
+        432000 => {
+            return BIT_U32__428!(5i32);
+        }
+        324000 => {
+            return BIT_U32__440!(4i32);
+        }
+        270000 => {
+            return BIT_U32__713!(3i32);
+        }
+        243000 => {
+            return BIT_U32__948!(2i32);
+        }
+        216000 => {
+            return BIT_U32__276!(1i32);
+        }
+        162000 => {
+            return BIT_U32__665!(0i32);
+        }
+        _ => {
+            return 0;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_dp_max_lane_count(devdata: *const intel_bios_encoder_data) -> i32 {
-if devdata.is_null() || ((unsafe { (*(*devdata).display).vbt.version }) as i32) < 244 {
-return 0;
-}
-((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0)).__get_dp_max_lane_count() }) as i32).wrapping_add(1)
+extern "C" fn intel_bios_dp_max_link_rate(
+    devdata: *const intel_bios_encoder_data,
+) -> i32 {
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*(*devdata).display).vbt.version as i32 }) < 216 {
+        return 0;
+    }
+    if (unsafe { (*(*devdata).display).vbt.version as i32 }) >= 230 {
+        return parse_bdb_230_dp_max_link_rate(
+            unsafe { (*devdata).child.__slate_bits_2.__get_dp_max_link_rate() as i32 },
+        );
+    } else {
+        return parse_bdb_216_dp_max_link_rate(
+            unsafe { (*devdata).child.__slate_bits_2.__get_dp_max_link_rate() as i32 },
+        );
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_reject_edp_rate(devdata: *const intel_bios_encoder_data, rate: i32) -> bool {
-if devdata.is_null() || ((unsafe { (*(*devdata).display).vbt.version }) as i32) < 263 {
-return false;
+extern "C" fn intel_bios_dp_max_lane_count(
+    devdata: *const intel_bios_encoder_data,
+) -> i32 {
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*(*devdata).display).vbt.version as i32 }) < 244 {
+        return 0;
+    }
+    unsafe {
+        (core::ptr::read_unaligned(
+                    core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0),
+                )
+                .__get_dp_max_lane_count() as i32)
+            .wrapping_add(1)
+    }
 }
-if (((unsafe { (*devdata).child.__slate_bits_3.__get_edp_data_rate_override() }) as i32) as u64) == GENMASK__6!(11i32, 0i32) {
-return false;
-}
-(((unsafe { (*devdata).child.__slate_bits_3.__get_edp_data_rate_override() }) as i32) as u32) & edp_rate_override_mask(rate) != 0
+
+#[unsafe(no_mangle)]
+extern "C" fn intel_bios_encoder_reject_edp_rate(
+    devdata: *const intel_bios_encoder_data,
+    rate: i32,
+) -> bool {
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*(*devdata).display).vbt.version as i32 }) < 263 {
+        return false;
+    }
+    if (unsafe {
+        ((*devdata).child.__slate_bits_3.__get_edp_data_rate_override() as i32) as u64
+    }) == GENMASK__12!(12i32.wrapping_sub(1i32), 0i32) {
+        return false;
+    }
+    (unsafe { (*devdata).child.__slate_bits_3.__get_edp_data_rate_override() })
+        & edp_rate_override_mask(rate) != 0
 }
 
 fn sanitize_dedicated_external(devdata: *mut intel_bios_encoder_data, port: i32) {
-let display: *mut intel_display = unsafe { (*devdata).display };
-if !intel_bios_encoder_is_dedicated_external(devdata as *const intel_bios_encoder_data) {
-return;
-}
-// Since dedicated_external is for ports connected to PHYs outside of
-// the Type-C subsystem, clear bits that would only make sense for ports
-// with PHYs in the Type-C subsystem.
-// Bit dp_usb_type_c is marked as "don't care" in Bspec when
-// dedicated_external is set.
-if ((unsafe { (*devdata).child.__slate_bits_1.__get_dp_usb_type_c() }) as i32) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT claims Port %c supports USB Type-C, but the port is dedicated external, ignoring\n".as_ptr() as *const u8, port_name!(port)) };
-unsafe {
-(*devdata).child.__slate_bits_1.__set_dp_usb_type_c(0u8);
-}
-}
-// Bit tbt is marked as "don't care" in Bspec when dedicated_external is
-// set.
-if ((unsafe { (*devdata).child.__slate_bits_1.__get_tbt() }) as i32) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT claims Port %c supports TBT, but the port is dedicated external, ignoring\n".as_ptr() as *const u8, port_name!(port)) };
-unsafe {
-(*devdata).child.__slate_bits_1.__set_tbt(0u8);
-}
-}
-// DDI allocation for TC capable ports only make sense for PHYs in the
-// Type-C subsystem.
-if ((unsafe { (*devdata).child.__slate_bits_1.__get_dyn_port_over_tc() }) as i32) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT claims Port %c supports dynamic DDI allocation in TCSS, but the port is dedicated external, ignoring\n".as_ptr() as *const u8, port_name!(port)) };
-unsafe {
-(*devdata).child.__slate_bits_1.__set_dyn_port_over_tc(0u8);
-}
-}
+    let display: *mut intel_display = unsafe { (*devdata).display };
+    if !intel_bios_encoder_is_dedicated_external(
+        devdata as *const intel_bios_encoder_data,
+    ) {
+        return;
+    }
+    // Since dedicated_external is for ports connected to PHYs outside of
+    // the Type-C subsystem, clear bits that would only make sense for ports
+    // with PHYs in the Type-C subsystem.
+    // Bit dp_usb_type_c is marked as "don't care" in Bspec when
+    // dedicated_external is set.
+    if (unsafe { (*devdata).child.__slate_bits_1.__get_dp_usb_type_c() as i32 }) != 0 {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"VBT claims Port %c supports USB Type-C, but the port is dedicated external, ignoring\n"
+                    .as_ptr() as *mut u8,
+                port_name!(port)
+            );
+        }
+        unsafe { (*devdata).child.__slate_bits_1.__set_dp_usb_type_c(0u8) };
+    }
+    // Bit tbt is marked as "don't care" in Bspec when dedicated_external is
+    // set.
+    if (unsafe { (*devdata).child.__slate_bits_1.__get_tbt() as i32 }) != 0 {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"VBT claims Port %c supports TBT, but the port is dedicated external, ignoring\n"
+                    .as_ptr() as *mut u8,
+                port_name!(port)
+            );
+        }
+        unsafe { (*devdata).child.__slate_bits_1.__set_tbt(0u8) };
+    }
+    // DDI allocation for TC capable ports only make sense for PHYs in the
+    // Type-C subsystem.
+    if (unsafe { (*devdata).child.__slate_bits_1.__get_dyn_port_over_tc() as i32 })
+        != 0 {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"VBT claims Port %c supports dynamic DDI allocation in TCSS, but the port is dedicated external, ignoring\n"
+                    .as_ptr() as *mut u8,
+                port_name!(port)
+            );
+        }
+        unsafe { (*devdata).child.__slate_bits_1.__set_dyn_port_over_tc(0u8) };
+    }
 }
 
 fn sanitize_device_type(devdata: *mut intel_bios_encoder_data, port: i32) {
-let display: *mut intel_display = unsafe { (*devdata).display };
-let mut is_hdmi: bool = false;
-if (port as i32) != 0 || (DISPLAY_VER!(display) as i32) >= 12 {
-return;
-}
-if !intel_bios_encoder_supports_dvi(devdata as *const intel_bios_encoder_data) {
-return;
-}
-is_hdmi = intel_bios_encoder_supports_hdmi(devdata as *const intel_bios_encoder_data);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT claims port A supports DVI%s, ignoring\n".as_ptr() as *const u8, if is_hdmi { c"/HDMI".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
-let __v2: u16 = (((unsafe { (*devdata).child.device_type }) as i32) & -17i32) as u16;
-unsafe {
-(*devdata).child.device_type = __v2;
-}
-unsafe {
-(*devdata).child.device_type = (((*devdata).child.device_type as i32) | 2048i32) as u16;
-}
+    let display: *mut intel_display = unsafe { (*devdata).display };
+    let mut is_hdmi: bool = false;
+    if port != PORT_A || (DISPLAY_VER!(display) as i32) >= 12 {
+        return;
+    }
+    if !intel_bios_encoder_supports_dvi(devdata as *const intel_bios_encoder_data) {
+        return;
+    }
+    is_hdmi = intel_bios_encoder_supports_hdmi(
+        devdata as *const intel_bios_encoder_data,
+    );
+    unsafe {
+        drm_dbg_kms__2!(
+            (*display).drm,
+            c"VBT claims port A supports DVI%s, ignoring\n".as_ptr() as *mut u8,
+            if is_hdmi { c"/HDMI".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }
+        );
+        (*devdata).child.device_type = (((*devdata).child.device_type as i32)
+            & !DEVICE_TYPE_TMDS_DVI_SIGNALING) as u16;
+        (*devdata).child.device_type = (((*devdata).child.device_type as i32)
+            | DEVICE_TYPE_NOT_HDMI_OUTPUT) as u16;
+    }
 }
 
 fn sanitize_hdmi_level_shift(devdata: *mut intel_bios_encoder_data, port: i32) {
-let display: *mut intel_display = unsafe { (*devdata).display };
-if !intel_bios_encoder_supports_dvi(devdata as *const intel_bios_encoder_data) {
-return;
-}
-// Some BDW machines (eg. HP Pavilion 15-ab) shipped
-// with a HSW VBT where the level shifter value goes
-// up to 11, whereas the BDW max is 9.
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_broadwell() }) as i32) != 0 && ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0)).__get_hdmi_level_shifter_value() }) as i32) > 9 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Bogus port %c VBT HDMI level shift %d, adjusting to %d\n".as_ptr() as *const u8, port_name!(port), core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0)).__get_hdmi_level_shifter_value() as i32, 9i32) };
-let __t0 = 9u8;
-unsafe {
-let mut __t1 = core::ptr::read_unaligned(core::ptr::addr_of_mut!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0));
-__t1.__set_hdmi_level_shifter_value(__t0);
-core::ptr::write_unaligned(core::ptr::addr_of_mut!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0), __t1);
-}
-}
+    let display: *mut intel_display = unsafe { (*devdata).display };
+    if !intel_bios_encoder_supports_dvi(devdata as *const intel_bios_encoder_data) {
+        return;
+    }
+    // Some BDW machines (eg. HP Pavilion 15-ab) shipped
+    // with a HSW VBT where the level shifter value goes
+    // up to 11, whereas the BDW max is 9.
+    if (unsafe {
+        (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+            .__get_broadwell() as i32
+    }) != 0
+        && (unsafe {
+            core::ptr::read_unaligned(
+                    core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0),
+                )
+                .__get_hdmi_level_shifter_value() as i32
+        }) > 9 {
+        unsafe {
+            drm_dbg_kms__4!(
+                (*display).drm,
+                c"Bogus port %c VBT HDMI level shift %d, adjusting to %d\n".as_ptr()
+                    as *mut u8,
+                port_name!(port),
+                core::ptr::read_unaligned(
+                        core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0),
+                    )
+                    .__get_hdmi_level_shifter_value() as i32,
+                9i32
+            );
+        }
+        let __t0 = 9u8;
+        let mut __t1 = unsafe {
+            core::ptr::read_unaligned(
+                core::ptr::addr_of_mut!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0),
+            )
+        };
+        __t1.__set_hdmi_level_shifter_value(__t0);
+        unsafe {
+            core::ptr::write_unaligned(
+                core::ptr::addr_of_mut!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0),
+                __t1,
+            )
+        };
+    }
 }
 
 fn intel_bios_encoder_supports_crt(devdata: *const intel_bios_encoder_data) -> bool {
-((unsafe { (*devdata).child.device_type }) as i32) & 1i32 != 0
+    (unsafe { (*devdata).child.device_type as i32 }) & DEVICE_TYPE_ANALOG_OUTPUT != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_supports_dvi(devdata: *const intel_bios_encoder_data) -> bool {
-((unsafe { (*devdata).child.device_type }) as i32) & 16i32 != 0
+extern "C" fn intel_bios_encoder_supports_dvi(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    (unsafe { (*devdata).child.device_type as i32 }) & DEVICE_TYPE_TMDS_DVI_SIGNALING
+        != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_supports_hdmi(devdata: *const intel_bios_encoder_data) -> bool {
-intel_bios_encoder_supports_dvi(devdata) && ((unsafe { (*devdata).child.device_type }) as i32) & 2048i32 == 0
+extern "C" fn intel_bios_encoder_supports_hdmi(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    intel_bios_encoder_supports_dvi(devdata)
+        && (unsafe { (*devdata).child.device_type as i32 }) & DEVICE_TYPE_NOT_HDMI_OUTPUT
+            == 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_supports_dp(devdata: *const intel_bios_encoder_data) -> bool {
-((unsafe { (*devdata).child.device_type }) as i32) & 4i32 != 0
+extern "C" fn intel_bios_encoder_supports_dp(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    (unsafe { (*devdata).child.device_type as i32 }) & DEVICE_TYPE_DISPLAYPORT_OUTPUT
+        != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_supports_edp(devdata: *const intel_bios_encoder_data) -> bool {
-intel_bios_encoder_supports_dp(devdata) && ((unsafe { (*devdata).child.device_type }) as i32) & 4096i32 != 0
+extern "C" fn intel_bios_encoder_supports_edp(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    intel_bios_encoder_supports_dp(devdata)
+        && (unsafe { (*devdata).child.device_type as i32 })
+            & DEVICE_TYPE_INTERNAL_CONNECTOR != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_supports_dsi(devdata: *const intel_bios_encoder_data) -> bool {
-((unsafe { (*devdata).child.device_type }) as i32) & 1024i32 != 0
+extern "C" fn intel_bios_encoder_supports_dsi(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    (unsafe { (*devdata).child.device_type as i32 }) & DEVICE_TYPE_MIPI_OUTPUT != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_is_lspcon(devdata: *const intel_bios_encoder_data) -> bool {
-!devdata.is_null() && HAS_LSPCON!(unsafe { (*devdata).display }) && ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0)).__get_lspcon() }) as i32) != 0
+extern "C" fn intel_bios_encoder_is_lspcon(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    !::slate_support::opaque_is_null(devdata)
+        && unsafe { HAS_LSPCON!((*devdata).display) }
+        && (unsafe {
+            core::ptr::read_unaligned(
+                    core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0),
+                )
+                .__get_lspcon() as i32
+        }) != 0
 }
 
 /// This is an index in the HDMI/DVI DDI buffer translation table, or -1
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_hdmi_level_shift(devdata: *const intel_bios_encoder_data) -> i32 {
-if devdata.is_null() || ((unsafe { (*(*devdata).display).vbt.version }) as i32) < 158 || (DISPLAY_VER!(unsafe { (*devdata).display }) as i32) >= 14 {
-return 1i32.wrapping_neg();
-}
-(unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0)).__get_hdmi_level_shifter_value() }) as i32
+extern "C" fn intel_bios_hdmi_level_shift(
+    devdata: *const intel_bios_encoder_data,
+) -> i32 {
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*(*devdata).display).vbt.version as i32 }) < 158
+        || (unsafe { DISPLAY_VER!((*devdata).display) as i32 }) >= 14 {
+        return -1;
+    }
+    unsafe {
+        core::ptr::read_unaligned(
+                core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0),
+            )
+            .__get_hdmi_level_shifter_value() as i32
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_hdmi_max_tmds_clock(devdata: *const intel_bios_encoder_data) -> i32 {
-if devdata.is_null() || ((unsafe { (*(*devdata).display).vbt.version }) as i32) < 204 {
-return 0;
-}
-match (unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0)).__get_hdmi_max_data_rate() }) as i32 {
-0 => {
-return 0;
-}
-3 => {
-return 594000;
-}
-4 => {
-return 340000;
-}
-5 => {
-return 300000;
-}
-1 => {
-return 297000;
-}
-2 => {
-return 165000;
-}
-_ => {
-let mut __v1: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"Missing case (%s == %ld)\n".as_ptr() as *const u8, c"devdata->child.hdmi_max_data_rate".as_ptr() as *mut u8, (core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0)).__get_hdmi_max_data_rate() as i32) as i64) };
-let mut __v2: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v2 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v3: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t1: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t1, sym __slate_asm_string_intel_bios_hdmi_max_tmds_clock_4, sym __slate_asm_string_intel_bios_hdmi_max_tmds_clock_5, const 2707 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t1 as u64) };
-}
-__v3 = bug;
-unsafe { __v2.unwrap()(__v3, c"devdata->child.hdmi_max_data_rate".as_ptr() as *mut u8, (core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0)).__get_hdmi_max_data_rate() as i32) as i64) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn intel_bios_hdmi_max_tmds_clock(
+    devdata: *const intel_bios_encoder_data,
+) -> i32 {
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*(*devdata).display).vbt.version as i32 }) < 204 {
+        return 0;
+    }
+    match unsafe {
+        core::ptr::read_unaligned(
+                core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0),
+            )
+            .__get_hdmi_max_data_rate() as i32
+    } {
+        0 => {
+            return 0;
+        }
+        3 => {
+            return 594000;
+        }
+        4 => {
+            return 340000;
+        }
+        5 => {
+            return 300000;
+        }
+        1 => {
+            return 297000;
+        }
+        2 => {
+            return 165000;
+        }
+        _ => {
+            let __ret_warn_on: i32 = true as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+                unsafe {
+                    __WARN_validate_printf(
+                        c"Missing case (%s == %ld)\n".as_ptr() as *const u8,
+                        c"devdata->child.hdmi_max_data_rate".as_ptr() as *mut u8,
+                        core::ptr::read_unaligned(
+                                core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0),
+                            )
+                            .__get_hdmi_max_data_rate() as i64,
+                    )
+                };
+                let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                __v0 = unsafe {
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                        __SCT__WARN_trap as *const (),
+                    )
+                };
+                let mut __v1: *mut bug_entry;
+                let mut bug: *mut bug_entry = core::ptr::null_mut();
+                unsafe {
+                    core::arch::asm!(
+                        "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                        lateout(reg) bug,
+                        sym __slate_asm_string_intel_bios_hdmi_max_tmds_clock_2,
+                        sym __slate_asm_string_intel_bios_hdmi_max_tmds_clock_3,
+                        const 2707i32,
+                        const 2321i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                __v1 = bug;
+                unsafe {
+                    __v0
+                        .unwrap()(
+                        __v1,
+                        c"devdata->child.hdmi_max_data_rate".as_ptr() as *mut u8,
+                        core::ptr::read_unaligned(
+                                core::ptr::addr_of!((*devdata).child.__slate_anon_2.__slate_anon_1.__slate_bits_0),
+                            )
+                            .__get_hdmi_max_data_rate() as i64,
+                    )
+                };
+                unsafe {
+                    core::arch::asm!("", options(att_syntax));
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            return 0;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_699: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_699: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 fn is_port_valid(display: *mut intel_display, port: i32) -> bool {
-// On some ICL SKUs port F is not present, but broken VBTs mark
-// the port as present. Only try to initialize port F for the
-// SKUs that may actually have it.
-if (port as i32) == 5 && ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_icelake() }) as i32) != 0 {
-return ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_icelake_port_f() }) as i32) != 0;
-}
-true
+    // On some ICL SKUs port F is not present, but broken VBTs mark
+    // the port as present. Only try to initialize port F for the
+    // SKUs that may actually have it.
+    if port == PORT_F
+        && (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                .__get_icelake() as i32
+        }) != 0 {
+        return (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                .__get_icelake_port_f() as i32
+        }) != 0;
+    }
+    true
 }
 
 fn print_ddi_port(devdata: *const intel_bios_encoder_data) {
-let display: *mut intel_display = unsafe { (*devdata).display };
-let child: *const child_device_config = unsafe { core::ptr::addr_of!((*devdata).child) };
-let mut is_dvi: bool = false;
-let mut is_hdmi: bool = false;
-let mut is_dp: bool = false;
-let mut is_edp: bool = false;
-let mut is_dsi: bool = false;
-let mut is_crt: bool = false;
-let mut supports_typec_usb: bool = false;
-let mut supports_tbt: bool = false;
-let mut dp_boost_level: i32 = 0;
-let mut dp_max_link_rate: i32 = 0;
-let mut hdmi_boost_level: i32 = 0;
-let mut hdmi_level_shift: i32 = 0;
-let mut max_tmds_clock: i32 = 0;
-let port: i32 = intel_bios_encoder_port(devdata);
-if (port as i32) == -1 {
-return;
-}
-is_dvi = intel_bios_encoder_supports_dvi(devdata);
-is_dp = intel_bios_encoder_supports_dp(devdata);
-is_crt = intel_bios_encoder_supports_crt(devdata);
-is_hdmi = intel_bios_encoder_supports_hdmi(devdata);
-is_edp = intel_bios_encoder_supports_edp(devdata);
-is_dsi = intel_bios_encoder_supports_dsi(devdata);
-supports_typec_usb = intel_bios_encoder_supports_typec_usb(devdata);
-supports_tbt = intel_bios_encoder_supports_tbt(devdata);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Port %c VBT info: CRT:%d DVI:%d HDMI:%d DP:%d eDP:%d DSI:%d DP++:%d LSPCON:%d USB-Type-C:%d TBT:%d DSC:%d\n".as_ptr() as *const u8, port_name!(port), is_crt as i32, is_dvi as i32, is_hdmi as i32, is_dp as i32, is_edp as i32, is_dsi as i32, intel_bios_encoder_supports_dp_dual_mode(devdata) as i32, intel_bios_encoder_is_lspcon(devdata) as i32, supports_typec_usb as i32, supports_tbt as i32, !unsafe { (*devdata).dsc }.is_null() as i32) };
-if intel_bios_encoder_is_dedicated_external(devdata) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Port %c is dedicated external\n".as_ptr() as *const u8, port_name!(port)) };
-}
-if intel_bios_encoder_supports_dyn_port_over_tc(devdata) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Port %c supports dynamic DDI allocation in TCSS\n".as_ptr() as *const u8, port_name!(port)) };
-}
-hdmi_level_shift = intel_bios_hdmi_level_shift(devdata);
-if hdmi_level_shift >= 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Port %c VBT HDMI level shift: %d\n".as_ptr() as *const u8, port_name!(port), hdmi_level_shift) };
-}
-max_tmds_clock = intel_bios_hdmi_max_tmds_clock(devdata);
-if max_tmds_clock != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Port %c VBT HDMI max TMDS clock: %d kHz\n".as_ptr() as *const u8, port_name!(port), max_tmds_clock) };
-}
-// I_boost config for SKL and above
-dp_boost_level = intel_bios_dp_boost_level(devdata);
-if dp_boost_level != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Port %c VBT (e)DP boost level: %d\n".as_ptr() as *const u8, port_name!(port), dp_boost_level) };
-}
-hdmi_boost_level = intel_bios_hdmi_boost_level(devdata);
-if hdmi_boost_level != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Port %c VBT HDMI boost level: %d\n".as_ptr() as *const u8, port_name!(port), hdmi_boost_level) };
-}
-dp_max_link_rate = intel_bios_dp_max_link_rate(devdata);
-if dp_max_link_rate != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Port %c VBT DP max link rate: %d\n".as_ptr() as *const u8, port_name!(port), dp_max_link_rate) };
-}
-// FIXME need to implement support for VBT
-// vswing/preemph tables should this ever trigger.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*child).__slate_anon_10.__slate_anon_1.__slate_bits_0)).__get_use_vbt_vswing() }) as i32) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] Port %c asks to use VBT vswing/preemph tables\n".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), (port as i32).wrapping_add(65)) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_print_ddi_port_3, sym __slate_asm_string_print_ddi_port_4, const 2815 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), (port as i32).wrapping_add(65)) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
+    let display: *mut intel_display = unsafe { (*devdata).display };
+    let child: *const child_device_config = unsafe {
+        core::ptr::addr_of!((*devdata).child)
+    };
+    let mut is_dvi: bool = false;
+    let mut is_hdmi: bool = false;
+    let mut is_dp: bool = false;
+    let mut is_edp: bool = false;
+    let mut is_dsi: bool = false;
+    let mut is_crt: bool = false;
+    let mut supports_typec_usb: bool = false;
+    let mut supports_tbt: bool = false;
+    let mut dp_boost_level: i32 = 0;
+    let mut dp_max_link_rate: i32 = 0;
+    let mut hdmi_boost_level: i32 = 0;
+    let mut hdmi_level_shift: i32 = 0;
+    let mut max_tmds_clock: i32 = 0;
+    let mut port: i32 = 0;
+    port = intel_bios_encoder_port(devdata);
+    if port == PORT_NONE {
+        return;
+    }
+    is_dvi = intel_bios_encoder_supports_dvi(devdata);
+    is_dp = intel_bios_encoder_supports_dp(devdata);
+    is_crt = intel_bios_encoder_supports_crt(devdata);
+    is_hdmi = intel_bios_encoder_supports_hdmi(devdata);
+    is_edp = intel_bios_encoder_supports_edp(devdata);
+    is_dsi = intel_bios_encoder_supports_dsi(devdata);
+    supports_typec_usb = intel_bios_encoder_supports_typec_usb(devdata);
+    supports_tbt = intel_bios_encoder_supports_tbt(devdata);
+    unsafe {
+        drm_dbg_kms__14!(
+            (*display).drm,
+            c"Port %c VBT info: CRT:%d DVI:%d HDMI:%d DP:%d eDP:%d DSI:%d DP++:%d LSPCON:%d USB-Type-C:%d TBT:%d DSC:%d\n"
+                .as_ptr() as *mut u8,
+            port_name!(port),
+            is_crt as i32,
+            is_dvi as i32,
+            is_hdmi as i32,
+            is_dp as i32,
+            is_edp as i32,
+            is_dsi as i32,
+            intel_bios_encoder_supports_dp_dual_mode(devdata) as i32,
+            intel_bios_encoder_is_lspcon(devdata) as i32,
+            supports_typec_usb as i32,
+            supports_tbt as i32,
+            !::slate_support::opaque_is_null((*devdata).dsc) as i32
+        );
+    }
+    if intel_bios_encoder_is_dedicated_external(devdata) {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"Port %c is dedicated external\n".as_ptr() as *mut u8,
+                port_name!(port)
+            );
+        }
+    }
+    if intel_bios_encoder_supports_dyn_port_over_tc(devdata) {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"Port %c supports dynamic DDI allocation in TCSS\n".as_ptr() as *mut u8,
+                port_name!(port)
+            );
+        }
+    }
+    hdmi_level_shift = intel_bios_hdmi_level_shift(devdata);
+    if hdmi_level_shift >= 0 {
+        unsafe {
+            drm_dbg_kms__3!(
+                (*display).drm,
+                c"Port %c VBT HDMI level shift: %d\n".as_ptr() as *mut u8,
+                port_name!(port),
+                hdmi_level_shift
+            );
+        }
+    }
+    max_tmds_clock = intel_bios_hdmi_max_tmds_clock(devdata);
+    if max_tmds_clock != 0 {
+        unsafe {
+            drm_dbg_kms__3!(
+                (*display).drm,
+                c"Port %c VBT HDMI max TMDS clock: %d kHz\n".as_ptr() as *mut u8,
+                port_name!(port),
+                max_tmds_clock
+            );
+        }
+    }
+    // I_boost config for SKL and above
+    dp_boost_level = intel_bios_dp_boost_level(devdata);
+    if dp_boost_level != 0 {
+        unsafe {
+            drm_dbg_kms__3!(
+                (*display).drm,
+                c"Port %c VBT (e)DP boost level: %d\n".as_ptr() as *mut u8,
+                port_name!(port),
+                dp_boost_level
+            );
+        }
+    }
+    hdmi_boost_level = intel_bios_hdmi_boost_level(devdata);
+    if hdmi_boost_level != 0 {
+        unsafe {
+            drm_dbg_kms__3!(
+                (*display).drm,
+                c"Port %c VBT HDMI boost level: %d\n".as_ptr() as *mut u8,
+                port_name!(port),
+                hdmi_boost_level
+            );
+        }
+    }
+    dp_max_link_rate = intel_bios_dp_max_link_rate(devdata);
+    if dp_max_link_rate != 0 {
+        unsafe {
+            drm_dbg_kms__3!(
+                (*display).drm,
+                c"Port %c VBT DP max link rate: %d\n".as_ptr() as *mut u8,
+                port_name!(port),
+                dp_max_link_rate
+            );
+        }
+    }
+    // FIXME need to implement support for VBT
+    // vswing/preemph tables should this ever trigger.
+    let __ret_warn_on: i32 = ((unsafe {
+        core::ptr::read_unaligned(
+                core::ptr::addr_of!((*child).__slate_anon_10.__slate_anon_1.__slate_bits_0),
+            )
+            .__get_use_vbt_vswing() as i32
+    }) != 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s %s: [drm] Port %c asks to use VBT vswing/preemph tables\n".as_ptr()
+                    as *const u8,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                port.wrapping_add(b'A' as i32),
+            )
+        };
+        let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v0 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v1: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_print_ddi_port_2,
+                sym __slate_asm_string_print_ddi_port_3,
+                const 2815i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v1 = bug;
+        unsafe {
+            __v0
+                .unwrap()(
+                __v1,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                port.wrapping_add(b'A' as i32),
+            )
+        };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    (__ret_warn_on != 0) as i64;
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_700: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_700: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 fn parse_ddi_port(devdata: *mut intel_bios_encoder_data) {
-let display: *mut intel_display = unsafe { (*devdata).display };
-let port: i32 = intel_bios_encoder_port(devdata as *const intel_bios_encoder_data);
-if (port as i32) == -1 {
-return;
-}
-if !is_port_valid(display, port) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT reports port %c as supported, but that can't be true: skipping\n".as_ptr() as *const u8, port_name!(port)) };
-return;
-}
-sanitize_dedicated_external(devdata, port);
-sanitize_device_type(devdata, port);
-sanitize_hdmi_level_shift(devdata, port);
+    let display: *mut intel_display = unsafe { (*devdata).display };
+    let mut port: i32 = 0;
+    port = intel_bios_encoder_port(devdata as *const intel_bios_encoder_data);
+    if port == PORT_NONE {
+        return;
+    }
+    if !is_port_valid(display, port) {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"VBT reports port %c as supported, but that can't be true: skipping\n"
+                    .as_ptr() as *mut u8,
+                port_name!(port)
+            );
+        }
+        return;
+    }
+    sanitize_dedicated_external(devdata, port);
+    sanitize_device_type(devdata, port);
+    sanitize_hdmi_level_shift(devdata, port);
 }
 
 fn has_ddi_port_info(display: *mut intel_display) -> bool {
-(DISPLAY_VER!(display) as i32) >= 5 || ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_g4x() }) as i32) != 0
+    (DISPLAY_VER!(display) as i32) >= 5
+        || (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_g4x()
+                as i32
+        }) != 0
 }
 
 fn parse_ddi_ports(display: *mut intel_display) {
-let mut devdata: *mut intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-if !has_ddi_port_info(display) {
-return;
-}
-devdata = list_first_entry__5!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-parse_ddi_port(devdata);
-devdata = list_next_entry__4!(devdata, node);
-}
-devdata = list_first_entry__5!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-print_ddi_port(devdata as *const intel_bios_encoder_data);
-devdata = list_next_entry__4!(devdata, node);
-}
+    let mut devdata: *mut intel_bios_encoder_data = core::ptr::null_mut();
+    if !has_ddi_port_info(display) {
+        return;
+    }
+    devdata = unsafe {
+        list_first_entry__4!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        parse_ddi_port(devdata);
+        devdata = list_next_entry__4!(devdata, node);
+    }
+    devdata = unsafe {
+        list_first_entry__4!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        print_ddi_port(devdata as *const intel_bios_encoder_data);
+        devdata = list_next_entry__4!(devdata, node);
+    }
 }
 
 fn child_device_expected_size(version: u16) -> i32 {
-loop {
-if ((const { core::mem::size_of::<child_device_config>() }) as u64) < 40 {
-unsafe { __compiletime_assert_701() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-if (version as i32) > 264 {
-return 2i32.wrapping_neg();
-} else {
-if (version as i32) >= 263 {
-return 44;
-} else {
-if (version as i32) >= 256 {
-return 40;
-} else {
-if (version as i32) >= 216 {
-return 39;
-} else {
-if (version as i32) >= 196 {
-return 38;
-} else {
-if (version as i32) >= 195 {
-return 37;
-} else {
-if (version as i32) >= 111 {
-return 33;
-} else {
-if (version as i32) >= 106 {
-return 27;
-} else {
-return 22;
-}
-}
-}
-}
-}
-}
-}
-}
+    if ((const { core::mem::size_of::<child_device_config>() }) as u64) < 40 {
+        unsafe { __compiletime_assert_701() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (version as i32) > 264 {
+        return ENOENT.wrapping_neg();
+    } else {
+        if (version as i32) >= 263 {
+            return 44;
+        } else {
+            if (version as i32) >= 256 {
+                return 40;
+            } else {
+                if (version as i32) >= 216 {
+                    return 39;
+                } else {
+                    if (version as i32) >= 196 {
+                        return 38;
+                    } else {
+                        if (version as i32) >= 195 {
+                            return 37;
+                        } else {
+                            if (version as i32) >= 111 {
+                                return LEGACY_CHILD_DEVICE_CONFIG_SIZE;
+                            } else {
+                                if (version as i32) >= 106 {
+                                    return 27;
+                                } else {
+                                    return 22;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 fn child_device_size_valid(display: *mut intel_display, size: i32) -> bool {
-let mut expected_size: i32 = child_device_expected_size(unsafe { (*display).vbt.version });
-if expected_size < 0 {
-expected_size = core::mem::size_of::<child_device_config>() as i32;
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Expected child device config size for VBT version %u not known; assuming %d\n".as_ptr() as *const u8, (*display).vbt.version as i32, expected_size) };
-}
-// Flag an error for unexpected size, but continue anyway.
-if size != expected_size {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Unexpected child device config size %d (expected %d for VBT version %u)\n".as_ptr() as *const u8, size, expected_size, (*display).vbt.version as i32) };
-}
-// The legacy sized child device config is the minimum we need.
-if size < 33 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Child device config size %d is too small.\n".as_ptr() as *const u8, size) };
-return false;
-}
-true
+    let mut expected_size: i32 = 0;
+    expected_size = child_device_expected_size(unsafe { (*display).vbt.version });
+    if expected_size < 0 {
+        expected_size = core::mem::size_of::<child_device_config>() as i32;
+        unsafe {
+            drm_dbg_kms__3!(
+                (*display).drm,
+                c"Expected child device config size for VBT version %u not known; assuming %d\n"
+                    .as_ptr() as *mut u8,
+                (*display).vbt.version as i32,
+                expected_size
+            );
+        }
+    }
+    // Flag an error for unexpected size, but continue anyway.
+    if size != expected_size {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*display).drm as *const drm_device),
+                c"[drm] *ERROR* Unexpected child device config size %d (expected %d for VBT version %u)\n"
+                    .as_ptr() as *mut u8,
+                size,
+                expected_size,
+                (*display).vbt.version as i32
+            );
+        }
+    }
+    // The legacy sized child device config is the minimum we need.
+    if size < LEGACY_CHILD_DEVICE_CONFIG_SIZE {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"Child device config size %d is too small.\n".as_ptr() as *mut u8,
+                size
+            );
+        }
+        return false;
+    }
+    true
 }
 
 fn parse_general_definitions(display: *mut intel_display) {
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut devdata: *mut intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut child_device_num: i32 = 0;
-let mut block_size: u16 = 0;
-let mut bus_pin: i32 = 0;
-let defs: *const bdb_general_definitions = bdb_find_section(display, 2u32) as *const bdb_general_definitions;
-if defs.is_null() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"No general definition block is found, no devices defined.\n".as_ptr() as *const u8) };
-return;
-}
-block_size = get_blocksize(defs as *const ()) as u16;
-if ((block_size as i32) as u64) < 5 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"General definitions block too small (%u)\n".as_ptr() as *const u8, block_size as i32) };
-return;
-}
-bus_pin = (unsafe { (*defs).crt_ddc_gmbus_pin }) as i32;
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"crt_ddc_bus_pin: %d\n".as_ptr() as *const u8, bus_pin) };
-if unsafe { intel_gmbus_is_valid_pin(display, bus_pin as u32) } {
-unsafe {
-(*display).vbt.crt_ddc_pin = bus_pin;
-}
-}
-if !child_device_size_valid(display, (unsafe { (*defs).child_dev_size }) as i32) {
-return;
-}
-// get the number of child device
-child_device_num = (((block_size as i32) as u64).wrapping_sub(5) / (((unsafe { (*defs).child_dev_size }) as i32) as u64)) as i32;
-'__slate_break_0: while i < child_device_num {
-let child: *const child_device_config = child_device_ptr(defs, i);
-if (unsafe { (*child).device_type }) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Found VBT child device with type 0x%x\n".as_ptr() as *const u8, (*child).device_type as i32) };
-let mut __v1: *mut intel_bios_encoder_data;
-let __obj_size: u64 = size_mul(core::mem::size_of::<intel_bios_encoder_data>() as u64, 1u64);
-let mut __v2: *mut ();
-let mut __v3: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_6 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_6)
-} });
-}
-__v3 = _res;
-__v2 = __v3;
-__v1 = __v2 as *mut intel_bios_encoder_data;
-devdata = __v1;
-if devdata.is_null() {
-break '__slate_break_0;
-}
-unsafe {
-(*devdata).display = display;
-}
-// Copy as much as we know (sizeof) and is available
-// (child_dev_size) of the child device config. Accessing the
-// data must depend on VBT version.
-unsafe { memcpy(core::ptr::addr_of_mut!((*devdata).child) as *mut (), child as *const (), min_t!(u64, unsafe { (*defs).child_dev_size }, core::mem::size_of::<child_device_config>() as u64)) };
-list_add_tail(unsafe { core::ptr::addr_of_mut!((*devdata).node) }, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-}
-i = i.wrapping_add(1);
-}
-if list_empty((unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }) as *const list_head) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"no child dev is parsed from VBT\n".as_ptr() as *const u8) };
-}
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut defs: *const bdb_general_definitions = core::ptr::null();
+    let mut devdata: *mut intel_bios_encoder_data = core::ptr::null_mut();
+    let mut child: *const child_device_config = core::ptr::null();
+    let mut child_device_num: i32 = 0;
+    let mut block_size: u16 = 0;
+    let mut bus_pin: i32 = 0;
+    defs = bdb_find_section(display, BDB_GENERAL_DEFINITIONS)
+        as *const bdb_general_definitions;
+    if ::slate_support::opaque_is_null(defs) {
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"No general definition block is found, no devices defined.\n".as_ptr()
+                    as *mut u8
+            );
+        }
+        return;
+    }
+    block_size = get_blocksize(defs as *const ()) as u16;
+    if (block_size as u64) < 5 {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"General definitions block too small (%u)\n".as_ptr() as *mut u8,
+                block_size as i32
+            );
+        }
+        return;
+    }
+    bus_pin = unsafe { (*defs).crt_ddc_gmbus_pin as i32 };
+    unsafe {
+        drm_dbg_kms__2!(
+            (*display).drm,
+            c"crt_ddc_bus_pin: %d\n".as_ptr() as *mut u8,
+            bus_pin
+        );
+    }
+    if unsafe { intel_gmbus_is_valid_pin(display, bus_pin as u32) } {
+        unsafe {
+            (*display).vbt.crt_ddc_pin = bus_pin;
+        }
+    }
+    if !child_device_size_valid(display, unsafe { (*defs).child_dev_size as i32 }) {
+        return;
+    }
+    // get the number of child device
+    child_device_num = ((block_size as u64).wrapping_sub(5)
+        / unsafe { (*defs).child_dev_size as u64 }) as i32;
+    for i in 0..child_device_num {
+        child = child_device_ptr(defs, i);
+        if (unsafe { (*child).device_type }) == 0 {
+            continue;
+        }
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"Found VBT child device with type 0x%x\n".as_ptr() as *mut u8,
+                (*child).device_type as i32
+            );
+        }
+        let mut __v1: *mut intel_bios_encoder_data;
+        let __obj_size: u64 = size_mul(
+            core::mem::size_of::<intel_bios_encoder_data>() as u64,
+            1u64,
+        );
+        let mut __v2: *mut ();
+        let mut __v3: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_4)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_5)
+                    }
+                },
+            );
+        }
+        __v3 = _res;
+        __v2 = __v3;
+        __v1 = __v2 as *mut intel_bios_encoder_data;
+        devdata = __v1;
+        if ::slate_support::opaque_is_null(devdata) {
+            break;
+        }
+        unsafe {
+            (*devdata).display = display;
+        }
+        // Copy as much as we know (sizeof) and is available
+        // (child_dev_size) of the child device config. Accessing the
+        // data must depend on VBT version.
+        unsafe {
+            memcpy(
+                core::ptr::addr_of_mut!((*devdata).child) as *mut (),
+                child as *const (),
+                min_t!(
+                    u64,
+                    (*defs).child_dev_size,
+                    core::mem::size_of::<child_device_config>() as u64
+                ),
+            )
+        };
+        unsafe {
+            list_add_tail(
+                core::ptr::addr_of_mut!((*devdata).node),
+                core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            )
+        };
+    }
+    if list_empty(
+        unsafe {
+            core::ptr::addr_of_mut!((*display).vbt.display_devices) as *const list_head
+        },
+    ) != 0 {
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"no child dev is parsed from VBT\n".as_ptr() as *mut u8
+            );
+        }
+    }
 }
 
 /// Common defaults which may be overridden by VBT.
 fn init_vbt_defaults(display: *mut intel_display) {
-unsafe {
-(*display).vbt.crt_ddc_pin = 2;
-}
-// general features
-unsafe {
-(*display).vbt.__slate_bits_0.__set_int_tv_support(1u32);
-}
-unsafe {
-(*display).vbt.__slate_bits_0.__set_int_crt_support(1u32);
-}
-// driver features
-unsafe {
-(*display).vbt.__slate_bits_0.__set_int_lvds_support(1u32);
-}
-// Default to using SSC
-unsafe {
-(*display).vbt.__slate_bits_0.__set_lvds_use_ssc(1u32);
-}
-// Core/SandyBridge/IvyBridge use alternative (120MHz) reference
-// clock for LVDS.
-unsafe {
-(*display).vbt.lvds_ssc_freq = intel_bios_ssc_frequency(display, !HAS_PCH_SPLIT!(display));
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Set default to SSC at %d kHz\n".as_ptr() as *const u8, (*display).vbt.lvds_ssc_freq) };
+    unsafe {
+        (*display).vbt.crt_ddc_pin = GMBUS_PIN_VGADDC;
+    }
+    // general features
+    unsafe { (*display).vbt.__slate_bits_0.__set_int_tv_support(1u32) };
+    unsafe { (*display).vbt.__slate_bits_0.__set_int_crt_support(1u32) };
+    // driver features
+    unsafe { (*display).vbt.__slate_bits_0.__set_int_lvds_support(1u32) };
+    // Default to using SSC
+    unsafe { (*display).vbt.__slate_bits_0.__set_lvds_use_ssc(1u32) };
+    // Core/SandyBridge/IvyBridge use alternative (120MHz) reference
+    // clock for LVDS.
+    unsafe {
+        (*display).vbt.lvds_ssc_freq = intel_bios_ssc_frequency(
+            display,
+            !HAS_PCH_SPLIT!(display),
+        );
+        drm_dbg_kms__2!(
+            (*display).drm,
+            c"Set default to SSC at %d kHz\n".as_ptr() as *mut u8,
+            (*display).vbt.lvds_ssc_freq
+        );
+    }
 }
 
 /// Common defaults which may be overridden by VBT.
 fn init_vbt_panel_defaults(panel: *mut intel_panel) {
-// Default to having backlight
-unsafe {
-(*panel).vbt.backlight.present = true;
-}
-// LFP panel data
-unsafe {
-(*panel).vbt.__slate_bits_0.__set_lvds_dither(1u32);
-}
+    // Default to having backlight
+    unsafe {
+        (*panel).vbt.backlight.present = true;
+    }
+    // LFP panel data
+    unsafe { (*panel).vbt.__slate_bits_0.__set_lvds_dither(1u32) };
 }
 
 /// Defaults to initialize only if there is no VBT.
 fn init_vbt_missing_defaults(display: *mut intel_display) {
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let ports: u32 = (unsafe { (*DISPLAY_RUNTIME_INFO!(display)).port_mask }) as u32;
-let mut port: i32 = 0;
-if HAS_DDI!(display) == 0 && ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_cherryview() }) as i32) == 0 {
-return;
-}
-'__slate_break_0: while (port as i32) < 9 {
-if (ports as u64) & BIT__2!(port) != 0 {
-let mut devdata: *mut intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-let phy: i32 = unsafe { intel_port_to_phy(display, port) };
-// VBT has the TypeC mode (native,TBT/USB) and we don't want
-// to detect it.
-if !unsafe { intel_phy_is_tc(display, phy) } {
-// Create fake child device config
-let mut __v1: *mut intel_bios_encoder_data;
-let __obj_size: u64 = size_mul(core::mem::size_of::<intel_bios_encoder_data>() as u64, 1u64);
-let mut __v2: *mut ();
-let mut __v3: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_6 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_6)
-} });
-}
-__v3 = _res;
-__v2 = __v3;
-__v1 = __v2 as *mut intel_bios_encoder_data;
-devdata = __v1;
-if devdata.is_null() {
-break '__slate_break_0;
-}
-unsafe {
-(*devdata).display = display;
-}
-let child: *mut child_device_config = unsafe { core::ptr::addr_of_mut!((*devdata).child) };
-if (port as i32) == 5 {
-unsafe {
-(*child).dvo_port = 14;
-}
-} else {
-if (port as i32) == 4 {
-unsafe {
-(*child).dvo_port = 12;
-}
-} else {
-unsafe {
-(*child).dvo_port = 0i32.wrapping_add(port as i32) as u8;
-}
-}
-}
-if (port as i32) != 0 && (port as i32) != 4 {
-unsafe {
-(*child).device_type = (((*child).device_type as i32) | 16i32) as u16;
-}
-}
-if (port as i32) != 4 {
-unsafe {
-(*child).device_type = (((*child).device_type as i32) | 4i32) as u16;
-}
-}
-if (port as i32) == 0 {
-unsafe {
-(*child).device_type = (((*child).device_type as i32) | 4096i32) as u16;
-}
-}
-list_add_tail(unsafe { core::ptr::addr_of_mut!((*devdata).node) }, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Generating default VBT child device with type 0x%04x on port %c\n".as_ptr() as *const u8, (*child).device_type as i32, port_name!(port)) };
-}
-}
-port = (port as i32).wrapping_add(1) as i32;
-}
-// Bypass some minimum baseline VBT version checks
-unsafe {
-(*display).vbt.version = 155;
-}
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let ports: u32 = unsafe { (*DISPLAY_RUNTIME_INFO!(display)).port_mask as u32 };
+    let mut port: i32 = 0;
+    if HAS_DDI!(display) == 0
+        && (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                .__get_cherryview() as i32
+        }) == 0 {
+        return;
+    }
+    port = PORT_A;
+    while port < I915_MAX_PORTS {
+        if (ports as u64) & BIT!(port) == 0 {} else {
+            let mut devdata: *mut intel_bios_encoder_data = core::ptr::null_mut();
+            let mut child: *mut child_device_config = core::ptr::null_mut();
+            let phy: i32 = unsafe { intel_port_to_phy(display, port) };
+            // VBT has the TypeC mode (native,TBT/USB) and we don't want
+            // to detect it.
+            if !unsafe { intel_phy_is_tc(display, phy) } {
+                // Create fake child device config
+                let mut __v1: *mut intel_bios_encoder_data;
+                let __obj_size: u64 = size_mul(
+                    core::mem::size_of::<intel_bios_encoder_data>() as u64,
+                    1u64,
+                );
+                let mut __v2: *mut ();
+                let mut __v3: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = _kzalloc_noprof(
+                        __obj_size,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_4)
+                            }
+                        },
+                    );
+                    alloc_tag_restore!();
+                } else {
+                    _res = _kzalloc_noprof(
+                        __obj_size,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_5)
+                            }
+                        },
+                    );
+                }
+                __v3 = _res;
+                __v2 = __v3;
+                __v1 = __v2 as *mut intel_bios_encoder_data;
+                devdata = __v1;
+                if ::slate_support::opaque_is_null(devdata) {
+                    break;
+                }
+                unsafe {
+                    (*devdata).display = display;
+                }
+                child = unsafe { core::ptr::addr_of_mut!((*devdata).child) };
+                if port == PORT_F {
+                    unsafe {
+                        (*child).dvo_port = DVO_PORT_HDMIF as u8;
+                    }
+                } else {
+                    if port == PORT_E {
+                        unsafe {
+                            (*child).dvo_port = DVO_PORT_HDMIE as u8;
+                        }
+                    } else {
+                        unsafe {
+                            (*child).dvo_port = DVO_PORT_HDMIA.wrapping_add(port) as u8;
+                        }
+                    }
+                }
+                if port != PORT_A && port != PORT_E {
+                    unsafe {
+                        (*child).device_type = (((*child).device_type as i32)
+                            | DEVICE_TYPE_TMDS_DVI_SIGNALING) as u16;
+                    }
+                }
+                if port != PORT_E {
+                    unsafe {
+                        (*child).device_type = (((*child).device_type as i32)
+                            | DEVICE_TYPE_DISPLAYPORT_OUTPUT) as u16;
+                    }
+                }
+                if port == PORT_A {
+                    unsafe {
+                        (*child).device_type = (((*child).device_type as i32)
+                            | DEVICE_TYPE_INTERNAL_CONNECTOR) as u16;
+                    }
+                }
+                unsafe {
+                    list_add_tail(
+                        core::ptr::addr_of_mut!((*devdata).node),
+                        core::ptr::addr_of_mut!((*display).vbt.display_devices),
+                    )
+                };
+                unsafe {
+                    drm_dbg_kms__3!(
+                        (*display).drm,
+                        c"Generating default VBT child device with type 0x%04x on port %c\n"
+                            .as_ptr() as *mut u8,
+                        (*child).device_type as i32,
+                        port_name!(port)
+                    );
+                }
+            }
+        }
+        port = port.wrapping_add(1);
+    }
+    // Bypass some minimum baseline VBT version checks
+    unsafe {
+        (*display).vbt.version = 155;
+    }
 }
 
 fn get_bdb_header(vbt: *const vbt_header) -> *const bdb_header {
-let _vbt: *const () = vbt as *const ();
-((unsafe { (_vbt as *const u8).wrapping_offset((*vbt).bdb_offset as isize) }) as *const ()) as *const bdb_header
+    let _vbt: *const () = vbt as *const ();
+    unsafe {
+        ((_vbt as *const u8).wrapping_offset((*vbt).bdb_offset as isize) as *const ())
+            as *const bdb_header
+    }
 }
 
-static vbt_signature: [u8; 5] = [36, 86, 66, 84, 0];
+static vbt_signature: [u8; 5] = *b"$VBT\0";
 
 static vbt_signature_len: i32 = 4;
 
@@ -23287,171 +26003,323 @@ static vbt_signature_len: i32 = 4;
 ///
 /// Returns true on valid VBT.
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_is_valid_vbt(display: *mut intel_display, buf: *const (), mut size: u64) -> bool {
-let vbt: *const vbt_header = buf as *const vbt_header;
-if vbt.is_null() {
-return false;
-}
-if (core::mem::size_of::<vbt_header>() as u64) > size {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT header incomplete\n".as_ptr() as *const u8) };
-return false;
-}
-if (unsafe { memcmp((core::ptr::addr_of!((*vbt).signature) as *const u8) as *const (), (core::ptr::addr_of!(vbt_signature) as *const u8) as *const (), vbt_signature_len as u64) }) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT invalid signature\n".as_ptr() as *const u8) };
-return false;
-}
-if (((unsafe { (*vbt).vbt_size }) as i32) as u64) > size {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT incomplete (vbt_size overflows)\n".as_ptr() as *const u8) };
-return false;
-}
-size = (unsafe { (*vbt).vbt_size }) as u64;
-if range_overflows_t!(u64, unsafe { (*vbt).bdb_offset }, core::mem::size_of::<bdb_header>() as u64, size) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"BDB header incomplete\n".as_ptr() as *const u8) };
-return false;
-}
-let bdb: *const bdb_header = get_bdb_header(vbt);
-if range_overflows_t!(u64, unsafe { (*vbt).bdb_offset }, unsafe { (*bdb).bdb_size }, size) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"BDB incomplete\n".as_ptr() as *const u8) };
-return false;
-}
-!vbt.is_null()
+extern "C" fn intel_bios_is_valid_vbt(
+    display: *mut intel_display,
+    buf: *const (),
+    mut size: u64,
+) -> bool {
+    let vbt: *const vbt_header = buf as *const vbt_header;
+    let mut bdb: *const bdb_header = core::ptr::null();
+    if ::slate_support::opaque_is_null(vbt) {
+        return false;
+    }
+    if (core::mem::size_of::<vbt_header>() as u64) > size {
+        unsafe {
+            drm_dbg_kms!((*display).drm, c"VBT header incomplete\n".as_ptr() as *mut u8);
+        }
+        return false;
+    }
+    if (unsafe {
+        memcmp(
+            core::ptr::addr_of!((*vbt).signature) as *const (),
+            core::ptr::addr_of!(vbt_signature) as *const (),
+            vbt_signature_len as u64,
+        )
+    }) != 0 {
+        unsafe {
+            drm_dbg_kms!((*display).drm, c"VBT invalid signature\n".as_ptr() as *mut u8);
+        }
+        return false;
+    }
+    if (unsafe { (*vbt).vbt_size as u64 }) > size {
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"VBT incomplete (vbt_size overflows)\n".as_ptr() as *mut u8
+            );
+        }
+        return false;
+    }
+    size = unsafe { (*vbt).vbt_size as u64 };
+    if unsafe {
+        range_overflows_t!(
+            u64,
+            (*vbt).bdb_offset,
+            core::mem::size_of::<bdb_header>() as u64,
+            size
+        )
+    } {
+        unsafe {
+            drm_dbg_kms!((*display).drm, c"BDB header incomplete\n".as_ptr() as *mut u8);
+        }
+        return false;
+    }
+    bdb = get_bdb_header(vbt);
+    if unsafe { range_overflows_t!(u64, (*vbt).bdb_offset, (*bdb).bdb_size, size) } {
+        unsafe {
+            drm_dbg_kms!((*display).drm, c"BDB incomplete\n".as_ptr() as *mut u8);
+        }
+        return false;
+    }
+    !::slate_support::opaque_is_null(vbt)
 }
 
 fn firmware_get_vbt(display: *mut intel_display, size: *mut u64) -> *mut vbt_header {
-let mut vbt: *mut vbt_header = core::ptr::null_mut::<vbt_header>();
-let mut fw: *const firmware = core::ptr::null::<firmware>();
-let name: *const u8 = (unsafe { (*display).params.vbt_firmware }) as *const u8;
-let mut ret: i32 = 0;
-if name.is_null() || (unsafe { *name }) == 0 {
-return core::ptr::null_mut::<vbt_header>();
-}
-ret = unsafe { request_firmware(core::ptr::addr_of_mut!(fw), name, (*(*display).drm).dev) };
-if ret != 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] *ERROR* Requesting VBT firmware \"%s\" failed (%d)\n".as_ptr() as *const u8, name, ret) };
-return core::ptr::null_mut::<vbt_header>();
-}
-if intel_bios_is_valid_vbt(display, (unsafe { (*fw).data }) as *const (), unsafe { (*fw).size }) {
-vbt = alloc_hooks!(unsafe { kmemdup_noprof((*fw).data as *const (), (*fw).size, 3264u32) }) as *mut vbt_header;
-if !vbt.is_null() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Found valid VBT firmware \"%s\"\n".as_ptr() as *const u8, name) };
-if !size.is_null() {
-unsafe {
-*size = (*fw).size;
-}
-}
-}
-} else {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Invalid VBT firmware \"%s\"\n".as_ptr() as *const u8, name) };
-}
-unsafe { release_firmware(fw) };
-vbt
-}
-
-fn oprom_get_vbt(display: *mut intel_display, rom: *mut intel_rom, size: *mut u64, r#type: *const u8) -> *mut vbt_header {
-let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut offset: core::mem::MaybeUninit<i64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i64 = core::ptr::addr_of_mut!(offset) as *mut i64;
-let mut vbt_size: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(vbt_size) as *mut u64;
-let mut vbt: core::mem::MaybeUninit<*mut vbt_header> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut vbt_header = core::ptr::addr_of_mut!(vbt) as *mut *mut vbt_header;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-if rom.is_null() {
-return core::ptr::null_mut::<vbt_header>();
-} else {
-while false {
-}
-while false {
-}
-*__slate_slot_4 = intel_rom_find(rom, *((core::ptr::addr_of!(vbt_signature) as *const u8) as *const u32));
-if *__slate_slot_4 >= 0 {
-if (core::mem::size_of::<vbt_header>() as u64) > intel_rom_size(rom).wrapping_sub(*__slate_slot_4 as u64) {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT header incomplete\n".as_ptr() as *const u8);
-} else {
-while false {
-}
-*__slate_slot_5 = intel_rom_read16(rom, (*__slate_slot_4 as u64).wrapping_add(offsetof__56!(vbt_header)) as i64) as u64;
-if *__slate_slot_5 > intel_rom_size(rom).wrapping_sub(*__slate_slot_4 as u64) {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT incomplete (vbt_size overflows)\n".as_ptr() as *const u8);
-} else {
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_0 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_1 = _kzalloc_noprof(((*__slate_slot_5).wrapping_sub(1) | 3u64).wrapping_add(1), 3264u32, *{
-__slate_compound_7 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_7)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_1 = _kzalloc_noprof(((*__slate_slot_5).wrapping_sub(1) | 3u64).wrapping_add(1), 3264u32, *{
-__slate_compound_9 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_9)
-});
-}
-*__slate_slot_6 = *__slate_slot_1 as *mut vbt_header;
-if !(*__slate_slot_6).is_null() {
-intel_rom_read_block(rom, *__slate_slot_6 as *mut (), *__slate_slot_4, *__slate_slot_5);
-if !intel_bios_is_valid_vbt(display, *__slate_slot_6 as *const (), *__slate_slot_5) {
-kfree(*__slate_slot_6 as *const ());
-} else {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Found valid VBT in %s\n".as_ptr() as *const u8, r#type);
-if !size.is_null() {
-*size = *__slate_slot_5;
-}
-intel_rom_free(rom);
-return *__slate_slot_6;
-}
-}
-}
-}
-}
-intel_rom_free(rom);
-return core::ptr::null_mut::<vbt_header>();
-}
-}
+    let mut vbt: *mut vbt_header = core::ptr::null_mut::<vbt_header>();
+    let mut fw: *const firmware = core::ptr::null::<firmware>();
+    let name: *const u8 = unsafe { (*display).params.vbt_firmware as *const u8 };
+    let mut ret: i32 = 0;
+    if ::slate_support::opaque_is_null(name) || (unsafe { *name }) == 0 {
+        return core::ptr::null_mut::<vbt_header>();
+    }
+    ret = unsafe {
+        request_firmware(core::ptr::addr_of_mut!(fw), name, (*(*display).drm).dev)
+    };
+    if ret != 0 {
+        dev_printk_index_wrap!(
+            __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+            c"[drm] *ERROR* Requesting VBT firmware \"%s\" failed (%d)\n".as_ptr()
+                as *mut u8,
+            name,
+            ret
+        );
+        return core::ptr::null_mut::<vbt_header>();
+    }
+    if unsafe { intel_bios_is_valid_vbt(display, (*fw).data as *const (), (*fw).size) } {
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = unsafe {
+                kmemdup_noprof(
+                    (*fw).data as *const (),
+                    (*fw).size,
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                )
+            };
+            alloc_tag_restore!();
+        } else {
+            _res = unsafe {
+                kmemdup_noprof(
+                    (*fw).data as *const (),
+                    (*fw).size,
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                )
+            };
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        vbt = __v0 as *mut vbt_header;
+        if !::slate_support::opaque_is_null(vbt) {
+            unsafe {
+                drm_dbg_kms__2!(
+                    (*display).drm,
+                    c"Found valid VBT firmware \"%s\"\n".as_ptr() as *mut u8,
+                    name
+                );
+            }
+            if !::slate_support::opaque_is_null(size) {
+                unsafe {
+                    *size = (*fw).size;
+                }
+            }
+        }
+    } else {
+        unsafe {
+            drm_dbg_kms__2!(
+                (*display).drm,
+                c"Invalid VBT firmware \"%s\"\n".as_ptr() as *mut u8,
+                name
+            );
+        }
+    }
+    unsafe { release_firmware(fw) };
+    vbt
 }
 
-fn intel_bios_get_vbt(display: *mut intel_display, sizep: *mut u64) -> *const vbt_header {
-let mut vbt: *const vbt_header = core::ptr::null::<vbt_header>();
-vbt = firmware_get_vbt(display, sizep) as *const vbt_header;
-if vbt.is_null() {
-vbt = (unsafe { intel_opregion_get_vbt(display, sizep) }) as *const vbt_header;
+fn oprom_get_vbt(
+    display: *mut intel_display,
+    rom: *mut intel_rom,
+    size: *mut u64,
+    r#type: *const u8,
+) -> *mut vbt_header {
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut vbt: *mut vbt_header = core::ptr::null_mut();
+    let mut vbt_size: u64 = 0;
+    let mut offset: i64 = 0;
+    if ::slate_support::opaque_is_null(rom) {
+        return core::ptr::null_mut::<vbt_header>();
+    }
+    if (unsafe { vbt_signature_len as u64 })
+        != ((const { core::mem::size_of::<[u8; 5]>() }) as u64).wrapping_sub(1) {
+        unsafe { __compiletime_assert_704() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (unsafe { vbt_signature_len as u64 })
+        != ((const { core::mem::size_of::<u32>() }) as u64) {
+        unsafe { __compiletime_assert_705() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    offset = unsafe {
+        intel_rom_find(rom, *(core::ptr::addr_of!(vbt_signature) as *const u32))
+    };
+    if offset >= 0 {
+        if (core::mem::size_of::<vbt_header>() as u64)
+            > unsafe { intel_rom_size(rom).wrapping_sub(offset as u64) } {
+            unsafe {
+                drm_dbg_kms!(
+                    (*display).drm,
+                    c"VBT header incomplete\n".as_ptr() as *mut u8
+                );
+            }
+        } else {
+            if ((const { core::mem::size_of::<u16>() }) as u64)
+                != ((const { core::mem::size_of::<u16>() }) as u64) {
+                unsafe { __compiletime_assert_706() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            vbt_size = unsafe {
+                intel_rom_read16(
+                    rom,
+                    (offset as u64).wrapping_add(offsetof__57!(vbt_header)) as i64,
+                ) as u64
+            };
+            if vbt_size > unsafe { intel_rom_size(rom).wrapping_sub(offset as u64) } {
+                unsafe {
+                    drm_dbg_kms!(
+                        (*display).drm,
+                        c"VBT incomplete (vbt_size overflows)\n".as_ptr() as *mut u8
+                    );
+                }
+            } else {
+                let mut __v0: *mut ();
+                let mut __v1: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = _kzalloc_noprof(
+                        (vbt_size.wrapping_sub(1) | (4i32.wrapping_sub(1i32) as u64))
+                            .wrapping_add(1),
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_2)
+                            }
+                        },
+                    );
+                    alloc_tag_restore!();
+                } else {
+                    _res = _kzalloc_noprof(
+                        (vbt_size.wrapping_sub(1) | (4i32.wrapping_sub(1i32) as u64))
+                            .wrapping_add(1),
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_3)
+                            }
+                        },
+                    );
+                }
+                __v1 = _res;
+                __v0 = __v1;
+                vbt = __v0 as *mut vbt_header;
+                if !::slate_support::opaque_is_null(vbt) {
+                    unsafe {
+                        intel_rom_read_block(rom, vbt as *mut (), offset, vbt_size)
+                    };
+                    if intel_bios_is_valid_vbt(display, vbt as *const (), vbt_size) {
+                        unsafe {
+                            drm_dbg_kms__2!(
+                                (*display).drm,
+                                c"Found valid VBT in %s\n".as_ptr() as *mut u8,
+                                r#type
+                            );
+                        }
+                        if !::slate_support::opaque_is_null(size) {
+                            unsafe {
+                                *size = vbt_size;
+                            }
+                        }
+                        unsafe { intel_rom_free(rom) };
+                        return vbt;
+                    }
+                    unsafe { kfree(vbt as *const ()) };
+                }
+            }
+        }
+    }
+    unsafe { intel_rom_free(rom) };
+    core::ptr::null_mut::<vbt_header>()
 }
-// If the OpRegion does not have VBT, look in SPI flash
-// through MMIO or PCI mapping
-if vbt.is_null() && ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_dgfx() }) as i32) != 0 {
-let mut __UNIQUE_ID_wakeref_707: *mut ref_tracker = unsafe { intel_display_rpm_get(display) };
-while !__UNIQUE_ID_wakeref_707.is_null() {
-vbt = oprom_get_vbt(display, unsafe { intel_rom_spi((*display).drm) }, sizep, c"SPI flash".as_ptr() as *const u8) as *const vbt_header;
-unsafe { intel_display_rpm_put(display, __UNIQUE_ID_wakeref_707) };
-__UNIQUE_ID_wakeref_707 = core::ptr::null_mut::<ref_tracker>();
-}
-}
-if vbt.is_null() {
-let mut __UNIQUE_ID_wakeref_708: *mut ref_tracker = unsafe { intel_display_rpm_get(display) };
-while !__UNIQUE_ID_wakeref_708.is_null() {
-vbt = oprom_get_vbt(display, unsafe { intel_rom_pci((*display).drm) }, sizep, c"PCI ROM".as_ptr() as *const u8) as *const vbt_header;
-unsafe { intel_display_rpm_put(display, __UNIQUE_ID_wakeref_708) };
-__UNIQUE_ID_wakeref_708 = core::ptr::null_mut::<ref_tracker>();
-}
-}
-vbt
+
+fn intel_bios_get_vbt(
+    display: *mut intel_display,
+    sizep: *mut u64,
+) -> *const vbt_header {
+    let mut vbt: *const vbt_header = core::ptr::null::<vbt_header>();
+    vbt = firmware_get_vbt(display, sizep) as *const vbt_header;
+    if ::slate_support::opaque_is_null(vbt) {
+        vbt = unsafe { intel_opregion_get_vbt(display, sizep) as *const vbt_header };
+    }
+    // If the OpRegion does not have VBT, look in SPI flash
+    // through MMIO or PCI mapping
+    if ::slate_support::opaque_is_null(vbt)
+        && (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_dgfx()
+                as i32
+        }) != 0 {
+        let mut __UNIQUE_ID_wakeref_707: *mut ref_tracker = unsafe {
+            intel_display_rpm_get(display)
+        };
+        while !::slate_support::opaque_is_null(__UNIQUE_ID_wakeref_707) {
+            vbt = oprom_get_vbt(
+                display,
+                unsafe { intel_rom_spi((*display).drm) },
+                sizep,
+                c"SPI flash".as_ptr() as *const u8,
+            ) as *const vbt_header;
+            unsafe { intel_display_rpm_put(display, __UNIQUE_ID_wakeref_707) };
+            __UNIQUE_ID_wakeref_707 = core::ptr::null_mut::<ref_tracker>();
+        }
+    }
+    if ::slate_support::opaque_is_null(vbt) {
+        let mut __UNIQUE_ID_wakeref_708: *mut ref_tracker = unsafe {
+            intel_display_rpm_get(display)
+        };
+        while !::slate_support::opaque_is_null(__UNIQUE_ID_wakeref_708) {
+            vbt = oprom_get_vbt(
+                display,
+                unsafe { intel_rom_pci((*display).drm) },
+                sizep,
+                c"PCI ROM".as_ptr() as *const u8,
+            ) as *const vbt_header;
+            unsafe { intel_display_rpm_put(display, __UNIQUE_ID_wakeref_708) };
+            __UNIQUE_ID_wakeref_708 = core::ptr::null_mut::<ref_tracker>();
+        }
+    }
+    vbt
 }
 
 /// intel_bios_init - find VBT and initialize settings from the BIOS
@@ -23462,197 +26330,304 @@ vbt
 /// initialize some defaults if the VBT is not present at all.
 #[unsafe(no_mangle)]
 extern "C" fn intel_bios_init(display: *mut intel_display) {
-let mut bdb: core::mem::MaybeUninit<*const bdb_header> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *const bdb_header = core::ptr::addr_of_mut!(bdb) as *mut *const bdb_header;
-let mut vbt: core::mem::MaybeUninit<*const vbt_header> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *const vbt_header = core::ptr::addr_of_mut!(vbt) as *mut *const vbt_header;
-unsafe {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-INIT_LIST_HEAD(core::ptr::addr_of_mut!((*display).vbt.display_devices));
-INIT_LIST_HEAD(core::ptr::addr_of_mut!((*display).vbt.bdb_blocks));
-if !HAS_DISPLAY!(display) {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Skipping VBT init due to disabled display.\n".as_ptr() as *const u8);
-return;
-} else {
-init_vbt_defaults(display);
-*__slate_slot_1 = intel_bios_get_vbt(display, core::ptr::null_mut::<u64>());
-if !(*__slate_slot_1).is_null() {
-*__slate_slot_0 = get_bdb_header(*__slate_slot_1);
-(*display).vbt.version = (*(*__slate_slot_0)).version;
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT signature \"%.*s\", BDB version %d\n".as_ptr() as *const u8, core::mem::size_of::<[u8; 20]>() as i32, core::ptr::addr_of!((*(*__slate_slot_1)).signature) as *const u8, (*display).vbt.version as i32);
-init_bdb_blocks(display, *__slate_slot_0 as *const ());
-// Grab useful general definitions
-parse_general_features(display);
-parse_general_definitions(display);
-parse_driver_features(display);
-// Depends on child device list
-parse_compression_parameters(display);
-}
-if (*__slate_slot_1).is_null() {
-while false {
-}
-_dev_info(__drm_to_dev((*display).drm as *const drm_device) as *const device, c"[drm] Failed to find VBIOS tables (VBT)\n".as_ptr() as *const u8);
-init_vbt_missing_defaults(display);
-}
-// Further processing on pre-parsed or generated child device data
-parse_sdvo_device_mapping(display);
-parse_ddi_ports(display);
-kfree(*__slate_slot_1 as *const ());
-}
-}
+    let mut vbt: *const vbt_header = core::ptr::null();
+    let mut bdb: *const bdb_header = core::ptr::null();
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*display).vbt.bdb_blocks) });
+    if !HAS_DISPLAY!(display) {
+        unsafe {
+            drm_dbg_kms!(
+                (*display).drm,
+                c"Skipping VBT init due to disabled display.\n".as_ptr() as *mut u8
+            );
+        }
+        return;
+    }
+    init_vbt_defaults(display);
+    vbt = intel_bios_get_vbt(display, core::ptr::null_mut::<u64>());
+    if !::slate_support::opaque_is_null(vbt) {
+        bdb = get_bdb_header(vbt);
+        unsafe {
+            (*display).vbt.version = (*bdb).version;
+            drm_dbg_kms__4!(
+                (*display).drm,
+                c"VBT signature \"%.*s\", BDB version %d\n".as_ptr() as *mut u8,
+                core::mem::size_of::<[u8; 20]>() as i32,
+                core::ptr::addr_of!((*vbt).signature) as *const u8,
+                (*display).vbt.version as i32
+            );
+        }
+        init_bdb_blocks(display, bdb as *const ());
+        // Grab useful general definitions
+        parse_general_features(display);
+        parse_general_definitions(display);
+        parse_driver_features(display);
+        // Depends on child device list
+        parse_compression_parameters(display);
+    }
+    if ::slate_support::opaque_is_null(vbt) {
+        dev_printk_index_wrap__4!(
+            __drm_to_dev(unsafe { (*display).drm as *const drm_device }),
+            c"[drm] Failed to find VBIOS tables (VBT)\n".as_ptr() as *mut u8
+        );
+        init_vbt_missing_defaults(display);
+    }
+    // Further processing on pre-parsed or generated child device data
+    parse_sdvo_device_mapping(display);
+    parse_ddi_ports(display);
+    unsafe { kfree(vbt as *const ()) };
 }
 
-fn intel_bios_init_panel(display: *mut intel_display, panel: *mut intel_panel, devdata: *const intel_bios_encoder_data, drm_edid: *const drm_edid, use_fallback: bool) {
-// already have it?
-if (unsafe { (*panel).vbt.panel_type }) >= 0 {
-let mut __v0: i64;
-let __ret_warn_on: i32 = !use_fallback as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(!use_fallback)".as_ptr() as *mut u8) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_intel_bios_init_panel_3, sym __slate_asm_string_intel_bios_init_panel_4, const 3320 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(!use_fallback)".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-return;
-}
-unsafe {
-(*panel).vbt.panel_type = get_panel_type(display, devdata, drm_edid, use_fallback);
-}
-if (unsafe { (*panel).vbt.panel_type }) < 0 {
-let mut __v6: i64;
-let __ret_warn_on: i32 = use_fallback as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(use_fallback)".as_ptr() as *mut u8) };
-let mut __v7: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v7 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v8: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t1: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t1, sym __slate_asm_string_intel_bios_init_panel_9, sym __slate_asm_string_intel_bios_init_panel_10, const 3327 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t1 as u64) };
-}
-__v8 = bug;
-unsafe { __v7.unwrap()(__v8, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(use_fallback)".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v6 = (__ret_warn_on != 0) as i64;
-return;
-}
-init_vbt_panel_defaults(panel);
-parse_panel_options(display, panel);
-parse_generic_dtd(display, panel);
-parse_lfp_data(display, panel);
-parse_lfp_backlight(display, panel);
-parse_sdvo_lvds_data(display, panel);
-parse_panel_driver_features(display, panel);
-parse_power_conservation_features(display, panel);
-parse_edp(display, panel);
-parse_psr(display, panel);
-parse_mipi_config(display, panel);
-parse_mipi_sequence(display, panel);
+fn intel_bios_init_panel(
+    display: *mut intel_display,
+    panel: *mut intel_panel,
+    devdata: *const intel_bios_encoder_data,
+    drm_edid: *const drm_edid,
+    use_fallback: bool,
+) {
+    // already have it?
+    if (unsafe { (*panel).vbt.panel_type }) >= 0 {
+        let __ret_warn_on: i32 = !use_fallback as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+            unsafe {
+                __WARN_validate_printf(
+                    c"%s %s: [drm] %s".as_ptr() as *const u8,
+                    dev_driver_string(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    dev_name(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    c"drm_WARN_ON(!use_fallback)".as_ptr() as *mut u8,
+                )
+            };
+            let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+            __v0 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                    __SCT__WARN_trap as *const (),
+                )
+            };
+            let mut __v1: *mut bug_entry;
+            let mut bug: *mut bug_entry = core::ptr::null_mut();
+            unsafe {
+                core::arch::asm!(
+                    "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                    lateout(reg) bug,
+                    sym __slate_asm_string_intel_bios_init_panel_2,
+                    sym __slate_asm_string_intel_bios_init_panel_3,
+                    const 3320i32,
+                    const 2321i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v1 = bug;
+            unsafe {
+                __v0
+                    .unwrap()(
+                    __v1,
+                    dev_driver_string(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    dev_name(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    c"drm_WARN_ON(!use_fallback)".as_ptr() as *mut u8,
+                )
+            };
+            unsafe {
+                core::arch::asm!("", options(att_syntax));
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        return;
+    }
+    unsafe {
+        (*panel).vbt.panel_type = get_panel_type(
+            display,
+            devdata,
+            drm_edid,
+            use_fallback,
+        );
+    }
+    if (unsafe { (*panel).vbt.panel_type }) < 0 {
+        let __ret_warn_on: i32 = use_fallback as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+            unsafe {
+                __WARN_validate_printf(
+                    c"%s %s: [drm] %s".as_ptr() as *const u8,
+                    dev_driver_string(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    dev_name(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    c"drm_WARN_ON(use_fallback)".as_ptr() as *mut u8,
+                )
+            };
+            let mut __v4: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+            __v4 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                    __SCT__WARN_trap as *const (),
+                )
+            };
+            let mut __v5: *mut bug_entry;
+            let mut bug: *mut bug_entry = core::ptr::null_mut();
+            unsafe {
+                core::arch::asm!(
+                    "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                    lateout(reg) bug,
+                    sym __slate_asm_string_intel_bios_init_panel_6,
+                    sym __slate_asm_string_intel_bios_init_panel_7,
+                    const 3327i32,
+                    const 2321i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = bug;
+            unsafe {
+                __v4
+                    .unwrap()(
+                    __v5,
+                    dev_driver_string(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    dev_name(
+                        __drm_to_dev((*display).drm as *const drm_device)
+                            as *const device,
+                    ),
+                    c"drm_WARN_ON(use_fallback)".as_ptr() as *mut u8,
+                )
+            };
+            unsafe {
+                core::arch::asm!("", options(att_syntax));
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        return;
+    }
+    init_vbt_panel_defaults(panel);
+    parse_panel_options(display, panel);
+    parse_generic_dtd(display, panel);
+    parse_lfp_data(display, panel);
+    parse_lfp_backlight(display, panel);
+    parse_sdvo_lvds_data(display, panel);
+    parse_panel_driver_features(display, panel);
+    parse_power_conservation_features(display, panel);
+    parse_edp(display, panel);
+    parse_psr(display, panel);
+    parse_mipi_config(display, panel);
+    parse_mipi_sequence(display, panel);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_709: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_709: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_710: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_710: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_init_panel_early(display: *mut intel_display, panel: *mut intel_panel, devdata: *const intel_bios_encoder_data) {
-intel_bios_init_panel(display, panel, devdata, core::ptr::null::<drm_edid>(), false);
+extern "C" fn intel_bios_init_panel_early(
+    display: *mut intel_display,
+    panel: *mut intel_panel,
+    devdata: *const intel_bios_encoder_data,
+) {
+    intel_bios_init_panel(display, panel, devdata, core::ptr::null::<drm_edid>(), false);
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_init_panel_late(display: *mut intel_display, panel: *mut intel_panel, devdata: *const intel_bios_encoder_data, drm_edid: *const drm_edid) {
-intel_bios_init_panel(display, panel, devdata, drm_edid, true);
+extern "C" fn intel_bios_init_panel_late(
+    display: *mut intel_display,
+    panel: *mut intel_panel,
+    devdata: *const intel_bios_encoder_data,
+    drm_edid: *const drm_edid,
+) {
+    intel_bios_init_panel(display, panel, devdata, drm_edid, true);
 }
 
 /// intel_bios_driver_remove - Free any resources allocated by intel_bios_init()
 /// @display: display device instance
 #[unsafe(no_mangle)]
 extern "C" fn intel_bios_driver_remove(display: *mut intel_display) {
-let mut devdata: *mut intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-let mut nd: *mut intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-let mut entry: *mut bdb_block_entry = unsafe { core::mem::zeroed() };
-let mut ne: *mut bdb_block_entry = unsafe { core::mem::zeroed() };
-devdata = list_first_entry__5!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-nd = list_next_entry__4!(devdata, node);
-while list_entry_is_head!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-list_del(unsafe { core::ptr::addr_of_mut!((*devdata).node) });
-unsafe { kfree((*devdata).dsc as *const ()) };
-unsafe { kfree(devdata as *const ()) };
-devdata = nd;
-nd = list_next_entry__4!(nd, node);
-}
-entry = list_first_entry__8!(unsafe { core::ptr::addr_of_mut!((*display).vbt.bdb_blocks) });
-ne = list_next_entry__7!(entry, node);
-while list_entry_is_head!(entry, unsafe { core::ptr::addr_of_mut!((*display).vbt.bdb_blocks) }, node) == 0 {
-list_del(unsafe { core::ptr::addr_of_mut!((*entry).node) });
-unsafe { kfree(entry as *const ()) };
-entry = ne;
-ne = list_next_entry__7!(ne, node);
-}
+    let mut devdata: *mut intel_bios_encoder_data = core::ptr::null_mut();
+    let mut nd: *mut intel_bios_encoder_data = core::ptr::null_mut();
+    let mut entry: *mut bdb_block_entry = core::ptr::null_mut();
+    let mut ne: *mut bdb_block_entry = core::ptr::null_mut();
+    devdata = unsafe {
+        list_first_entry__4!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    nd = list_next_entry__4!(devdata, node);
+    while (unsafe {
+        list_entry_is_head!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        list_del(unsafe { core::ptr::addr_of_mut!((*devdata).node) });
+        unsafe { kfree((*devdata).dsc as *const ()) };
+        unsafe { kfree(devdata as *const ()) };
+        devdata = nd;
+        nd = list_next_entry__4!(nd, node);
+    }
+    entry = unsafe {
+        list_first_entry__7!(core::ptr::addr_of_mut!((*display).vbt.bdb_blocks))
+    };
+    ne = list_next_entry__6!(entry, node);
+    while (unsafe {
+        list_entry_is_head!(
+            entry,
+            core::ptr::addr_of_mut!((*display).vbt.bdb_blocks),
+            node
+        )
+    }) == 0 {
+        list_del(unsafe { core::ptr::addr_of_mut!((*entry).node) });
+        unsafe { kfree(entry as *const ()) };
+        entry = ne;
+        ne = list_next_entry__6!(ne, node);
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn intel_bios_fini_panel(panel: *mut intel_panel) {
-unsafe { kfree((*panel).vbt.sdvo_lvds_vbt_mode as *const ()) };
-unsafe {
-(*panel).vbt.sdvo_lvds_vbt_mode = core::ptr::null_mut::<drm_display_mode>();
-}
-unsafe { kfree((*panel).vbt.lfp_vbt_mode as *const ()) };
-unsafe {
-(*panel).vbt.lfp_vbt_mode = core::ptr::null_mut::<drm_display_mode>();
-}
-unsafe { kfree((*panel).vbt.dsi.data as *const ()) };
-unsafe {
-(*panel).vbt.dsi.data = core::ptr::null_mut::<u8>();
-}
-unsafe { kfree((*panel).vbt.dsi.pps as *const ()) };
-unsafe {
-(*panel).vbt.dsi.pps = core::ptr::null_mut::<mipi_pps_data>();
-}
-unsafe { kfree((*panel).vbt.dsi.config as *const ()) };
-unsafe {
-(*panel).vbt.dsi.config = core::ptr::null_mut::<mipi_config>();
-}
-unsafe { kfree((*panel).vbt.dsi.deassert_seq as *const ()) };
-unsafe {
-(*panel).vbt.dsi.deassert_seq = core::ptr::null_mut::<u8>();
-}
+    unsafe { kfree((*panel).vbt.sdvo_lvds_vbt_mode as *const ()) };
+    unsafe {
+        (*panel).vbt.sdvo_lvds_vbt_mode = core::ptr::null_mut::<drm_display_mode>();
+    }
+    unsafe { kfree((*panel).vbt.lfp_vbt_mode as *const ()) };
+    unsafe {
+        (*panel).vbt.lfp_vbt_mode = core::ptr::null_mut::<drm_display_mode>();
+    }
+    unsafe { kfree((*panel).vbt.dsi.data as *const ()) };
+    unsafe {
+        (*panel).vbt.dsi.data = core::ptr::null_mut::<u8>();
+    }
+    unsafe { kfree((*panel).vbt.dsi.pps as *const ()) };
+    unsafe {
+        (*panel).vbt.dsi.pps = core::ptr::null_mut::<mipi_pps_data>();
+    }
+    unsafe { kfree((*panel).vbt.dsi.config as *const ()) };
+    unsafe {
+        (*panel).vbt.dsi.config = core::ptr::null_mut::<mipi_config>();
+    }
+    unsafe { kfree((*panel).vbt.dsi.deassert_seq as *const ()) };
+    unsafe {
+        (*panel).vbt.dsi.deassert_seq = core::ptr::null_mut::<u8>();
+    }
 }
 
 /// intel_bios_is_tv_present - is integrated TV present in VBT
@@ -23662,34 +26637,47 @@ unsafe {
 /// assume TV is present.
 #[unsafe(no_mangle)]
 extern "C" fn intel_bios_is_tv_present(display: *mut intel_display) -> bool {
-let mut devdata: *const intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-if ((unsafe { (*display).vbt.__slate_bits_0.__get_int_tv_support() }) as i32) == 0 {
-return false;
-}
-if list_empty((unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }) as *const list_head) != 0 {
-return true;
-}
-devdata = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head__2!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-'__slate_continue_2: {
-let child: *const child_device_config = unsafe { core::ptr::addr_of!((*devdata).child) };
-// If the device type is not TV, continue.
-match (unsafe { (*child).device_type }) as i32 {
-9 | 1545 | 4105 => {
-}
-_ => {
-break '__slate_continue_2;
-}
-}
-// Only when the addin_offset is non-zero, it is regarded
-// as present.
-if (unsafe { (*child).addin_offset }) != 0 {
-return true;
-}
-}
-devdata = list_next_entry__5!(devdata, node);
-}
-false
+    let mut devdata: *const intel_bios_encoder_data = core::ptr::null();
+    if (unsafe { (*display).vbt.__slate_bits_0.__get_int_tv_support() as i32 }) == 0 {
+        return false;
+    }
+    if list_empty(
+        unsafe {
+            core::ptr::addr_of_mut!((*display).vbt.display_devices) as *const list_head
+        },
+    ) != 0 {
+        return true;
+    }
+    devdata = unsafe {
+        list_first_entry__3!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head__2!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        '__slate_continue_2: {
+            let child: *const child_device_config = unsafe {
+                core::ptr::addr_of!((*devdata).child)
+            };
+            // If the device type is not TV, continue.
+            match unsafe { (*child).device_type as i32 } {
+                0x09 | 0x0609 | 0x1009 => {}
+                _ => {
+                    break '__slate_continue_2;
+                }
+            }
+            // Only when the addin_offset is non-zero, it is regarded
+            // as present.
+            if (unsafe { (*child).addin_offset }) != 0 {
+                return true;
+            }
+        }
+        devdata = list_next_entry__5!(devdata, node);
+    }
+    false
 }
 
 /// intel_bios_is_lvds_present - is LVDS present in VBT
@@ -23699,39 +26687,57 @@ false
 /// Return true if LVDS is present. If no child devices were parsed from VBT,
 /// assume LVDS is present.
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_is_lvds_present(display: *mut intel_display, i2c_pin: *mut u8) -> bool {
-let mut devdata: *const intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-if list_empty((unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }) as *const list_head) != 0 {
-return true;
-}
-devdata = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head__2!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-let child: *const child_device_config = unsafe { core::ptr::addr_of!((*devdata).child) };
-// If the device type is not LFP, continue.
-// We have to check both the new identifiers as well as the
-// old for compatibility with some BIOSes.
-if !(((unsafe { (*child).device_type }) as i32) != 4130 && ((unsafe { (*child).device_type }) as i32) != 34) {
-if unsafe { intel_gmbus_is_valid_pin(display, (*child).i2c_pin as u32) } {
-unsafe {
-*i2c_pin = (*child).i2c_pin;
-}
-}
-// However, we cannot trust the BIOS writers to populate
-// the VBT correctly.  Since LVDS requires additional
-// information from AIM blocks, a non-zero addin offset is
-// a good indicator that the LVDS is actually present.
-if (unsafe { (*child).addin_offset }) != 0 {
-return true;
-}
-// But even then some BIOS writers perform some black magic
-// and instantiate the device without reference to any
-// additional data.  Trust that if the VBT was written into
-// the OpRegion then they have validated the LVDS's existence.
-return unsafe { intel_opregion_vbt_present(display) };
-}
-devdata = list_next_entry__5!(devdata, node);
-}
-false
+extern "C" fn intel_bios_is_lvds_present(
+    display: *mut intel_display,
+    i2c_pin: *mut u8,
+) -> bool {
+    let mut devdata: *const intel_bios_encoder_data = core::ptr::null();
+    if list_empty(
+        unsafe {
+            core::ptr::addr_of_mut!((*display).vbt.display_devices) as *const list_head
+        },
+    ) != 0 {
+        return true;
+    }
+    devdata = unsafe {
+        list_first_entry__3!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head__2!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        let child: *const child_device_config = unsafe {
+            core::ptr::addr_of!((*devdata).child)
+        };
+        // If the device type is not LFP, continue.
+        // We have to check both the new identifiers as well as the
+        // old for compatibility with some BIOSes.
+        if !((unsafe { (*child).device_type as i32 }) != DEVICE_TYPE_INT_LFP
+            && (unsafe { (*child).device_type as i32 }) != DEVICE_TYPE_LFP) {
+            if unsafe { intel_gmbus_is_valid_pin(display, (*child).i2c_pin as u32) } {
+                unsafe {
+                    *i2c_pin = (*child).i2c_pin;
+                }
+            }
+            // However, we cannot trust the BIOS writers to populate
+            // the VBT correctly.  Since LVDS requires additional
+            // information from AIM blocks, a non-zero addin offset is
+            // a good indicator that the LVDS is actually present.
+            if (unsafe { (*child).addin_offset }) != 0 {
+                return true;
+            }
+            // But even then some BIOS writers perform some black magic
+            // and instantiate the device without reference to any
+            // additional data.  Trust that if the VBT was written into
+            // the OpRegion then they have validated the LVDS's existence.
+            return unsafe { intel_opregion_vbt_present(display) };
+        }
+        devdata = list_next_entry__5!(devdata, node);
+    }
+    false
 }
 
 /// intel_bios_is_port_present - is the specified digital port present
@@ -23740,68 +26746,88 @@ false
 ///
 /// Return true if the device in %port is present.
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_is_port_present(display: *mut intel_display, port: i32) -> bool {
-let mut devdata: *const intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!(!has_ddi_port_info(display))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("711: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 711b - ., 3; .popsection\n# {0}", const 711 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_intel_bios_is_port_present_1, sym __slate_asm_string_intel_bios_is_port_present_2, const 3499 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("712: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 712b - ., 4; .popsection\n# {0}", const 712 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return true;
-}
-if !is_port_valid(display, port) {
-return false;
-}
-devdata = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head__2!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-let child: *const child_device_config = unsafe { core::ptr::addr_of!((*devdata).child) };
-if (dvo_port_to_port(display, unsafe { (*child).dvo_port }) as i32) == (port as i32) {
-return true;
-}
-devdata = list_next_entry__5!(devdata, node);
-}
-false
+extern "C" fn intel_bios_is_port_present(
+    display: *mut intel_display,
+    port: i32,
+) -> bool {
+    let mut devdata: *const intel_bios_encoder_data = core::ptr::null();
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = !has_ddi_port_info(display) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "711: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 711b - ., 3; .popsection\n# {0}",
+                const 711i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_intel_bios_is_port_present_1,
+                sym __slate_asm_string_intel_bios_is_port_present_2,
+                const 3499i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "712: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 712b - ., 4; .popsection\n# {0}",
+                const 712i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return true;
+    }
+    if !is_port_valid(display, port) {
+        return false;
+    }
+    devdata = unsafe {
+        list_first_entry__3!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head__2!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        let child: *const child_device_config = unsafe {
+            core::ptr::addr_of!((*devdata).child)
+        };
+        if dvo_port_to_port(display, unsafe { (*child).dvo_port }) == port {
+            return true;
+        }
+        devdata = list_next_entry__5!(devdata, node);
+    }
+    false
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_supports_dp_dual_mode(devdata: *const intel_bios_encoder_data) -> bool {
-let child: *const child_device_config = unsafe { core::ptr::addr_of!((*devdata).child) };
-if devdata.is_null() {
-return false;
-}
-let __v0: bool = !intel_bios_encoder_supports_dp(devdata) || !intel_bios_encoder_supports_hdmi(devdata);
-if __v0 {
-return false;
-}
-if (dvo_port_type(unsafe { (*child).dvo_port }) as i32) == 10 {
-return true;
-}
-// Only accept a HDMI dvo_port as DP++ if it has an AUX channel
-if (dvo_port_type(unsafe { (*child).dvo_port }) as i32) == 0 && ((unsafe { (*child).__slate_anon_10.__slate_anon_1.aux_channel }) as i32) != 0 {
-return true;
-}
-false
+extern "C" fn intel_bios_encoder_supports_dp_dual_mode(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    let child: *const child_device_config = unsafe {
+        core::ptr::addr_of!((*devdata).child)
+    };
+    if ::slate_support::opaque_is_null(devdata) {
+        return false;
+    }
+    if !intel_bios_encoder_supports_dp(devdata)
+        || !intel_bios_encoder_supports_hdmi(devdata) {
+        return false;
+    }
+    if (dvo_port_type(unsafe { (*child).dvo_port }) as i32) == DVO_PORT_DPA {
+        return true;
+    }
+    // Only accept a HDMI dvo_port as DP++ if it has an AUX channel
+    if (dvo_port_type(unsafe { (*child).dvo_port }) as i32) == DVO_PORT_HDMIA
+        && (unsafe { (*child).__slate_anon_10.__slate_anon_1.aux_channel as i32 }) != 0 {
+        return true;
+    }
+    false
 }
 
 /// intel_bios_is_dsi_present - is DSI present in VBT
@@ -23810,190 +26836,284 @@ false
 ///
 /// Return true if DSI is present, and return the port in %port.
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_is_dsi_present(display: *mut intel_display, port: *mut i32) -> bool {
-let mut devdata: *const intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-devdata = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head__2!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-let child: *const child_device_config = unsafe { core::ptr::addr_of!((*devdata).child) };
-let dvo_port: u8 = unsafe { (*child).dvo_port };
-if ((unsafe { (*child).device_type }) as i32) & 1024i32 != 0 {
-if (dsi_dvo_port_to_port(display, dvo_port) as i32) == -1 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT has unsupported DSI port %c\n".as_ptr() as *const u8, port_name__2!((dvo_port as i32).wrapping_sub(21))) };
-} else {
-if !port.is_null() {
-unsafe {
-*port = dsi_dvo_port_to_port(display, dvo_port);
-}
-}
-return true;
-}
-}
-devdata = list_next_entry__5!(devdata, node);
-}
-false
+extern "C" fn intel_bios_is_dsi_present(
+    display: *mut intel_display,
+    port: *mut i32,
+) -> bool {
+    let mut devdata: *const intel_bios_encoder_data = core::ptr::null();
+    devdata = unsafe {
+        list_first_entry__3!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head__2!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        let child: *const child_device_config = unsafe {
+            core::ptr::addr_of!((*devdata).child)
+        };
+        let dvo_port: u8 = unsafe { (*child).dvo_port };
+        if (unsafe { (*child).device_type as i32 }) & DEVICE_TYPE_MIPI_OUTPUT != 0 {
+            if dsi_dvo_port_to_port(display, dvo_port) == PORT_NONE {
+                unsafe {
+                    drm_dbg_kms__2!(
+                        (*display).drm,
+                        c"VBT has unsupported DSI port %c\n".as_ptr() as *mut u8,
+                        port_name!((dvo_port as i32).wrapping_sub(DVO_PORT_MIPIA))
+                    );
+                }
+            } else {
+                if !::slate_support::opaque_is_null(port) {
+                    unsafe {
+                        *port = dsi_dvo_port_to_port(display, dvo_port);
+                    }
+                }
+                return true;
+            }
+        }
+        devdata = list_next_entry__5!(devdata, node);
+    }
+    false
 }
 
-fn fill_dsc(crtc_state: *mut intel_crtc_state, dsc: *mut dsc_compression_parameters_entry, dsc_max_bpc: i32) -> bool {
-let display: *mut intel_display = to_intel_display__5!(crtc_state);
-let vdsc_cfg: *mut drm_dsc_config = unsafe { core::ptr::addr_of_mut!((*crtc_state).dsc.config) };
-let mut slices_per_line: i32 = 0;
-let mut bpc: i32 = 8;
-unsafe {
-(*vdsc_cfg).dsc_version_major = ((*dsc).__slate_bits_0.__get_version_major() as i32) as u8;
-}
-unsafe {
-(*vdsc_cfg).dsc_version_minor = ((*dsc).__slate_bits_0.__get_version_minor() as i32) as u8;
-}
-if ((unsafe { (*dsc).__slate_bits_2.__get_support_12bpc() }) as i32) != 0 && dsc_max_bpc >= 12 {
-bpc = 12;
-} else {
-if ((unsafe { (*dsc).__slate_bits_2.__get_support_10bpc() }) as i32) != 0 && dsc_max_bpc >= 10 {
-bpc = 10;
-} else {
-if ((unsafe { (*dsc).__slate_bits_2.__get_support_8bpc() }) as i32) != 0 && dsc_max_bpc >= 8 {
-bpc = 8;
-} else {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT: Unsupported BPC %d for DCS\n".as_ptr() as *const u8, dsc_max_bpc) };
-}
-}
-}
-unsafe {
-(*crtc_state).pipe_bpp = bpc.wrapping_mul(3);
-}
-let mut __v1: i32;
-let __UNIQUE_ID_x__713: i32 = unsafe { (*crtc_state).pipe_bpp };
-let __UNIQUE_ID_y__714: i32 = VBT_DSC_MAX_BPP!(unsafe { (*dsc).max_bpp });
-loop {
-if __types_ok!(__UNIQUE_ID_x__713, __UNIQUE_ID_y__714) == 0 {
-unsafe { __compiletime_assert_715() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_x__713 < __UNIQUE_ID_y__714 { __UNIQUE_ID_x__713 } else { __UNIQUE_ID_y__714 };
-unsafe {
-(*crtc_state).dsc.compressed_bpp_x16 = fxp_q4_from_int(__v1) as u16;
-}
-// FIXME: This is ugly, and slice count should take DSC engine
-// throughput etc. into account.
-//
-// Also, per spec DSI supports 1, 2, 3 or 4 horizontal slices.
-//
-// FIXME: split only when necessary
-if ((unsafe { (*dsc).slices_per_line }) as u64) & BIT!(2i32) != 0 {
-slices_per_line = 4;
-} else {
-if ((unsafe { (*dsc).slices_per_line }) as u64) & BIT!(1i32) != 0 {
-slices_per_line = 2;
-} else {
-// FIXME
-if ((unsafe { (*dsc).slices_per_line }) as u64) & BIT!(0i32) == 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT: Unsupported DSC slice count for DSI\n".as_ptr() as *const u8) };
-}
-slices_per_line = 1;
-}
-}
-let mut __v3: i64;
-let __ret_warn_on: i32 = !(!(!unsafe { intel_dsc_get_slice_config(display, 1i32, slices_per_line, core::ptr::addr_of_mut!((*crtc_state).dsc.slice_config)) })) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(!intel_dsc_get_slice_config(display, 1, slices_per_line, &crtc_state->dsc.slice_config))".as_ptr() as *mut u8) };
-let mut __v4: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v4 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v5: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_fill_dsc_6, sym __slate_asm_string_fill_dsc_7, const 3621 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v5 = bug;
-unsafe { __v4.unwrap()(__v5, dev_driver_string(__drm_to_dev((*display).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*display).drm as *const drm_device) as *const device), c"drm_WARN_ON(!intel_dsc_get_slice_config(display, 1, slices_per_line, &crtc_state->dsc.slice_config))".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-if __v3 != 0 {
-return false;
-}
-if ((unsafe { (*crtc_state).hw.adjusted_mode.crtc_hdisplay }) as i32) % unsafe { intel_dsc_line_slice_count(core::ptr::addr_of_mut!((*crtc_state).dsc.slice_config) as *const intel_dsc_slice_config) } != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"VBT: DSC hdisplay %d not divisible by slice count %d\n".as_ptr() as *const u8, (*crtc_state).hw.adjusted_mode.crtc_hdisplay as i32, intel_dsc_line_slice_count(core::ptr::addr_of_mut!((*crtc_state).dsc.slice_config) as *const intel_dsc_slice_config)) };
-}
-// The VBT rc_buffer_block_size and rc_buffer_size definitions
-// correspond to DP 1.4 DPCD offsets 0x62 and 0x63.
-unsafe {
-(*vdsc_cfg).rc_model_size = drm_dsc_dp_rc_buffer_size(((*dsc).__slate_bits_0.__get_rc_buffer_block_size() as i32) as u8, (*dsc).rc_buffer_size) as u16;
-}
-// FIXME: DSI spec says bpc + 1 for this one
-unsafe {
-(*vdsc_cfg).line_buf_depth = VBT_DSC_LINE_BUFFER_DEPTH!((*dsc).__slate_bits_1.__get_line_buffer_depth() as i32) as u8;
-}
-unsafe {
-(*vdsc_cfg).block_pred_enable = ((*dsc).__slate_bits_1.__get_block_prediction_enable() as i32) != 0;
-}
-unsafe {
-(*vdsc_cfg).slice_height = (*dsc).slice_height;
-}
-true
+fn fill_dsc(
+    crtc_state: *mut intel_crtc_state,
+    dsc: *mut dsc_compression_parameters_entry,
+    dsc_max_bpc: i32,
+) -> bool {
+    let display: *mut intel_display = to_intel_display__5!(crtc_state);
+    let vdsc_cfg: *mut drm_dsc_config = unsafe {
+        core::ptr::addr_of_mut!((*crtc_state).dsc.config)
+    };
+    let mut slices_per_line: i32 = 0;
+    let mut bpc: i32 = 8;
+    unsafe {
+        (*vdsc_cfg).dsc_version_major = (*dsc).__slate_bits_0.__get_version_major();
+        (*vdsc_cfg).dsc_version_minor = (*dsc).__slate_bits_0.__get_version_minor();
+    }
+    if (unsafe { (*dsc).__slate_bits_2.__get_support_12bpc() as i32 }) != 0
+        && dsc_max_bpc >= 12 {
+        bpc = 12;
+    } else {
+        if (unsafe { (*dsc).__slate_bits_2.__get_support_10bpc() as i32 }) != 0
+            && dsc_max_bpc >= 10 {
+            bpc = 10;
+        } else {
+            if (unsafe { (*dsc).__slate_bits_2.__get_support_8bpc() as i32 }) != 0
+                && dsc_max_bpc >= 8 {
+                bpc = 8;
+            } else {
+                unsafe {
+                    drm_dbg_kms__2!(
+                        (*display).drm,
+                        c"VBT: Unsupported BPC %d for DCS\n".as_ptr() as *mut u8,
+                        dsc_max_bpc
+                    );
+                }
+            }
+        }
+    }
+    unsafe {
+        (*crtc_state).pipe_bpp = bpc.wrapping_mul(3);
+    }
+    let mut __v1: i32;
+    let __UNIQUE_ID_x__713: i32 = unsafe { (*crtc_state).pipe_bpp };
+    let __UNIQUE_ID_y__714: i32 = unsafe { VBT_DSC_MAX_BPP!((*dsc).max_bpp) };
+    if __types_ok!(__UNIQUE_ID_x__713, __UNIQUE_ID_y__714) == 0 {
+        unsafe { __compiletime_assert_715() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = if __UNIQUE_ID_x__713 < __UNIQUE_ID_y__714 {
+        __UNIQUE_ID_x__713
+    } else {
+        __UNIQUE_ID_y__714
+    };
+    unsafe {
+        (*crtc_state).dsc.compressed_bpp_x16 = fxp_q4_from_int(__v1) as u16;
+    }
+    // FIXME: This is ugly, and slice count should take DSC engine
+    // throughput etc. into account.
+    //
+    // Also, per spec DSI supports 1, 2, 3 or 4 horizontal slices.
+    //
+    // FIXME: split only when necessary
+    if (unsafe { (*dsc).slices_per_line as u64 }) & BIT!(2i32) != 0 {
+        slices_per_line = 4;
+    } else {
+        if (unsafe { (*dsc).slices_per_line as u64 }) & BIT!(1i32) != 0 {
+            slices_per_line = 2;
+        } else {
+            // FIXME
+            if (unsafe { (*dsc).slices_per_line as u64 }) & BIT!(0i32) == 0 {
+                unsafe {
+                    drm_dbg_kms!(
+                        (*display).drm,
+                        c"VBT: Unsupported DSC slice count for DSI\n".as_ptr() as *mut u8
+                    );
+                }
+            }
+            slices_per_line = 1;
+        }
+    }
+    let mut __v2: i64;
+    let __ret_warn_on: i32 = !unsafe {
+        intel_dsc_get_slice_config(
+            display,
+            1i32,
+            slices_per_line,
+            core::ptr::addr_of_mut!((*crtc_state).dsc.slice_config),
+        )
+    } as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s %s: [drm] %s".as_ptr() as *const u8,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                c"drm_WARN_ON(!intel_dsc_get_slice_config(display, 1, slices_per_line, &crtc_state->dsc.slice_config))"
+                    .as_ptr() as *mut u8,
+            )
+        };
+        let mut __v3: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v3 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v4: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_fill_dsc_5,
+                sym __slate_asm_string_fill_dsc_6,
+                const 3621i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v4 = bug;
+        unsafe {
+            __v3
+                .unwrap()(
+                __v4,
+                dev_driver_string(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                dev_name(
+                    __drm_to_dev((*display).drm as *const drm_device) as *const device,
+                ),
+                c"drm_WARN_ON(!intel_dsc_get_slice_config(display, 1, slices_per_line, &crtc_state->dsc.slice_config))"
+                    .as_ptr() as *mut u8,
+            )
+        };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v2 = (__ret_warn_on != 0) as i64;
+    if __v2 != 0 {
+        return false;
+    }
+    if (unsafe {
+        ((*crtc_state).hw.adjusted_mode.crtc_hdisplay as i32)
+            % intel_dsc_line_slice_count(
+                core::ptr::addr_of_mut!((*crtc_state).dsc.slice_config)
+                    as *const intel_dsc_slice_config,
+            )
+    }) != 0 {
+        unsafe {
+            drm_dbg_kms__3!(
+                (*display).drm,
+                c"VBT: DSC hdisplay %d not divisible by slice count %d\n".as_ptr()
+                    as *mut u8,
+                (*crtc_state).hw.adjusted_mode.crtc_hdisplay as i32,
+                intel_dsc_line_slice_count(
+                    core::ptr::addr_of_mut!((*crtc_state).dsc.slice_config)
+                        as *const intel_dsc_slice_config,
+                )
+            );
+        }
+    }
+    // The VBT rc_buffer_block_size and rc_buffer_size definitions
+    // correspond to DP 1.4 DPCD offsets 0x62 and 0x63.
+    unsafe {
+        (*vdsc_cfg).rc_model_size = drm_dsc_dp_rc_buffer_size(
+            (*dsc).__slate_bits_0.__get_rc_buffer_block_size(),
+            (*dsc).rc_buffer_size,
+        ) as u16;
+    }
+    // FIXME: DSI spec says bpc + 1 for this one
+    unsafe {
+        (*vdsc_cfg).line_buf_depth = VBT_DSC_LINE_BUFFER_DEPTH!(
+            (*dsc).__slate_bits_1.__get_line_buffer_depth() as i32
+        ) as u8;
+        (*vdsc_cfg).block_pred_enable = ((*dsc).__slate_bits_1
+            .__get_block_prediction_enable() as i32) != 0;
+        (*vdsc_cfg).slice_height = (*dsc).slice_height;
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_716: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_716: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 /// FIXME: initially DSI specific
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_get_dsc_params(encoder: *mut intel_encoder, crtc_state: *mut intel_crtc_state, dsc_max_bpc: i32) -> bool {
-let display: *mut intel_display = to_intel_display!(encoder);
-let mut devdata: *const intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-devdata = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head__2!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-let child: *const child_device_config = unsafe { core::ptr::addr_of!((*devdata).child) };
-if ((unsafe { (*child).device_type }) as i32) & 1024i32 != 0 {
-if (dsi_dvo_port_to_port(display, unsafe { (*child).dvo_port }) as i32) == ((unsafe { (*encoder).port }) as i32) {
-if unsafe { (*devdata).dsc }.is_null() {
-return false;
-}
-return fill_dsc(crtc_state, unsafe { (*devdata).dsc }, dsc_max_bpc);
-}
-}
-devdata = list_next_entry__5!(devdata, node);
-}
-false
+extern "C" fn intel_bios_get_dsc_params(
+    encoder: *mut intel_encoder,
+    crtc_state: *mut intel_crtc_state,
+    dsc_max_bpc: i32,
+) -> bool {
+    let display: *mut intel_display = to_intel_display!(encoder);
+    let mut devdata: *const intel_bios_encoder_data = core::ptr::null();
+    devdata = unsafe {
+        list_first_entry__3!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head__2!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        let child: *const child_device_config = unsafe {
+            core::ptr::addr_of!((*devdata).child)
+        };
+        if (unsafe { (*child).device_type as i32 }) & DEVICE_TYPE_MIPI_OUTPUT != 0 {
+            if dsi_dvo_port_to_port(display, unsafe { (*child).dvo_port })
+                == unsafe { (*encoder).port } {
+                if ::slate_support::opaque_is_null(unsafe { (*devdata).dsc }) {
+                    return false;
+                }
+                return fill_dsc(crtc_state, unsafe { (*devdata).dsc }, dsc_max_bpc);
+            }
+        }
+        devdata = list_next_entry__5!(devdata, node);
+    }
+    false
 }
 
-static adlp_aux_ch_map: [u8; 9] = [64, 16, 32, 96, 112, 128, 144, 48, 80];
+static adlp_aux_ch_map: [u8; 9] = [0x40, 0x10, 0x20, 0x60, 0x70, 128, 144, 0x30, 0x50];
 
 /// ADL-S VBT uses PHY based mapping. Combo PHYs A,B,C,D,E
 /// map to DDI A,TC1,TC2,TC3,TC4 respectively.
-static adls_aux_ch_map: [u8; 7] = {
-let mut __t0: [u8; 7] = unsafe { core::mem::zeroed() };
-__t0[0] = 64u8;
-__t0[3] = 16u8;
-__t0[4] = 32u8;
-__t0[5] = 48u8;
-__t0[6] = 80u8;
-__t0
-};
+static adls_aux_ch_map: [u8; 7] = [0x40, 0, 0, 0x10, 0x20, 0x30, 0x50];
 
 /// RKL/DG1 VBT uses PHY based mapping. Combo PHYs A,B,C,D
 /// map to DDI A,B,TC1,TC2 respectively.
-static rkl_aux_ch_map: [u8; 5] = {
-let mut __t0: [u8; 5] = unsafe { core::mem::zeroed() };
-__t0[0] = 64u8;
-__t0[1] = 16u8;
-__t0[3] = 32u8;
-__t0[4] = 48u8;
-__t0
-};
+static rkl_aux_ch_map: [u8; 5] = [0x40, 0x10, 0, 0x20, 0x30];
 
 /// aka AUX_CH_USBC1
 /// aka AUX_CH_USBC2
@@ -24001,214 +27121,357 @@ __t0
 /// aka AUX_CH_USBC4
 /// aka AUX_CH_USBC5
 /// aka AUX_CH_USBC6
-static direct_aux_ch_map: [u8; 9] = [64, 16, 32, 48, 80, 96, 112, 128, 144];
+static direct_aux_ch_map: [u8; 9] = [0x40, 0x10, 0x20, 0x30, 0x50, 0x60, 0x70, 128, 144];
 
 fn map_aux_ch(display: *mut intel_display, aux_channel: u8) -> i32 {
-let mut aux_ch_map: *const u8 = unsafe { core::mem::zeroed() };
-let mut n_entries: i32 = 0;
-if (DISPLAY_VER!(display) as i32) >= 13 {
-aux_ch_map = unsafe { core::ptr::addr_of!(adlp_aux_ch_map) as *const u8 };
-n_entries = ARRAY_SIZE__182!() as i32;
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_alderlake_s() }) as i32) != 0 {
-aux_ch_map = unsafe { core::ptr::addr_of!(adls_aux_ch_map) as *const u8 };
-n_entries = ARRAY_SIZE__34!() as i32;
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_dg1() }) as i32) != 0 || ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_rocketlake() }) as i32) != 0 {
-aux_ch_map = unsafe { core::ptr::addr_of!(rkl_aux_ch_map) as *const u8 };
-n_entries = ARRAY_SIZE__163!() as i32;
-} else {
-aux_ch_map = unsafe { core::ptr::addr_of!(direct_aux_ch_map) as *const u8 };
-n_entries = ARRAY_SIZE__106!() as i32;
-}
-}
-}
-for i in 0..n_entries {
-if ((unsafe { *aux_ch_map.wrapping_offset(i as isize) }) as i32) == (aux_channel as i32) {
-return i as i32;
-}
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*display).drm as *const drm_device) as *const device, 2u32, c"Ignoring alternate AUX CH: VBT claims AUX 0x%x, which is not valid for this platform\n".as_ptr() as *const u8, aux_channel as i32) };
--1
+    let mut aux_ch_map: *const u8 = core::ptr::null();
+    let mut n_entries: i32 = 0;
+    if (DISPLAY_VER!(display) as i32) >= 13 {
+        aux_ch_map = core::ptr::addr_of!(adlp_aux_ch_map) as *const u8;
+        n_entries = ARRAY_SIZE__172!() as i32;
+    } else {
+        if (unsafe {
+            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                .__get_alderlake_s() as i32
+        }) != 0 {
+            aux_ch_map = core::ptr::addr_of!(adls_aux_ch_map) as *const u8;
+            n_entries = ARRAY_SIZE__86!() as i32;
+        } else {
+            if (unsafe {
+                (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                    .__get_dg1() as i32
+            }) != 0
+                || (unsafe {
+                    (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                        .__get_rocketlake() as i32
+                }) != 0 {
+                aux_ch_map = core::ptr::addr_of!(rkl_aux_ch_map) as *const u8;
+                n_entries = ARRAY_SIZE__41!() as i32;
+            } else {
+                aux_ch_map = core::ptr::addr_of!(direct_aux_ch_map) as *const u8;
+                n_entries = ARRAY_SIZE__66!() as i32;
+            }
+        }
+    }
+    for i in 0..n_entries {
+        if (unsafe { *aux_ch_map.wrapping_offset(i as isize) as i32 })
+            == (aux_channel as i32) {
+            return i;
+        }
+    }
+    unsafe {
+        drm_dbg_kms__2!(
+            (*display).drm,
+            c"Ignoring alternate AUX CH: VBT claims AUX 0x%x, which is not valid for this platform\n"
+                .as_ptr() as *mut u8,
+            aux_channel as i32
+        );
+    }
+    AUX_CH_NONE
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn intel_bios_dp_aux_ch(devdata: *const intel_bios_encoder_data) -> i32 {
-if devdata.is_null() || (unsafe { (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel }) == 0 {
-return -1;
-}
-map_aux_ch(unsafe { (*devdata).display }, unsafe { (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel })
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel })
+            == 0 {
+        return AUX_CH_NONE;
+    }
+    unsafe {
+        map_aux_ch(
+            (*devdata).display,
+            (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel,
+        )
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_dp_has_shared_aux_ch(mut devdata: *const intel_bios_encoder_data) -> bool {
-let mut display: *mut intel_display = unsafe { core::mem::zeroed() };
-let mut aux_channel: u8 = 0;
-let mut count: i32 = 0;
-if devdata.is_null() || (unsafe { (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel }) == 0 {
-return false;
-}
-display = unsafe { (*devdata).display };
-aux_channel = unsafe { (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel };
-devdata = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head__2!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-if intel_bios_encoder_supports_dp(devdata) && (aux_channel as i32) == ((unsafe { (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel }) as i32) {
-count = count.wrapping_add(1);
-}
-devdata = list_next_entry__5!(devdata, node);
-}
-count > 1
+extern "C" fn intel_bios_dp_has_shared_aux_ch(
+    mut devdata: *const intel_bios_encoder_data,
+) -> bool {
+    let mut display: *mut intel_display = core::ptr::null_mut();
+    let mut aux_channel: u8 = 0;
+    let mut count: i32 = 0;
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel })
+            == 0 {
+        return false;
+    }
+    display = unsafe { (*devdata).display };
+    aux_channel = unsafe { (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel };
+    devdata = unsafe {
+        list_first_entry__3!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head__2!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        if intel_bios_encoder_supports_dp(devdata)
+            && (aux_channel as i32)
+                == unsafe {
+                    (*devdata).child.__slate_anon_10.__slate_anon_1.aux_channel as i32
+                } {
+            count = count.wrapping_add(1);
+        }
+        devdata = list_next_entry__5!(devdata, node);
+    }
+    count > 1
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn intel_bios_dp_boost_level(devdata: *const intel_bios_encoder_data) -> i32 {
-if devdata.is_null() || ((unsafe { (*(*devdata).display).vbt.version }) as i32) < 196 || ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0)).__get_iboost() }) as i32) == 0 {
-return 0;
-}
-translate_iboost(unsafe { (*devdata).display }, ((unsafe { (*devdata).child.__slate_bits_2.__get_dp_iboost_level() }) as i32) as u8) as i32
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*(*devdata).display).vbt.version as i32 }) < 196
+        || (unsafe {
+            core::ptr::read_unaligned(
+                    core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0),
+                )
+                .__get_iboost() as i32
+        }) == 0 {
+        return 0;
+    }
+    unsafe {
+        translate_iboost(
+            (*devdata).display,
+            (*devdata).child.__slate_bits_2.__get_dp_iboost_level(),
+        ) as i32
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_hdmi_boost_level(devdata: *const intel_bios_encoder_data) -> i32 {
-if devdata.is_null() || ((unsafe { (*(*devdata).display).vbt.version }) as i32) < 196 || ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0)).__get_iboost() }) as i32) == 0 {
-return 0;
-}
-translate_iboost(unsafe { (*devdata).display }, ((unsafe { (*devdata).child.__slate_bits_2.__get_hdmi_iboost_level() }) as i32) as u8) as i32
+extern "C" fn intel_bios_hdmi_boost_level(
+    devdata: *const intel_bios_encoder_data,
+) -> i32 {
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*(*devdata).display).vbt.version as i32 }) < 196
+        || (unsafe {
+            core::ptr::read_unaligned(
+                    core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0),
+                )
+                .__get_iboost() as i32
+        }) == 0 {
+        return 0;
+    }
+    unsafe {
+        translate_iboost(
+            (*devdata).display,
+            (*devdata).child.__slate_bits_2.__get_hdmi_iboost_level(),
+        ) as i32
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn intel_bios_hdmi_ddc_pin(devdata: *const intel_bios_encoder_data) -> i32 {
-if devdata.is_null() || (unsafe { (*devdata).child.ddc_pin }) == 0 {
-return 0;
-}
-map_ddc_pin(unsafe { (*devdata).display }, unsafe { (*devdata).child.ddc_pin }) as i32
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_supports_typec_usb(devdata: *const intel_bios_encoder_data) -> bool {
-((unsafe { (*(*devdata).display).vbt.version }) as i32) >= 195 && ((unsafe { (*devdata).child.__slate_bits_1.__get_dp_usb_type_c() }) as i32) != 0
+    if ::slate_support::opaque_is_null(devdata)
+        || (unsafe { (*devdata).child.ddc_pin }) == 0 {
+        return 0;
+    }
+    unsafe { map_ddc_pin((*devdata).display, (*devdata).child.ddc_pin) as i32 }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_supports_tbt(devdata: *const intel_bios_encoder_data) -> bool {
-((unsafe { (*(*devdata).display).vbt.version }) as i32) >= 209 && ((unsafe { (*devdata).child.__slate_bits_1.__get_tbt() }) as i32) != 0
+extern "C" fn intel_bios_encoder_supports_typec_usb(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    (unsafe { (*(*devdata).display).vbt.version as i32 }) >= 195
+        && (unsafe { (*devdata).child.__slate_bits_1.__get_dp_usb_type_c() as i32 }) != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_is_dedicated_external(devdata: *const intel_bios_encoder_data) -> bool {
-((unsafe { (*(*devdata).display).vbt.version }) as i32) >= 264 && ((unsafe { (*devdata).child.__slate_bits_1.__get_dedicated_external() }) as i32) != 0
+extern "C" fn intel_bios_encoder_supports_tbt(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    (unsafe { (*(*devdata).display).vbt.version as i32 }) >= 209
+        && (unsafe { (*devdata).child.__slate_bits_1.__get_tbt() as i32 }) != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_supports_dyn_port_over_tc(devdata: *const intel_bios_encoder_data) -> bool {
-((unsafe { (*(*devdata).display).vbt.version }) as i32) >= 264 && ((unsafe { (*devdata).child.__slate_bits_1.__get_dyn_port_over_tc() }) as i32) != 0
+extern "C" fn intel_bios_encoder_is_dedicated_external(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    (unsafe { (*(*devdata).display).vbt.version as i32 }) >= 264
+        && (unsafe { (*devdata).child.__slate_bits_1.__get_dedicated_external() as i32 })
+            != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_lane_reversal(devdata: *const intel_bios_encoder_data) -> bool {
-!devdata.is_null() && ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0)).__get_lane_reversal() }) as i32) != 0
+extern "C" fn intel_bios_encoder_supports_dyn_port_over_tc(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    (unsafe { (*(*devdata).display).vbt.version as i32 }) >= 264
+        && (unsafe { (*devdata).child.__slate_bits_1.__get_dyn_port_over_tc() as i32 })
+            != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_hpd_invert(devdata: *const intel_bios_encoder_data) -> bool {
-!devdata.is_null() && ((unsafe { core::ptr::read_unaligned(core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0)).__get_hpd_invert() }) as i32) != 0
+extern "C" fn intel_bios_encoder_lane_reversal(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    !::slate_support::opaque_is_null(devdata)
+        && (unsafe {
+            core::ptr::read_unaligned(
+                    core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0),
+                )
+                .__get_lane_reversal() as i32
+        }) != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_encoder_data_lookup(display: *mut intel_display, port: i32) -> *const intel_bios_encoder_data {
-let mut devdata: *mut intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-devdata = list_first_entry__5!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-if (intel_bios_encoder_port(devdata as *const intel_bios_encoder_data) as i32) == (port as i32) {
-return devdata as *const intel_bios_encoder_data;
-}
-devdata = list_next_entry__4!(devdata, node);
-}
-core::ptr::null::<intel_bios_encoder_data>()
+extern "C" fn intel_bios_encoder_hpd_invert(
+    devdata: *const intel_bios_encoder_data,
+) -> bool {
+    !::slate_support::opaque_is_null(devdata)
+        && (unsafe {
+            core::ptr::read_unaligned(
+                    core::ptr::addr_of!((*devdata).child.__slate_anon_10.__slate_anon_1.__slate_bits_0),
+                )
+                .__get_hpd_invert() as i32
+        }) != 0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn intel_bios_for_each_encoder(display: *mut intel_display, func: Option<unsafe extern "C" fn(*mut intel_display, *const intel_bios_encoder_data)>) {
-let mut devdata: *mut intel_bios_encoder_data = unsafe { core::mem::zeroed() };
-devdata = list_first_entry__5!(unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) });
-while list_entry_is_head!(devdata, unsafe { core::ptr::addr_of_mut!((*display).vbt.display_devices) }, node) == 0 {
-unsafe { func.unwrap()(display, devdata as *const intel_bios_encoder_data) };
-devdata = list_next_entry__4!(devdata, node);
+extern "C" fn intel_bios_encoder_data_lookup(
+    display: *mut intel_display,
+    port: i32,
+) -> *const intel_bios_encoder_data {
+    let mut devdata: *mut intel_bios_encoder_data = core::ptr::null_mut();
+    devdata = unsafe {
+        list_first_entry__4!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        if intel_bios_encoder_port(devdata as *const intel_bios_encoder_data) == port {
+            return devdata as *const intel_bios_encoder_data;
+        }
+        devdata = list_next_entry__4!(devdata, node);
+    }
+    core::ptr::null::<intel_bios_encoder_data>()
 }
+
+#[unsafe(no_mangle)]
+extern "C" fn intel_bios_for_each_encoder(
+    display: *mut intel_display,
+    func: Option<unsafe extern "C" fn(*mut intel_display, *const intel_bios_encoder_data)>,
+) {
+    let mut devdata: *mut intel_bios_encoder_data = core::ptr::null_mut();
+    devdata = unsafe {
+        list_first_entry__4!(core::ptr::addr_of_mut!((*display).vbt.display_devices))
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            devdata,
+            core::ptr::addr_of_mut!((*display).vbt.display_devices),
+            node
+        )
+    }) == 0 {
+        unsafe { func.unwrap()(display, devdata as *const intel_bios_encoder_data) };
+        devdata = list_next_entry__4!(devdata, node);
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.intel_bios.intel_bios_vbt_show")]
 extern "C" fn intel_bios_vbt_show(m: *mut seq_file, unused: *mut ()) -> i32 {
-let display: *mut intel_display = (unsafe { (*m).private }) as *mut intel_display;
-let mut vbt_size: u64 = 0;
-let vbt: *const () = intel_bios_get_vbt(display, core::ptr::addr_of_mut!(vbt_size)) as *const ();
-if !vbt.is_null() {
-unsafe { seq_write(m, vbt, vbt_size) };
-unsafe { kfree(vbt) };
-}
-0
+    let display: *mut intel_display = unsafe { (*m).private as *mut intel_display };
+    let mut vbt: *const () = core::ptr::null();
+    let mut vbt_size: u64 = 0;
+    vbt = intel_bios_get_vbt(display, core::ptr::addr_of_mut!(vbt_size)) as *const ();
+    if !::slate_support::opaque_is_null(vbt) {
+        unsafe { seq_write(m, vbt, vbt_size) };
+        unsafe { kfree(vbt) };
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.intel_bios.intel_bios_vbt_open")]
 extern "C" fn intel_bios_vbt_open(inode: *mut inode, file: *mut file) -> i32 {
-unsafe { single_open(file, Some(intel_bios_vbt_show), (*inode).i_private) }
+    unsafe { single_open(file, Some(intel_bios_vbt_show), (*inode).i_private) }
 }
 
-static intel_bios_vbt_fops: __SlateConst<file_operations> = __SlateConst({
-let mut __t0: file_operations = unsafe { core::mem::zeroed() };
-__t0.owner = core::ptr::null_mut::<module>();
-__t0.llseek = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(seq_lseek as *const ()) };
-__t0.read = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, *mut u8, u64, *mut i64) -> i64>>(seq_read as *const ()) };
-__t0.open = Some(intel_bios_vbt_open);
-__t0.release = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, *mut file) -> i32>>(single_release as *const ()) };
-__t0
-});
+static intel_bios_vbt_fops: __SlateConst<file_operations> = __SlateConst(
+    {
+        let mut __t0: file_operations = unsafe { core::mem::zeroed() };
+        __t0.owner = core::ptr::null_mut::<module>();
+        __t0.llseek = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(
+                seq_lseek as *const (),
+            )
+        };
+        __t0.read = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, *mut u8, u64, *mut i64) -> i64>>(
+                seq_read as *const (),
+            )
+        };
+        __t0.open = Some(intel_bios_vbt_open);
+        __t0.release = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, *mut file) -> i32>>(
+                single_release as *const (),
+            )
+        };
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn intel_bios_debugfs_register(display: *mut intel_display) {
-debugfs_create_file!(c"i915_vbt".as_ptr() as *mut u8, 292i32, unsafe { (*(*display).drm).debugfs_root }, display, unsafe { core::ptr::addr_of!(intel_bios_vbt_fops.0) });
+    unsafe {
+        debugfs_create_file!(
+            c"i915_vbt".as_ptr() as *mut u8,
+            0o444i32,
+            (*(*display).drm).debugfs_root,
+            display,
+            core::ptr::addr_of!(intel_bios_vbt_fops.0)
+        );
+    }
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_fill_dsc_6: [u8; 16] = *b"%s %s: [drm] %s\0";
+static __slate_asm_string_fill_dsc_5: [u8; 16] = *b"%s %s: [drm] %s\0";
 
-static __slate_asm_string_fill_dsc_7: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
+static __slate_asm_string_fill_dsc_6: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
 
 static __slate_asm_string_get_init_otp_deassert_fragment_len_3: [u8; 16] = *b"%s %s: [drm] %s\0";
 
 static __slate_asm_string_get_init_otp_deassert_fragment_len_4: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
 
-static __slate_asm_string_get_panel_type_3: [u8; 16] = *b"%s %s: [drm] %s\0";
+static __slate_asm_string_get_panel_type_2: [u8; 16] = *b"%s %s: [drm] %s\0";
 
-static __slate_asm_string_get_panel_type_4: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
+static __slate_asm_string_get_panel_type_3: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
 
-static __slate_asm_string_init_bdb_block_3: [u8; 40] = *b"%s %s: [drm] Block %d min_size is zero\n\0";
+static __slate_asm_string_init_bdb_block_2: [u8; 40] = *b"%s %s: [drm] Block %d min_size is zero\n\0";
 
-static __slate_asm_string_init_bdb_block_4: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
+static __slate_asm_string_init_bdb_block_3: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
 
-static __slate_asm_string_intel_bios_hdmi_max_tmds_clock_4: [u8; 26] = *b"Missing case (%s == %ld)\n\0";
+static __slate_asm_string_intel_bios_hdmi_max_tmds_clock_2: [u8; 26] = *b"Missing case (%s == %ld)\n\0";
 
-static __slate_asm_string_intel_bios_hdmi_max_tmds_clock_5: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
+static __slate_asm_string_intel_bios_hdmi_max_tmds_clock_3: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
 
-static __slate_asm_string_intel_bios_init_panel_10: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
+static __slate_asm_string_intel_bios_init_panel_2: [u8; 16] = *b"%s %s: [drm] %s\0";
 
-static __slate_asm_string_intel_bios_init_panel_3: [u8; 16] = *b"%s %s: [drm] %s\0";
+static __slate_asm_string_intel_bios_init_panel_3: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
 
-static __slate_asm_string_intel_bios_init_panel_4: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
+static __slate_asm_string_intel_bios_init_panel_6: [u8; 16] = *b"%s %s: [drm] %s\0";
 
-static __slate_asm_string_intel_bios_init_panel_9: [u8; 16] = *b"%s %s: [drm] %s\0";
+static __slate_asm_string_intel_bios_init_panel_7: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
 
 static __slate_asm_string_intel_bios_is_port_present_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string_intel_bios_is_port_present_2: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
 
-static __slate_asm_string_print_ddi_port_3: [u8; 60] = *b"%s %s: [drm] Port %c asks to use VBT vswing/preemph tables\n\0";
+static __slate_asm_string_print_ddi_port_2: [u8; 60] = *b"%s %s: [drm] Port %c asks to use VBT vswing/preemph tables\n\0";
 
-static __slate_asm_string_print_ddi_port_4: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
+static __slate_asm_string_print_ddi_port_3: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
 
-static __slate_asm_string_vbt_get_panel_type_3: [u8; 16] = *b"%s %s: [drm] %s\0";
+static __slate_asm_string_vbt_get_panel_type_2: [u8; 16] = *b"%s %s: [drm] %s\0";
 
-static __slate_asm_string_vbt_get_panel_type_4: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";
+static __slate_asm_string_vbt_get_panel_type_3: [u8; 71] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_bios.c\0";

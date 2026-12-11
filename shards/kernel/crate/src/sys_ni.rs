@@ -10,11 +10,6 @@
 //!
 //! @ptr: address of access
 //! @size: size of access
-//! This error code is special: arch syscall entry code will return
-//! -ENOSYS if users try to call a syscall that doesn't exist.  To keep
-//! failures of syscalls that really do exist distinguishable from
-//! failures due to attempts to use a nonexistent syscall, syscall
-//! implementations should refrain from returning -ENOSYS.
 //! unused, was: #define EX_TYPE_COPY	 4
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
@@ -303,7 +298,6 @@
 // supplied condition is *false*, emitting the supplied error message if the
 // compiler has support to do so.
 // Helpers for emitting diagnostics in pragmas.
-// Invalid system call number
 // check_sub_overflow() - Calculate subtraction with overflow checking
 // @a: minuend; value to subtract from
 // @b: subtrahend; value to subtract from @a
@@ -363,6 +357,8 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ENOSYS: i32 = 38i32;
+
 unsafe extern "C" {
     fn __x64_sys_acct(arg0: *const pt_regs) -> i64;
     fn __ia32_sys_acct(arg0: *const pt_regs) -> i64;
@@ -446,13 +442,11 @@ struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits10U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits11U0,
 }
-
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
@@ -484,7 +478,6 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_144 {
@@ -493,7 +486,6 @@ union __SlateRecord_ptrace_h_144 {
     fred_cs: fred_cs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_156 {
@@ -501,7 +493,6 @@ union __SlateRecord_ptrace_h_156 {
     ssx: u64,
     fred_ss: fred_ss,
 }
-
 
 mod __slate_bits {
     #[bitfields::bitfield(u64, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -552,7 +543,7 @@ mod __slate_bits {
 /// Non-implemented system calls get redirected here.
 #[unsafe(no_mangle)]
 extern "C" fn sys_ni_syscall() -> i64 {
-38i32.wrapping_neg() as i64
+    ENOSYS.wrapping_neg() as i64
 }
 
 // This list is kept in the same order as include/uapi/asm-generic/unistd.h.
@@ -561,1701 +552,1701 @@ extern "C" fn sys_ni_syscall() -> i64 {
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_setup(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_setup(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_io_setup(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_destroy(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_destroy(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_submit(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_submit(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_io_submit(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_cancel(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_cancel(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_getevents_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_getevents_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_getevents(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_getevents(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_pgetevents_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_pgetevents_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_pgetevents(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_pgetevents(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_io_pgetevents(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_io_pgetevents_time64(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_uring_setup(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_uring_setup(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_uring_enter(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_uring_enter(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_io_uring_register(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_io_uring_register(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_eventfd2(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_eventfd2(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_epoll_create1(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_epoll_create1(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_epoll_ctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_epoll_ctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_epoll_pwait(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_epoll_pwait(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_epoll_pwait(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_epoll_pwait2(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_epoll_pwait2(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_epoll_pwait2(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_inotify_init1(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_inotify_init1(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_inotify_add_watch(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_inotify_add_watch(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_inotify_rm_watch(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_inotify_rm_watch(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_ioprio_set(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_ioprio_set(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_ioprio_get(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_ioprio_get(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_flock(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_flock(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_quotactl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_quotactl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_quotactl_fd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_quotactl_fd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_signalfd4(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_signalfd4(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_signalfd4(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timerfd_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timerfd_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timerfd_settime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timerfd_settime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timerfd_settime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timerfd_settime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timerfd_gettime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timerfd_gettime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timerfd_gettime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timerfd_gettime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_futex(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_futex(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_futex_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_futex_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_set_robust_list(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_set_robust_list(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_set_robust_list(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_get_robust_list(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_get_robust_list(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_get_robust_list(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_futex_waitv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_futex_waitv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_futex_wake(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_futex_wake(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_futex_wait(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_futex_wait(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_futex_requeue(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_futex_requeue(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_init_module(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_init_module(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_delete_module(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_delete_module(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_syslog(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_syslog(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mq_open(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mq_open(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_mq_open(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mq_unlink(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mq_unlink(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mq_timedsend(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mq_timedsend(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mq_timedsend_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mq_timedsend_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mq_timedreceive(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mq_timedreceive(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mq_timedreceive_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mq_timedreceive_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mq_notify(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mq_notify(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_mq_notify(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mq_getsetattr(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mq_getsetattr(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_mq_getsetattr(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_msgget(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_msgget(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_old_msgctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_old_msgctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_msgctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_msgctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_msgctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_old_msgctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_msgrcv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_msgrcv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_msgrcv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_msgsnd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_msgsnd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_msgsnd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_semget(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_semget(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_old_semctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_old_semctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_semctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_semctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_semctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_old_semctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_semtimedop(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_semtimedop(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_semtimedop_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_semtimedop_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_semop(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_semop(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_shmget(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_shmget(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_old_shmctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_old_shmctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_shmctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_shmctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_shmctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_old_shmctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_shmat(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_shmat(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_shmat(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_shmdt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_shmdt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_socket(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_socket(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_socketpair(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_socketpair(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_bind(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_bind(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_listen(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_listen(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_accept(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_accept(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_connect(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_connect(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_getsockname(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_getsockname(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_getpeername(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_getpeername(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_setsockopt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_setsockopt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_setsockopt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_getsockopt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_getsockopt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_getsockopt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_sendto(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_sendto(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_shutdown(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_shutdown(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_recvfrom(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_recvfrom(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_recvfrom(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_sendmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_sendmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_sendmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_recvmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_recvmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_recvmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mremap(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mremap(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_add_key(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_add_key(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_request_key(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_request_key(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_keyctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_keyctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_keyctl(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_landlock_create_ruleset(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_landlock_create_ruleset(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_landlock_add_rule(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_landlock_add_rule(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_landlock_restrict_self(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_landlock_restrict_self(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_fadvise64_64(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_fadvise64_64(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_fadvise64_64(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_lsm_get_self_attr(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_lsm_get_self_attr(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_lsm_set_self_attr(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_lsm_set_self_attr(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_lsm_list_modules(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_lsm_list_modules(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// CONFIG_MMU only
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_swapon(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_swapon(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_swapoff(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_swapoff(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mprotect(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mprotect(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_msync(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_msync(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mlock(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mlock(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_munlock(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_munlock(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mlockall(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mlockall(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_munlockall(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_munlockall(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mincore(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mincore(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_madvise(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_madvise(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_process_madvise(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_process_madvise(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_process_mrelease(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_process_mrelease(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_remap_file_pages(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_remap_file_pages(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mbind(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mbind(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_get_mempolicy(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_get_mempolicy(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_set_mempolicy(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_set_mempolicy(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_migrate_pages(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_migrate_pages(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_move_pages(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_move_pages(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_set_mempolicy_home_node(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_set_mempolicy_home_node(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_cachestat(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_cachestat(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mseal(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mseal(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_perf_event_open(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_perf_event_open(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_accept4(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_accept4(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_recvmmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_recvmmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_recvmmsg_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_recvmmsg_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_recvmmsg_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_recvmmsg_time64(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// Posix timer syscalls may be configured out
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timer_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timer_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timer_gettime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timer_gettime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timer_getoverrun(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timer_getoverrun(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timer_settime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timer_settime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timer_delete(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timer_delete(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_clock_adjtime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_clock_adjtime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_getitimer(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_getitimer(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_setitimer(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_setitimer(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_alarm(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_alarm(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_timer_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_getitimer(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_setitimer(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 // Architecture specific syscalls: see further below
@@ -2263,261 +2254,261 @@ sys_ni_syscall()
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_fanotify_init(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_fanotify_init(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_fanotify_mark(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_fanotify_mark(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// open by handle
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_name_to_handle_at(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_name_to_handle_at(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_open_by_handle_at(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_open_by_handle_at(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_open_by_handle_at(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_sendmmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_sendmmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_sendmmsg(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_process_vm_readv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_process_vm_readv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_process_vm_readv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_process_vm_writev(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_process_vm_writev(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_process_vm_writev(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 // compare kernel pointers
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_finit_module(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_finit_module(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 // operate on Secure Computing state
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_memfd_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_memfd_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// access BPF programs and maps
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_bpf(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_bpf(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// execveat
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_execveat(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_execveat(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_userfaultfd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_userfaultfd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// membarrier
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_membarrier(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_membarrier(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_mlock2(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_mlock2(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_copy_file_range(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_copy_file_range(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// memory protection keys
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_pkey_mprotect(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_pkey_mprotect(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_pkey_alloc(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_pkey_alloc(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_pkey_free(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_pkey_free(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// memfd_secret
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_memfd_secret(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_memfd_secret(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 // Architecture specific weak syscall entries.
@@ -2525,216 +2516,216 @@ sys_ni_syscall()
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_pciconfig_read(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_pciconfig_read(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_pciconfig_write(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_pciconfig_write(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_pciconfig_iobase(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_pciconfig_iobase(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// sys_socketcall: arm, mips, x86, ...
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_socketcall(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_socketcall(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_socketcall(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// compat syscalls for arm64, x86, ...
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_fanotify_mark(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// x86
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_vm86old(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_vm86old(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_modify_ldt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_modify_ldt(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_vm86(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_vm86(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_kexec_file_load(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_kexec_file_load(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_map_shadow_stack(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_map_shadow_stack(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// s390
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_s390_pci_mmio_read(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_s390_pci_mmio_read(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_s390_pci_mmio_write(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_s390_pci_mmio_write(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_s390_ipc(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_s390_ipc(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_s390_ipc(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// powerpc
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_rtas(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_rtas(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_spu_run(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_spu_run(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_spu_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_spu_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_subpage_prot(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_subpage_prot(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 // Deprecated system calls which are still defined in
@@ -2743,394 +2734,394 @@ sys_ni_syscall()
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_epoll_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_epoll_create(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_inotify_init(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_inotify_init(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_eventfd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_eventfd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_signalfd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_signalfd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_signalfd(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// __ARCH_WANT_SYSCALL_OFF_T
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_fadvise64(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_fadvise64(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// __ARCH_WANT_SYSCALL_DEPRECATED
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_epoll_wait(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_epoll_wait(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_recv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_recv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_recv(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_send(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_send(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_uselib(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_uselib(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// optional: time32
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_stime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_stime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_utime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_utime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_adjtimex_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_adjtimex_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_sched_rr_get_interval_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_sched_rr_get_interval_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_nanosleep_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_nanosleep_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timer_settime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timer_settime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_timer_gettime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_timer_gettime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_clock_settime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_clock_settime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_clock_gettime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_clock_gettime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_clock_getres_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_clock_getres_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_clock_nanosleep_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_clock_nanosleep_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_utimes_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_utimes_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_futimesat_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_futimesat_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_pselect6_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_pselect6_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_pselect6_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_ppoll_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_ppoll_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_ppoll_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_utimensat_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_utimensat_time32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_clock_adjtime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_clock_adjtime32(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_gettimeofday(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_gettimeofday(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_gettimeofday(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_time(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_time(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_stime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_stime(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 // The syscalls below are not found in include/uapi/asm-generic/unistd.h
@@ -3138,129 +3129,129 @@ sys_ni_syscall()
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_sgetmask(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_sgetmask(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// obsolete: SYSFS_SYSCALL
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_sysfs(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_sysfs(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 /// obsolete: __ARCH_WANT_SYS_IPC
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_ipc(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_ipc(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_compat_sys_ipc(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 // obsolete: UID16
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_getegid16(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_getegid16(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_geteuid16(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_geteuid16(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_getgid16(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_getgid16(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_getuid16(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_getuid16(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 // restartable sequence
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_rseq_slice_yield(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_rseq_slice_yield(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_uretprobe(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_uretprobe(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __x64_sys_uprobe(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn __ia32_sys_uprobe(__unused: *const pt_regs) -> i64 {
-sys_ni_syscall()
+    sys_ni_syscall()
 }

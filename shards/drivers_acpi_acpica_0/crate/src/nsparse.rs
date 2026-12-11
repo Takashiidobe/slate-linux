@@ -504,9 +504,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1329,36 +1326,6 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1744,7 +1711,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Name, byte_const, multiple Code
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1769,274 +1735,557 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_COMPARE_NAMESEG {
-($a:expr, $b:expr) => {
-(unsafe { *ACPI_CAST_PTR!(u32, $a) }) == unsafe { *ACPI_CAST_PTR!(u32, $b) }
-};
+    ($a:expr, $b:expr) => {
+        unsafe { *ACPI_CAST_PTR!(u32, $a) == *ACPI_CAST_PTR!(u32, $b) }
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT_RAW__3 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT__2!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT_RAW__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT__2!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT__2 {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print_raw(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FREE {
-($a:expr) => {
-acpi_os_free(($a) as *mut ());
-};
+    ($a:expr) => {
+        acpi_os_free(($a) as *mut ());
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__92 {
-() => {
-unsafe { acpi_ut_trace(254u32, c"acpi_ns_parse_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__57 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                54u32,
+                c"acpi_ns_execute_table".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__123 {
-() => {
-unsafe { acpi_ut_trace(160u32, c"acpi_ns_one_complete_parse".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__129 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                160u32,
+                c"acpi_ns_one_complete_parse".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__289 {
-() => {
-unsafe { acpi_ut_trace(54u32, c"acpi_ns_execute_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__250 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                254u32,
+                c"acpi_ns_parse_table".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__61 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(58i32 as $type, c"acpi_ns_execute_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_METHOD_MODULE_LEVEL: i32 = 0x01i32;
+
+macro_rules! ACPI_TRACE_EXIT__16 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    193u32,
+                    c"acpi_ns_one_complete_parse".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__124 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(72i32 as $type, c"acpi_ns_execute_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__185 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(79i32 as $type, c"acpi_ns_execute_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__106 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    72u32,
+                    c"acpi_ns_execute_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__230 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(270i32 as $type, c"acpi_ns_parse_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__659 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(64i32 as $type, c"acpi_ns_execute_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__121 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    178u32,
+                    c"acpi_ns_one_complete_parse".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__681 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(131i32 as $type, c"acpi_ns_execute_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__747 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(164i32 as $type, c"acpi_ns_one_complete_parse".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__134 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    170u32,
+                    c"acpi_ns_one_complete_parse".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__813 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(185i32 as $type, c"acpi_ns_one_complete_parse".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__1062 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(178i32 as $type, c"acpi_ns_one_complete_parse".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__422 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    270u32,
+                    c"acpi_ns_parse_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1075 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(193i32 as $type, c"acpi_ns_one_complete_parse".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__1087 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(170i32 as $type, c"acpi_ns_one_complete_parse".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__676 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    64u32,
+                    c"acpi_ns_execute_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1115 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(233i32 as $type, c"acpi_ns_one_complete_parse".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__703 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    185u32,
+                    c"acpi_ns_one_complete_parse".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__780 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    58u32,
+                    c"acpi_ns_execute_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__824 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    233u32,
+                    c"acpi_ns_one_complete_parse".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__908 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    164u32,
+                    c"acpi_ns_one_complete_parse".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1015 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    131u32,
+                    c"acpi_ns_execute_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1043 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    79u32,
+                    c"acpi_ns_execute_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_TYPE_METHOD: i32 = 0x08i32;
+
+macro_rules! AE_BAD_HEADER {
+    () => {
+        EXCEP_TBL!(0x0002i32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_TBL {
-($code:expr) => {
-(($code) | 8192) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x2000) as u32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
+}
+
+macro_rules! X86_EFLAGS_IF {
+    () => {
+        _BITUL!(9i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2046,136 +2295,140 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
-macro_rules! acpi_ut_create_internal_object__4 {
-($t:expr) => {
-unsafe { acpi_ut_create_internal_object_dbg(core::ptr::addr_of!(_acpi_module_name) as *const u8, 77u32, 16u32, ($t) as u32) }
-};
+macro_rules! acpi_ut_create_internal_object__33 {
+    ($t:expr) => {
+        unsafe {
+            acpi_ut_create_internal_object_dbg(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                77u32,
+                0x00000010u32,
+                ($t) as u32,
+            )
+        }
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
-macro_rules! return_ACPI_STATUS__124 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__659!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__198 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__813!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__190 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__676!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__277 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__124!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__390 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__230!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__216 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1043!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__434 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1075!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__476 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__747!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__233 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__16!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__637 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__681!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__645 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__185!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__323 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__703!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__709 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1087!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__742 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1115!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__409 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__780!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__848 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__61!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__420 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__121!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1020 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1062!(u32, $status);
+macro_rules! return_ACPI_STATUS__429 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__824!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__471 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__422!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__577 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1015!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__579 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__134!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__708 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__908!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__930 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__106!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2191,21 +2444,68 @@ unsafe extern "C" {
     fn __kmalloc_cache_noprof(arg0: *mut kmem_cache, arg1: u32, arg2: u64) -> *mut ();
     fn __kmalloc_large_noprof(arg0: u64, arg1: u32) -> *mut ();
     fn acpi_get_table_by_index(arg0: u32, arg1: *mut *mut acpi_table_header) -> u32;
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
-    fn acpi_debug_print_raw(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
+    fn acpi_debug_print_raw(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
-    fn acpi_ut_create_internal_object_dbg(arg0: *const u8, arg1: u32, arg2: u32, arg3: u32) -> *mut acpi_operand_object;
-    fn acpi_ns_get_normalized_pathname(arg0: *mut acpi_namespace_node, arg1: u8) -> *mut u8;
+    fn acpi_ut_create_internal_object_dbg(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+    ) -> *mut acpi_operand_object;
+    fn acpi_ns_get_normalized_pathname(
+        arg0: *mut acpi_namespace_node,
+        arg1: u8,
+    ) -> *mut u8;
     fn acpi_ps_execute_table(arg0: *mut acpi_evaluate_info) -> u32;
     fn acpi_ps_parse_aml(arg0: *mut acpi_walk_state) -> u32;
     fn acpi_ps_delete_parse_tree(arg0: *mut acpi_parse_object);
     fn acpi_ps_create_scope_op(arg0: *mut u8) -> *mut acpi_parse_object;
     fn acpi_ps_free_op(arg0: *mut acpi_parse_object);
-    fn acpi_ds_scope_stack_push(arg0: *mut acpi_namespace_node, arg1: u32, arg2: *mut acpi_walk_state) -> u32;
-    fn acpi_ds_create_walk_state(arg0: u16, arg1: *mut acpi_parse_object, arg2: *mut acpi_operand_object, arg3: *mut acpi_thread_state) -> *mut acpi_walk_state;
-    fn acpi_ds_init_aml_walk(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object, arg2: *mut acpi_namespace_node, arg3: *mut u8, arg4: u32, arg5: *mut acpi_evaluate_info, arg6: u8) -> u32;
+    fn acpi_ds_scope_stack_push(
+        arg0: *mut acpi_namespace_node,
+        arg1: u32,
+        arg2: *mut acpi_walk_state,
+    ) -> u32;
+    fn acpi_ds_create_walk_state(
+        arg0: u16,
+        arg1: *mut acpi_parse_object,
+        arg2: *mut acpi_operand_object,
+        arg3: *mut acpi_thread_state,
+    ) -> *mut acpi_walk_state;
+    fn acpi_ds_init_aml_walk(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+        arg2: *mut acpi_namespace_node,
+        arg3: *mut u8,
+        arg4: u32,
+        arg5: *mut acpi_evaluate_info,
+        arg6: u8,
+    ) -> u32;
     fn acpi_ds_delete_walk_state(arg0: *mut acpi_walk_state);
     fn acpi_tb_get_owner_id(arg0: u32, arg1: *mut u16) -> u32;
     fn acpi_ex_enter_interpreter();
@@ -2219,34 +2519,33 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn native_save_fl() -> u64 {
-let mut flags: u64 = 0;
-// "=rm" is safe here, because "pop" adjusts the stack before
-// it evaluates its effective address -- this is part of the
-// documented behavior of the "pop" instruction.
-unsafe {
-let __t0: u64;
-core::arch::asm!("# __raw_save_flags\n\tpushf ; pop {0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-flags = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-// no input
-flags
+    let mut flags: u64 = 0;
+    // "=rm" is safe here, because "pop" adjusts the stack before
+    // it evaluates its effective address -- this is part of the
+    // documented behavior of the "pop" instruction.
+    unsafe {
+        core::arch::asm!(
+            "# __raw_save_flags\n\tpushf ; pop {0:r}",
+            lateout(reg) flags,
+            options(nostack, att_syntax),
+        );
+    } // no input
+    flags
 }
 
 #[inline(always)]
 fn arch_local_save_flags() -> u64 {
-native_save_fl()
+    native_save_fl()
 }
 
 #[inline(always)]
 fn arch_irqs_disabled_flags(flags: u64) -> i32 {
-(flags & _BITUL!(9i32) == 0) as i32
+    (flags & X86_EFLAGS_IF!() == 0) as i32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2258,14 +2557,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2274,16 +2571,13 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2291,149 +2585,162 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C, packed)]
@@ -2450,7 +2757,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
@@ -2458,9 +2764,8 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
 #[repr(C)]
@@ -2477,7 +2782,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_name_info {
@@ -2485,7 +2789,6 @@ struct acpi_name_info {
     argument_list: u16,
     expected_btypes: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2498,7 +2801,6 @@ struct acpi_package_info {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_package_info2 {
@@ -2507,7 +2809,6 @@ struct acpi_package_info2 {
     object_type: [u8; 4],
     reserved: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2518,7 +2819,6 @@ struct acpi_package_info3 {
     tail_object_type: u8,
     reserved: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2531,7 +2831,6 @@ struct acpi_package_info4 {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_predefined_info {
@@ -2541,7 +2840,6 @@ union acpi_predefined_info {
     ret_info3: acpi_package_info3,
     ret_info4: acpi_package_info4,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2553,14 +2851,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2569,7 +2865,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2582,14 +2877,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2602,7 +2895,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2621,7 +2913,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2630,7 +2921,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2643,7 +2933,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2654,7 +2943,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2672,7 +2960,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2688,7 +2975,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2699,7 +2985,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2716,7 +3001,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2731,7 +3015,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2743,14 +3026,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2766,7 +3047,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2781,7 +3061,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2794,7 +3073,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2805,7 +3083,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2846,7 +3123,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2868,7 +3144,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2914,7 +3189,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2922,7 +3196,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2939,7 +3212,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2954,7 +3226,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2967,14 +3238,12 @@ struct acpi_object_integer {
     value: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2992,7 +3261,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -3007,7 +3275,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3024,7 +3291,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -3035,7 +3301,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3056,7 +3321,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -3073,7 +3337,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3095,8 +3358,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
-// Method is actually module-level code
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -3112,7 +3373,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -3125,7 +3385,6 @@ struct acpi_object_device {
     handler: *mut acpi_operand_object,
     gpe_block: *mut acpi_gpe_block_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3140,7 +3399,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3157,7 +3415,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -3169,7 +3426,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -3203,7 +3459,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -3228,7 +3483,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -3249,7 +3503,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3272,7 +3525,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -3294,6 +3546,35 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_HIGH_BIT: u32 = 5;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const ACPI_IMODE_LOAD_PASS1: u32 = 1;
+
+const ACPI_IMODE_EXECUTE: u32 = 3;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3309,7 +3590,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3330,7 +3610,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3350,7 +3629,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3366,7 +3644,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3379,7 +3656,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -3390,7 +3666,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3422,7 +3697,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3481,7 +3755,6 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_evaluate_info {
@@ -3503,8 +3776,7 @@ struct acpi_evaluate_info {
     flags: u8,
 }
 
-
-static _acpi_module_name: [u8; 8] = [110, 115, 112, 97, 114, 115, 101, 0];
+static _acpi_module_name: [u8; 8] = *b"nsparse\0";
 
 /// FUNCTION:    ns_execute_table
 ///
@@ -3525,192 +3797,191 @@ static _acpi_module_name: [u8; 8] = [110, 115, 112, 97, 114, 115, 101, 0];
 /// Note: This causes the table to only have a single-pass parse.
 /// However, this is compatible with other ACPI implementations.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_execute_table(table_index: u32, start_node: *mut acpi_namespace_node) -> u32 {
-let mut __slate_compound_33: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_35: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __dummy2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u64 = core::ptr::addr_of_mut!(__dummy2) as *mut u64;
-let mut __dummy: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u64 = core::ptr::addr_of_mut!(__dummy) as *mut u64;
-let mut __dummy2_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(__dummy2_1) as *mut u64;
-let mut __dummy_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u64 = core::ptr::addr_of_mut!(__dummy_1) as *mut u64;
-let mut _flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(_flags) as *mut u64;
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut __dummy2_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u64 = core::ptr::addr_of_mut!(__dummy2_2) as *mut u64;
-let mut __dummy_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u64 = core::ptr::addr_of_mut!(__dummy_2) as *mut u64;
-let mut __dummy2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u64 = core::ptr::addr_of_mut!(__dummy2) as *mut u64;
-let mut __dummy: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut u64 = core::ptr::addr_of_mut!(__dummy) as *mut u64;
-let mut _flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u64 = core::ptr::addr_of_mut!(_flags) as *mut u64;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut method_obj: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut aml_start: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut *mut u8 = core::ptr::addr_of_mut!(aml_start) as *mut *mut u8;
-let mut aml_length: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u32 = core::ptr::addr_of_mut!(aml_length) as *mut u32;
-let mut info: *mut acpi_evaluate_info = unsafe { core::mem::zeroed() };
-let mut owner_id: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut u16 = core::ptr::addr_of_mut!(owner_id) as *mut u16;
-let mut table: core::mem::MaybeUninit<*mut acpi_table_header> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut *mut acpi_table_header = core::ptr::addr_of_mut!(table) as *mut *mut acpi_table_header;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-{
-let __slate_auto_bytes_8 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_10 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 2usize);
-info = core::ptr::null_mut::<acpi_evaluate_info>();
-let __slate_auto_bytes_11 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-method_obj = core::ptr::null_mut::<acpi_operand_object>();
-ACPI_FUNCTION_TRACE__289!();
-*__slate_slot_31 = acpi_get_table_by_index(table_index, core::ptr::addr_of_mut!(*__slate_slot_30));
-if ACPI_FAILURE!(*__slate_slot_31) != 0 {
-return_ACPI_STATUS__848!(*__slate_slot_31);
-}
-}
-// Table must consist of at least a complete header
-if ((*(*__slate_slot_30)).length as u64) < (core::mem::size_of::<acpi_table_header>() as u64) {
-return_ACPI_STATUS__124!(EXCEP_TBL!(2i32));
-}
-*__slate_slot_26 = (*__slate_slot_30 as *mut u8).wrapping_offset(core::mem::size_of::<acpi_table_header>() as isize);
-*__slate_slot_27 = ((*(*__slate_slot_30)).length as u64).wrapping_sub(core::mem::size_of::<acpi_table_header>() as u64) as u32;
-*__slate_slot_31 = acpi_tb_get_owner_id(table_index, core::ptr::addr_of_mut!(*__slate_slot_29));
-if ACPI_FAILURE!(*__slate_slot_31) != 0 {
-return_ACPI_STATUS__277!(*__slate_slot_31);
-}
-// Create, initialize, and link a new temporary method object
-method_obj = acpi_ut_create_internal_object__4!(8i32);
-if method_obj.is_null() {
-return_ACPI_STATUS__645!(EXCEP_ENV!(4i32));
-}
-// Allocate the evaluation information block
-let __slate_auto_bytes_7 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes_2 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-*__slate_slot_12 = core::ptr::null_mut::<alloc_tag>();
-let __slate_auto_bytes_3 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-loop {
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_8) == core::ptr::addr_of_mut!(*__slate_slot_7);
-*__slate_slot_10 = arch_local_save_flags();
-if true {
-break;
-}
-}
-let __slate_auto_bytes_12 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_4) == core::ptr::addr_of_mut!(*__slate_slot_3);
-let __v6: i32 = arch_irqs_disabled_flags(*__slate_slot_10);
-let __v11: i32 = __v6;
-*__slate_slot_22 = _kzalloc_noprof(core::mem::size_of::<acpi_evaluate_info>() as u64, if __v11 != 0 { 2080u32 } else { 3264u32 }, *{
-__slate_compound_33 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_33)
-});
-alloc_tag_restore!();
-} else {
-let __slate_auto_bytes_6 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-loop {
-let __slate_auto_bytes_5 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_18) == core::ptr::addr_of_mut!(*__slate_slot_17);
-*__slate_slot_20 = arch_local_save_flags();
-if true {
-break;
-}
-}
-let __slate_auto_bytes_4 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_14) == core::ptr::addr_of_mut!(*__slate_slot_13);
-let __v16: i32 = arch_irqs_disabled_flags(*__slate_slot_20);
-let __v21: i32 = __v16;
-*__slate_slot_22 = _kzalloc_noprof(core::mem::size_of::<acpi_evaluate_info>() as u64, if __v21 != 0 { 2080u32 } else { 3264u32 }, *{
-__slate_compound_35 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_35)
-});
-}
-info = *__slate_slot_22 as *mut acpi_evaluate_info;
-if info.is_null() {
-*__slate_slot_31 = EXCEP_ENV!(4i32);
-} else {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(64u32, 16i32) {
-acpi_debug_print_raw(64u32, 90u32, c"acpi_ns_execute_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"%s: Create table pseudo-method for [%4.4s] @%p, method %p\n".as_ptr() as *const u8, c"acpi_ns_execute_table".as_ptr() as *mut u8, core::ptr::addr_of_mut!((*(*__slate_slot_30)).signature) as *mut u8, *__slate_slot_30, method_obj);
-}
-if true {
-break;
-}
-}
-(*method_obj).method.aml_start = *__slate_slot_26;
-(*method_obj).method.aml_length = *__slate_slot_27;
-(*method_obj).method.owner_id = *__slate_slot_29;
-(*method_obj).method.info_flags = (((*method_obj).method.info_flags as i32) | 1) as u8;
-(*info).pass_number = 3;
-(*info).node = start_node;
-(*info).obj_desc = method_obj;
-(*info).node_flags = (*(*info).node).flags;
-(*info).full_pathname = acpi_ns_get_normalized_pathname((*info).node, true as u8);
-if unsafe { (*info).full_pathname }.is_null() {
-*__slate_slot_31 = EXCEP_ENV!(4i32);
-} else {
-// Optional object evaluation log
-loop {
-if ACPI_IS_DEBUG_ENABLED!(524288u32, 16i32) {
-acpi_debug_print_raw(524288u32, 112u32, c"acpi_ns_execute_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"%-26s:  (Definition Block level)\n".as_ptr() as *const u8, c"Module-level evaluation".as_ptr() as *mut u8);
-}
-if true {
-break;
-}
-}
-*__slate_slot_31 = acpi_ps_execute_table(info);
-// Optional object evaluation log
-loop {
-if ACPI_IS_DEBUG_ENABLED!(524288u32, 16i32) {
-acpi_debug_print_raw(524288u32, 120u32, c"acpi_ns_execute_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"%-26s:  (Definition Block level)\n".as_ptr() as *const u8, c"Module-level complete".as_ptr() as *mut u8);
-}
-if true {
-break;
-}
-}
-}
-}
-if !info.is_null() {
-ACPI_FREE!(unsafe { (*info).full_pathname });
-(*info).full_pathname = core::ptr::null_mut::<u8>();
-}
-ACPI_FREE!(info);
-acpi_ut_remove_reference(method_obj);
-return_ACPI_STATUS__637!(*__slate_slot_31);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ns_execute_table(
+    table_index: u32,
+    start_node: *mut acpi_namespace_node,
+) -> u32 {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut status: u32 = 0;
+    let mut table: *mut acpi_table_header = core::ptr::null_mut();
+    let mut owner_id: u16 = 0;
+    let mut info: *mut acpi_evaluate_info = core::ptr::null_mut::<acpi_evaluate_info>();
+    let mut aml_length: u32 = 0;
+    let mut aml_start: *mut u8 = core::ptr::null_mut();
+    let mut method_obj: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
+    ACPI_FUNCTION_TRACE__57!();
+    status = unsafe {
+        acpi_get_table_by_index(table_index, core::ptr::addr_of_mut!(table))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__409!(status);
+    }
+    // Table must consist of at least a complete header
+    if (unsafe { (*table).length as u64 })
+        < (core::mem::size_of::<acpi_table_header>() as u64) {
+        return_ACPI_STATUS__190!(AE_BAD_HEADER!());
+    }
+    aml_start = (table as *mut u8)
+        .wrapping_offset((core::mem::size_of::<acpi_table_header>() as u64) as isize);
+    aml_length = unsafe {
+        ((*table).length as u64)
+            .wrapping_sub(core::mem::size_of::<acpi_table_header>() as u64) as u32
+    };
+    status = unsafe {
+        acpi_tb_get_owner_id(table_index, core::ptr::addr_of_mut!(owner_id))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__930!(status);
+    }
+    // Create, initialize, and link a new temporary method object
+    method_obj = acpi_ut_create_internal_object__33!(ACPI_TYPE_METHOD);
+    if ::slate_support::opaque_is_null(method_obj) {
+        return_ACPI_STATUS__216!(AE_NO_MEMORY!());
+    }
+    // Allocate the evaluation information block
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        let mut __v2: i32;
+        let mut _flags: u64 = 0;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        _flags = arch_local_save_flags();
+        let mut __v3: i32;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v3 = arch_irqs_disabled_flags(_flags);
+        __v2 = __v3;
+        _res = _kzalloc_noprof(
+            core::mem::size_of::<acpi_evaluate_info>() as u64,
+            if __v2 != 0 {
+                ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            } else {
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+            },
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        let mut __v5: i32;
+        let mut _flags: u64 = 0;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        _flags = arch_local_save_flags();
+        let mut __v6: i32;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v6 = arch_irqs_disabled_flags(_flags);
+        __v5 = __v6;
+        _res = _kzalloc_noprof(
+            core::mem::size_of::<acpi_evaluate_info>() as u64,
+            if __v5 != 0 {
+                ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            } else {
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+            },
+            unsafe {
+                *{
+                    __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_7)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    info = __v0 as *mut acpi_evaluate_info;
+    if ::slate_support::opaque_is_null(info) {
+        status = AE_NO_MEMORY!();
+    } else {
+        unsafe {
+            ACPI_DEBUG_PRINT_RAW__3!(
+                0x00000040i32 as u32,
+                0x00000010i32,
+                90i32,
+                c"acpi_ns_execute_table".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"%s: Create table pseudo-method for [%4.4s] @%p, method %p\n".as_ptr()
+                    as *mut u8,
+                c"acpi_ns_execute_table".as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!((*table).signature) as *mut u8,
+                table,
+                method_obj
+            );
+            (*method_obj).method.aml_start = aml_start;
+            (*method_obj).method.aml_length = aml_length;
+            (*method_obj).method.owner_id = owner_id;
+            (*method_obj).method.info_flags = (((*method_obj).method.info_flags as i32)
+                | ACPI_METHOD_MODULE_LEVEL) as u8;
+            (*info).pass_number = ACPI_IMODE_EXECUTE as u8;
+            (*info).node = start_node;
+            (*info).obj_desc = method_obj;
+            (*info).node_flags = (*(*info).node).flags;
+            (*info).full_pathname = acpi_ns_get_normalized_pathname(
+                (*info).node,
+                true as u8,
+            );
+        }
+        if ::slate_support::opaque_is_null(unsafe { (*info).full_pathname }) {
+            status = AE_NO_MEMORY!();
+        } else {
+            // Optional object evaluation log
+            ACPI_DEBUG_PRINT_RAW__2!(
+                0x00080000i32 as u32,
+                0x00000010i32,
+                112i32,
+                c"acpi_ns_execute_table".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"%-26s:  (Definition Block level)\n".as_ptr() as *mut u8,
+                c"Module-level evaluation".as_ptr() as *mut u8
+            );
+            status = unsafe { acpi_ps_execute_table(info) };
+            // Optional object evaluation log
+            ACPI_DEBUG_PRINT_RAW__2!(
+                0x00080000i32 as u32,
+                0x00000010i32,
+                120i32,
+                c"acpi_ns_execute_table".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"%-26s:  (Definition Block level)\n".as_ptr() as *mut u8,
+                c"Module-level complete".as_ptr() as *mut u8
+            );
+        }
+    }
+    if !::slate_support::opaque_is_null(info) {
+        unsafe {
+            ACPI_FREE!((*info).full_pathname);
+            (*info).full_pathname = core::ptr::null_mut::<u8>();
+        }
+    }
+    ACPI_FREE!(info);
+    unsafe { acpi_ut_remove_reference(method_obj) };
+    return_ACPI_STATUS__577!(status);
 }
 
 // FUNCTION:    ns_one_complete_parse
@@ -3722,97 +3993,118 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Perform one complete parse of an ACPI/AML table.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_one_complete_parse(pass_number: u32, table_index: u32, start_node: *mut acpi_namespace_node) -> u32 {
-let mut owner_id: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u16 = core::ptr::addr_of_mut!(owner_id) as *mut u16;
-let mut table: core::mem::MaybeUninit<*mut acpi_table_header> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut acpi_table_header = core::ptr::addr_of_mut!(table) as *mut *mut acpi_table_header;
-let mut walk_state: core::mem::MaybeUninit<*mut acpi_walk_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_walk_state = core::ptr::addr_of_mut!(walk_state) as *mut *mut acpi_walk_state;
-let mut aml_start: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut u8 = core::ptr::addr_of_mut!(aml_start) as *mut *mut u8;
-let mut aml_length: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u32 = core::ptr::addr_of_mut!(aml_length) as *mut u32;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut parse_root: core::mem::MaybeUninit<*mut acpi_parse_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut acpi_parse_object = core::ptr::addr_of_mut!(parse_root) as *mut *mut acpi_parse_object;
-unsafe {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-ACPI_FUNCTION_TRACE__123!();
-*__slate_slot_5 = acpi_get_table_by_index(table_index, core::ptr::addr_of_mut!(*__slate_slot_1));
-if ACPI_FAILURE!(*__slate_slot_5) != 0 {
-return_ACPI_STATUS__476!(*__slate_slot_5);
-}
-// Table must consist of at least a complete header
-if ((*(*__slate_slot_1)).length as u64) < (core::mem::size_of::<acpi_table_header>() as u64) {
-return_ACPI_STATUS__709!(EXCEP_TBL!(2i32));
-}
-*__slate_slot_3 = (*__slate_slot_1 as *mut u8).wrapping_offset(core::mem::size_of::<acpi_table_header>() as isize);
-*__slate_slot_4 = ((*(*__slate_slot_1)).length as u64).wrapping_sub(core::mem::size_of::<acpi_table_header>() as u64) as u32;
-*__slate_slot_5 = acpi_tb_get_owner_id(table_index, core::ptr::addr_of_mut!(*__slate_slot_0));
-if ACPI_FAILURE!(*__slate_slot_5) != 0 {
-return_ACPI_STATUS__1020!(*__slate_slot_5);
-}
-// Create and init a Root Node
-*__slate_slot_6 = acpi_ps_create_scope_op(*__slate_slot_3);
-if (*__slate_slot_6).is_null() {
-return_ACPI_STATUS__198!(EXCEP_ENV!(4i32));
-}
-// Create and initialize a new walk state
-*__slate_slot_2 = acpi_ds_create_walk_state(*__slate_slot_0, core::ptr::null_mut::<acpi_parse_object>(), core::ptr::null_mut::<acpi_operand_object>(), core::ptr::null_mut::<acpi_thread_state>());
-if (*__slate_slot_2).is_null() {
-acpi_ps_free_op(*__slate_slot_6);
-return_ACPI_STATUS__434!(EXCEP_ENV!(4i32));
-}
-'__join_0: {
-*__slate_slot_5 = acpi_ds_init_aml_walk(*__slate_slot_2, *__slate_slot_6, core::ptr::null_mut::<acpi_namespace_node>(), *__slate_slot_3, *__slate_slot_4, core::ptr::null_mut::<acpi_evaluate_info>(), pass_number as u8);
-if ACPI_FAILURE!(*__slate_slot_5) != 0 {
-acpi_ds_delete_walk_state(*__slate_slot_2);
-} else {
-// Found OSDT table, enable the namespace override feature
-if ACPI_COMPARE_NAMESEG!(core::ptr::addr_of_mut!((*(*__slate_slot_1)).signature) as *mut u8, c"OSDT".as_ptr() as *mut u8) && pass_number == 1 {
-(*(*__slate_slot_2)).namespace_override = true as u8;
-}
-// start_node is the default location to load the table
-if !start_node.is_null() && start_node != acpi_gbl_root_node {
-*__slate_slot_5 = acpi_ds_scope_stack_push(start_node, 8u32, *__slate_slot_2);
-if ACPI_FAILURE!(*__slate_slot_5) != 0 {
-acpi_ds_delete_walk_state(*__slate_slot_2);
-break '__join_0;
-}
-}
-// Parse the AML
-loop {
-if ACPI_IS_DEBUG_ENABLED!(64u32, 16i32) {
-acpi_debug_print(64u32, 225u32, c"acpi_ns_one_complete_parse".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"*PARSE* pass %u parse\n".as_ptr() as *const u8, pass_number);
-}
-if true {
-break;
-}
-}
-acpi_ex_enter_interpreter();
-*__slate_slot_5 = acpi_ps_parse_aml(*__slate_slot_2);
-acpi_ex_exit_interpreter();
-}
-}
-acpi_ps_delete_parse_tree(*__slate_slot_6);
-return_ACPI_STATUS__742!(*__slate_slot_5);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ns_one_complete_parse(
+    pass_number: u32,
+    table_index: u32,
+    start_node: *mut acpi_namespace_node,
+) -> u32 {
+    let mut parse_root: *mut acpi_parse_object = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut aml_length: u32 = 0;
+    let mut aml_start: *mut u8 = core::ptr::null_mut();
+    let mut walk_state: *mut acpi_walk_state = core::ptr::null_mut();
+    let mut table: *mut acpi_table_header = core::ptr::null_mut();
+    let mut owner_id: u16 = 0;
+    ACPI_FUNCTION_TRACE__129!();
+    status = unsafe {
+        acpi_get_table_by_index(table_index, core::ptr::addr_of_mut!(table))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__708!(status);
+    }
+    // Table must consist of at least a complete header
+    if (unsafe { (*table).length as u64 })
+        < (core::mem::size_of::<acpi_table_header>() as u64) {
+        return_ACPI_STATUS__579!(AE_BAD_HEADER!());
+    }
+    aml_start = (table as *mut u8)
+        .wrapping_offset((core::mem::size_of::<acpi_table_header>() as u64) as isize);
+    aml_length = unsafe {
+        ((*table).length as u64)
+            .wrapping_sub(core::mem::size_of::<acpi_table_header>() as u64) as u32
+    };
+    status = unsafe {
+        acpi_tb_get_owner_id(table_index, core::ptr::addr_of_mut!(owner_id))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__420!(status);
+    }
+    // Create and init a Root Node
+    parse_root = unsafe { acpi_ps_create_scope_op(aml_start) };
+    if ::slate_support::opaque_is_null(parse_root) {
+        return_ACPI_STATUS__323!(AE_NO_MEMORY!());
+    }
+    // Create and initialize a new walk state
+    walk_state = unsafe {
+        acpi_ds_create_walk_state(
+            owner_id,
+            core::ptr::null_mut::<acpi_parse_object>(),
+            core::ptr::null_mut::<acpi_operand_object>(),
+            core::ptr::null_mut::<acpi_thread_state>(),
+        )
+    };
+    if ::slate_support::opaque_is_null(walk_state) {
+        unsafe { acpi_ps_free_op(parse_root) };
+        return_ACPI_STATUS__233!(AE_NO_MEMORY!());
+    }
+    status = unsafe {
+        acpi_ds_init_aml_walk(
+            walk_state,
+            parse_root,
+            core::ptr::null_mut::<acpi_namespace_node>(),
+            aml_start,
+            aml_length,
+            core::ptr::null_mut::<acpi_evaluate_info>(),
+            pass_number as u8,
+        )
+    };
+    '__slate_break_0: {
+        if ACPI_FAILURE!(status) != 0 {
+            unsafe { acpi_ds_delete_walk_state(walk_state) };
+        } else {
+            // Found OSDT table, enable the namespace override feature
+            if (unsafe {
+                ACPI_COMPARE_NAMESEG!(
+                    core::ptr::addr_of_mut!((*table).signature) as *mut u8,
+                    c"OSDT".as_ptr() as *mut u8
+                )
+            }) && pass_number == ACPI_IMODE_LOAD_PASS1 {
+                unsafe {
+                    (*walk_state).namespace_override = true as u8;
+                }
+            }
+            // start_node is the default location to load the table
+            if !::slate_support::opaque_is_null(start_node)
+                && start_node != unsafe { acpi_gbl_root_node } {
+                status = unsafe {
+                    acpi_ds_scope_stack_push(
+                        start_node,
+                        ACPI_TYPE_METHOD as u32,
+                        walk_state,
+                    )
+                };
+                if ACPI_FAILURE!(status) != 0 {
+                    unsafe { acpi_ds_delete_walk_state(walk_state) };
+                    break '__slate_break_0;
+                }
+            }
+            // Parse the AML
+            ACPI_DEBUG_PRINT!(
+                0x00000040i32 as u32,
+                0x00000010i32,
+                225i32,
+                c"acpi_ns_one_complete_parse".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"*PARSE* pass %u parse\n".as_ptr() as *mut u8,
+                pass_number
+            );
+            unsafe { acpi_ex_enter_interpreter() };
+            status = unsafe { acpi_ps_parse_aml(walk_state) };
+            unsafe { acpi_ex_exit_interpreter() };
+        }
+    }
+    unsafe { acpi_ps_delete_parse_tree(parse_root) };
+    return_ACPI_STATUS__429!(status);
 }
 
 // FUNCTION:    acpi_ns_parse_table
@@ -3824,28 +4116,31 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Parse AML within an ACPI table and return a tree of ops
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_parse_table(table_index: u32, start_node: *mut acpi_namespace_node) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__92!();
-// Executes the AML table as one large control method.
-// The point of this is to execute any module-level code in-place
-// as the table is parsed. Some AML code depends on this behavior.
-//
-// Note: This causes the table to only have a single-pass parse.
-// However, this is compatible with other ACPI implementations.
-loop {
-if ACPI_IS_DEBUG_ENABLED!(64u32, 16i32) {
-unsafe { acpi_debug_print_raw(64u32, 264u32, c"acpi_ns_parse_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"%s: **** Start table execution pass\n".as_ptr() as *const u8, c"acpi_ns_parse_table".as_ptr() as *mut u8) };
-}
-if true {
-break;
-}
-}
-status = acpi_ns_execute_table(table_index, start_node);
-return_ACPI_STATUS__390!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ns_parse_table(
+    table_index: u32,
+    start_node: *mut acpi_namespace_node,
+) -> u32 {
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__250!();
+    // Executes the AML table as one large control method.
+    // The point of this is to execute any module-level code in-place
+    // as the table is parsed. Some AML code depends on this behavior.
+    //
+    // Note: This causes the table to only have a single-pass parse.
+    // However, this is compatible with other ACPI implementations.
+    ACPI_DEBUG_PRINT_RAW__2!(
+        0x00000040i32 as u32,
+        0x00000010i32,
+        264i32,
+        c"acpi_ns_parse_table".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"%s: **** Start table execution pass\n".as_ptr() as *mut u8,
+        c"acpi_ns_parse_table".as_ptr() as *mut u8
+    );
+    status = acpi_ns_execute_table(table_index, start_node);
+    return_ACPI_STATUS__471!(status);
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

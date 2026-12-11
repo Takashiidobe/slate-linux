@@ -1125,20 +1125,23 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 macro_rules! __WRITE_ONCE__3 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i32, $val) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i32, $val)
+        };
+    };
 }
-}
-};
+
+macro_rules! ___wait_is_interruptible {
+    ($state:expr) => {
+        !(1i32 != 0i32) || ($state) & (0x00000001 | 0x00000100) != 0
+    };
 }
 
 /// __acquire() - function to acquire context lock exclusively
@@ -1146,23 +1149,27 @@ break;
 ///
 /// No-op function that acquires the given context lock instance @x exclusively.
 macro_rules! __acquire {
-() => {
-__acquire_ctx_lock!();
-};
+    () => {
+        __acquire_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__5 {
-() => {
-((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__4 {
+    () => {
+        ((const { core::mem::size_of::<i32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<i32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<i32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<i32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// __release() - function to release context lock exclusively
@@ -1170,16 +1177,13 @@ macro_rules! __native_word__5 {
 ///
 /// No-op function that releases the given context lock instance @x.
 macro_rules! __release {
-() => {
-__release_ctx_lock!();
-};
+    () => {
+        __release_ctx_lock!();
+    };
 }
 
 macro_rules! __release_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -1189,104 +1193,88 @@ while false {
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__154 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__114!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+macro_rules! container_of__89 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__110!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! might_sleep {
-() => {
-loop {
-might_resched();
-if true {
-break;
-}
-}
-};
+    () => {
+        might_resched();
+    };
 }
 
-macro_rules! offsetof__114 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, cb_head) as u64
-};
+macro_rules! offsetof__110 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, cb_head) as u64
+    };
 }
 
 macro_rules! raw_spin_lock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_lock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock_irq($lock) };
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_unlock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock_irq($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 macro_rules! spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
-__release!();
-__acquire!();
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
+        __release!();
+        __acquire!();
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! wake_up_locked {
-($x:expr) => {
-unsafe { __wake_up_locked($x, 3u32, 1i32) };
-};
+    ($x:expr) => {
+        unsafe { __wake_up_locked($x, (0x00000001i32 | 0x00000002i32) as u32, 1i32) };
+    };
 }
 
 unsafe extern "C" {
@@ -1298,13 +1286,24 @@ unsafe extern "C" {
     fn _raw_spin_lock_irqsave(arg0: *mut raw_spinlock) -> u64;
     fn _raw_spin_unlock_irq(arg0: *mut raw_spinlock);
     fn _raw_spin_unlock_irqrestore(arg0: *mut raw_spinlock, arg1: u64);
-    fn __init_waitqueue_head(arg0: *mut wait_queue_head, arg1: *const u8, arg2: *mut lock_class_key);
+    fn __init_waitqueue_head(
+        arg0: *mut wait_queue_head,
+        arg1: *const u8,
+        arg2: *mut lock_class_key,
+    );
     fn __wake_up_locked(arg0: *mut wait_queue_head, arg1: u32, arg2: i32);
     fn init_wait_entry(arg0: *mut wait_queue_entry, arg1: i32);
-    fn prepare_to_wait_event(arg0: *mut wait_queue_head, arg1: *mut wait_queue_entry, arg2: i32) -> i64;
+    fn prepare_to_wait_event(
+        arg0: *mut wait_queue_head,
+        arg1: *mut wait_queue_entry,
+        arg2: i32,
+    ) -> i64;
     fn finish_wait(arg0: *mut wait_queue_head, arg1: *mut wait_queue_entry);
     fn schedule();
-    fn call_rcu(arg0: *mut callback_head, arg1: Option<unsafe extern "C" fn(*mut callback_head)>);
+    fn call_rcu(
+        arg0: *mut callback_head,
+        arg1: Option<unsafe extern "C" fn(*mut callback_head)>,
+    );
     fn synchronize_rcu();
     fn rcu_barrier();
     fn __compiletime_assert_111();
@@ -1328,10 +1327,9 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1340,6 +1338,12 @@ struct list_head {
     prev: *mut list_head,
 }
 
+impl list_head {
+    const ZERO: Self = Self {
+        next: core::ptr::null_mut(),
+        prev: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1348,14 +1352,12 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -1367,7 +1369,6 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -1376,19 +1377,15 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -1405,34 +1402,29 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1440,12 +1432,15 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[inline(always)]
 fn might_resched() {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__might_resched as *const ()) };
-unsafe { __v0.unwrap()() };
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__might_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() };
 }
 
 #[repr(C)]
@@ -1454,10 +1449,10 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__might_resched_44: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__might_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__might_resched_44: *mut () = core::ptr::addr_of_mut!(__SCK__might_resched)
+    as *mut ();
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1465,28 +1460,46 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spinlock_check(lock: *mut spinlock) -> *mut raw_spinlock {
-unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
+    unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
 }
+
+const GP_IDLE: u32 = 0;
+
+const GP_ENTER: u32 = 1;
+
+const GP_PASSED: u32 = 2;
+
+const GP_EXIT: u32 = 3;
+
+const GP_REPLAY: u32 = 4;
 
 #[inline(always)]
 fn spin_lock_irq(lock: *mut spinlock) {
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock_irq!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock_irq(lock: *mut spinlock) {
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock_irq!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock_irqrestore(lock: *mut spinlock, flags: u64) {
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }, flags);
+    unsafe {
+        raw_spin_unlock_irqrestore!(
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock),
+            flags
+        );
+    }
 }
 
 #[repr(C)]
@@ -1498,6 +1511,14 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
+impl wait_queue_entry {
+    const ZERO: Self = Self {
+        flags: 0u32,
+        private: core::ptr::null_mut(),
+        func: None,
+        entry: list_head::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1505,7 +1526,6 @@ struct wait_queue_head {
     lock: spinlock,
     head: list_head,
 }
-
 
 // explicit shadow
 // wait_event - sleep until a condition gets true
@@ -1518,8 +1538,11 @@ struct wait_queue_head {
 //
 // wake_up() has to be called after changing any variable that could
 // change the result of the wait condition.
-fn call_rcu_hurry(head: *mut callback_head, func: Option<unsafe extern "C" fn(*mut callback_head)>) {
-unsafe { call_rcu(head, func) };
+fn call_rcu_hurry(
+    head: *mut callback_head,
+    func: Option<unsafe extern "C" fn(*mut callback_head)>,
+) {
+    unsafe { call_rcu(head, func) };
 }
 
 #[repr(C)]
@@ -1531,496 +1554,523 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn rcu_sync_enter(rsp: *mut rcu_sync) {
-let mut __wq_entry: core::mem::MaybeUninit<wait_queue_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut wait_queue_entry = core::ptr::addr_of_mut!(__wq_entry) as *mut wait_queue_entry;
-let mut gp_state: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut i32 = core::ptr::addr_of_mut!(gp_state) as *mut i32;
-unsafe {
-{
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-spin_lock_irq(core::ptr::addr_of_mut!((*rsp).gp_wait.lock));
-*__slate_slot_13 = (*rsp).gp_state;
-if *__slate_slot_13 == 0 {
-loop {
-if true {
-__WRITE_ONCE__3!((*rsp).gp_state, 1i32);
-if true {
-break;
-}
-}
-}
-let __ret_warn_on: i32 = ((*rsp).gp_count != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("121: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 121b - ., 3; .popsection\n# {0}", const 121 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_sync_enter_15, sym __slate_asm_string_rcu_sync_enter_16, const 113 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("122: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 122b - ., 4; .popsection\n# {0}", const 122 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-// Note that we could simply do rcu_sync_call(rsp) here and
-// avoid the "if (gp_state == GP_IDLE)" block below.
-//
-// However, synchronize_rcu() can be faster if rcu_expedited
-// or rcu_blocking_is_gp() is true.
-//
-// Another reason is that we can't wait for rcu callback if
-// we are called at early boot time but this shouldn't happen.
-}
-}
-let __v8: i32 = (*rsp).gp_count;
-(*rsp).gp_count = __v8.wrapping_add(1);
-spin_unlock_irq(core::ptr::addr_of_mut!((*rsp).gp_wait.lock));
-if *__slate_slot_13 == 0 {
-// See the comment above, this simply does the "synchronous"
-// call_rcu(rcu_sync_func) which does GP_ENTER -> GP_PASSED.
-synchronize_rcu();
-rcu_sync_func(core::ptr::addr_of_mut!((*rsp).cb_head));
-// Not really needed, wait_event() would see GP_PASSED.
-return;
-} else {
-loop {
-might_sleep!();
-while false {
-}
-let __v6: i32 = core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32);
-if __v6 >= 2 {
-break;
-} else {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize);
-init_wait_entry(core::ptr::addr_of_mut!(*__slate_slot_4), if false { 1i32 } else { 0i32 });
-loop {
-prepare_to_wait_event(core::ptr::addr_of_mut!((*rsp).gp_wait), core::ptr::addr_of_mut!(*__slate_slot_4), 2i32);
-while false {
-}
-let __v1: i32 = core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32);
-if __v1 >= 2 {
-break;
-} else {
-schedule();
-while false {
-}
-let __v0: i32 = core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32);
-if __v0 >= 2 {
-break;
-}
-}
-}
-finish_wait(core::ptr::addr_of_mut!((*rsp).gp_wait), core::ptr::addr_of_mut!(*__slate_slot_4));
-if true {
-break;
-}
-}
-}
-}
-}
+    let mut gp_state: i32 = 0;
+    spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
+    gp_state = unsafe { (*rsp).gp_state };
+    if gp_state == (GP_IDLE as i32) {
+        if !(__native_word__4!()
+            || ((const { core::mem::size_of::<i32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_120() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__3!((*rsp).gp_state, GP_ENTER as i32);
+        }
+        let __ret_warn_on: i32 = ((unsafe { (*rsp).gp_count }) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "121: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 121b - ., 3; .popsection\n# {0}",
+                    const 121i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_rcu_sync_enter_0,
+                    sym __slate_asm_string_rcu_sync_enter_1,
+                    const 113i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "122: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 122b - ., 4; .popsection\n# {0}",
+                    const 122i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        // Note that we could simply do rcu_sync_call(rsp) here and
+        // avoid the "if (gp_state == GP_IDLE)" block below.
+        //
+        // However, synchronize_rcu() can be faster if rcu_expedited
+        // or rcu_blocking_is_gp() is true.
+        //
+        // Another reason is that we can't wait for rcu callback if
+        // we are called at early boot time but this shouldn't happen.
+    }
+    unsafe {
+        (*rsp).gp_count = (*rsp).gp_count.wrapping_add(1);
+    }
+    spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
+    if gp_state == (GP_IDLE as i32) {
+        // See the comment above, this simply does the "synchronous"
+        // call_rcu(rcu_sync_func) which does GP_ENTER -> GP_PASSED.
+        unsafe { synchronize_rcu() };
+        rcu_sync_func(unsafe { core::ptr::addr_of_mut!((*rsp).cb_head) });
+        // Not really needed, wait_event() would see GP_PASSED.
+        return;
+    }
+    might_sleep!();
+    let mut __v2: i32;
+    if !(((const { core::mem::size_of::<i32>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<i32>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<i32>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<i32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<i32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_123() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v2 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32)
+    };
+    if __v2 < (GP_PASSED as i32) {
+        let mut __wq_entry: wait_queue_entry = wait_queue_entry::ZERO;
+        {
+            let __slate_auto_bytes = (core::ptr::addr_of_mut!(__wq_entry) as *mut _)
+                as *mut u8;
+            unsafe {
+                core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize)
+            };
+        }
+        let mut __ret: i64 = 0;
+        unsafe { init_wait_entry(core::ptr::addr_of_mut!(__wq_entry), false as i32) };
+        '__slate_break_3: {
+            loop {
+                let __int: i64 = unsafe {
+                    prepare_to_wait_event(
+                        core::ptr::addr_of_mut!((*rsp).gp_wait),
+                        core::ptr::addr_of_mut!(__wq_entry),
+                        0x00000002i32,
+                    )
+                };
+                let mut __v4: i32;
+                if !(((const { core::mem::size_of::<i32>() }) as u64)
+                    == ((const { core::mem::size_of::<u8>() }) as u64)
+                    || ((const { core::mem::size_of::<i32>() }) as u64)
+                        == ((const { core::mem::size_of::<i16>() }) as u64)
+                    || ((const { core::mem::size_of::<i32>() }) as u64)
+                        == ((const { core::mem::size_of::<i32>() }) as u64)
+                    || ((const { core::mem::size_of::<i32>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)
+                    || ((const { core::mem::size_of::<i32>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_123() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v4 = unsafe {
+                    core::ptr::read_volatile(
+                        core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32,
+                    )
+                };
+                if __v4 >= (GP_PASSED as i32) {
+                    break;
+                }
+                if ___wait_is_interruptible!(0x00000002i32) && __int != 0 {
+                    __ret = __int;
+                    break '__slate_break_3;
+                }
+                unsafe { schedule() };
+                let mut __v6: i32;
+                if !(((const { core::mem::size_of::<i32>() }) as u64)
+                    == ((const { core::mem::size_of::<u8>() }) as u64)
+                    || ((const { core::mem::size_of::<i32>() }) as u64)
+                        == ((const { core::mem::size_of::<i16>() }) as u64)
+                    || ((const { core::mem::size_of::<i32>() }) as u64)
+                        == ((const { core::mem::size_of::<i32>() }) as u64)
+                    || ((const { core::mem::size_of::<i32>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)
+                    || ((const { core::mem::size_of::<i32>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_123() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v6 = unsafe {
+                    core::ptr::read_volatile(
+                        core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32,
+                    )
+                };
+                if __v6 >= (GP_PASSED as i32) {
+                    break;
+                }
+            }
+            unsafe {
+                finish_wait(
+                    core::ptr::addr_of_mut!((*rsp).gp_wait),
+                    core::ptr::addr_of_mut!(__wq_entry),
+                )
+            };
+        }
+        __ret;
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_sync_exit(rsp: *mut rcu_sync) {
-let mut __v0: i64;
-{
-let mut __ret_warn_on: i32 = 0;
-let mut __v1: i32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_124() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32) };
-__ret_warn_on = (__v1 == 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("125: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 125b - ., 3; .popsection\n# {0}", const 125 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_sync_exit_3, sym __slate_asm_string_rcu_sync_exit_4, const 154 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("126: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 126b - ., 4; .popsection\n# {0}", const 126 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
-let mut __v7: i64;
-let __ret_warn_on: i32 = ((unsafe { (*rsp).gp_count }) == 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("127: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 127b - ., 3; .popsection\n# {0}", const 127 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_sync_exit_8, sym __slate_asm_string_rcu_sync_exit_9, const 157 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("128: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 128b - ., 4; .popsection\n# {0}", const 128 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v7 = (__ret_warn_on != 0) as i64;
-let __v13: i32 = unsafe { (*rsp).gp_count };
-let __v14: i32 = __v13.wrapping_sub(1);
-unsafe {
-(*rsp).gp_count = __v14;
-}
-if __v14 == 0 {
-if (unsafe { (*rsp).gp_state }) == 2 {
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_129() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*rsp).gp_state, 3i32);
-if true {
-break;
-}
-}
-rcu_sync_call(rsp);
-} else {
-if (unsafe { (*rsp).gp_state }) == 3 {
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_130() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*rsp).gp_state, 4i32);
-if true {
-break;
-}
-}
-}
-}
-}
-spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
+    let mut __v0: i32;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<i32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_124() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32)
+    };
+    let __ret_warn_on: i32 = (__v0 == (GP_IDLE as i32)) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "125: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 125b - ., 3; .popsection\n# {0}",
+                const 125i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_sync_exit_1,
+                sym __slate_asm_string_rcu_sync_exit_2,
+                const 154i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "126: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 126b - ., 4; .popsection\n# {0}",
+                const 126i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
+    let __ret_warn_on: i32 = ((unsafe { (*rsp).gp_count }) == 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "127: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 127b - ., 3; .popsection\n# {0}",
+                const 127i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_sync_exit_3,
+                sym __slate_asm_string_rcu_sync_exit_4,
+                const 157i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "128: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 128b - ., 4; .popsection\n# {0}",
+                const 128i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    let __v5: i32 = unsafe { (*rsp).gp_count.wrapping_sub(1) };
+    unsafe {
+        (*rsp).gp_count = __v5;
+    }
+    if __v5 == 0 {
+        if (unsafe { (*rsp).gp_state }) == (GP_PASSED as i32) {
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<i32>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_129() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*rsp).gp_state, GP_EXIT as i32);
+            }
+            rcu_sync_call(rsp);
+        } else {
+            if (unsafe { (*rsp).gp_state }) == (GP_EXIT as i32) {
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<i32>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_130() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*rsp).gp_state, GP_REPLAY as i32);
+                }
+            }
+        }
+    }
+    spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_sync_dtor(rsp: *mut rcu_sync) {
-let mut gp_state: i32 = 0;
-let mut __v0: i64;
-{
-let mut __ret_warn_on: i32 = 0;
-let mut __v1: i32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_131() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32) };
-__ret_warn_on = (__v1 == 2) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("132: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 132b - ., 3; .popsection\n# {0}", const 132 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_sync_dtor_3, sym __slate_asm_string_rcu_sync_dtor_4, const 177 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("133: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 133b - ., 4; .popsection\n# {0}", const 133 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
-let mut __v7: i64;
-{
-let __ret_warn_on: i32 = ((unsafe { (*rsp).gp_count }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("134: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 134b - ., 3; .popsection\n# {0}", const 134 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_sync_dtor_8, sym __slate_asm_string_rcu_sync_dtor_9, const 180 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("135: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 135b - ., 4; .popsection\n# {0}", const 135 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v7 = (__ret_warn_on != 0) as i64;
-}
-if (unsafe { (*rsp).gp_state }) == 4 {
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_136() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*rsp).gp_state, 3i32);
-if true {
-break;
-}
-}
-}
-gp_state = unsafe { (*rsp).gp_state };
-spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
-if gp_state != 0 {
-unsafe { rcu_barrier() };
-let mut __v15: i64;
-let __ret_warn_on: i32 = ((unsafe { (*rsp).gp_state }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("137: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 137b - ., 3; .popsection\n# {0}", const 137 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_sync_dtor_16, sym __slate_asm_string_rcu_sync_dtor_17, const 188 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("138: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 138b - ., 4; .popsection\n# {0}", const 138 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v15 = (__ret_warn_on != 0) as i64;
-}
+    let mut gp_state: i32 = 0;
+    let mut __v0: i32;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<i32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_131() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32)
+    };
+    let __ret_warn_on: i32 = (__v0 == (GP_PASSED as i32)) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "132: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 132b - ., 3; .popsection\n# {0}",
+                const 132i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_sync_dtor_1,
+                sym __slate_asm_string_rcu_sync_dtor_2,
+                const 177i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "133: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 133b - ., 4; .popsection\n# {0}",
+                const 133i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
+    let __ret_warn_on: i32 = ((unsafe { (*rsp).gp_count }) != 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "134: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 134b - ., 3; .popsection\n# {0}",
+                const 134i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_sync_dtor_3,
+                sym __slate_asm_string_rcu_sync_dtor_4,
+                const 180i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "135: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 135b - ., 4; .popsection\n# {0}",
+                const 135i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    if (unsafe { (*rsp).gp_state }) == (GP_REPLAY as i32) {
+        if !(__native_word__4!()
+            || ((const { core::mem::size_of::<i32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_136() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__3!((*rsp).gp_state, GP_EXIT as i32);
+        }
+    }
+    gp_state = unsafe { (*rsp).gp_state };
+    spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) });
+    if gp_state != (GP_IDLE as i32) {
+        unsafe { rcu_barrier() };
+        let __ret_warn_on: i32 = ((unsafe { (*rsp).gp_state }) != (GP_IDLE as i32))
+            as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "137: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 137b - ., 3; .popsection\n# {0}",
+                    const 137i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_rcu_sync_dtor_5,
+                    sym __slate_asm_string_rcu_sync_dtor_6,
+                    const 188i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "138: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 138b - ., 4; .popsection\n# {0}",
+                    const 138i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 /// rcu_sync_init() - Initialize an rcu_sync structure
 /// @rsp: Pointer to rcu_sync structure to be initialized
 #[unsafe(no_mangle)]
 extern "C" fn rcu_sync_init(rsp: *mut rcu_sync) {
-unsafe { memset(rsp as *mut (), 0i32, core::mem::size_of::<rcu_sync>() as u64) };
-loop {
-unsafe { __init_waitqueue_head(core::ptr::addr_of_mut!((*rsp).gp_wait), c"&rsp->gp_wait".as_ptr() as *const u8, core::ptr::addr_of_mut!(__key)) };
-if true {
-break;
-}
-}
+    unsafe { memset(rsp as *mut (), 0i32, core::mem::size_of::<rcu_sync>() as u64) };
+    unsafe {
+        __init_waitqueue_head(
+            core::ptr::addr_of_mut!((*rsp).gp_wait),
+            c"&rsp->gp_wait".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(__key),
+        )
+    };
 }
 
 static mut __key: lock_class_key = unsafe { core::mem::zeroed() };
 
 #[unsafe(link_section = ".text.slate_distinct.sync.rcu_sync_func")]
 extern "C" fn rcu_sync_func(rhp: *mut callback_head) {
-let rsp: *mut rcu_sync = container_of__154!(rhp, rcu_sync);
-let mut flags: u64 = 0;
-let mut __v1: i64;
-{
-let mut __ret_warn_on: i32 = 0;
-let mut __v2: i32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_111() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32) };
-__ret_warn_on = (__v2 == 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("112: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 112b - ., 3; .popsection\n# {0}", const 112 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_sync_func_4, sym __slate_asm_string_rcu_sync_func_5, const 62 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("113: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 113b - ., 4; .popsection\n# {0}", const 113 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-let mut __v8: i64;
-let mut __ret_warn_on: i32 = 0;
-let mut __v9: i32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_114() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v9 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32) };
-__ret_warn_on = (__v9 == 2) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("115: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 115b - ., 3; .popsection\n# {0}", const 115 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_sync_func_11, sym __slate_asm_string_rcu_sync_func_12, const 63 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("116: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 116b - ., 4; .popsection\n# {0}", const 116 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) }, flags);
-if (unsafe { (*rsp).gp_count }) != 0 {
-// We're at least a GP after the GP_IDLE->GP_ENTER transition.
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_117() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*rsp).gp_state, 2i32);
-if true {
-break;
-}
-}
-wake_up_locked!(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait) });
-} else {
-if (unsafe { (*rsp).gp_state }) == 4 {
-// A new rcu_sync_exit() has happened; requeue the callback to
-// catch a later GP.
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_118() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*rsp).gp_state, 3i32);
-if true {
-break;
-}
-}
-rcu_sync_call(rsp);
-} else {
-// We're at least a GP after the last rcu_sync_exit(); everybody
-// will now have observed the write side critical section.
-// Let 'em rip!
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<i32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_119() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*rsp).gp_state, 0i32);
-if true {
-break;
-}
-}
-}
-}
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) }, flags);
+    let rsp: *mut rcu_sync = container_of__89!(rhp, rcu_sync);
+    let mut flags: u64 = 0;
+    let mut __v1: i32;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<i32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_111() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32)
+    };
+    let __ret_warn_on: i32 = (__v1 == (GP_IDLE as i32)) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "112: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 112b - ., 3; .popsection\n# {0}",
+                const 112i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_sync_func_2,
+                sym __slate_asm_string_rcu_sync_func_3,
+                const 62i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "113: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 113b - ., 4; .popsection\n# {0}",
+                const 113i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    let mut __v4: i32;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<i32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_114() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v4 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsp).gp_state) as *const i32)
+    };
+    let __ret_warn_on: i32 = (__v4 == (GP_PASSED as i32)) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "115: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 115b - ., 3; .popsection\n# {0}",
+                const 115i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_sync_func_5,
+                sym __slate_asm_string_rcu_sync_func_6,
+                const 63i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "116: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 116b - ., 4; .popsection\n# {0}",
+                const 116i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*rsp).gp_wait.lock), flags);
+    }
+    if (unsafe { (*rsp).gp_count }) != 0 {
+        // We're at least a GP after the GP_IDLE->GP_ENTER transition.
+        if !(__native_word__4!()
+            || ((const { core::mem::size_of::<i32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_117() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__3!((*rsp).gp_state, GP_PASSED as i32);
+            wake_up_locked!(core::ptr::addr_of_mut!((*rsp).gp_wait));
+        }
+    } else {
+        if (unsafe { (*rsp).gp_state }) == (GP_REPLAY as i32) {
+            // A new rcu_sync_exit() has happened; requeue the callback to
+            // catch a later GP.
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<i32>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_118() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*rsp).gp_state, GP_EXIT as i32);
+            }
+            rcu_sync_call(rsp);
+        } else {
+            // We're at least a GP after the last rcu_sync_exit(); everybody
+            // will now have observed the write side critical section.
+            // Let 'em rip!
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<i32>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_119() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*rsp).gp_state, GP_IDLE as i32);
+            }
+        }
+    }
+    spin_unlock_irqrestore(
+        unsafe { core::ptr::addr_of_mut!((*rsp).gp_wait.lock) },
+        flags,
+    );
 }
 
 fn rcu_sync_call(rsp: *mut rcu_sync) {
-call_rcu_hurry(unsafe { core::ptr::addr_of_mut!((*rsp).cb_head) }, Some(rcu_sync_func));
+    call_rcu_hurry(
+        unsafe { core::ptr::addr_of_mut!((*rsp).cb_head) },
+        Some(rcu_sync_func),
+    );
 }
 
 // rcu_sync_func() - Callback function managing reader access to fastpath
@@ -2067,34 +2117,34 @@ call_rcu_hurry(unsafe { core::ptr::addr_of_mut!((*rsp).cb_head) }, Some(rcu_sync
 // they can once again use their fastpaths.
 // rcu_sync_dtor() - Clean up an rcu_sync structure
 // @rsp: Pointer to rcu_sync structure to be cleaned up
-static __slate_asm_string_rcu_sync_dtor_16: [u8; 1] = *b"\0";
+static __slate_asm_string_rcu_sync_dtor_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rcu_sync_dtor_17: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
+static __slate_asm_string_rcu_sync_dtor_2: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
 
 static __slate_asm_string_rcu_sync_dtor_3: [u8; 1] = *b"\0";
 
 static __slate_asm_string_rcu_sync_dtor_4: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
 
-static __slate_asm_string_rcu_sync_dtor_8: [u8; 1] = *b"\0";
+static __slate_asm_string_rcu_sync_dtor_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rcu_sync_dtor_9: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
+static __slate_asm_string_rcu_sync_dtor_6: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
 
-static __slate_asm_string_rcu_sync_enter_15: [u8; 1] = *b"\0";
+static __slate_asm_string_rcu_sync_enter_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rcu_sync_enter_16: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
+static __slate_asm_string_rcu_sync_enter_1: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
+
+static __slate_asm_string_rcu_sync_exit_1: [u8; 1] = *b"\0";
+
+static __slate_asm_string_rcu_sync_exit_2: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
 
 static __slate_asm_string_rcu_sync_exit_3: [u8; 1] = *b"\0";
 
 static __slate_asm_string_rcu_sync_exit_4: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
 
-static __slate_asm_string_rcu_sync_exit_8: [u8; 1] = *b"\0";
+static __slate_asm_string_rcu_sync_func_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rcu_sync_exit_9: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
+static __slate_asm_string_rcu_sync_func_3: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
 
-static __slate_asm_string_rcu_sync_func_11: [u8; 1] = *b"\0";
+static __slate_asm_string_rcu_sync_func_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rcu_sync_func_12: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
-
-static __slate_asm_string_rcu_sync_func_4: [u8; 1] = *b"\0";
-
-static __slate_asm_string_rcu_sync_func_5: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";
+static __slate_asm_string_rcu_sync_func_6: [u8; 47] = *b"/home/takashi/c-corpus/linux/kernel/rcu/sync.c\0";

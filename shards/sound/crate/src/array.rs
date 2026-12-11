@@ -2534,59 +2534,30 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
-}
-
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
-}
-
-macro_rules! krealloc_node {
-($_o:expr, $_s:expr, $_f:expr, $_n:expr) => {
-krealloc_node_align!($_o, $_s, 1i32, $_f, $_n)
-};
-}
-
-macro_rules! krealloc_node_align {
-($p:expr, $new_size:expr, $align:expr, $flags:expr, $nid:expr) => {
-alloc_hooks!(unsafe { krealloc_node_align_noprof(($p) as *const (), ($new_size) as u64, ($align) as u64, $flags, $nid) })
-};
+    () => {};
 }
 
 macro_rules! snd_BUG_ON {
-($condition:expr) => {
-{
-let mut __v: i64;
-let __v2: i32 = !(!$condition) as i32;
-__v = (__v2 != 0) as i64;
-__v
-}
-};
+    ($condition:expr) => {
+        {
+            let mut __v: i64;
+            let __ret_warn_on: i32 = !(!$condition) as i32;
+            __v = !(!(__ret_warn_on != 0)) as i64;
+            __v
+        }
+    };
 }
 
 unsafe extern "C" {
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
-    fn krealloc_node_align_noprof(arg0: *const (), arg1: u64, arg2: u64, arg3: u32, arg4: i32) -> *mut ();
+    fn krealloc_node_align_noprof(
+        arg0: *const (),
+        arg1: u64,
+        arg2: u64,
+        arg3: u32,
+        arg4: i32,
+    ) -> *mut ();
     fn kfree(arg0: *const ());
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
 }
@@ -2601,14 +2572,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2617,10 +2586,17 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2632,44 +2608,96 @@ struct snd_array {
     list: *mut (),
 }
 
-
 // limit by controller side
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.array.snd_array_new")]
 extern "C" fn snd_array_new(array: *mut snd_array) -> *mut () {
-if snd_BUG_ON!((unsafe { (*array).elem_size }) == 0) != 0 {
-return core::ptr::null_mut::<()>();
-}
-if (unsafe { (*array).used }) >= unsafe { (*array).alloced } {
-let num: i32 = unsafe { (*array).alloced }.wrapping_add(unsafe { (*array).alloc_align }) as i32;
-let oldsize: i32 = unsafe { (*array).alloced }.wrapping_mul(unsafe { (*array).elem_size }) as i32;
-let size: i32 = (num.wrapping_add(1) as u32).wrapping_mul(unsafe { (*array).elem_size }) as i32;
-if snd_BUG_ON!(num >= 4096) != 0 {
-return core::ptr::null_mut::<()>();
-}
-let nlist: *mut () = krealloc_node!(unsafe { (*array).list }, size, 3264u32, 1i32.wrapping_neg());
-if nlist.is_null() {
-return core::ptr::null_mut::<()>();
-}
-unsafe { memset((nlist as *const u8).wrapping_offset(oldsize as isize) as *mut (), 0i32, size.wrapping_sub(oldsize) as u64) };
-unsafe {
-(*array).list = nlist;
-}
-unsafe {
-(*array).alloced = num as u32;
-}
-}
-let __v10: u32 = unsafe { (*array).used };
-unsafe {
-(*array).used = __v10.wrapping_add(1);
-}
-snd_array_elem(array, __v10)
+    if snd_BUG_ON!(!((unsafe { (*array).elem_size }) != 0)) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    if unsafe { (*array).used >= (*array).alloced } {
+        let num: i32 = unsafe {
+            (*array).alloced.wrapping_add((*array).alloc_align) as i32
+        };
+        let oldsize: i32 = unsafe {
+            (*array).alloced.wrapping_mul((*array).elem_size) as i32
+        };
+        let size: i32 = (num.wrapping_add(1) as u32)
+            .wrapping_mul(unsafe { (*array).elem_size }) as i32;
+        let mut nlist: *mut () = core::ptr::null_mut();
+        if snd_BUG_ON!(num >= 4096) != 0 {
+            return core::ptr::null_mut::<()>();
+        }
+        let mut __v2: *mut ();
+        let mut __v3: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = unsafe {
+                krealloc_node_align_noprof(
+                    (*array).list as *const (),
+                    size as u64,
+                    1u64,
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                    -1i32,
+                )
+            };
+            alloc_tag_restore!();
+        } else {
+            _res = unsafe {
+                krealloc_node_align_noprof(
+                    (*array).list as *const (),
+                    size as u64,
+                    1u64,
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                    -1i32,
+                )
+            };
+        }
+        __v3 = _res;
+        __v2 = __v3;
+        nlist = __v2;
+        if ::slate_support::opaque_is_null(nlist) {
+            return core::ptr::null_mut::<()>();
+        }
+        unsafe {
+            memset(
+                (nlist as *const u8).wrapping_offset(oldsize as isize) as *mut (),
+                0i32,
+                size.wrapping_sub(oldsize) as u64,
+            )
+        };
+        unsafe {
+            (*array).list = nlist;
+            (*array).alloced = num as u32;
+        }
+    }
+    let __v4: u32 = unsafe { (*array).used };
+    unsafe {
+        (*array).used = __v4.wrapping_add(1);
+    }
+    snd_array_elem(array, __v4)
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_snd_array_new: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_snd_array_free: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym snd_array_new, sym snd_array_free, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_snd_array_new: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_snd_array_free: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym snd_array_new,
+    sym snd_array_free,
+    options(att_syntax),
+);
 
 fn snd_array_elem(array: *mut snd_array, idx: u32) -> *mut () {
-(unsafe { ((*array).list as *const u8).wrapping_offset(idx.wrapping_mul((*array).elem_size) as isize) }) as *mut ()
+    unsafe {
+        ((*array).list as *const u8)
+            .wrapping_offset(idx.wrapping_mul((*array).elem_size) as isize) as *mut ()
+    }
 }
 
 // snd_array_new - get a new element from the given array
@@ -2681,25 +2709,29 @@ fn snd_array_elem(array: *mut snd_array, idx: u32) -> *mut () {
 // Returns NULL if allocation failed.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_snd_array_new_515: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut snd_array) -> *mut ()>, *mut ()>(Some(snd_array_new)) };
+static mut __UNIQUE_ID_addressable_snd_array_new_515: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut snd_array) -> *mut ()>, *mut ()>(
+        Some(snd_array_new),
+    )
+};
 
 /// snd_array_free - free the given array elements
 /// @array: the array object
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.array.snd_array_free")]
 extern "C" fn snd_array_free(array: *mut snd_array) {
-unsafe { kfree((*array).list as *const ()) };
-unsafe {
-(*array).used = 0;
-}
-unsafe {
-(*array).alloced = 0;
-}
-unsafe {
-(*array).list = core::ptr::null_mut::<()>();
-}
+    unsafe { kfree((*array).list as *const ()) };
+    unsafe {
+        (*array).used = 0;
+        (*array).alloced = 0;
+        (*array).list = core::ptr::null_mut::<()>();
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_snd_array_free_516: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut snd_array)>, *mut ()>(Some(snd_array_free)) };
+static mut __UNIQUE_ID_addressable_snd_array_free_516: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut snd_array)>, *mut ()>(
+        Some(snd_array_free),
+    )
+};

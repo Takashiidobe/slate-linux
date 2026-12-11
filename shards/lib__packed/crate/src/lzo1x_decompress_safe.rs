@@ -2354,6 +2354,14 @@
 // buffer for the variables
 // What your module does.
 // Only touch one cacheline for common rbtree-for-core-layout case.
+// __put_unaligned_t - write an unaligned value to memory.
+// @type:	the type of the value to store.
+// @val:	the value to store.
+// @ptr:	the pointer to store to.
+//
+// Use memcpy to affect an unaligned type sized store avoiding undefined
+// behavior from approaches like type punning that require -fno-strict-aliasing
+// in order to be correct. The void* cast silences ubsan warnings.
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -2374,76 +2382,117 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! COPY4 {
-($dst:expr, $src:expr) => {
-put_unaligned__2!(get_unaligned__3!(($src) as *const u32), ($dst) as *mut u32);
-};
+    ($dst:expr, $src:expr) => {
+        let mut __put_unaligned_val: u32 = 0;
+        let mut __v: u32;
+        let __get_unaligned_ctrl_type: Option<&u32> = None;
+        let mut __get_unaligned_val: u32 = 0;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                ((($src) as *const u32) as *mut ()) as *const u8,
+                core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                (core::mem::size_of::<u32>() as u64) as usize,
+            )
+        };
+        __v = __get_unaligned_val;
+        __put_unaligned_val = __v;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                ((($dst) as *mut u32) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u32>() as u64) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! COPY8 {
-($dst:expr, $src:expr) => {
-put_unaligned!(get_unaligned!(($src) as *const u64), ($dst) as *mut u64);
-};
+    ($dst:expr, $src:expr) => {
+        let mut __put_unaligned_val: u64 = 0;
+        let mut __v: u64;
+        let __get_unaligned_ctrl_type: Option<&u64> = None;
+        let mut __get_unaligned_val: u64 = 0;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                ((($src) as *const u64) as *mut ()) as *const u8,
+                core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                (core::mem::size_of::<u64>() as u64) as usize,
+            )
+        };
+        __v = __get_unaligned_val;
+        __put_unaligned_val = __v;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                ((($dst) as *mut u64) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u64>() as u64) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! HAVE_IP {
-($x:expr, $ip_end:expr, $ip:expr) => {
-(((unsafe { $ip_end.offset_from(($ip) as *const u8) }) as i64) as u64) >= (($x) as u64)
-};
+    ($x:expr, $ip_end:expr, $ip:expr) => {
+        (unsafe { ($ip_end.offset_from(($ip) as *const u8) as i64) as u64 })
+            >= (($x) as u64)
+    };
 }
 
 macro_rules! HAVE_OP {
-($x:expr, $op_end:expr, $op:expr) => {
-(((unsafe { $op_end.offset_from(($op) as *mut u8) }) as i64) as u64) >= (($x) as u64)
-};
+    ($x:expr, $op_end:expr, $op:expr) => {
+        (unsafe { ($op_end.offset_from(($op) as *mut u8) as i64) as u64 })
+            >= (($x) as u64)
+    };
 }
 
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__2 {
-($ptr:expr) => {
-{
-let mut __v: u64;
-core::ptr::null::<u64>();
-let mut __v3: u64 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u64>() as u64) };
-__v = __v3;
-__v
-}
-};
+macro_rules! LZO_E_ERROR {
+    () => {
+        1i32.wrapping_neg()
+    };
 }
 
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__4 {
-($ptr:expr) => {
-{
-let mut __v: u32;
-core::ptr::null::<u32>();
-let mut __v3: u32 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u32>() as u64) };
-__v = __v3;
-__v
+macro_rules! LZO_E_INPUT_NOT_CONSUMED {
+    () => {
+        8i32.wrapping_neg()
+    };
 }
-};
+
+macro_rules! LZO_E_INPUT_OVERRUN {
+    () => {
+        4i32.wrapping_neg()
+    };
 }
+
+macro_rules! LZO_E_LOOKBEHIND_OVERRUN {
+    () => {
+        6i32.wrapping_neg()
+    };
+}
+
+const LZO_E_OK: i32 = 0i32;
+
+macro_rules! LZO_E_OUTPUT_OVERRUN {
+    () => {
+        5i32.wrapping_neg()
+    };
+}
+
+const M2_MAX_OFFSET: i32 = 0x0800i32;
+
+/// This MAX_255_COUNT is the maximum number of times we can add 255 to a base
+/// count without overflowing an integer. The multiply will overflow when
+/// multiplying 255 by more than MAXINT/255. The sum will overflow earlier
+/// depending on the base count. Since the base count is taken from a u8
+/// and a few bits, it is safe to assume that it will always be lower than
+/// or equal to 2*255, thus we can always prevent any overflow by accepting
+/// two less 255 steps. See Documentation/staging/lzo.rst for more information.
+macro_rules! MAX_255_COUNT {
+    () => {
+        ((!0i32 as u64) / 255).wrapping_sub(2)
+    };
+}
+
+const MIN_ZERO_RUN_LENGTH: i32 = 4i32;
 
 /// __get_unaligned_t - read an unaligned value from memory.
 /// @type:	the type to load from the pointer.
@@ -2457,98 +2506,40 @@ __v
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t__3 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u16>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
-
-/// __put_unaligned_t - write an unaligned value to memory.
-/// @type:	the type of the value to store.
-/// @val:	the value to store.
-/// @ptr:	the pointer to store to.
-///
-/// Use memcpy to affect an unaligned type sized store avoiding undefined
-/// behavior from approaches like type punning that require -fno-strict-aliasing
-/// in order to be correct. The void* cast silences ubsan warnings.
-macro_rules! __put_unaligned_t {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u64 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u64>() as u64) };
-if true {
-break;
-}
-}
-};
-}
-
-/// __put_unaligned_t - write an unaligned value to memory.
-/// @type:	the type of the value to store.
-/// @val:	the value to store.
-/// @ptr:	the pointer to store to.
-///
-/// Use memcpy to affect an unaligned type sized store avoiding undefined
-/// behavior from approaches like type punning that require -fno-strict-aliasing
-/// in order to be correct. The void* cast silences ubsan warnings.
-macro_rules! __put_unaligned_t__3 {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u32 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u32>() as u64) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! get_unaligned__3 {
-($ptr:expr) => {
-__get_unaligned_t__4!($ptr)
-};
-}
-
-macro_rules! get_unaligned {
-($ptr:expr) => {
-__get_unaligned_t__2!($ptr)
-};
-}
-
-macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u16> = None;
+            let mut __get_unaligned_val: $type = 0u16;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 macro_rules! likely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
-macro_rules! put_unaligned__2 {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t__3!($val, $ptr);
-};
-}
-
-macro_rules! put_unaligned {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t!($val, $ptr);
-};
+macro_rules! likely {
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2559,466 +2550,612 @@ unsafe extern "C" {
 }
 
 fn get_unaligned_le16(p: *const ()) -> u16 {
-__get_unaligned_t__3!(u16, p)
+    (__get_unaligned_t__3!(u16, p) as u16) as u16
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lzo1x_decompress_safe.lzo1x_decompress_safe")]
-extern "C" fn lzo1x_decompress_safe(r#in: *const u8, in_len: u64, out: *mut u8, out_len: *mut u64) -> i32 {
-let mut oe: *mut u8 = unsafe { core::mem::zeroed() };
-let mut oe_1: *mut u8 = unsafe { core::mem::zeroed() };
-let mut oe_2: *mut u8 = unsafe { core::mem::zeroed() };
-let mut ie: *const u8 = unsafe { core::mem::zeroed() };
-let mut ip_last: *const u8 = unsafe { core::mem::zeroed() };
-let mut offset: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_62: *mut u64 = core::ptr::addr_of_mut!(offset) as *mut u64;
-let mut ip_last_1: *const u8 = unsafe { core::mem::zeroed() };
-let mut offset_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_100: *mut u64 = core::ptr::addr_of_mut!(offset_1) as *mut u64;
-let mut ip_last_2: *const u8 = unsafe { core::mem::zeroed() };
-let mut offset: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_129: *mut u64 = core::ptr::addr_of_mut!(offset) as *mut u64;
-let mut bitstream_version: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_138: *mut u8 = core::ptr::addr_of_mut!(bitstream_version) as *mut u8;
-let mut op_end: *mut u8 = unsafe { core::mem::zeroed() };
-let mut ip_end: *const u8 = unsafe { core::mem::zeroed() };
-let mut m_pos: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_141: *mut *const u8 = core::ptr::addr_of_mut!(m_pos) as *mut *const u8;
-let mut state: u64 = unsafe { core::mem::zeroed() };
-let mut next: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_143: *mut u64 = core::ptr::addr_of_mut!(next) as *mut u64;
-let mut t: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_144: *mut u64 = core::ptr::addr_of_mut!(t) as *mut u64;
-let mut ip: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_145: *mut *const u8 = core::ptr::addr_of_mut!(ip) as *mut *const u8;
-let mut op: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_146: *mut *mut u8 = core::ptr::addr_of_mut!(op) as *mut *mut u8;
-let mut __slate_state: usize = 76usize;
-unsafe {
-'__join_2: {
-let __slate_auto_bytes_1 = __slate_slot_146 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_145 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_144 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_143 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-state = 0;
-let __slate_auto_bytes_5 = __slate_slot_141 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-ip_end = r#in.wrapping_offset(in_len as isize);
-op_end = out.wrapping_offset(*out_len as isize);
-let __slate_auto_bytes_6 = __slate_slot_138 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 1usize);
-*__slate_slot_146 = out;
-*__slate_slot_145 = r#in;
-if unlikely!(in_len < 3) == 0 {
-if likely!(in_len >= 5) != 0 && likely!((*(*__slate_slot_145) as i32) == 17) != 0 {
-*__slate_slot_138 = *(*__slate_slot_145).wrapping_offset(1 as isize);
-let __v137: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v137.wrapping_offset(2 as isize);
-} else {
-*__slate_slot_138 = 0;
-}
-if (*(*__slate_slot_145) as i32) > 17 {
-let __v135: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v135.wrapping_offset(1 as isize);
-*__slate_slot_144 = (*__v135 as i32).wrapping_sub(17) as u64;
-if *__slate_slot_144 < 4 {
-*__slate_slot_143 = *__slate_slot_144;
-__slate_state = 9;
-} else {
-__slate_state = 28;
-}
-} else {
-__slate_state = 69;
-}
-'__join_1: {
-'__join_0: {
-loop {
-match __slate_state {
-9 => {
-state = *__slate_slot_143;
-*__slate_slot_144 = *__slate_slot_143;
-if likely!(HAVE_IP!(6i32, ip_end, *__slate_slot_145) && HAVE_OP!(4i32, op_end, *__slate_slot_146)) != 0 {
-COPY4!(*__slate_slot_146, *__slate_slot_145);
-let __v3: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v3.wrapping_offset(*__slate_slot_144 as isize);
-let __v1: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v1.wrapping_offset(*__slate_slot_144 as isize);
-__slate_state = 69;
-} else {
-if unlikely!(!HAVE_IP!((*__slate_slot_144).wrapping_add(3), ip_end, *__slate_slot_145)) != 0 {
-break '__join_2;
-} else {
-if unlikely!(!HAVE_OP!(*__slate_slot_144, op_end, *__slate_slot_146)) != 0 {
-break '__join_1;
-} else {
-while *__slate_slot_144 > 0 {
-let __v9: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v9.wrapping_offset(1 as isize);
-let __v7: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v7.wrapping_offset(1 as isize);
-*__v7 = *__v9;
-let __v5: u64 = *__slate_slot_144;
-*__slate_slot_144 = __v5.wrapping_sub(1);
-}
-__slate_state = 69;
-}
-}
-}
-}
-28 => {
-if likely!(HAVE_IP!((*__slate_slot_144).wrapping_add(15), ip_end, *__slate_slot_145) && HAVE_OP!((*__slate_slot_144).wrapping_add(15), op_end, *__slate_slot_146)) != 0 {
-ie = (*__slate_slot_145).wrapping_offset(*__slate_slot_144 as isize);
-oe_2 = (*__slate_slot_146).wrapping_offset(*__slate_slot_144 as isize);
-loop {
-COPY8!(*__slate_slot_146, *__slate_slot_145);
-let __v43: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v43.wrapping_offset(8 as isize);
-let __v41: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v41.wrapping_offset(8 as isize);
-COPY8!(*__slate_slot_146, *__slate_slot_145);
-let __v39: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v39.wrapping_offset(8 as isize);
-let __v37: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v37.wrapping_offset(8 as isize);
-if !(*__slate_slot_145 < ie) {
-break;
-}
-}
-*__slate_slot_145 = ie;
-*__slate_slot_146 = oe_2;
-} else {
-if unlikely!(!HAVE_OP!(*__slate_slot_144, op_end, *__slate_slot_146)) != 0 {
-break '__join_1;
-} else {
-if unlikely!(!HAVE_IP!((*__slate_slot_144).wrapping_add(3), ip_end, *__slate_slot_145)) != 0 {
-break '__join_2;
-} else {
-loop {
-let __v51: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v51.wrapping_offset(1 as isize);
-let __v49: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v49.wrapping_offset(1 as isize);
-*__v49 = *__v51;
-let __v47: u64 = *__slate_slot_144;
-let __v46: u64 = __v47.wrapping_sub(1);
-*__slate_slot_144 = __v46;
-if __v46 <= 0 {
-break;
-}
-}
-}
-}
-}
-state = 4;
-__slate_state = 69;
-}
-_ => {
-let __v133: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v133.wrapping_offset(1 as isize);
-*__slate_slot_144 = *__v133 as u64;
-if *__slate_slot_144 < 16 {
-if likely!(state == 0) != 0 {
-if unlikely!(*__slate_slot_144 == 0) != 0 {
-let __slate_auto_bytes = __slate_slot_62 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ip_last = *__slate_slot_145;
-while unlikely!((*(*__slate_slot_145) as i32) == 0) != 0 {
-let __v60: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v60.wrapping_offset(1 as isize);
-if unlikely!(!HAVE_IP!(1i32, ip_end, *__slate_slot_145)) != 0 {
-break '__join_2;
-}
-}
-*__slate_slot_62 = ((*__slate_slot_145).offset_from(ip_last as *const u8) as i64) as u64;
-if unlikely!(*__slate_slot_62 > 72340172838076671u64) != 0 {
-return 1i32.wrapping_neg();
-} else {
-*__slate_slot_62 = (*__slate_slot_62 << 8i32).wrapping_sub(*__slate_slot_62);
-let __v58: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v58.wrapping_offset(1 as isize);
-let __v55: u64 = *__slate_slot_144;
-*__slate_slot_144 = __v55.wrapping_add((*__slate_slot_62).wrapping_add(15).wrapping_add((*__v58 as i32) as u64));
-}
-}
-let __v53: u64 = *__slate_slot_144;
-*__slate_slot_144 = __v53.wrapping_add(3);
-__slate_state = 28;
-continue;
-} else {
-if state != 4 {
-*__slate_slot_143 = *__slate_slot_144 & 3;
-*__slate_slot_141 = (*__slate_slot_146).wrapping_offset(-(1 as isize)) as *const u8;
-let __v71: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v71.wrapping_offset(-((*__slate_slot_144 >> 2i32) as isize));
-let __v69: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v69.wrapping_offset(1 as isize);
-let __v66: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v66.wrapping_offset(-(((*__v69 as i32) << 2i32) as isize));
-if unlikely!(*__slate_slot_141 < (out as *const u8)) != 0 {
-break '__join_0;
-} else {
-if unlikely!(!HAVE_OP!(2i32, op_end, *__slate_slot_146)) != 0 {
-break '__join_1;
-} else {
-*(*__slate_slot_146).wrapping_offset(0 as isize) = *(*__slate_slot_141).wrapping_offset(0 as isize);
-*(*__slate_slot_146).wrapping_offset(1 as isize) = *(*__slate_slot_141).wrapping_offset(1 as isize);
-let __v64: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v64.wrapping_offset(2 as isize);
-__slate_state = 9;
-continue;
-}
-}
-} else {
-*__slate_slot_143 = *__slate_slot_144 & 3;
-*__slate_slot_141 = (*__slate_slot_146).wrapping_offset(-(2049i32 as isize)) as *const u8;
-let __v78: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v78.wrapping_offset(-((*__slate_slot_144 >> 2i32) as isize));
-let __v76: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v76.wrapping_offset(1 as isize);
-let __v73: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v73.wrapping_offset(-(((*__v76 as i32) << 2i32) as isize));
-*__slate_slot_144 = 3;
-}
-}
-} else {
-if *__slate_slot_144 >= 64 {
-*__slate_slot_143 = *__slate_slot_144 & 3;
-*__slate_slot_141 = (*__slate_slot_146).wrapping_offset(-(1 as isize)) as *const u8;
-let __v85: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v85.wrapping_offset(-((*__slate_slot_144 >> 2i32 & 7) as isize));
-let __v83: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v83.wrapping_offset(1 as isize);
-let __v80: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v80.wrapping_offset(-(((*__v83 as i32) << 3i32) as isize));
-*__slate_slot_144 = (*__slate_slot_144 >> 5i32).wrapping_sub(1).wrapping_add(2u64);
-} else {
-if *__slate_slot_144 >= 32 {
-*__slate_slot_144 = (*__slate_slot_144 & 31).wrapping_add(2u64);
-if unlikely!(*__slate_slot_144 == 2) != 0 {
-let __slate_auto_bytes = __slate_slot_100 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ip_last_1 = *__slate_slot_145;
-while unlikely!((*(*__slate_slot_145) as i32) == 0) != 0 {
-let __v98: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v98.wrapping_offset(1 as isize);
-if unlikely!(!HAVE_IP!(1i32, ip_end, *__slate_slot_145)) != 0 {
-break '__join_2;
-}
-}
-*__slate_slot_100 = ((*__slate_slot_145).offset_from(ip_last_1 as *const u8) as i64) as u64;
-if unlikely!(*__slate_slot_100 > 72340172838076671u64) != 0 {
-return 1i32.wrapping_neg();
-} else {
-*__slate_slot_100 = (*__slate_slot_100 << 8i32).wrapping_sub(*__slate_slot_100);
-let __v96: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v96.wrapping_offset(1 as isize);
-let __v93: u64 = *__slate_slot_144;
-*__slate_slot_144 = __v93.wrapping_add((*__slate_slot_100).wrapping_add(31).wrapping_add((*__v96 as i32) as u64));
-if unlikely!(!HAVE_IP!(2i32, ip_end, *__slate_slot_145)) != 0 {
-break '__join_2;
-}
-}
-}
-*__slate_slot_141 = (*__slate_slot_146).wrapping_offset(-(1 as isize)) as *const u8;
-*__slate_slot_143 = get_unaligned_le16(*__slate_slot_145 as *const ()) as u64;
-let __v91: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v91.wrapping_offset(2 as isize);
-let __v89: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v89.wrapping_offset(-((*__slate_slot_143 >> 2i32) as isize));
-*__slate_slot_143 &= 3;
-} else {
-if unlikely!(!HAVE_IP!(2i32, ip_end, *__slate_slot_145)) != 0 {
-break '__join_2;
-} else {
-*__slate_slot_143 = get_unaligned_le16(*__slate_slot_145 as *const ()) as u64;
-if *__slate_slot_143 & 65532 == 65532 && *__slate_slot_144 & 248 == 24 && likely__2!(*__slate_slot_138) != 0 {
-if unlikely!(!HAVE_IP!(3i32, ip_end, *__slate_slot_145)) != 0 {
-break '__join_2;
-} else {
-*__slate_slot_144 &= 7;
-*__slate_slot_144 |= ((*(*__slate_slot_145).wrapping_offset(2 as isize) as i32) << 3i32) as u64;
-let __v108: u64 = *__slate_slot_144;
-*__slate_slot_144 = __v108.wrapping_add(4);
-if unlikely!(!HAVE_OP!(*__slate_slot_144, op_end, *__slate_slot_146)) != 0 {
-break '__join_1;
-} else {
-memset(*__slate_slot_146 as *mut (), 0i32, *__slate_slot_144);
-let __v106: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v106.wrapping_offset(*__slate_slot_144 as isize);
-*__slate_slot_143 &= 3;
-let __v102: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v102.wrapping_offset(3 as isize);
-__slate_state = 9;
-continue;
-}
-}
-} else {
-*__slate_slot_141 = *__slate_slot_146 as *const u8;
-let __v131: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v131.wrapping_offset(-(((*__slate_slot_144 & 8) << 11i32) as isize));
-*__slate_slot_144 = (*__slate_slot_144 & 7).wrapping_add(2u64);
-if unlikely!(*__slate_slot_144 == 2) != 0 {
-let __slate_auto_bytes = __slate_slot_129 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ip_last_2 = *__slate_slot_145;
-while unlikely!((*(*__slate_slot_145) as i32) == 0) != 0 {
-let __v127: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v127.wrapping_offset(1 as isize);
-if unlikely!(!HAVE_IP!(1i32, ip_end, *__slate_slot_145)) != 0 {
-break '__join_2;
-}
-}
-*__slate_slot_129 = ((*__slate_slot_145).offset_from(ip_last_2 as *const u8) as i64) as u64;
-if unlikely!(*__slate_slot_129 > 72340172838076671u64) != 0 {
-return 1i32.wrapping_neg();
-} else {
-*__slate_slot_129 = (*__slate_slot_129 << 8i32).wrapping_sub(*__slate_slot_129);
-let __v125: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v125.wrapping_offset(1 as isize);
-let __v122: u64 = *__slate_slot_144;
-*__slate_slot_144 = __v122.wrapping_add((*__slate_slot_129).wrapping_add(7).wrapping_add((*__v125 as i32) as u64));
-if unlikely!(!HAVE_IP!(2i32, ip_end, *__slate_slot_145)) != 0 {
-break '__join_2;
-} else {
-*__slate_slot_143 = get_unaligned_le16(*__slate_slot_145 as *const ()) as u64;
-}
-}
-}
-let __v120: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v120.wrapping_offset(2 as isize);
-let __v118: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v118.wrapping_offset(-((*__slate_slot_143 >> 2i32) as isize));
-*__slate_slot_143 &= 3;
-if *__slate_slot_141 == (*__slate_slot_146 as *const u8) {
-break;
-} else {
-let __v114: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v114.wrapping_offset(-(16384 as isize));
-}
-}
-}
-}
-}
-}
-if unlikely!(*__slate_slot_141 < (out as *const u8)) != 0 {
-break '__join_0;
-} else {
-if ((*__slate_slot_146).offset_from(*__slate_slot_141 as *mut u8) as i64) >= 8 {
-oe = (*__slate_slot_146).wrapping_offset(*__slate_slot_144 as isize);
-if likely!(HAVE_OP!((*__slate_slot_144).wrapping_add(15), op_end, *__slate_slot_146)) != 0 {
-loop {
-COPY8!(*__slate_slot_146, *__slate_slot_141);
-let __v21: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v21.wrapping_offset(8 as isize);
-let __v19: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v19.wrapping_offset(8 as isize);
-COPY8!(*__slate_slot_146, *__slate_slot_141);
-let __v17: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v17.wrapping_offset(8 as isize);
-let __v15: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v15.wrapping_offset(8 as isize);
-if !(*__slate_slot_146 < oe) {
-break;
-}
-}
-*__slate_slot_146 = oe;
-if HAVE_IP!(6i32, ip_end, *__slate_slot_145) {
-state = *__slate_slot_143;
-COPY4!(*__slate_slot_146, *__slate_slot_145);
-let __v13: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v13.wrapping_offset(*__slate_slot_143 as isize);
-let __v11: *const u8 = *__slate_slot_145;
-*__slate_slot_145 = __v11.wrapping_offset(*__slate_slot_143 as isize);
-__slate_state = 69;
-} else {
-__slate_state = 9;
-}
-} else {
-if unlikely!(!HAVE_OP!(*__slate_slot_144, op_end, *__slate_slot_146)) != 0 {
-break '__join_1;
-} else {
-loop {
-let __v25: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v25.wrapping_offset(1 as isize);
-let __v23: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v23.wrapping_offset(1 as isize);
-*__v23 = *__v25;
-if !(*__slate_slot_146 < oe) {
-break;
-}
-}
-__slate_state = 9;
-}
-}
-} else {
-oe_1 = (*__slate_slot_146).wrapping_offset(*__slate_slot_144 as isize);
-if unlikely!(!HAVE_OP!(*__slate_slot_144, op_end, *__slate_slot_146)) != 0 {
-break '__join_1;
-} else {
-*(*__slate_slot_146).wrapping_offset(0 as isize) = *(*__slate_slot_141).wrapping_offset(0 as isize);
-*(*__slate_slot_146).wrapping_offset(1 as isize) = *(*__slate_slot_141).wrapping_offset(1 as isize);
-let __v34: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v34.wrapping_offset(2 as isize);
-let __v32: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v32.wrapping_offset(2 as isize);
-loop {
-let __v30: *const u8 = *__slate_slot_141;
-*__slate_slot_141 = __v30.wrapping_offset(1 as isize);
-let __v28: *mut u8 = *__slate_slot_146;
-*__slate_slot_146 = __v28.wrapping_offset(1 as isize);
-*__v28 = *__v30;
-if !(*__slate_slot_146 < oe_1) {
-break;
-}
-}
-__slate_state = 9;
-}
-}
-}
-}
-}
-}
-*out_len = ((*__slate_slot_146).offset_from(out as *mut u8) as i64) as u64;
-return if *__slate_slot_144 != 3 { 1i32.wrapping_neg() } else { if *__slate_slot_145 == ip_end { 0 } else { if *__slate_slot_145 < ip_end { 8i32.wrapping_neg() } else { 4i32.wrapping_neg() } } };
-}
-*out_len = ((*__slate_slot_146).offset_from(out as *mut u8) as i64) as u64;
-return 6i32.wrapping_neg();
-}
-*out_len = ((*__slate_slot_146).offset_from(out as *mut u8) as i64) as u64;
-return 5i32.wrapping_neg();
-}
-}
-*out_len = ((*__slate_slot_146).offset_from(out as *mut u8) as i64) as u64;
-return 4i32.wrapping_neg();
-}
+extern "C" fn lzo1x_decompress_safe(
+    r#in: *const u8,
+    in_len: u64,
+    out: *mut u8,
+    out_len: *mut u64,
+) -> i32 {
+    let mut op: *mut u8 = core::ptr::null_mut();
+    let mut ip: *const u8 = core::ptr::null();
+    let mut t: u64 = 0;
+    let mut next: u64 = 0;
+    let mut state: u64 = 0;
+    let mut m_pos: *const u8 = core::ptr::null();
+    let mut ip_end: *const u8 = r#in.wrapping_offset(in_len as isize);
+    let mut op_end: *mut u8 = out.wrapping_offset(unsafe { *out_len as isize });
+    let mut bitstream_version: u8 = 0;
+    op = out;
+    ip = r#in;
+    '__slate_break_0: {
+        '__slate_break_1: {
+            '__slate_break_2: {
+                if unlikely!(in_len < 3) == 0 {
+                    if likely!(in_len >= 5) != 0
+                        && likely!((unsafe { *ip as i32 }) == 17) != 0 {
+                        bitstream_version = unsafe { *ip.wrapping_offset(1 as isize) };
+                        ip = ip.wrapping_offset(2 as isize);
+                    } else {
+                        bitstream_version = 0;
+                    }
+                    let mut oe: *mut u8 = core::ptr::null_mut();
+                    let mut ie: *const u8 = core::ptr::null();
+                    let mut offset: u64 = 0;
+                    let mut offset_1: u64 = 0;
+                    let mut offset_2: u64 = 0;
+                    let mut __slate_state: usize = 86usize;
+                    '__slate_dispatch: loop {
+                        match __slate_state {
+                            8 => {
+                                state = next;
+                                t = next;
+                                if likely!(
+                                    HAVE_IP!(6i32, ip_end, ip) && HAVE_OP!(4i32, op_end, op)
+                                ) != 0 {
+                                    COPY4!(op, ip);
+                                    op = op.wrapping_offset(t as isize);
+                                    ip = ip.wrapping_offset(t as isize);
+                                    __slate_state = 83usize;
+                                    continue '__slate_dispatch;
+                                } else {
+                                    if unlikely!(!HAVE_IP!(t.wrapping_add(3), ip_end, ip))
+                                        != 0 {
+                                        break '__slate_break_2;
+                                    } else {
+                                        if unlikely!(!HAVE_OP!(t, op_end, op)) != 0 {
+                                            break '__slate_break_1;
+                                        } else {
+                                            if t > 0 {
+                                                loop {
+                                                    let mut __v4: *const u8 = ip;
+                                                    ip = __v4.wrapping_offset(1 as isize);
+                                                    let mut __v3: *mut u8 = op;
+                                                    op = __v3.wrapping_offset(1 as isize);
+                                                    unsafe {
+                                                        *__v3 = *__v4;
+                                                    }
+                                                    t = t.wrapping_sub(1);
+                                                    if t > 0 {
+                                                        continue;
+                                                    } else {
+                                                        __slate_state = 83usize;
+                                                        continue '__slate_dispatch;
+                                                    }
+                                                }
+                                            } else {
+                                                __slate_state = 83usize;
+                                                continue '__slate_dispatch;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            25 => {
+                                loop {
+                                    COPY8!(op, ip);
+                                    op = op.wrapping_offset(8 as isize);
+                                    ip = ip.wrapping_offset(8 as isize);
+                                    COPY8!(op, ip);
+                                    op = op.wrapping_offset(8 as isize);
+                                    ip = ip.wrapping_offset(8 as isize);
+                                    if ip < ie {
+                                        continue;
+                                    } else {
+                                        ip = ie;
+                                        op = oe;
+                                        state = 4;
+                                        __slate_state = 83usize;
+                                        continue '__slate_dispatch;
+                                    }
+                                }
+                            }
+                            27 => {
+                                loop {
+                                    let mut __v11: *const u8 = ip;
+                                    ip = __v11.wrapping_offset(1 as isize);
+                                    let mut __v10: *mut u8 = op;
+                                    op = __v10.wrapping_offset(1 as isize);
+                                    unsafe {
+                                        *__v10 = *__v11;
+                                    }
+                                    let mut __v9: u64 = t.wrapping_sub(1);
+                                    t = __v9;
+                                    if __v9 > 0 {
+                                        continue;
+                                    } else {
+                                        state = 4;
+                                        __slate_state = 83usize;
+                                        continue '__slate_dispatch;
+                                    }
+                                }
+                            }
+                            83 => {
+                                '__slate_loop_83: loop {
+                                    let mut __v18: *const u8 = ip;
+                                    ip = __v18.wrapping_offset(1 as isize);
+                                    t = unsafe { *__v18 as u64 };
+                                    if t < 16 {
+                                        if likely!(state == 0) != 0 {
+                                            if unlikely!(t == 0) != 0 {
+                                                let __slate_auto_bytes = (core::ptr::addr_of_mut!(offset)
+                                                    as *mut u64) as *mut u8;
+                                                unsafe {
+                                                    core::ptr::write_bytes(
+                                                        __slate_auto_bytes.add(0usize),
+                                                        0u8,
+                                                        8usize,
+                                                    )
+                                                };
+                                                let ip_last: *const u8 = ip;
+                                                loop {
+                                                    if unlikely!((unsafe { *ip as i32 }) == 0) != 0 {
+                                                        ip = ip.wrapping_offset(1 as isize);
+                                                        if unlikely!(!HAVE_IP!(1i32, ip_end, ip)) != 0 {
+                                                            break '__slate_break_2;
+                                                        } else {
+                                                            continue;
+                                                        }
+                                                    } else {
+                                                        offset = unsafe {
+                                                            (ip.offset_from(ip_last as *const u8) as i64) as u64
+                                                        };
+                                                        if unlikely!(offset > MAX_255_COUNT!()) != 0 {
+                                                            return LZO_E_ERROR!();
+                                                        } else {
+                                                            offset = (offset << 8i32).wrapping_sub(offset);
+                                                            let mut __v12: *const u8 = ip;
+                                                            ip = __v12.wrapping_offset(1 as isize);
+                                                            t = t
+                                                                .wrapping_add(
+                                                                    offset
+                                                                        .wrapping_add(15)
+                                                                        .wrapping_add(unsafe { *__v12 as u64 }),
+                                                                );
+                                                            t = t.wrapping_add(3);
+                                                            if likely!(
+                                                                HAVE_IP!(t.wrapping_add(15), ip_end, ip)
+                                                                    && HAVE_OP!(t.wrapping_add(15), op_end, op)
+                                                            ) != 0 {
+                                                                ie = ip.wrapping_offset(t as isize);
+                                                                oe = op.wrapping_offset(t as isize);
+                                                                __slate_state = 25usize;
+                                                                continue '__slate_dispatch;
+                                                            } else {
+                                                                if unlikely!(!HAVE_OP!(t, op_end, op)) != 0 {
+                                                                    break '__slate_break_1;
+                                                                } else {
+                                                                    if unlikely!(!HAVE_IP!(t.wrapping_add(3), ip_end, ip))
+                                                                        != 0 {
+                                                                        break '__slate_break_2;
+                                                                    } else {
+                                                                        __slate_state = 27usize;
+                                                                        continue '__slate_dispatch;
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            } else {
+                                                t = t.wrapping_add(3);
+                                                if likely!(
+                                                    HAVE_IP!(t.wrapping_add(15), ip_end, ip)
+                                                        && HAVE_OP!(t.wrapping_add(15), op_end, op)
+                                                ) != 0 {
+                                                    ie = ip.wrapping_offset(t as isize);
+                                                    oe = op.wrapping_offset(t as isize);
+                                                    __slate_state = 25usize;
+                                                    continue '__slate_dispatch;
+                                                } else {
+                                                    if unlikely!(!HAVE_OP!(t, op_end, op)) != 0 {
+                                                        break '__slate_break_1;
+                                                    } else {
+                                                        if unlikely!(!HAVE_IP!(t.wrapping_add(3), ip_end, ip))
+                                                            != 0 {
+                                                            break '__slate_break_2;
+                                                        } else {
+                                                            __slate_state = 27usize;
+                                                            continue '__slate_dispatch;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if state != 4 {
+                                                next = t & 3;
+                                                m_pos = op.wrapping_offset(-(1 as isize)) as *const u8;
+                                                m_pos = m_pos.wrapping_offset(-((t >> 2i32) as isize));
+                                                let mut __v13: *const u8 = ip;
+                                                ip = __v13.wrapping_offset(1 as isize);
+                                                m_pos = m_pos
+                                                    .wrapping_offset(
+                                                        -(((unsafe { *__v13 as i32 }) << 2i32) as isize),
+                                                    );
+                                                if unlikely!(m_pos < (out as *const u8)) != 0 {
+                                                    break '__slate_break_0;
+                                                } else {
+                                                    if unlikely!(!HAVE_OP!(2i32, op_end, op)) != 0 {
+                                                        break '__slate_break_1;
+                                                    } else {
+                                                        unsafe {
+                                                            *op.wrapping_offset(0 as isize) = *m_pos
+                                                                .wrapping_offset(0 as isize);
+                                                            *op.wrapping_offset(1 as isize) = *m_pos
+                                                                .wrapping_offset(1 as isize);
+                                                        }
+                                                        op = op.wrapping_offset(2 as isize);
+                                                        __slate_state = 8usize;
+                                                        continue '__slate_dispatch;
+                                                    }
+                                                }
+                                            } else {
+                                                next = t & 3;
+                                                m_pos = op
+                                                    .wrapping_offset(
+                                                        -(1i32.wrapping_add(M2_MAX_OFFSET) as isize),
+                                                    ) as *const u8;
+                                                m_pos = m_pos.wrapping_offset(-((t >> 2i32) as isize));
+                                                let mut __v14: *const u8 = ip;
+                                                ip = __v14.wrapping_offset(1 as isize);
+                                                m_pos = m_pos
+                                                    .wrapping_offset(
+                                                        -(((unsafe { *__v14 as i32 }) << 2i32) as isize),
+                                                    );
+                                                t = 3;
+                                            }
+                                        }
+                                    } else {
+                                        if t >= 64 {
+                                            next = t & 3;
+                                            m_pos = op.wrapping_offset(-(1 as isize)) as *const u8;
+                                            m_pos = m_pos.wrapping_offset(-((t >> 2i32 & 7) as isize));
+                                            let mut __v15: *const u8 = ip;
+                                            ip = __v15.wrapping_offset(1 as isize);
+                                            m_pos = m_pos
+                                                .wrapping_offset(
+                                                    -(((unsafe { *__v15 as i32 }) << 3i32) as isize),
+                                                );
+                                            t = (t >> 5i32)
+                                                .wrapping_sub(1)
+                                                .wrapping_add(3i32.wrapping_sub(1i32) as u64);
+                                        } else {
+                                            if t >= 32 {
+                                                t = (t & 31).wrapping_add(3i32.wrapping_sub(1i32) as u64);
+                                                if unlikely!(t == 2) != 0 {
+                                                    let __slate_auto_bytes = (core::ptr::addr_of_mut!(offset_1)
+                                                        as *mut u64) as *mut u8;
+                                                    unsafe {
+                                                        core::ptr::write_bytes(
+                                                            __slate_auto_bytes.add(0usize),
+                                                            0u8,
+                                                            8usize,
+                                                        )
+                                                    };
+                                                    let ip_last: *const u8 = ip;
+                                                    loop {
+                                                        if unlikely!((unsafe { *ip as i32 }) == 0) != 0 {
+                                                            ip = ip.wrapping_offset(1 as isize);
+                                                            if unlikely!(!HAVE_IP!(1i32, ip_end, ip)) != 0 {
+                                                                break '__slate_break_2;
+                                                            } else {
+                                                                continue;
+                                                            }
+                                                        } else {
+                                                            offset_1 = unsafe {
+                                                                (ip.offset_from(ip_last as *const u8) as i64) as u64
+                                                            };
+                                                            if unlikely!(offset_1 > MAX_255_COUNT!()) != 0 {
+                                                                return LZO_E_ERROR!();
+                                                            } else {
+                                                                offset_1 = (offset_1 << 8i32).wrapping_sub(offset_1);
+                                                                let mut __v16: *const u8 = ip;
+                                                                ip = __v16.wrapping_offset(1 as isize);
+                                                                t = t
+                                                                    .wrapping_add(
+                                                                        offset_1
+                                                                            .wrapping_add(31)
+                                                                            .wrapping_add(unsafe { *__v16 as u64 }),
+                                                                    );
+                                                                if unlikely!(!HAVE_IP!(2i32, ip_end, ip)) != 0 {
+                                                                    break '__slate_break_2;
+                                                                } else {
+                                                                    m_pos = op.wrapping_offset(-(1 as isize)) as *const u8;
+                                                                    next = get_unaligned_le16(ip as *const ()) as u64;
+                                                                    ip = ip.wrapping_offset(2 as isize);
+                                                                    m_pos = m_pos.wrapping_offset(-((next >> 2i32) as isize));
+                                                                    next &= 3;
+                                                                    break;
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                } else {
+                                                    m_pos = op.wrapping_offset(-(1 as isize)) as *const u8;
+                                                    next = get_unaligned_le16(ip as *const ()) as u64;
+                                                    ip = ip.wrapping_offset(2 as isize);
+                                                    m_pos = m_pos.wrapping_offset(-((next >> 2i32) as isize));
+                                                    next &= 3;
+                                                }
+                                            } else {
+                                                if unlikely!(!HAVE_IP!(2i32, ip_end, ip)) != 0 {
+                                                    break '__slate_break_2;
+                                                } else {
+                                                    next = get_unaligned_le16(ip as *const ()) as u64;
+                                                    if next & 0xfffc == 0xfffc && t & 0xf8 == 0x18
+                                                        && likely__2!(bitstream_version) != 0 {
+                                                        if unlikely!(!HAVE_IP!(3i32, ip_end, ip)) != 0 {
+                                                            break '__slate_break_2;
+                                                        } else {
+                                                            t &= 7;
+                                                            t |= ((unsafe { *ip.wrapping_offset(2 as isize) as i32 })
+                                                                << 3i32) as u64;
+                                                            t = t.wrapping_add(MIN_ZERO_RUN_LENGTH as u64);
+                                                            if unlikely!(!HAVE_OP!(t, op_end, op)) != 0 {
+                                                                break '__slate_break_1;
+                                                            } else {
+                                                                unsafe { memset(op as *mut (), 0i32, t) };
+                                                                op = op.wrapping_offset(t as isize);
+                                                                next &= 3;
+                                                                ip = ip.wrapping_offset(3 as isize);
+                                                                __slate_state = 8usize;
+                                                                continue '__slate_dispatch;
+                                                            }
+                                                        }
+                                                    } else {
+                                                        m_pos = op as *const u8;
+                                                        m_pos = m_pos
+                                                            .wrapping_offset(-(((t & 8) << 11i32) as isize));
+                                                        t = (t & 7).wrapping_add(3i32.wrapping_sub(1i32) as u64);
+                                                        if unlikely!(t == 2) != 0 {
+                                                            let __slate_auto_bytes = (core::ptr::addr_of_mut!(offset_2)
+                                                                as *mut u64) as *mut u8;
+                                                            unsafe {
+                                                                core::ptr::write_bytes(
+                                                                    __slate_auto_bytes.add(0usize),
+                                                                    0u8,
+                                                                    8usize,
+                                                                )
+                                                            };
+                                                            let ip_last: *const u8 = ip;
+                                                            loop {
+                                                                if unlikely!((unsafe { *ip as i32 }) == 0) != 0 {
+                                                                    ip = ip.wrapping_offset(1 as isize);
+                                                                    if unlikely!(!HAVE_IP!(1i32, ip_end, ip)) != 0 {
+                                                                        break '__slate_break_2;
+                                                                    } else {
+                                                                        continue;
+                                                                    }
+                                                                } else {
+                                                                    offset_2 = unsafe {
+                                                                        (ip.offset_from(ip_last as *const u8) as i64) as u64
+                                                                    };
+                                                                    if unlikely!(offset_2 > MAX_255_COUNT!()) != 0 {
+                                                                        return LZO_E_ERROR!();
+                                                                    } else {
+                                                                        offset_2 = (offset_2 << 8i32).wrapping_sub(offset_2);
+                                                                        let mut __v17: *const u8 = ip;
+                                                                        ip = __v17.wrapping_offset(1 as isize);
+                                                                        t = t
+                                                                            .wrapping_add(
+                                                                                offset_2
+                                                                                    .wrapping_add(7)
+                                                                                    .wrapping_add(unsafe { *__v17 as u64 }),
+                                                                            );
+                                                                        if unlikely!(!HAVE_IP!(2i32, ip_end, ip)) != 0 {
+                                                                            break '__slate_break_2;
+                                                                        } else {
+                                                                            next = get_unaligned_le16(ip as *const ()) as u64;
+                                                                            ip = ip.wrapping_offset(2 as isize);
+                                                                            m_pos = m_pos.wrapping_offset(-((next >> 2i32) as isize));
+                                                                            next &= 3;
+                                                                            if m_pos == (op as *const u8) {
+                                                                                break '__slate_dispatch;
+                                                                            } else {
+                                                                                m_pos = m_pos.wrapping_offset(-(0x4000 as isize));
+                                                                                break;
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        } else {
+                                                            ip = ip.wrapping_offset(2 as isize);
+                                                            m_pos = m_pos.wrapping_offset(-((next >> 2i32) as isize));
+                                                            next &= 3;
+                                                            if m_pos == (op as *const u8) {
+                                                                break '__slate_dispatch;
+                                                            } else {
+                                                                m_pos = m_pos.wrapping_offset(-(0x4000 as isize));
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if unlikely!(m_pos < (out as *const u8)) != 0 {
+                                        break '__slate_break_0;
+                                    } else {
+                                        if (unsafe { op.offset_from(m_pos as *mut u8) as i64 })
+                                            >= 8 {
+                                            let oe: *mut u8 = op.wrapping_offset(t as isize);
+                                            if likely!(HAVE_OP!(t.wrapping_add(15), op_end, op)) != 0 {
+                                                loop {
+                                                    COPY8!(op, m_pos);
+                                                    op = op.wrapping_offset(8 as isize);
+                                                    m_pos = m_pos.wrapping_offset(8 as isize);
+                                                    COPY8!(op, m_pos);
+                                                    op = op.wrapping_offset(8 as isize);
+                                                    m_pos = m_pos.wrapping_offset(8 as isize);
+                                                    if op < oe {
+                                                        continue;
+                                                    } else {
+                                                        op = oe;
+                                                        if HAVE_IP!(6i32, ip_end, ip) {
+                                                            state = next;
+                                                            COPY4!(op, ip);
+                                                            op = op.wrapping_offset(next as isize);
+                                                            ip = ip.wrapping_offset(next as isize);
+                                                            continue '__slate_loop_83;
+                                                        } else {
+                                                            __slate_state = 8usize;
+                                                            continue '__slate_dispatch;
+                                                        }
+                                                    }
+                                                }
+                                            } else {
+                                                if unlikely!(!HAVE_OP!(t, op_end, op)) != 0 {
+                                                    break '__slate_break_1;
+                                                } else {
+                                                    loop {
+                                                        let mut __v6: *const u8 = m_pos;
+                                                        m_pos = __v6.wrapping_offset(1 as isize);
+                                                        let mut __v5: *mut u8 = op;
+                                                        op = __v5.wrapping_offset(1 as isize);
+                                                        unsafe {
+                                                            *__v5 = *__v6;
+                                                        }
+                                                        if op < oe {
+                                                            continue;
+                                                        } else {
+                                                            __slate_state = 8usize;
+                                                            continue '__slate_dispatch;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            let oe: *mut u8 = op.wrapping_offset(t as isize);
+                                            if unlikely!(!HAVE_OP!(t, op_end, op)) != 0 {
+                                                break '__slate_break_1;
+                                            } else {
+                                                unsafe {
+                                                    *op.wrapping_offset(0 as isize) = *m_pos
+                                                        .wrapping_offset(0 as isize);
+                                                    *op.wrapping_offset(1 as isize) = *m_pos
+                                                        .wrapping_offset(1 as isize);
+                                                }
+                                                op = op.wrapping_offset(2 as isize);
+                                                m_pos = m_pos.wrapping_offset(2 as isize);
+                                                loop {
+                                                    let mut __v8: *const u8 = m_pos;
+                                                    m_pos = __v8.wrapping_offset(1 as isize);
+                                                    let mut __v7: *mut u8 = op;
+                                                    op = __v7.wrapping_offset(1 as isize);
+                                                    unsafe {
+                                                        *__v7 = *__v8;
+                                                    }
+                                                    if op < oe {
+                                                        continue;
+                                                    } else {
+                                                        __slate_state = 8usize;
+                                                        continue '__slate_dispatch;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            86 => {
+                                if (unsafe { *ip as i32 }) > 17 {
+                                    let mut __v19: *const u8 = ip;
+                                    ip = __v19.wrapping_offset(1 as isize);
+                                    t = unsafe { (*__v19 as i32).wrapping_sub(17) as u64 };
+                                    if t < 4 {
+                                        next = t;
+                                        __slate_state = 8usize;
+                                        continue '__slate_dispatch;
+                                    } else {
+                                        if likely!(
+                                            HAVE_IP!(t.wrapping_add(15), ip_end, ip)
+                                                && HAVE_OP!(t.wrapping_add(15), op_end, op)
+                                        ) != 0 {
+                                            ie = ip.wrapping_offset(t as isize);
+                                            oe = op.wrapping_offset(t as isize);
+                                            __slate_state = 25usize;
+                                            continue '__slate_dispatch;
+                                        } else {
+                                            if unlikely!(!HAVE_OP!(t, op_end, op)) != 0 {
+                                                break '__slate_break_1;
+                                            } else {
+                                                if unlikely!(!HAVE_IP!(t.wrapping_add(3), ip_end, ip))
+                                                    != 0 {
+                                                    break '__slate_break_2;
+                                                } else {
+                                                    __slate_state = 27usize;
+                                                    continue '__slate_dispatch;
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    __slate_state = 83usize;
+                                    continue '__slate_dispatch;
+                                }
+                            }
+                            _ => {
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                        }
+                    }
+                    unsafe {
+                        *out_len = (op.offset_from(out as *mut u8) as i64) as u64;
+                    }
+                    return if t != 3 {
+                        LZO_E_ERROR!()
+                    } else if ip == ip_end {
+                        LZO_E_OK
+                    } else if ip < ip_end {
+                        LZO_E_INPUT_NOT_CONSUMED!()
+                    } else {
+                        LZO_E_INPUT_OVERRUN!()
+                    };
+                }
+            }
+            unsafe {
+                *out_len = (op.offset_from(out as *mut u8) as i64) as u64;
+            }
+            return LZO_E_INPUT_OVERRUN!();
+        }
+        unsafe {
+            *out_len = (op.offset_from(out as *mut u8) as i64) as u64;
+        }
+        return LZO_E_OUTPUT_OVERRUN!();
+    }
+    unsafe {
+        *out_len = (op.offset_from(out as *mut u8) as i64) as u64;
+    }
+    LZO_E_LOOKBEHIND_OVERRUN!()
 }
 
-// Return values (< 0 = Error)
-// This MAX_255_COUNT is the maximum number of times we can add 255 to a base
-// count without overflowing an integer. The multiply will overflow when
-// multiplying 255 by more than MAXINT/255. The sum will overflow earlier
-// depending on the base count. Since the base count is taken from a u8
-// and a few bits, it is safe to assume that it will always be lower than
-// or equal to 2*255, thus we can always prevent any overflow by accepting
-// two less 255 steps. See Documentation/staging/lzo.rst for more information.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_lzo1x_decompress_safe_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, *mut u8, *mut u64) -> i32>, *mut ()>(Some(lzo1x_decompress_safe)) };
+static mut __UNIQUE_ID_addressable_lzo1x_decompress_safe_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, *mut u8, *mut u64) -> i32>, *mut ()>(
+        Some(lzo1x_decompress_safe),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_442: [u8; 43] = [108, 122, 111, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 108, 122, 111, 47, 108, 122, 111, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 0];
+static __UNIQUE_ID_modinfo_442: [u8; 43] = *b"lzo_decompress.file=lib/lzo/lzo_decompress\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_lzo1x_decompress_safe: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym lzo1x_decompress_safe, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_lzo1x_decompress_safe: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym lzo1x_decompress_safe,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 27] = [108, 122, 111, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 27] = *b"lzo_decompress.license=GPL\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_444: [u8; 46] = [108, 122, 111, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 76, 90, 79, 49, 88, 32, 68, 101, 99, 111, 109, 112, 114, 101, 115, 115, 111, 114, 0];
+static __UNIQUE_ID_modinfo_444: [u8; 46] = *b"lzo_decompress.description=LZO1X Decompressor\0";

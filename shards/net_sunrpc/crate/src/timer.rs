@@ -7027,6 +7027,16 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const RPC_RTO_INIT: i32 = 1000i32 / 5i32;
+
+macro_rules! RPC_RTO_MAX {
+    () => {
+        60i32.wrapping_mul(1000i32)
+    };
+}
+
+const RPC_RTO_MIN: i32 = 1000i32 / 10i32;
+
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
@@ -7040,36 +7050,35 @@ struct rpc_rtt {
     ntimeouts: [i32; 5],
 }
 
-
 /// rpc_init_rtt - Initialize an RPC RTT estimator context
 /// @rt: context to initialize
 /// @timeo: initial timeout value, in jiffies
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timer.rpc_init_rtt")]
 extern "C" fn rpc_init_rtt(rt: *mut rpc_rtt, timeo: u64) {
-let mut init: u64 = 0;
-unsafe {
-(*rt).timeo = timeo;
-}
-if timeo > 200u64 {
-init = timeo.wrapping_sub(200u64) << 3i32;
-}
-for i in 0u32..5u32 {
-unsafe {
-*((*rt).srtt.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) = init;
-}
-unsafe {
-*((*rt).sdrtt.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) = 200u64;
-}
-unsafe {
-*((*rt).ntimeouts.as_mut_ptr() as *mut i32).wrapping_offset(i as isize) = 0;
-}
-}
+    let mut init: u64 = 0;
+    unsafe {
+        (*rt).timeo = timeo;
+    }
+    if timeo > (RPC_RTO_INIT as u64) {
+        init = timeo.wrapping_sub(RPC_RTO_INIT as u64) << 3i32;
+    }
+    for i in 0u32..5u32 {
+        unsafe {
+            *(*rt).srtt.as_mut_ptr().wrapping_offset(i as isize) = init;
+            *(*rt).sdrtt.as_mut_ptr().wrapping_offset(i as isize) = RPC_RTO_INIT as u64;
+            *(*rt).ntimeouts.as_mut_ptr().wrapping_offset(i as isize) = 0;
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rpc_init_rtt_985: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rpc_rtt, u64)>, *mut ()>(Some(rpc_init_rtt)) };
+static mut __UNIQUE_ID_addressable_rpc_init_rtt_985: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rpc_rtt, u64)>, *mut ()>(
+        Some(rpc_init_rtt),
+    )
+};
 
 /// rpc_update_rtt - Update an RPC RTT estimator context
 /// @rt: context to update
@@ -7081,46 +7090,60 @@ static mut __UNIQUE_ID_addressable_rpc_init_rtt_985: *mut () = unsafe { core::me
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timer.rpc_update_rtt")]
 extern "C" fn rpc_update_rtt(rt: *mut rpc_rtt, mut timer: u32, mut m: i64) {
-let __v0: u32 = timer;
-timer = __v0.wrapping_sub(1);
-if __v0 == 0 {
-return;
-}
-// jiffies wrapped; ignore this one
-if m < 0 {
-return;
-}
-if m == 0 {
-m = 1;
-}
-let srtt: *mut i64 = unsafe { (*rt).srtt.as_mut_ptr() as *mut u64 }.wrapping_offset(timer as isize) as *mut i64;
-m = m.wrapping_sub((unsafe { *srtt }) >> 3i32);
-let __v5: i64 = unsafe { *srtt };
-unsafe {
-*srtt = __v5.wrapping_add(m);
-}
-if m < 0 {
-m = m.wrapping_neg();
-}
-let sdrtt: *mut i64 = unsafe { (*rt).sdrtt.as_mut_ptr() as *mut u64 }.wrapping_offset(timer as isize) as *mut i64;
-m = m.wrapping_sub((unsafe { *sdrtt }) >> 2i32);
-let __v10: i64 = unsafe { *sdrtt };
-unsafe {
-*sdrtt = __v10.wrapping_add(m);
-}
-// Set lower bound on the variance
-if (unsafe { *sdrtt }) < 100i64 {
-unsafe {
-*sdrtt = 100i64;
-}
-}
+    let mut srtt: *mut i64 = core::ptr::null_mut();
+    let mut sdrtt: *mut i64 = core::ptr::null_mut();
+    let __v0: u32 = timer;
+    timer = __v0.wrapping_sub(1);
+    if __v0 == 0 {
+        return;
+    }
+    // jiffies wrapped; ignore this one
+    if m < 0 {
+        return;
+    }
+    if m == 0 {
+        m = 1;
+    }
+    srtt = unsafe {
+        (*rt).srtt.as_mut_ptr().wrapping_offset(timer as isize) as *mut i64
+    };
+    m = m.wrapping_sub((unsafe { *srtt }) >> 3i32);
+    unsafe {
+        *srtt = (*srtt).wrapping_add(m);
+    }
+    if m < 0 {
+        m = m.wrapping_neg();
+    }
+    sdrtt = unsafe {
+        (*rt).sdrtt.as_mut_ptr().wrapping_offset(timer as isize) as *mut i64
+    };
+    m = m.wrapping_sub((unsafe { *sdrtt }) >> 2i32);
+    unsafe {
+        *sdrtt = (*sdrtt).wrapping_add(m);
+    }
+    // Set lower bound on the variance
+    if (unsafe { *sdrtt }) < (RPC_RTO_MIN as i64) {
+        unsafe {
+            *sdrtt = RPC_RTO_MIN as i64;
+        }
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_rpc_init_rtt: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rpc_update_rtt: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rpc_calc_rto: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym rpc_init_rtt, sym rpc_update_rtt, sym rpc_calc_rto, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_rpc_init_rtt: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rpc_update_rtt: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rpc_calc_rto: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym rpc_init_rtt,
+    sym rpc_update_rtt,
+    sym rpc_calc_rto,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rpc_update_rtt_986: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rpc_rtt, u32, i64)>, *mut ()>(Some(rpc_update_rtt)) };
+static mut __UNIQUE_ID_addressable_rpc_update_rtt_986: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rpc_rtt, u32, i64)>, *mut ()>(
+        Some(rpc_update_rtt),
+    )
+};
 
 /// rpc_calc_rto - Provide an estimated timeout value
 /// @rt: context to use for calculation
@@ -7141,19 +7164,28 @@ static mut __UNIQUE_ID_addressable_rpc_update_rtt_986: *mut () = unsafe { core::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timer.rpc_calc_rto")]
 extern "C" fn rpc_calc_rto(rt: *mut rpc_rtt, mut timer: u32) -> u64 {
-let mut res: u64 = 0;
-let __v0: u32 = timer;
-timer = __v0.wrapping_sub(1);
-if __v0 == 0 {
-return unsafe { (*rt).timeo };
-}
-res = (unsafe { *((*rt).srtt.as_mut_ptr() as *mut u64).wrapping_offset(timer as isize) }.wrapping_add(7) >> 3i32).wrapping_add(unsafe { *((*rt).sdrtt.as_mut_ptr() as *mut u64).wrapping_offset(timer as isize) });
-if res > 60000u64 {
-res = 60000u64;
-}
-res
+    let mut res: u64 = 0;
+    let __v0: u32 = timer;
+    timer = __v0.wrapping_sub(1);
+    if __v0 == 0 {
+        return unsafe { (*rt).timeo };
+    }
+    res = ((unsafe {
+            (*(*rt).srtt.as_mut_ptr().wrapping_offset(timer as isize)).wrapping_add(7)
+        }) >> 3i32)
+        .wrapping_add(
+            unsafe { *(*rt).sdrtt.as_mut_ptr().wrapping_offset(timer as isize) },
+        );
+    if res > (RPC_RTO_MAX!() as u64) {
+        res = RPC_RTO_MAX!() as u64;
+    }
+    res
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rpc_calc_rto_987: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rpc_rtt, u32) -> u64>, *mut ()>(Some(rpc_calc_rto)) };
+static mut __UNIQUE_ID_addressable_rpc_calc_rto_987: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rpc_rtt, u32) -> u64>, *mut ()>(
+        Some(rpc_calc_rto),
+    )
+};

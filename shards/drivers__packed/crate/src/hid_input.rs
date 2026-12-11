@@ -52,13 +52,6 @@
 //! actually be atomic in some cases (namely Armv7 + LPAE), but for others we
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! These are non-NULL pointers that will result in page faults
 //! under normal circumstances, used to verify that nobody uses
 //! non-initialized list entries.
@@ -159,16 +152,6 @@
 //! virt_addr_valid(kaddr) returns true.
 //! Check at compile time that something is of a particular type.
 //! Always evaluates to 1 so you may use it easily in comparisons.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -182,11 +165,6 @@
 //! selects the appropriately-sized optimised version depending on sizeof(n)
 //! writeable
 //! Operation not permitted
-//! This error code is special: arch syscall entry code will return
-//! -ENOSYS if users try to call a syscall that doesn't exist.  To keep
-//! failures of syscalls that really do exist distinguishable from
-//! failures due to attempts to use a nonexistent syscall, syscall
-//! implementations should refrain from returning -ENOSYS.
 //! restart by calling sys_restart_syscall
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
@@ -547,8 +525,6 @@
 //!
 //! Currently there are no more than 32 base types in arg_type, ret_type and
 //! reg_types.
-//! Microsoft Win8 Wireless Radio Controls extensions CA, see:
-//! http://www.usb.org/developers/hidpage/HUTRR40RadioHIDUsagesFinal.pdf
 //! DECLARE_KFIFO_PTR - macro to declare a fifo pointer object
 //! @fifo: name of the declared fifo
 //! @type: type of the fifo elements
@@ -575,9 +551,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1105,45 +1078,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1338,11 +1272,9 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
 // Math result not representable
-// Invalid system call number
 // Value too large for defined data type
 // Operation not supported on transport endpoint
 // Memory page has hardware error
@@ -1358,37 +1290,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1876,140 +1778,12 @@
 // buffered IO that drops the cache after reading or writing data
 // mask of flags supported by the kernel
 // direct input devices
-// SC System Power Down
-// AL Compiz Scale (Expose)
-// AC Stop
-// AC Properties
-// AC Undo
-// AC Copy
-// AC Open
-// AC Paste
-// AC Search
-// AC Cut
-// AL Integrated Help Center
-// Menu (show menu)
-// AL Calculator
-// SC System Sleep
-// System Wake Up
-// AL Local Machine Browser
-// AL Internet Browser
-// AL Terminal Lock/Screensaver
-// AC Bookmarks
-// AC Back
-// AC Forward
-// Media Select Telephone
-// AL Consumer Control Configuration
-// AC Home
-// AC Refresh
-// AC Exit
-// AC New
-// AC Redo/Repeat
-// AC Desktop Show All Applications
-// AC Close
-// AC Print
-// AL Checkbook/Finance
-// AC Cancel
-// Cycle between available video
-// outputs (Monitor/LCD/TV-out/etc)
-// AC Send
-// AC Reply
-// AC Forward Msg
-// AC Save
-// drive next video source
-// Set Auto Brightness: manual
-// brightness control is off,
-// rely on ambient
-// Key that controls all radios
-// Mute / unmute the microphone
-// AL OEM Features/Tips/Tutorial
-// Media Select Program Guide
-// Media Select Home
-// AC View Toggle
-// HUTRR37: Aspect
-// Media Select Computer
-// Media Select TV
-// Media Select Cable
-// Media Select VCR
-// VCR Plus
-// Media Select Satellite
-// Media Select CD
-// Media Select Tape
-// Media Select Tuner
-// Media Select DVD
-// AL Audio Browser
-// AL Movie Browser
-// Media Select Messages
-// Channel Increment
-// Channel Decrement
-// Recall Last
-// Media Select Video Phone
-// Media Select Games
-// AC Zoom In
-// AC Zoom Out
-// AC Zoom
-// AL Word Processor
-// AL Text Editor
-// AL Spreadsheet
-// AL Graphics Editor
-// AL Presentation App
-// AL Database App
-// AL Newsreader
-// AL Voicemail
-// AL Contacts/Address Book
-// AL Instant Messaging
-// AL Spell Check
-// AL Logoff
-// GenDesc - system context menu
-// Consumer - transport control
-// AL Image Browser
-// used by phones, remote controls,
-// and other keypads
-// Phone key A - HUT Telephony 0xb9
-// AL Button Configuration
-// AL Task/Project Manager
-// AL Log/Journal/Timecard
-// AL Control Panel
-// AL Select Task/Application
-// AL Screen Saver
-// Listening Voice Command
-// AL Context-aware desktop assistant
-// AC Next Keyboard Layout Select
-// Show/hide emoji picker (HUTRR101)
-// Start or Stop Voice Dictation Session (HUTRR99)
-// Enables programmatic access to camera devices. (HUTRR72)
-// Disables programmatic access to camera devices. (HUTRR72)
-// Toggles the current state of the camera access control. (HUTRR72)
-// Toggles the system bound accessibility UI/command (HUTRR116)
-// Toggles the system-wide "Do Not Disturb" control (HUTRR94)
-// Set Brightness to Minimum
-// Set Brightness to Maximum
-// AL Action on Selection (HUTRR119)
-// AL Contextual Insertion (HUTRR119)
-// AL Contextual Query (HUTRR119)
-// Some keyboards have keys which do not have a defined meaning, these keys
-// are intended to be programmed / bound to macros by the user. For most
-// keyboards with these macro-keys the key-sequence to inject, or action to
-// take, is all handled by software on the host side. So from the kernel's
-// point of view these are just normal keys.
-//
-// The KEY_MACRO# codes below are intended for such keys, which may be labeled
-// e.g. G1-G18, or S1 - S30. The KEY_MACRO# codes MUST NOT be used for keys
-// where the marking on the key does indicate a defined meaning / purpose.
-//
-// The KEY_MACRO# codes MUST also NOT be used as fallback for when no existing
-// KEY_FOO define matches the marking / purpose. In this case a new KEY_FOO
-// define MUST be added.
 // Major axis of touching ellipse
 // Minor axis (omit if circular)
-// Center X touch position
 // Center Y touch position
 // Pressure on contact area
 // Center X tool position
 // Center Y tool position
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
-// Dummy dev_printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
 // Generate SD flag bits
 // Resource extended types
 // No address assigned yet
@@ -6108,68 +5882,183 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ABS_BRAKE: i32 = 0x0ai32;
+
+macro_rules! ABS_CNT {
+    () => {
+        0x3fi32.wrapping_add(1i32)
+    };
+}
+
+const ABS_DISTANCE: i32 = 0x19i32;
+
+const ABS_GAS: i32 = 0x09i32;
+
+const ABS_HAT0X: i32 = 0x10i32;
+
+const ABS_MAX: i32 = 0x3fi32;
+
+const ABS_MISC: i32 = 0x28i32;
+
+const ABS_MT_POSITION_X: i32 = 0x35i32;
+
+const ABS_PRESSURE: i32 = 0x18i32;
+
+const ABS_RUDDER: i32 = 0x07i32;
+
+const ABS_THROTTLE: i32 = 0x06i32;
+
+const ABS_TILT_X: i32 = 0x1ai32;
+
+const ABS_TILT_Y: i32 = 0x1bi32;
+
+const ABS_VOLUME: i32 = 0x20i32;
+
+const ABS_WHEEL: i32 = 0x08i32;
+
+const ABS_X: i32 = 0x00i32;
+
+const ABS_Y: i32 = 0x01i32;
+
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__65 {
-() => {
-((core::mem::size_of::<[usage_priority; 5]>() as u64) / (core::mem::size_of::<usage_priority>() as u64)).wrapping_add(__must_be_array__39!() as u64)
-};
+macro_rules! ARRAY_SIZE__35 {
+    () => {
+        ((core::mem::size_of::<[usage_priority; 5]>() as u64)
+                / (core::mem::size_of::<usage_priority>() as u64))
+            .wrapping_add(__must_be_array__81!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__70 {
-() => {
-((core::mem::size_of::<[usage_priority; 5]>() as u64) / (core::mem::size_of::<usage_priority>() as u64)).wrapping_add(__must_be_array__88!() as u64)
-};
+macro_rules! ARRAY_SIZE__42 {
+    () => {
+        ((core::mem::size_of::<[usage_priority; 5]>() as u64)
+                / (core::mem::size_of::<usage_priority>() as u64))
+            .wrapping_add(__must_be_array__103!() as u64)
+    };
 }
+
+const BITS_PER_LONG: i32 = 64i32;
 
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BITS_TO_LONGS {
-($nr:expr) => {
-__KERNEL_DIV_ROUND_UP!($nr, (core::mem::size_of::<i64>() as u64).wrapping_mul(8))
-};
+    ($nr:expr) => {
+        __KERNEL_DIV_ROUND_UP!($nr, (core::mem::size_of::<i64>() as u64).wrapping_mul(8))
+    };
 }
 
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
-}
-
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+const BTN_DEAD: i32 = 0x12fi32;
+
+const BTN_GAMEPAD: i32 = 0x130i32;
+
+const BTN_JOYSTICK: i32 = 0x120i32;
+
+const BTN_MISC: i32 = 0x100i32;
+
+const BTN_MOUSE: i32 = 0x110i32;
+
+const BTN_SELECT: i32 = 0x13ai32;
+
+const BTN_START: i32 = 0x13bi32;
+
+const BTN_STYLUS2: i32 = 0x14ci32;
+
+const BTN_STYLUS: i32 = 0x14bi32;
+
+const BTN_TOOL_FINGER: i32 = 0x145i32;
+
+const BTN_TOOL_MOUSE: i32 = 0x146i32;
+
+const BTN_TOOL_PEN: i32 = 0x140i32;
+
+const BTN_TOOL_RUBBER: i32 = 0x141i32;
+
+const BTN_TOUCH: i32 = 0x14ai32;
+
+const BTN_TRIGGER_HAPPY: i32 = 0x2c0i32;
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__22 {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_186>() as i32
-};
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__40 {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_186>() as i32
+    };
+}
+
+const EINVAL: i32 = 22i32;
+
+const ENOSYS: i32 = 38i32;
+
+const EV_ABS: i32 = 0x03i32;
+
+macro_rules! EV_CNT {
+    () => {
+        0x1fi32.wrapping_add(1i32)
+    };
+}
+
+const EV_FF: i32 = 0x15i32;
+
+const EV_KEY: i32 = 0x01i32;
+
+const EV_LED: i32 = 0x11i32;
+
+const EV_MSC: i32 = 0x04i32;
+
+const EV_PWR: i32 = 0x16i32;
+
+const EV_REL: i32 = 0x02i32;
+
+const EV_REP: i32 = 0x14i32;
+
+const EV_SYN: i32 = 0x00i32;
+
+macro_rules! FF_CNT {
+    () => {
+        0x7fi32.wrapping_add(1i32)
+    };
+}
+
+macro_rules! GENMASK_INPUT_CHECK__14 {
+    () => {
+        BUILD_BUG_ON_ZERO__40!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -6180,34 +6069,214 @@ core::mem::size_of::<__SlateRecord_find_h_186>() as i32
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__7 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__22!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+macro_rules! GENMASK_TYPE__13 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__14!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
-macro_rules! GENMASK__15 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__7!(u64, $h, $l)
-};
+macro_rules! GENMASK__9 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__13!(u64, $h, $l)
+    };
 }
+
+macro_rules! GFP_KERNEL {
+    () => {
+        ((BIT!(___GFP_DIRECT_RECLAIM_BIT as i32)
+            | BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            | (BIT!(___GFP_IO_BIT as i32) as u32) | (BIT!(___GFP_FS_BIT as i32) as u32)
+    };
+}
+
+const HID_COLLECTION_APPLICATION: i32 = 1i32;
+
+const HID_COLLECTION_NAMED_ARRAY: i32 = 4i32;
+
+const HID_COLLECTION_PHYSICAL: i32 = 0i32;
+
+macro_rules! HID_CONNECT_FF {
+    () => {
+        BIT!(5i32)
+    };
+}
+
+macro_rules! HID_CONNECT_HIDINPUT_FORCE {
+    () => {
+        BIT!(1i32)
+    };
+}
+
+const HID_CP_CONSUMER_CONTROL: i32 = 0x000c0001i32;
+
+const HID_CP_PROGRAMMABLEBUTTONS: i32 = 0x000c0003i32;
+
+const HID_DC_BATTERYSTRENGTH: i32 = 0x00060020i32;
+
+const HID_DG_CONTACTID: i32 = 0x000d0051i32;
+
+const HID_DG_DIGITIZER: i32 = 0x000d0001i32;
+
+const HID_DG_PEN: i32 = 0x000d0002i32;
+
+const HID_DG_STYLUS: i32 = 0x000d0020i32;
+
+const HID_GD_GAMEPAD: i32 = 0x00010005i32;
+
+const HID_GD_JOYSTICK: i32 = 0x00010004i32;
+
+const HID_GD_KEYBOARD: i32 = 0x00010006i32;
+
+const HID_GD_LEFT: i32 = 0x00010093i32;
+
+const HID_GD_RESOLUTION_MULTIPLIER: i32 = 0x00010048i32;
+
+const HID_GD_SYSTEM_CONTROL: i32 = 0x00010080i32;
+
+const HID_GD_WIRELESS_RADIO_CTLS: i32 = 0x0001000ci32;
+
+const HID_MAIN_ITEM_BUFFERED_BYTE: i32 = 0x100i32;
+
+const HID_MAIN_ITEM_CONSTANT: i32 = 0x001i32;
+
+const HID_MAIN_ITEM_NULL_STATE: i32 = 0x040i32;
+
+const HID_MAIN_ITEM_RELATIVE: i32 = 0x004i32;
+
+const HID_MAIN_ITEM_VARIABLE: i32 = 0x002i32;
+
+macro_rules! HID_QUIRK_BADPAD {
+    () => {
+        BIT!(5i32)
+    };
+}
+
+macro_rules! HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE {
+    () => {
+        BIT!(20i32)
+    };
+}
+
+macro_rules! HID_QUIRK_INPUT_PER_APP {
+    () => {
+        BIT!(11i32)
+    };
+}
+
+macro_rules! HID_QUIRK_MULTI_INPUT {
+    () => {
+        BIT!(6i32)
+    };
+}
+
+macro_rules! HID_QUIRK_NOINVERT {
+    () => {
+        BIT!(21i32)
+    };
+}
+
+/// DOC: HID quirks
+/// | @HID_QUIRK_NOTOUCH:
+/// | @HID_QUIRK_IGNORE: ignore this device
+/// | @HID_QUIRK_NOGET:
+/// | @HID_QUIRK_HIDDEV_FORCE:
+/// | @HID_QUIRK_BADPAD:
+/// | @HID_QUIRK_MULTI_INPUT:
+/// | @HID_QUIRK_HIDINPUT_FORCE:
+/// | @HID_QUIRK_ALWAYS_POLL:
+/// | @HID_QUIRK_INPUT_PER_APP:
+/// | @HID_QUIRK_X_INVERT:
+/// | @HID_QUIRK_Y_INVERT:
+/// | @HID_QUIRK_IGNORE_MOUSE:
+/// | @HID_QUIRK_SKIP_OUTPUT_REPORTS:
+/// | @HID_QUIRK_SKIP_OUTPUT_REPORT_ID:
+/// | @HID_QUIRK_NO_OUTPUT_REPORTS_ON_INTR_EP:
+/// | @HID_QUIRK_HAVE_SPECIAL_DRIVER:
+/// | @HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE:
+/// | @HID_QUIRK_IGNORE_SPECIAL_DRIVER
+/// | @HID_QUIRK_POWER_ON_AFTER_BACKLIGHT
+/// | @HID_QUIRK_FULLSPEED_INTERVAL:
+/// | @HID_QUIRK_NO_INIT_REPORTS:
+/// | @HID_QUIRK_NO_IGNORE:
+/// | @HID_QUIRK_NO_INPUT_SYNC:
+///
+/// BIT(0) reserved for backward compatibility, was HID_QUIRK_INVERT
+macro_rules! HID_QUIRK_NOTOUCH {
+    () => {
+        BIT!(1i32)
+    };
+}
+
+macro_rules! HID_QUIRK_NO_INIT_REPORTS {
+    () => {
+        BIT!(29i32)
+    };
+}
+
+macro_rules! HID_QUIRK_NO_INPUT_SYNC {
+    () => {
+        BIT!(31i32)
+    };
+}
+
+macro_rules! HID_QUIRK_SKIP_OUTPUT_REPORTS {
+    () => {
+        BIT!(16i32)
+    };
+}
+
+macro_rules! HID_QUIRK_X_INVERT {
+    () => {
+        BIT!(12i32)
+    };
+}
+
+macro_rules! HID_QUIRK_Y_INVERT {
+    () => {
+        BIT!(13i32)
+    };
+}
+
+macro_rules! HID_STAT_DUP_DETECTED {
+    () => {
+        BIT!(2i32)
+    };
+}
+
+const HID_UNIT_GRAM: i32 = 0x0101i32;
+
+const HID_UNIT_NEWTON: i32 = 0xe111i32;
+
+const HID_UP_HAPTIC: i32 = 0x000e0000i32;
+
+const HID_UP_LED: i32 = 0x00080000i32;
+
+const HID_USAGE_PAGE: u32 = 0xffff0000u32;
+
+const HID_USAGE: i32 = 0x0000ffffi32;
+
+const INPUT_KEYMAP_BY_INDEX: i32 = 1i32 << 0i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -6215,83 +6284,647 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
 
 /// Applications from HID Usage Tables 4/8/99 Version 1.1
 ///
 /// We ignore a few input applications that are not widely used
 macro_rules! IS_INPUT_APPLICATION {
-($a:expr) => {
-($a) >= 65536 && ($a) <= 65544 || ($a) >= 851969 && ($a) <= 851974 || ($a) == 65664 || ($a) == 786433 || ($a) == 65548
-};
+    ($a:expr) => {
+        ($a) >= 0x00010000 && ($a) <= 0x00010008
+            || ($a) >= 0x000d0001 && ($a) <= 0x000d0006 || ($a) == 0x00010080
+            || ($a) == 0x000c0001 || ($a) == 0x0001000c
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const KEY_ACCESSIBILITY: i32 = 0x24ei32;
+
+const KEY_ACTION_ON_SELECTION: i32 = 0x254i32;
+
+const KEY_ADDRESSBOOK: i32 = 0x1adi32;
+
+const KEY_ALL_APPLICATIONS: i32 = 204i32;
+
+const KEY_APPSELECT: i32 = 0x244i32;
+
+const KEY_ASPECT_RATIO: i32 = 0x177i32;
+
+const KEY_ASSISTANT: i32 = 0x247i32;
+
+const KEY_AUDIO: i32 = 0x188i32;
+
+const KEY_BACK: i32 = 158i32;
+
+const KEY_BASSBOOST: i32 = 209i32;
+
+const KEY_BLUE: i32 = 0x191i32;
+
+const KEY_BOOKMARKS: i32 = 156i32;
+
+const KEY_BRIGHTNESSDOWN: i32 = 224i32;
+
+const KEY_BRIGHTNESSUP: i32 = 225i32;
+
+const KEY_BRIGHTNESS_AUTO: i32 = 244i32;
+
+const KEY_BRIGHTNESS_MAX: i32 = 0x251i32;
+
+const KEY_BRIGHTNESS_MIN: i32 = 0x250i32;
+
+const KEY_BRIGHTNESS_TOGGLE: i32 = 0x1afi32;
+
+const KEY_BUTTONCONFIG: i32 = 0x240i32;
+
+const KEY_CALC: i32 = 140i32;
+
+const KEY_CALENDAR: i32 = 0x18di32;
+
+const KEY_CAMERA_ACCESS_DISABLE: i32 = 0x24ci32;
+
+const KEY_CAMERA_ACCESS_ENABLE: i32 = 0x24bi32;
+
+const KEY_CAMERA_ACCESS_TOGGLE: i32 = 0x24di32;
+
+const KEY_CAMERA_FOCUS: i32 = 0x210i32;
+
+const KEY_CAMERA: i32 = 212i32;
+
+const KEY_CANCEL: i32 = 223i32;
+
+const KEY_CD: i32 = 0x17fi32;
+
+const KEY_CHANNELDOWN: i32 = 0x193i32;
+
+const KEY_CHANNELUP: i32 = 0x192i32;
+
+const KEY_CHAT: i32 = 216i32;
+
+const KEY_CLOSE: i32 = 206i32;
+
+macro_rules! KEY_CNT {
+    () => {
+        0x2ffi32.wrapping_add(1i32)
+    };
+}
+
+const KEY_COFFEE: i32 = 152i32;
+
+const KEY_CONFIG: i32 = 171i32;
+
+const KEY_CONNECT: i32 = 218i32;
+
+const KEY_CONTEXTUAL_INSERT: i32 = 0x255i32;
+
+const KEY_CONTEXTUAL_QUERY: i32 = 0x256i32;
+
+const KEY_CONTEXT_MENU: i32 = 0x1b6i32;
+
+const KEY_CONTROLPANEL: i32 = 0x243i32;
+
+const KEY_COPY: i32 = 133i32;
+
+const KEY_CUT: i32 = 137i32;
+
+const KEY_DATABASE: i32 = 0x1aai32;
+
+const KEY_DELETE: i32 = 111i32;
+
+const KEY_DICTATE: i32 = 0x24ai32;
+
+const KEY_DOCUMENTS: i32 = 235i32;
+
+const KEY_DOWN: i32 = 108i32;
+
+const KEY_DO_NOT_DISTURB: i32 = 0x24fi32;
+
+const KEY_DVD: i32 = 0x185i32;
+
+const KEY_EDITOR: i32 = 0x1a6i32;
+
+const KEY_EDIT: i32 = 176i32;
+
+const KEY_EJECTCD: i32 = 161i32;
+
+const KEY_EMAIL: i32 = 215i32;
+
+const KEY_EMOJI_PICKER: i32 = 0x249i32;
+
+const KEY_ENTER: i32 = 28i32;
+
+const KEY_ESC: i32 = 1i32;
+
+const KEY_EXIT: i32 = 174i32;
+
+const KEY_FASTFORWARD: i32 = 208i32;
+
+const KEY_FILE: i32 = 144i32;
+
+const KEY_FINANCE: i32 = 219i32;
+
+const KEY_FIND: i32 = 136i32;
+
+const KEY_FORWARDMAIL: i32 = 233i32;
+
+const KEY_FORWARD: i32 = 159i32;
+
+const KEY_FULL_SCREEN: i32 = 0x174i32;
+
+const KEY_GAMES: i32 = 0x1a1i32;
+
+const KEY_GOTO: i32 = 0x162i32;
+
+const KEY_GRAPHICSEDITOR: i32 = 0x1a8i32;
+
+const KEY_GREEN: i32 = 0x18fi32;
+
+const KEY_HELP: i32 = 138i32;
+
+const KEY_HOMEPAGE: i32 = 172i32;
+
+const KEY_HP: i32 = 211i32;
+
+const KEY_IMAGES: i32 = 0x1bai32;
+
+const KEY_INFO: i32 = 0x166i32;
+
+const KEY_INSERT: i32 = 110i32;
+
+const KEY_JOURNAL: i32 = 0x242i32;
+
+const KEY_KBDILLUMDOWN: i32 = 229i32;
+
+const KEY_KBDILLUMTOGGLE: i32 = 228i32;
+
+const KEY_KBDILLUMUP: i32 = 230i32;
+
+const KEY_KBDINPUTASSIST_ACCEPT: i32 = 0x264i32;
+
+const KEY_KBDINPUTASSIST_CANCEL: i32 = 0x265i32;
+
+const KEY_KBDINPUTASSIST_NEXTGROUP: i32 = 0x263i32;
+
+const KEY_KBDINPUTASSIST_NEXT: i32 = 0x261i32;
+
+const KEY_KBDINPUTASSIST_PREVGROUP: i32 = 0x262i32;
+
+const KEY_KBDINPUTASSIST_PREV: i32 = 0x260i32;
+
+const KEY_KBD_LAYOUT_NEXT: i32 = 0x248i32;
+
+const KEY_KEYBOARD: i32 = 0x176i32;
+
+const KEY_KPMINUS: i32 = 74i32;
+
+const KEY_KPPLUS: i32 = 78i32;
+
+const KEY_LAST: i32 = 0x195i32;
+
+const KEY_LEFT: i32 = 105i32;
+
+const KEY_LOGOFF: i32 = 0x1b1i32;
+
+const KEY_MACRO1: i32 = 0x290i32;
+
+const KEY_MAIL: i32 = 155i32;
+
+const KEY_MAX: i32 = 0x2ffi32;
+
+const KEY_MEDIA_REPEAT: i32 = 0x1b7i32;
+
+const KEY_MEMO: i32 = 0x18ci32;
+
+const KEY_MENU: i32 = 139i32;
+
+const KEY_MESSENGER: i32 = 0x1aei32;
+
+const KEY_MICMUTE: i32 = 248i32;
+
+const KEY_MUTE: i32 = 113i32;
+
+const KEY_NEWS: i32 = 0x1abi32;
+
+const KEY_NEW: i32 = 181i32;
+
+const KEY_NEXTSONG: i32 = 163i32;
+
+const KEY_NEXT: i32 = 0x197i32;
+
+const KEY_NUMERIC_0: i32 = 0x200i32;
+
+const KEY_NUMERIC_1: i32 = 0x201i32;
+
+const KEY_NUMERIC_2: i32 = 0x202i32;
+
+const KEY_NUMERIC_3: i32 = 0x203i32;
+
+const KEY_NUMERIC_4: i32 = 0x204i32;
+
+const KEY_NUMERIC_5: i32 = 0x205i32;
+
+const KEY_NUMERIC_6: i32 = 0x206i32;
+
+const KEY_NUMERIC_7: i32 = 0x207i32;
+
+const KEY_NUMERIC_8: i32 = 0x208i32;
+
+const KEY_NUMERIC_9: i32 = 0x209i32;
+
+const KEY_NUMERIC_A: i32 = 0x20ci32;
+
+const KEY_NUMERIC_B: i32 = 0x20di32;
+
+const KEY_NUMERIC_C: i32 = 0x20ei32;
+
+const KEY_NUMERIC_D: i32 = 0x20fi32;
+
+const KEY_NUMERIC_POUND: i32 = 0x20bi32;
+
+const KEY_NUMERIC_STAR: i32 = 0x20ai32;
+
+const KEY_OPEN: i32 = 134i32;
+
+const KEY_PASTE: i32 = 135i32;
+
+const KEY_PAUSE: i32 = 119i32;
+
+const KEY_PC: i32 = 0x178i32;
+
+const KEY_PHONE: i32 = 169i32;
+
+const KEY_PLAYER: i32 = 0x183i32;
+
+const KEY_PLAYPAUSE: i32 = 164i32;
+
+const KEY_PLAY: i32 = 207i32;
+
+const KEY_POWER2: i32 = 0x164i32;
+
+const KEY_POWER: i32 = 116i32;
+
+const KEY_PRESENTATION: i32 = 0x1a9i32;
+
+const KEY_PREVIOUSSONG: i32 = 165i32;
+
+const KEY_PREVIOUS: i32 = 0x19ci32;
+
+const KEY_PRINT: i32 = 210i32;
+
+const KEY_PROG1: i32 = 148i32;
+
+const KEY_PROGRAM: i32 = 0x16ai32;
+
+const KEY_PROPS: i32 = 130i32;
+
+const KEY_PVR: i32 = 0x16ei32;
+
+const KEY_QUESTION: i32 = 214i32;
+
+const KEY_RECORD: i32 = 167i32;
+
+const KEY_REDO: i32 = 182i32;
+
+const KEY_RED: i32 = 0x18ei32;
+
+const KEY_REFRESH: i32 = 173i32;
+
+const KEY_REPLY: i32 = 232i32;
+
+const KEY_RESERVED: i32 = 0i32;
+
+const KEY_RESTART: i32 = 0x198i32;
+
+const KEY_REWIND: i32 = 168i32;
+
+const KEY_RFKILL: i32 = 247i32;
+
+const KEY_RIGHT: i32 = 106i32;
+
+const KEY_SAT: i32 = 0x17di32;
+
+const KEY_SAVE: i32 = 234i32;
+
+const KEY_SCALE: i32 = 120i32;
+
+const KEY_SCREENSAVER: i32 = 0x245i32;
+
+const KEY_SCROLLDOWN: i32 = 178i32;
+
+const KEY_SCROLLUP: i32 = 177i32;
+
+const KEY_SEARCH: i32 = 217i32;
+
+const KEY_SELECT: i32 = 0x161i32;
+
+const KEY_SEND: i32 = 231i32;
+
+const KEY_SHOP: i32 = 221i32;
+
+const KEY_SHUFFLE: i32 = 0x19ai32;
+
+const KEY_SLEEP: i32 = 142i32;
+
+const KEY_SLOW: i32 = 0x199i32;
+
+const KEY_SOUND: i32 = 213i32;
+
+const KEY_SPELLCHECK: i32 = 0x1b0i32;
+
+const KEY_SPORT: i32 = 220i32;
+
+const KEY_SPREADSHEET: i32 = 0x1a7i32;
+
+const KEY_STOPCD: i32 = 166i32;
+
+const KEY_STOP: i32 = 128i32;
+
+const KEY_SUBTITLE: i32 = 0x172i32;
+
+const KEY_SWITCHVIDEOMODE: i32 = 227i32;
+
+const KEY_TAPE: i32 = 0x180i32;
+
+const KEY_TASKMANAGER: i32 = 0x241i32;
+
+const KEY_TUNER: i32 = 0x182i32;
+
+const KEY_TV2: i32 = 0x17ai32;
+
+const KEY_TV: i32 = 0x179i32;
+
+const KEY_UNDO: i32 = 131i32;
+
+const KEY_UNKNOWN: i32 = 240i32;
+
+const KEY_UP: i32 = 103i32;
+
+const KEY_VCR2: i32 = 0x17ci32;
+
+const KEY_VCR: i32 = 0x17bi32;
+
+const KEY_VIDEOPHONE: i32 = 0x1a0i32;
+
+const KEY_VIDEO_NEXT: i32 = 241i32;
+
+const KEY_VIDEO: i32 = 0x189i32;
+
+const KEY_VOICECOMMAND: i32 = 0x246i32;
+
+const KEY_VOICEMAIL: i32 = 0x1aci32;
+
+const KEY_VOLUMEDOWN: i32 = 114i32;
+
+const KEY_VOLUMEUP: i32 = 115i32;
+
+const KEY_WAKEUP: i32 = 143i32;
+
+const KEY_WORDPROCESSOR: i32 = 0x1a5i32;
+
+const KEY_WWW: i32 = 150i32;
+
+const KEY_YELLOW: i32 = 0x190i32;
+
+const KEY_ZOOMIN: i32 = 0x1a2i32;
+
+const KEY_ZOOMOUT: i32 = 0x1a3i32;
+
+const KEY_ZOOMRESET: i32 = 0x1a4i32;
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const LED_CAPSL: i32 = 0x01i32;
+
+const LED_CHARGING: i32 = 0x0ai32;
+
+macro_rules! LED_CNT {
+    () => {
+        0x0fi32.wrapping_add(1i32)
+    };
+}
+
+const LED_COMPOSE: i32 = 0x03i32;
+
+const LED_KANA: i32 = 0x04i32;
+
+const LED_MAIL: i32 = 0x09i32;
+
+const LED_MAX: i32 = 0x0fi32;
+
+const LED_MISC: i32 = 0x08i32;
+
+const LED_MUTE: i32 = 0x07i32;
+
+const LED_NUML: i32 = 0x00i32;
+
+const LED_SCROLLL: i32 = 0x02i32;
+
+const LED_SLEEP: i32 = 0x05i32;
+
+const LED_SUSPEND: i32 = 0x06i32;
+
+macro_rules! MSC_CNT {
+    () => {
+        0x07i32.wrapping_add(1i32)
+    };
+}
+
+const MSC_MAX: i32 = 0x07i32;
+
+const MSC_SCAN: i32 = 0x04i32;
+
+const MSC_SERIAL: i32 = 0x00i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+macro_rules! REL_CNT {
+    () => {
+        0x0fi32.wrapping_add(1i32)
+    };
+}
+
+const REL_HWHEEL_HI_RES: i32 = 0x0ci32;
+
+const REL_HWHEEL: i32 = 0x06i32;
+
+const REL_MAX: i32 = 0x0fi32;
+
+const REL_MISC: i32 = 0x09i32;
+
+const REL_WHEEL_HI_RES: i32 = 0x0bi32;
+
+const REL_WHEEL: i32 = 0x08i32;
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+macro_rules! SND_CNT {
+    () => {
+        0x07i32.wrapping_add(1i32)
+    };
+}
+
+macro_rules! SW_CNT {
+    () => {
+        0x11i32.wrapping_add(1i32)
+    };
+}
+
+const SYN_REPORT: i32 = 0i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __KERNEL_DIV_ROUND_UP {
-($n:expr, $d:expr) => {
-(($n) as u64).wrapping_add($d).wrapping_sub(1) / $d
-};
+    ($n:expr, $d:expr) => {
+        (($n) as u64).wrapping_add($d).wrapping_sub(1) / $d
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -6301,72 +6934,93 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
-macro_rules! __must_be_array__39 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_input_c_750>() as i32
-};
+macro_rules! __must_be_array__81 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_input_c_750>() as i32
+    };
 }
 
-macro_rules! __must_be_array__88 {
-() => {
-core::mem::size_of::<__SlateRecord_hid_input_c_755>() as i32
-};
+macro_rules! __must_be_array__103 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hid_input_c_755>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__2 {
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 macro_rules! __ratelimit {
-($state:expr) => {
-unsafe { ___ratelimit($state, c"hid_map_usage".as_ptr() as *const u8) }
-};
+    ($state:expr) => {
+        unsafe { ___ratelimit($state, c"hid_map_usage".as_ptr() as *const u8) }
+    };
 }
 
 /// The following macros are non-atomic versions of their non-underscored
 /// counterparts.
 macro_rules! __set_bit {
-($nr:expr, $addr:expr) => {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___set_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___set_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__4!($nr, $addr);
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -6391,9 +7045,16 @@ ___set_bit(($nr) as u64, ($addr) as *mut u64);
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__2 {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -6419,21 +7080,25 @@ if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 macro_rules! __types_ok3__2 {
-($ux:expr, $uy:expr, $uz:expr) => {
-__sign_use__2!($ux) & __sign_use__2!($uy) & __sign_use__2!($uz)
-};
+    ($ux:expr, $uy:expr, $uz:expr) => {
+        __sign_use__2!($ux) & __sign_use__2!($uy) & __sign_use__2!($uz)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -6446,14 +7111,11 @@ __sign_use__2!($ux) & __sign_use__2!($uy) & __sign_use__2!($uz)
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 /// abs - return absolute value of an argument
@@ -6468,27 +7130,133 @@ break;
 ///
 /// Return: an absolute value of @x.
 macro_rules! abs__2 {
-($x:expr) => {
-{
-let mut __v: i32;
-let __v2: i32 = $x;
-__v = if __v2 < 0 { __v2.wrapping_neg() } else { __v2 };
-__v
-}
-};
+    ($x:expr) => {
+        {
+            let mut __v: i32;
+            let __x: i32 = $x;
+            __v = if __x < 0 { __x.wrapping_neg() } else { __x };
+            __v
+        }
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__3 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__5 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_1c5364fcd9da51fe($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__4 {
+    ($nr:expr, $addr:expr) => {
+        if 1i32 != 0i32
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+            && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___set_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___set_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__9 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_b52e897e44daaa8($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -6501,34 +7269,19 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__2 {
-($ptr:expr) => {
-{
-let mut __v: *mut hid_report;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__7!() as isize)) }) as *mut ()) as *mut hid_report;
-__v
-}
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -6538,14 +7291,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__19 {
-($ptr:expr) => {
-{
-let mut __v: *mut hid_input;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__33!() as isize)) }) as *mut ()) as *mut hid_input;
-__v
-}
-};
+macro_rules! container_of__50 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__102!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -6555,14 +7312,95 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__88 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__105!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+macro_rules! container_of__28 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut hid_input;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__34!() as isize)) as *mut ())
+                    as *mut hid_input
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__4 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut hid_report;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__8!() as isize)) as *mut ())
+                    as *mut hid_report
+            };
+            __v
+        }
+    };
+}
+
+macro_rules! dev_dbg__2 {
+    ($dev:expr, $fmt:expr) => {
+        dev_no_printk__2!(c"\x017".as_ptr() as *mut u8, $dev, $fmt);
+    };
+}
+
+macro_rules! dev_err {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__2!($dev, $fmt);
+    };
+}
+
+/// Dummy dev_printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! dev_no_printk__2 {
+    ($level:expr, $dev:expr, $fmt:expr) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _dev_printk(
+                    ($level) as *const u8,
+                    ($dev) as *const device,
+                    ($fmt) as *const u8,
+                )
+            };
+        }
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap__5 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_warn(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__2 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_err(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_warn {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__5!($dev, $fmt);
+    };
 }
 
 /// ffz - find first zero bit in word
@@ -6570,43 +7408,75 @@ __v
 ///
 /// Undefined if no zero exists, so code should check against ~0UL first.
 macro_rules! ffz {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ((!$word).trailing_zeros() as i32) as u64 } else { variable_ffz($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ((!$word).trailing_zeros() as i32) as u64
+        } else {
+            variable_ffz($word)
+        }
+    };
 }
 
-/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-/// bool and also pointer types.
-macro_rules! is_signed_type__2 {
-() => {
-1i32.wrapping_neg() < 1
-};
+macro_rules! hid_dbg__2 {
+    ($hid:expr, $fmt:expr) => {
+        unsafe {
+            dev_dbg__2!(core::ptr::addr_of_mut!((*$hid).dev), $fmt);
+        }
+    };
+}
+
+macro_rules! hid_err {
+    ($hid:expr, $fmt:expr) => {
+        unsafe {
+            dev_err!(core::ptr::addr_of_mut!((*$hid).dev), $fmt);
+        }
+    };
+}
+
+macro_rules! hid_warn {
+    ($hid:expr, $fmt:expr) => {
+        unsafe {
+            dev_warn!(core::ptr::addr_of_mut!((*$hid).dev), $fmt);
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__3 {
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -6614,45 +7484,32 @@ kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__3 {
-($ptr:expr) => {
-container_of__19!($ptr)
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -6660,9 +7517,19 @@ container_of__19!($ptr)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__2 {
-($ptr:expr) => {
-container_of__2!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__4!($ptr)
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__5 {
+    ($ptr:expr) => {
+        container_of__28!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -6670,21 +7537,12 @@ container_of__2!($ptr)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
-}
-
-/// list_first_entry - get the first element from a list
-/// @ptr:	the list head to take the element from.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-///
-/// Note, that list is expected to be not empty.
-macro_rules! list_first_entry {
-($ptr:expr) => {
-list_entry__2!(unsafe { (*$ptr).next })
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -6694,99 +7552,243 @@ list_entry__2!(unsafe { (*$ptr).next })
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_first_entry__6 {
-($ptr:expr) => {
-list_entry__3!(unsafe { (*$ptr).next })
-};
+    ($ptr:expr) => {
+        unsafe { list_entry__5!((*$ptr).next) }
+    };
 }
 
-/// list_next_entry - get the next element in list
-/// @pos:	the type * to cursor
+/// list_first_entry - get the first element from a list
+/// @ptr:	the list head to take the element from.
+/// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry {
-($pos:expr, $member:ident) => {
-list_entry__2!(unsafe { (*$pos).$member.next })
-};
+///
+/// Note, that list is expected to be not empty.
+macro_rules! list_first_entry {
+    ($ptr:expr) => {
+        unsafe { list_entry__2!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry__5 {
-($pos:expr, $member:ident) => {
-list_entry__3!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__5!((*$pos).$member.next) }
+    };
+}
+
+/// list_next_entry - get the next element in list
+/// @pos:	the type * to cursor
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_next_entry {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__2!((*$pos).$member.next) }
+    };
 }
 
 macro_rules! map_abs__2 {
-($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
-hid_map_usage($hidinput, $usage, core::ptr::addr_of_mut!($bit), core::ptr::addr_of_mut!($max), 3u8, $c);
-};
+    ($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
+        hid_map_usage(
+            $hidinput,
+            $usage,
+            core::ptr::addr_of_mut!($bit),
+            core::ptr::addr_of_mut!($max),
+            0x03u8,
+            $c,
+        );
+    };
 }
 
 macro_rules! map_abs {
-($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
-hid_map_usage($hidinput, $usage, core::ptr::addr_of_mut!($bit), core::ptr::addr_of_mut!($max), 3u8, ($c) as u32);
-};
+    ($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
+        hid_map_usage(
+            $hidinput,
+            $usage,
+            core::ptr::addr_of_mut!($bit),
+            core::ptr::addr_of_mut!($max),
+            0x03u8,
+            ($c) as u32,
+        );
+    };
 }
 
 macro_rules! map_abs_clear {
-($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
-hid_map_usage_clear($hidinput, $usage, core::ptr::addr_of_mut!($bit), core::ptr::addr_of_mut!($max), 3u8, ($c) as u16);
-};
+    ($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
+        hid_map_usage_clear(
+            $hidinput,
+            $usage,
+            core::ptr::addr_of_mut!($bit),
+            core::ptr::addr_of_mut!($max),
+            0x03u8,
+            ($c) as u16,
+        );
+    };
 }
 
 macro_rules! map_key {
-($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
-hid_map_usage($hidinput, $usage, core::ptr::addr_of_mut!($bit), core::ptr::addr_of_mut!($max), 1u8, ($c) as u32);
-};
+    ($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
+        hid_map_usage(
+            $hidinput,
+            $usage,
+            core::ptr::addr_of_mut!($bit),
+            core::ptr::addr_of_mut!($max),
+            0x01u8,
+            ($c) as u32,
+        );
+    };
 }
 
 macro_rules! map_key_clear {
-($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
-hid_map_usage_clear($hidinput, $usage, core::ptr::addr_of_mut!($bit), core::ptr::addr_of_mut!($max), 1u8, ($c) as u16);
-};
+    ($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
+        hid_map_usage_clear(
+            $hidinput,
+            $usage,
+            core::ptr::addr_of_mut!($bit),
+            core::ptr::addr_of_mut!($max),
+            0x01u8,
+            ($c) as u16,
+        );
+    };
 }
 
 macro_rules! map_led {
-($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
-hid_map_usage($hidinput, $usage, core::ptr::addr_of_mut!($bit), core::ptr::addr_of_mut!($max), 17u8, ($c) as u32);
-};
+    ($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
+        hid_map_usage(
+            $hidinput,
+            $usage,
+            core::ptr::addr_of_mut!($bit),
+            core::ptr::addr_of_mut!($max),
+            0x11u8,
+            ($c) as u32,
+        );
+    };
 }
 
 macro_rules! map_msc {
-($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
-hid_map_usage($hidinput, $usage, core::ptr::addr_of_mut!($bit), core::ptr::addr_of_mut!($max), 4u8, ($c) as u32);
-};
-}
-
-macro_rules! map_rel {
-($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
-hid_map_usage($hidinput, $usage, core::ptr::addr_of_mut!($bit), core::ptr::addr_of_mut!($max), 2u8, $c);
-};
+    ($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
+        hid_map_usage(
+            $hidinput,
+            $usage,
+            core::ptr::addr_of_mut!($bit),
+            core::ptr::addr_of_mut!($max),
+            0x04u8,
+            ($c) as u32,
+        );
+    };
 }
 
 macro_rules! map_rel__2 {
-($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
-hid_map_usage($hidinput, $usage, core::ptr::addr_of_mut!($bit), core::ptr::addr_of_mut!($max), 2u8, ($c) as u32);
-};
+    ($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
+        hid_map_usage(
+            $hidinput,
+            $usage,
+            core::ptr::addr_of_mut!($bit),
+            core::ptr::addr_of_mut!($max),
+            0x02u8,
+            $c,
+        );
+    };
 }
 
-macro_rules! offsetof__7 {
-() => {
-core::mem::offset_of!(hid_report, list) as u64
-};
+macro_rules! map_rel {
+    ($c:expr, $hidinput:expr, $usage:expr, $bit:expr, $max:expr) => {
+        hid_map_usage(
+            $hidinput,
+            $usage,
+            core::ptr::addr_of_mut!($bit),
+            core::ptr::addr_of_mut!($max),
+            0x02u8,
+            ($c) as u32,
+        );
+    };
 }
 
-macro_rules! offsetof__33 {
-() => {
-core::mem::offset_of!(hid_input, list) as u64
-};
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
 }
 
-macro_rules! offsetof__105 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, led_work) as u64
-};
+macro_rules! offsetof__8 {
+    () => {
+        core::mem::offset_of!(hid_report, list) as u64
+    };
+}
+
+macro_rules! offsetof__34 {
+    () => {
+        core::mem::offset_of!(hid_input, list) as u64
+    };
+}
+
+macro_rules! offsetof__102 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, led_work) as u64
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -6797,9 +7799,10 @@ core::mem::offset_of!($TYPE, led_work) as u64
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -6808,73 +7811,52 @@ macro_rules! small_const_nbits {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! test_bit__5 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
-}
-
-macro_rules! test_bit__7 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_b52e897e44daaa8($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__9!($nr, $addr)
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
+    ($nr:expr, $addr:expr) => {
+        bitop__3!($nr, $addr)
+    };
 }
-};
+
+macro_rules! test_bit__4 {
+    ($nr:expr, $addr:expr) => {
+        bitop__5!($nr, $addr)
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut system_percpu_wq: *mut workqueue_struct;
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
@@ -6894,7 +7876,11 @@ unsafe extern "C" {
     fn strlen(arg0: *const u8) -> u64;
     fn strcmp(arg0: *const u8, arg1: *const u8) -> i32;
     fn kasprintf(arg0: u32, arg1: *const u8, ...) -> *mut u8;
-    fn queue_work_on(arg0: i32, arg1: *mut workqueue_struct, arg2: *mut work_struct) -> bool;
+    fn queue_work_on(
+        arg0: i32,
+        arg1: *mut workqueue_struct,
+        arg2: *mut work_struct,
+    ) -> bool;
     fn cancel_work_sync(arg0: *mut work_struct) -> bool;
     fn hrtimer_start_range_ns(arg0: *mut hrtimer, arg1: i64, arg2: u64, arg3: u32);
     fn __compiletime_assert_361();
@@ -6915,7 +7901,14 @@ unsafe extern "C" {
     fn input_unregister_device(arg0: *mut input_dev);
     fn input_event(arg0: *mut input_dev, arg1: u32, arg2: u32, arg3: i32);
     fn input_alloc_absinfo(arg0: *mut input_dev);
-    fn input_set_abs_params(arg0: *mut input_dev, arg1: u32, arg2: i32, arg3: i32, arg4: i32, arg5: i32);
+    fn input_set_abs_params(
+        arg0: *mut input_dev,
+        arg1: u32,
+        arg2: i32,
+        arg3: i32,
+        arg4: i32,
+        arg5: i32,
+    );
     fn input_scancode_to_scalar(arg0: *const input_keymap_entry, arg1: *mut u32) -> i32;
     fn input_ff_event(arg0: *mut input_dev, arg1: u32, arg2: u32, arg3: i32) -> i32;
     fn hid_set_field(arg0: *mut hid_field, arg1: u32, arg2: i32) -> i32;
@@ -6926,7 +7919,14 @@ unsafe extern "C" {
     fn hid_hw_open(arg0: *mut hid_device) -> i32;
     fn hid_hw_close(arg0: *mut hid_device);
     fn hid_hw_request(arg0: *mut hid_device, arg1: *mut hid_report, arg2: u32);
-    fn hid_hw_raw_request(arg0: *mut hid_device, arg1: u8, arg2: *mut u8, arg3: u64, arg4: u32, arg5: u32) -> i32;
+    fn hid_hw_raw_request(
+        arg0: *mut hid_device,
+        arg1: u8,
+        arg2: *mut u8,
+        arg3: u64,
+        arg4: u32,
+        arg5: u32,
+    ) -> i32;
     fn hid_hw_output_report(arg0: *mut hid_device, arg1: *mut u8, arg2: u64) -> i32;
     fn __compiletime_assert_636();
     fn __compiletime_assert_637();
@@ -6949,24 +7949,27 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6975,13 +7978,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6990,7 +7991,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -6998,24 +7998,21 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -7141,39 +8138,41 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 // check_add_overflow() - Calculate addition with overflow checking
 // @a: first addend
@@ -7195,35 +8194,38 @@ struct __SlateRecord_qspinlock_types_h_44_3 {
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -7241,22 +8243,21 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
+
+impl lock_class_key {
+    const ZERO: Self = Self {};
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7264,6 +8265,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7271,12 +8277,23 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
 
+impl ratelimit_state {
+    const ZERO: Self = Self {
+        lock: raw_spinlock::ZERO,
+        interval: 0i32,
+        burst: 0i32,
+        rs_n_left: __SlateRecord_types_h_188::ZERO,
+        missed: __SlateRecord_types_h_188::ZERO,
+        flags: 0u32,
+        begin: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7288,108 +8305,81 @@ struct bug_entry {
     flags: u16,
 }
 
-
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_0() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_2() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_2() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 fn list_add_tail(new: *mut list_head, head: *mut list_head) {
-__list_add(new, unsafe { (*head).prev }, head);
+    __list_add(new, unsafe { (*head).prev }, head);
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_5() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_5() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 #[repr(C, align(16))]
@@ -7398,45 +8388,45 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).next = ((256i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).next = (((0x100i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 fn list_is_first(list: *const list_head, head: *const list_head) -> i32 {
-((unsafe { (*list).prev }) == (head as *mut list_head)) as i32
+    ((unsafe { (*list).prev }) == (head as *mut list_head)) as i32
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 fn list_empty(head: *const list_head) -> i32 {
-let mut __v0: *mut list_head;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_6() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *const *mut list_head) };
-(__v0 == (head as *mut list_head)) as i32
+    let mut __v0: *mut list_head;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_6() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*head).next) as *const *mut list_head,
+        )
+    };
+    (__v0 == (head as *mut list_head)) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -7457,14 +8447,12 @@ struct cacheline_padding {
     x: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7473,77 +8461,87 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_29() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_29() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -7553,133 +8551,175 @@ struct range {
     end: u64,
 }
 
-
 #[inline(always)]
 fn generic___set_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p | mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p |= mask;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_186 {
-}
-
+struct __SlateRecord_find_h_186 {}
 
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[inline(always)]
-fn arch___set_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___set_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btsq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn arch_clear_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock andb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) !((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_clear_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock andb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) !(1i32 << (nr & 7i64)),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btrq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[inline(always)]
-fn arch_test_and_set_bit(mut nr: i64, mut addr: *mut u64) -> bool {
-let mut __v0: bool;
-let mut c: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!("lock  btsq  {2:r}, ({0:r})\nsetc {1}", in(reg) addr, lateout(reg_byte) __t0, in(reg) nr as u64, options(nostack, att_syntax));
-c = (__t0 as u8) != 0;
-}
-__v0 = c;
-__v0
+fn arch_test_and_set_bit(nr: i64, addr: *mut u64) -> bool {
+    let mut __v0: bool;
+    let mut c: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {2:r}, ({0:r})\nsetc {1}",
+                in(reg) addr,
+                lateout(reg_byte) __t0,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        c = __t0 != 0;
+    }
+    __v0 = c;
+    __v0
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 // __ffs - find first set bit in word
 // @word: The word to search
@@ -7687,7 +8727,7 @@ struct pollfd {
 // Undefined if no bit exists, so code should check against 0 first.
 #[inline(always)]
 fn variable_ffz(word: u64) -> u64 {
-variable__ffs(!word)
+    variable__ffs(!word)
 }
 
 #[repr(C)]
@@ -7697,7 +8737,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7710,7 +8749,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -7720,14 +8758,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7738,67 +8774,69 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[inline(always)]
 fn instrument_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_write!(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("32: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 32b - ., 3; .popsection\n# {0}", const 32 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("33: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 33b - ., 4; .popsection\n# {0}", const 33 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "32: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 32b - ., 3; .popsection\n# {0}",
+                    const 32i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "33: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 33b - ., 4; .popsection\n# {0}",
+                    const 33i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -7813,61 +8851,67 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn clear_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_clear_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_clear_bit(nr, addr);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[inline(always)]
 fn test_and_set_bit(nr: i64, addr: *mut u64) -> bool {
-kcsan_mb!();
-instrument_atomic_read_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_and_set_bit(nr, addr)
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_and_set_bit(nr, addr)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[inline(always)]
 fn ___set_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___set_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7875,13 +8919,11 @@ struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -7909,19 +8951,15 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -7929,7 +8967,6 @@ struct sem_undo_list {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7939,10 +8976,9 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits114U0,
 }
 
-
 #[inline(always)]
 fn IS_ERR_OR_NULL(ptr: *const ()) -> bool {
-unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
+    unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
@@ -7953,7 +8989,6 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct orc_entry {
@@ -7962,18 +8997,17 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits119U0,
 }
 
-
 #[inline(always)]
 fn find_next_zero_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) | !GENMASK__15!(size.wrapping_sub(1), offset);
-return if val == !0 { size } else { ffz!(val) };
-}
-unsafe { _find_next_zero_bit(addr, size, offset) }
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) | !GENMASK__9!(size.wrapping_sub(1), offset);
+        return if val == !0 { size } else { ffz!(val) };
+    }
+    unsafe { _find_next_zero_bit(addr, size, offset) }
 }
 
 #[repr(C)]
@@ -7981,7 +9015,6 @@ unsafe { _find_next_zero_bit(addr, size, offset) }
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -7993,7 +9026,6 @@ struct cpumask {
 struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8018,12 +9050,9 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8035,26 +9064,21 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8065,7 +9089,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -8073,7 +9096,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8084,7 +9106,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8093,7 +9114,6 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -8101,9 +9121,8 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -8112,7 +9131,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8123,7 +9141,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -8131,7 +9148,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8143,14 +9159,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8162,7 +9176,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -8171,14 +9184,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8188,14 +9199,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8205,23 +9214,20 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8229,23 +9235,20 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8258,7 +9261,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -8267,10 +9269,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8280,13 +9281,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8295,20 +9294,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8318,7 +9314,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -8326,7 +9321,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8336,12 +9330,9 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8349,12 +9340,9 @@ struct rb_root {
     rb_node: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8363,14 +9351,12 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8381,14 +9367,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8398,14 +9382,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8414,13 +9396,11 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8429,7 +9409,6 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
@@ -8437,14 +9416,12 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8460,7 +9437,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -8470,22 +9446,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8493,7 +9466,6 @@ struct rlimit {
     rlim_cur: u64,
     rlim_max: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8503,13 +9475,11 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8517,7 +9487,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8531,13 +9500,11 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8546,56 +9513,40 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8603,27 +9554,20 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8631,42 +9575,29 @@ struct k_sigaction {
     sa: sigaction,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8677,14 +9608,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8694,7 +9623,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -8703,24 +9631,17 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8734,14 +9655,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8751,7 +9670,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -8759,7 +9677,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8769,15 +9686,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8785,12 +9700,9 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8798,7 +9710,6 @@ struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8808,7 +9719,6 @@ struct __SlateRecord_sched_h_791 {
     exp_hint: u8,
     need_mb: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8820,7 +9730,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -8829,13 +9738,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8844,12 +9751,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8868,20 +9772,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8890,44 +9791,33 @@ struct seqlock {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8937,12 +9827,9 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8951,16 +9838,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -9011,7 +9896,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -9024,14 +9908,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9046,7 +9928,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9077,7 +9958,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9110,7 +9990,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -9122,7 +10001,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9144,13 +10022,11 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9159,12 +10035,9 @@ union rcu_special {
     s: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -9174,25 +10047,19 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9311,16 +10178,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -9404,7 +10271,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -9431,7 +10297,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -9446,14 +10311,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct old_timespec32 {
     tv_sec: i32,
     tv_nsec: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9467,8 +10330,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -9487,14 +10350,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_nulls_node {
     next: *mut hlist_nulls_node,
     pprev: *mut *mut hlist_nulls_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9503,12 +10364,9 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9516,14 +10374,12 @@ struct kref {
     refcount: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9533,7 +10389,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -9542,14 +10397,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9558,14 +10411,12 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -9696,17 +10547,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9715,14 +10564,12 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
     autask: arch_uprobe_task,
     vaddr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9731,7 +10578,6 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct swait_queue_head {
@@ -9739,12 +10585,9 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9753,14 +10596,13 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -9772,12 +10614,9 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9787,18 +10626,14 @@ struct rcu_work {
     wq: *mut workqueue_struct,
 }
 
-
-fn __init_work(work: *mut work_struct, onstack: i32) {
-}
+fn __init_work(work: *mut work_struct, onstack: i32) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 fn queue_work(wq: *mut workqueue_struct, work: *mut work_struct) -> bool {
-unsafe { queue_work_on(64i32, wq, work) }
+    unsafe { queue_work_on(WORK_CPU_UNBOUND as i32, wq, work) }
 }
 
 #[repr(C)]
@@ -9811,7 +10646,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -9820,7 +10654,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9831,14 +10664,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9847,22 +10678,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9871,17 +10698,15 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
 
-
 fn schedule_work(work: *mut work_struct) -> bool {
-queue_work(unsafe { system_percpu_wq }, work)
+    queue_work(unsafe { system_percpu_wq }, work)
 }
 
 #[repr(C)]
@@ -9891,19 +10716,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9913,14 +10736,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9933,7 +10754,6 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -9941,15 +10761,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9958,17 +10776,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9977,18 +10793,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9997,14 +10811,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10014,14 +10826,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10034,14 +10844,12 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10065,7 +10873,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -10077,7 +10884,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10100,14 +10906,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10116,7 +10921,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10127,14 +10931,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10144,7 +10946,6 @@ struct __SlateRecord_mm_types_h_841 {
     nr_pages: u64,
     pgoff: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10156,7 +10957,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe {
@@ -10166,7 +10966,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -10175,14 +10974,12 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10191,20 +10988,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10212,7 +11005,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10222,18 +11014,13 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10246,11 +11033,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -10262,7 +11049,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -10283,47 +11070,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10341,7 +11121,6 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
@@ -10349,18 +11128,13 @@ struct return_consumer {
     id: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10377,13 +11151,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10394,12 +11166,11 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -10407,20 +11178,18 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10428,7 +11197,6 @@ union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10440,23 +11208,20 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10467,12 +11232,9 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10480,12 +11242,9 @@ struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10494,14 +11253,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10514,7 +11271,6 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pfnmap_track_ctx {
@@ -10522,7 +11278,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10533,7 +11288,6 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits407U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_78 {
@@ -10542,21 +11296,17 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10567,13 +11317,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10590,7 +11339,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -10600,15 +11349,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10616,7 +11363,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -10629,10 +11375,9 @@ struct mm_struct {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10647,12 +11392,9 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10660,7 +11402,6 @@ struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10676,14 +11417,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10692,34 +11431,26 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10727,12 +11458,9 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10741,14 +11469,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10757,14 +11483,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10777,7 +11501,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct shrink_control {
@@ -10788,7 +11511,6 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -10796,12 +11518,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10810,14 +11529,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10829,7 +11546,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -10837,14 +11553,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10859,9 +11573,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10870,12 +11583,9 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10884,7 +11594,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -10897,7 +11606,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru_one {
@@ -10906,21 +11614,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10929,13 +11634,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -10947,12 +11650,9 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10960,12 +11660,9 @@ struct __SlateRecord_capability_h_24 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10974,7 +11671,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -10982,7 +11678,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10994,14 +11689,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11010,7 +11703,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11023,8 +11715,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -11035,15 +11727,13 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11051,35 +11741,33 @@ struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -11099,7 +11787,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -11110,7 +11797,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11126,24 +11812,26 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -11154,7 +11842,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11168,7 +11855,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -11176,22 +11862,19 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11200,57 +11883,43 @@ struct core_thread {
     next: *mut core_thread,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -11265,7 +11934,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits279U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -11315,31 +11984,31 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_361() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_361() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -11351,14 +12020,12 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
     lock_count: u64,
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11367,7 +12034,6 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -11375,16 +12041,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11393,14 +12057,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11409,12 +12071,9 @@ struct kqid {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11422,7 +12081,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11432,7 +12090,6 @@ union __SlateRecord_dcache_h_126 {
     d_rcu: callback_head,
     waiters: *mut completion_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11448,12 +12105,9 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct semaphore_waiter {
-}
-
+struct semaphore_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11469,18 +12123,13 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11491,14 +12140,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11513,7 +12161,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -11525,11 +12172,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11552,7 +12198,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -11568,14 +12213,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11590,18 +12233,13 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11619,7 +12257,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -11629,36 +12266,25 @@ struct quota_format_type {
     qf_next: *mut quota_format_type,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11670,34 +12296,27 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11709,12 +12328,9 @@ struct sb_writers {
     rw_sem: [percpu_rw_semaphore; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11749,7 +12365,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -11770,7 +12385,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -11791,7 +12406,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -11800,7 +12415,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -11821,7 +12436,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -11833,14 +12447,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11849,12 +12461,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11862,7 +12471,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11873,19 +12481,15 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11894,7 +12498,6 @@ struct qstr {
     name: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -11902,14 +12505,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11920,18 +12521,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 // 192 bytes
 #[repr(C)]
@@ -11941,12 +12537,9 @@ union shortname_store {
     words: [u64; 5],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11969,7 +12562,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -11990,14 +12582,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12007,7 +12597,6 @@ struct semaphore {
     first_waiter: *mut semaphore_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct delayed_call {
@@ -12015,33 +12604,25 @@ struct delayed_call {
     arg: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12052,36 +12633,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_386() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_386() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -12095,18 +12675,16 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits580U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12115,20 +12693,17 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 #[inline(always)]
 fn __free_kfree(p: *mut ()) {
-let _T: *mut () = unsafe { *(p as *mut *mut ()) };
-if !IS_ERR_OR_NULL(_T as *const ()) {
-unsafe { kfree(_T as *const ()) };
-}
+    let _T: *mut () = unsafe { *(p as *mut *mut ()) };
+    if !IS_ERR_OR_NULL(_T as *const ()) {
+        unsafe { kfree(_T as *const ()) };
+    }
 }
 
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -12136,28 +12711,40 @@ unsafe { kfree(_T as *const ()) };
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[repr(C)]
@@ -12167,7 +12754,6 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
@@ -12175,122 +12761,122 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_392() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}", const 393 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_392() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}",
+                const 393i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -12303,15 +12889,14 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -12338,7 +12923,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12352,7 +12936,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12377,7 +12960,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -12386,7 +12968,6 @@ union __SlateRecord_moduleparam_h_89 {
     arr: *const kparam_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -12394,7 +12975,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -12405,14 +12986,12 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12422,8 +13001,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -12454,12 +13033,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -12470,7 +13049,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -12480,11 +13058,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12497,7 +13074,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12520,15 +13096,12 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 // Multigrain timestamps
 //
@@ -12545,7 +13118,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12586,7 +13158,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -12618,7 +13189,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -12653,36 +13223,25 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12691,13 +13250,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12706,7 +13263,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12730,7 +13286,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -12742,7 +13297,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct idr {
@@ -12750,7 +13304,6 @@ struct idr {
     idr_base: u32,
     idr_next: u32,
 }
-
 
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
@@ -12764,13 +13317,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12781,12 +13332,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -12800,7 +13350,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12818,7 +13367,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits649U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12838,7 +13386,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -12850,14 +13397,12 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12870,7 +13415,6 @@ union __SlateRecord_input_h_480 {
     haptic: ff_haptic_effect,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute_group {
@@ -12881,7 +13425,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12896,7 +13439,6 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
@@ -12904,12 +13446,9 @@ struct sysfs_ops {
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 // buffer for the variables
 #[repr(C)]
@@ -12925,7 +13464,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits592U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -12934,15 +13472,12 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12954,7 +13489,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -12963,12 +13497,9 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fwnode_handle {
-}
-
+struct fwnode_handle {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12979,7 +13510,6 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -12988,7 +13518,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13002,14 +13531,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13021,12 +13548,9 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13034,37 +13558,27 @@ struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13072,7 +13586,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13083,7 +13596,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -13093,7 +13605,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13106,7 +13617,6 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -13114,18 +13624,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13134,12 +13639,9 @@ struct mod_tree_node {
     node: latch_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct input_dev_poller {
-}
-
+struct input_dev_poller {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13150,7 +13652,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13160,7 +13661,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -13222,15 +13722,12 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct input_mt {
-}
-
+struct input_mt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13242,7 +13739,6 @@ struct hid_device_id {
     driver_data: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_id {
@@ -13251,7 +13747,6 @@ struct input_id {
     product: u16,
     version: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13264,14 +13759,12 @@ struct input_absinfo {
     resolution: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13280,12 +13773,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13297,7 +13787,6 @@ struct input_keymap_entry {
     scancode: [u8; 32],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_h_754 {
@@ -13308,14 +13797,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13324,14 +13811,12 @@ struct ff_replay {
     delay: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_trigger {
     button: u16,
     interval: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13342,7 +13827,6 @@ struct ff_envelope {
     fade_level: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_constant_effect {
@@ -13350,43 +13834,31 @@ struct ff_constant_effect {
     envelope: ff_envelope,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13396,14 +13868,12 @@ struct ff_ramp_effect {
     envelope: ff_envelope,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_user_namespace_h_26 {
     __slate_anon_0: __SlateRecord_user_namespace_h_27,
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13412,7 +13882,6 @@ struct __SlateRecord_user_namespace_h_27 {
     nr_extents: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_31 {
@@ -13420,12 +13889,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13437,7 +13903,6 @@ struct ff_condition_effect {
     deadband: u16,
     center: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13452,14 +13917,12 @@ struct ff_periodic_effect {
     custom_data: *mut i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_rumble_effect {
     strong_magnitude: u16,
     weak_magnitude: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13472,7 +13935,6 @@ struct ff_haptic_effect {
     retrigger_period: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_effect {
@@ -13484,13 +13946,11 @@ struct ff_effect {
     u: __SlateRecord_input_h_480,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13520,12 +13980,9 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13533,7 +13990,6 @@ struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13552,8 +14008,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits711U2,
     links_count: u32,
     request: u32,
@@ -13571,7 +14027,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits711U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -13583,7 +14038,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13612,7 +14066,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -13626,10 +14079,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13638,7 +14090,6 @@ union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_645 {
@@ -13646,12 +14097,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13660,7 +14108,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -13668,12 +14115,9 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13684,7 +14128,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -13694,30 +14137,21 @@ struct of_device_id {
     data: *const (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct fs_pin {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13744,12 +14178,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13757,11 +14188,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13770,7 +14200,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13781,14 +14210,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13799,7 +14226,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13844,7 +14270,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -13869,15 +14294,14 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits708U0,
 }
 
-
 fn dev_get_drvdata(dev: *const device) -> *mut () {
-unsafe { (*dev).driver_data }
+    unsafe { (*dev).driver_data }
 }
 
 fn dev_set_drvdata(dev: *mut device, data: *mut ()) {
-unsafe {
-(*dev).driver_data = data;
-}
+    unsafe {
+        (*dev).driver_data = data;
+    }
 }
 
 #[repr(C)]
@@ -13901,7 +14325,6 @@ struct input_device_id {
     driver_info: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_value {
@@ -13909,7 +14332,6 @@ struct input_value {
     code: u16,
     value: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13966,24 +14388,60 @@ struct input_dev {
     ready: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_hid_input_c_750 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_input_c_750 {
-}
+struct __SlateRecord_hid_input_c_755 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_hid_input_c_755 {
-}
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
 
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const WORK_OFFQ_POOL_SHIFT: u32 = 21;
+
+const WORK_OFFQ_POOL_BITS: u32 = 31;
+
+const WORK_CPU_UNBOUND: u32 = 64;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const HID_INPUT_REPORT: u32 = 0;
+
+const HID_OUTPUT_REPORT: u32 = 1;
+
+const HID_FEATURE_REPORT: u32 = 2;
+
+const HID_REQ_GET_REPORT: u32 = 1;
+
+const HID_REQ_SET_REPORT: u32 = 9;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -14127,30 +14585,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits114U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits120U0 {
@@ -14263,18 +14700,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits119U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits407U0 {
@@ -14282,6 +14710,102 @@ mod __slate_bits {
         pub hide_from_rmap_until_complete: bool,
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
+    }
+}
+
+impl __slate_bits::__SlateBits114U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits119U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
     }
 }
 
@@ -14305,7 +14829,6 @@ struct input_handler {
     node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_handle {
@@ -14319,32 +14842,31 @@ struct input_handle {
     h_node: list_head,
 }
 
-
 fn input_get_drvdata(dev: *mut input_dev) -> *mut () {
-dev_get_drvdata((unsafe { core::ptr::addr_of_mut!((*dev).dev) }) as *const device)
+    dev_get_drvdata(unsafe { core::ptr::addr_of_mut!((*dev).dev) as *const device })
 }
 
 fn input_set_drvdata(dev: *mut input_dev, data: *mut ()) {
-dev_set_drvdata(unsafe { core::ptr::addr_of_mut!((*dev).dev) }, data);
+    dev_set_drvdata(unsafe { core::ptr::addr_of_mut!((*dev).dev) }, data);
 }
 
 fn input_sync(dev: *mut input_dev) {
-unsafe { input_event(dev, 0u32, 0u32, 0i32) };
+    unsafe { input_event(dev, EV_SYN as u32, SYN_REPORT as u32, 0i32) };
 }
 
 fn input_set_events_per_packet(dev: *mut input_dev, n_events: i32) {
-unsafe {
-(*dev).hint_events_per_packet = n_events as u32;
-}
+    unsafe {
+        (*dev).hint_events_per_packet = n_events as u32;
+    }
 }
 
 fn input_abs_set_res(dev: *mut input_dev, axis: u32, val: i32) {
-unsafe { input_alloc_absinfo(dev) };
-if !unsafe { (*dev).absinfo }.is_null() {
-unsafe {
-(*unsafe { (*dev).absinfo }.wrapping_offset(axis as isize)).resolution = val;
-}
-}
+    unsafe { input_alloc_absinfo(dev) };
+    if !::slate_support::opaque_is_null(unsafe { (*dev).absinfo }) {
+        unsafe {
+            (*(*dev).absinfo.wrapping_offset(axis as isize)).resolution = val;
+        }
+    }
 }
 
 #[repr(C)]
@@ -14365,7 +14887,6 @@ struct ff_device {
     effect_owners: [*mut file; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vmem_altmap {
@@ -14377,7 +14898,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -14386,7 +14906,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14402,7 +14921,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -14421,8 +14939,17 @@ struct vm_fault {
     prealloc_pte: *mut page,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_hidinput_calc_abs_res: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_report_event: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_get_led_field: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_count_leds: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_connect: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_disconnect: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_reset_resume: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous", sym hidinput_calc_abs_res, sym hidinput_report_event, sym hidinput_get_led_field, sym hidinput_count_leds, sym hidinput_connect, sym hidinput_disconnect, sym hidinput_reset_resume, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_hidinput_calc_abs_res: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_report_event: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_get_led_field: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_count_leds: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_connect: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_disconnect: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hidinput_reset_resume: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous",
+    sym hidinput_calc_abs_res,
+    sym hidinput_report_event,
+    sym hidinput_get_led_field,
+    sym hidinput_count_leds,
+    sym hidinput_connect,
+    sym hidinput_disconnect,
+    sym hidinput_reset_resume,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14444,7 +14971,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -14577,7 +15103,6 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_file {
@@ -14595,7 +15120,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -14605,14 +15129,12 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14621,18 +15143,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14645,7 +15165,6 @@ struct ns_common {
     __slate_anon_5: ns_tree,
     ns_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14661,7 +15180,6 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_extent {
@@ -14670,13 +15188,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14686,8 +15202,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -14703,19 +15219,17 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14724,24 +15238,17 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14751,7 +15258,6 @@ struct cgroup_file {
     notify_timer: timer_list,
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14765,7 +15271,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -14775,7 +15281,6 @@ struct cgroup_subsys_state {
     kill_finish_work: work_struct,
     rstat_flush_next: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14804,14 +15309,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14822,7 +15325,6 @@ struct css_rstat_cpu {
     owner: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_rstat_base_cpu {
@@ -14832,7 +15334,6 @@ struct cgroup_rstat_base_cpu {
     subtree_bstat: cgroup_base_stat,
     last_subtree_bstat: cgroup_base_stat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14845,7 +15346,6 @@ struct cgroup_freezer_state {
     freeze_start_nsec: u64,
     frozen_nsec: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14891,7 +15391,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -14900,13 +15399,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14933,7 +15431,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14971,7 +15468,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -14981,7 +15477,6 @@ struct cgroup_namespace {
     root_cset: *mut css_set,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fprop_local_percpu {
@@ -14989,7 +15484,6 @@ struct fprop_local_percpu {
     period: u32,
     lock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15002,7 +15496,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -15021,7 +15515,6 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct backing_dev_info {
@@ -15035,7 +15528,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -15046,7 +15539,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -15054,7 +15546,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15065,10 +15556,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -15076,14 +15567,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15093,7 +15583,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15109,7 +15598,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xattr_handler {
@@ -15120,7 +15608,6 @@ struct xattr_handler {
     get: Option<unsafe extern "C" fn(*const xattr_handler, *mut dentry, *mut inode, *const u8, *mut (), u64) -> i32>,
     set: Option<unsafe extern "C" fn(*const xattr_handler, *mut mnt_idmap, *mut dentry, *mut inode, *const u8, *const (), u64, i32) -> i32>,
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -15145,37 +15632,9 @@ struct pid_namespace {
     work: work_struct,
 }
 
-
 // System Multi-Axis, see:
 // http://www.usb.org/developers/hidpage/HUTRR62_-_Generic_Desktop_CA_for_System_Multi-Axis_Controllers.txt
 // Microsoft Win8 Wireless Radio Controls CA usage codes
-// DOC: HID quirks
-// | @HID_QUIRK_NOTOUCH:
-// | @HID_QUIRK_IGNORE: ignore this device
-// | @HID_QUIRK_NOGET:
-// | @HID_QUIRK_HIDDEV_FORCE:
-// | @HID_QUIRK_BADPAD:
-// | @HID_QUIRK_MULTI_INPUT:
-// | @HID_QUIRK_HIDINPUT_FORCE:
-// | @HID_QUIRK_ALWAYS_POLL:
-// | @HID_QUIRK_INPUT_PER_APP:
-// | @HID_QUIRK_X_INVERT:
-// | @HID_QUIRK_Y_INVERT:
-// | @HID_QUIRK_IGNORE_MOUSE:
-// | @HID_QUIRK_SKIP_OUTPUT_REPORTS:
-// | @HID_QUIRK_SKIP_OUTPUT_REPORT_ID:
-// | @HID_QUIRK_NO_OUTPUT_REPORTS_ON_INTR_EP:
-// | @HID_QUIRK_HAVE_SPECIAL_DRIVER:
-// | @HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE:
-// | @HID_QUIRK_IGNORE_SPECIAL_DRIVER
-// | @HID_QUIRK_POWER_ON_AFTER_BACKLIGHT
-// | @HID_QUIRK_FULLSPEED_INTERVAL:
-// | @HID_QUIRK_NO_INIT_REPORTS:
-// | @HID_QUIRK_NO_IGNORE:
-// | @HID_QUIRK_NO_INPUT_SYNC:
-//
-// BIT(0) reserved for backward compatibility, was HID_QUIRK_INVERT
-// HID units
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_collection {
@@ -15184,7 +15643,6 @@ struct hid_collection {
     usage: u32,
     level: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15201,7 +15659,6 @@ struct hid_usage {
     hat_dir: i16,
     wheel_accumulated: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15233,7 +15690,6 @@ struct hid_field {
     slot_idx: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_field_entry {
@@ -15242,7 +15698,6 @@ struct hid_field_entry {
     index: u32,
     priority: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15262,7 +15717,6 @@ struct hid_report {
     tool: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_report_enum {
@@ -15270,7 +15724,6 @@ struct hid_report_enum {
     report_list: list_head,
     report_id_hash: [*mut hid_report; 256],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15283,7 +15736,6 @@ struct hid_input {
     application: u32,
     registered: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15343,13 +15795,11 @@ struct hid_device {
     id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_report_id {
     report_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15358,7 +15808,6 @@ struct hid_usage_id {
     usage_type: u32,
     usage_code: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15388,7 +15837,6 @@ struct hid_driver {
     driver: device_driver,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_ll_driver {
@@ -15407,337 +15855,472 @@ struct hid_ll_driver {
     max_buffer_size: u32,
 }
 
-
 #[unsafe(no_mangle)]
-extern "C" fn hidinput_hid_event(hid: *mut hid_device, field: *mut hid_field, usage: *mut hid_usage, mut value: i32) {
-let report: *mut hid_report = unsafe { (*field).report };
-let quirks: *mut u32 = unsafe { core::ptr::addr_of_mut!((*hid).quirks) };
-if (unsafe { (*usage).r#type }) == 0 {
-return;
-}
-if ((unsafe { (*usage).r#type }) as i32) == 22 {
-hidinput_update_battery(hid, (unsafe { (*report).id }) as i32, unsafe { (*usage).hid }, value);
-return;
-}
-if unsafe { (*field).hidinput }.is_null() {
-return;
-}
-let input: *mut input_dev = unsafe { (*(*field).hidinput).input };
-if ((unsafe { (*usage).hat_min }) as i32) < ((unsafe { (*usage).hat_max }) as i32) || (unsafe { (*usage).hat_dir }) != 0 {
-let mut hat_dir: i32 = (unsafe { (*usage).hat_dir }) as i32;
-if hat_dir == 0 {
-hat_dir = (value.wrapping_sub((unsafe { (*usage).hat_min }) as i32).wrapping_mul(8) / ((unsafe { (*usage).hat_max }) as i32).wrapping_sub((unsafe { (*usage).hat_min }) as i32).wrapping_add(1)).wrapping_add(1);
-}
-if hat_dir < 0 || hat_dir > 8 {
-hat_dir = 0;
-}
-unsafe { input_event(input, (*usage).r#type as u32, (*usage).code as u32, hid_hat_to_axis.0[hat_dir as usize].x) };
-unsafe { input_event(input, (*usage).r#type as u32, ((*usage).code as i32).wrapping_add(1) as u32, hid_hat_to_axis.0[hat_dir as usize].y) };
-return;
-}
-// Ignore out-of-range values as per HID specification,
-// section 5.10 and 6.2.25, when NULL state bit is present.
-// When it's not, clamp the value to match Microsoft's input
-// driver as mentioned in "Required HID usages for digitizers":
-// https://msdn.microsoft.com/en-us/library/windows/hardware/dn672278(v=vs.85).asp
-//
-// The logical_minimum < logical_maximum check is done so that we
-// don't unintentionally discard values sent by devices which
-// don't specify logical min and max.
-if (unsafe { (*field).flags }) & 2 != 0 && (unsafe { (*field).logical_minimum }) < unsafe { (*field).logical_maximum } {
-if (unsafe { (*field).flags }) & 64 != 0 && (value < unsafe { (*field).logical_minimum } || value > unsafe { (*field).logical_maximum }) {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017%s: Ignoring out-of-range value %x\n".as_ptr() as *const u8, c"/home/takashi/c-corpus/linux/drivers/hid/hid-input.c".as_ptr() as *mut u8, value) };
-}
-__v0 = 0;
-return;
-}
-let mut __v1: i32;
-let __UNIQUE_ID_v__633: i32 = value;
-let __UNIQUE_ID_l__634: i32 = unsafe { (*field).logical_minimum };
-let __UNIQUE_ID_h__635: i32 = unsafe { (*field).logical_maximum };
-loop {
-if !(!statically_true!(__UNIQUE_ID_l__634 > __UNIQUE_ID_h__635)) {
-unsafe { __compiletime_assert_636() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if __types_ok3__2!(__UNIQUE_ID_v__633, __UNIQUE_ID_l__634, __UNIQUE_ID_h__635) == 0 {
-unsafe { __compiletime_assert_637() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_v__633 >= __UNIQUE_ID_h__635 { __UNIQUE_ID_h__635 } else { if __UNIQUE_ID_v__633 <= __UNIQUE_ID_l__634 { __UNIQUE_ID_l__634 } else { __UNIQUE_ID_v__633 } };
-value = __v1;
-}
-match unsafe { (*usage).hid } {
-852037 => {
-unsafe {
-(*report).tool_active = ((*report).tool_active as i32) | ((value != 0) as i32) != 0;
-}
-// if eraser is set, we must enforce BTN_TOOL_RUBBER
-// to accommodate for devices not following the spec.
-if value != 0 {
-hid_report_set_tool(report, input, 321u32);
-} else {
-if (unsafe { (*report).tool }) != 321 {
-return;
-} else {
-let __v7: bool = ((unsafe { *quirks }) as u64) & BIT!(21i32) != 0 && test_bit!(330i32, unsafe { (*input).key.as_mut_ptr() as *mut u64 }) == 0;
-if __v7 {
-// There is no invert to release the tool, let hid_input
-// send BTN_TOUCH with scancode and release the tool after.
-hid_report_release_tool(report, input, 321u32);
-return;
-}
-}
-}
-// value is off, tool is not rubber, ignore
-// let hid-input set BTN_TOUCH
-}
-852028 => {
-unsafe {
-(*report).tool_active = ((*report).tool_active as i32) | ((value != 0) as i32) != 0;
-}
-// If invert is set, we store BTN_TOOL_RUBBER.
-if value != 0 {
-hid_report_set_tool(report, input, 321u32);
-} else {
-if !unsafe { (*report).tool_active } {
-hid_report_release_tool(report, input, 321u32);
-}
-}
-// tool_active not set means Invert and Eraser are not set
-// no further processing
-return;
-}
-852018 => {
-unsafe {
-(*report).tool_active = ((*report).tool_active as i32) | ((value != 0) as i32) != 0;
-}
-if unsafe { (*report).tool_active } {
-// if tool is not set but is marked as active,
-// assume ours
-if (unsafe { (*report).tool }) == 0 {
-unsafe {
-(*report).tool = (*usage).code as u32;
-}
-}
-// drivers may have changed the value behind our back, resend it
-hid_report_set_tool(report, input, unsafe { (*report).tool });
-} else {
-hid_report_release_tool(report, input, (unsafe { (*usage).code }) as u32);
-}
-// reset tool_active for the next event
-unsafe {
-(*report).tool_active = false;
-}
-// no further processing
-return;
-}
-852034 => {
-unsafe {
-(*report).tool_active = ((*report).tool_active as i32) | ((value != 0) as i32) != 0;
-}
-// if tool is set to RUBBER we should ignore the current value
-if (unsafe { (*report).tool }) == 321 {
-return;
-}
-}
-852016 => {
-if ((unsafe { *quirks }) as u64) & BIT!(1i32) != 0 {
-let a: i32 = unsafe { (*field).logical_minimum };
-let b: i32 = unsafe { (*field).logical_maximum };
-if value > a.wrapping_add(b.wrapping_sub(a) >> 3i32) {
-unsafe { input_event(input, 1u32, 330u32, 1i32) };
-unsafe {
-(*report).tool_active = true;
-}
-}
-}
-}
-983171 => {
-let mut __v19: i32;
-if false {
-unsafe { _printk(c"\x017%s: Maximum Effects - %d\n".as_ptr() as *const u8, c"/home/takashi/c-corpus/linux/drivers/hid/hid-input.c".as_ptr() as *mut u8, value) };
-}
-__v19 = 0;
-// Simultaneous Effects Max
-return;
-}
-983167 => {
-let mut __v20: i32;
-if false {
-unsafe { _printk(c"\x017%s: PID Pool Report\n".as_ptr() as *const u8, c"/home/takashi/c-corpus/linux/drivers/hid/hid-input.c".as_ptr() as *mut u8) };
-}
-__v20 = 0;
-return;
-}
-_ => {
-}
-}
-match (unsafe { (*usage).r#type }) as i32 {
-1 => {
-if ((unsafe { (*usage).code }) as i32) == 0 {
-return;
-}
-// Key 0 is "unassigned", not KEY_UNKNOWN
-}
-2 => {
-if ((unsafe { (*usage).code }) as i32) == 11 || ((unsafe { (*usage).code }) as i32) == 12 {
-hidinput_handle_scroll(usage, input, value);
-return;
-}
-}
-3 => {
-if (unsafe { (*field).flags }) & 4 != 0 && ((unsafe { (*usage).code }) as i32) == 32 {
-let count: i32 = abs__2!(value);
-let direction: i32 = if value > 0 { 115 } else { 114 };
-for i in 0..count {
-unsafe { input_event(input, 1u32, direction as u32, 1i32) };
-input_sync(input);
-unsafe { input_event(input, 1u32, direction as u32, 0i32) };
-input_sync(input);
-}
-return;
-} else {
-if ((unsafe { *quirks }) as u64) & BIT!(12i32) != 0 && ((unsafe { (*usage).code }) as i32) == 0 || ((unsafe { *quirks }) as u64) & BIT!(13i32) != 0 && ((unsafe { (*usage).code }) as i32) == 1 {
-value = unsafe { (*field).logical_maximum }.wrapping_sub(value);
-}
-}
-}
-_ => {
-}
-}
-// Ignore reports for absolute data if the data didn't change. This is
-// not only an optimization but also fixes 'dead' key reports. Some
-// RollOver implementations for localized keys (like BACKSLASH/PIPE; HID
-// 0x31 and 0x32) report multiple keys, even though a localized keyboard
-// can only have one of them physically available. The 'dead' keys
-// report constant 0. As all map to the same keycode, they'd confuse
-// the input layer. If we filter the 'dead' keys on the HID level, we
-// skip the keycode translation and only forward real events.
-if (unsafe { (*field).flags }) & 260u32 == 0 && (unsafe { (*field).flags }) & 2 != 0 && (unsafe { (*usage).usage_index }) < unsafe { (*field).maxusage } && value == unsafe { *unsafe { (*field).value }.wrapping_offset((*usage).usage_index as isize) } {
-return;
-}
-// report the usage code as scancode if the key status has changed
-let __v27: bool = ((unsafe { (*usage).r#type }) as i32) == 1 && ((test_bit__7!(unsafe { (*usage).code }, unsafe { (*input).key.as_mut_ptr() as *mut u64 }) == 0) as i32) == value;
-if __v27 {
-unsafe { input_event(input, 4u32, 4u32, (*usage).hid as i32) };
-}
-unsafe { input_event(input, (*usage).r#type as u32, (*usage).code as u32, value) };
-if (unsafe { (*field).flags }) & 4 != 0 && ((unsafe { (*usage).r#type }) as i32) == 1 && value != 0 {
-input_sync(input);
-unsafe { input_event(input, (*usage).r#type as u32, (*usage).code as u32, 0i32) };
-}
+extern "C" fn hidinput_hid_event(
+    hid: *mut hid_device,
+    field: *mut hid_field,
+    usage: *mut hid_usage,
+    mut value: i32,
+) {
+    let mut input: *mut input_dev = core::ptr::null_mut();
+    let report: *mut hid_report = unsafe { (*field).report };
+    let quirks: *mut u32 = unsafe { core::ptr::addr_of_mut!((*hid).quirks) };
+    if (unsafe { (*usage).r#type }) == 0 {
+        return;
+    }
+    if (unsafe { (*usage).r#type as i32 }) == EV_PWR {
+        unsafe {
+            hidinput_update_battery(hid, (*report).id as i32, (*usage).hid, value)
+        };
+        return;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*field).hidinput }) {
+        return;
+    }
+    input = unsafe { (*(*field).hidinput).input };
+    if (unsafe { ((*usage).hat_min as i32) < ((*usage).hat_max as i32) })
+        || (unsafe { (*usage).hat_dir }) != 0 {
+        let mut hat_dir: i32 = unsafe { (*usage).hat_dir as i32 };
+        if hat_dir == 0 {
+            hat_dir = (value
+                    .wrapping_sub(unsafe { (*usage).hat_min as i32 })
+                    .wrapping_mul(8)
+                    / unsafe {
+                        ((*usage).hat_max as i32)
+                            .wrapping_sub((*usage).hat_min as i32)
+                            .wrapping_add(1)
+                    })
+                .wrapping_add(1);
+        }
+        if hat_dir < 0 || hat_dir > 8 {
+            hat_dir = 0;
+        }
+        unsafe {
+            input_event(
+                input,
+                (*usage).r#type as u32,
+                (*usage).code as u32,
+                hid_hat_to_axis.0[hat_dir as usize].x,
+            )
+        };
+        unsafe {
+            input_event(
+                input,
+                (*usage).r#type as u32,
+                ((*usage).code as i32).wrapping_add(1) as u32,
+                hid_hat_to_axis.0[hat_dir as usize].y,
+            )
+        };
+        return;
+    }
+    // Ignore out-of-range values as per HID specification,
+    // section 5.10 and 6.2.25, when NULL state bit is present.
+    // When it's not, clamp the value to match Microsoft's input
+    // driver as mentioned in "Required HID usages for digitizers":
+    // https://msdn.microsoft.com/en-us/library/windows/hardware/dn672278(v=vs.85).asp
+    //
+    // The logical_minimum < logical_maximum check is done so that we
+    // don't unintentionally discard values sent by devices which
+    // don't specify logical min and max.
+    if (unsafe { (*field).flags }) & (HID_MAIN_ITEM_VARIABLE as u32) != 0
+        && unsafe { (*field).logical_minimum < (*field).logical_maximum } {
+        if (unsafe { (*field).flags }) & (HID_MAIN_ITEM_NULL_STATE as u32) != 0
+            && (value < unsafe { (*field).logical_minimum }
+                || value > unsafe { (*field).logical_maximum }) {
+            no_printk!(
+                c"\x017%s: Ignoring out-of-range value %x\n".as_ptr() as *mut u8,
+                c"/home/takashi/c-corpus/linux/drivers/hid/hid-input.c".as_ptr()
+                    as *mut u8,
+                value
+            );
+            return;
+        }
+        let mut __v1: i32;
+        let __UNIQUE_ID_v__633: i32 = value;
+        let __UNIQUE_ID_l__634: i32 = unsafe { (*field).logical_minimum };
+        let __UNIQUE_ID_h__635: i32 = unsafe { (*field).logical_maximum };
+        if statically_true!(__UNIQUE_ID_l__634 > __UNIQUE_ID_h__635) {
+            unsafe { __compiletime_assert_636() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if __types_ok3__2!(__UNIQUE_ID_v__633, __UNIQUE_ID_l__634, __UNIQUE_ID_h__635)
+            == 0 {
+            unsafe { __compiletime_assert_637() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = if __UNIQUE_ID_v__633 >= __UNIQUE_ID_h__635 {
+            __UNIQUE_ID_h__635
+        } else if __UNIQUE_ID_v__633 <= __UNIQUE_ID_l__634 {
+            __UNIQUE_ID_l__634
+        } else {
+            __UNIQUE_ID_v__633
+        };
+        value = __v1;
+    }
+    match unsafe { (*usage).hid } {
+        0x000d0045 => {
+            unsafe {
+                (*report).tool_active = ((*report).tool_active as i32)
+                    | ((value != 0) as i32) != 0;
+            }
+            // if eraser is set, we must enforce BTN_TOOL_RUBBER
+            // to accommodate for devices not following the spec.
+            if value != 0 {
+                hid_report_set_tool(report, input, BTN_TOOL_RUBBER as u32);
+            } else {
+                if (unsafe { (*report).tool }) != (BTN_TOOL_RUBBER as u32) {
+                    return;
+                } else {
+                    if (unsafe { *quirks as u64 }) & HID_QUIRK_NOINVERT!() != 0
+                        && (unsafe { test_bit!(0x14ai32, (*input).key.as_mut_ptr()) })
+                            == 0 {
+                        // There is no invert to release the tool, let hid_input
+                        // send BTN_TOUCH with scancode and release the tool after.
+                        hid_report_release_tool(report, input, BTN_TOOL_RUBBER as u32);
+                        return;
+                    }
+                }
+            } // value is off, tool is not rubber, ignore
+            // let hid-input set BTN_TOUCH
+        }
+        0x000d003c => {
+            unsafe {
+                (*report).tool_active = ((*report).tool_active as i32)
+                    | ((value != 0) as i32) != 0;
+            }
+            // If invert is set, we store BTN_TOOL_RUBBER.
+            if value != 0 {
+                hid_report_set_tool(report, input, BTN_TOOL_RUBBER as u32);
+            } else {
+                if !unsafe { (*report).tool_active } {
+                    hid_report_release_tool(report, input, BTN_TOOL_RUBBER as u32);
+                }
+            } // tool_active not set means Invert and Eraser are not set
+            // no further processing
+            return;
+        }
+        0x000d0032 => {
+            unsafe {
+                (*report).tool_active = ((*report).tool_active as i32)
+                    | ((value != 0) as i32) != 0;
+            }
+            if unsafe { (*report).tool_active } {
+                // if tool is not set but is marked as active,
+                // assume ours
+                if (unsafe { (*report).tool }) == 0 {
+                    unsafe {
+                        (*report).tool = (*usage).code as u32;
+                    }
+                }
+                // drivers may have changed the value behind our back, resend it
+                hid_report_set_tool(report, input, unsafe { (*report).tool });
+            } else {
+                hid_report_release_tool(report, input, unsafe { (*usage).code as u32 });
+            }
+            // reset tool_active for the next event
+            unsafe {
+                (*report).tool_active = false;
+            }
+            // no further processing
+            return;
+        }
+        0x000d0042 => {
+            unsafe {
+                (*report).tool_active = ((*report).tool_active as i32)
+                    | ((value != 0) as i32) != 0;
+            }
+            // if tool is set to RUBBER we should ignore the current value
+            if (unsafe { (*report).tool }) == (BTN_TOOL_RUBBER as u32) {
+                return;
+            }
+        }
+        0x000d0030 => {
+            if (unsafe { *quirks as u64 }) & HID_QUIRK_NOTOUCH!() != 0 {
+                let a: i32 = unsafe { (*field).logical_minimum };
+                let b: i32 = unsafe { (*field).logical_maximum };
+                if value > a.wrapping_add(b.wrapping_sub(a) >> 3i32) {
+                    unsafe { input_event(input, EV_KEY as u32, BTN_TOUCH as u32, 1i32) };
+                    unsafe {
+                        (*report).tool_active = true;
+                    }
+                }
+            }
+        }
+        983171 => {
+            no_printk!(
+                c"\x017%s: Maximum Effects - %d\n".as_ptr() as *mut u8,
+                c"/home/takashi/c-corpus/linux/drivers/hid/hid-input.c".as_ptr()
+                    as *mut u8,
+                value
+            ); // Simultaneous Effects Max
+            return;
+        }
+        983167 => {
+            no_printk!(
+                c"\x017%s: PID Pool Report\n".as_ptr() as *mut u8,
+                c"/home/takashi/c-corpus/linux/drivers/hid/hid-input.c".as_ptr()
+                    as *mut u8
+            );
+            return;
+        }
+        _ => {}
+    }
+    match unsafe { (*usage).r#type as i32 } {
+        0x01 => {
+            if (unsafe { (*usage).code as i32 }) == 0 {
+                return;
+            } // Key 0 is "unassigned", not KEY_UNKNOWN
+        }
+        0x02 => {
+            if (unsafe { (*usage).code as i32 }) == REL_WHEEL_HI_RES
+                || (unsafe { (*usage).code as i32 }) == REL_HWHEEL_HI_RES {
+                hidinput_handle_scroll(usage, input, value);
+                return;
+            }
+        }
+        0x03 => {
+            if (unsafe { (*field).flags }) & (HID_MAIN_ITEM_RELATIVE as u32) != 0
+                && (unsafe { (*usage).code as i32 }) == ABS_VOLUME {
+                let count: i32 = abs__2!(value);
+                let direction: i32 = if value > 0 {
+                    KEY_VOLUMEUP
+                } else {
+                    KEY_VOLUMEDOWN
+                };
+                for i in 0..count {
+                    unsafe { input_event(input, EV_KEY as u32, direction as u32, 1i32) };
+                    input_sync(input);
+                    unsafe { input_event(input, EV_KEY as u32, direction as u32, 0i32) };
+                    input_sync(input);
+                }
+                return;
+            } else {
+                if (unsafe { *quirks as u64 }) & HID_QUIRK_X_INVERT!() != 0
+                    && (unsafe { (*usage).code as i32 }) == ABS_X
+                    || (unsafe { *quirks as u64 }) & HID_QUIRK_Y_INVERT!() != 0
+                        && (unsafe { (*usage).code as i32 }) == ABS_Y {
+                    value = unsafe { (*field).logical_maximum.wrapping_sub(value) };
+                }
+            }
+        }
+        _ => {}
+    }
+    // Ignore reports for absolute data if the data didn't change. This is
+    // not only an optimization but also fixes 'dead' key reports. Some
+    // RollOver implementations for localized keys (like BACKSLASH/PIPE; HID
+    // 0x31 and 0x32) report multiple keys, even though a localized keyboard
+    // can only have one of them physically available. The 'dead' keys
+    // report constant 0. As all map to the same keycode, they'd confuse
+    // the input layer. If we filter the 'dead' keys on the HID level, we
+    // skip the keycode translation and only forward real events.
+    if (unsafe { (*field).flags })
+        & ((HID_MAIN_ITEM_RELATIVE | HID_MAIN_ITEM_BUFFERED_BYTE) as u32) == 0
+        && (unsafe { (*field).flags }) & (HID_MAIN_ITEM_VARIABLE as u32) != 0
+        && unsafe { (*usage).usage_index < (*field).maxusage }
+        && value
+            == unsafe {
+                *(*field).value.wrapping_offset((*usage).usage_index as isize)
+            } {
+        return;
+    }
+    // report the usage code as scancode if the key status has changed
+    if (unsafe { (*usage).r#type as i32 }) == EV_KEY
+        && (((unsafe { test_bit__5!((*usage).code, (*input).key.as_mut_ptr()) }) == 0)
+            as i32) == value {
+        unsafe {
+            input_event(input, EV_MSC as u32, MSC_SCAN as u32, (*usage).hid as i32)
+        };
+    }
+    unsafe { input_event(input, (*usage).r#type as u32, (*usage).code as u32, value) };
+    if (unsafe { (*field).flags }) & (HID_MAIN_ITEM_RELATIVE as u32) != 0
+        && (unsafe { (*usage).r#type as i32 }) == EV_KEY && value != 0 {
+        input_sync(input);
+        unsafe {
+            input_event(input, (*usage).r#type as u32, (*usage).code as u32, 0i32)
+        };
+    }
 }
 
-fn hid_map_usage(hidinput: *mut hid_input, usage: *mut hid_usage, bit: *mut *mut u64, max: *mut i32, r#type: u8, c: u32) {
-let input: *mut input_dev = unsafe { (*hidinput).input };
-let mut bmap: *mut u64 = core::ptr::null_mut::<u64>();
-let mut limit: u32 = 0;
-match r#type as i32 {
-3 => {
-bmap = unsafe { (*input).absbit.as_mut_ptr() as *mut u64 };
-limit = 63;
-}
-2 => {
-bmap = unsafe { (*input).relbit.as_mut_ptr() as *mut u64 };
-limit = 15;
-}
-1 => {
-bmap = unsafe { (*input).keybit.as_mut_ptr() as *mut u64 };
-limit = 767;
-}
-17 => {
-bmap = unsafe { (*input).ledbit.as_mut_ptr() as *mut u64 };
-limit = 15;
-}
-4 => {
-bmap = unsafe { (*input).mscbit.as_mut_ptr() as *mut u64 };
-limit = 7;
-}
-_ => {
-}
-}
-if unlikely!(c > limit || bmap.is_null()) != 0 {
-if __ratelimit!(unsafe { core::ptr::addr_of_mut!(_rs) }) != 0 {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x014%s: Invalid code %d type %d\n".as_ptr() as *const u8, (*input).name, c, r#type as i32) };
-}
-unsafe {
-*bit = core::ptr::null_mut::<u64>();
-}
-return;
-}
-unsafe {
-(*usage).r#type = r#type;
-}
-unsafe {
-(*usage).code = c as u16;
-}
-unsafe {
-*max = limit as i32;
-}
-unsafe {
-*bit = bmap;
-}
+fn hid_map_usage(
+    hidinput: *mut hid_input,
+    usage: *mut hid_usage,
+    bit: *mut *mut u64,
+    max: *mut i32,
+    r#type: u8,
+    c: u32,
+) {
+    let input: *mut input_dev = unsafe { (*hidinput).input };
+    let mut bmap: *mut u64 = core::ptr::null_mut::<u64>();
+    let mut limit: u32 = 0;
+    match r#type as i32 {
+        0x03 => {
+            bmap = unsafe { (*input).absbit.as_mut_ptr() };
+            limit = ABS_MAX as u32;
+        }
+        0x02 => {
+            bmap = unsafe { (*input).relbit.as_mut_ptr() };
+            limit = REL_MAX as u32;
+        }
+        0x01 => {
+            bmap = unsafe { (*input).keybit.as_mut_ptr() };
+            limit = KEY_MAX as u32;
+        }
+        0x11 => {
+            bmap = unsafe { (*input).ledbit.as_mut_ptr() };
+            limit = LED_MAX as u32;
+        }
+        0x04 => {
+            bmap = unsafe { (*input).mscbit.as_mut_ptr() };
+            limit = MSC_MAX as u32;
+        }
+        _ => {}
+    }
+    if unlikely!(c > limit || bmap.is_null()) != 0 {
+        if __ratelimit!(core::ptr::addr_of_mut!(_rs)) != 0 {
+            unsafe {
+                printk__4!(
+                    c"\x014%s: Invalid code %d type %d\n".as_ptr() as *mut u8,
+                    (*input).name,
+                    c,
+                    r#type as i32
+                );
+            }
+        }
+        unsafe {
+            *bit = core::ptr::null_mut::<u64>();
+        }
+        return;
+    }
+    unsafe {
+        (*usage).r#type = r#type;
+        (*usage).code = c as u16;
+        *max = limit as i32;
+        *bit = bmap;
+    }
 }
 
-static mut _rs: ratelimit_state = {
-let mut __t0: ratelimit_state = unsafe { core::mem::zeroed() };
-__t0.lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.interval = 5000i32;
-__t0.burst = 10i32;
-__t0.flags = 0u32;
-__t0
+static mut _rs: ratelimit_state = ratelimit_state {
+    lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    interval: 5i32.wrapping_mul(1000i32),
+    burst: 10i32,
+    flags: 0u32,
+    ..ratelimit_state::ZERO
 };
 
-fn hid_map_usage_clear(hidinput: *mut hid_input, usage: *mut hid_usage, bit: *mut *mut u64, max: *mut i32, r#type: u8, c: u16) {
-hid_map_usage(hidinput, usage, bit, max, r#type, c as u32);
-if !unsafe { *bit }.is_null() {
-clear_bit((unsafe { (*usage).code }) as i64, (unsafe { *bit }) as *mut u64);
-}
+fn hid_map_usage_clear(
+    hidinput: *mut hid_input,
+    usage: *mut hid_usage,
+    bit: *mut *mut u64,
+    max: *mut i32,
+    r#type: u8,
+    c: u16,
+) {
+    hid_map_usage(hidinput, usage, bit, max, r#type, c as u32);
+    if !::slate_support::opaque_is_null(unsafe { *bit }) {
+        unsafe { clear_bit((*usage).code as i64, *bit) };
+    }
 }
 
 fn hid_hw_wait(hdev: *mut hid_device) {
-if (unsafe { (*(*hdev).ll_driver).wait }) != None {
-unsafe { unsafe { (*(*hdev).ll_driver).wait }.unwrap()(hdev) };
-}
+    if (unsafe { (*(*hdev).ll_driver).wait }) != None {
+        unsafe { (*(*hdev).ll_driver).wait.unwrap()(hdev) };
+    }
 }
 
 fn hid_report_len(report: *mut hid_report) -> u32 {
-(unsafe { (*report).size }.wrapping_add(8).wrapping_sub(1) / 8).wrapping_add((((unsafe { (*report).id }) > 0) as i32) as u32)
+    ((unsafe { (*report).size.wrapping_add(8).wrapping_sub(1) }) / 8)
+        .wrapping_add((((unsafe { (*report).id }) > 0) as i32) as u32)
 }
 
 // Should you need to contact me, the author, you can do so either by
 // e-mail - mail your message to <vojtech@ucw.cz>, or by paper mail:
 // Vojtech Pavlik, Simunkova 1594, Prague 8, 182 00 Czech Republic
-static hid_keyboard: __SlateAlign16<[u8; 256]> = __SlateAlign16([0u8, 0u8, 0u8, 0u8, 30u8, 48u8, 46u8, 32u8, 18u8, 33u8, 34u8, 35u8, 23u8, 36u8, 37u8, 38u8, 50u8, 49u8, 24u8, 25u8, 16u8, 19u8, 31u8, 20u8, 22u8, 47u8, 17u8, 45u8, 21u8, 44u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 28u8, 1u8, 14u8, 15u8, 57u8, 12u8, 13u8, 26u8, 27u8, 43u8, 43u8, 39u8, 40u8, 41u8, 51u8, 52u8, 53u8, 58u8, 59u8, 60u8, 61u8, 62u8, 63u8, 64u8, 65u8, 66u8, 67u8, 68u8, 87u8, 88u8, 99u8, 70u8, 119u8, 110u8, 102u8, 104u8, 111u8, 107u8, 109u8, 106u8, 105u8, 108u8, 103u8, 69u8, 98u8, 55u8, 74u8, 78u8, 96u8, 79u8, 80u8, 81u8, 75u8, 76u8, 77u8, 71u8, 72u8, 73u8, 82u8, 83u8, 86u8, 127u8, 116u8, 117u8, 183u8, 184u8, 185u8, 186u8, 187u8, 188u8, 189u8, 190u8, 191u8, 192u8, 193u8, 194u8, 134u8, 138u8, 130u8, 132u8, 128u8, 129u8, 131u8, 137u8, 133u8, 135u8, 136u8, 113u8, 115u8, 114u8, 240u8, 240u8, 240u8, 121u8, 240u8, 89u8, 93u8, 124u8, 92u8, 94u8, 95u8, 240u8, 240u8, 240u8, 122u8, 123u8, 90u8, 91u8, 85u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 111u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 179u8, 180u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 111u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 29u8, 42u8, 56u8, 125u8, 97u8, 54u8, 100u8, 126u8, 164u8, 166u8, 165u8, 163u8, 161u8, 115u8, 114u8, 113u8, 150u8, 158u8, 159u8, 128u8, 136u8, 177u8, 178u8, 176u8, 142u8, 152u8, 173u8, 140u8, 240u8, 240u8, 240u8, 240u8]);
+static hid_keyboard: __SlateAlign16<[u8; 256]> = __SlateAlign16(
+    [
+        0u8, 0u8, 0u8, 0u8, 30u8, 48u8, 46u8, 32u8, 18u8, 33u8, 34u8, 35u8, 23u8, 36u8,
+        37u8, 38u8, 50u8, 49u8, 24u8, 25u8, 16u8, 19u8, 31u8, 20u8, 22u8, 47u8, 17u8,
+        45u8, 21u8, 44u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 28u8, 1u8,
+        14u8, 15u8, 57u8, 12u8, 13u8, 26u8, 27u8, 43u8, 43u8, 39u8, 40u8, 41u8, 51u8,
+        52u8, 53u8, 58u8, 59u8, 60u8, 61u8, 62u8, 63u8, 64u8, 65u8, 66u8, 67u8, 68u8,
+        87u8, 88u8, 99u8, 70u8, 119u8, 110u8, 102u8, 104u8, 111u8, 107u8, 109u8, 106u8,
+        105u8, 108u8, 103u8, 69u8, 98u8, 55u8, 74u8, 78u8, 96u8, 79u8, 80u8, 81u8, 75u8,
+        76u8, 77u8, 71u8, 72u8, 73u8, 82u8, 83u8, 86u8, 127u8, 116u8, 117u8, 183u8,
+        184u8, 185u8, 186u8, 187u8, 188u8, 189u8, 190u8, 191u8, 192u8, 193u8, 194u8,
+        134u8, 138u8, 130u8, 132u8, 128u8, 129u8, 131u8, 137u8, 133u8, 135u8, 136u8,
+        113u8, 115u8, 114u8, 240u8, 240u8, 240u8, 121u8, 240u8, 89u8, 93u8, 124u8, 92u8,
+        94u8, 95u8, 240u8, 240u8, 240u8, 122u8, 123u8, 90u8, 91u8, 85u8, 240u8, 240u8,
+        240u8, 240u8, 240u8, 240u8, 240u8, 111u8, 240u8, 240u8, 240u8, 240u8, 240u8,
+        240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8,
+        240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 179u8, 180u8,
+        240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8,
+        240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8,
+        240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 111u8,
+        240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 240u8, 29u8, 42u8, 56u8, 125u8, 97u8,
+        54u8, 100u8, 126u8, 164u8, 166u8, 165u8, 163u8, 161u8, 115u8, 114u8, 113u8,
+        150u8, 158u8, 159u8, 128u8, 136u8, 177u8, 178u8, 176u8, 142u8, 152u8, 173u8,
+        140u8, 240u8, 240u8, 240u8, 240u8,
+    ],
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hid_input_c_49 {
+struct __SlateRecord_hid_input_c_46 {
     x: i32,
     y: i32,
 }
 
-
-static hid_hat_to_axis: __SlateAlign16<[__SlateRecord_hid_input_c_49; 9]> = __SlateAlign16([__SlateRecord_hid_input_c_49 { x: 0i32, y: 0i32 }, __SlateRecord_hid_input_c_49 { x: 0i32, y: 1i32.wrapping_neg() }, __SlateRecord_hid_input_c_49 { x: 1i32, y: 1i32.wrapping_neg() }, __SlateRecord_hid_input_c_49 { x: 1i32, y: 0i32 }, __SlateRecord_hid_input_c_49 { x: 1i32, y: 1i32 }, __SlateRecord_hid_input_c_49 { x: 0i32, y: 1i32 }, __SlateRecord_hid_input_c_49 { x: 1i32.wrapping_neg(), y: 1i32 }, __SlateRecord_hid_input_c_49 { x: 1i32.wrapping_neg(), y: 0i32 }, __SlateRecord_hid_input_c_49 { x: 1i32.wrapping_neg(), y: 1i32.wrapping_neg() }]);
+static hid_hat_to_axis: __SlateAlign16<[__SlateRecord_hid_input_c_46; 9]> = __SlateAlign16(
+    [
+        __SlateRecord_hid_input_c_46 {
+            x: 0i32,
+            y: 0i32,
+        },
+        __SlateRecord_hid_input_c_46 {
+            x: 0i32,
+            y: -1i32,
+        },
+        __SlateRecord_hid_input_c_46 {
+            x: 1i32,
+            y: -1i32,
+        },
+        __SlateRecord_hid_input_c_46 {
+            x: 1i32,
+            y: 0i32,
+        },
+        __SlateRecord_hid_input_c_46 {
+            x: 1i32,
+            y: 1i32,
+        },
+        __SlateRecord_hid_input_c_46 {
+            x: 0i32,
+            y: 1i32,
+        },
+        __SlateRecord_hid_input_c_46 {
+            x: -1i32,
+            y: 1i32,
+        },
+        __SlateRecord_hid_input_c_46 {
+            x: -1i32,
+            y: 0i32,
+        },
+        __SlateRecord_hid_input_c_46 {
+            x: -1i32,
+            y: -1i32,
+        },
+    ],
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15751,7 +16334,6 @@ struct usage_priority {
     /// before or after the slots
     slot_overwrite: u32,
 }
-
 
 /// hid-input will convert this list into priorities:
 /// the first element will have the highest priority
@@ -15773,147 +16355,232 @@ struct usage_priority {
 /// Is the tip of the tool touching?
 /// Tip Pressure might emulate tip switch
 /// In Range needs to come after the other tool states
-static hidinput_usages_priorities: __SlateAlign16<[usage_priority; 5]> = __SlateAlign16([{
-let mut __t0: usage_priority = unsafe { core::mem::zeroed() };
-__t0.usage = 852037u32;
-__t0
-}, {
-let mut __t1: usage_priority = unsafe { core::mem::zeroed() };
-__t1.usage = 852028u32;
-__t1
-}, {
-let mut __t2: usage_priority = unsafe { core::mem::zeroed() };
-__t2.usage = 852034u32;
-__t2
-}, {
-let mut __t3: usage_priority = unsafe { core::mem::zeroed() };
-__t3.usage = 852016u32;
-__t3
-}, {
-let mut __t4: usage_priority = unsafe { core::mem::zeroed() };
-__t4.usage = 852018u32;
-__t4
-}]);
+static hidinput_usages_priorities: __SlateAlign16<[usage_priority; 5]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: usage_priority = unsafe { core::mem::zeroed() };
+            __t0.usage = 0x000d0045u32;
+            __t0
+        },
+        {
+            let mut __t1: usage_priority = unsafe { core::mem::zeroed() };
+            __t1.usage = 0x000d003cu32;
+            __t1
+        },
+        {
+            let mut __t2: usage_priority = unsafe { core::mem::zeroed() };
+            __t2.usage = 0x000d0042u32;
+            __t2
+        },
+        {
+            let mut __t3: usage_priority = unsafe { core::mem::zeroed() };
+            __t3.usage = 0x000d0030u32;
+            __t3
+        },
+        {
+            let mut __t4: usage_priority = unsafe { core::mem::zeroed() };
+            __t4.usage = 0x000d0032u32;
+            __t4
+        },
+    ],
+);
 
 #[unsafe(link_section = ".text.slate_distinct.hid_input.match_scancode")]
-extern "C" fn match_scancode(usage: *mut hid_usage, cur_idx: u32, scancode: u32) -> bool {
-(unsafe { (*usage).hid }) & (4294901760 | 65535) == scancode
+extern "C" fn match_scancode(
+    usage: *mut hid_usage,
+    cur_idx: u32,
+    scancode: u32,
+) -> bool {
+    (unsafe { (*usage).hid }) & (HID_USAGE_PAGE | (HID_USAGE as u32)) == scancode
 }
 
 #[unsafe(link_section = ".text.slate_distinct.hid_input.match_keycode")]
 extern "C" fn match_keycode(usage: *mut hid_usage, cur_idx: u32, keycode: u32) -> bool {
-// We should exclude unmapped usages when doing lookup by keycode.
-((unsafe { (*usage).r#type }) as i32) == 1 && (((unsafe { (*usage).code }) as i32) as u32) == keycode
+    // We should exclude unmapped usages when doing lookup by keycode.
+    (unsafe { (*usage).r#type as i32 }) == EV_KEY
+        && (unsafe { (*usage).code as u32 }) == keycode
 }
 
 #[unsafe(link_section = ".text.slate_distinct.hid_input.match_index")]
 extern "C" fn match_index(usage: *mut hid_usage, cur_idx: u32, idx: u32) -> bool {
-cur_idx == idx
+    cur_idx == idx
 }
 
-fn hidinput_find_key(hid: *mut hid_device, r#match: Option<unsafe extern "C" fn(*mut hid_usage, u32, u32) -> bool>, value: u32, usage_idx: *mut u32) -> *mut hid_usage {
-let mut i: u32 = 0;
-let mut j: u32 = 0;
-let mut k: u32 = 0;
-let mut cur_idx: u32 = 0;
-let mut report: *mut hid_report = unsafe { core::mem::zeroed() };
-while k <= 1 {
-report = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(k as isize)).report_list) });
-while list_entry_is_head!(report, unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(k as isize)).report_list) }, list) == 0 {
-i = 0;
-while i < unsafe { (*report).maxfield } {
-j = 0;
-while j < unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).maxusage } {
-let usage: *mut hid_usage = unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).usage }.wrapping_offset(j as isize);
-if ((unsafe { (*usage).r#type }) as i32) == 1 || ((unsafe { (*usage).r#type }) as i32) == 0 {
-if unsafe { r#match.unwrap()(usage, cur_idx, value) } {
-if !usage_idx.is_null() {
-unsafe {
-*usage_idx = cur_idx;
-}
-}
-return usage;
-}
-cur_idx = cur_idx.wrapping_add(1);
-}
-j = j.wrapping_add(1);
-}
-i = i.wrapping_add(1);
-}
-report = list_next_entry!(report, list);
-}
-k = k.wrapping_add(1);
-}
-core::ptr::null_mut::<hid_usage>()
+fn hidinput_find_key(
+    hid: *mut hid_device,
+    r#match: Option<unsafe extern "C" fn(*mut hid_usage, u32, u32) -> bool>,
+    value: u32,
+    usage_idx: Option<&mut u32>,
+) -> *mut hid_usage {
+    let mut usage_idx = usage_idx;
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    let mut cur_idx: u32 = 0;
+    let mut report: *mut hid_report = core::ptr::null_mut();
+    let mut usage: *mut hid_usage = core::ptr::null_mut();
+    for k in HID_INPUT_REPORT..(HID_OUTPUT_REPORT + 1) {
+        report = unsafe {
+            list_first_entry!(
+                core::ptr::addr_of_mut!((*(*hid).report_enum
+                    .as_mut_ptr()
+                    .wrapping_offset(k as isize)).report_list)
+            )
+        };
+        while (unsafe {
+            list_entry_is_head!(
+                report,
+                core::ptr::addr_of_mut!((*(*hid).report_enum
+                    .as_mut_ptr()
+                    .wrapping_offset(k as isize)).report_list),
+                list
+            )
+        }) == 0 {
+            i = 0;
+            while i < unsafe { (*report).maxfield } {
+                j = 0;
+                while j
+                    < unsafe {
+                        (*(*(*report).field
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize))).maxusage
+                    } {
+                    usage = unsafe {
+                        (*(*(*report).field
+                                .as_mut_ptr()
+                                .wrapping_offset(i as isize))).usage
+                            .wrapping_offset(j as isize)
+                    };
+                    if (unsafe { (*usage).r#type as i32 }) == EV_KEY
+                        || (unsafe { (*usage).r#type as i32 }) == 0 {
+                        if unsafe { r#match.unwrap()(usage, cur_idx, value) } {
+                            if let Some(usage_idx) = usage_idx.as_deref_mut() {
+                                *usage_idx = cur_idx;
+                            }
+                            return usage;
+                        }
+                        cur_idx = cur_idx.wrapping_add(1);
+                    }
+                    j = j.wrapping_add(1);
+                }
+                i = i.wrapping_add(1);
+            }
+            report = list_next_entry!(report, list);
+        }
+    }
+    core::ptr::null_mut::<hid_usage>()
 }
 
-fn hidinput_locate_usage(hid: *mut hid_device, ke: *const input_keymap_entry, index: *mut u32) -> *mut hid_usage {
-let mut usage: *mut hid_usage = unsafe { core::mem::zeroed() };
-let mut scancode: u32 = 0;
-if ((unsafe { (*ke).flags }) as i32) & 1i32 != 0 {
-usage = hidinput_find_key(hid, Some(match_index), (unsafe { (*ke).index }) as u32, index);
-} else {
-if (unsafe { input_scancode_to_scalar(ke, core::ptr::addr_of_mut!(scancode)) }) == 0 {
-usage = hidinput_find_key(hid, Some(match_scancode), scancode, index);
-} else {
-usage = core::ptr::null_mut::<hid_usage>();
-}
-}
-usage
+fn hidinput_locate_usage(
+    hid: *mut hid_device,
+    ke: *const input_keymap_entry,
+    index: Option<&mut u32>,
+) -> *mut hid_usage {
+    let mut index = index;
+    let mut usage: *mut hid_usage = core::ptr::null_mut();
+    let mut scancode: u32 = 0;
+    if (unsafe { (*ke).flags as i32 }) & INPUT_KEYMAP_BY_INDEX != 0 {
+        usage = hidinput_find_key(
+            hid,
+            Some(match_index),
+            unsafe { (*ke).index as u32 },
+            index.as_deref_mut(),
+        );
+    } else {
+        if (unsafe { input_scancode_to_scalar(ke, core::ptr::addr_of_mut!(scancode)) })
+            == 0 {
+            usage = hidinput_find_key(
+                hid,
+                Some(match_scancode),
+                scancode,
+                index.as_deref_mut(),
+            );
+        } else {
+            usage = core::ptr::null_mut::<hid_usage>();
+        }
+    }
+    usage
 }
 
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_getkeycode")]
-extern "C" fn hidinput_getkeycode(dev: *mut input_dev, ke: *mut input_keymap_entry) -> i32 {
-let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
-let mut scancode: u32 = 0;
-let mut index: u32 = 0;
-let usage: *mut hid_usage = hidinput_locate_usage(hid, ke as *const input_keymap_entry, core::ptr::addr_of_mut!(index));
-if !usage.is_null() {
-unsafe {
-(*ke).keycode = (if ((*usage).r#type as i32) == 1 { (*usage).code as i32 } else { 0i32 }) as u32;
-}
-unsafe {
-(*ke).index = index as u16;
-}
-scancode = (unsafe { (*usage).hid }) & (4294901760 | 65535);
-unsafe {
-(*ke).len = core::mem::size_of::<u32>() as u8;
-}
-unsafe { memcpy(((*ke).scancode.as_mut_ptr() as *mut u8) as *mut (), core::ptr::addr_of_mut!(scancode) as *const (), core::mem::size_of::<u32>() as u64) };
-return 0;
-}
-22i32.wrapping_neg()
+extern "C" fn hidinput_getkeycode(
+    dev: *mut input_dev,
+    ke: *mut input_keymap_entry,
+) -> i32 {
+    let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
+    let mut usage: *mut hid_usage = core::ptr::null_mut();
+    let mut scancode: u32 = 0;
+    let mut index: u32 = 0;
+    usage = hidinput_locate_usage(
+        hid,
+        ke as *const input_keymap_entry,
+        Some(&mut index),
+    );
+    if !::slate_support::opaque_is_null(usage) {
+        unsafe {
+            (*ke).keycode = (if ((*usage).r#type as i32) == EV_KEY {
+                (*usage).code as i32
+            } else {
+                KEY_RESERVED
+            }) as u32;
+            (*ke).index = index as u16;
+        }
+        scancode = (unsafe { (*usage).hid }) & (HID_USAGE_PAGE | (HID_USAGE as u32));
+        unsafe {
+            (*ke).len = core::mem::size_of::<u32>() as u8;
+        }
+        unsafe {
+            memcpy(
+                (*ke).scancode.as_mut_ptr() as *mut (),
+                core::ptr::addr_of_mut!(scancode) as *const (),
+                core::mem::size_of::<u32>() as u64,
+            )
+        };
+        return 0;
+    }
+    EINVAL.wrapping_neg()
 }
 
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_setkeycode")]
-extern "C" fn hidinput_setkeycode(dev: *mut input_dev, ke: *const input_keymap_entry, old_keycode: *mut u32) -> i32 {
-let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
-let usage: *mut hid_usage = hidinput_locate_usage(hid, ke, core::ptr::null_mut::<u32>());
-if !usage.is_null() {
-unsafe {
-*old_keycode = (if ((*usage).r#type as i32) == 1 { (*usage).code as i32 } else { 0i32 }) as u32;
-}
-unsafe {
-(*usage).r#type = 1;
-}
-unsafe {
-(*usage).code = (*ke).keycode as u16;
-}
-clear_bit((unsafe { *old_keycode }) as i64, (unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 }) as *mut u64);
-set_bit((unsafe { (*usage).code }) as i64, (unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 }) as *mut u64);
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017%s: Assigned keycode %d to HID usage code %x\n".as_ptr() as *const u8, c"/home/takashi/c-corpus/linux/drivers/hid/hid-input.c".as_ptr() as *mut u8, (*usage).code as i32, (*usage).hid) };
-}
-__v0 = 0;
-// Set the keybit for the old keycode if the old keycode is used
-// by another key
-if !hidinput_find_key(hid, Some(match_keycode), unsafe { *old_keycode }, core::ptr::null_mut::<u32>()).is_null() {
-set_bit((unsafe { *old_keycode }) as i64, (unsafe { (*dev).keybit.as_mut_ptr() as *mut u64 }) as *mut u64);
-}
-return 0;
-}
-22i32.wrapping_neg()
+extern "C" fn hidinput_setkeycode(
+    dev: *mut input_dev,
+    ke: *const input_keymap_entry,
+    old_keycode: *mut u32,
+) -> i32 {
+    let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
+    let mut usage: *mut hid_usage = core::ptr::null_mut();
+    usage = hidinput_locate_usage(hid, ke, None);
+    if !::slate_support::opaque_is_null(usage) {
+        unsafe {
+            *old_keycode = (if ((*usage).r#type as i32) == EV_KEY {
+                (*usage).code as i32
+            } else {
+                KEY_RESERVED
+            }) as u32;
+            (*usage).r#type = EV_KEY as u8;
+            (*usage).code = (*ke).keycode as u16;
+        }
+        unsafe { clear_bit(*old_keycode as i64, (*dev).keybit.as_mut_ptr()) };
+        unsafe { set_bit((*usage).code as i64, (*dev).keybit.as_mut_ptr()) };
+        unsafe {
+            no_printk!(
+                c"\x017%s: Assigned keycode %d to HID usage code %x\n".as_ptr()
+                    as *mut u8,
+                c"/home/takashi/c-corpus/linux/drivers/hid/hid-input.c".as_ptr()
+                    as *mut u8,
+                (*usage).code as i32,
+                (*usage).hid
+            );
+        }
+        // Set the keybit for the old keycode if the old keycode is used
+        // by another key
+        if !::slate_support::opaque_is_null(
+            hidinput_find_key(hid, Some(match_keycode), unsafe { *old_keycode }, None),
+        ) {
+            unsafe { set_bit(*old_keycode as i64, (*dev).keybit.as_mut_ptr()) };
+        }
+        return 0;
+    }
+    EINVAL.wrapping_neg()
 }
 
 /// hidinput_calc_abs_res - calculate an absolute axis resolution
@@ -15932,2731 +16599,3725 @@ return 0;
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_calc_abs_res")]
 extern "C" fn hidinput_calc_abs_res(field: *const hid_field, code: u16) -> i32 {
-let mut unit_exponent: i32 = unsafe { (*field).unit_exponent };
-let mut logical_extents: i32 = unsafe { (*field).logical_maximum }.wrapping_sub(unsafe { (*field).logical_minimum });
-let mut physical_extents: i32 = unsafe { (*field).physical_maximum }.wrapping_sub(unsafe { (*field).physical_minimum });
-let mut prev: i32 = 0;
-// Check if the extents are sane
-if logical_extents <= 0 || physical_extents <= 0 {
-return 0;
-}
-// Verify and convert units.
-// See HID specification v1.11 6.2.2.7 Global Items for unit decoding
-match code as i32 {
-0..=2 | 48 | 49 | 53 | 54 | 60 | 61 => {
-if (unsafe { (*field).unit }) == 17 {
-// If centimeters
-// Convert to millimeters
-unit_exponent = unit_exponent.wrapping_add(1);
-} else {
-if (unsafe { (*field).unit }) == 19 {
-// If inches
-// Convert to millimeters
-prev = physical_extents;
-physical_extents = physical_extents.wrapping_mul(254);
-if physical_extents < prev {
-return 0;
-}
-unit_exponent = unit_exponent.wrapping_sub(1);
-} else {
-return 0;
-}
-}
-}
-3..=5 | 8 | 26 | 27 => {
-if (unsafe { (*field).unit }) == 20 {
-// If degrees
-// Convert to radians
-prev = logical_extents;
-logical_extents = logical_extents.wrapping_mul(573);
-if logical_extents < prev {
-return 0;
-}
-unit_exponent = unit_exponent.wrapping_add(1);
-} else {
-if (unsafe { (*field).unit }) != 18 {
-// If not radians
-return 0;
-}
-}
-}
-24 | 58 => {
-if (unsafe { (*field).unit }) == 57617 {
-// Convert to grams, 1 newton is 101.97 grams
-prev = physical_extents;
-physical_extents = physical_extents.wrapping_mul(10197);
-if physical_extents < prev {
-return 0;
-}
-unit_exponent = unit_exponent.wrapping_sub(2);
-} else {
-if (unsafe { (*field).unit }) != 257 {
-return 0;
-}
-}
-}
-_ => {
-return 0;
-}
-}
-// Apply negative unit exponent
-while unit_exponent < 0 {
-prev = logical_extents;
-logical_extents = logical_extents.wrapping_mul(10);
-if logical_extents < prev {
-return 0;
-}
-unit_exponent = unit_exponent.wrapping_add(1);
-}
-// Apply positive unit exponent
-while unit_exponent > 0 {
-prev = physical_extents;
-physical_extents = physical_extents.wrapping_mul(10);
-if physical_extents < prev {
-return 0;
-}
-unit_exponent = unit_exponent.wrapping_sub(1);
-}
-// Calculate resolution
-let mut __v25: i32;
-let __x: i32 = logical_extents;
-let __d: i32 = physical_extents;
-__v25 = if 1i32.wrapping_neg() > 0 || 1i32.wrapping_neg() > 0 || ((__x > 0) as i32) == ((__d > 0) as i32) { __x.wrapping_add(__d / 2) / __d } else { __x.wrapping_sub(__d / 2) / __d };
-__v25
+    let mut unit_exponent: i32 = unsafe { (*field).unit_exponent };
+    let mut logical_extents: i32 = unsafe {
+        (*field).logical_maximum.wrapping_sub((*field).logical_minimum)
+    };
+    let mut physical_extents: i32 = unsafe {
+        (*field).physical_maximum.wrapping_sub((*field).physical_minimum)
+    };
+    let mut prev: i32 = 0;
+    // Check if the extents are sane
+    if logical_extents <= 0 || physical_extents <= 0 {
+        return 0;
+    }
+    // Verify and convert units.
+    // See HID specification v1.11 6.2.2.7 Global Items for unit decoding
+    match code as i32 {
+        0x00..=0x02 | 0x30 | 0x31 | 0x35 | 0x36 | 0x3c | 0x3d => {
+            if (unsafe { (*field).unit }) == 0x11 {
+                // If centimeters
+                // Convert to millimeters
+                unit_exponent = unit_exponent.wrapping_add(1);
+            } else {
+                if (unsafe { (*field).unit }) == 0x13 {
+                    // If inches
+                    // Convert to millimeters
+                    prev = physical_extents;
+                    physical_extents = physical_extents.wrapping_mul(254);
+                    if physical_extents < prev {
+                        return 0;
+                    }
+                    unit_exponent = unit_exponent.wrapping_sub(1);
+                } else {
+                    return 0;
+                }
+            }
+        }
+        0x03..=0x05 | 0x08 | 0x1a | 0x1b => {
+            if (unsafe { (*field).unit }) == 0x14 {
+                // If degrees
+                // Convert to radians
+                prev = logical_extents;
+                logical_extents = logical_extents.wrapping_mul(573);
+                if logical_extents < prev {
+                    return 0;
+                }
+                unit_exponent = unit_exponent.wrapping_add(1);
+            } else {
+                if (unsafe { (*field).unit }) != 0x12 {
+                    // If not radians
+                    return 0;
+                }
+            }
+        }
+        0x18 | 0x3a => {
+            if (unsafe { (*field).unit }) == (HID_UNIT_NEWTON as u32) {
+                // Convert to grams, 1 newton is 101.97 grams
+                prev = physical_extents;
+                physical_extents = physical_extents.wrapping_mul(10197);
+                if physical_extents < prev {
+                    return 0;
+                }
+                unit_exponent = unit_exponent.wrapping_sub(2);
+            } else {
+                if (unsafe { (*field).unit }) != (HID_UNIT_GRAM as u32) {
+                    return 0;
+                }
+            }
+        }
+        _ => {
+            return 0;
+        }
+    }
+    // Apply negative unit exponent
+    while unit_exponent < 0 {
+        prev = logical_extents;
+        logical_extents = logical_extents.wrapping_mul(10);
+        if logical_extents < prev {
+            return 0;
+        }
+        unit_exponent = unit_exponent.wrapping_add(1);
+    }
+    // Apply positive unit exponent
+    while unit_exponent > 0 {
+        prev = physical_extents;
+        physical_extents = physical_extents.wrapping_mul(10);
+        if physical_extents < prev {
+            return 0;
+        }
+        unit_exponent = unit_exponent.wrapping_sub(1);
+    }
+    // Calculate resolution
+    let mut __v3: i32;
+    let __x: i32 = logical_extents;
+    let __d: i32 = physical_extents;
+    __v3 = if -1i32 > 0 || -1i32 > 0 || ((__x > 0) as i32) == ((__d > 0) as i32) {
+        __x.wrapping_add(__d / 2) / __d
+    } else {
+        __x.wrapping_sub(__d / 2) / __d
+    };
+    __v3
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hidinput_calc_abs_res_632: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const hid_field, u16) -> i32>, *mut ()>(Some(hidinput_calc_abs_res)) };
+static mut __UNIQUE_ID_addressable_hidinput_calc_abs_res_632: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const hid_field, u16) -> i32>, *mut ()>(
+        Some(hidinput_calc_abs_res),
+    )
+};
 
-fn hidinput_setup_battery(dev: *mut hid_device, report_type: u32, field: *mut hid_field, is_percentage: bool) -> i32 {
-0
+fn hidinput_setup_battery(
+    dev: *mut hid_device,
+    report_type: u32,
+    field: *mut hid_field,
+    is_percentage: bool,
+) -> i32 {
+    0
 }
 
-fn hidinput_update_battery(dev: *mut hid_device, report_id: i32, usage: u32, value: i32) {
+fn hidinput_update_battery(
+    dev: *mut hid_device,
+    report_id: i32,
+    usage: u32,
+    value: i32,
+) {}
+
+fn hidinput_field_in_collection(
+    device: *mut hid_device,
+    field: *mut hid_field,
+    r#type: u32,
+    usage: u32,
+) -> bool {
+    let mut collection: *mut hid_collection = core::ptr::null_mut();
+    collection = unsafe {
+        (*device).collection.wrapping_offset((*(*field).usage).collection_index as isize)
+    };
+    (unsafe { (*collection).r#type }) == r#type
+        && (unsafe { (*collection).usage }) == usage
 }
 
-fn hidinput_field_in_collection(device: *mut hid_device, field: *mut hid_field, r#type: u32, usage: u32) -> bool {
-let collection: *mut hid_collection = unsafe { (*device).collection }.wrapping_offset((unsafe { (*(*field).usage).collection_index }) as isize);
-(unsafe { (*collection).r#type }) == r#type && (unsafe { (*collection).usage }) == usage
-}
-
-fn hidinput_configure_usage(hidinput: *mut hid_input, field: *mut hid_field, usage: *mut hid_usage, usage_index: u32) {
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut b: i32 = unsafe { core::mem::zeroed() };
-let mut a: i32 = unsafe { core::mem::zeroed() };
-let mut __v5: bool = unsafe { core::mem::zeroed() };
-let mut __v9: bool = unsafe { core::mem::zeroed() };
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut bit: *mut u64 = unsafe { core::mem::zeroed() };
-let mut i: u32 = unsafe { core::mem::zeroed() };
-let mut code: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_58: *mut i32 = core::ptr::addr_of_mut!(code) as *mut i32;
-let mut max: i32 = unsafe { core::mem::zeroed() };
-let mut usage_priority: *const usage_priority = unsafe { core::mem::zeroed() };
-let mut device: *mut hid_device = unsafe { core::mem::zeroed() };
-let mut input: *mut input_dev = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-input = (*hidinput).input;
-device = input_get_drvdata(input) as *mut hid_device;
-usage_priority = core::ptr::null::<usage_priority>();
-max = 0;
-let __slate_auto_bytes_1 = __slate_slot_58 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-i = 0;
-bit = core::ptr::null_mut::<u64>();
-(*field).hidinput = hidinput;
-if (*field).flags & 1 == 0 {
-// Ignore if report count is out of bounds.
-if (*field).report_count >= 1 {
-// only LED and HAPTIC usages are supported in output fields
-if !((*field).report_type == 1 && (*usage).hid & 4294901760 != 524288 && (*usage).hid & 4294901760 != 917504) {
-// assign a priority based on the static list declared here
-i = 0;
-'__join_395: {
-loop {
-if (i as u64) < ARRAY_SIZE__65!() {
-if (*usage).hid == hidinput_usages_priorities.0[i as usize].usage {
-break;
-} else {
-i = i.wrapping_add(1);
-}
-} else {
-break '__join_395;
-}
-}
-usage_priority = (core::ptr::addr_of!(hidinput_usages_priorities.0) as *const usage_priority).wrapping_offset(i as isize);
-*unsafe { (*field).usages_priorities }.wrapping_offset(usage_index as isize) = (ARRAY_SIZE__70!().wrapping_sub(i as u64) << 8i32) as i32;
-}
-// For slotted devices, we need to also add the slot index
-// in the priority.
-if !usage_priority.is_null() && (*usage_priority).global {
-let __v50: *mut i32 = unsafe { (*field).usages_priorities }.wrapping_offset(usage_index as isize);
-*__v50 = ((*__v50 as u32) | (*usage_priority).slot_overwrite) as i32;
-} else {
-let __v53: *mut i32 = unsafe { (*field).usages_priorities }.wrapping_offset(usage_index as isize);
-*__v53 = ((*__v53 as u32) | 255u32.wrapping_sub((*field).slot_idx) << 16i32) as i32;
-}
-'__join_35: {
-if (*(*device).driver).input_mapping != None {
-ret = unsafe { (*(*device).driver).input_mapping }.unwrap()(device, hidinput, field, usage, core::ptr::addr_of_mut!(bit), core::ptr::addr_of_mut!(max));
-if ret > 0 {
-break '__join_35;
-} else {
-if ret < 0 {
-break '__join_0;
-}
-}
-}
-'__join_42: {
-let __t20: u32 = (*usage).hid & 4294901760;
-if __t20 == 0 {
-break '__join_0;
-} else {
-if __t20 == 458752 {
-set_bit(20i64, ((*input).evbit.as_mut_ptr() as *mut u64) as *mut u64);
-if (*usage).hid & 65535 < 256 {
-if hid_keyboard.0[((*usage).hid & 65535) as usize] == 0 {
-break '__join_0;
-} else {
-map_key_clear!(unsafe { hid_keyboard.0[((*usage).hid & 65535) as usize] }, hidinput, usage, bit, max);
-break '__join_35;
-}
-} else {
-map_key!(240i32, hidinput, usage, bit, max);
-break '__join_35;
-}
-} else {
-if __t20 == 589824 {
-'__join_366: {
-'__join_383: {
-*__slate_slot_58 = (unsafe { (*usage).hid }.wrapping_sub(1) & 65535) as i32;
-let __t19: u32 = (*field).application;
-if __t19 == 65538 {
-break '__join_383;
-} else {
-if __t19 == 65537 {
-break '__join_383;
-} else {
-if __t19 == 65540 {
-if *__slate_slot_58 <= 15 {
-let __v42: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v42.wrapping_add(288);
-break '__join_366;
-} else {
-let __v44: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v44.wrapping_add(688i32);
-break '__join_366;
-}
-} else {
-if __t19 == 65541 {
-if *__slate_slot_58 <= 15 {
-let __v38: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v38.wrapping_add(304);
-break '__join_366;
-} else {
-let __v40: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v40.wrapping_add(688i32);
-break '__join_366;
-}
-} else {
-if __t19 == 786433 {
-if hidinput_field_in_collection(device, field, 4u32, 786435u32) {
-if *__slate_slot_58 <= 29 {
-let __v34: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v34.wrapping_add(656);
-break '__join_366;
-} else {
-let __v36: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v36.wrapping_add(674i32);
-break '__join_366;
-}
-}
-}
-}
-}
-}
-}
-let __t18: u32 = (*field).physical;
-if __t18 != 65538 {
-if __t18 != 65537 {
-if __t18 == 65540 {
-let __v30: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v30.wrapping_add(288);
-break '__join_366;
-} else {
-if __t18 == 65541 {
-let __v28: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v28.wrapping_add(304);
-break '__join_366;
-} else {
-let __v26: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v26.wrapping_add(256);
-break '__join_366;
-}
-}
-}
-}
-let __v32: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v32.wrapping_add(272);
-break '__join_366;
-}
-let __v46: i32 = *__slate_slot_58;
-*__slate_slot_58 = __v46.wrapping_add(272);
-}
-map_key!(*__slate_slot_58, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t20 == 131072 {
-let __t17: u32 = (*usage).hid & 65535;
-if __t17 == 186 {
-map_abs!(7i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t17 == 187 {
-map_abs!(6i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t17 == 196 {
-map_abs!(9i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t17 == 197 {
-map_abs!(10i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t17 == 200 {
-map_abs!(8i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-break '__join_0;
-}
-}
-}
-}
-}
-} else {
-if __t20 == 65536 {
-if (*usage).hid & 240 == 128 {
-// SystemControl
-let __t16: u32 = (*usage).hid & 15;
-if __t16 == 1 {
-map_key_clear!(116i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 2 {
-map_key_clear!(142i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 3 {
-map_key_clear!(143i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 4 {
-map_key_clear!(438i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 5 {
-map_key_clear!(139i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 6 {
-map_key_clear!(148i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 7 {
-map_key_clear!(138i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 8 {
-map_key_clear!(174i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 9 {
-map_key_clear!(353i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 10 {
-map_key_clear!(106i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 11 {
-map_key_clear!(105i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 12 {
-map_key_clear!(103i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 13 {
-map_key_clear!(108i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 14 {
-map_key_clear!(356i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t16 == 15 {
-map_key_clear!(408i32, hidinput, usage, bit, max);
-break '__join_35;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-} else {
-if (*usage).hid & 240 == 144 {
-// SystemControl & D-pad
-let __t15: u32 = (*usage).hid;
-if __t15 == 65680 {
-(*usage).hat_dir = 1;
-} else {
-if __t15 == 65681 {
-(*usage).hat_dir = 5;
-} else {
-if __t15 == 65682 {
-(*usage).hat_dir = 3;
-} else {
-if __t15 == 65683 {
-(*usage).hat_dir = 7;
-} else {
-if __t15 == 65691 {
-map_key_clear!(591i32, hidinput, usage, bit, max);
-} else {
-break '__join_42;
-}
-}
-}
-}
-}
-if (*usage).hid <= 65683 {
-if (*field).dpad != 0 {
-map_abs!(unsafe { (*field).dpad }, hidinput, usage, bit, max);
-break '__join_0;
-} else {
-map_abs!(16i32, hidinput, usage, bit, max);
-break '__join_35;
-}
-} else {
-break '__join_35;
-}
-} else {
-if (*usage).hid & 240 == 160 {
-// SystemControl
-let __t14: u32 = (*usage).hid & 15;
-if __t14 == 9 {
-map_key_clear!(248i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t14 == 10 {
-map_key_clear!(590i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-break '__join_0;
-}
-}
-} else {
-if (*usage).hid & 240 == 176 {
-// SC - Display
-let __t13: u32 = (*usage).hid & 15;
-if __t13 == 5 {
-map_key_clear!(227i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-break '__join_0;
-}
-} else {
-// Some lazy vendors declare 255 usages for System Control,
-// leading to the creation of ABS_X|Y axis and too many others.
-// It wouldn't be a problem if joydev doesn't consider the
-// device as a joystick then.
-if (*field).application == 65664 {
-break '__join_0;
-} else {
-'__join_322: {
-let __t12: u32 = (*usage).hid;
-if __t12 == 65584 {
-break '__join_322;
-} else {
-if __t12 == 65585 {
-break '__join_322;
-} else {
-if __t12 == 65587 {
-break '__join_322;
-} else {
-if __t12 == 65588 {
-break '__join_322;
-} else {
-if __t12 == 65589 {
-break '__join_322;
-} else {
-if __t12 == 65586 {
-if (*field).flags & 4 != 0 {
-map_rel!((*usage).hid & 15, hidinput, usage, bit, max);
-} else {
-if (*field).application == 851970 || (*field).physical == 851970 || (*field).logical == 852000 || (*field).physical == 852000 || (*field).application == 851969 {
-map_abs_clear!(25i32, hidinput, usage, bit, max);
-} else {
-map_abs_clear!((*usage).hid & 15, hidinput, usage, bit, max);
-}
-}
-// HID_GD_Z is mapped to ABS_DISTANCE for stylus/pen
-break '__join_35;
-} else {
-if __t12 == 65592 {
-if (*field).flags & 4 != 0 {
-set_bit(8i64, ((*input).relbit.as_mut_ptr() as *mut u64) as *mut u64);
-map_rel__2!(11i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-map_abs__2!((*usage).hid & 15, hidinput, usage, bit, max);
-break '__join_35;
-}
-} else {
-if __t12 != 65590 {
-if __t12 != 65591 {
-if __t12 == 65593 {
-(*usage).hat_min = (*field).logical_minimum as i16;
-(*usage).hat_max = (*field).logical_maximum as i16;
-map_abs!(16i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t12 == 65597 {
-map_key_clear!(315i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t12 == 65598 {
-map_key_clear!(314i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t12 == 65734 {
-if (*field).application == 65548 {
-map_key_clear!(247i32, hidinput, usage, bit, max);
-// We need to simulate the btn release
-(*field).flags = (*field).flags | 4;
-break '__join_35;
-} else {
-// MS wireless radio ctl extension, also check CA
-break '__join_42;
-}
-} else {
-break '__join_42;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-if (*field).flags & 4 != 0 {
-map_rel!((*usage).hid & 15, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-map_abs__2!((*usage).hid & 15, hidinput, usage, bit, max);
-break '__join_35;
-}
-}
-if (*field).flags & 4 != 0 {
-map_rel!((*usage).hid & 15, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-map_abs_clear!((*usage).hid & 15, hidinput, usage, bit, max);
-break '__join_35;
-}
-}
-}
-}
-}
-}
-} else {
-if __t20 == 524288 {
-let __t11: u32 = (*usage).hid & 65535;
-if __t11 == 1 {
-map_led!(0i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 2 {
-map_led!(1i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 3 {
-map_led!(2i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 4 {
-map_led!(3i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 5 {
-map_led!(4i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 39 {
-map_led!(5i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 76 {
-map_led!(6i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 9 {
-map_led!(7i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 75 {
-map_led!(8i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 25 {
-map_led!(9i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t11 == 77 {
-map_led!(10i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-} else {
-if __t20 == 851968 {
-if (*field).application & 255 == 1 {
-__set_bit!(0i32, (*input).propbit.as_mut_ptr() as *mut u64);
-} else {
-if (*field).application & 255 == 2 {
-__set_bit!(1i32, (*input).propbit.as_mut_ptr() as *mut u64);
-}
-}
-'__join_267: {
-'__join_262: {
-// Digitizer
-// Pen
-let __t10: u32 = (*usage).hid & 255;
-if __t10 == 0 {
-break '__join_0;
-} else {
-if __t10 == 48 {
-if test_bit!(330i32, (*input).keybit.as_mut_ptr() as *mut u64) == 0 {
-let __v20: u32 = (*device).quirks;
-let __v19: u32 = ((__v20 as u64) | BIT!(1i32)) as u32;
-(*device).quirks = __v19;
-set_bit(1i64, ((*input).evbit.as_mut_ptr() as *mut u64) as *mut u64);
-set_bit(330i64, ((*input).keybit.as_mut_ptr() as *mut u64) as *mut u64);
-}
-// TipPressure
-map_abs_clear!(24i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t10 == 50 {
-let __t9: u32 = (*field).physical;
-if __t9 == 852001 {
-map_key!(326i32, hidinput, usage, bit, max);
-} else {
-if __t9 == 852002 {
-map_key!(325i32, hidinput, usage, bit, max);
-} else {
-'__join_273: {
-if (*field).physical == 0 {
-let __t8: u32 = (*field).application;
-if __t8 != 851972 {
-if __t8 != 851973 {
-map_key_clear!(320i32, hidinput, usage, bit, max);
-break '__join_273;
-}
-}
-map_key_clear!(325i32, hidinput, usage, bit, max);
-} else {
-map_key!(320i32, hidinput, usage, bit, max);
-}
-}
-// If the physical is not given,
-// rely on the application.
-}
-}
-// InRange
-break '__join_35;
-} else {
-if __t10 == 59 {
-hidinput_setup_battery(device, 0u32, field, false); // Battery Strength
-(*usage).r#type = 22;
-return;
-} else {
-if __t10 == 60 {
-let __v17: u32 = (*device).quirks;
-let __v16: u32 = ((__v17 as u64) & !BIT!(21i32)) as u32;
-(*device).quirks = __v16;
-// Invert
-map_key_clear!(321i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t10 == 61 {
-map_abs_clear!(26i32, hidinput, usage, bit, max); // X Tilt
-break '__join_35;
-} else {
-if __t10 == 62 {
-map_abs_clear!(27i32, hidinput, usage, bit, max); // Y Tilt
-break '__join_35;
-} else {
-if __t10 == 51 {
-break '__join_267;
-} else {
-if __t10 == 66 {
-break '__join_267;
-} else {
-if __t10 == 67 {
-break '__join_267;
-} else {
-if __t10 == 68 {
-map_key_clear!(331i32, hidinput, usage, bit, max); // BarrelSwitch
-break '__join_35;
-} else {
-if __t10 == 69 {
-if test_bit!(321i32, (*input).keybit.as_mut_ptr() as *mut u64) == 0 {
-let __v11: u32 = (*device).quirks;
-let __v10: u32 = ((__v11 as u64) | BIT!(21i32)) as u32;
-(*device).quirks = __v10;
-set_bit(321i64, ((*input).keybit.as_mut_ptr() as *mut u64) as *mut u64);
-}
-// ERASER
-// This event is reported when eraser tip touches the surface.
-// Actual eraser (BTN_TOOL_RUBBER) is set and released either
-// by Invert if tool reports proximity or by Eraser directly.
-map_key_clear!(330i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t10 == 70 {
-break '__join_262;
-} else {
-if __t10 == 90 {
-break '__join_262;
-} else {
-if __t10 != 91 {
-if __t10 != 110 {
-break '__join_42;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-map_msc!(0i32, hidinput, usage, bit, max); // TransducerSerialNumber
-// TransducerSerialNumber2
-break '__join_35;
-}
-map_key_clear!(332i32, hidinput, usage, bit, max); // TabletPick
-// SecondaryBarrelSwitch
-break '__join_35;
-}
-let __v14: u32 = (*device).quirks;
-let __v13: u32 = ((__v14 as u64) & !BIT!(1i32)) as u32;
-(*device).quirks = __v13;
-// Touch
-// TipSwitch
-// TipSwitch2
-map_key_clear!(330i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t20 == 720896 {
-let __t7: u32 = (*usage).hid & 65535;
-if __t7 == 47 {
-map_key_clear!(248i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 176 {
-map_key_clear!(512i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 177 {
-map_key_clear!(513i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 178 {
-map_key_clear!(514i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 179 {
-map_key_clear!(515i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 180 {
-map_key_clear!(516i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 181 {
-map_key_clear!(517i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 182 {
-map_key_clear!(518i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 183 {
-map_key_clear!(519i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 184 {
-map_key_clear!(520i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 185 {
-map_key_clear!(521i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 186 {
-map_key_clear!(522i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 187 {
-map_key_clear!(523i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 188 {
-map_key_clear!(524i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 189 {
-map_key_clear!(525i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 190 {
-map_key_clear!(526i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t7 == 191 {
-map_key_clear!(527i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-} else {
-if __t20 == 786432 {
-'__join_71: {
-let __t6: u32 = (*usage).hid & 65535;
-if __t6 == 0 {
-break '__join_0;
-} else {
-if __t6 == 48 {
-map_key_clear!(116i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 49 {
-map_key_clear!(408i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 50 {
-map_key_clear!(142i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 52 {
-map_key_clear!(142i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 53 {
-map_key_clear!(228i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 54 {
-map_key_clear!(256i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 64 {
-map_key_clear!(139i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 65 {
-map_key_clear!(353i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 66 {
-map_key_clear!(103i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 67 {
-map_key_clear!(108i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 68 {
-map_key_clear!(105i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 69 {
-map_key_clear!(106i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 70 {
-map_key_clear!(1i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 71 {
-map_key_clear!(78i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 72 {
-map_key_clear!(74i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 96 {
-map_key_clear!(358i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 97 {
-map_key_clear!(370i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 99 {
-map_key_clear!(379i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 101 {
-map_key_clear!(212i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 105 {
-map_key_clear!(398i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 106 {
-map_key_clear!(399i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 107 {
-map_key_clear!(401i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 108 {
-map_key_clear!(400i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 109 {
-map_key_clear!(375i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 111 {
-map_key_clear!(225i32, hidinput, usage, bit, max);
-break '__join_71;
-} else {
-if __t6 == 112 {
-map_key_clear!(224i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 114 {
-map_key_clear!(431i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 115 {
-map_key_clear!(592i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 116 {
-map_key_clear!(593i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 117 {
-map_key_clear!(244i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 118 {
-map_key_clear!(587i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 119 {
-map_key_clear!(588i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 120 {
-map_key_clear!(589i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 121 {
-map_key_clear!(230i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 122 {
-map_key_clear!(229i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 124 {
-map_key_clear!(228i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 130 {
-map_key_clear!(241i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 131 {
-map_key_clear!(405i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 132 {
-map_key_clear!(28i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 136 {
-map_key_clear!(376i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 137 {
-map_key_clear!(377i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 138 {
-map_key_clear!(150i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 139 {
-map_key_clear!(389i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 140 {
-map_key_clear!(169i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 141 {
-map_key_clear!(362i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 142 {
-map_key_clear!(416i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 143 {
-map_key_clear!(417i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 144 {
-map_key_clear!(396i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 145 {
-map_key_clear!(383i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 146 {
-map_key_clear!(379i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 147 {
-map_key_clear!(386i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 148 {
-map_key_clear!(174i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 149 {
-map_key_clear!(138i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 150 {
-map_key_clear!(384i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 151 {
-map_key_clear!(378i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 152 {
-map_key_clear!(381i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 154 {
-map_key_clear!(366i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 156 {
-map_key_clear!(402i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 157 {
-map_key_clear!(403i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 160 {
-map_key_clear!(380i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 176 {
-map_key_clear!(207i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 177 {
-map_key_clear!(119i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 178 {
-map_key_clear!(167i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 179 {
-map_key_clear!(208i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 180 {
-map_key_clear!(168i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 181 {
-map_key_clear!(163i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 182 {
-map_key_clear!(165i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 183 {
-map_key_clear!(166i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 184 {
-map_key_clear!(161i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 188 {
-map_key_clear!(439i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 185 {
-map_key_clear!(410i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 191 {
-map_key_clear!(409i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 205 {
-map_key_clear!(164i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 207 {
-map_key_clear!(582i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 216 {
-map_key_clear!(586i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 217 {
-map_key_clear!(585i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 224 {
-map_abs_clear!(32i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 226 {
-map_key_clear!(113i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 229 {
-map_key_clear!(209i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 233 {
-map_key_clear!(115i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 234 {
-map_key_clear!(114i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 245 {
-map_key_clear!(409i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 385 {
-map_key_clear!(576i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 386 {
-map_key_clear!(156i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 387 {
-map_key_clear!(171i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 388 {
-map_key_clear!(421i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 389 {
-map_key_clear!(422i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 390 {
-map_key_clear!(423i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 391 {
-map_key_clear!(424i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 392 {
-map_key_clear!(425i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 393 {
-map_key_clear!(426i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 394 {
-map_key_clear!(155i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 395 {
-map_key_clear!(427i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 396 {
-map_key_clear!(428i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 397 {
-map_key_clear!(429i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 398 {
-map_key_clear!(397i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 399 {
-map_key_clear!(577i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 400 {
-map_key_clear!(578i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 401 {
-map_key_clear!(219i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 402 {
-map_key_clear!(140i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 403 {
-map_key_clear!(387i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 404 {
-map_key_clear!(144i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 406 {
-map_key_clear!(150i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 409 {
-map_key_clear!(216i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 412 {
-map_key_clear!(433i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 414 {
-map_key_clear!(152i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 415 {
-map_key_clear!(579i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 418 {
-map_key_clear!(580i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 419 {
-map_key_clear!(407i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 420 {
-map_key_clear!(412i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 422 {
-map_key_clear!(138i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 423 {
-map_key_clear!(235i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 427 {
-map_key_clear!(432i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 430 {
-map_key_clear!(374i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 433 {
-map_key_clear!(581i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 436 {
-map_key_clear!(144i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 438 {
-map_key_clear!(442i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 439 {
-map_key_clear!(392i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 440 {
-map_key_clear!(393i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 444 {
-map_key_clear!(430i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 445 {
-map_key_clear!(358i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 459 {
-map_key_clear!(583i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 460 {
-map_key_clear!(596i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 461 {
-map_key_clear!(597i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 462 {
-map_key_clear!(598i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 513 {
-map_key_clear!(181i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 514 {
-map_key_clear!(134i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 515 {
-map_key_clear!(206i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 516 {
-map_key_clear!(174i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 519 {
-map_key_clear!(234i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 520 {
-map_key_clear!(210i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 521 {
-map_key_clear!(130i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 538 {
-map_key_clear!(131i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 539 {
-map_key_clear!(133i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 540 {
-map_key_clear!(137i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 541 {
-map_key_clear!(135i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 543 {
-map_key_clear!(136i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 545 {
-map_key_clear!(217i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 546 {
-map_key_clear!(354i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 547 {
-map_key_clear!(172i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 548 {
-map_key_clear!(158i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 549 {
-map_key_clear!(159i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 550 {
-map_key_clear!(128i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 551 {
-map_key_clear!(173i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 554 {
-map_key_clear!(156i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 557 {
-map_key_clear!(418i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 558 {
-map_key_clear!(419i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 559 {
-map_key_clear!(420i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 562 {
-map_key_clear!(372i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 563 {
-map_key_clear!(177i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 564 {
-map_key_clear!(178i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 568 {
-set_bit(6i64, ((*input).relbit.as_mut_ptr() as *mut u64) as *mut u64); // AC Pan
-map_rel__2!(12i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 573 {
-map_key_clear!(176i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 607 {
-map_key_clear!(223i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 617 {
-map_key_clear!(110i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 618 {
-map_key_clear!(111i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 633 {
-map_key_clear!(182i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 649 {
-map_key_clear!(232i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 651 {
-map_key_clear!(233i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 652 {
-map_key_clear!(231i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 669 {
-map_key_clear!(584i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 674 {
-map_key_clear!(204i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 711 {
-map_key_clear!(608i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 712 {
-map_key_clear!(609i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 713 {
-map_key_clear!(610i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 714 {
-map_key_clear!(611i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 715 {
-map_key_clear!(612i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 716 {
-map_key_clear!(613i32, hidinput, usage, bit, max);
-} else {
-if __t6 == 671 {
-map_key_clear!(120i32, hidinput, usage, bit, max);
-} else {
-map_key_clear!(240i32, hidinput, usage, bit, max);
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-// USB HUT v1.12, pages 75-84
-break '__join_35;
-} else {
-if __t20 == 393216 {
-let __t5: u32 = (*usage).hid;
-if __t5 == 393248 {
-hidinput_setup_battery(device, 0u32, field, false);
-(*usage).r#type = 22;
-return;
-}
-} else {
-if __t20 == 8716288 {
-let __t4: u32 = (*usage).hid;
-if __t4 == 8716389 {
-hidinput_setup_battery(device, 0u32, field, true);
-(*usage).r#type = 22;
-return;
-} else {
-if __t4 == 8716356 {
-(*usage).r#type = 22;
-return;
-}
-}
-} else {
-if __t20 == 9437184 {
-let __t3: u32 = (*usage).hid & 65535;
-if __t3 == 32 {
-map_key_clear!(528i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t3 == 33 {
-map_key_clear!(212i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-break '__join_0;
-}
-}
-} else {
-if __t20 == 4286513152 {
-set_bit(20i64, ((*input).evbit.as_mut_ptr() as *mut u64) as *mut u64); // Reported on a Dutch layout HP5308
-let __t2: u32 = (*usage).hid & 65535;
-if __t2 == 33 {
-map_key_clear!(210i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 112 {
-map_key_clear!(211i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 113 {
-map_key_clear!(212i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 114 {
-map_key_clear!(213i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 115 {
-map_key_clear!(214i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 128 {
-map_key_clear!(215i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 129 {
-map_key_clear!(216i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 130 {
-map_key_clear!(217i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 131 {
-map_key_clear!(218i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 132 {
-map_key_clear!(219i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 133 {
-map_key_clear!(220i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t2 == 134 {
-map_key_clear!(221i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-} else {
-if __t20 == 4278255616 {
-set_bit(20i64, ((*input).evbit.as_mut_ptr() as *mut u64) as *mut u64);
-let __t1: u32 = (*usage).hid & 65535;
-if __t1 == 1 {
-map_key_clear!(248i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t1 == 3 {
-map_key_clear!(224i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-if __t1 == 4 {
-map_key_clear!(225i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-break '__join_0;
-}
-}
-}
-} else {
-if __t20 == 4278190080 {
-break '__join_0;
-} else {
-if __t20 == 16711680 {
-set_bit(20i64, ((*input).evbit.as_mut_ptr() as *mut u64) as *mut u64); // Reported on Logitech and Apple USB keyboards
-break '__join_0;
-} else {
-if __t20 == 4290510848 {
-break '__join_0;
-} else {
-if __t20 == 4278779904 {
-break '__join_0;
-} else {
-if __t20 == 4282580992 {
-break '__join_0;
-} else {
-if __t20 == 983040 {
-let __t0: u32 = (*usage).hid & 65535;
-if __t0 == 164 {
-map_key_clear!(303i32, hidinput, usage, bit, max);
-break '__join_35;
-} else {
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-if (*field).report_size == 1 {
-if ((*(*field).report).r#type as u32) == 1 {
-map_led!(8i32, hidinput, usage, bit, max);
-} else {
-map_key!(256i32, hidinput, usage, bit, max);
-}
-} else {
-if (*field).flags & 4 != 0 {
-map_rel__2!(9i32, hidinput, usage, bit, max);
-} else {
-map_abs!(40i32, hidinput, usage, bit, max);
-}
-}
-}
-if bit.is_null() {
-return;
-} else {
-// Mapping failed, bail out
-if (*(*device).driver).input_mapped != None {
-__v9 = unsafe { (*(*device).driver).input_mapped }.unwrap()(device, hidinput, field, usage, core::ptr::addr_of_mut!(bit), core::ptr::addr_of_mut!(max)) < 0;
-} else {
-__v9 = false;
-}
-if __v9 {
-// The driver indicated that no further generic handling
-// of the usage is desired.
-return;
-} else {
-set_bit((*usage).r#type as i64, ((*input).evbit.as_mut_ptr() as *mut u64) as *mut u64);
-// This part is *really* controversial:
-// - HID aims at being generic so we should do our best to export
-//   all incoming events
-// - HID describes what events are, so there is no reason for ABS_X
-//   to be mapped to ABS_Y
-// - HID is using *_MISC+N as a default value, but nothing prevents
-//   *_MISC+N to overwrite a legitimate even, which confuses userspace
-//   (for instance ABS_MISC + 7 is ABS_MT_SLOT, which has a different
-//   processing)
-//
-// If devices still want to use this (at their own risk), they will
-// have to use the quirk HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE, but
-// the default should be a reliable mapping.
-'__join_26: {
-loop {
-if ((*usage).code as i32) <= max {
-__v5 = test_and_set_bit((*usage).code as i64, bit as *mut u64);
-} else {
-__v5 = false;
-}
-if __v5 {
-if ((*device).quirks as u64) & BIT!(20i32) != 0 {
-(*usage).code = find_next_zero_bit(bit as *const u64, max.wrapping_add(1) as u64, (*usage).code as u64) as u16;
-} else {
-break '__join_26;
-}
-} else {
-break;
-}
-}
-if ((*usage).code as i32) > max {
-break '__join_0;
-} else {
-if ((*usage).r#type as i32) == 3 {
-a = (*field).logical_minimum;
-b = (*field).logical_maximum;
-if ((*device).quirks as u64) & BIT!(5i32) != 0 && (((*usage).code as i32) == 0 || ((*usage).code as i32) == 1) {
-(*field).logical_minimum = 0;
-a = 0;
-(*field).logical_maximum = 255;
-b = 255;
-}
-if (*field).application == 65541 || (*field).application == 65540 {
-input_set_abs_params(input, (*usage).code as u32, a, b, b.wrapping_sub(a) >> 8i32, b.wrapping_sub(a) >> 4i32);
-} else {
-input_set_abs_params(input, (*usage).code as u32, a, b, 0i32, 0i32);
-}
-input_abs_set_res(input, (*usage).code as u32, hidinput_calc_abs_res(field as *const hid_field, (*usage).code));
-// use a larger default input buffer for MT devices
-if ((*usage).code as i32) == 53 && (*input).hint_events_per_packet == 0 {
-input_set_events_per_packet(input, 60i32);
-}
-}
-if ((*usage).r#type as i32) == 3 && (((*usage).hat_min as i32) < ((*usage).hat_max as i32) || (*usage).hat_dir != 0) {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = (*usage).code as i32;
-while *__slate_slot_2 < ((*usage).code as i32).wrapping_add(2) && *__slate_slot_2 <= max {
-input_set_abs_params(input, *__slate_slot_2 as u32, 1i32.wrapping_neg(), 1i32, 0i32, 0i32);
-set_bit(*__slate_slot_2 as i64, ((*input).absbit.as_mut_ptr() as *mut u64) as *mut u64);
-let __v1: i32 = *__slate_slot_2;
-*__slate_slot_2 = __v1.wrapping_add(1);
-}
-if (*usage).hat_dir != 0 && (*field).dpad == 0 {
-(*field).dpad = (*usage).code;
-}
-}
-// for those devices which produce Consumer volume usage as relative,
-// we emulate pressing volumeup/volumedown appropriate number of times
-// in hidinput_hid_event()
-if ((*usage).r#type as i32) == 3 && (*field).flags & 4 != 0 && ((*usage).code as i32) == 32 {
-set_bit(115i64, ((*input).keybit.as_mut_ptr() as *mut u64) as *mut u64);
-set_bit(114i64, ((*input).keybit.as_mut_ptr() as *mut u64) as *mut u64);
-}
-if ((*usage).r#type as i32) == 1 {
-set_bit(4i64, ((*input).evbit.as_mut_ptr() as *mut u64) as *mut u64);
-set_bit(4i64, ((*input).mscbit.as_mut_ptr() as *mut u64) as *mut u64);
-}
-return;
-}
-}
-let __v7: u64 = (*device).status;
-let __v6: u64 = __v7 | BIT!(2i32);
-(*device).status = __v6;
-}
-}
-}
-}
-}
-}
-(*usage).r#type = 0;
-(*usage).code = 0;
-}
-// These usage IDs map directly to the usage codes.
-// HID-Value:
-//   "Num Lock"
-//   "Caps Lock"
-//   "Scroll Lock"
-//   "Compose"
-//   "Kana"
-//   "Stand-By"
-//   "System Suspend"
-//   "Mute"
-//   "Generic Indicator"
-//   "Message Waiting"
-//   "External Power Connected"
-// Undefined
-// Menu
-// Menu Pick
-// Menu Up
-// Menu Down
-// Menu Left
-// Menu Right
-// Menu Escape
-// Menu Value Increase
-// Menu Value Decrease
-// Data On Screen
-// Closed Caption
-// VCR/TV
-// Snapshot
-// intentional fallback
-// intentional fallback
+fn hidinput_configure_usage(
+    mut hidinput: *mut hid_input,
+    field: *mut hid_field,
+    mut usage: *mut hid_usage,
+    usage_index: u32,
+) {
+    let input: *mut input_dev = unsafe { (*hidinput).input };
+    let device: *mut hid_device = input_get_drvdata(input) as *mut hid_device;
+    let mut usage_priority: *const usage_priority = core::ptr::null::<usage_priority>();
+    let mut max: i32 = 0;
+    let mut code: i32 = 0;
+    let mut i: u32 = 0;
+    let mut bit: *mut u64 = core::ptr::null_mut::<u64>();
+    unsafe {
+        (*field).hidinput = hidinput;
+    }
+    '__slate_break_0: {
+        if (unsafe { (*field).flags }) & (HID_MAIN_ITEM_CONSTANT as u32) == 0 {
+            // Ignore if report count is out of bounds.
+            if !((unsafe { (*field).report_count }) < 1) {
+                // only LED and HAPTIC usages are supported in output fields
+                if !((unsafe { (*field).report_type }) == HID_OUTPUT_REPORT
+                    && (unsafe { (*usage).hid }) & HID_USAGE_PAGE != (HID_UP_LED as u32)
+                    && (unsafe { (*usage).hid }) & HID_USAGE_PAGE
+                        != (HID_UP_HAPTIC as u32)) {
+                    // assign a priority based on the static list declared here
+                    i = 0;
+                    while (i as u64) < ARRAY_SIZE__35!() {
+                        if (unsafe { (*usage).hid })
+                            == hidinput_usages_priorities.0[i as usize].usage {
+                            usage_priority = (core::ptr::addr_of!(hidinput_usages_priorities.0)
+                                    as *const usage_priority)
+                                .wrapping_offset(i as isize);
+                            unsafe {
+                                *(*field).usages_priorities
+                                    .wrapping_offset(usage_index as isize) = (ARRAY_SIZE__42!()
+                                    .wrapping_sub(i as u64) << 8i32) as i32;
+                            }
+                            break;
+                        }
+                        i = i.wrapping_add(1);
+                    }
+                    // For slotted devices, we need to also add the slot index
+                    // in the priority.
+                    if !::slate_support::opaque_is_null(usage_priority)
+                        && unsafe { (*usage_priority).global } {
+                        unsafe {
+                            *(*field).usages_priorities
+                                .wrapping_offset(usage_index as isize) = ((*(*field).usages_priorities
+                                .wrapping_offset(usage_index as isize) as u32)
+                                | (*usage_priority).slot_overwrite) as i32;
+                        }
+                    } else {
+                        unsafe {
+                            *(*field).usages_priorities
+                                .wrapping_offset(usage_index as isize) = ((*(*field).usages_priorities
+                                .wrapping_offset(usage_index as isize) as u32)
+                                | 0xffu32.wrapping_sub((*field).slot_idx) << 16i32) as i32;
+                        }
+                    }
+                    '__slate_break_2: {
+                        if (unsafe { (*(*device).driver).input_mapping }) != None {
+                            let ret: i32 = unsafe {
+                                (*(*device).driver).input_mapping
+                                    .unwrap()(
+                                    device,
+                                    hidinput,
+                                    field,
+                                    usage,
+                                    core::ptr::addr_of_mut!(bit),
+                                    core::ptr::addr_of_mut!(max),
+                                )
+                            };
+                            if ret > 0 {
+                                break '__slate_break_2;
+                            }
+                            if ret < 0 {
+                                break '__slate_break_0;
+                            }
+                        }
+                        '__slate_join_0: {
+                            let __t20: u32 = (unsafe { (*usage).hid }) & HID_USAGE_PAGE;
+                            if __t20 == 0x00000000 {
+                                break '__slate_break_0;
+                            } else {
+                                if __t20 == 0x00070000 {
+                                    set_bit(
+                                        EV_REP as i64,
+                                        unsafe { (*input).evbit.as_mut_ptr() },
+                                    );
+                                    if (unsafe { (*usage).hid }) & (HID_USAGE as u32) < 256 {
+                                        if hid_keyboard.0[((unsafe { (*usage).hid })
+                                            & (HID_USAGE as u32)) as usize] == 0 {
+                                            break '__slate_break_0;
+                                        } else {
+                                            map_key_clear!(
+                                                hid_keyboard.0[((unsafe { (*usage).hid })
+                                                    & (HID_USAGE as u32)) as usize],
+                                                hidinput,
+                                                usage,
+                                                bit,
+                                                max
+                                            );
+                                            break '__slate_join_0;
+                                        }
+                                    } else {
+                                        map_key!(KEY_UNKNOWN, hidinput, usage, bit, max);
+                                        break '__slate_join_0;
+                                    }
+                                } else {
+                                    if __t20 == 0x00090000 {
+                                        code = ((unsafe { (*usage).hid.wrapping_sub(1) })
+                                            & (HID_USAGE as u32)) as i32;
+                                        let __t19: u32 = unsafe { (*field).application };
+                                        if __t19 == 0x00010002 {
+                                            code = code.wrapping_add(BTN_MOUSE);
+                                            map_key!(code, hidinput, usage, bit, max);
+                                            break '__slate_join_0;
+                                        } else {
+                                            if __t19 == 0x00010001 {
+                                                code = code.wrapping_add(BTN_MOUSE);
+                                                map_key!(code, hidinput, usage, bit, max);
+                                                break '__slate_join_0;
+                                            } else {
+                                                if __t19 == 0x00010004 {
+                                                    if code <= 0xf {
+                                                        code = code.wrapping_add(BTN_JOYSTICK);
+                                                        map_key!(code, hidinput, usage, bit, max);
+                                                    } else {
+                                                        code = code
+                                                            .wrapping_add(BTN_TRIGGER_HAPPY.wrapping_sub(0x10));
+                                                        map_key!(code, hidinput, usage, bit, max);
+                                                    }
+                                                    break '__slate_join_0;
+                                                } else {
+                                                    if __t19 == 0x00010005 {
+                                                        if code <= 0xf {
+                                                            code = code.wrapping_add(BTN_GAMEPAD);
+                                                            map_key!(code, hidinput, usage, bit, max);
+                                                        } else {
+                                                            code = code
+                                                                .wrapping_add(BTN_TRIGGER_HAPPY.wrapping_sub(0x10));
+                                                            map_key!(code, hidinput, usage, bit, max);
+                                                        }
+                                                        break '__slate_join_0;
+                                                    } else {
+                                                        if __t19 == 0x000c0001 {
+                                                            if hidinput_field_in_collection(
+                                                                device,
+                                                                field,
+                                                                HID_COLLECTION_NAMED_ARRAY as u32,
+                                                                HID_CP_PROGRAMMABLEBUTTONS as u32,
+                                                            ) {
+                                                                if code <= 0x1d {
+                                                                    code = code.wrapping_add(KEY_MACRO1);
+                                                                    map_key!(code, hidinput, usage, bit, max);
+                                                                } else {
+                                                                    code = code
+                                                                        .wrapping_add(BTN_TRIGGER_HAPPY.wrapping_sub(0x1e));
+                                                                    map_key!(code, hidinput, usage, bit, max);
+                                                                }
+                                                                break '__slate_join_0;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        if __t20 == 0x00020000 {
+                                            let __t17: u32 = (unsafe { (*usage).hid }) & 0xffff;
+                                            if __t17 == 0xba {
+                                                map_abs!(ABS_RUDDER, hidinput, usage, bit, max);
+                                                break '__slate_join_0;
+                                            } else {
+                                                if __t17 == 0xbb {
+                                                    map_abs!(ABS_THROTTLE, hidinput, usage, bit, max);
+                                                    break '__slate_join_0;
+                                                } else {
+                                                    if __t17 == 0xc4 {
+                                                        map_abs!(ABS_GAS, hidinput, usage, bit, max);
+                                                        break '__slate_join_0;
+                                                    } else {
+                                                        if __t17 == 0xc5 {
+                                                            map_abs!(ABS_BRAKE, hidinput, usage, bit, max);
+                                                            break '__slate_join_0;
+                                                        } else {
+                                                            if __t17 == 0xc8 {
+                                                                map_abs!(ABS_WHEEL, hidinput, usage, bit, max);
+                                                                break '__slate_join_0;
+                                                            } else {
+                                                                break '__slate_break_0;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if __t20 == 0x00010000 {
+                                                if (unsafe { (*usage).hid }) & 0xf0 == 0x80 {
+                                                    // SystemControl
+                                                    let __t16: u32 = (unsafe { (*usage).hid }) & 0xf;
+                                                    if __t16 == 0x1 {
+                                                        map_key_clear!(KEY_POWER, hidinput, usage, bit, max);
+                                                    } else {
+                                                        if __t16 == 0x2 {
+                                                            map_key_clear!(KEY_SLEEP, hidinput, usage, bit, max);
+                                                        } else {
+                                                            if __t16 == 0x3 {
+                                                                map_key_clear!(KEY_WAKEUP, hidinput, usage, bit, max);
+                                                            } else {
+                                                                if __t16 == 0x4 {
+                                                                    map_key_clear!(KEY_CONTEXT_MENU, hidinput, usage, bit, max);
+                                                                } else {
+                                                                    if __t16 == 0x5 {
+                                                                        map_key_clear!(KEY_MENU, hidinput, usage, bit, max);
+                                                                    } else {
+                                                                        if __t16 == 0x6 {
+                                                                            map_key_clear!(KEY_PROG1, hidinput, usage, bit, max);
+                                                                        } else {
+                                                                            if __t16 == 0x7 {
+                                                                                map_key_clear!(KEY_HELP, hidinput, usage, bit, max);
+                                                                            } else {
+                                                                                if __t16 == 0x8 {
+                                                                                    map_key_clear!(KEY_EXIT, hidinput, usage, bit, max);
+                                                                                } else {
+                                                                                    if __t16 == 0x9 {
+                                                                                        map_key_clear!(KEY_SELECT, hidinput, usage, bit, max);
+                                                                                    } else {
+                                                                                        if __t16 == 0xa {
+                                                                                            map_key_clear!(KEY_RIGHT, hidinput, usage, bit, max);
+                                                                                        } else {
+                                                                                            if __t16 == 0xb {
+                                                                                                map_key_clear!(KEY_LEFT, hidinput, usage, bit, max);
+                                                                                            } else {
+                                                                                                if __t16 == 0xc {
+                                                                                                    map_key_clear!(KEY_UP, hidinput, usage, bit, max);
+                                                                                                } else {
+                                                                                                    if __t16 == 0xd {
+                                                                                                        map_key_clear!(KEY_DOWN, hidinput, usage, bit, max);
+                                                                                                    } else {
+                                                                                                        if __t16 == 0xe {
+                                                                                                            map_key_clear!(KEY_POWER2, hidinput, usage, bit, max);
+                                                                                                        } else {
+                                                                                                            if __t16 == 0xf {
+                                                                                                                map_key_clear!(KEY_RESTART, hidinput, usage, bit, max);
+                                                                                                            } else {
+                                                                                                                if (unsafe { (*field).report_size }) == 1 {
+                                                                                                                    if (unsafe { (*(*field).report).r#type })
+                                                                                                                        == HID_OUTPUT_REPORT {
+                                                                                                                        map_led!(LED_MISC, hidinput, usage, bit, max);
+                                                                                                                    } else {
+                                                                                                                        map_key!(BTN_MISC, hidinput, usage, bit, max);
+                                                                                                                    }
+                                                                                                                } else {
+                                                                                                                    if (unsafe { (*field).flags })
+                                                                                                                        & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                                                        map_rel!(REL_MISC, hidinput, usage, bit, max);
+                                                                                                                    } else {
+                                                                                                                        map_abs!(ABS_MISC, hidinput, usage, bit, max);
+                                                                                                                    }
+                                                                                                                }
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                    break '__slate_join_0;
+                                                } else {
+                                                    if (unsafe { (*usage).hid }) & 0xf0 == 0x90 {
+                                                        // SystemControl & D-pad
+                                                        let __t15: u32 = unsafe { (*usage).hid };
+                                                        if __t15 == 0x00010090 {
+                                                            unsafe {
+                                                                (*usage).hat_dir = 1;
+                                                            }
+                                                            if (unsafe { (*usage).hid }) <= (HID_GD_LEFT as u32) {
+                                                                if (unsafe { (*field).dpad }) != 0 {
+                                                                    unsafe {
+                                                                        map_abs!((*field).dpad, hidinput, usage, bit, max);
+                                                                    }
+                                                                    break '__slate_break_0;
+                                                                } else {
+                                                                    map_abs!(ABS_HAT0X, hidinput, usage, bit, max);
+                                                                    break '__slate_join_0;
+                                                                }
+                                                            } else {
+                                                                break '__slate_join_0;
+                                                            }
+                                                        } else {
+                                                            if __t15 == 0x00010091 {
+                                                                unsafe {
+                                                                    (*usage).hat_dir = 5;
+                                                                }
+                                                                if (unsafe { (*usage).hid }) <= (HID_GD_LEFT as u32) {
+                                                                    if (unsafe { (*field).dpad }) != 0 {
+                                                                        unsafe {
+                                                                            map_abs!((*field).dpad, hidinput, usage, bit, max);
+                                                                        }
+                                                                        break '__slate_break_0;
+                                                                    } else {
+                                                                        map_abs!(ABS_HAT0X, hidinput, usage, bit, max);
+                                                                        break '__slate_join_0;
+                                                                    }
+                                                                } else {
+                                                                    break '__slate_join_0;
+                                                                }
+                                                            } else {
+                                                                if __t15 == 0x00010092 {
+                                                                    unsafe {
+                                                                        (*usage).hat_dir = 3;
+                                                                    }
+                                                                    if (unsafe { (*usage).hid }) <= (HID_GD_LEFT as u32) {
+                                                                        if (unsafe { (*field).dpad }) != 0 {
+                                                                            unsafe {
+                                                                                map_abs!((*field).dpad, hidinput, usage, bit, max);
+                                                                            }
+                                                                            break '__slate_break_0;
+                                                                        } else {
+                                                                            map_abs!(ABS_HAT0X, hidinput, usage, bit, max);
+                                                                            break '__slate_join_0;
+                                                                        }
+                                                                    } else {
+                                                                        break '__slate_join_0;
+                                                                    }
+                                                                } else {
+                                                                    if __t15 == 0x00010093 {
+                                                                        unsafe {
+                                                                            (*usage).hat_dir = 7;
+                                                                        }
+                                                                        if (unsafe { (*usage).hid }) <= (HID_GD_LEFT as u32) {
+                                                                            if (unsafe { (*field).dpad }) != 0 {
+                                                                                unsafe {
+                                                                                    map_abs!((*field).dpad, hidinput, usage, bit, max);
+                                                                                }
+                                                                                break '__slate_break_0;
+                                                                            } else {
+                                                                                map_abs!(ABS_HAT0X, hidinput, usage, bit, max);
+                                                                                break '__slate_join_0;
+                                                                            }
+                                                                        } else {
+                                                                            break '__slate_join_0;
+                                                                        }
+                                                                    } else {
+                                                                        if __t15 == 0x0001009b {
+                                                                            map_key_clear!(
+                                                                                KEY_DO_NOT_DISTURB,
+                                                                                hidinput,
+                                                                                usage,
+                                                                                bit,
+                                                                                max
+                                                                            );
+                                                                            if (unsafe { (*usage).hid }) <= (HID_GD_LEFT as u32) {
+                                                                                if (unsafe { (*field).dpad }) != 0 {
+                                                                                    unsafe {
+                                                                                        map_abs!((*field).dpad, hidinput, usage, bit, max);
+                                                                                    }
+                                                                                    break '__slate_break_0;
+                                                                                } else {
+                                                                                    map_abs!(ABS_HAT0X, hidinput, usage, bit, max);
+                                                                                    break '__slate_join_0;
+                                                                                }
+                                                                            } else {
+                                                                                break '__slate_join_0;
+                                                                            }
+                                                                        } else {
+                                                                            if (unsafe { (*field).report_size }) == 1 {
+                                                                                if (unsafe { (*(*field).report).r#type })
+                                                                                    == HID_OUTPUT_REPORT {
+                                                                                    map_led!(LED_MISC, hidinput, usage, bit, max);
+                                                                                } else {
+                                                                                    map_key!(BTN_MISC, hidinput, usage, bit, max);
+                                                                                }
+                                                                            } else {
+                                                                                if (unsafe { (*field).flags })
+                                                                                    & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                    map_rel!(REL_MISC, hidinput, usage, bit, max);
+                                                                                } else {
+                                                                                    map_abs!(ABS_MISC, hidinput, usage, bit, max);
+                                                                                }
+                                                                            }
+                                                                            break '__slate_join_0;
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    } else {
+                                                        if (unsafe { (*usage).hid }) & 0xf0 == 0xa0 {
+                                                            // SystemControl
+                                                            let __t14: u32 = (unsafe { (*usage).hid }) & 0xf;
+                                                            if __t14 == 0x9 {
+                                                                map_key_clear!(KEY_MICMUTE, hidinput, usage, bit, max);
+                                                                break '__slate_join_0;
+                                                            } else {
+                                                                if __t14 == 0xa {
+                                                                    map_key_clear!(
+                                                                        KEY_ACCESSIBILITY,
+                                                                        hidinput,
+                                                                        usage,
+                                                                        bit,
+                                                                        max
+                                                                    );
+                                                                    break '__slate_join_0;
+                                                                } else {
+                                                                    break '__slate_break_0;
+                                                                }
+                                                            }
+                                                        } else {
+                                                            if (unsafe { (*usage).hid }) & 0xf0 == 0xb0 {
+                                                                // SC - Display
+                                                                let __t13: u32 = (unsafe { (*usage).hid }) & 0xf;
+                                                                if __t13 == 0x05 {
+                                                                    map_key_clear!(
+                                                                        KEY_SWITCHVIDEOMODE,
+                                                                        hidinput,
+                                                                        usage,
+                                                                        bit,
+                                                                        max
+                                                                    );
+                                                                    break '__slate_join_0;
+                                                                } else {
+                                                                    break '__slate_break_0;
+                                                                }
+                                                            } else {
+                                                                // Some lazy vendors declare 255 usages for System Control,
+                                                                // leading to the creation of ABS_X|Y axis and too many others.
+                                                                // It wouldn't be a problem if joydev doesn't consider the
+                                                                // device as a joystick then.
+                                                                if (unsafe { (*field).application })
+                                                                    == (HID_GD_SYSTEM_CONTROL as u32) {
+                                                                    break '__slate_break_0;
+                                                                } else {
+                                                                    let __t12: u32 = unsafe { (*usage).hid };
+                                                                    if __t12 == 0x00010030 {
+                                                                        if (unsafe { (*field).flags })
+                                                                            & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                            map_rel__2!(
+                                                                                (unsafe { (*usage).hid }) & 0xf,
+                                                                                hidinput,
+                                                                                usage,
+                                                                                bit,
+                                                                                max
+                                                                            );
+                                                                        } else {
+                                                                            map_abs_clear!(
+                                                                                (unsafe { (*usage).hid }) & 0xf,
+                                                                                hidinput,
+                                                                                usage,
+                                                                                bit,
+                                                                                max
+                                                                            );
+                                                                        }
+                                                                    } else {
+                                                                        if __t12 == 0x00010031 {
+                                                                            if (unsafe { (*field).flags })
+                                                                                & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                map_rel__2!(
+                                                                                    (unsafe { (*usage).hid }) & 0xf,
+                                                                                    hidinput,
+                                                                                    usage,
+                                                                                    bit,
+                                                                                    max
+                                                                                );
+                                                                            } else {
+                                                                                map_abs_clear!(
+                                                                                    (unsafe { (*usage).hid }) & 0xf,
+                                                                                    hidinput,
+                                                                                    usage,
+                                                                                    bit,
+                                                                                    max
+                                                                                );
+                                                                            }
+                                                                        } else {
+                                                                            if __t12 == 0x00010033 {
+                                                                                if (unsafe { (*field).flags })
+                                                                                    & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                    map_rel__2!(
+                                                                                        (unsafe { (*usage).hid }) & 0xf,
+                                                                                        hidinput,
+                                                                                        usage,
+                                                                                        bit,
+                                                                                        max
+                                                                                    );
+                                                                                } else {
+                                                                                    map_abs_clear!(
+                                                                                        (unsafe { (*usage).hid }) & 0xf,
+                                                                                        hidinput,
+                                                                                        usage,
+                                                                                        bit,
+                                                                                        max
+                                                                                    );
+                                                                                }
+                                                                            } else {
+                                                                                if __t12 == 0x00010034 {
+                                                                                    if (unsafe { (*field).flags })
+                                                                                        & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                        map_rel__2!(
+                                                                                            (unsafe { (*usage).hid }) & 0xf,
+                                                                                            hidinput,
+                                                                                            usage,
+                                                                                            bit,
+                                                                                            max
+                                                                                        );
+                                                                                    } else {
+                                                                                        map_abs_clear!(
+                                                                                            (unsafe { (*usage).hid }) & 0xf,
+                                                                                            hidinput,
+                                                                                            usage,
+                                                                                            bit,
+                                                                                            max
+                                                                                        );
+                                                                                    }
+                                                                                } else {
+                                                                                    if __t12 == 0x00010035 {
+                                                                                        if (unsafe { (*field).flags })
+                                                                                            & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                            map_rel__2!(
+                                                                                                (unsafe { (*usage).hid }) & 0xf,
+                                                                                                hidinput,
+                                                                                                usage,
+                                                                                                bit,
+                                                                                                max
+                                                                                            );
+                                                                                        } else {
+                                                                                            map_abs_clear!(
+                                                                                                (unsafe { (*usage).hid }) & 0xf,
+                                                                                                hidinput,
+                                                                                                usage,
+                                                                                                bit,
+                                                                                                max
+                                                                                            );
+                                                                                        }
+                                                                                    } else {
+                                                                                        if __t12 == 0x00010032 {
+                                                                                            if (unsafe { (*field).flags })
+                                                                                                & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                                map_rel__2!(
+                                                                                                    (unsafe { (*usage).hid }) & 0xf,
+                                                                                                    hidinput,
+                                                                                                    usage,
+                                                                                                    bit,
+                                                                                                    max
+                                                                                                ); // HID_GD_Z is mapped to ABS_DISTANCE for stylus/pen
+                                                                                            } else {
+                                                                                                if (unsafe { (*field).application }) == (HID_DG_PEN as u32)
+                                                                                                    || (unsafe { (*field).physical }) == (HID_DG_PEN as u32)
+                                                                                                    || (unsafe { (*field).logical }) == (HID_DG_STYLUS as u32)
+                                                                                                    || (unsafe { (*field).physical }) == (HID_DG_STYLUS as u32)
+                                                                                                    || (unsafe { (*field).application })
+                                                                                                        == (HID_DG_DIGITIZER as u32) {
+                                                                                                    map_abs_clear!(
+                                                                                                        ABS_DISTANCE,
+                                                                                                        hidinput,
+                                                                                                        usage,
+                                                                                                        bit,
+                                                                                                        max
+                                                                                                    ); // HID_GD_Z is mapped to ABS_DISTANCE for stylus/pen
+                                                                                                } else {
+                                                                                                    map_abs_clear!(
+                                                                                                        (unsafe { (*usage).hid }) & 0xf,
+                                                                                                        hidinput,
+                                                                                                        usage,
+                                                                                                        bit,
+                                                                                                        max
+                                                                                                    ); // HID_GD_Z is mapped to ABS_DISTANCE for stylus/pen
+                                                                                                }
+                                                                                            }
+                                                                                        } else {
+                                                                                            if __t12 == 0x00010038 {
+                                                                                                if (unsafe { (*field).flags })
+                                                                                                    & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                                    set_bit(
+                                                                                                        REL_WHEEL as i64,
+                                                                                                        unsafe { (*input).relbit.as_mut_ptr() },
+                                                                                                    );
+                                                                                                    map_rel!(REL_WHEEL_HI_RES, hidinput, usage, bit, max);
+                                                                                                } else {
+                                                                                                    map_abs__2!(
+                                                                                                        (unsafe { (*usage).hid }) & 0xf,
+                                                                                                        hidinput,
+                                                                                                        usage,
+                                                                                                        bit,
+                                                                                                        max
+                                                                                                    );
+                                                                                                }
+                                                                                            } else {
+                                                                                                if __t12 == 0x00010036 {
+                                                                                                    if (unsafe { (*field).flags })
+                                                                                                        & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                                        map_rel__2!(
+                                                                                                            (unsafe { (*usage).hid }) & 0xf,
+                                                                                                            hidinput,
+                                                                                                            usage,
+                                                                                                            bit,
+                                                                                                            max
+                                                                                                        );
+                                                                                                    } else {
+                                                                                                        map_abs__2!(
+                                                                                                            (unsafe { (*usage).hid }) & 0xf,
+                                                                                                            hidinput,
+                                                                                                            usage,
+                                                                                                            bit,
+                                                                                                            max
+                                                                                                        );
+                                                                                                    }
+                                                                                                } else {
+                                                                                                    if __t12 == 0x00010037 {
+                                                                                                        if (unsafe { (*field).flags })
+                                                                                                            & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                                            map_rel__2!(
+                                                                                                                (unsafe { (*usage).hid }) & 0xf,
+                                                                                                                hidinput,
+                                                                                                                usage,
+                                                                                                                bit,
+                                                                                                                max
+                                                                                                            );
+                                                                                                        } else {
+                                                                                                            map_abs__2!(
+                                                                                                                (unsafe { (*usage).hid }) & 0xf,
+                                                                                                                hidinput,
+                                                                                                                usage,
+                                                                                                                bit,
+                                                                                                                max
+                                                                                                            );
+                                                                                                        }
+                                                                                                    } else {
+                                                                                                        if __t12 == 0x00010039 {
+                                                                                                            unsafe {
+                                                                                                                (*usage).hat_min = (*field).logical_minimum as i16;
+                                                                                                                (*usage).hat_max = (*field).logical_maximum as i16;
+                                                                                                            }
+                                                                                                            map_abs!(ABS_HAT0X, hidinput, usage, bit, max);
+                                                                                                        } else {
+                                                                                                            if __t12 == 0x0001003d {
+                                                                                                                map_key_clear!(BTN_START, hidinput, usage, bit, max);
+                                                                                                            } else {
+                                                                                                                if __t12 == 0x0001003e {
+                                                                                                                    map_key_clear!(BTN_SELECT, hidinput, usage, bit, max);
+                                                                                                                } else {
+                                                                                                                    if __t12 == 0x000100c6 {
+                                                                                                                        if (unsafe { (*field).application })
+                                                                                                                            == (HID_GD_WIRELESS_RADIO_CTLS as u32) {
+                                                                                                                            map_key_clear!(KEY_RFKILL, hidinput, usage, bit, max);
+                                                                                                                            // We need to simulate the btn release
+                                                                                                                            unsafe {
+                                                                                                                                (*field).flags |= HID_MAIN_ITEM_RELATIVE as u32;
+                                                                                                                            }
+                                                                                                                        } else {
+                                                                                                                            // MS wireless radio ctl extension, also check CA
+                                                                                                                            if (unsafe { (*field).report_size }) == 1 {
+                                                                                                                                if (unsafe { (*(*field).report).r#type })
+                                                                                                                                    == HID_OUTPUT_REPORT {
+                                                                                                                                    map_led!(LED_MISC, hidinput, usage, bit, max);
+                                                                                                                                } else {
+                                                                                                                                    map_key!(BTN_MISC, hidinput, usage, bit, max);
+                                                                                                                                }
+                                                                                                                            } else {
+                                                                                                                                if (unsafe { (*field).flags })
+                                                                                                                                    & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                                                                    map_rel!(REL_MISC, hidinput, usage, bit, max);
+                                                                                                                                } else {
+                                                                                                                                    map_abs!(ABS_MISC, hidinput, usage, bit, max);
+                                                                                                                                }
+                                                                                                                            }
+                                                                                                                        }
+                                                                                                                    } else {
+                                                                                                                        if (unsafe { (*field).report_size }) == 1 {
+                                                                                                                            if (unsafe { (*(*field).report).r#type })
+                                                                                                                                == HID_OUTPUT_REPORT {
+                                                                                                                                map_led!(LED_MISC, hidinput, usage, bit, max);
+                                                                                                                            } else {
+                                                                                                                                map_key!(BTN_MISC, hidinput, usage, bit, max);
+                                                                                                                            }
+                                                                                                                        } else {
+                                                                                                                            if (unsafe { (*field).flags })
+                                                                                                                                & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                                                                map_rel!(REL_MISC, hidinput, usage, bit, max);
+                                                                                                                            } else {
+                                                                                                                                map_abs!(ABS_MISC, hidinput, usage, bit, max);
+                                                                                                                            }
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                }
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                    break '__slate_join_0;
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            } else {
+                                                if __t20 == 0x00080000 {
+                                                    let __t11: u32 = (unsafe { (*usage).hid }) & 0xffff;
+                                                    if __t11 == 0x01 {
+                                                        map_led!(LED_NUML, hidinput, usage, bit, max);
+                                                        break '__slate_join_0;
+                                                    } else {
+                                                        if __t11 == 0x02 {
+                                                            map_led!(LED_CAPSL, hidinput, usage, bit, max);
+                                                            break '__slate_join_0;
+                                                        } else {
+                                                            if __t11 == 0x03 {
+                                                                map_led!(LED_SCROLLL, hidinput, usage, bit, max);
+                                                                break '__slate_join_0;
+                                                            } else {
+                                                                if __t11 == 0x04 {
+                                                                    map_led!(LED_COMPOSE, hidinput, usage, bit, max);
+                                                                    break '__slate_join_0;
+                                                                } else {
+                                                                    if __t11 == 0x05 {
+                                                                        map_led!(LED_KANA, hidinput, usage, bit, max);
+                                                                        break '__slate_join_0;
+                                                                    } else {
+                                                                        if __t11 == 0x27 {
+                                                                            map_led!(LED_SLEEP, hidinput, usage, bit, max);
+                                                                            break '__slate_join_0;
+                                                                        } else {
+                                                                            if __t11 == 0x4c {
+                                                                                map_led!(LED_SUSPEND, hidinput, usage, bit, max);
+                                                                                break '__slate_join_0;
+                                                                            } else {
+                                                                                if __t11 == 0x09 {
+                                                                                    map_led!(LED_MUTE, hidinput, usage, bit, max);
+                                                                                    break '__slate_join_0;
+                                                                                } else {
+                                                                                    if __t11 == 0x4b {
+                                                                                        map_led!(LED_MISC, hidinput, usage, bit, max);
+                                                                                        break '__slate_join_0;
+                                                                                    } else {
+                                                                                        if __t11 == 0x19 {
+                                                                                            map_led!(LED_MAIL, hidinput, usage, bit, max);
+                                                                                            break '__slate_join_0;
+                                                                                        } else {
+                                                                                            if __t11 == 0x4d {
+                                                                                                map_led!(LED_CHARGING, hidinput, usage, bit, max);
+                                                                                                break '__slate_join_0;
+                                                                                            } else {
+                                                                                                break '__slate_break_0;
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                } else {
+                                                    if __t20 == 0x000d0000 {
+                                                        if (unsafe { (*field).application }) & 0xff == 0x01 {
+                                                            unsafe {
+                                                                __set_bit!(0x00i32, (*input).propbit.as_mut_ptr());
+                                                            }
+                                                        } else {
+                                                            if (unsafe { (*field).application }) & 0xff == 0x02 {
+                                                                unsafe {
+                                                                    __set_bit!(0x01i32, (*input).propbit.as_mut_ptr());
+                                                                }
+                                                            }
+                                                        } // Digitizer
+                                                        // Pen
+                                                        let __t10: u32 = (unsafe { (*usage).hid }) & 0xff;
+                                                        if __t10 == 0x00 {
+                                                            break '__slate_break_0;
+                                                        } else {
+                                                            if __t10 == 0x30 {
+                                                                if (unsafe {
+                                                                    test_bit!(0x14ai32, (*input).keybit.as_mut_ptr())
+                                                                }) == 0 {
+                                                                    unsafe {
+                                                                        (*device).quirks = (((*device).quirks as u64)
+                                                                            | HID_QUIRK_NOTOUCH!()) as u32;
+                                                                    }
+                                                                    set_bit(
+                                                                        EV_KEY as i64,
+                                                                        unsafe { (*input).evbit.as_mut_ptr() },
+                                                                    );
+                                                                    set_bit(
+                                                                        BTN_TOUCH as i64,
+                                                                        unsafe { (*input).keybit.as_mut_ptr() },
+                                                                    ); // TipPressure
+                                                                    map_abs_clear!(ABS_PRESSURE, hidinput, usage, bit, max);
+                                                                } else {
+                                                                    // TipPressure
+                                                                    map_abs_clear!(ABS_PRESSURE, hidinput, usage, bit, max);
+                                                                }
+                                                            } else {
+                                                                if __t10 == 0x32 {
+                                                                    let __t9: u32 = unsafe { (*field).physical };
+                                                                    if __t9 == 0x000d0021 {
+                                                                        map_key!(
+                                                                            BTN_TOOL_MOUSE,
+                                                                            hidinput,
+                                                                            usage,
+                                                                            bit,
+                                                                            max
+                                                                        ); // InRange
+                                                                    } else {
+                                                                        if __t9 == 0x000d0022 {
+                                                                            map_key!(
+                                                                                BTN_TOOL_FINGER,
+                                                                                hidinput,
+                                                                                usage,
+                                                                                bit,
+                                                                                max
+                                                                            ); // InRange
+                                                                        } else {
+                                                                            if (unsafe { (*field).physical }) == 0 {
+                                                                                let __t8: u32 = unsafe { (*field).application };
+                                                                                if __t8 == 0x000d0004 {
+                                                                                    map_key_clear!(BTN_TOOL_FINGER, hidinput, usage, bit, max);
+                                                                                    // If the physical is not given,
+                                                                                    // rely on the application.
+                                                                                    // InRange
+                                                                                } else {
+                                                                                    if __t8 == 0x000d0005 {
+                                                                                        map_key_clear!(BTN_TOOL_FINGER, hidinput, usage, bit, max);
+                                                                                        // If the physical is not given,
+                                                                                        // rely on the application.
+                                                                                        // InRange
+                                                                                    } else {
+                                                                                        map_key_clear!(BTN_TOOL_PEN, hidinput, usage, bit, max);
+                                                                                        // If the physical is not given,
+                                                                                        // rely on the application.
+                                                                                        // InRange
+                                                                                    }
+                                                                                }
+                                                                            } else {
+                                                                                map_key!(BTN_TOOL_PEN, hidinput, usage, bit, max);
+                                                                                // If the physical is not given,
+                                                                                // rely on the application.
+                                                                                // InRange
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                } else {
+                                                                    if __t10 == 0x3b {
+                                                                        hidinput_setup_battery(
+                                                                            device,
+                                                                            HID_INPUT_REPORT,
+                                                                            field,
+                                                                            false,
+                                                                        ); // Battery Strength
+                                                                        unsafe {
+                                                                            (*usage).r#type = EV_PWR as u8;
+                                                                        }
+                                                                        return;
+                                                                    } else {
+                                                                        if __t10 == 0x3c {
+                                                                            unsafe {
+                                                                                (*device).quirks = (((*device).quirks as u64)
+                                                                                    & !HID_QUIRK_NOINVERT!()) as u32;
+                                                                            } // Invert
+                                                                            map_key_clear!(BTN_TOOL_RUBBER, hidinput, usage, bit, max);
+                                                                        } else {
+                                                                            if __t10 == 0x3d {
+                                                                                map_abs_clear!(
+                                                                                    ABS_TILT_X,
+                                                                                    hidinput,
+                                                                                    usage,
+                                                                                    bit,
+                                                                                    max
+                                                                                ); // X Tilt
+                                                                            } else {
+                                                                                if __t10 == 0x3e {
+                                                                                    map_abs_clear!(
+                                                                                        ABS_TILT_Y,
+                                                                                        hidinput,
+                                                                                        usage,
+                                                                                        bit,
+                                                                                        max
+                                                                                    ); // Y Tilt
+                                                                                } else {
+                                                                                    if __t10 == 0x33 {
+                                                                                        unsafe {
+                                                                                            (*device).quirks = (((*device).quirks as u64)
+                                                                                                & !HID_QUIRK_NOTOUCH!()) as u32;
+                                                                                        } // Touch
+                                                                                        // TipSwitch
+                                                                                        // TipSwitch2
+                                                                                        map_key_clear!(BTN_TOUCH, hidinput, usage, bit, max);
+                                                                                    } else {
+                                                                                        if __t10 == 0x42 {
+                                                                                            unsafe {
+                                                                                                (*device).quirks = (((*device).quirks as u64)
+                                                                                                    & !HID_QUIRK_NOTOUCH!()) as u32;
+                                                                                            } // Touch
+                                                                                            // TipSwitch
+                                                                                            // TipSwitch2
+                                                                                            map_key_clear!(BTN_TOUCH, hidinput, usage, bit, max);
+                                                                                        } else {
+                                                                                            if __t10 == 0x43 {
+                                                                                                unsafe {
+                                                                                                    (*device).quirks = (((*device).quirks as u64)
+                                                                                                        & !HID_QUIRK_NOTOUCH!()) as u32;
+                                                                                                } // Touch
+                                                                                                // TipSwitch
+                                                                                                // TipSwitch2
+                                                                                                map_key_clear!(BTN_TOUCH, hidinput, usage, bit, max);
+                                                                                            } else {
+                                                                                                if __t10 == 0x44 {
+                                                                                                    map_key_clear!(
+                                                                                                        BTN_STYLUS,
+                                                                                                        hidinput,
+                                                                                                        usage,
+                                                                                                        bit,
+                                                                                                        max
+                                                                                                    ); // BarrelSwitch
+                                                                                                } else {
+                                                                                                    if __t10 == 0x45 {
+                                                                                                        if (unsafe {
+                                                                                                            test_bit!(0x141i32, (*input).keybit.as_mut_ptr())
+                                                                                                        }) == 0 {
+                                                                                                            unsafe {
+                                                                                                                (*device).quirks = (((*device).quirks as u64)
+                                                                                                                    | HID_QUIRK_NOINVERT!()) as u32;
+                                                                                                            }
+                                                                                                            set_bit(
+                                                                                                                BTN_TOOL_RUBBER as i64,
+                                                                                                                unsafe { (*input).keybit.as_mut_ptr() },
+                                                                                                            ); // ERASER
+                                                                                                            // This event is reported when eraser tip touches the surface.
+                                                                                                            // Actual eraser (BTN_TOOL_RUBBER) is set and released either
+                                                                                                            // by Invert if tool reports proximity or by Eraser directly.
+                                                                                                            map_key_clear!(BTN_TOUCH, hidinput, usage, bit, max);
+                                                                                                        } else {
+                                                                                                            // ERASER
+                                                                                                            // This event is reported when eraser tip touches the surface.
+                                                                                                            // Actual eraser (BTN_TOOL_RUBBER) is set and released either
+                                                                                                            // by Invert if tool reports proximity or by Eraser directly.
+                                                                                                            map_key_clear!(BTN_TOUCH, hidinput, usage, bit, max);
+                                                                                                        }
+                                                                                                    } else {
+                                                                                                        if __t10 == 0x46 {
+                                                                                                            map_key_clear!(
+                                                                                                                BTN_STYLUS2,
+                                                                                                                hidinput,
+                                                                                                                usage,
+                                                                                                                bit,
+                                                                                                                max
+                                                                                                            ); // TabletPick
+                                                                                                            // SecondaryBarrelSwitch
+                                                                                                        } else {
+                                                                                                            if __t10 == 0x5a {
+                                                                                                                map_key_clear!(
+                                                                                                                    BTN_STYLUS2,
+                                                                                                                    hidinput,
+                                                                                                                    usage,
+                                                                                                                    bit,
+                                                                                                                    max
+                                                                                                                ); // TabletPick
+                                                                                                                // SecondaryBarrelSwitch
+                                                                                                            } else {
+                                                                                                                if __t10 == 0x5b {
+                                                                                                                    map_msc!(
+                                                                                                                        MSC_SERIAL,
+                                                                                                                        hidinput,
+                                                                                                                        usage,
+                                                                                                                        bit,
+                                                                                                                        max
+                                                                                                                    ); // TransducerSerialNumber
+                                                                                                                    // TransducerSerialNumber2
+                                                                                                                } else {
+                                                                                                                    if __t10 == 0x6e {
+                                                                                                                        map_msc!(
+                                                                                                                            MSC_SERIAL,
+                                                                                                                            hidinput,
+                                                                                                                            usage,
+                                                                                                                            bit,
+                                                                                                                            max
+                                                                                                                        ); // TransducerSerialNumber
+                                                                                                                        // TransducerSerialNumber2
+                                                                                                                    } else {
+                                                                                                                        if (unsafe { (*field).report_size }) == 1 {
+                                                                                                                            if (unsafe { (*(*field).report).r#type })
+                                                                                                                                == HID_OUTPUT_REPORT {
+                                                                                                                                map_led!(LED_MISC, hidinput, usage, bit, max);
+                                                                                                                            } else {
+                                                                                                                                map_key!(BTN_MISC, hidinput, usage, bit, max);
+                                                                                                                            }
+                                                                                                                        } else {
+                                                                                                                            if (unsafe { (*field).flags })
+                                                                                                                                & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                                                                map_rel!(REL_MISC, hidinput, usage, bit, max);
+                                                                                                                            } else {
+                                                                                                                                map_abs!(ABS_MISC, hidinput, usage, bit, max);
+                                                                                                                            }
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                }
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                            break '__slate_join_0;
+                                                        }
+                                                    } else {
+                                                        if __t20 == 0x000b0000 {
+                                                            let __t7: u32 = (unsafe { (*usage).hid })
+                                                                & (HID_USAGE as u32);
+                                                            if __t7 == 0x2f {
+                                                                map_key_clear!(KEY_MICMUTE, hidinput, usage, bit, max);
+                                                                break '__slate_join_0;
+                                                            } else {
+                                                                if __t7 == 0xb0 {
+                                                                    map_key_clear!(KEY_NUMERIC_0, hidinput, usage, bit, max);
+                                                                    break '__slate_join_0;
+                                                                } else {
+                                                                    if __t7 == 0xb1 {
+                                                                        map_key_clear!(KEY_NUMERIC_1, hidinput, usage, bit, max);
+                                                                        break '__slate_join_0;
+                                                                    } else {
+                                                                        if __t7 == 0xb2 {
+                                                                            map_key_clear!(KEY_NUMERIC_2, hidinput, usage, bit, max);
+                                                                            break '__slate_join_0;
+                                                                        } else {
+                                                                            if __t7 == 0xb3 {
+                                                                                map_key_clear!(KEY_NUMERIC_3, hidinput, usage, bit, max);
+                                                                                break '__slate_join_0;
+                                                                            } else {
+                                                                                if __t7 == 0xb4 {
+                                                                                    map_key_clear!(KEY_NUMERIC_4, hidinput, usage, bit, max);
+                                                                                    break '__slate_join_0;
+                                                                                } else {
+                                                                                    if __t7 == 0xb5 {
+                                                                                        map_key_clear!(KEY_NUMERIC_5, hidinput, usage, bit, max);
+                                                                                        break '__slate_join_0;
+                                                                                    } else {
+                                                                                        if __t7 == 0xb6 {
+                                                                                            map_key_clear!(KEY_NUMERIC_6, hidinput, usage, bit, max);
+                                                                                            break '__slate_join_0;
+                                                                                        } else {
+                                                                                            if __t7 == 0xb7 {
+                                                                                                map_key_clear!(KEY_NUMERIC_7, hidinput, usage, bit, max);
+                                                                                                break '__slate_join_0;
+                                                                                            } else {
+                                                                                                if __t7 == 0xb8 {
+                                                                                                    map_key_clear!(KEY_NUMERIC_8, hidinput, usage, bit, max);
+                                                                                                    break '__slate_join_0;
+                                                                                                } else {
+                                                                                                    if __t7 == 0xb9 {
+                                                                                                        map_key_clear!(KEY_NUMERIC_9, hidinput, usage, bit, max);
+                                                                                                        break '__slate_join_0;
+                                                                                                    } else {
+                                                                                                        if __t7 == 0xba {
+                                                                                                            map_key_clear!(KEY_NUMERIC_STAR, hidinput, usage, bit, max);
+                                                                                                            break '__slate_join_0;
+                                                                                                        } else {
+                                                                                                            if __t7 == 0xbb {
+                                                                                                                map_key_clear!(
+                                                                                                                    KEY_NUMERIC_POUND,
+                                                                                                                    hidinput,
+                                                                                                                    usage,
+                                                                                                                    bit,
+                                                                                                                    max
+                                                                                                                );
+                                                                                                                break '__slate_join_0;
+                                                                                                            } else {
+                                                                                                                if __t7 == 0xbc {
+                                                                                                                    map_key_clear!(KEY_NUMERIC_A, hidinput, usage, bit, max);
+                                                                                                                    break '__slate_join_0;
+                                                                                                                } else {
+                                                                                                                    if __t7 == 0xbd {
+                                                                                                                        map_key_clear!(KEY_NUMERIC_B, hidinput, usage, bit, max);
+                                                                                                                        break '__slate_join_0;
+                                                                                                                    } else {
+                                                                                                                        if __t7 == 0xbe {
+                                                                                                                            map_key_clear!(KEY_NUMERIC_C, hidinput, usage, bit, max);
+                                                                                                                            break '__slate_join_0;
+                                                                                                                        } else {
+                                                                                                                            if __t7 == 0xbf {
+                                                                                                                                map_key_clear!(KEY_NUMERIC_D, hidinput, usage, bit, max);
+                                                                                                                                break '__slate_join_0;
+                                                                                                                            } else {
+                                                                                                                                break '__slate_break_0;
+                                                                                                                            }
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                }
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        } else {
+                                                            if __t20 == 0x000c0000 {
+                                                                let __t6: u32 = (unsafe { (*usage).hid })
+                                                                    & (HID_USAGE as u32);
+                                                                if __t6 == 0x000 {
+                                                                    break '__slate_break_0;
+                                                                } else {
+                                                                    if __t6 == 0x030 {
+                                                                        map_key_clear!(KEY_POWER, hidinput, usage, bit, max);
+                                                                    } else {
+                                                                        if __t6 == 0x031 {
+                                                                            map_key_clear!(KEY_RESTART, hidinput, usage, bit, max);
+                                                                        } else {
+                                                                            if __t6 == 0x032 {
+                                                                                map_key_clear!(KEY_SLEEP, hidinput, usage, bit, max);
+                                                                            } else {
+                                                                                if __t6 == 0x034 {
+                                                                                    map_key_clear!(KEY_SLEEP, hidinput, usage, bit, max);
+                                                                                } else {
+                                                                                    if __t6 == 0x035 {
+                                                                                        map_key_clear!(
+                                                                                            KEY_KBDILLUMTOGGLE,
+                                                                                            hidinput,
+                                                                                            usage,
+                                                                                            bit,
+                                                                                            max
+                                                                                        );
+                                                                                    } else {
+                                                                                        if __t6 == 0x036 {
+                                                                                            map_key_clear!(BTN_MISC, hidinput, usage, bit, max);
+                                                                                        } else {
+                                                                                            if __t6 == 0x040 {
+                                                                                                map_key_clear!(KEY_MENU, hidinput, usage, bit, max);
+                                                                                            } else {
+                                                                                                if __t6 == 0x041 {
+                                                                                                    map_key_clear!(KEY_SELECT, hidinput, usage, bit, max);
+                                                                                                } else {
+                                                                                                    if __t6 == 0x042 {
+                                                                                                        map_key_clear!(KEY_UP, hidinput, usage, bit, max);
+                                                                                                    } else {
+                                                                                                        if __t6 == 0x043 {
+                                                                                                            map_key_clear!(KEY_DOWN, hidinput, usage, bit, max);
+                                                                                                        } else {
+                                                                                                            if __t6 == 0x044 {
+                                                                                                                map_key_clear!(KEY_LEFT, hidinput, usage, bit, max);
+                                                                                                            } else {
+                                                                                                                if __t6 == 0x045 {
+                                                                                                                    map_key_clear!(KEY_RIGHT, hidinput, usage, bit, max);
+                                                                                                                } else {
+                                                                                                                    if __t6 == 0x046 {
+                                                                                                                        map_key_clear!(KEY_ESC, hidinput, usage, bit, max);
+                                                                                                                    } else {
+                                                                                                                        if __t6 == 0x047 {
+                                                                                                                            map_key_clear!(KEY_KPPLUS, hidinput, usage, bit, max);
+                                                                                                                        } else {
+                                                                                                                            if __t6 == 0x048 {
+                                                                                                                                map_key_clear!(KEY_KPMINUS, hidinput, usage, bit, max);
+                                                                                                                            } else {
+                                                                                                                                if __t6 == 0x060 {
+                                                                                                                                    map_key_clear!(KEY_INFO, hidinput, usage, bit, max);
+                                                                                                                                } else {
+                                                                                                                                    if __t6 == 0x061 {
+                                                                                                                                        map_key_clear!(KEY_SUBTITLE, hidinput, usage, bit, max);
+                                                                                                                                    } else {
+                                                                                                                                        if __t6 == 0x063 {
+                                                                                                                                            map_key_clear!(KEY_VCR, hidinput, usage, bit, max);
+                                                                                                                                        } else {
+                                                                                                                                            if __t6 == 0x065 {
+                                                                                                                                                map_key_clear!(KEY_CAMERA, hidinput, usage, bit, max);
+                                                                                                                                            } else {
+                                                                                                                                                if __t6 == 0x069 {
+                                                                                                                                                    map_key_clear!(KEY_RED, hidinput, usage, bit, max);
+                                                                                                                                                } else {
+                                                                                                                                                    if __t6 == 0x06a {
+                                                                                                                                                        map_key_clear!(KEY_GREEN, hidinput, usage, bit, max);
+                                                                                                                                                    } else {
+                                                                                                                                                        if __t6 == 0x06b {
+                                                                                                                                                            map_key_clear!(KEY_BLUE, hidinput, usage, bit, max);
+                                                                                                                                                        } else {
+                                                                                                                                                            if __t6 == 0x06c {
+                                                                                                                                                                map_key_clear!(KEY_YELLOW, hidinput, usage, bit, max);
+                                                                                                                                                            } else {
+                                                                                                                                                                if __t6 == 0x06d {
+                                                                                                                                                                    map_key_clear!(KEY_ASPECT_RATIO, hidinput, usage, bit, max);
+                                                                                                                                                                } else {
+                                                                                                                                                                    if __t6 == 0x06f {
+                                                                                                                                                                        map_key_clear!(KEY_BRIGHTNESSUP, hidinput, usage, bit, max);
+                                                                                                                                                                    } else {
+                                                                                                                                                                        if __t6 == 0x070 {
+                                                                                                                                                                            map_key_clear!(
+                                                                                                                                                                                KEY_BRIGHTNESSDOWN,
+                                                                                                                                                                                hidinput,
+                                                                                                                                                                                usage,
+                                                                                                                                                                                bit,
+                                                                                                                                                                                max
+                                                                                                                                                                            );
+                                                                                                                                                                        } else {
+                                                                                                                                                                            if __t6 == 0x072 {
+                                                                                                                                                                                map_key_clear!(
+                                                                                                                                                                                    KEY_BRIGHTNESS_TOGGLE,
+                                                                                                                                                                                    hidinput,
+                                                                                                                                                                                    usage,
+                                                                                                                                                                                    bit,
+                                                                                                                                                                                    max
+                                                                                                                                                                                );
+                                                                                                                                                                            } else {
+                                                                                                                                                                                if __t6 == 0x073 {
+                                                                                                                                                                                    map_key_clear!(
+                                                                                                                                                                                        KEY_BRIGHTNESS_MIN,
+                                                                                                                                                                                        hidinput,
+                                                                                                                                                                                        usage,
+                                                                                                                                                                                        bit,
+                                                                                                                                                                                        max
+                                                                                                                                                                                    );
+                                                                                                                                                                                } else {
+                                                                                                                                                                                    if __t6 == 0x074 {
+                                                                                                                                                                                        map_key_clear!(
+                                                                                                                                                                                            KEY_BRIGHTNESS_MAX,
+                                                                                                                                                                                            hidinput,
+                                                                                                                                                                                            usage,
+                                                                                                                                                                                            bit,
+                                                                                                                                                                                            max
+                                                                                                                                                                                        );
+                                                                                                                                                                                    } else {
+                                                                                                                                                                                        if __t6 == 0x075 {
+                                                                                                                                                                                            map_key_clear!(
+                                                                                                                                                                                                KEY_BRIGHTNESS_AUTO,
+                                                                                                                                                                                                hidinput,
+                                                                                                                                                                                                usage,
+                                                                                                                                                                                                bit,
+                                                                                                                                                                                                max
+                                                                                                                                                                                            );
+                                                                                                                                                                                        } else {
+                                                                                                                                                                                            if __t6 == 0x076 {
+                                                                                                                                                                                                map_key_clear!(
+                                                                                                                                                                                                    KEY_CAMERA_ACCESS_ENABLE,
+                                                                                                                                                                                                    hidinput,
+                                                                                                                                                                                                    usage,
+                                                                                                                                                                                                    bit,
+                                                                                                                                                                                                    max
+                                                                                                                                                                                                );
+                                                                                                                                                                                            } else {
+                                                                                                                                                                                                if __t6 == 0x077 {
+                                                                                                                                                                                                    map_key_clear!(
+                                                                                                                                                                                                        KEY_CAMERA_ACCESS_DISABLE,
+                                                                                                                                                                                                        hidinput,
+                                                                                                                                                                                                        usage,
+                                                                                                                                                                                                        bit,
+                                                                                                                                                                                                        max
+                                                                                                                                                                                                    );
+                                                                                                                                                                                                } else {
+                                                                                                                                                                                                    if __t6 == 0x078 {
+                                                                                                                                                                                                        map_key_clear!(
+                                                                                                                                                                                                            KEY_CAMERA_ACCESS_TOGGLE,
+                                                                                                                                                                                                            hidinput,
+                                                                                                                                                                                                            usage,
+                                                                                                                                                                                                            bit,
+                                                                                                                                                                                                            max
+                                                                                                                                                                                                        );
+                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                        if __t6 == 0x079 {
+                                                                                                                                                                                                            map_key_clear!(KEY_KBDILLUMUP, hidinput, usage, bit, max);
+                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                            if __t6 == 0x07a {
+                                                                                                                                                                                                                map_key_clear!(KEY_KBDILLUMDOWN, hidinput, usage, bit, max);
+                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                if __t6 == 0x07c {
+                                                                                                                                                                                                                    map_key_clear!(
+                                                                                                                                                                                                                        KEY_KBDILLUMTOGGLE,
+                                                                                                                                                                                                                        hidinput,
+                                                                                                                                                                                                                        usage,
+                                                                                                                                                                                                                        bit,
+                                                                                                                                                                                                                        max
+                                                                                                                                                                                                                    );
+                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                    if __t6 == 0x082 {
+                                                                                                                                                                                                                        map_key_clear!(KEY_VIDEO_NEXT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                        if __t6 == 0x083 {
+                                                                                                                                                                                                                            map_key_clear!(KEY_LAST, hidinput, usage, bit, max);
+                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                            if __t6 == 0x084 {
+                                                                                                                                                                                                                                map_key_clear!(KEY_ENTER, hidinput, usage, bit, max);
+                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                if __t6 == 0x088 {
+                                                                                                                                                                                                                                    map_key_clear!(KEY_PC, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                    if __t6 == 0x089 {
+                                                                                                                                                                                                                                        map_key_clear!(KEY_TV, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                        if __t6 == 0x08a {
+                                                                                                                                                                                                                                            map_key_clear!(KEY_WWW, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                            if __t6 == 0x08b {
+                                                                                                                                                                                                                                                map_key_clear!(KEY_DVD, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                if __t6 == 0x08c {
+                                                                                                                                                                                                                                                    map_key_clear!(KEY_PHONE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                    if __t6 == 0x08d {
+                                                                                                                                                                                                                                                        map_key_clear!(KEY_PROGRAM, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                        if __t6 == 0x08e {
+                                                                                                                                                                                                                                                            map_key_clear!(KEY_VIDEOPHONE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                            if __t6 == 0x08f {
+                                                                                                                                                                                                                                                                map_key_clear!(KEY_GAMES, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                if __t6 == 0x090 {
+                                                                                                                                                                                                                                                                    map_key_clear!(KEY_MEMO, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                    if __t6 == 0x091 {
+                                                                                                                                                                                                                                                                        map_key_clear!(KEY_CD, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                        if __t6 == 0x092 {
+                                                                                                                                                                                                                                                                            map_key_clear!(KEY_VCR, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                            if __t6 == 0x093 {
+                                                                                                                                                                                                                                                                                map_key_clear!(KEY_TUNER, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                if __t6 == 0x094 {
+                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_EXIT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                    if __t6 == 0x095 {
+                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_HELP, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                        if __t6 == 0x096 {
+                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_TAPE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                            if __t6 == 0x097 {
+                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_TV2, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                if __t6 == 0x098 {
+                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_SAT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                    if __t6 == 0x09a {
+                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_PVR, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                        if __t6 == 0x09c {
+                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_CHANNELUP, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                            if __t6 == 0x09d {
+                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_CHANNELDOWN, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                if __t6 == 0x0a0 {
+                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_VCR2, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                    if __t6 == 0x0b0 {
+                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_PLAY, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                        if __t6 == 0x0b1 {
+                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_PAUSE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                            if __t6 == 0x0b2 {
+                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_RECORD, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                if __t6 == 0x0b3 {
+                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_FASTFORWARD, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x0b4 {
+                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_REWIND, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x0b5 {
+                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_NEXTSONG, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x0b6 {
+                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_PREVIOUSSONG, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x0b7 {
+                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_STOPCD, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x0b8 {
+                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_EJECTCD, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x0bc {
+                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_MEDIA_REPEAT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x0b9 {
+                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_SHUFFLE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x0bf {
+                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_SLOW, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x0cd {
+                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_PLAYPAUSE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x0cf {
+                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_VOICECOMMAND, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x0d8 {
+                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_DICTATE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x0d9 {
+                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_EMOJI_PICKER, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x0e0 {
+                                                                                                                                                                                                                                                                                                                                                                                        map_abs_clear!(ABS_VOLUME, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x0e2 {
+                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_MUTE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x0e5 {
+                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_BASSBOOST, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x0e9 {
+                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_VOLUMEUP, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x0ea {
+                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_VOLUMEDOWN, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x0f5 {
+                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_SLOW, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x181 {
+                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_BUTTONCONFIG, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x182 {
+                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_BOOKMARKS, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x183 {
+                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_CONFIG, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x184 {
+                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                KEY_WORDPROCESSOR,
+                                                                                                                                                                                                                                                                                                                                                                                                                                hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                max
+                                                                                                                                                                                                                                                                                                                                                                                                                            );
+                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x185 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_EDITOR, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x186 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_SPREADSHEET, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x187 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                            KEY_GRAPHICSEDITOR,
+                                                                                                                                                                                                                                                                                                                                                                                                                                            hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                            usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                            bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                            max
+                                                                                                                                                                                                                                                                                                                                                                                                                                        );
+                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x188 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_PRESENTATION, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x189 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_DATABASE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x18a {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_MAIL, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x18b {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_NEWS, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x18c {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_VOICEMAIL, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x18d {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_ADDRESSBOOK, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x18e {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_CALENDAR, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x18f {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_TASKMANAGER, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x190 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_JOURNAL, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x191 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_FINANCE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x192 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_CALC, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x193 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_PLAYER, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x194 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_FILE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x196 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_WWW, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x199 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_CHAT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x19c {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_LOGOFF, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x19e {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_COFFEE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x19f {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_CONTROLPANEL, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x1a2 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_APPSELECT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x1a3 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_NEXT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x1a4 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_PREVIOUS, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x1a6 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_HELP, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x1a7 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_DOCUMENTS, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x1ab {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_SPELLCHECK, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x1ae {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_KEYBOARD, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x1b1 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_SCREENSAVER, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x1b4 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_FILE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x1b6 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_IMAGES, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x1b7 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_AUDIO, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x1b8 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_VIDEO, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x1bc {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_MESSENGER, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x1bd {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_INFO, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x1cb {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_ASSISTANT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x1cc {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    KEY_ACTION_ON_SELECTION,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x1cd {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        KEY_CONTEXTUAL_INSERT,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x1ce {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            KEY_CONTEXTUAL_QUERY,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x201 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_NEW, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x202 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_OPEN, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x203 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_CLOSE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x204 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_EXIT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x207 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_SAVE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x208 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_PRINT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x209 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_PROPS, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x21a {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_UNDO, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x21b {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_COPY, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x21c {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_CUT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x21d {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_PASTE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x21f {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_FIND, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x221 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_SEARCH, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x222 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_GOTO, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x223 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_HOMEPAGE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x224 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_BACK, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x225 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_FORWARD, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x226 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_STOP, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x227 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_REFRESH, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x22a {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_BOOKMARKS, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x22d {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_ZOOMIN, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x22e {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_ZOOMOUT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x22f {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_ZOOMRESET, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x232 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_FULL_SCREEN, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x233 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_SCROLLUP, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x234 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_SCROLLDOWN, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x238 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    set_bit(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        REL_HWHEEL as i64,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        unsafe { (*input).relbit.as_mut_ptr() },
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ); // AC Pan
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_rel!(REL_HWHEEL_HI_RES, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x23d {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_EDIT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x25f {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_CANCEL, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x269 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_INSERT, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x26a {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_DELETE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x279 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_REDO, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x289 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(KEY_REPLY, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x28b {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(KEY_FORWARDMAIL, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x28c {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(KEY_SEND, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x29d {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            KEY_KBD_LAYOUT_NEXT,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x2a2 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                KEY_ALL_APPLICATIONS,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x2c7 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    KEY_KBDINPUTASSIST_PREV,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x2c8 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        KEY_KBDINPUTASSIST_NEXT,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x2c9 {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            KEY_KBDINPUTASSIST_PREVGROUP,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if __t6 == 0x2ca {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                KEY_KBDINPUTASSIST_NEXTGROUP,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if __t6 == 0x2cb {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    KEY_KBDINPUTASSIST_ACCEPT,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if __t6 == 0x2cc {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    map_key_clear!(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        KEY_KBDINPUTASSIST_CANCEL,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        hidinput,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        usage,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        bit,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        max
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if __t6 == 0x29f {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_SCALE, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        map_key_clear!(KEY_UNKNOWN, hidinput, usage, bit, max);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                            }
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                    }
+                                                                                                                                                                                                }
+                                                                                                                                                                                            }
+                                                                                                                                                                                        }
+                                                                                                                                                                                    }
+                                                                                                                                                                                }
+                                                                                                                                                                            }
+                                                                                                                                                                        }
+                                                                                                                                                                    }
+                                                                                                                                                                }
+                                                                                                                                                            }
+                                                                                                                                                        }
+                                                                                                                                                    }
+                                                                                                                                                }
+                                                                                                                                            }
+                                                                                                                                        }
+                                                                                                                                    }
+                                                                                                                                }
+                                                                                                                            }
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                }
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    } // USB HUT v1.12, pages 75-84
+                                                                    break '__slate_join_0;
+                                                                }
+                                                            } else {
+                                                                if __t20 == 0x00060000 {
+                                                                    let __t5: u32 = unsafe { (*usage).hid };
+                                                                    if __t5 == 0x00060020 {
+                                                                        hidinput_setup_battery(
+                                                                            device,
+                                                                            HID_INPUT_REPORT,
+                                                                            field,
+                                                                            false,
+                                                                        );
+                                                                        unsafe {
+                                                                            (*usage).r#type = EV_PWR as u8;
+                                                                        }
+                                                                        return;
+                                                                    }
+                                                                    if (unsafe { (*field).report_size }) == 1 {
+                                                                        if (unsafe { (*(*field).report).r#type })
+                                                                            == HID_OUTPUT_REPORT {
+                                                                            map_led!(LED_MISC, hidinput, usage, bit, max);
+                                                                        } else {
+                                                                            map_key!(BTN_MISC, hidinput, usage, bit, max);
+                                                                        }
+                                                                    } else {
+                                                                        if (unsafe { (*field).flags })
+                                                                            & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                            map_rel!(REL_MISC, hidinput, usage, bit, max);
+                                                                        } else {
+                                                                            map_abs!(ABS_MISC, hidinput, usage, bit, max);
+                                                                        }
+                                                                    }
+                                                                    break '__slate_join_0;
+                                                                } else {
+                                                                    if __t20 == 0x00850000 {
+                                                                        let __t4: u32 = unsafe { (*usage).hid };
+                                                                        if __t4 == 0x00850065 {
+                                                                            hidinput_setup_battery(
+                                                                                device,
+                                                                                HID_INPUT_REPORT,
+                                                                                field,
+                                                                                true,
+                                                                            );
+                                                                            unsafe {
+                                                                                (*usage).r#type = EV_PWR as u8;
+                                                                            }
+                                                                            return;
+                                                                        } else {
+                                                                            if __t4 == 0x00850044 {
+                                                                                unsafe {
+                                                                                    (*usage).r#type = EV_PWR as u8;
+                                                                                }
+                                                                                return;
+                                                                            }
+                                                                        }
+                                                                        if (unsafe { (*field).report_size }) == 1 {
+                                                                            if (unsafe { (*(*field).report).r#type })
+                                                                                == HID_OUTPUT_REPORT {
+                                                                                map_led!(LED_MISC, hidinput, usage, bit, max);
+                                                                            } else {
+                                                                                map_key!(BTN_MISC, hidinput, usage, bit, max);
+                                                                            }
+                                                                        } else {
+                                                                            if (unsafe { (*field).flags })
+                                                                                & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                map_rel!(REL_MISC, hidinput, usage, bit, max);
+                                                                            } else {
+                                                                                map_abs!(ABS_MISC, hidinput, usage, bit, max);
+                                                                            }
+                                                                        }
+                                                                        break '__slate_join_0;
+                                                                    } else {
+                                                                        if __t20 == 0x00900000 {
+                                                                            let __t3: u32 = (unsafe { (*usage).hid })
+                                                                                & (HID_USAGE as u32);
+                                                                            if __t3 == 0x020 {
+                                                                                map_key_clear!(KEY_CAMERA_FOCUS, hidinput, usage, bit, max);
+                                                                                break '__slate_join_0;
+                                                                            } else {
+                                                                                if __t3 == 0x021 {
+                                                                                    map_key_clear!(KEY_CAMERA, hidinput, usage, bit, max);
+                                                                                    break '__slate_join_0;
+                                                                                } else {
+                                                                                    break '__slate_break_0;
+                                                                                }
+                                                                            }
+                                                                        } else {
+                                                                            if __t20 == 0xff7f0000 {
+                                                                                set_bit(
+                                                                                    EV_REP as i64,
+                                                                                    unsafe { (*input).evbit.as_mut_ptr() },
+                                                                                ); // Reported on a Dutch layout HP5308
+                                                                                let __t2: u32 = (unsafe { (*usage).hid })
+                                                                                    & (HID_USAGE as u32);
+                                                                                if __t2 == 0x021 {
+                                                                                    map_key_clear!(KEY_PRINT, hidinput, usage, bit, max);
+                                                                                    break '__slate_join_0;
+                                                                                } else {
+                                                                                    if __t2 == 0x070 {
+                                                                                        map_key_clear!(KEY_HP, hidinput, usage, bit, max);
+                                                                                        break '__slate_join_0;
+                                                                                    } else {
+                                                                                        if __t2 == 0x071 {
+                                                                                            map_key_clear!(KEY_CAMERA, hidinput, usage, bit, max);
+                                                                                            break '__slate_join_0;
+                                                                                        } else {
+                                                                                            if __t2 == 0x072 {
+                                                                                                map_key_clear!(KEY_SOUND, hidinput, usage, bit, max);
+                                                                                                break '__slate_join_0;
+                                                                                            } else {
+                                                                                                if __t2 == 0x073 {
+                                                                                                    map_key_clear!(KEY_QUESTION, hidinput, usage, bit, max);
+                                                                                                    break '__slate_join_0;
+                                                                                                } else {
+                                                                                                    if __t2 == 0x080 {
+                                                                                                        map_key_clear!(KEY_EMAIL, hidinput, usage, bit, max);
+                                                                                                        break '__slate_join_0;
+                                                                                                    } else {
+                                                                                                        if __t2 == 0x081 {
+                                                                                                            map_key_clear!(KEY_CHAT, hidinput, usage, bit, max);
+                                                                                                            break '__slate_join_0;
+                                                                                                        } else {
+                                                                                                            if __t2 == 0x082 {
+                                                                                                                map_key_clear!(KEY_SEARCH, hidinput, usage, bit, max);
+                                                                                                                break '__slate_join_0;
+                                                                                                            } else {
+                                                                                                                if __t2 == 0x083 {
+                                                                                                                    map_key_clear!(KEY_CONNECT, hidinput, usage, bit, max);
+                                                                                                                    break '__slate_join_0;
+                                                                                                                } else {
+                                                                                                                    if __t2 == 0x084 {
+                                                                                                                        map_key_clear!(KEY_FINANCE, hidinput, usage, bit, max);
+                                                                                                                        break '__slate_join_0;
+                                                                                                                    } else {
+                                                                                                                        if __t2 == 0x085 {
+                                                                                                                            map_key_clear!(KEY_SPORT, hidinput, usage, bit, max);
+                                                                                                                            break '__slate_join_0;
+                                                                                                                        } else {
+                                                                                                                            if __t2 == 0x086 {
+                                                                                                                                map_key_clear!(KEY_SHOP, hidinput, usage, bit, max);
+                                                                                                                                break '__slate_join_0;
+                                                                                                                            } else {
+                                                                                                                                break '__slate_break_0;
+                                                                                                                            }
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                }
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            } else {
+                                                                                if __t20 == 0xff010000 {
+                                                                                    set_bit(
+                                                                                        EV_REP as i64,
+                                                                                        unsafe { (*input).evbit.as_mut_ptr() },
+                                                                                    );
+                                                                                    let __t1: u32 = (unsafe { (*usage).hid })
+                                                                                        & (HID_USAGE as u32);
+                                                                                    if __t1 == 0x001 {
+                                                                                        map_key_clear!(KEY_MICMUTE, hidinput, usage, bit, max);
+                                                                                        break '__slate_join_0;
+                                                                                    } else {
+                                                                                        if __t1 == 0x003 {
+                                                                                            map_key_clear!(
+                                                                                                KEY_BRIGHTNESSDOWN,
+                                                                                                hidinput,
+                                                                                                usage,
+                                                                                                bit,
+                                                                                                max
+                                                                                            );
+                                                                                            break '__slate_join_0;
+                                                                                        } else {
+                                                                                            if __t1 == 0x004 {
+                                                                                                map_key_clear!(KEY_BRIGHTNESSUP, hidinput, usage, bit, max);
+                                                                                                break '__slate_join_0;
+                                                                                            } else {
+                                                                                                break '__slate_break_0;
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                } else {
+                                                                                    if __t20 == 0xff000000 {
+                                                                                        break '__slate_break_0;
+                                                                                    } else {
+                                                                                        if __t20 == 0x00ff0000 {
+                                                                                            set_bit(
+                                                                                                EV_REP as i64,
+                                                                                                unsafe { (*input).evbit.as_mut_ptr() },
+                                                                                            ); // Reported on Logitech and Apple USB keyboards
+                                                                                            break '__slate_break_0;
+                                                                                        } else {
+                                                                                            if __t20 == 0xffbc0000 {
+                                                                                                break '__slate_break_0;
+                                                                                            } else {
+                                                                                                if __t20 == 0xff090000 {
+                                                                                                    break '__slate_break_0;
+                                                                                                } else {
+                                                                                                    if __t20 == 0xff430000 {
+                                                                                                        break '__slate_break_0;
+                                                                                                    } else {
+                                                                                                        if __t20 == 0x000f0000 {
+                                                                                                            let __t0: u32 = (unsafe { (*usage).hid })
+                                                                                                                & (HID_USAGE as u32);
+                                                                                                            if __t0 == 0xa4 {
+                                                                                                                map_key_clear!(BTN_DEAD, hidinput, usage, bit, max);
+                                                                                                                break '__slate_join_0;
+                                                                                                            } else {
+                                                                                                                break '__slate_break_0;
+                                                                                                            }
+                                                                                                        } else {
+                                                                                                            if (unsafe { (*field).report_size }) == 1 {
+                                                                                                                if (unsafe { (*(*field).report).r#type })
+                                                                                                                    == HID_OUTPUT_REPORT {
+                                                                                                                    map_led!(LED_MISC, hidinput, usage, bit, max);
+                                                                                                                } else {
+                                                                                                                    map_key!(BTN_MISC, hidinput, usage, bit, max);
+                                                                                                                }
+                                                                                                            } else {
+                                                                                                                if (unsafe { (*field).flags })
+                                                                                                                    & (HID_MAIN_ITEM_RELATIVE as u32) != 0 {
+                                                                                                                    map_rel!(REL_MISC, hidinput, usage, bit, max);
+                                                                                                                } else {
+                                                                                                                    map_abs!(ABS_MISC, hidinput, usage, bit, max);
+                                                                                                                }
+                                                                                                            }
+                                                                                                            break '__slate_join_0;
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            let __t18: u32 = unsafe { (*field).physical };
+                            if __t18 == 0x00010002 {
+                                code = code.wrapping_add(BTN_MOUSE);
+                                map_key!(code, hidinput, usage, bit, max);
+                            } else {
+                                if __t18 == 0x00010001 {
+                                    code = code.wrapping_add(BTN_MOUSE);
+                                    map_key!(code, hidinput, usage, bit, max);
+                                } else {
+                                    if __t18 == 0x00010004 {
+                                        code = code.wrapping_add(BTN_JOYSTICK);
+                                        map_key!(code, hidinput, usage, bit, max);
+                                    } else {
+                                        if __t18 == 0x00010005 {
+                                            code = code.wrapping_add(BTN_GAMEPAD);
+                                            map_key!(code, hidinput, usage, bit, max);
+                                        } else {
+                                            code = code.wrapping_add(BTN_MISC);
+                                            map_key!(code, hidinput, usage, bit, max);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if ::slate_support::opaque_is_null(bit) {
+                        return;
+                    } // Mapping failed, bail out
+                    if (unsafe { (*(*device).driver).input_mapped }) != None
+                        && (unsafe {
+                            (*(*device).driver).input_mapped
+                                .unwrap()(
+                                device,
+                                hidinput,
+                                field,
+                                usage,
+                                core::ptr::addr_of_mut!(bit),
+                                core::ptr::addr_of_mut!(max),
+                            )
+                        }) < 0 {
+                        // The driver indicated that no further generic handling
+                        // of the usage is desired.
+                        return;
+                    }
+                    unsafe {
+                        set_bit((*usage).r#type as i64, (*input).evbit.as_mut_ptr())
+                    };
+                    // This part is *really* controversial:
+                    // - HID aims at being generic so we should do our best to export
+                    //   all incoming events
+                    // - HID describes what events are, so there is no reason for ABS_X
+                    //   to be mapped to ABS_Y
+                    // - HID is using *_MISC+N as a default value, but nothing prevents
+                    //   *_MISC+N to overwrite a legitimate even, which confuses userspace
+                    //   (for instance ABS_MISC + 7 is ABS_MT_SLOT, which has a different
+                    //   processing)
+                    //
+                    // If devices still want to use this (at their own risk), they will
+                    // have to use the quirk HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE, but
+                    // the default should be a reliable mapping.
+                    while (unsafe { (*usage).code as i32 }) <= max
+                        && test_and_set_bit(unsafe { (*usage).code as i64 }, bit) {
+                        if (unsafe { (*device).quirks as u64 })
+                            & HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE!() != 0 {
+                            unsafe {
+                                (*usage).code = find_next_zero_bit(
+                                    bit as *const u64,
+                                    max.wrapping_add(1) as u64,
+                                    (*usage).code as u64,
+                                ) as u16;
+                            }
+                        } else {
+                            unsafe {
+                                (*device).status |= HID_STAT_DUP_DETECTED!();
+                            }
+                            break '__slate_break_0;
+                        }
+                    }
+                    if (unsafe { (*usage).code as i32 }) <= max {
+                        if (unsafe { (*usage).r#type as i32 }) == EV_ABS {
+                            let mut a: i32 = unsafe { (*field).logical_minimum };
+                            let mut b: i32 = unsafe { (*field).logical_maximum };
+                            if (unsafe { (*device).quirks as u64 }) & HID_QUIRK_BADPAD!()
+                                != 0
+                                && ((unsafe { (*usage).code as i32 }) == ABS_X
+                                    || (unsafe { (*usage).code as i32 }) == ABS_Y) {
+                                unsafe {
+                                    (*field).logical_minimum = 0;
+                                }
+                                a = 0;
+                                unsafe {
+                                    (*field).logical_maximum = 255;
+                                }
+                                b = 255;
+                            }
+                            if (unsafe { (*field).application })
+                                == (HID_GD_GAMEPAD as u32)
+                                || (unsafe { (*field).application })
+                                    == (HID_GD_JOYSTICK as u32) {
+                                unsafe {
+                                    input_set_abs_params(
+                                        input,
+                                        (*usage).code as u32,
+                                        a,
+                                        b,
+                                        b.wrapping_sub(a) >> 8i32,
+                                        b.wrapping_sub(a) >> 4i32,
+                                    )
+                                };
+                            } else {
+                                unsafe {
+                                    input_set_abs_params(
+                                        input,
+                                        (*usage).code as u32,
+                                        a,
+                                        b,
+                                        0i32,
+                                        0i32,
+                                    )
+                                };
+                            }
+                            input_abs_set_res(
+                                input,
+                                unsafe { (*usage).code as u32 },
+                                hidinput_calc_abs_res(
+                                    field as *const hid_field,
+                                    unsafe { (*usage).code },
+                                ),
+                            );
+                            // use a larger default input buffer for MT devices
+                            if (unsafe { (*usage).code as i32 }) == ABS_MT_POSITION_X
+                                && (unsafe { (*input).hint_events_per_packet }) == 0 {
+                                input_set_events_per_packet(input, 60i32);
+                            }
+                        }
+                        if (unsafe { (*usage).r#type as i32 }) == EV_ABS
+                            && ((unsafe {
+                                ((*usage).hat_min as i32) < ((*usage).hat_max as i32)
+                            }) || (unsafe { (*usage).hat_dir }) != 0) {
+                            let mut i: i32 = 0;
+                            i = unsafe { (*usage).code as i32 };
+                            while i < unsafe { ((*usage).code as i32).wrapping_add(2) }
+                                && i <= max {
+                                unsafe {
+                                    input_set_abs_params(
+                                        input,
+                                        i as u32,
+                                        -1i32,
+                                        1i32,
+                                        0i32,
+                                        0i32,
+                                    )
+                                };
+                                set_bit(i as i64, unsafe { (*input).absbit.as_mut_ptr() });
+                                i = i.wrapping_add(1);
+                            }
+                            if (unsafe { (*usage).hat_dir }) != 0
+                                && (unsafe { (*field).dpad }) == 0 {
+                                unsafe {
+                                    (*field).dpad = (*usage).code;
+                                }
+                            }
+                        }
+                        // for those devices which produce Consumer volume usage as relative,
+                        // we emulate pressing volumeup/volumedown appropriate number of times
+                        // in hidinput_hid_event()
+                        if (unsafe { (*usage).r#type as i32 }) == EV_ABS
+                            && (unsafe { (*field).flags })
+                                & (HID_MAIN_ITEM_RELATIVE as u32) != 0
+                            && (unsafe { (*usage).code as i32 }) == ABS_VOLUME {
+                            set_bit(
+                                KEY_VOLUMEUP as i64,
+                                unsafe { (*input).keybit.as_mut_ptr() },
+                            );
+                            set_bit(
+                                KEY_VOLUMEDOWN as i64,
+                                unsafe { (*input).keybit.as_mut_ptr() },
+                            );
+                        }
+                        if (unsafe { (*usage).r#type as i32 }) == EV_KEY {
+                            set_bit(
+                                EV_MSC as i64,
+                                unsafe { (*input).evbit.as_mut_ptr() },
+                            );
+                            set_bit(
+                                MSC_SCAN as i64,
+                                unsafe { (*input).mscbit.as_mut_ptr() },
+                            );
+                        }
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    unsafe {
+        (*usage).r#type = 0;
+        (*usage).code = 0;
+    }
+    // These usage IDs map directly to the usage codes.
+    // HID-Value:
+    //   "Num Lock"
+    //   "Caps Lock"
+    //   "Scroll Lock"
+    //   "Compose"
+    //   "Kana"
+    //   "Stand-By"
+    //   "System Suspend"
+    //   "Mute"
+    //   "Generic Indicator"
+    //   "Message Waiting"
+    //   "External Power Connected"
+    // Undefined
+    // Menu
+    // Menu Pick
+    // Menu Up
+    // Menu Down
+    // Menu Left
+    // Menu Right
+    // Menu Escape
+    // Menu Value Increase
+    // Menu Value Decrease
+    // Data On Screen
+    // Closed Caption
+    // VCR/TV
+    // Snapshot
+    // intentional fallback
+    // intentional fallback
 }
 
 fn hidinput_handle_scroll(usage: *mut hid_usage, input: *mut input_dev, value: i32) {
-let mut code: i32 = 0;
-let mut hi_res: i32 = 0;
-let mut lo_res: i32 = 0;
-if value == 0 {
-return;
-}
-if ((unsafe { (*usage).code }) as i32) == 11 {
-code = 8;
-} else {
-code = 6;
-}
-// Windows reports one wheel click as value 120. Where a high-res
-// scroll wheel is present, a fraction of 120 is reported instead.
-// Our REL_WHEEL_HI_RES axis does the same because all HW must
-// adhere to the 120 expectation.
-hi_res = value.wrapping_mul(120) / ((unsafe { (*usage).resolution_multiplier }) as i32);
-unsafe {
-(*usage).wheel_accumulated = ((*usage).wheel_accumulated as i32).wrapping_add(hi_res) as i16;
-}
-lo_res = ((unsafe { (*usage).wheel_accumulated }) as i32) / 120;
-if lo_res != 0 {
-unsafe {
-(*usage).wheel_accumulated = ((*usage).wheel_accumulated as i32).wrapping_sub(lo_res.wrapping_mul(120)) as i16;
-}
-}
-unsafe { input_event(input, 2u32, code as u32, lo_res) };
-unsafe { input_event(input, 2u32, (*usage).code as u32, hi_res) };
+    let mut code: i32 = 0;
+    let mut hi_res: i32 = 0;
+    let mut lo_res: i32 = 0;
+    if value == 0 {
+        return;
+    }
+    if (unsafe { (*usage).code as i32 }) == REL_WHEEL_HI_RES {
+        code = REL_WHEEL;
+    } else {
+        code = REL_HWHEEL;
+    }
+    // Windows reports one wheel click as value 120. Where a high-res
+    // scroll wheel is present, a fraction of 120 is reported instead.
+    // Our REL_WHEEL_HI_RES axis does the same because all HW must
+    // adhere to the 120 expectation.
+    hi_res = value.wrapping_mul(120) / unsafe { (*usage).resolution_multiplier as i32 };
+    unsafe {
+        (*usage).wheel_accumulated = ((*usage).wheel_accumulated as i32)
+            .wrapping_add(hi_res) as i16;
+    }
+    lo_res = (unsafe { (*usage).wheel_accumulated as i32 }) / 120;
+    if lo_res != 0 {
+        unsafe {
+            (*usage).wheel_accumulated = ((*usage).wheel_accumulated as i32)
+                .wrapping_sub(lo_res.wrapping_mul(120)) as i16;
+        }
+    }
+    unsafe { input_event(input, EV_REL as u32, code as u32, lo_res) };
+    unsafe { input_event(input, EV_REL as u32, (*usage).code as u32, hi_res) };
 }
 
 fn hid_report_release_tool(report: *mut hid_report, input: *mut input_dev, tool: u32) {
-// if the given tool is not currently reported, ignore
-if test_bit__5!(tool, unsafe { (*input).key.as_mut_ptr() as *mut u64 }) == 0 {
-return;
-}
-// if the given tool was previously set, release it,
-// release any TOUCH and send an EV_SYN
-unsafe { input_event(input, 1u32, 330u32, 0i32) };
-unsafe { input_event(input, 1u32, tool, 0i32) };
-unsafe { input_event(input, 0u32, 0u32, 0i32) };
-unsafe {
-(*report).tool = 0;
-}
+    // if the given tool is not currently reported, ignore
+    if (unsafe { test_bit__4!(tool, (*input).key.as_mut_ptr()) }) == 0 {
+        return;
+    }
+    // if the given tool was previously set, release it,
+    // release any TOUCH and send an EV_SYN
+    unsafe { input_event(input, EV_KEY as u32, BTN_TOUCH as u32, 0i32) };
+    unsafe { input_event(input, EV_KEY as u32, tool, 0i32) };
+    unsafe { input_event(input, EV_SYN as u32, SYN_REPORT as u32, 0i32) };
+    unsafe {
+        (*report).tool = 0;
+    }
 }
 
 fn hid_report_set_tool(report: *mut hid_report, input: *mut input_dev, new_tool: u32) {
-if (unsafe { (*report).tool }) != new_tool {
-hid_report_release_tool(report, input, unsafe { (*report).tool });
-}
-unsafe { input_event(input, 1u32, new_tool, 1i32) };
-unsafe {
-(*report).tool = new_tool;
-}
+    if (unsafe { (*report).tool }) != new_tool {
+        hid_report_release_tool(report, input, unsafe { (*report).tool });
+    }
+    unsafe { input_event(input, EV_KEY as u32, new_tool, 1i32) };
+    unsafe {
+        (*report).tool = new_tool;
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_report_event")]
 extern "C" fn hidinput_report_event(hid: *mut hid_device, report: *mut hid_report) {
-let mut hidinput: *mut hid_input = unsafe { core::mem::zeroed() };
-if ((unsafe { (*hid).quirks }) as u64) & BIT!(31i32) != 0 {
-return;
-}
-hidinput = list_first_entry__6!(unsafe { core::ptr::addr_of_mut!((*hid).inputs) });
-while list_entry_is_head!(hidinput, unsafe { core::ptr::addr_of_mut!((*hid).inputs) }, list) == 0 {
-input_sync(unsafe { (*hidinput).input });
-hidinput = list_next_entry__5!(hidinput, list);
-}
+    let mut hidinput: *mut hid_input = core::ptr::null_mut();
+    if (unsafe { (*hid).quirks as u64 }) & HID_QUIRK_NO_INPUT_SYNC!() != 0 {
+        return;
+    }
+    hidinput = unsafe { list_first_entry__6!(core::ptr::addr_of_mut!((*hid).inputs)) };
+    while (unsafe {
+        list_entry_is_head!(hidinput, core::ptr::addr_of_mut!((*hid).inputs), list)
+    }) == 0 {
+        input_sync(unsafe { (*hidinput).input });
+        hidinput = list_next_entry__5!(hidinput, list);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hidinput_report_event_638: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device, *mut hid_report)>, *mut ()>(Some(hidinput_report_event)) };
+static mut __UNIQUE_ID_addressable_hidinput_report_event_638: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device, *mut hid_report)>, *mut ()>(
+        Some(hidinput_report_event),
+    )
+};
 
-fn hidinput_find_field(hid: *mut hid_device, r#type: u32, code: u32, field: &mut *mut hid_field) -> i32 {
-let mut report: *mut hid_report = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut j: i32 = 0;
-report = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(1 as isize)).report_list) });
-while list_entry_is_head!(report, unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(1 as isize)).report_list) }, list) == 0 {
-i = 0;
-while (i as u32) < unsafe { (*report).maxfield } {
-unsafe {
-*(field as *mut *mut hid_field) = *((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize);
-}
-j = 0;
-while (j as u32) < unsafe { (*(*(field as *mut *mut hid_field))).maxusage } {
-if (((unsafe { (*unsafe { (*(*(field as *mut *mut hid_field))).usage }.wrapping_offset(j as isize)).r#type }) as i32) as u32) == r#type && (((unsafe { (*unsafe { (*(*(field as *mut *mut hid_field))).usage }.wrapping_offset(j as isize)).code }) as i32) as u32) == code {
-return j;
-}
-j = j.wrapping_add(1);
-}
-i = i.wrapping_add(1);
-}
-report = list_next_entry!(report, list);
-}
-1i32.wrapping_neg()
+fn hidinput_find_field(
+    hid: *mut hid_device,
+    r#type: u32,
+    code: u32,
+    field: &mut *mut hid_field,
+) -> i32 {
+    let mut report: *mut hid_report = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    report = unsafe {
+        list_first_entry!(
+            core::ptr::addr_of_mut!((*(*hid).report_enum
+                .as_mut_ptr()
+                .wrapping_offset((HID_OUTPUT_REPORT as i32) as isize)).report_list)
+        )
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            report,
+            core::ptr::addr_of_mut!((*(*hid).report_enum
+                .as_mut_ptr()
+                .wrapping_offset((HID_OUTPUT_REPORT as i32) as isize)).report_list),
+            list
+        )
+    }) == 0 {
+        i = 0;
+        while (i as u32) < unsafe { (*report).maxfield } {
+            *field = unsafe {
+                *(*report).field.as_mut_ptr().wrapping_offset(i as isize)
+            };
+            j = 0;
+            while (j as u32) < unsafe { (*(*field)).maxusage } {
+                if (unsafe {
+                    (*(*(*field)).usage.wrapping_offset(j as isize)).r#type as u32
+                }) == r#type
+                    && (unsafe {
+                        (*(*(*field)).usage.wrapping_offset(j as isize)).code as u32
+                    }) == code {
+                    return j;
+                }
+                j = j.wrapping_add(1);
+            }
+            i = i.wrapping_add(1);
+        }
+        report = list_next_entry!(report, list);
+    }
+    -1
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_get_led_field")]
 extern "C" fn hidinput_get_led_field(hid: *mut hid_device) -> *mut hid_field {
-let mut report: *mut hid_report = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut j: i32 = 0;
-report = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(1 as isize)).report_list) });
-while list_entry_is_head!(report, unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(1 as isize)).report_list) }, list) == 0 {
-i = 0;
-while (i as u32) < unsafe { (*report).maxfield } {
-let field: *mut hid_field = unsafe { *((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize) };
-j = 0;
-while (j as u32) < unsafe { (*field).maxusage } {
-if ((unsafe { (*unsafe { (*field).usage }.wrapping_offset(j as isize)).r#type }) as i32) == 17 {
-return field;
-}
-j = j.wrapping_add(1);
-}
-i = i.wrapping_add(1);
-}
-report = list_next_entry!(report, list);
-}
-core::ptr::null_mut::<hid_field>()
+    let mut report: *mut hid_report = core::ptr::null_mut();
+    let mut field: *mut hid_field = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    report = unsafe {
+        list_first_entry!(
+            core::ptr::addr_of_mut!((*(*hid).report_enum
+                .as_mut_ptr()
+                .wrapping_offset((HID_OUTPUT_REPORT as i32) as isize)).report_list)
+        )
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            report,
+            core::ptr::addr_of_mut!((*(*hid).report_enum
+                .as_mut_ptr()
+                .wrapping_offset((HID_OUTPUT_REPORT as i32) as isize)).report_list),
+            list
+        )
+    }) == 0 {
+        i = 0;
+        while (i as u32) < unsafe { (*report).maxfield } {
+            field = unsafe { *(*report).field.as_mut_ptr().wrapping_offset(i as isize) };
+            j = 0;
+            while (j as u32) < unsafe { (*field).maxusage } {
+                if (unsafe {
+                    (*(*field).usage.wrapping_offset(j as isize)).r#type as i32
+                }) == EV_LED {
+                    return field;
+                }
+                j = j.wrapping_add(1);
+            }
+            i = i.wrapping_add(1);
+        }
+        report = list_next_entry!(report, list);
+    }
+    core::ptr::null_mut::<hid_field>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hidinput_get_led_field_639: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device) -> *mut hid_field>, *mut ()>(Some(hidinput_get_led_field)) };
+static mut __UNIQUE_ID_addressable_hidinput_get_led_field_639: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device) -> *mut hid_field>, *mut ()>(
+        Some(hidinput_get_led_field),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_count_leds")]
 extern "C" fn hidinput_count_leds(hid: *mut hid_device) -> u32 {
-let mut report: *mut hid_report = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut j: i32 = 0;
-let mut count: u32 = 0;
-report = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(1 as isize)).report_list) });
-while list_entry_is_head!(report, unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(1 as isize)).report_list) }, list) == 0 {
-i = 0;
-while (i as u32) < unsafe { (*report).maxfield } {
-let field: *mut hid_field = unsafe { *((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize) };
-j = 0;
-while (j as u32) < unsafe { (*field).maxusage } {
-if ((unsafe { (*unsafe { (*field).usage }.wrapping_offset(j as isize)).r#type }) as i32) == 17 && (unsafe { *unsafe { (*field).value }.wrapping_offset(j as isize) }) != 0 {
-count = count.wrapping_add(1);
-}
-j = j.wrapping_add(1);
-}
-i = i.wrapping_add(1);
-}
-report = list_next_entry!(report, list);
-}
-count
+    let mut report: *mut hid_report = core::ptr::null_mut();
+    let mut field: *mut hid_field = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    let mut count: u32 = 0;
+    report = unsafe {
+        list_first_entry!(
+            core::ptr::addr_of_mut!((*(*hid).report_enum
+                .as_mut_ptr()
+                .wrapping_offset((HID_OUTPUT_REPORT as i32) as isize)).report_list)
+        )
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            report,
+            core::ptr::addr_of_mut!((*(*hid).report_enum
+                .as_mut_ptr()
+                .wrapping_offset((HID_OUTPUT_REPORT as i32) as isize)).report_list),
+            list
+        )
+    }) == 0 {
+        i = 0;
+        while (i as u32) < unsafe { (*report).maxfield } {
+            field = unsafe { *(*report).field.as_mut_ptr().wrapping_offset(i as isize) };
+            j = 0;
+            while (j as u32) < unsafe { (*field).maxusage } {
+                if (unsafe {
+                    (*(*field).usage.wrapping_offset(j as isize)).r#type as i32
+                }) == EV_LED
+                    && (unsafe { *(*field).value.wrapping_offset(j as isize) }) != 0 {
+                    count = count.wrapping_add(1);
+                }
+                j = j.wrapping_add(1);
+            }
+            i = i.wrapping_add(1);
+        }
+        report = list_next_entry!(report, list);
+    }
+    count
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hidinput_count_leds_640: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device) -> u32>, *mut ()>(Some(hidinput_count_leds)) };
+static mut __UNIQUE_ID_addressable_hidinput_count_leds_640: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device) -> u32>, *mut ()>(
+        Some(hidinput_count_leds),
+    )
+};
 
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_led_worker")]
 extern "C" fn hidinput_led_worker(work: *mut work_struct) {
-let hid: *mut hid_device = container_of__88!(work, hid_device);
-let mut ret: i32 = 0;
-let mut len: u32 = 0;
-let field: *mut hid_field = hidinput_get_led_field(hid);
-if field.is_null() {
-return;
-}
-// field->report is accessed unlocked regarding HID core. So there might
-// be another incoming SET-LED request from user-space, which changes
-// the LED state while we assemble our outgoing buffer. However, this
-// doesn't matter as hid_output_report() correctly converts it into a
-// boolean value no matter what information is currently set on the LED
-// field (even garbage). So the remote device will always get a valid
-// request.
-// And in case we send a wrong value, a next led worker is spawned
-// for every SET-LED request so the following worker will send the
-// correct value, guaranteed!
-let report: *mut hid_report = unsafe { (*field).report };
-// use custom SET_REPORT request if possible (asynchronous)
-if (unsafe { (*(*hid).ll_driver).request }) != None {
-unsafe { unsafe { (*(*hid).ll_driver).request }.unwrap()(hid, report, 9i32) };
-return;
-}
-// fall back to generic raw-output-report
-len = hid_report_len(report);
-let mut buf: *mut u8 = unsafe { hid_alloc_report_buf(report, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32)) };
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(buf) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || __free_kfree(__slate_cleanup_ptr_1 as *mut _));
-if buf.is_null() {
-return;
-}
-unsafe { hid_output_report(report, buf) };
-// synchronous output report
-ret = unsafe { hid_hw_output_report(hid, buf, len as u64) };
-if ret == 38i32.wrapping_neg() {
-unsafe { hid_hw_raw_request(hid, (*report).id as u8, buf, len as u64, 1u32, 9u32) };
-}
+    let hid: *mut hid_device = container_of__50!(work, hid_device);
+    let mut field: *mut hid_field = core::ptr::null_mut();
+    let mut report: *mut hid_report = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    let mut len: u32 = 0;
+    field = hidinput_get_led_field(hid);
+    if ::slate_support::opaque_is_null(field) {
+        return;
+    }
+    // field->report is accessed unlocked regarding HID core. So there might
+    // be another incoming SET-LED request from user-space, which changes
+    // the LED state while we assemble our outgoing buffer. However, this
+    // doesn't matter as hid_output_report() correctly converts it into a
+    // boolean value no matter what information is currently set on the LED
+    // field (even garbage). So the remote device will always get a valid
+    // request.
+    // And in case we send a wrong value, a next led worker is spawned
+    // for every SET-LED request so the following worker will send the
+    // correct value, guaranteed!
+    report = unsafe { (*field).report };
+    // use custom SET_REPORT request if possible (asynchronous)
+    if (unsafe { (*(*hid).ll_driver).request }) != None {
+        unsafe {
+            (*(*hid).ll_driver).request.unwrap()(hid, report, HID_REQ_SET_REPORT as i32)
+        };
+        return;
+    }
+    // fall back to generic raw-output-report
+    len = hid_report_len(report);
+    let mut buf: *mut u8 = unsafe { hid_alloc_report_buf(report, GFP_KERNEL!()) };
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(buf) as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __free_kfree(__slate_cleanup_ptr_1 as *mut _),
+    );
+    if ::slate_support::opaque_is_null(buf) {
+        return;
+    }
+    unsafe { hid_output_report(report, buf) };
+    // synchronous output report
+    ret = unsafe { hid_hw_output_report(hid, buf, len as u64) };
+    if ret == ENOSYS.wrapping_neg() {
+        unsafe {
+            hid_hw_raw_request(
+                hid,
+                (*report).id as u8,
+                buf,
+                len as u64,
+                HID_OUTPUT_REPORT,
+                HID_REQ_SET_REPORT,
+            )
+        };
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_input_event")]
-extern "C" fn hidinput_input_event(dev: *mut input_dev, r#type: u32, code: u32, value: i32) -> i32 {
-let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
-let mut field: *mut hid_field = unsafe { core::mem::zeroed() };
-let mut offset: i32 = 0;
-if r#type == 21 {
-return unsafe { input_ff_event(dev, r#type, code, value) };
-}
-if r#type != 17 {
-return 1i32.wrapping_neg();
-}
-let __v0: i32 = hidinput_find_field(hid, r#type, code, unsafe { &mut (*core::ptr::addr_of_mut!(field)) });
-offset = __v0;
-if __v0 == 1i32.wrapping_neg() {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*dev).dev) as *const device, c"event field not found\n".as_ptr() as *const u8) };
-return 1i32.wrapping_neg();
-}
-unsafe { hid_set_field(field, offset as u32, value) };
-schedule_work(unsafe { core::ptr::addr_of_mut!((*hid).led_work) });
-0
+extern "C" fn hidinput_input_event(
+    dev: *mut input_dev,
+    r#type: u32,
+    code: u32,
+    value: i32,
+) -> i32 {
+    let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
+    let mut field: *mut hid_field = core::ptr::null_mut();
+    let mut offset: i32 = 0;
+    if r#type == (EV_FF as u32) {
+        return unsafe { input_ff_event(dev, r#type, code, value) };
+    }
+    if r#type != (EV_LED as u32) {
+        return -1;
+    }
+    let __v0: i32 = hidinput_find_field(hid, r#type, code, &mut field);
+    offset = __v0;
+    if __v0 == -1 {
+        hid_warn!(dev, c"event field not found\n".as_ptr() as *mut u8);
+        return -1;
+    }
+    unsafe { hid_set_field(field, offset as u32, value) };
+    schedule_work(unsafe { core::ptr::addr_of_mut!((*hid).led_work) });
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_open")]
 extern "C" fn hidinput_open(dev: *mut input_dev) -> i32 {
-let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
-unsafe { hid_hw_open(hid) }
+    let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
+    unsafe { hid_hw_open(hid) }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_close")]
 extern "C" fn hidinput_close(dev: *mut input_dev) {
-let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
-unsafe { hid_hw_close(hid) };
+    let hid: *mut hid_device = input_get_drvdata(dev) as *mut hid_device;
+    unsafe { hid_hw_close(hid) };
 }
 
-fn __hidinput_change_resolution_multipliers(hid: *mut hid_device, report: *mut hid_report, use_logical_max: bool) -> bool {
-let mut update_needed: bool = false;
-let mut get_report_completed: bool = false;
-let mut i: i32 = 0;
-let mut j: i32 = 0;
-if (unsafe { (*report).maxfield }) == 0 {
-return false;
-}
-while (i as u32) < unsafe { (*report).maxfield } {
-let value: i32 = if use_logical_max { unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).logical_maximum } } else { unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).logical_minimum } };
-// There is no good reason for a Resolution
-// Multiplier to have a count other than 1.
-// Ignore that case.
-if (unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).report_count }) == 1 {
-j = 0;
-while (j as u32) < unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).maxusage } {
-let usage: *mut hid_usage = unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).usage }.wrapping_offset(j as isize);
-if (unsafe { (*usage).hid }) == 65608 {
-// If we have more than one feature within this
-// report we need to fill in the bits from the
-// others before we can overwrite the ones for the
-// Resolution Multiplier.
-//
-// But if we're not allowed to read from the device,
-// we just bail. Such a device should not exist
-// anyway.
-if !get_report_completed && (unsafe { (*report).maxfield }) > 1 {
-if ((unsafe { (*hid).quirks }) as u64) & BIT!(29i32) != 0 {
-return update_needed;
-}
-unsafe { hid_hw_request(hid, report, 1u32) };
-hid_hw_wait(hid);
-get_report_completed = true;
-}
-unsafe {
-*unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).value }.wrapping_offset(j as isize) = value;
-}
-update_needed = true;
-}
-j = j.wrapping_add(1);
-}
-}
-i = i.wrapping_add(1);
-}
-update_needed
+fn __hidinput_change_resolution_multipliers(
+    hid: *mut hid_device,
+    report: *mut hid_report,
+    use_logical_max: bool,
+) -> bool {
+    let mut usage: *mut hid_usage = core::ptr::null_mut();
+    let mut update_needed: bool = false;
+    let mut get_report_completed: bool = false;
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    if (unsafe { (*report).maxfield }) == 0 {
+        return false;
+    }
+    i = 0;
+    while (i as u32) < unsafe { (*report).maxfield } {
+        let value: i32 = unsafe {
+            if use_logical_max {
+                (*(*(*report).field
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize))).logical_maximum
+            } else {
+                (*(*(*report).field
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize))).logical_minimum
+            }
+        };
+        // There is no good reason for a Resolution
+        // Multiplier to have a count other than 1.
+        // Ignore that case.
+        if (unsafe {
+            (*(*(*report).field.as_mut_ptr().wrapping_offset(i as isize))).report_count
+        }) == 1 {
+            j = 0;
+            while (j as u32)
+                < unsafe {
+                    (*(*(*report).field
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize))).maxusage
+                } {
+                usage = unsafe {
+                    (*(*(*report).field.as_mut_ptr().wrapping_offset(i as isize))).usage
+                        .wrapping_offset(j as isize)
+                };
+                if (unsafe { (*usage).hid }) == (HID_GD_RESOLUTION_MULTIPLIER as u32) {
+                    // If we have more than one feature within this
+                    // report we need to fill in the bits from the
+                    // others before we can overwrite the ones for the
+                    // Resolution Multiplier.
+                    //
+                    // But if we're not allowed to read from the device,
+                    // we just bail. Such a device should not exist
+                    // anyway.
+                    if !get_report_completed && (unsafe { (*report).maxfield }) > 1 {
+                        if (unsafe { (*hid).quirks as u64 })
+                            & HID_QUIRK_NO_INIT_REPORTS!() != 0 {
+                            return update_needed;
+                        }
+                        unsafe { hid_hw_request(hid, report, HID_REQ_GET_REPORT) };
+                        hid_hw_wait(hid);
+                        get_report_completed = true;
+                    }
+                    unsafe {
+                        *(*(*(*report).field
+                                .as_mut_ptr()
+                                .wrapping_offset(i as isize))).value
+                            .wrapping_offset(j as isize) = value;
+                    }
+                    update_needed = true;
+                }
+                j = j.wrapping_add(1);
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    update_needed
 }
 
 fn hidinput_change_resolution_multipliers(hid: *mut hid_device) {
-let mut rep_enum: *mut hid_report_enum = unsafe { core::mem::zeroed() };
-let mut rep: *mut hid_report = unsafe { core::mem::zeroed() };
-let mut ret: i32 = 0;
-rep_enum = unsafe { (*hid).report_enum.as_mut_ptr() as *mut hid_report_enum }.wrapping_offset(2 as isize);
-rep = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*rep_enum).report_list) });
-while list_entry_is_head!(rep, unsafe { core::ptr::addr_of_mut!((*rep_enum).report_list) }, list) == 0 {
-let update_needed: bool = __hidinput_change_resolution_multipliers(hid, rep, true);
-if update_needed {
-ret = unsafe { __hid_request(hid, rep, 9u32) };
-if ret != 0 {
-__hidinput_change_resolution_multipliers(hid, rep, false);
-return;
-}
-}
-rep = list_next_entry!(rep, list);
-}
-// refresh our structs
-unsafe { hid_setup_resolution_multiplier(hid) };
+    let mut rep_enum: *mut hid_report_enum = core::ptr::null_mut();
+    let mut rep: *mut hid_report = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    rep_enum = unsafe {
+        (*hid).report_enum
+            .as_mut_ptr()
+            .wrapping_offset((HID_FEATURE_REPORT as i32) as isize)
+    };
+    rep = unsafe { list_first_entry!(core::ptr::addr_of_mut!((*rep_enum).report_list)) };
+    while (unsafe {
+        list_entry_is_head!(rep, core::ptr::addr_of_mut!((*rep_enum).report_list), list)
+    }) == 0 {
+        let update_needed: bool = __hidinput_change_resolution_multipliers(
+            hid,
+            rep,
+            true,
+        );
+        if update_needed {
+            ret = unsafe { __hid_request(hid, rep, HID_REQ_SET_REPORT) };
+            if ret != 0 {
+                __hidinput_change_resolution_multipliers(hid, rep, false);
+                return;
+            }
+        }
+        rep = list_next_entry!(rep, list);
+    }
+    // refresh our structs
+    unsafe { hid_setup_resolution_multiplier(hid) };
 }
 
 fn report_features(hid: *mut hid_device) {
-let drv: *mut hid_driver = unsafe { (*hid).driver };
-let mut rep_enum: *mut hid_report_enum = unsafe { core::mem::zeroed() };
-let mut rep: *mut hid_report = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut j: i32 = 0;
-rep_enum = unsafe { (*hid).report_enum.as_mut_ptr() as *mut hid_report_enum }.wrapping_offset(2 as isize);
-rep = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*rep_enum).report_list) });
-while list_entry_is_head!(rep, unsafe { core::ptr::addr_of_mut!((*rep_enum).report_list) }, list) == 0 {
-i = 0;
-while (i as u32) < unsafe { (*rep).maxfield } {
-// Ignore if report count is out of bounds.
-if (unsafe { (*(*((*rep).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).report_count }) >= 1 {
-j = 0;
-while (j as u32) < unsafe { (*(*((*rep).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).maxusage } {
-let usage: *mut hid_usage = unsafe { (*(*((*rep).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).usage }.wrapping_offset(j as isize);
-// Verify if Battery Strength feature is available
-if (unsafe { (*usage).hid }) == 393248 {
-hidinput_setup_battery(hid, 2u32, unsafe { *((*rep).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize) }, false);
-}
-if (unsafe { (*drv).feature_mapping }) != None {
-unsafe { unsafe { (*drv).feature_mapping }.unwrap()(hid, *((*rep).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize), usage) };
-}
-j = j.wrapping_add(1);
-}
-}
-i = i.wrapping_add(1);
-}
-rep = list_next_entry!(rep, list);
-}
+    let drv: *mut hid_driver = unsafe { (*hid).driver };
+    let mut rep_enum: *mut hid_report_enum = core::ptr::null_mut();
+    let mut rep: *mut hid_report = core::ptr::null_mut();
+    let mut usage: *mut hid_usage = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    rep_enum = unsafe {
+        (*hid).report_enum
+            .as_mut_ptr()
+            .wrapping_offset((HID_FEATURE_REPORT as i32) as isize)
+    };
+    rep = unsafe { list_first_entry!(core::ptr::addr_of_mut!((*rep_enum).report_list)) };
+    while (unsafe {
+        list_entry_is_head!(rep, core::ptr::addr_of_mut!((*rep_enum).report_list), list)
+    }) == 0 {
+        i = 0;
+        while (i as u32) < unsafe { (*rep).maxfield } {
+            // Ignore if report count is out of bounds.
+            if !((unsafe {
+                (*(*(*rep).field.as_mut_ptr().wrapping_offset(i as isize))).report_count
+            }) < 1) {
+                j = 0;
+                while (j as u32)
+                    < unsafe {
+                        (*(*(*rep).field
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize))).maxusage
+                    } {
+                    usage = unsafe {
+                        (*(*(*rep).field.as_mut_ptr().wrapping_offset(i as isize))).usage
+                            .wrapping_offset(j as isize)
+                    };
+                    // Verify if Battery Strength feature is available
+                    if (unsafe { (*usage).hid }) == (HID_DC_BATTERYSTRENGTH as u32) {
+                        hidinput_setup_battery(
+                            hid,
+                            HID_FEATURE_REPORT,
+                            unsafe {
+                                *(*rep).field.as_mut_ptr().wrapping_offset(i as isize)
+                            },
+                            false,
+                        );
+                    }
+                    if (unsafe { (*drv).feature_mapping }) != None {
+                        unsafe {
+                            (*drv).feature_mapping
+                                .unwrap()(
+                                hid,
+                                *(*rep).field.as_mut_ptr().wrapping_offset(i as isize),
+                                usage,
+                            )
+                        };
+                    }
+                    j = j.wrapping_add(1);
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        rep = list_next_entry!(rep, list);
+    }
 }
 
 fn hidinput_allocate(hid: *mut hid_device, application: u32) -> *mut hid_input {
-let mut __slate_compound_12: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_14: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut name_len: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u64 = core::ptr::addr_of_mut!(name_len) as *mut u64;
-let mut suffix_len: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u64 = core::ptr::addr_of_mut!(suffix_len) as *mut u64;
-let mut suffix: *const u8 = unsafe { core::mem::zeroed() };
-let mut input_dev: *mut input_dev = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut hidinput: *mut hid_input = unsafe { core::mem::zeroed() };
-unsafe {
-__obj_size = size_mul(core::mem::size_of::<hid_input>() as u64, 1u64);
-let __slate_auto_bytes_1 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_5 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_6 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_12 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_12)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_6 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_14 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_14)
-});
-}
-'__join_2: {
-hidinput = *__slate_slot_6 as *mut hid_input;
-input_dev = input_allocate_device();
-suffix = core::ptr::null::<u8>();
-let __slate_auto_bytes_2 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if !(hidinput.is_null() || input_dev.is_null()) {
-if ((*hid).quirks as u64) & BIT!(11i32) != 0 && (*hid).maxapplication > 1 {
-let __t0: u32 = application;
-if __t0 == 65542 {
-suffix = c"Keyboard".as_ptr() as *const u8;
-} else {
-if __t0 == 65543 {
-suffix = c"Keypad".as_ptr() as *const u8;
-} else {
-if __t0 == 65538 {
-suffix = c"Mouse".as_ptr() as *const u8;
-} else {
-if __t0 == 851970 {
-suffix = c"Stylus".as_ptr() as *const u8;
-// yes, there is an issue here:
-//  DG_PEN -> "Stylus"
-//  DG_STYLUS -> "Pen"
-// But changing this now means users with config snippets
-// will have to change it and the test suite will not be happy.
-} else {
-if __t0 == 852000 {
-suffix = c"Pen".as_ptr() as *const u8;
-} else {
-if __t0 == 851972 {
-suffix = c"Touchscreen".as_ptr() as *const u8;
-} else {
-if __t0 == 851973 {
-suffix = c"Touchpad".as_ptr() as *const u8;
-} else {
-if __t0 == 65664 {
-suffix = c"System Control".as_ptr() as *const u8;
-} else {
-if __t0 == 786433 {
-suffix = c"Consumer Control".as_ptr() as *const u8;
-} else {
-if __t0 == 65548 {
-suffix = c"Wireless Radio Control".as_ptr() as *const u8;
-} else {
-if __t0 == 65550 {
-suffix = c"System Multi Axis".as_ptr() as *const u8;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-if !suffix.is_null() {
-*__slate_slot_1 = strlen(((*hid).name.as_mut_ptr() as *mut u8) as *const u8);
-*__slate_slot_2 = strlen(suffix);
-if *__slate_slot_1 < *__slate_slot_2 {
-__v0 = true;
-} else {
-__v0 = strcmp(((*hid).name.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_1 as isize).wrapping_offset(-(*__slate_slot_2 as isize)) as *const u8, suffix) != 0;
-}
-if __v0 {
-(*hidinput).name = kasprintf(((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32), c"%s %s".as_ptr() as *const u8, (*hid).name.as_mut_ptr() as *mut u8, suffix) as *const u8;
-if unsafe { (*hidinput).name }.is_null() {
-break '__join_2;
-}
-}
-}
-input_set_drvdata(input_dev, hid as *mut ());
-(*input_dev).event = Some(hidinput_input_event);
-(*input_dev).open = Some(hidinput_open);
-(*input_dev).close = Some(hidinput_close);
-(*input_dev).setkeycode = Some(hidinput_setkeycode);
-(*input_dev).getkeycode = Some(hidinput_getkeycode);
-(*input_dev).name = if !unsafe { (*hidinput).name }.is_null() { (*hidinput).name } else { ((*hid).name.as_mut_ptr() as *mut u8) as *const u8 };
-(*input_dev).phys = ((*hid).phys.as_mut_ptr() as *mut u8) as *const u8;
-(*input_dev).uniq = ((*hid).uniq.as_mut_ptr() as *mut u8) as *const u8;
-(*input_dev).id.bustype = (*hid).bus;
-(*input_dev).id.vendor = (*hid).vendor as u16;
-(*input_dev).id.product = (*hid).product as u16;
-(*input_dev).id.version = (*hid).version as u16;
-(*input_dev).dev.parent = core::ptr::addr_of_mut!((*hid).dev);
-(*hidinput).input = input_dev;
-(*hidinput).application = application;
-list_add_tail(core::ptr::addr_of_mut!((*hidinput).list), core::ptr::addr_of_mut!((*hid).inputs));
-INIT_LIST_HEAD(core::ptr::addr_of_mut!((*hidinput).reports));
-return hidinput;
-}
-}
-kfree(hidinput as *const ());
-input_free_device(input_dev);
-while false {
-}
-_dev_err(core::ptr::addr_of_mut!((*hid).dev) as *const device, c"Out of memory during hid input probe\n".as_ptr() as *const u8);
-return core::ptr::null_mut::<hid_input>();
-}
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __v0: *mut hid_input;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<hid_input>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut hid_input;
+    let hidinput: *mut hid_input = __v0;
+    let input_dev: *mut input_dev = unsafe { input_allocate_device() };
+    let mut suffix: *const u8 = core::ptr::null::<u8>();
+    let mut suffix_len: u64 = 0;
+    let mut name_len: u64 = 0;
+    '__slate_break_5: {
+        if !(::slate_support::opaque_is_null(hidinput)
+            || ::slate_support::opaque_is_null(input_dev)) {
+            if (unsafe { (*hid).quirks as u64 }) & HID_QUIRK_INPUT_PER_APP!() != 0
+                && (unsafe { (*hid).maxapplication }) > 1 {
+                match application {
+                    0x00010006 => {
+                        suffix = c"Keyboard".as_ptr() as *const u8;
+                    }
+                    0x00010007 => {
+                        suffix = c"Keypad".as_ptr() as *const u8;
+                    }
+                    0x00010002 => {
+                        suffix = c"Mouse".as_ptr() as *const u8;
+                    }
+                    0x000d0002 => {
+                        suffix = c"Stylus".as_ptr() as *const u8;
+                        // yes, there is an issue here:
+                        //  DG_PEN -> "Stylus"
+                        //  DG_STYLUS -> "Pen"
+                        // But changing this now means users with config snippets
+                        // will have to change it and the test suite will not be happy.
+                    }
+                    0x000d0020 => {
+                        suffix = c"Pen".as_ptr() as *const u8;
+                    }
+                    0x000d0004 => {
+                        suffix = c"Touchscreen".as_ptr() as *const u8;
+                    }
+                    0x000d0005 => {
+                        suffix = c"Touchpad".as_ptr() as *const u8;
+                    }
+                    0x00010080 => {
+                        suffix = c"System Control".as_ptr() as *const u8;
+                    }
+                    0x000c0001 => {
+                        suffix = c"Consumer Control".as_ptr() as *const u8;
+                    }
+                    0x0001000c => {
+                        suffix = c"Wireless Radio Control".as_ptr() as *const u8;
+                    }
+                    0x0001000e => {
+                        suffix = c"System Multi Axis".as_ptr() as *const u8;
+                    }
+                    _ => {}
+                }
+            }
+            if !::slate_support::opaque_is_null(suffix) {
+                name_len = unsafe { strlen((*hid).name.as_mut_ptr() as *const u8) };
+                suffix_len = unsafe { strlen(suffix) };
+                if name_len < suffix_len
+                    || (unsafe {
+                        strcmp(
+                            (*hid).name
+                                .as_mut_ptr()
+                                .wrapping_offset(name_len as isize)
+                                .wrapping_offset(-(suffix_len as isize)) as *const u8,
+                            suffix,
+                        )
+                    }) != 0 {
+                    unsafe {
+                        (*hidinput).name = kasprintf(
+                            GFP_KERNEL!(),
+                            c"%s %s".as_ptr() as *const u8,
+                            (*hid).name.as_mut_ptr(),
+                            suffix,
+                        ) as *const u8;
+                    }
+                    if ::slate_support::opaque_is_null(unsafe { (*hidinput).name }) {
+                        break '__slate_break_5;
+                    }
+                }
+            }
+            input_set_drvdata(input_dev, hid as *mut ());
+            unsafe {
+                (*input_dev).event = Some(hidinput_input_event);
+                (*input_dev).open = Some(hidinput_open);
+                (*input_dev).close = Some(hidinput_close);
+                (*input_dev).setkeycode = Some(hidinput_setkeycode);
+                (*input_dev).getkeycode = Some(hidinput_getkeycode);
+                (*input_dev).name = if !::slate_support::opaque_is_null(
+                    (*hidinput).name,
+                ) {
+                    (*hidinput).name
+                } else {
+                    (*hid).name.as_mut_ptr() as *const u8
+                };
+                (*input_dev).phys = (*hid).phys.as_mut_ptr() as *const u8;
+                (*input_dev).uniq = (*hid).uniq.as_mut_ptr() as *const u8;
+                (*input_dev).id.bustype = (*hid).bus;
+                (*input_dev).id.vendor = (*hid).vendor as u16;
+                (*input_dev).id.product = (*hid).product as u16;
+                (*input_dev).id.version = (*hid).version as u16;
+                (*input_dev).dev.parent = core::ptr::addr_of_mut!((*hid).dev);
+                (*hidinput).input = input_dev;
+                (*hidinput).application = application;
+            }
+            unsafe {
+                list_add_tail(
+                    core::ptr::addr_of_mut!((*hidinput).list),
+                    core::ptr::addr_of_mut!((*hid).inputs),
+                )
+            };
+            INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*hidinput).reports) });
+            return hidinput;
+        }
+    }
+    unsafe { kfree(hidinput as *const ()) };
+    unsafe { input_free_device(input_dev) };
+    hid_err!(hid, c"Out of memory during hid input probe\n".as_ptr() as *mut u8);
+    core::ptr::null_mut::<hid_input>()
 }
 
 fn hidinput_has_been_populated(hidinput: *mut hid_input) -> bool {
-let mut i: i32 = 0;
-let mut r: u64 = 0;
-while (i as u64) < BITS_TO_LONGS!(32i32) {
-let __v0: u64 = r;
-r = __v0 | unsafe { *((*(*hidinput).input).evbit.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) };
-i = i.wrapping_add(1);
-}
-i = 0;
-while (i as u64) < BITS_TO_LONGS!(768i32) {
-let __v5: u64 = r;
-r = __v5 | unsafe { *((*(*hidinput).input).keybit.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) };
-i = i.wrapping_add(1);
-}
-i = 0;
-while (i as u64) < BITS_TO_LONGS!(16i32) {
-let __v10: u64 = r;
-r = __v10 | unsafe { *((*(*hidinput).input).relbit.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) };
-i = i.wrapping_add(1);
-}
-i = 0;
-while (i as u64) < BITS_TO_LONGS!(64i32) {
-let __v15: u64 = r;
-r = __v15 | unsafe { *((*(*hidinput).input).absbit.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) };
-i = i.wrapping_add(1);
-}
-i = 0;
-while (i as u64) < BITS_TO_LONGS!(8i32) {
-let __v20: u64 = r;
-r = __v20 | unsafe { *((*(*hidinput).input).mscbit.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) };
-i = i.wrapping_add(1);
-}
-i = 0;
-while (i as u64) < BITS_TO_LONGS!(16i32) {
-let __v25: u64 = r;
-r = __v25 | unsafe { *((*(*hidinput).input).ledbit.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) };
-i = i.wrapping_add(1);
-}
-i = 0;
-while (i as u64) < BITS_TO_LONGS!(8i32) {
-let __v30: u64 = r;
-r = __v30 | unsafe { *((*(*hidinput).input).sndbit.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) };
-i = i.wrapping_add(1);
-}
-i = 0;
-while (i as u64) < BITS_TO_LONGS!(128i32) {
-let __v35: u64 = r;
-r = __v35 | unsafe { *((*(*hidinput).input).ffbit.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) };
-i = i.wrapping_add(1);
-}
-i = 0;
-while (i as u64) < BITS_TO_LONGS!(18i32) {
-let __v40: u64 = r;
-r = __v40 | unsafe { *((*(*hidinput).input).swbit.as_mut_ptr() as *mut u64).wrapping_offset(i as isize) };
-i = i.wrapping_add(1);
-}
-r != 0
+    let mut i: i32 = 0;
+    let mut r: u64 = 0;
+    i = 0;
+    while (i as u64) < BITS_TO_LONGS!(EV_CNT!()) {
+        r |= unsafe {
+            *(*(*hidinput).input).evbit.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while (i as u64) < BITS_TO_LONGS!(KEY_CNT!()) {
+        r |= unsafe {
+            *(*(*hidinput).input).keybit.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while (i as u64) < BITS_TO_LONGS!(REL_CNT!()) {
+        r |= unsafe {
+            *(*(*hidinput).input).relbit.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while (i as u64) < BITS_TO_LONGS!(ABS_CNT!()) {
+        r |= unsafe {
+            *(*(*hidinput).input).absbit.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while (i as u64) < BITS_TO_LONGS!(MSC_CNT!()) {
+        r |= unsafe {
+            *(*(*hidinput).input).mscbit.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while (i as u64) < BITS_TO_LONGS!(LED_CNT!()) {
+        r |= unsafe {
+            *(*(*hidinput).input).ledbit.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while (i as u64) < BITS_TO_LONGS!(SND_CNT!()) {
+        r |= unsafe {
+            *(*(*hidinput).input).sndbit.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while (i as u64) < BITS_TO_LONGS!(FF_CNT!()) {
+        r |= unsafe {
+            *(*(*hidinput).input).ffbit.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while (i as u64) < BITS_TO_LONGS!(SW_CNT!()) {
+        r |= unsafe {
+            *(*(*hidinput).input).swbit.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        i = i.wrapping_add(1);
+    }
+    r != 0
 }
 
 fn hidinput_cleanup_hidinput(hid: *mut hid_device, hidinput: *mut hid_input) {
-let mut report: *mut hid_report = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut k: i32 = 0;
-list_del(unsafe { core::ptr::addr_of_mut!((*hidinput).list) });
-unsafe { input_free_device((*hidinput).input) };
-unsafe { kfree((*hidinput).name as *const ()) };
-while k <= 1 {
-if !(k == 1 && ((unsafe { (*hid).quirks }) as u64) & BIT!(16i32) != 0) {
-report = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(k as isize)).report_list) });
-while list_entry_is_head!(report, unsafe { core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(k as isize)).report_list) }, list) == 0 {
-i = 0;
-while (i as u32) < unsafe { (*report).maxfield } {
-if (unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).hidinput }) == hidinput {
-unsafe {
-(*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).hidinput = core::ptr::null_mut::<hid_input>();
-}
-}
-i = i.wrapping_add(1);
-}
-report = list_next_entry!(report, list);
-}
-}
-k = k.wrapping_add(1);
-}
-unsafe { kfree(hidinput as *const ()) };
+    let mut report: *mut hid_report = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    list_del(unsafe { core::ptr::addr_of_mut!((*hidinput).list) });
+    unsafe { input_free_device((*hidinput).input) };
+    unsafe { kfree((*hidinput).name as *const ()) };
+    for k in HID_INPUT_REPORT as i32..((HID_OUTPUT_REPORT as i32) + 1) {
+        if k == (HID_OUTPUT_REPORT as i32)
+            && (unsafe { (*hid).quirks as u64 }) & HID_QUIRK_SKIP_OUTPUT_REPORTS!()
+                != 0 {
+            continue;
+        }
+        report = unsafe {
+            list_first_entry!(
+                core::ptr::addr_of_mut!((*(*hid).report_enum
+                    .as_mut_ptr()
+                    .wrapping_offset(k as isize)).report_list)
+            )
+        };
+        while (unsafe {
+            list_entry_is_head!(
+                report,
+                core::ptr::addr_of_mut!((*(*hid).report_enum
+                    .as_mut_ptr()
+                    .wrapping_offset(k as isize)).report_list),
+                list
+            )
+        }) == 0 {
+            i = 0;
+            while (i as u32) < unsafe { (*report).maxfield } {
+                if (unsafe {
+                    (*(*(*report).field
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize))).hidinput
+                }) == hidinput {
+                    unsafe {
+                        (*(*(*report).field
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize))).hidinput = core::ptr::null_mut::<hid_input>();
+                    }
+                }
+                i = i.wrapping_add(1);
+            }
+            report = list_next_entry!(report, list);
+        }
+    }
+    unsafe { kfree(hidinput as *const ()) };
 }
 
 fn hidinput_match(report: *mut hid_report) -> *mut hid_input {
-let hid: *mut hid_device = unsafe { (*report).device };
-let mut hidinput: *mut hid_input = unsafe { core::mem::zeroed() };
-hidinput = list_first_entry__6!(unsafe { core::ptr::addr_of_mut!((*hid).inputs) });
-while list_entry_is_head!(hidinput, unsafe { core::ptr::addr_of_mut!((*hid).inputs) }, list) == 0 {
-if !unsafe { (*hidinput).report }.is_null() && (unsafe { (*(*hidinput).report).id }) == unsafe { (*report).id } {
-return hidinput;
-}
-hidinput = list_next_entry__5!(hidinput, list);
-}
-core::ptr::null_mut::<hid_input>()
+    let hid: *mut hid_device = unsafe { (*report).device };
+    let mut hidinput: *mut hid_input = core::ptr::null_mut();
+    hidinput = unsafe { list_first_entry__6!(core::ptr::addr_of_mut!((*hid).inputs)) };
+    while (unsafe {
+        list_entry_is_head!(hidinput, core::ptr::addr_of_mut!((*hid).inputs), list)
+    }) == 0 {
+        if !::slate_support::opaque_is_null(unsafe { (*hidinput).report })
+            && unsafe { (*(*hidinput).report).id == (*report).id } {
+            return hidinput;
+        }
+        hidinput = list_next_entry__5!(hidinput, list);
+    }
+    core::ptr::null_mut::<hid_input>()
 }
 
 fn hidinput_match_application(report: *mut hid_report) -> *mut hid_input {
-let hid: *mut hid_device = unsafe { (*report).device };
-let mut hidinput: *mut hid_input = unsafe { core::mem::zeroed() };
-hidinput = list_first_entry__6!(unsafe { core::ptr::addr_of_mut!((*hid).inputs) });
-while list_entry_is_head!(hidinput, unsafe { core::ptr::addr_of_mut!((*hid).inputs) }, list) == 0 {
-if (unsafe { (*hidinput).application }) == unsafe { (*report).application } {
-return hidinput;
-}
-// Keep SystemControl and ConsumerControl applications together
-// with the main keyboard, if present.
-if ((unsafe { (*report).application }) == 65664 || (unsafe { (*report).application }) == 786433) && (unsafe { (*hidinput).application }) == 65542 {
-return hidinput;
-}
-hidinput = list_next_entry__5!(hidinput, list);
-}
-core::ptr::null_mut::<hid_input>()
+    let hid: *mut hid_device = unsafe { (*report).device };
+    let mut hidinput: *mut hid_input = core::ptr::null_mut();
+    hidinput = unsafe { list_first_entry__6!(core::ptr::addr_of_mut!((*hid).inputs)) };
+    while (unsafe {
+        list_entry_is_head!(hidinput, core::ptr::addr_of_mut!((*hid).inputs), list)
+    }) == 0 {
+        if unsafe { (*hidinput).application == (*report).application } {
+            return hidinput;
+        }
+        // Keep SystemControl and ConsumerControl applications together
+        // with the main keyboard, if present.
+        if ((unsafe { (*report).application }) == (HID_GD_SYSTEM_CONTROL as u32)
+            || (unsafe { (*report).application }) == (HID_CP_CONSUMER_CONTROL as u32))
+            && (unsafe { (*hidinput).application }) == (HID_GD_KEYBOARD as u32) {
+            return hidinput;
+        }
+        hidinput = list_next_entry__5!(hidinput, list);
+    }
+    core::ptr::null_mut::<hid_input>()
 }
 
 fn hidinput_configure_usages(hidinput: *mut hid_input, report: *mut hid_report) {
-// First tag all the fields that are part of a slot,
-// a slot needs to have one Contact ID in the collection
-let mut i: i32 = 0;
-let mut j: i32 = 0;
-let mut k: i32 = 0;
-let mut first_field_index: i32 = 0;
-let mut slot_collection_index: i32 = 1i32.wrapping_neg();
-let mut prev_collection_index: i32 = 1i32.wrapping_neg();
-let mut slot_idx: u32 = 0;
-while (i as u32) < unsafe { (*report).maxfield } {
-let field: *mut hid_field = unsafe { *((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize) };
-// ignore fields without usage
-if (unsafe { (*field).maxusage }) >= 1 {
-// janitoring when collection_index changes
-if (prev_collection_index as u32) != unsafe { (*(*field).usage).collection_index } {
-prev_collection_index = (unsafe { (*(*field).usage).collection_index }) as i32;
-first_field_index = i;
-}
-// if we already found a Contact ID in the collection,
-// tag and continue to the next.
-if (slot_collection_index as u32) == unsafe { (*(*field).usage).collection_index } {
-unsafe {
-(*field).slot_idx = slot_idx;
-}
-} else {
-// check if the current field has Contact ID
-j = 0;
-while (j as u32) < unsafe { (*field).maxusage } {
-if (unsafe { (*unsafe { (*field).usage }.wrapping_offset(j as isize)).hid }) == 852049 {
-slot_collection_index = (unsafe { (*(*field).usage).collection_index }) as i32;
-slot_idx = slot_idx.wrapping_add(1);
-// mark all previous fields and this one in the
-// current collection to be slotted.
-k = first_field_index;
-while k <= i {
-unsafe {
-(*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(k as isize))).slot_idx = slot_idx;
-}
-k = k.wrapping_add(1);
-}
-break;
-}
-j = j.wrapping_add(1);
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while (i as u32) < unsafe { (*report).maxfield } {
-j = 0;
-while (j as u32) < unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).maxusage } {
-hidinput_configure_usage(hidinput, unsafe { *((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize) }, unsafe { (*(*((*report).field.as_mut_ptr() as *mut *mut hid_field).wrapping_offset(i as isize))).usage }.wrapping_offset(j as isize), j as u32);
-j = j.wrapping_add(1);
-}
-i = i.wrapping_add(1);
-}
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    let mut k: i32 = 0;
+    let mut first_field_index: i32 = 0;
+    let mut slot_collection_index: i32 = -1;
+    let mut prev_collection_index: i32 = -1;
+    let mut slot_idx: u32 = 0;
+    let mut field: *mut hid_field = core::ptr::null_mut();
+    // First tag all the fields that are part of a slot,
+    // a slot needs to have one Contact ID in the collection
+    i = 0;
+    while (i as u32) < unsafe { (*report).maxfield } {
+        field = unsafe { *(*report).field.as_mut_ptr().wrapping_offset(i as isize) };
+        // ignore fields without usage
+        if !((unsafe { (*field).maxusage }) < 1) {
+            // janitoring when collection_index changes
+            if (prev_collection_index as u32)
+                != unsafe { (*(*field).usage).collection_index } {
+                prev_collection_index = unsafe {
+                    (*(*field).usage).collection_index as i32
+                };
+                first_field_index = i;
+            }
+            // if we already found a Contact ID in the collection,
+            // tag and continue to the next.
+            if (slot_collection_index as u32)
+                == unsafe { (*(*field).usage).collection_index } {
+                unsafe {
+                    (*field).slot_idx = slot_idx;
+                }
+            } else {
+                // check if the current field has Contact ID
+                j = 0;
+                while (j as u32) < unsafe { (*field).maxusage } {
+                    if (unsafe { (*(*field).usage.wrapping_offset(j as isize)).hid })
+                        == (HID_DG_CONTACTID as u32) {
+                        slot_collection_index = unsafe {
+                            (*(*field).usage).collection_index as i32
+                        };
+                        slot_idx = slot_idx.wrapping_add(1);
+                        // mark all previous fields and this one in the
+                        // current collection to be slotted.
+                        k = first_field_index;
+                        while k <= i {
+                            unsafe {
+                                (*(*(*report).field
+                                    .as_mut_ptr()
+                                    .wrapping_offset(k as isize))).slot_idx = slot_idx;
+                            }
+                            k = k.wrapping_add(1);
+                        }
+                        break;
+                    }
+                    j = j.wrapping_add(1);
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while (i as u32) < unsafe { (*report).maxfield } {
+        j = 0;
+        while (j as u32)
+            < unsafe {
+                (*(*(*report).field.as_mut_ptr().wrapping_offset(i as isize))).maxusage
+            } {
+            unsafe {
+                hidinput_configure_usage(
+                    hidinput,
+                    *(*report).field.as_mut_ptr().wrapping_offset(i as isize),
+                    (*(*(*report).field.as_mut_ptr().wrapping_offset(i as isize))).usage
+                        .wrapping_offset(j as isize),
+                    j as u32,
+                )
+            };
+            j = j.wrapping_add(1);
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 // Register the input device; print a message.
 // Configure the input layer interface
 // Read all reports and initialize the absolute field values.
 fn hid_has_ff_input(hdev: *mut hid_device) -> bool {
-let mut hidinput: *mut hid_input = unsafe { core::mem::zeroed() };
-hidinput = list_first_entry__6!(unsafe { core::ptr::addr_of_mut!((*hdev).inputs) });
-while list_entry_is_head!(hidinput, unsafe { core::ptr::addr_of_mut!((*hdev).inputs) }, list) == 0 {
-if test_bit!(21i32, unsafe { (*(*hidinput).input).evbit.as_mut_ptr() as *mut u64 }) != 0 {
-return true;
-}
-hidinput = list_next_entry__5!(hidinput, list);
-}
-false
+    let mut hidinput: *mut hid_input = core::ptr::null_mut();
+    hidinput = unsafe { list_first_entry__6!(core::ptr::addr_of_mut!((*hdev).inputs)) };
+    while (unsafe {
+        list_entry_is_head!(hidinput, core::ptr::addr_of_mut!((*hdev).inputs), list)
+    }) == 0 {
+        if (unsafe { test_bit!(0x15i32, (*(*hidinput).input).evbit.as_mut_ptr()) })
+            != 0 {
+            return true;
+        }
+        hidinput = list_next_entry__5!(hidinput, list);
+    }
+    false
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_connect")]
 extern "C" fn hidinput_connect(hid: *mut hid_device, connect_mask: u32) -> i32 {
-let mut __slate_compound_24: __SlateRecord_types_h_197 = unsafe { core::mem::zeroed() };
-let mut __v1: bool = unsafe { core::mem::zeroed() };
-let mut __v2: bool = unsafe { core::mem::zeroed() };
-let mut col: *mut hid_collection = unsafe { core::mem::zeroed() };
-let mut k: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut i32 = core::ptr::addr_of_mut!(k) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut application: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u32 = core::ptr::addr_of_mut!(application) as *mut u32;
-let mut hidinput: *mut hid_input = unsafe { core::mem::zeroed() };
-let mut next: core::mem::MaybeUninit<*mut hid_input> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut *mut hid_input = core::ptr::addr_of_mut!(next) as *mut *mut hid_input;
-let mut report: core::mem::MaybeUninit<*mut hid_report> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut hid_report = core::ptr::addr_of_mut!(report) as *mut *mut hid_report;
-let mut drv: *mut hid_driver = unsafe { core::mem::zeroed() };
-unsafe {
-drv = (*hid).driver;
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-hidinput = core::ptr::null_mut::<hid_input>();
-let __slate_auto_bytes_2 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-INIT_LIST_HEAD(core::ptr::addr_of_mut!((*hid).inputs));
-loop {
-__init_work(core::ptr::addr_of_mut!((*hid).led_work), 0i32);
-(*core::ptr::addr_of_mut!((*hid).led_work)).data = *{
-__slate_compound_24 = __SlateRecord_types_h_197 { counter: 4503599625273344i64 };
-core::ptr::addr_of_mut!(__slate_compound_24)
-};
-INIT_LIST_HEAD(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*hid).led_work)).entry));
-(*core::ptr::addr_of_mut!((*hid).led_work)).func = Some(hidinput_led_worker);
-if true {
-if true {
-break;
-}
-}
-}
-let __v10: u64 = (*hid).status;
-let __v9: u64 = __v10 & !BIT!(2i32);
-(*hid).status = __v9;
-if (connect_mask as u64) & BIT!(1i32) == 0 {
-*__slate_slot_13 = 0;
-while (*__slate_slot_13 as u32) < (*hid).maxcollection {
-col = unsafe { (*hid).collection }.wrapping_offset(*__slate_slot_13 as isize);
-if (*col).r#type == 1 || (*col).r#type == 0 {
-if IS_INPUT_APPLICATION!(unsafe { (*col).usage }) {
-break;
-}
-}
-let __v7: i32 = *__slate_slot_13;
-*__slate_slot_13 = __v7.wrapping_add(1);
-}
-if (*__slate_slot_13 as u32) == (*hid).maxcollection {
-return 1i32.wrapping_neg();
-}
-}
-report_features(hid);
-*__slate_slot_12 = 0;
-'__join_0: {
-while *__slate_slot_12 <= 1 {
-if !(*__slate_slot_12 == 1 && ((*hid).quirks as u64) & BIT!(16i32) != 0) {
-*__slate_slot_17 = list_first_entry!(core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(*__slate_slot_12 as isize)).report_list));
-while list_entry_is_head!(*__slate_slot_17, core::ptr::addr_of_mut!((*((*hid).report_enum.as_mut_ptr() as *mut hid_report_enum).wrapping_offset(*__slate_slot_12 as isize)).report_list), list) == 0 {
-if (*(*__slate_slot_17)).maxfield != 0 {
-*__slate_slot_14 = (*(*__slate_slot_17)).application;
-// Find the previous hidinput report attached
-// to this report id.
-if ((*hid).quirks as u64) & BIT!(6i32) != 0 {
-hidinput = hidinput_match(*__slate_slot_17);
-} else {
-if (*hid).maxapplication > 1 && ((*hid).quirks as u64) & BIT!(11i32) != 0 {
-hidinput = hidinput_match_application(*__slate_slot_17);
-}
-}
-if hidinput.is_null() {
-hidinput = hidinput_allocate(hid, *__slate_slot_14);
-if hidinput.is_null() {
-break '__join_0;
-}
-}
-hidinput_configure_usages(hidinput, *__slate_slot_17);
-if ((*hid).quirks as u64) & BIT!(6i32) != 0 {
-(*hidinput).report = *__slate_slot_17;
-}
-list_add_tail(core::ptr::addr_of_mut!((*(*__slate_slot_17)).hidinput_list), core::ptr::addr_of_mut!((*hidinput).reports));
-}
-*__slate_slot_17 = list_next_entry!(*__slate_slot_17, list);
-}
-}
-let __v5: i32 = *__slate_slot_12;
-*__slate_slot_12 = __v5.wrapping_add(1);
-}
-hidinput_change_resolution_multipliers(hid);
-hidinput = list_first_entry__6!(core::ptr::addr_of_mut!((*hid).inputs));
-let __v3: *mut hid_input = list_next_entry__5!(hidinput, list);
-*__slate_slot_16 = __v3;
-while list_entry_is_head!(hidinput, core::ptr::addr_of_mut!((*hid).inputs), list) == 0 {
-if (*drv).input_configured != None {
-__v2 = unsafe { (*drv).input_configured }.unwrap()(hid, hidinput) != 0;
-} else {
-__v2 = false;
-}
-if __v2 {
-break '__join_0;
-} else {
-if !hidinput_has_been_populated(hidinput) {
-// no need to register an input device not populated
-hidinput_cleanup_hidinput(hid, hidinput);
-} else {
-if list_is_first(core::ptr::addr_of_mut!((*hidinput).list) as *const list_head, core::ptr::addr_of_mut!((*hid).inputs) as *const list_head) != 0 && (connect_mask as u64) & BIT!(5i32) != 0 && (*hid).ff_init != None {
-__v1 = !hid_has_ff_input(hid);
-} else {
-__v1 = false;
-}
-if __v1 {
-unsafe { (*hid).ff_init }.unwrap()(hid);
-}
-if input_register_device((*hidinput).input) != 0 {
-break '__join_0;
-} else {
-(*hidinput).registered = true;
-}
-}
-hidinput = *__slate_slot_16;
-let __v0: *mut hid_input = list_next_entry__5!(*__slate_slot_16, list);
-*__slate_slot_16 = __v0;
-}
-}
-if list_empty(core::ptr::addr_of_mut!((*hid).inputs) as *const list_head) == 0 {
-if (*hid).status & BIT!(2i32) != 0 {
-}
-return 0;
-}
-}
-hidinput_disconnect(hid); // unwind the ones we already registered
-return 1i32.wrapping_neg();
-}
+    let mut __slate_compound_0: __SlateRecord_types_h_195 = unsafe {
+        core::mem::zeroed()
+    };
+    let drv: *mut hid_driver = unsafe { (*hid).driver };
+    let mut report: *mut hid_report = core::ptr::null_mut();
+    let mut next: *mut hid_input = core::ptr::null_mut();
+    let mut hidinput: *mut hid_input = core::ptr::null_mut::<hid_input>();
+    let mut application: u32 = 0;
+    let mut i: i32 = 0;
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*hid).inputs) });
+    __init_work(unsafe { core::ptr::addr_of_mut!((*hid).led_work) }, 0i32);
+    unsafe {
+        (*core::ptr::addr_of_mut!((*hid).led_work)).data = *{
+            __slate_compound_0 = __SlateRecord_types_h_195 {
+                counter: ((1u64 << (WORK_OFFQ_POOL_BITS as i32)).wrapping_sub(1)
+                    << (WORK_OFFQ_POOL_SHIFT as i32)) as i64,
+            };
+            core::ptr::addr_of_mut!(__slate_compound_0)
+        };
+    }
+    INIT_LIST_HEAD(
+        unsafe {
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*hid).led_work)).entry)
+        },
+    );
+    unsafe {
+        (*core::ptr::addr_of_mut!((*hid).led_work)).func = Some(hidinput_led_worker);
+        (*hid).status &= !HID_STAT_DUP_DETECTED!();
+    }
+    if (connect_mask as u64) & HID_CONNECT_HIDINPUT_FORCE!() == 0 {
+        i = 0;
+        while (i as u32) < unsafe { (*hid).maxcollection } {
+            let col: *mut hid_collection = unsafe {
+                (*hid).collection.wrapping_offset(i as isize)
+            };
+            if (unsafe { (*col).r#type }) == (HID_COLLECTION_APPLICATION as u32)
+                || (unsafe { (*col).r#type }) == (HID_COLLECTION_PHYSICAL as u32) {
+                if unsafe { IS_INPUT_APPLICATION!((*col).usage) } {
+                    break;
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        if (i as u32) == unsafe { (*hid).maxcollection } {
+            return -1;
+        }
+    }
+    report_features(hid);
+    '__slate_break_2: {
+        for k in HID_INPUT_REPORT as i32..((HID_OUTPUT_REPORT as i32) + 1) {
+            if k == (HID_OUTPUT_REPORT as i32)
+                && (unsafe { (*hid).quirks as u64 }) & HID_QUIRK_SKIP_OUTPUT_REPORTS!()
+                    != 0 {
+                continue;
+            }
+            report = unsafe {
+                list_first_entry!(
+                    core::ptr::addr_of_mut!((*(*hid).report_enum
+                        .as_mut_ptr()
+                        .wrapping_offset(k as isize)).report_list)
+                )
+            };
+            while (unsafe {
+                list_entry_is_head!(
+                    report,
+                    core::ptr::addr_of_mut!((*(*hid).report_enum
+                        .as_mut_ptr()
+                        .wrapping_offset(k as isize)).report_list),
+                    list
+                )
+            }) == 0 {
+                if (unsafe { (*report).maxfield }) != 0 {
+                    application = unsafe { (*report).application };
+                    // Find the previous hidinput report attached
+                    // to this report id.
+                    if (unsafe { (*hid).quirks as u64 }) & HID_QUIRK_MULTI_INPUT!()
+                        != 0 {
+                        hidinput = hidinput_match(report);
+                    } else {
+                        if (unsafe { (*hid).maxapplication }) > 1
+                            && (unsafe { (*hid).quirks as u64 })
+                                & HID_QUIRK_INPUT_PER_APP!() != 0 {
+                            hidinput = hidinput_match_application(report);
+                        }
+                    }
+                    if ::slate_support::opaque_is_null(hidinput) {
+                        hidinput = hidinput_allocate(hid, application);
+                        if ::slate_support::opaque_is_null(hidinput) {
+                            break '__slate_break_2;
+                        }
+                    }
+                    hidinput_configure_usages(hidinput, report);
+                    if (unsafe { (*hid).quirks as u64 }) & HID_QUIRK_MULTI_INPUT!()
+                        != 0 {
+                        unsafe {
+                            (*hidinput).report = report;
+                        }
+                    }
+                    unsafe {
+                        list_add_tail(
+                            core::ptr::addr_of_mut!((*report).hidinput_list),
+                            core::ptr::addr_of_mut!((*hidinput).reports),
+                        )
+                    };
+                }
+                report = list_next_entry!(report, list);
+            }
+        }
+        hidinput_change_resolution_multipliers(hid);
+        hidinput = unsafe {
+            list_first_entry__6!(core::ptr::addr_of_mut!((*hid).inputs))
+        };
+        next = list_next_entry__5!(hidinput, list);
+        while (unsafe {
+            list_entry_is_head!(hidinput, core::ptr::addr_of_mut!((*hid).inputs), list)
+        }) == 0 {
+            if (unsafe { (*drv).input_configured }) != None
+                && (unsafe { (*drv).input_configured.unwrap()(hid, hidinput) }) != 0 {
+                break '__slate_break_2;
+            }
+            if !hidinput_has_been_populated(hidinput) {
+                // no need to register an input device not populated
+                hidinput_cleanup_hidinput(hid, hidinput);
+            } else {
+                if (unsafe {
+                    list_is_first(
+                        core::ptr::addr_of_mut!((*hidinput).list) as *const list_head,
+                        core::ptr::addr_of_mut!((*hid).inputs) as *const list_head,
+                    )
+                }) != 0 && (connect_mask as u64) & HID_CONNECT_FF!() != 0
+                    && (unsafe { (*hid).ff_init }) != None && !hid_has_ff_input(hid) {
+                    unsafe { (*hid).ff_init.unwrap()(hid) };
+                }
+                if (unsafe { input_register_device((*hidinput).input) }) != 0 {
+                    break '__slate_break_2;
+                }
+                unsafe {
+                    (*hidinput).registered = true;
+                }
+            }
+            hidinput = next;
+            next = list_next_entry__5!(next, list);
+        }
+        if list_empty(
+            unsafe { core::ptr::addr_of_mut!((*hid).inputs) as *const list_head },
+        ) != 0 {
+            hid_dbg__2!(hid, c"No inputs registered, leaving\n".as_ptr() as *mut u8);
+        } else {
+            if (unsafe { (*hid).status }) & HID_STAT_DUP_DETECTED!() != 0 {
+                hid_dbg__2!(
+                    hid,
+                    c"Some usages could not be mapped, please use HID_QUIRK_INCREMENT_USAGE_ON_DUPLICATE if this is legitimate.\n"
+                        .as_ptr() as *mut u8
+                );
+            }
+            return 0;
+        }
+    }
+    hidinput_disconnect(hid); // unwind the ones we already registered
+    -1
 }
 
-static mut __key: lock_class_key = unsafe { core::mem::zeroed() };
+static mut __key: lock_class_key = lock_class_key::ZERO;
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hidinput_connect_641: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device, u32) -> i32>, *mut ()>(Some(hidinput_connect)) };
+static mut __UNIQUE_ID_addressable_hidinput_connect_641: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device, u32) -> i32>, *mut ()>(
+        Some(hidinput_connect),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_disconnect")]
 extern "C" fn hidinput_disconnect(hid: *mut hid_device) {
-let mut hidinput: *mut hid_input = unsafe { core::mem::zeroed() };
-let mut next: *mut hid_input = unsafe { core::mem::zeroed() };
-hidinput = list_first_entry__6!(unsafe { core::ptr::addr_of_mut!((*hid).inputs) });
-next = list_next_entry__5!(hidinput, list);
-while list_entry_is_head!(hidinput, unsafe { core::ptr::addr_of_mut!((*hid).inputs) }, list) == 0 {
-list_del(unsafe { core::ptr::addr_of_mut!((*hidinput).list) });
-if unsafe { (*hidinput).registered } {
-unsafe { input_unregister_device((*hidinput).input) };
-} else {
-unsafe { input_free_device((*hidinput).input) };
-}
-unsafe { kfree((*hidinput).name as *const ()) };
-unsafe { kfree(hidinput as *const ()) };
-hidinput = next;
-next = list_next_entry__5!(next, list);
-}
-// led_work is spawned by input_dev callbacks, but doesn't access the
-// parent input_dev at all. Once all input devices are removed, we
-// know that led_work will never get restarted, so we can cancel it
-// synchronously and are safe.
-unsafe { cancel_work_sync(core::ptr::addr_of_mut!((*hid).led_work)) };
+    let mut hidinput: *mut hid_input = core::ptr::null_mut();
+    let mut next: *mut hid_input = core::ptr::null_mut();
+    hidinput = unsafe { list_first_entry__6!(core::ptr::addr_of_mut!((*hid).inputs)) };
+    next = list_next_entry__5!(hidinput, list);
+    while (unsafe {
+        list_entry_is_head!(hidinput, core::ptr::addr_of_mut!((*hid).inputs), list)
+    }) == 0 {
+        list_del(unsafe { core::ptr::addr_of_mut!((*hidinput).list) });
+        if unsafe { (*hidinput).registered } {
+            unsafe { input_unregister_device((*hidinput).input) };
+        } else {
+            unsafe { input_free_device((*hidinput).input) };
+        }
+        unsafe { kfree((*hidinput).name as *const ()) };
+        unsafe { kfree(hidinput as *const ()) };
+        hidinput = next;
+        next = list_next_entry__5!(next, list);
+    }
+    // led_work is spawned by input_dev callbacks, but doesn't access the
+    // parent input_dev at all. Once all input devices are removed, we
+    // know that led_work will never get restarted, so we can cancel it
+    // synchronously and are safe.
+    unsafe { cancel_work_sync(core::ptr::addr_of_mut!((*hid).led_work)) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hidinput_disconnect_642: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device)>, *mut ()>(Some(hidinput_disconnect)) };
+static mut __UNIQUE_ID_addressable_hidinput_disconnect_642: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device)>, *mut ()>(
+        Some(hidinput_disconnect),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_input.hidinput_reset_resume")]
 extern "C" fn hidinput_reset_resume(hid: *mut hid_device) {
-// renegotiate host-device shared state after reset
-hidinput_change_resolution_multipliers(hid);
+    // renegotiate host-device shared state after reset
+    hidinput_change_resolution_multipliers(hid);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hidinput_reset_resume_643: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device)>, *mut ()>(Some(hidinput_reset_resume)) };
+static mut __UNIQUE_ID_addressable_hidinput_reset_resume_643: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device)>, *mut ()>(
+        Some(hidinput_reset_resume),
+    )
+};
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

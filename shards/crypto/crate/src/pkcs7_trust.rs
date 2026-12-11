@@ -183,7 +183,6 @@
 //! without the underscores and use them consistently. The definitions here may
 //! be used in bit comparisons.
 //! No such file or directory
-//! Package not installed
 //! To support Context Analysis, we need to allow the compiler to see the
 //! acquisition and release of the context lock. However, the "cleanup" helpers
 //! wrap the lock in a struct passed through separate helper functions, which
@@ -1088,8 +1087,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -1383,12 +1380,9 @@
 // version does not attempt reclaim/compaction at all and is by default used
 // in page fault path, while the non-light is used by khugepaged.
 // Try again
-// Out of memory
 // Device or resource busy
 // Invalid argument
 // Value too large for defined data type
-// Required key not available
-// Key was rejected by service
 // Generate a per-CPU add to memory instruction and optimize code
 // if one is added or subtracted.
 // Add return operation
@@ -1741,31 +1735,46 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EKEYREJECTED: i32 = 129i32;
+
+const ENOKEY: i32 = 126i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ENOPKG: i32 = 65i32;
+
 /// IS_ERR_VALUE - Detect an error pointer.
 /// @x: The pointer to check.
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
 
 macro_rules! might_sleep {
-() => {
-loop {
-might_resched();
-if true {
-break;
+    () => {
+        might_resched();
+    };
 }
-}
-};
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1775,23 +1784,27 @@ unsafe extern "C" {
     fn __SCT__might_resched() -> i32;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn key_put(arg0: *mut key);
-    fn find_asymmetric_key(arg0: *mut key, arg1: *const asymmetric_key_id, arg2: *const asymmetric_key_id, arg3: *const asymmetric_key_id, arg4: bool) -> *mut key;
+    fn find_asymmetric_key(
+        arg0: *mut key,
+        arg1: *const asymmetric_key_id,
+        arg2: *const asymmetric_key_id,
+        arg3: *const asymmetric_key_id,
+        arg4: bool,
+    ) -> *mut key;
     fn verify_signature(arg0: *const key, arg1: *const public_key_signature) -> i32;
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1800,7 +1813,6 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -1808,14 +1820,12 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -1827,7 +1837,6 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -1836,19 +1845,15 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -1865,34 +1870,29 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1900,58 +1900,56 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[inline(always)]
 fn might_resched() {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__might_resched as *const ()) };
-unsafe { __v0.unwrap()() };
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__might_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__might_resched_4: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__might_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__might_resched_4: *mut () = core::ptr::addr_of_mut!(__SCK__might_resched)
+    as *mut ();
 
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1961,37 +1959,31 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2000,7 +1992,6 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
@@ -2008,14 +1999,12 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct assoc_array {
     root: *mut assoc_array_ptr,
     nr_leaves_on_tree: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2025,7 +2014,6 @@ struct key_tag {
     removed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -2033,12 +2021,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2047,14 +2032,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2066,7 +2049,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -2074,14 +2056,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2093,14 +2073,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2109,7 +2087,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2122,8 +2099,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -2134,9 +2111,8 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 fn key_serial(key: *const key) -> i32 {
-if !key.is_null() { unsafe { (*key).serial } } else { 0 }
+    if !::slate_support::opaque_is_null(key) { unsafe { (*key).serial } } else { 0 }
 }
 
 #[repr(C)]
@@ -2151,7 +2127,6 @@ struct key_preparsed_payload {
     expiry: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_match_data {
@@ -2161,14 +2136,12 @@ struct key_match_data {
     lookup_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_keyctl_h_35 {
     out_len: u32,
     in2_len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2196,7 +2169,6 @@ struct key_type {
     lock_class: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct asymmetric_key_id {
@@ -2204,10 +2176,15 @@ struct asymmetric_key_id {
     data: [u8; 0],
 }
 
-
 fn asymmetric_key_public_key(key: &key) -> *const public_key {
-(unsafe { *((*(key as *const key)).__slate_anon_16.payload.data.as_ptr() as *const *mut ()).wrapping_offset(0 as isize) }) as *const public_key
+    unsafe {
+        *(*key).__slate_anon_16.payload.data
+            .as_ptr()
+            .wrapping_offset((asym_crypto as i32) as isize) as *const public_key
+    }
 }
+
+const asym_crypto: u32 = 0;
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2228,7 +2205,6 @@ struct kernel_pkey_query {
     max_dec_size: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_pkey_params {
@@ -2241,8 +2217,11 @@ struct kernel_pkey_params {
     __slate_bits_0: __slate_bits::__SlateBits318U0,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_pkcs7_validate_trust: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym pkcs7_validate_trust, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_pkcs7_validate_trust: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym pkcs7_validate_trust,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2258,7 +2237,6 @@ struct public_key {
     key_eflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct public_key_signature {
@@ -2273,7 +2251,6 @@ struct public_key_signature {
     hash_algo: *const u8,
     encoding: *const u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2309,7 +2286,6 @@ struct x509_certificate {
     blacklisted: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pkcs7_signed_info {
@@ -2327,7 +2303,6 @@ struct pkcs7_signed_info {
     sig: *mut public_key_signature,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pkcs7_message {
@@ -2342,126 +2317,205 @@ struct pkcs7_message {
     data: *const (),
 }
 
-
 /// Check the trust on one PKCS#7 SignedInfo block.
-fn pkcs7_validate_trust_one(pkcs7: *mut pkcs7_message, sinfo: *mut pkcs7_signed_info, trust_keyring: *mut key) -> i32 {
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut key: core::mem::MaybeUninit<*mut key> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut key = core::ptr::addr_of_mut!(key) as *mut *mut key;
-let mut p: core::mem::MaybeUninit<*mut x509_certificate> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut x509_certificate = core::ptr::addr_of_mut!(p) as *mut *mut x509_certificate;
-let mut last: *mut x509_certificate = unsafe { core::mem::zeroed() };
-let mut x509: core::mem::MaybeUninit<*mut x509_certificate> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut x509_certificate = core::ptr::addr_of_mut!(x509) as *mut *mut x509_certificate;
-let mut sig: *mut public_key_signature = unsafe { core::mem::zeroed() };
-unsafe {
-sig = (*sinfo).sig;
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-last = core::ptr::null_mut::<x509_certificate>();
-let __slate_auto_bytes_1 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if (*sinfo).unsupported_crypto {
-return 65i32.wrapping_neg();
-} else {
-*__slate_slot_14 = (*sinfo).signer;
-'__join_4: {
-'__join_28: {
-'__join_8: {
-'__join_25: {
-while !(*__slate_slot_14).is_null() {
-if (*(*__slate_slot_14)).seen {
-break '__join_28;
-} else {
-(*(*__slate_slot_14)).seen = true;
-// Look to see if this certificate is present in the trusted
-// keys.
-*__slate_slot_11 = find_asymmetric_key(trust_keyring, (*(*__slate_slot_14)).id as *const asymmetric_key_id, (*(*__slate_slot_14)).skid as *const asymmetric_key_id, core::ptr::null::<asymmetric_key_id>(), false);
-if !IS_ERR(*__slate_slot_11 as *const ()) {
-break '__join_25;
-} else {
-if *__slate_slot_11 == (ERR_PTR(12i32.wrapping_neg() as i64) as *mut key) {
-return 12i32.wrapping_neg();
-} else {
-// Self-signed certificates form roots of their own, and if we
-// don't know them, then we can't accept them.
-if (*(*__slate_slot_14)).signer == *__slate_slot_14 {
-return 126i32.wrapping_neg();
-} else {
-might_sleep!();
-last = *__slate_slot_14;
-sig = (*last).sig;
-*__slate_slot_14 = (*(*__slate_slot_14)).signer;
-}
-}
-}
-}
-}
-// No match - see if the root certificate has a signer amongst the
-// trusted keys.
-if !last.is_null() && (!unsafe { *((*(*last).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize) }.is_null() || !unsafe { *((*(*last).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(1 as isize) }.is_null()) {
-*__slate_slot_11 = find_asymmetric_key(trust_keyring, *((*(*last).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize) as *const asymmetric_key_id, *((*(*last).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(1 as isize) as *const asymmetric_key_id, core::ptr::null::<asymmetric_key_id>(), false);
-if !IS_ERR(*__slate_slot_11 as *const ()) {
-*__slate_slot_14 = last;
-break '__join_8;
-} else {
-if PTR_ERR(*__slate_slot_11 as *const ()) != (126i32.wrapping_neg() as i64) {
-return PTR_ERR(*__slate_slot_11 as *const ()) as i32;
-}
-}
-}
-// As a last resort, see if we have a trusted public key that matches
-// the signed info directly.
-*__slate_slot_11 = find_asymmetric_key(trust_keyring, *((*(*sinfo).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize) as *const asymmetric_key_id, core::ptr::null::<asymmetric_key_id>(), core::ptr::null::<asymmetric_key_id>(), false);
-if !IS_ERR(*__slate_slot_11 as *const ()) {
-*__slate_slot_14 = core::ptr::null_mut::<x509_certificate>();
-sig = (*sinfo).sig;
-break '__join_8;
-} else {
-if PTR_ERR(*__slate_slot_11 as *const ()) != (126i32.wrapping_neg() as i64) {
-return PTR_ERR(*__slate_slot_11 as *const ()) as i32;
-} else {
-return 126i32.wrapping_neg();
-}
-}
-}
-// One of the X.509 certificates in the PKCS#7 message
-// is apparently the same as one we already trust.
-// Verify that the trusted variant can also validate
-// the signature on the descendant.
-}
-*__slate_slot_10 = verify_signature(*__slate_slot_11 as *const key, sig as *const public_key_signature);
-key_put(*__slate_slot_11);
-if *__slate_slot_10 < 0 {
-if *__slate_slot_10 == 12i32.wrapping_neg() {
-return *__slate_slot_10;
-} else {
-return 129i32.wrapping_neg();
-}
-} else {
-break '__join_4;
-}
-}
-if !(*(*__slate_slot_14)).verified {
-return 126i32.wrapping_neg();
-}
-}
-if !(*__slate_slot_14).is_null() {
-(*(*__slate_slot_14)).verified = true;
-*__slate_slot_12 = (*sinfo).signer;
-while *__slate_slot_12 != *__slate_slot_14 {
-(*(*__slate_slot_12)).verified = true;
-*__slate_slot_12 = (*(*__slate_slot_12)).signer;
-}
-}
-return 0;
-}
-}
+fn pkcs7_validate_trust_one(
+    pkcs7: *mut pkcs7_message,
+    sinfo: *mut pkcs7_signed_info,
+    trust_keyring: *mut key,
+) -> i32 {
+    let mut sig: *mut public_key_signature = unsafe { (*sinfo).sig };
+    let mut x509: *mut x509_certificate = core::ptr::null_mut();
+    let mut last: *mut x509_certificate = core::ptr::null_mut::<x509_certificate>();
+    let mut p: *mut x509_certificate = core::ptr::null_mut();
+    let mut key: *mut key = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    unsafe {
+        no_printk!(
+            c"\x017PKCS7: ==> %s(,%u,)\n".as_ptr() as *mut u8,
+            c"pkcs7_validate_trust_one".as_ptr() as *mut u8,
+            (*sinfo).index
+        );
+    }
+    if unsafe { (*sinfo).unsupported_crypto } {
+        no_printk!(
+            c"\x017PKCS7: <== %s() = -ENOPKG [cached]\n".as_ptr() as *mut u8,
+            c"pkcs7_validate_trust_one".as_ptr() as *mut u8
+        );
+        return ENOPKG.wrapping_neg();
+    }
+    '__slate_break_2: {
+        '__slate_break_3: {
+            x509 = unsafe { (*sinfo).signer };
+            while !::slate_support::opaque_is_null(x509) {
+                if unsafe { (*x509).seen } {
+                    if unsafe { (*x509).verified } {
+                        break '__slate_break_2;
+                    }
+                    no_printk!(
+                        c"\x017PKCS7: <== %s() = -ENOKEY [cached]\n".as_ptr() as *mut u8,
+                        c"pkcs7_validate_trust_one".as_ptr() as *mut u8
+                    );
+                    return ENOKEY.wrapping_neg();
+                }
+                unsafe {
+                    (*x509).seen = true;
+                }
+                // Look to see if this certificate is present in the trusted
+                // keys.
+                key = unsafe {
+                    find_asymmetric_key(
+                        trust_keyring,
+                        (*x509).id as *const asymmetric_key_id,
+                        (*x509).skid as *const asymmetric_key_id,
+                        core::ptr::null::<asymmetric_key_id>(),
+                        false,
+                    )
+                };
+                if !IS_ERR(key as *const ()) {
+                    // One of the X.509 certificates in the PKCS#7 message
+                    // is apparently the same as one we already trust.
+                    // Verify that the trusted variant can also validate
+                    // the signature on the descendant.
+                    unsafe {
+                        no_printk!(
+                            c"\x017PKCS7: sinfo %u: Cert %u as key %x\n".as_ptr()
+                                as *mut u8,
+                            (*sinfo).index,
+                            (*x509).index,
+                            key_serial(key as *const key)
+                        );
+                    }
+                    break '__slate_break_3;
+                }
+                if key == (ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut key) {
+                    return ENOMEM.wrapping_neg();
+                }
+                // Self-signed certificates form roots of their own, and if we
+                // don't know them, then we can't accept them.
+                if (unsafe { (*x509).signer }) == x509 {
+                    no_printk!(
+                        c"\x017PKCS7: <== %s() = -ENOKEY [unknown self-signed]\n"
+                            .as_ptr() as *mut u8,
+                        c"pkcs7_validate_trust_one".as_ptr() as *mut u8
+                    );
+                    return ENOKEY.wrapping_neg();
+                }
+                might_sleep!();
+                last = x509;
+                sig = unsafe { (*last).sig };
+                x509 = unsafe { (*x509).signer };
+            }
+            // No match - see if the root certificate has a signer amongst the
+            // trusted keys.
+            if !::slate_support::opaque_is_null(last)
+                && (!::slate_support::opaque_is_null(
+                    unsafe {
+                        *(*(*last).sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize)
+                    },
+                )
+                    || !::slate_support::opaque_is_null(
+                        unsafe {
+                            *(*(*last).sig).auth_ids
+                                .as_mut_ptr()
+                                .wrapping_offset(1 as isize)
+                        },
+                    )) {
+                key = unsafe {
+                    find_asymmetric_key(
+                        trust_keyring,
+                        *(*(*last).sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize)
+                            as *const asymmetric_key_id,
+                        *(*(*last).sig).auth_ids.as_mut_ptr().wrapping_offset(1 as isize)
+                            as *const asymmetric_key_id,
+                        core::ptr::null::<asymmetric_key_id>(),
+                        false,
+                    )
+                };
+                if !IS_ERR(key as *const ()) {
+                    x509 = last;
+                    unsafe {
+                        no_printk!(
+                            c"\x017PKCS7: sinfo %u: Root cert %u signer is key %x\n"
+                                .as_ptr() as *mut u8,
+                            (*sinfo).index,
+                            (*x509).index,
+                            key_serial(key as *const key)
+                        );
+                    }
+                    break '__slate_break_3;
+                }
+                if PTR_ERR(key as *const ()) != (ENOKEY.wrapping_neg() as i64) {
+                    return PTR_ERR(key as *const ()) as i32;
+                }
+            }
+            // As a last resort, see if we have a trusted public key that matches
+            // the signed info directly.
+            key = unsafe {
+                find_asymmetric_key(
+                    trust_keyring,
+                    *(*(*sinfo).sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize)
+                        as *const asymmetric_key_id,
+                    core::ptr::null::<asymmetric_key_id>(),
+                    core::ptr::null::<asymmetric_key_id>(),
+                    false,
+                )
+            };
+            if !IS_ERR(key as *const ()) {
+                unsafe {
+                    no_printk!(
+                        c"\x017PKCS7: sinfo %u: Direct signer is key %x\n".as_ptr()
+                            as *mut u8,
+                        (*sinfo).index,
+                        key_serial(key as *const key)
+                    );
+                }
+                x509 = core::ptr::null_mut::<x509_certificate>();
+                sig = unsafe { (*sinfo).sig };
+            } else {
+                if PTR_ERR(key as *const ()) != (ENOKEY.wrapping_neg() as i64) {
+                    return PTR_ERR(key as *const ()) as i32;
+                }
+                no_printk!(
+                    c"\x017PKCS7: <== %s() = -ENOKEY [no backref]\n".as_ptr() as *mut u8,
+                    c"pkcs7_validate_trust_one".as_ptr() as *mut u8
+                );
+                return ENOKEY.wrapping_neg();
+            }
+        }
+        ret = unsafe {
+            verify_signature(key as *const key, sig as *const public_key_signature)
+        };
+        unsafe { key_put(key) };
+        if ret < 0 {
+            if ret == ENOMEM.wrapping_neg() {
+                return ret;
+            }
+            no_printk!(
+                c"\x017PKCS7: <== %s() = -EKEYREJECTED [verify %d]\n".as_ptr()
+                    as *mut u8,
+                c"pkcs7_validate_trust_one".as_ptr() as *mut u8,
+                ret
+            );
+            return EKEYREJECTED.wrapping_neg();
+        }
+    }
+    if !::slate_support::opaque_is_null(x509) {
+        unsafe {
+            (*x509).verified = true;
+        }
+        p = unsafe { (*sinfo).signer };
+        while p != x509 {
+            unsafe {
+                (*p).verified = true;
+            }
+            p = unsafe { (*p).signer };
+        }
+    }
+    no_printk!(
+        c"\x017PKCS7: <== %s() = 0\n".as_ptr() as *mut u8,
+        c"pkcs7_validate_trust_one".as_ptr() as *mut u8
+    );
+    0
 }
 
 /// pkcs7_validate_trust - Validate PKCS#7 trust chain
@@ -2488,41 +2542,47 @@ return 0;
 /// May also return -ENOMEM.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.pkcs7_trust.pkcs7_validate_trust")]
-extern "C" fn pkcs7_validate_trust(pkcs7: *mut pkcs7_message, trust_keyring: *mut key) -> i32 {
-let mut sinfo: *mut pkcs7_signed_info = unsafe { core::mem::zeroed() };
-let mut p: *mut x509_certificate = unsafe { core::mem::zeroed() };
-let mut cached_ret: i32 = 126i32.wrapping_neg();
-let mut ret: i32 = 0;
-p = unsafe { (*pkcs7).certs };
-while !p.is_null() {
-unsafe {
-(*p).seen = false;
-}
-p = unsafe { (*p).next };
-}
-sinfo = unsafe { (*pkcs7).signed_infos };
-while !sinfo.is_null() {
-ret = pkcs7_validate_trust_one(pkcs7, sinfo, trust_keyring);
-match ret {
--126 => {
-}
--65 => {
-if cached_ret == 126i32.wrapping_neg() {
-cached_ret = 65i32.wrapping_neg();
-}
-}
-0 => {
-cached_ret = 0;
-}
-_ => {
-return ret;
-}
-}
-sinfo = unsafe { (*sinfo).next };
-}
-cached_ret
+extern "C" fn pkcs7_validate_trust(
+    pkcs7: *mut pkcs7_message,
+    trust_keyring: *mut key,
+) -> i32 {
+    let mut sinfo: *mut pkcs7_signed_info = core::ptr::null_mut();
+    let mut p: *mut x509_certificate = core::ptr::null_mut();
+    let mut cached_ret: i32 = ENOKEY.wrapping_neg();
+    let mut ret: i32 = 0;
+    p = unsafe { (*pkcs7).certs };
+    while !::slate_support::opaque_is_null(p) {
+        unsafe {
+            (*p).seen = false;
+        }
+        p = unsafe { (*p).next };
+    }
+    sinfo = unsafe { (*pkcs7).signed_infos };
+    while !::slate_support::opaque_is_null(sinfo) {
+        ret = pkcs7_validate_trust_one(pkcs7, sinfo, trust_keyring);
+        match ret {
+            -126 => {}
+            -65 => {
+                if cached_ret == ENOKEY.wrapping_neg() {
+                    cached_ret = ENOPKG.wrapping_neg();
+                }
+            }
+            0 => {
+                cached_ret = 0;
+            }
+            _ => {
+                return ret;
+            }
+        }
+        sinfo = unsafe { (*sinfo).next };
+    }
+    cached_ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_pkcs7_validate_trust_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut pkcs7_message, *mut key) -> i32>, *mut ()>(Some(pkcs7_validate_trust)) };
+static mut __UNIQUE_ID_addressable_pkcs7_validate_trust_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut pkcs7_message, *mut key) -> i32>, *mut ()>(
+        Some(pkcs7_validate_trust),
+    )
+};
